@@ -772,7 +772,7 @@
           if (!alive()) return;
           const seriesAsc = sortRowsByDate(rows);
           const { row: rSel, prev: rPrev } = selectLatestHighlightRow(seriesAsc);
-          titleEl.textContent = 'National';
+          titleEl.textContent = cname;
           subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${cname}`;
           renderHiRows([
             ['RON92', fmtHiPerL('CNY', rSel.ron92, 2), fmtDeltaPerL('CNY', rSel.ron92, rPrev?.ron92, 2)],
@@ -805,7 +805,7 @@
           if (!alive()) return;
           const seriesAsc = sortRowsByDate(rows);
           const { row: rSel, prev: rPrev } = selectLatestHighlightRow(seriesAsc);
-          titleEl.textContent = 'National';
+          titleEl.textContent = cname;
           subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${cname}`;
           renderHiRows([
             ['RON92', fmtHiPerL('TWD', rSel.ron92, 2), fmtDeltaPerL('TWD', rSel.ron92, rPrev?.ron92, 2)],
