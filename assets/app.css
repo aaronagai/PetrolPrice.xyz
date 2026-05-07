@@ -1715,6 +1715,27 @@
       letter-spacing: 0.01em;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
+      position: relative;
+    }
+    .app-dashboard-fuel-option[aria-selected='true']::after{
+      content: '✓';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.95em;
+      color: color-mix(in srgb, var(--muted) 75%, var(--text));
+      opacity: 0.9;
+    }
+    .app-dashboard-country-option[aria-selected='true']::after{
+      content: '✓';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.95em;
+      color: color-mix(in srgb, var(--muted) 75%, var(--text));
+      opacity: 0.9;
     }
     .app-dashboard-bottom-sheet-list [role='option']:last-child{
       border-bottom: none;
