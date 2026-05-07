@@ -960,25 +960,64 @@ function persistDashboardCountryId(id) {
   } catch (_) {}
 }
 
-function getDashboardCountryFilterId() {
-  const wrap = document.getElementById('app-dashboard-country');
-  if (wrap) {
-    const v = wrap.getAttribute('data-country');
-    if (v == null || String(v).trim() === '') return null;
-    const id = +v;
-    if (isDashboardSelectableCountryId(id)) return id;
-  }
-  return readStoredDashboardCountryId();
+function readStoredDashboardCountryIds() {
+  try {
+    const raw = localStorage.getItem('app_dashboard_countries');
+    if (raw == null || raw === '') return null;
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return null;
+    const ids = arr
+      .map((x) => +x)
+      .filter((id) => Number.isFinite(id) && isDashboardSelectableCountryId(id));
+    return Array.from(new Set(ids));
+  } catch (_) {}
+  return null;
 }
 
-function syncDashboardCountrySheetSelection(selectedId) {
+function persistDashboardCountryIds(ids) {
+  try {
+    if (ids == null) localStorage.removeItem('app_dashboard_countries');
+    else localStorage.setItem('app_dashboard_countries', JSON.stringify(ids));
+  } catch (_) {}
+}
+
+function getDashboardCountryFilterIds() {
+  const wrap = document.getElementById('app-dashboard-country');
+  if (wrap) {
+    const v = wrap.getAttribute('data-countries');
+    if (v != null && String(v).trim() !== '') {
+      const ids = String(v)
+        .split(',')
+        .map((s) => +String(s).trim())
+        .filter((id) => Number.isFinite(id) && isDashboardSelectableCountryId(id));
+      return Array.from(new Set(ids));
+    }
+  }
+  const stored = readStoredDashboardCountryIds();
+  if (stored != null) return stored;
+  /* Back-compat: migrate legacy single-country selection if present. */
+  const legacy = readStoredDashboardCountryId();
+  if (legacy == null) return null;
+  persistDashboardCountryIds([legacy]);
+  return [legacy];
+}
+
+/** Back-compat: single-country readers use first selected id (or null). */
+function getDashboardCountryFilterId() {
+  const ids = getDashboardCountryFilterIds();
+  if (ids == null || !ids.length) return null;
+  return +ids[0];
+}
+
+function syncDashboardCountrySheetSelection(selectedIds) {
   const menu = document.getElementById('app-dashboard-country-menu');
   if (!menu) return;
-  const want = selectedId == null ? '' : String(selectedId);
+  const set = new Set((selectedIds || []).map((x) => String(x)));
   menu.querySelectorAll('.app-dashboard-country-option').forEach(function (btn) {
     const raw = btn.getAttribute('data-country');
     const v = raw != null ? String(raw).trim() : '';
-    btn.setAttribute('aria-selected', v === want ? 'true' : 'false');
+    const selected = v === '' ? set.size === 0 : set.has(v);
+    btn.setAttribute('aria-selected', selected ? 'true' : 'false');
   });
 }
 
@@ -1020,26 +1059,32 @@ function wireAppDashboardCountryFilter() {
     menu.appendChild(frag);
   }
 
-  function applyCountry(countryId) {
-    const id =
-      countryId == null || countryId === '' || countryId === 'all'
-        ? null
-        : +countryId;
-    if (id != null && !isDashboardSelectableCountryId(id)) return;
-    if (id == null) {
-      wrap.setAttribute('data-country', '');
+  function applyCountries(ids) {
+    const arr = Array.isArray(ids) ? ids : [];
+    const cleaned = arr
+      .map((x) => +x)
+      .filter((id) => Number.isFinite(id) && isDashboardSelectableCountryId(id));
+    const uniq = Array.from(new Set(cleaned));
+    if (!uniq.length) {
+      wrap.setAttribute('data-countries', '');
+      labelEl.textContent = 'All countries';
+      persistDashboardCountryIds([]);
+      syncDashboardCountrySheetSelection([]);
     } else {
-      wrap.setAttribute('data-country', String(id));
+      wrap.setAttribute('data-countries', uniq.join(','));
+      labelEl.textContent = uniq.length === 1 ? COUNTRIES[uniq[0]].name : `${uniq.length} countries`;
+      persistDashboardCountryIds(uniq);
+      syncDashboardCountrySheetSelection(uniq);
     }
-    labelEl.textContent = id == null ? 'All countries' : COUNTRIES[id].name;
-    persistDashboardCountryId(id);
-    syncDashboardCountrySheetSelection(id);
+    try {
+      localStorage.removeItem('app_dashboard_country');
+    } catch (_) {}
     if (_dashboardDataCache) renderAppDashboardTbody();
   }
 
   function syncFromStorage() {
-    const stored = readStoredDashboardCountryId();
-    applyCountry(stored == null ? null : stored);
+    const stored = getDashboardCountryFilterIds();
+    applyCountries(stored == null ? [] : stored);
   }
 
   function openMenu() {
@@ -1082,17 +1127,23 @@ function wireAppDashboardCountryFilter() {
     });
   }
 
-  menu.querySelectorAll('.app-dashboard-country-option').forEach(function (btn) {
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      const raw = btn.getAttribute('data-country');
-      const v = raw != null ? String(raw).trim() : '';
-      applyCountry(v === '' ? null : v);
-      closeMenu();
-      try {
-        trigger.focus();
-      } catch (_) {}
-    });
+  menu.addEventListener('click', function (e) {
+    const btn = e.target && e.target.closest && e.target.closest('.app-dashboard-country-option');
+    if (!btn) return;
+    e.stopPropagation();
+    const raw = btn.getAttribute('data-country');
+    const v = raw != null ? String(raw).trim() : '';
+    if (v === '') {
+      applyCountries([]);
+      return;
+    }
+    const id = +v;
+    if (!Number.isFinite(id) || !isDashboardSelectableCountryId(id)) return;
+    const cur = getDashboardCountryFilterIds() || [];
+    const set = new Set(cur.map((x) => +x));
+    if (set.has(id)) set.delete(id);
+    else set.add(id);
+    applyCountries(Array.from(set));
   });
 
   document.addEventListener('keydown', function (ev) {
@@ -1126,13 +1177,50 @@ function getDashboardFuelSelectEl() {
   return document.getElementById('app-dashboard-fuel');
 }
 
-function getDashboardFuelPreset() {
+function readStoredDashboardFuelPresets() {
+  try {
+    const raw = localStorage.getItem('app_dashboard_fuels');
+    if (raw == null || raw === '') return null;
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return null;
+    const ids = arr.map((x) => String(x).trim()).filter((k) => DASHBOARD_FUEL_KEYS.has(k));
+    return Array.from(new Set(ids));
+  } catch (_) {}
+  return null;
+}
+
+function persistDashboardFuelPresets(presets) {
+  try {
+    if (presets == null) localStorage.removeItem('app_dashboard_fuels');
+    else localStorage.setItem('app_dashboard_fuels', JSON.stringify(presets));
+  } catch (_) {}
+}
+
+function getDashboardFuelPresets() {
   const wrap = getDashboardFuelSelectEl();
   if (wrap) {
-    const v = wrap.getAttribute('data-fuel');
-    if (v && DASHBOARD_FUEL_KEYS.has(v)) return v;
+    const v = wrap.getAttribute('data-fuels');
+    if (v != null && String(v).trim() !== '') {
+      const presets = String(v)
+        .split(',')
+        .map((s) => String(s).trim())
+        .filter((k) => DASHBOARD_FUEL_KEYS.has(k));
+      return Array.from(new Set(presets));
+    }
   }
-  return readStoredDashboardFuel();
+  const storedMulti = readStoredDashboardFuelPresets();
+  if (storedMulti != null) return storedMulti;
+  /* Back-compat: migrate legacy single preset selection. */
+  const legacy = readStoredDashboardFuel();
+  persistDashboardFuelPresets([legacy]);
+  return [legacy];
+}
+
+/** Back-compat: single-preset readers use first selected preset. */
+function getDashboardFuelPreset() {
+  const presets = getDashboardFuelPresets();
+  if (!presets || !presets.length) return 'mid';
+  return presets.includes('all') ? 'all' : presets[0];
 }
 
 function wireAppDashboardFuelSelect() {
@@ -1146,16 +1234,24 @@ function wireAppDashboardFuelSelect() {
   if (!wrap || !trigger || !sheet || !backdrop || !menu || !labelEl || _dashboardFuelBound) return;
   _dashboardFuelBound = true;
 
-  function applyFuel(mode) {
-    if (!DASHBOARD_FUEL_KEYS.has(mode)) return;
-    wrap.setAttribute('data-fuel', mode);
-    labelEl.textContent = DASHBOARD_FUEL_DISPLAY_LABELS[mode] || mode;
-    persistDashboardFuel(mode);
+  function applyFuels(modes) {
+    const arr = Array.isArray(modes) ? modes : [];
+    let uniq = arr.map((m) => String(m).trim()).filter((m) => DASHBOARD_FUEL_KEYS.has(m));
+    uniq = Array.from(new Set(uniq));
+    if (uniq.includes('all')) uniq = ['all'];
+    if (!uniq.length) uniq = ['mid'];
+    wrap.setAttribute('data-fuels', uniq.join(','));
+    labelEl.textContent =
+      uniq.length === 1 ? (DASHBOARD_FUEL_DISPLAY_LABELS[uniq[0]] || uniq[0]) : `${uniq.length} types`;
+    persistDashboardFuelPresets(uniq);
+    try {
+      localStorage.removeItem('app_dashboard_fuel');
+    } catch (_) {}
     if (_dashboardDataCache) renderAppDashboardTbody();
   }
 
   function syncFromStorage() {
-    applyFuel(readStoredDashboardFuel());
+    applyFuels(getDashboardFuelPresets() || ['mid']);
   }
 
   function openMenu() {
@@ -1198,18 +1294,38 @@ function wireAppDashboardFuelSelect() {
     });
   }
 
-  menu.querySelectorAll('.app-dashboard-fuel-option').forEach(function (btn) {
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
+  function syncSelectionUi() {
+    const selected = getDashboardFuelPresets() || [];
+    const set = new Set(selected.map((x) => String(x)));
+    menu.querySelectorAll('.app-dashboard-fuel-option').forEach(function (btn) {
       const raw = btn.getAttribute('data-fuel');
       const v = raw != null ? String(raw).trim() : '';
-      if (!DASHBOARD_FUEL_KEYS.has(v)) return;
-      applyFuel(v);
-      closeMenu();
-      try {
-        trigger.focus();
-      } catch (_) {}
+      const sel = v === 'all' ? set.has('all') : set.has(v);
+      btn.setAttribute('aria-selected', sel ? 'true' : 'false');
     });
+  }
+
+  syncSelectionUi();
+
+  menu.addEventListener('click', function (e) {
+    const btn = e.target && e.target.closest && e.target.closest('.app-dashboard-fuel-option');
+    if (!btn) return;
+    e.stopPropagation();
+    const raw = btn.getAttribute('data-fuel');
+    const v = raw != null ? String(raw).trim() : '';
+    if (!DASHBOARD_FUEL_KEYS.has(v)) return;
+    if (v === 'all') {
+      applyFuels(['all']);
+      syncSelectionUi();
+      return;
+    }
+    const cur = getDashboardFuelPresets() || [];
+    const set = new Set(cur.map((x) => String(x)));
+    set.delete('all');
+    if (set.has(v)) set.delete(v);
+    else set.add(v);
+    applyFuels(Array.from(set));
+    syncSelectionUi();
   });
 
   document.addEventListener('keydown', function (ev) {
@@ -1571,42 +1687,55 @@ function renderAppDashboardTbody() {
   const { norm: regionSearchNorm, text: regionSearchText } = readDashboardRegionSearchFromDom();
   const { list: fullList, caches } = _dashboardDataCache;
   let list = fullList;
-  const countryFilterId = getDashboardCountryFilterId();
-  if (countryFilterId != null) {
-    const groupIds = DASHBOARD_COUNTRY_GROUPS[countryFilterId];
-    if (groupIds) {
-      const allow = new Set(groupIds.map((n) => +n));
-      list = list.filter((r) => allow.has(+r.countryId));
-    } else {
-      list = list.filter((r) => +r.countryId === +countryFilterId);
-    }
+  const countryFilterIds = getDashboardCountryFilterIds();
+  if (countryFilterIds != null && countryFilterIds.length) {
+    const allow = new Set();
+    countryFilterIds.forEach((cid) => {
+      const id = +cid;
+      if (!Number.isFinite(id)) return;
+      const groupIds = DASHBOARD_COUNTRY_GROUPS[id];
+      if (groupIds && groupIds.length) groupIds.forEach((g) => allow.add(+g));
+      else allow.add(id);
+    });
+    list = list.filter((r) => allow.has(+r.countryId));
   }
   const period = getDashboardPeriodKey();
   tbody.innerHTML = '';
   const frag = document.createDocumentFragment();
-  const fuelPreset = getDashboardFuelPreset();
-  const fuelLabel = DASHBOARD_FUEL_STATUS_LABELS[fuelPreset] || '';
+  const fuelPresetsRaw = getDashboardFuelPresets() || ['mid'];
+  const fuelPresets = fuelPresetsRaw.includes('all') ? ['all'] : fuelPresetsRaw;
+  const fuelLabel =
+    fuelPresets.length === 1
+      ? (DASHBOARD_FUEL_STATUS_LABELS[fuelPresets[0]] || DASHBOARD_FUEL_DISPLAY_LABELS[fuelPresets[0]] || '')
+      : `${fuelPresets.length} types`;
   const sortMode = getDashboardSortMode();
   const sortLabel = DASHBOARD_SORT_STATUS_LABELS[sortMode] || '';
   const countryStatus =
-    countryFilterId == null ? 'all countries' : `${dashboardCountryName(countryFilterId)} only`;
+    countryFilterIds == null || !countryFilterIds.length
+      ? 'all countries'
+      : countryFilterIds.length === 1
+        ? `${dashboardCountryName(countryFilterIds[0])} only`
+        : `${countryFilterIds.length} countries`;
 
   const rowJobs =
-    fuelPreset === 'all'
+    fuelPresets.length === 1 && fuelPresets[0] === 'all'
       ? list.flatMap((row) => {
           const jobs = DASHBOARD_FUEL_PRESETS_ALL.map((p) => ({ row, preset: p }));
           if (+row.countryId === 458) jobs.push({ row, preset: 'my_budi95' });
           return jobs;
         })
-      : fuelPreset === 'mid'
-        ? list.flatMap((row) => {
-            if (+row.countryId !== 458) return [{ row, preset: fuelPreset }];
-            return [
-              { row, preset: 'mid' },
-              { row, preset: 'my_budi95' },
-            ];
-          })
-        : list.map((row) => ({ row, preset: fuelPreset }));
+      : list.flatMap((row) => {
+          const out = [];
+          fuelPresets.forEach((p) => {
+            if (p === 'mid' && +row.countryId === 458) {
+              out.push({ row, preset: 'mid' });
+              out.push({ row, preset: 'my_budi95' });
+            } else {
+              out.push({ row, preset: p });
+            }
+          });
+          return out;
+        });
 
   let enriched = rowJobs.map((job, originalIndex) => {
     const { row, preset } = job;
@@ -1620,7 +1749,7 @@ function renderAppDashboardTbody() {
   });
   enriched = enriched.filter((e) => dashboardRowHasUsdSpot(e.st));
   enriched = enriched.filter((e) => e.preset !== 'entry' || !dashboardEntryExcludedPriceKey(e.priceKey));
-  if (fuelPreset === 'all') {
+  if ((fuelPresets.length === 1 && fuelPresets[0] === 'all') || fuelPresets.length > 1) {
     const seen = new Set();
     enriched = enriched.filter((e) => {
       const r = e.row;
