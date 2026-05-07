@@ -43,6 +43,7 @@ const MY_API_URL = 'https://api.data.gov.my/data-catalogue/?id=fuelprice&sort=-d
 const CHART_HISTORY_LOOKBACK_DAYS = 90;
 const SG_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Singapore`;
 const CN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=China`;
+const TW_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Taiwan`;
 const BN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Brunei`;
 const TH_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Thailand`;
 const PH_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Philippines`;
@@ -108,6 +109,8 @@ const COUNTRIES = {
   702: { name: 'Singapore' },
   /** China — Google Sheet tab `China` (CNY/L, national rows). ISO numeric 156. */
   156: { name: 'China' },
+  /** Taiwan — Google Sheet tab `Taiwan` (TWD/L, national rows). ISO numeric 158. */
+  158: { name: 'Taiwan' },
   /** Hong Kong — Google Sheet tab `Hong Kong` (HKD/L, per `provider` rows). ISO numeric 344. */
   344: { name: 'Hong Kong' },
   96:  { name: 'Brunei' },
@@ -142,6 +145,8 @@ const USD_RATES = {
   SGD: 0.7870299,
   /** China: USD per 1 CNY (refresh via Currency sheet). */
   CNY: 0.14,
+  /** Taiwan: USD per 1 TWD (refresh via Currency sheet). */
+  TWD: 0.031,
   /** Hong Kong: USD per 1 HKD (refresh via Currency sheet). */
   HKD: 0.128,
   BND: 0.7862731,

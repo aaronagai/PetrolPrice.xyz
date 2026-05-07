@@ -1146,8 +1146,9 @@ function mergeCurrencySheetRowsIntoUsdRates(rows, usdRates) {
     ['newsouthwales', 'AUD'],
     ['hongkong', 'HKD'],
     ['china', 'CNY'],
+    ['taiwan', 'TWD'],
   ]);
-  const CCY_CODES = ['MYR', 'SGD', 'HKD', 'BND', 'IDR', 'THB', 'PHP', 'KHR', 'LAK', 'MMK', 'VND', 'AUD', 'CNY'];
+  const CCY_CODES = ['MYR', 'SGD', 'HKD', 'BND', 'IDR', 'THB', 'PHP', 'KHR', 'LAK', 'MMK', 'VND', 'AUD', 'CNY', 'TWD'];
 
   function normName(s) {
     return normalizeSheetString(s).toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -1178,6 +1179,9 @@ function mergeCurrencySheetRowsIntoUsdRates(rows, usdRates) {
     }
     if (nk === 'cn' || nk.endsWith('china')) {
       return 'CNY';
+    }
+    if (nk === 'tw' || nk.endsWith('taiwan')) {
+      return 'TWD';
     }
     return null;
   }

@@ -240,7 +240,7 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="assets/config.js?v=idfuels-6"></script>
   <script src="assets/utils.js?v=chart-ytick-2"></script>
-  <script src="assets/app-dashboard-core.js?v=137"></script>
+  <script src="assets/app-dashboard-core.js?v=139"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=123"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -795,6 +795,39 @@
               labels,
               datasets: buildChartSeries(sliceRows, chartKeys, labels),
               countryId: 156,
+            });
+          } else emptyChart();
+          return;
+        }
+
+        if (cid === 158) {
+          const rows = await ensureSheetRows(TW_SHEET_URL);
+          if (!alive()) return;
+          const seriesAsc = sortRowsByDate(rows);
+          const { row: rSel, prev: rPrev } = selectLatestHighlightRow(seriesAsc);
+          titleEl.textContent = 'National';
+          subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${cname}`;
+          renderHiRows([
+            ['RON92', fmtHiPerL('TWD', rSel.ron92, 2), fmtDeltaPerL('TWD', rSel.ron92, rPrev?.ron92, 2)],
+            ['RON95', fmtHiPerL('TWD', rSel.ron95, 2), fmtDeltaPerL('TWD', rSel.ron95, rPrev?.ron95, 2)],
+            ['RON98', fmtHiPerL('TWD', rSel.ron98, 2), fmtDeltaPerL('TWD', rSel.ron98, rPrev?.ron98, 2)],
+            ['Diesel', fmtHiPerL('TWD', rSel.diesel, 2), fmtDeltaPerL('TWD', rSel.diesel, rPrev?.diesel, 2)],
+          ]);
+          if (chartKicker) chartKicker.textContent = `${cname} petrol prices history`;
+
+          const sliceRows = rowsForPriceChart(seriesAsc).map((r) => ({ ...r, __label: fmtDate(r.date) }));
+          const labels = sliceRows.map((r) => r.__label);
+          const chartKeys = [
+            { key: 'ron92', label: 'RON92' },
+            { key: 'ron95', label: 'RON95' },
+            { key: 'ron98', label: 'RON98' },
+            { key: 'diesel', label: 'Diesel' },
+          ];
+          if (labels.length) {
+            updateChart({
+              labels,
+              datasets: buildChartSeries(sliceRows, chartKeys, labels),
+              countryId: 158,
             });
           } else emptyChart();
           return;
