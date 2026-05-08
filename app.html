@@ -240,7 +240,7 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="assets/config.js?v=idfuels-6"></script>
   <script src="assets/utils.js?v=chart-ytick-2"></script>
-  <script src="assets/app-dashboard-core.js?v=140"></script>
+  <script src="assets/app-dashboard-core.js?v=141"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=123"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -828,6 +828,37 @@
               labels,
               datasets: buildChartSeries(sliceRows, chartKeys, labels),
               countryId: 158,
+            });
+          } else emptyChart();
+          return;
+        }
+
+        if (cid === 392) {
+          const rows = await ensureSheetRows(JP_SHEET_URL);
+          if (!alive()) return;
+          const seriesAsc = sortRowsByDate(rows);
+          const { row: rSel, prev: rPrev } = selectLatestHighlightRow(seriesAsc);
+          titleEl.textContent = cname;
+          subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${cname}`;
+          renderHiRows([
+            ['Regular', fmtHiPerL('JPY', rSel.ron90, 0), fmtDeltaPerL('JPY', rSel.ron90, rPrev?.ron90, 0)],
+            ['Premium', fmtHiPerL('JPY', rSel.ron96, 0), fmtDeltaPerL('JPY', rSel.ron96, rPrev?.ron96, 0)],
+            ['Diesel', fmtHiPerL('JPY', rSel.diesel, 0), fmtDeltaPerL('JPY', rSel.diesel, rPrev?.diesel, 0)],
+          ]);
+          if (chartKicker) chartKicker.textContent = `${cname} petrol prices history`;
+
+          const sliceRows = rowsForPriceChart(seriesAsc).map((r) => ({ ...r, __label: fmtDate(r.date) }));
+          const labels = sliceRows.map((r) => r.__label);
+          const chartKeys = [
+            { key: 'ron90', label: 'Regular' },
+            { key: 'ron96', label: 'Premium' },
+            { key: 'diesel', label: 'Diesel' },
+          ];
+          if (labels.length) {
+            updateChart({
+              labels,
+              datasets: buildChartSeries(sliceRows, chartKeys, labels),
+              countryId: 392,
             });
           } else emptyChart();
           return;
