@@ -259,3 +259,72 @@ body > .site-footer {
 .privacy-list li:last-child {
   margin-bottom: 0;
 }
+
+/* Investors — pull quote in press-style articles */
+.investors-quote {
+  margin: 1.35rem 0;
+  padding: 0 0 0 1rem;
+  border-left: 3px solid var(--border);
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.investors-quote p {
+  margin: 0;
+}
+
+/* Subpages using `main.careers-main` — align sticky header + footer with the same centered column */
+body:has(> main.careers-main) > header {
+  justify-content: center;
+}
+
+body:has(> main.careers-main) > header .logo-block {
+  flex: 0 1 38rem;
+  width: 100%;
+  max-width: 38rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+body:has(> main.careers-main) > .site-footer {
+  padding-left: clamp(16px, 4vw, 32px);
+  padding-right: clamp(16px, 4vw, 32px);
+}
+
+body:has(> main.careers-main) > .site-footer .footer-divider,
+body:has(> main.careers-main) > .site-footer .footer-row {
+  width: 100%;
+  max-width: 38rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Investors article — clear masthead stack + divider width matches column rhythm */
+.investors-article > header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.35rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.investors-article > header .careers-title {
+  margin-bottom: 0.65rem;
+}
+
+.investors-article > header .careers-page-lede {
+  margin-bottom: 0;
+}
+
+.investors-article > hr.careers-rule {
+  margin-top: 1.85rem;
+  margin-bottom: 1.85rem;
+}
+
+@media (max-width: 639px) {
+  body:has(> main.careers-main) > .site-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
