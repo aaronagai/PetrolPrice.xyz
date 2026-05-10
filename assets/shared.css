@@ -225,8 +225,9 @@ a.site-wordmark-lockup {
   display: block;
 }
 
-/* Site header — same bar height as index (inner row matches CTA button height) */
-header {
+/* Site header — same bar height as index (inner row matches CTA button height).
+   Scope to body > header so <header> inside articles (e.g. investors press masthead) is not sticky. */
+body > header {
   position: sticky;
   top: 0;
   z-index: 100;
@@ -244,7 +245,7 @@ header {
   box-sizing: border-box;
 }
 
-header .logo-block {
+body > header .logo-block {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -309,8 +310,8 @@ a.header-context-link:focus-visible {
 }
 
 /* Explicit lockup + tag so UA `h1` sizing (e.g. 2em) never wins over class-only rules */
-header .logo-block h1.site-wordmark.site-wordmark-lockup,
-header .logo-block a.site-wordmark.site-wordmark-lockup {
+body > header .logo-block h1.site-wordmark.site-wordmark-lockup,
+body > header .logo-block a.site-wordmark.site-wordmark-lockup {
   font-size: var(--header-lockup-font-size);
   margin: 0;
   font-weight: 600;
@@ -318,7 +319,7 @@ header .logo-block a.site-wordmark.site-wordmark-lockup {
   line-height: 1;
 }
 
-header .logo-block .site-wordmark-logo {
+body > header .logo-block .site-wordmark-logo {
   height: var(--header-lockup-logo-height);
   width: auto;
   display: block;
@@ -326,31 +327,31 @@ header .logo-block .site-wordmark-logo {
 }
 
 /* Span text must match lockup size (don’t rely on inherit vs UA h1) */
-header .logo-block .site-wordmark-lockup > span {
+body > header .logo-block .site-wordmark-lockup > span {
   font-size: var(--header-lockup-font-size);
   font-weight: 600;
   line-height: 1;
 }
 
 @media (max-width: 639px) {
-  header {
+  body > header {
     padding: max(12px, env(safe-area-inset-top, 0px)) 16px 12px;
   }
 
-  header .logo-block {
+  body > header .logo-block {
     min-height: 30px;
   }
 
-  header .logo-block h1.site-wordmark.site-wordmark-lockup,
-  header .logo-block a.site-wordmark.site-wordmark-lockup {
+  body > header .logo-block h1.site-wordmark.site-wordmark-lockup,
+  body > header .logo-block a.site-wordmark.site-wordmark-lockup {
     font-size: var(--header-lockup-font-size-sm);
   }
 
-  header .logo-block .site-wordmark-lockup > span {
+  body > header .logo-block .site-wordmark-lockup > span {
     font-size: var(--header-lockup-font-size-sm);
   }
 
-  header .logo-block .site-wordmark-logo {
+  body > header .logo-block .site-wordmark-logo {
     height: var(--header-lockup-logo-height-sm);
   }
 
