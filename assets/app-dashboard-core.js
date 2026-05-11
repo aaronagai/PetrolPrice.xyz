@@ -34,6 +34,9 @@ async function buildSearchRegionsList() {
   if (COUNTRIES[392]) {
     rows.push({ countryId: 392, label: `${COUNTRIES[392].name} - National` });
   }
+  if (COUNTRIES[410]) {
+    rows.push({ countryId: 410, label: `${COUNTRIES[410].name} - National` });
+  }
   if (COUNTRIES[801]) {
     rows.push({
       countryId: 801,
@@ -701,6 +704,7 @@ const DASHBOARD_COUNTRY_FLAG_ISO2 = {
   156: 'cn',
   158: 'tw',
   392: 'jp',
+  410: 'kr',
   96: 'bn',
   360: 'id',
   764: 'th',
@@ -1881,6 +1885,7 @@ function dashboardPriceMetaForRow(row) {
   if (cid === 156) return { key: 'ron95', sym: 'CNY', dec: 2 };
   if (cid === 158) return { key: 'ron95', sym: 'TWD', dec: 2 };
   if (cid === 392) return { key: 'ron90', sym: 'JPY', dec: 0 };
+  if (cid === 410) return { key: 'gasoline', sym: 'KRW', dec: 0 };
   if (cid === 344) return { key: 'premium_petrol', sym: 'HKD', dec: 2 };
   if (cid === 96) return { key: 'gasoline', sym: 'BND', dec: 2 };
   if (cid === 764) return { key: 'gasohol_95', sym: 'THB', dec: 2 };
@@ -1955,6 +1960,13 @@ function dashboardFuelMetaForRow(row, preset) {
     if (p === 'mid' || p === 'entry') return { key: 'ron90', sym: 'JPY', dec: 0 };
     if (p === 'premium') return { key: 'ron96', sym: 'JPY', dec: 0 };
     return { key: 'ron90', sym: 'JPY', dec: 0 };
+  }
+  if (cid === 410) {
+    /* South Korea sheet: gasoline + diesel only (no premium/regular split). */
+    if (p === 'diesel') return { key: 'diesel', sym: 'KRW', dec: 0 };
+    if (p === 'premium') return { key: 'gasoline', sym: 'KRW', dec: 0 };
+    if (p === 'entry' || p === 'mid') return { key: 'gasoline', sym: 'KRW', dec: 0 };
+    return { key: 'gasoline', sym: 'KRW', dec: 0 };
   }
   if (cid === 344) {
     if (p === 'diesel' || p === 'premium_diesel') return { key: 'diesel', sym: 'HKD', dec: 2 };
@@ -2169,6 +2181,7 @@ function dashboardFilterSeries(row, c) {
   if (cid === 156) return sortRowsByDate(c.cnRows || []);
   if (cid === 158) return sortRowsByDate(c.twRows || []);
   if (cid === 392) return sortRowsByDate(c.jpRows || []);
+  if (cid === 410) return sortRowsByDate(c.krRows || []);
   if (cid === 344) {
     let r = c.hkRows || [];
     if (row.hkProvider) {
@@ -2276,6 +2289,7 @@ async function preloadDashboardCaches() {
     cnRows,
     twRows,
     jpRows,
+    krRows,
     hkRows,
     bnRows,
     thRows,
@@ -2293,6 +2307,7 @@ async function preloadDashboardCaches() {
     ensureSheetRows(CN_SHEET_URL).catch(() => []),
     ensureSheetRows(TW_SHEET_URL).catch(() => []),
     ensureSheetRows(JP_SHEET_URL).catch(() => []),
+    ensureSheetRows(KR_SHEET_URL).catch(() => []),
     ensureSheetRows(HK_SHEET_URL).catch(() => []),
     ensureSheetRows(BN_SHEET_URL).catch(() => []),
     ensureSheetRows(TH_SHEET_URL).catch(() => []),
@@ -2321,6 +2336,7 @@ async function preloadDashboardCaches() {
     cnRows,
     twRows,
     jpRows,
+    krRows,
     hkRows,
     bnRows,
     thRows,

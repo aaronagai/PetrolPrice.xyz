@@ -1162,8 +1162,10 @@ function mergeCurrencySheetRowsIntoUsdRates(rows, usdRates) {
     ['china', 'CNY'],
     ['taiwan', 'TWD'],
     ['japan', 'JPY'],
+    ['southkorea', 'KRW'],
+    ['korea', 'KRW'],
   ]);
-  const CCY_CODES = ['MYR', 'SGD', 'HKD', 'BND', 'IDR', 'THB', 'PHP', 'KHR', 'LAK', 'MMK', 'VND', 'AUD', 'CNY', 'TWD', 'JPY'];
+  const CCY_CODES = ['MYR', 'SGD', 'HKD', 'BND', 'IDR', 'THB', 'PHP', 'KHR', 'LAK', 'MMK', 'VND', 'AUD', 'CNY', 'TWD', 'JPY', 'KRW'];
 
   function normName(s) {
     return normalizeSheetString(s).toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -1200,6 +1202,9 @@ function mergeCurrencySheetRowsIntoUsdRates(rows, usdRates) {
     }
     if (nk === 'jp' || nk.endsWith('japan')) {
       return 'JPY';
+    }
+    if (nk === 'kr' || nk.endsWith('korea') || nk.includes('southkorea')) {
+      return 'KRW';
     }
     return null;
   }

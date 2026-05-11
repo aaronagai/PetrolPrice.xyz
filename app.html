@@ -240,7 +240,7 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="assets/config.js?v=sheet-1lMorb5F"></script>
   <script src="assets/utils.js?v=sheet-cdn-bust-1"></script>
-  <script src="assets/app-dashboard-core.js?v=141"></script>
+  <script src="assets/app-dashboard-core.js?v=142"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=123"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -859,6 +859,35 @@
               labels,
               datasets: buildChartSeries(sliceRows, chartKeys, labels),
               countryId: 392,
+            });
+          } else emptyChart();
+          return;
+        }
+
+        if (cid === 410) {
+          const rows = await ensureSheetRows(KR_SHEET_URL);
+          if (!alive()) return;
+          const seriesAsc = sortRowsByDate(rows);
+          const { row: rSel, prev: rPrev } = selectLatestHighlightRow(seriesAsc);
+          titleEl.textContent = cname;
+          subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${cname}`;
+          renderHiRows([
+            ['Gasoline', fmtHiPerL('KRW', rSel.gasoline, 0), fmtDeltaPerL('KRW', rSel.gasoline, rPrev?.gasoline, 0)],
+            ['Diesel', fmtHiPerL('KRW', rSel.diesel, 0), fmtDeltaPerL('KRW', rSel.diesel, rPrev?.diesel, 0)],
+          ]);
+          if (chartKicker) chartKicker.textContent = `${cname} petrol prices history`;
+
+          const sliceRows = rowsForPriceChart(seriesAsc).map((r) => ({ ...r, __label: fmtDate(r.date) }));
+          const labels = sliceRows.map((r) => r.__label);
+          const chartKeys = [
+            { key: 'gasoline', label: 'Gasoline' },
+            { key: 'diesel', label: 'Diesel' },
+          ];
+          if (labels.length) {
+            updateChart({
+              labels,
+              datasets: buildChartSeries(sliceRows, chartKeys, labels),
+              countryId: 410,
             });
           } else emptyChart();
           return;
