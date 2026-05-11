@@ -733,9 +733,23 @@ async function ensureMalaysiaRows() {
 
 const _sheetCache = new Map();
 /** In-memory sheet cache TTL so highlights can pick up newer Google Sheet rows without a full reload. */
-const SHEET_CACHE_TTL_MS = 30 * 1000;
+const SHEET_CACHE_TTL_MS = 15 * 1000;
 /** FX tab should refresh quickly after you edit rates in the sheet. */
 const CURRENCY_SHEET_CACHE_TTL_MS = 5 * 1000;
+
+/**
+ * Google `gviz/tq` CSV is often CDN-cached; `fetch(..., { cache: 'no-store' })` does not bypass that.
+ * Append a once-per-request query param so each fetch can see newly published sheet edits sooner.
+ * @param {string} url
+ * @returns {string}
+ */
+function googleSheetCsvFetchUrl(url) {
+  const u = String(url || '').trim();
+  if (!u) return u;
+  if (!/\/spreadsheets\/d\//.test(u) || !/\/gviz\/tq/i.test(u)) return u;
+  const sep = u.includes('?') ? '&' : '?';
+  return `${u}${sep}_cb=${Date.now()}`;
+}
 
 let _overviewByIdCache = null;
 let _overviewByIdCacheT = 0;
@@ -889,7 +903,7 @@ async function ensureCountryOverviewMapFromSheet() {
     _overviewByIdCacheT = now;
     return _overviewByIdCache;
   }
-  const res = await fetch(url, { cache: 'no-store' });
+  const res = await fetch(googleSheetCsvFetchUrl(url), { cache: 'no-store' });
   if (!res.ok) throw new Error(`Overview sheet ${res.status}`);
   const rows = parseCSV(await res.text(), { headerRowIndex: 0 });
   const map = parseCountryOverviewSheetRows(rows);
@@ -1271,7 +1285,7 @@ async function ensureSheetRows(url) {
   const hit = _sheetCache.get(url);
   const ttl = url.includes('sheet=Currency') ? CURRENCY_SHEET_CACHE_TTL_MS : SHEET_CACHE_TTL_MS;
   if (hit && now - hit.t < ttl) return hit.rows;
-  const res = await fetch(url, { cache: 'no-store' });
+  const res = await fetch(googleSheetCsvFetchUrl(url), { cache: 'no-store' });
   if (!res.ok) throw new Error(`Sheet fetch ${res.status}`);
   const text = await res.text();
   const headerIdx =
