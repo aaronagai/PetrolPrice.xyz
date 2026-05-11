@@ -618,6 +618,16 @@
       color: var(--term-fg-tertiary);
       font-size: 0.9rem;
     }
+    #country-search-menu .search-region-header{
+      padding: 10px 10px 0 10px;
+      margin: 0;
+      font-weight: 600;
+      font-size: 0.82rem;
+      letter-spacing: 0.01em;
+      color: var(--term-fg-tertiary);
+      user-select: none;
+      pointer-events: none;
+    }
     #info-title {
       text-decoration: none;
     }

@@ -1999,6 +1999,45 @@
       let activeIndex = -1;
       let lastCommittedLabel = '';
       let expandedCountryId = null;
+      const EXCLUDED_COUNTRY_IDS = new Set([496, 626]); // Mongolia + Timor-Leste
+
+      let _countryIdToRegionName = new Map();
+      let _regionIndexByName = new Map(); // preserves Overviews group order
+
+      function canonMarket(s) {
+        return normalizeSheetString(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+      }
+
+      async function loadRegionGrouping() {
+        if (_regionIndexByName.size || _countryIdToRegionName.size) return;
+        try {
+          const overRows = await ensureSheetRows(OVERVIEW_SHEET_URL);
+          if (!Array.isArray(overRows) || !overRows.length) return;
+
+          const nameToId = new Map(
+            Object.entries(COUNTRIES || {})
+              .map(([id, meta]) => [canonMarket(meta?.name), +id])
+              .filter(([, cid]) => Number.isFinite(cid)),
+          );
+
+          let idx = 0;
+          for (const r of overRows) {
+            const g = String(r.group ?? '').trim();
+            if (!g) continue;
+            if (!_regionIndexByName.has(g)) _regionIndexByName.set(g, idx++);
+          }
+
+          for (const r of overRows) {
+            const g = String(r.group ?? '').trim();
+            const market = r.market ?? '';
+            if (!g || !market) continue;
+            const cid = nameToId.get(canonMarket(market));
+            if (!Number.isFinite(cid)) continue;
+            if (EXCLUDED_COUNTRY_IDS.has(cid)) continue;
+            if (!_countryIdToRegionName.has(cid)) _countryIdToRegionName.set(cid, g);
+          }
+        } catch (_) {}
+      }
 
       function rowCountryId(r) {
         return +(r.countryId ?? r.id);
@@ -2009,6 +2048,7 @@
         for (const r of rows) {
           const dataId = rowCountryId(r);
           if (!COUNTRIES[dataId]) continue;
+          if (EXCLUDED_COUNTRY_IDS.has(dataId)) continue;
           const gk = r.searchGroupId != null ? +r.searchGroupId : dataId;
           if (r.searchGroupId != null && !COUNTRIES[gk]) continue;
           if (!m.has(gk)) m.set(gk, []);
@@ -2018,9 +2058,12 @@
           .map(([groupId, gRows]) => ({
             countryId: groupId,
             name: COUNTRIES[groupId]?.name || String(groupId),
+            regionName: _countryIdToRegionName.get(rowCountryId(gRows?.[0])) || 'other',
+            regionIdx:
+              _regionIndexByName.get(_countryIdToRegionName.get(rowCountryId(gRows?.[0])) || 'other') ?? 9999,
             rows: gRows.slice().sort((a, b) => String(a.label).localeCompare(String(b.label))),
           }))
-          .sort((a, b) => a.name.localeCompare(b.name));
+          .sort((a, b) => a.regionIdx - b.regionIdx || a.name.localeCompare(b.name));
       }
 
       window.__terminalSyncSearchCommittedLabel = function syncTerminalSearchCommittedLabel() {
@@ -2038,6 +2081,7 @@
       };
 
       await rebuildAll();
+      await loadRegionGrouping();
 
       function escAttr(s) {
         return String(s ?? '')
@@ -2141,7 +2185,12 @@
         const chevronSvg =
           '<svg class="search-item-dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
         const parts = [];
+        let lastRegion = null;
         for (const g of groups) {
+          if (g.regionName !== lastRegion) {
+            parts.push(`<div class="search-region-header" role="presentation">${escHtml(g.regionName)}</div>`);
+            lastRegion = g.regionName;
+          }
           if (g.rows.length > 1) {
             const isOpen = expandedCountryId === g.countryId;
             parts.push(
@@ -2244,7 +2293,11 @@
         } else if (!q || q === committed) {
           renderCountries(groups);
         } else {
-          const byCountry = groups.filter((g) => g.name.toLowerCase().includes(q));
+          const byCountry = groups.filter((g) => {
+            const gn = String(g.name ?? '').toLowerCase();
+            const rg = String(g.regionName ?? '').toLowerCase();
+            return gn.includes(q) || rg.includes(q);
+          });
           if (byCountry.length) {
             if (expandedCountryId != null && !byCountry.some((g) => g.countryId === expandedCountryId)) {
               expandedCountryId = null;

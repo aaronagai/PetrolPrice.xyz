@@ -20,7 +20,7 @@
   <link rel="preload" href="./assets/singapore-geo.json" as="fetch" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/shared.css" />
-  <link rel="stylesheet" href="assets/app.css?v=154" />
+  <link rel="stylesheet" href="assets/app.css?v=155" />
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
   <!-- styles: assets/app.css -->
@@ -1993,6 +1993,47 @@
       let lastCommittedLabel = '';
       /** In country-picker mode: which country’s region rows are expanded inline (`null` = none). */
       let expandedCountryId = null;
+      const EXCLUDED_COUNTRY_IDS = new Set([496, 626]); // Mongolia + Timor-Leste
+
+      let _countryIdToRegionName = new Map();
+      let _regionIndexByName = new Map(); // preserves Overviews sheet order
+
+      function canonMarket(s) {
+        return normalizeSheetString(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+      }
+
+      async function loadRegionGrouping() {
+        if (_regionIndexByName.size || _countryIdToRegionName.size) return;
+        try {
+          const overRows = await ensureSheetRows(OVERVIEW_SHEET_URL);
+          if (!Array.isArray(overRows) || !overRows.length) return;
+
+          const nameToId = new Map(
+            Object.entries(COUNTRIES || {})
+              .map(([id, meta]) => [canonMarket(meta?.name), +id])
+              .filter(([, cid]) => Number.isFinite(cid)),
+          );
+
+          /* Region order (first occurrence wins). */
+          let idx = 0;
+          for (const r of overRows) {
+            const g = String(r.group ?? '').trim();
+            if (!g) continue;
+            if (!_regionIndexByName.has(g)) _regionIndexByName.set(g, idx++);
+          }
+
+          /* Country → region mapping. */
+          for (const r of overRows) {
+            const g = String(r.group ?? '').trim();
+            const market = r.market ?? '';
+            if (!g || !market) continue;
+            const cid = nameToId.get(canonMarket(market));
+            if (!Number.isFinite(cid)) continue;
+            if (EXCLUDED_COUNTRY_IDS.has(cid)) continue;
+            if (!_countryIdToRegionName.has(cid)) _countryIdToRegionName.set(cid, g);
+          }
+        } catch (_) {}
+      }
 
       window.__appResetSearchInput = function appResetSearchInput() {
         lastCommittedLabel = '';
@@ -2006,18 +2047,23 @@
         for (const r of rows) {
           const dataId = +r.countryId;
           if (!COUNTRIES[dataId]) continue;
+          if (EXCLUDED_COUNTRY_IDS.has(dataId)) continue;
           const gk = r.searchGroupId != null ? +r.searchGroupId : dataId;
           if (r.searchGroupId != null && !COUNTRIES[gk]) continue;
           if (!m.has(gk)) m.set(gk, []);
           m.get(gk).push(r);
         }
-        return [...m.entries()]
+        const groups = [...m.entries()]
           .map(([groupId, gRows]) => ({
             countryId: groupId,
             name: COUNTRIES[groupId]?.name || String(groupId),
+            regionName: _countryIdToRegionName.get(+gRows?.[0]?.countryId) || 'other',
+            regionIdx: _regionIndexByName.get(_countryIdToRegionName.get(+gRows?.[0]?.countryId) || 'other') ?? 9999,
             rows: gRows.slice().sort((a, b) => String(a.label).localeCompare(String(b.label))),
           }))
-          .sort((a, b) => a.name.localeCompare(b.name));
+          .sort((a, b) => a.regionIdx - b.regionIdx || a.name.localeCompare(b.name));
+
+        return groups;
       }
 
       async function rebuildList() {
@@ -2071,7 +2117,12 @@
         const chevronSvg =
           '<svg class="search-item-dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
         const parts = [];
+        let lastRegion = null;
         for (const g of groups) {
+          if (g.regionName !== lastRegion) {
+            parts.push(`<div class="search-region-header" role="presentation">${escAttr(g.regionName)}</div>`);
+            lastRegion = g.regionName;
+          }
           if (g.rows.length > 1) {
             const isOpen = expandedCountryId === g.countryId;
             parts.push(
@@ -2114,7 +2165,11 @@
           return;
         }
 
-        const byCountry = groups.filter((g) => g.name.toLowerCase().includes(q));
+        const byCountry = groups.filter((g) => {
+          const gn = String(g.name ?? '').toLowerCase();
+          const rg = String(g.regionName ?? '').toLowerCase();
+          return gn.includes(q) || rg.includes(q);
+        });
         if (byCountry.length) {
           if (expandedCountryId != null && !byCountry.some((g) => g.countryId === expandedCountryId)) {
             expandedCountryId = null;
@@ -2274,6 +2329,7 @@
       }, true);
 
       await rebuildList();
+      await loadRegionGrouping();
     }
 
     function initChart(){

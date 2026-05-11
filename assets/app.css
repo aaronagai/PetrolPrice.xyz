@@ -314,6 +314,16 @@
       color: var(--text-muted);
       font-size: 0.9rem;
     }
+    .search-region-header{
+      padding: 10px 12px 0 12px;
+      margin: 0;
+      font-weight: 600;
+      font-size: 0.82rem;
+      letter-spacing: 0.01em;
+      color: var(--text-muted);
+      user-select: none;
+      pointer-events: none;
+    }
     .search-item-expand{
       display: flex;
       align-items: center;
