@@ -169,13 +169,13 @@
     .border-live { fill:none; stroke: var(--border-live); stroke-width: 1; pointer-events:none; }
     .border-live.selected { stroke: var(--border-live-selected); }
 
-    /* Top search */
+    /* Top search — above country/region bottom sheets (.app-dashboard-bottom-sheet z-index: 200). */
     .topbar{
       position: absolute;
       top: max(12px, env(safe-area-inset-top, 0px));
       left: max(12px, env(safe-area-inset-left, 0px));
       right: max(12px, env(safe-area-inset-right, 0px));
-      z-index: 10;
+      z-index: 210;
       display:flex;
       gap: 10px;
       align-items: center;
@@ -1273,11 +1273,12 @@
       }
     }
 
-    /* Export: IG story preview (9:16) — save via share sheet or download on tap */
+    /* Export: IG story preview (9:16) — save via share sheet or download on tap.
+       Above top chrome (.topbar / .app-dashboard-top z-index: 210) so the modal fully covers the app. */
     .export-story-modal{
       position: fixed;
       inset: 0;
-      z-index: 200;
+      z-index: 250;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1494,7 +1495,7 @@
     .app-dashboard-top{
       flex-shrink: 0;
       position: relative;
-      z-index: 30;
+      z-index: 210;
       display: flex;
       flex-direction: row;
       align-items: center;
@@ -1576,8 +1577,13 @@
     }
     .app-dashboard-search-row{
       position: relative;
-      z-index: 50;
+      flex-shrink: 0;
+      z-index: 1;
       margin: 10px 16px 8px;
+    }
+    /* Region search sheet is position:fixed — row must be a dashboard sibling (not inside scroll) to stack above it. */
+    .app-dashboard:has(#app-dashboard-region-search-sheet:not([hidden])) .app-dashboard-search-row{
+      z-index: 210;
     }
     .app-dashboard-search-row .search-field{
       width: 100%;
@@ -1778,11 +1784,13 @@
     .app-dashboard-bottom-sheet{
       position: fixed;
       inset: 0;
+      /* Below fixed top chrome (.topbar / .app-dashboard-top at 210). */
       z-index: 200;
     }
     .app-dashboard-bottom-sheet-backdrop{
       position: absolute;
       inset: 0;
+      z-index: 0;
       width: 100%;
       height: 100%;
       margin: 0;
