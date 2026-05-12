@@ -562,7 +562,7 @@
     }
 
     /*
-     * Bottom tab bar (flush to viewport bottom): full-width dark bar with slight top radius;
+     * Bottom tab bar (flush to viewport bottom): full-width dark bar, square top edge;
      * inactive tabs use high-contrast outline icons; active (and drag-preview) tab is a white
      * inner pill with orange label + icon. Drag hit-testing stays on .app-liquid-nav__pill
      * (direct children: .app-liquid-nav__item).
@@ -607,7 +607,7 @@
         max(0px, env(safe-area-inset-right, 0px))
         max(10px, env(safe-area-inset-bottom, 0px))
         max(0px, env(safe-area-inset-left, 0px));
-      border-radius: 16px 16px 0 0;
+      border-radius: 0;
       background: var(--liquid-nav-bar);
       border: 1px solid var(--liquid-nav-bar-keyline);
       border-bottom: none;
