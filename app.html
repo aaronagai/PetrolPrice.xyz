@@ -20,7 +20,8 @@
   <link rel="preload" href="./assets/singapore-geo.json" as="fetch" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/shared.css" />
-  <link rel="stylesheet" href="assets/app.css?v=165" />
+  <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
+  <link rel="stylesheet" href="assets/app.css?v=166" />
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
   <!-- styles: assets/app.css -->
@@ -240,7 +241,7 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="assets/config.js?v=sheet-1lMorb5F"></script>
   <script src="assets/utils.js?v=no-region-groups-1"></script>
-  <script src="assets/app-dashboard-core.js?v=148"></script>
+  <script src="assets/app-dashboard-core.js?v=149"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=123"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -1993,6 +1994,8 @@
       let lastCommittedLabel = '';
       /** In country-picker mode: which country’s region rows are expanded inline (`null` = none). */
       let expandedCountryId = null;
+      /** Bumps when a newer `renderCountries` run starts so stale async renders skip `menu.innerHTML`. */
+      let searchMenuRenderGen = 0;
       const EXCLUDED_COUNTRY_IDS = new Set([496, 626]); // Mongolia + Timor-Leste
 
       window.__appResetSearchInput = function appResetSearchInput() {
@@ -2054,6 +2057,48 @@
         return s.startsWith(p) ? s.slice(p.length) : s;
       }
 
+      function pickSuggestRowHtml(dto, usePctMetric) {
+        const x = dto.row;
+        const cid = x.countryId;
+        const flag = dto.iso2
+          ? `<span class="search-suggest-flag fi fi-${escAttr(dto.iso2)}" aria-hidden="true"></span>`
+          : `<span class="search-suggest-flag search-suggest-flag--ph" aria-hidden="true"></span>`;
+        const sub = dto.subLabel
+          ? `<div class="search-suggest-sub">${escAttr(dto.subLabel)}</div>`
+          : '';
+        const right = usePctMetric
+          ? `<span class="search-suggest-metric">${dto.pctHtml || '<span class="app-dsh-pct app-dsh-pct--na">—</span>'}</span>`
+          : `<span class="search-suggest-metric">${escAttr(dto.spotText || '—')}</span>`;
+        return `<div class="search-item search-item-pick search-item-suggest" role="option" data-country-id="${cid}" data-label="${escAttr(x.label)}" data-my-region="${escAttr(x.myRegion ?? '')}" data-id-city="${escAttr(x.idCity ?? '')}" data-la-province="${escAttr(x.laProvince ?? '')}" data-sg-provider="${x.sgProvider != null ? escAttr(x.sgProvider) : ''}" data-hk-provider="${x.hkProvider != null ? escAttr(x.hkProvider) : ''}" data-mm-region="${escAttr(x.mmRegion ?? '')}" data-vn-area="${escAttr(x.vnArea ?? '')}"><span class="search-suggest-left">${flag}<span class="search-suggest-text"><span class="search-suggest-primary">${escAttr(dto.primaryLabel)}</span>${sub}</span></span>${right}</div>`;
+      }
+
+      function renderSuggestSection(title, rows, usePct) {
+        const body =
+          rows && rows.length
+            ? rows.map((d) => pickSuggestRowHtml(d, usePct)).join('')
+            : '<div class="search-suggest-empty">No data yet</div>';
+        return `<div class="search-suggest-section" role="group" aria-label="${escAttr(title)}"><div class="search-suggest-head">${escAttr(title)}</div>${body}</div>`;
+      }
+
+      function renderSearchSuggestSections() {
+        const fn =
+          typeof window.getAppMapSearchSuggestionSlices === 'function'
+            ? window.getAppMapSearchSuggestionSlices
+            : null;
+        if (!fn) return '';
+        let slices;
+        try {
+          slices = fn();
+        } catch (_) {
+          return '';
+        }
+        if (slices == null) return '';
+        const a = renderSuggestSection('Cheapest', slices.cheapest, false);
+        const b = renderSuggestSection('Most expensive', slices.priciest, false);
+        const c = renderSuggestSection('Highest +% of the month', slices.monthUp, true);
+        return `<div class="search-suggest-wrap">${a}${b}${c}<div class="search-suggest-divider" role="separator" aria-hidden="true"></div></div>`;
+      }
+
       function pickRowHtmlApp(x, displayOverride, nested) {
         const cid = x.countryId;
         const shown = displayOverride != null ? escAttr(displayOverride) : escAttr(x.label);
@@ -2067,9 +2112,19 @@
           : '<div class="search-empty">No matches</div>';
       }
 
-      function renderCountries(groups) {
+      async function renderCountries(groups, opts) {
+        const myGen = ++searchMenuRenderGen;
+        const o = opts || {};
+        if (o.suggest && typeof window.ensureAppMapSearchPriceCache === 'function') {
+          try {
+            await window.ensureAppMapSearchPriceCache();
+          } catch (_) {}
+        }
+        if (myGen !== searchMenuRenderGen) return;
+        const wantSuggest = !!o.suggest && showsCountryPicker();
+        const suggestHtml = wantSuggest ? renderSearchSuggestSections() : '';
         if (!groups.length) {
-          menu.innerHTML = '<div class="search-empty">No matches</div>';
+          menu.innerHTML = suggestHtml || '<div class="search-empty">No matches</div>';
           return;
         }
         const chevronSvg =
@@ -2090,7 +2145,8 @@
             parts.push(pickRowHtmlApp(g.rows[0], g.name));
           }
         }
-        menu.innerHTML = parts.join('');
+        if (myGen !== searchMenuRenderGen) return;
+        menu.innerHTML = suggestHtml + parts.join('');
       }
 
       function showsCountryPicker() {
@@ -2114,7 +2170,7 @@
         }
 
         if (!q || q === committed) {
-          renderCountries(groups);
+          void renderCountries(groups, { suggest: true });
           return;
         }
 
@@ -2126,7 +2182,7 @@
           if (expandedCountryId != null && !byCountry.some((g) => g.countryId === expandedCountryId)) {
             expandedCountryId = null;
           }
-          renderCountries(byCountry);
+          void renderCountries(byCountry, { suggest: false });
           return;
         }
         expandedCountryId = null;
@@ -2216,11 +2272,17 @@
       }
       input.addEventListener('focus', () => {
         collapseSheetForSearch();
-        void rebuildList().then(() => {
-          expandedCountryId = null;
-          openMenu();
-          filter();
-        });
+        void rebuildList()
+          .then(() =>
+            typeof window.ensureAppMapSearchPriceCache === 'function'
+              ? window.ensureAppMapSearchPriceCache()
+              : Promise.resolve(),
+          )
+          .then(() => {
+            expandedCountryId = null;
+            openMenu();
+            filter();
+          });
       });
       input.addEventListener('click', () => {
         collapseSheetForSearch();
@@ -2271,16 +2333,29 @@
             window.__appCollapseSheetToMin();
           } catch (_) {}
         }
-        void rebuildList().then(() => {
-          expandedCountryId = null;
-          openMenu();
-          filter();
-          input.focus();
-          try { input.select(); } catch (_) {}
-        });
+        void rebuildList()
+          .then(() =>
+            typeof window.ensureAppMapSearchPriceCache === 'function'
+              ? window.ensureAppMapSearchPriceCache()
+              : Promise.resolve(),
+          )
+          .then(() => {
+            expandedCountryId = null;
+            openMenu();
+            filter();
+            input.focus();
+            try {
+              input.select();
+            } catch (_) {}
+          });
       }, true);
 
       await rebuildList();
+      if (typeof window.ensureAppMapSearchPriceCache === 'function') {
+        try {
+          await window.ensureAppMapSearchPriceCache();
+        } catch (_) {}
+      }
     }
 
     function initChart(){
@@ -2780,6 +2855,9 @@
       void loadAppCurrencyRates()
         .catch(() => {})
         .then(() => {
+          if (typeof window.ensureAppMapSearchPriceCache === 'function') {
+            void window.ensureAppMapSearchPriceCache().catch(() => {});
+          }
           let initialCid = 458;
           const fromQuery = __appReadInitialCidFromQuery();
           if (fromQuery != null) {

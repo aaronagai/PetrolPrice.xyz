@@ -264,6 +264,9 @@ var _dashboardSearchSuggestionsOpen = false;
 
 /** Rows per section in the dashboard region search suggestion panel (cheapest / priciest / top 1M %). */
 const DASHBOARD_SEARCH_SUGGESTIONS_PER_SECTION = 6;
+/** Map app (`app.html`) country search: trending rows per section (mid-grade + MY BUDI95; USD/L sort; 1M %). */
+const APP_MAP_SEARCH_SUGGESTIONS_PER_SECTION = 5;
+var _appMapSearchPriceCachePromise = null;
 var _dashboardPullToRefreshBound = false;
 var _dashboardPullToRefreshStartY = 0;
 var _dashboardPullToRefreshPulled = false;
@@ -1739,6 +1742,81 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
   return enriched;
 }
 
+/**
+ * Enriched rows for map search suggestions: same mid-grade column set as the dashboard default,
+ * always 1M % for the “top monthly %” strip (not the dashboard period picker).
+ */
+function buildAppMapSearchSuggestionEnrichedRows() {
+  if (!_dashboardDataCache) return [];
+  const { list: fullList, caches } = _dashboardDataCache;
+  const APP_SEARCH_EXCLUDED_IDS = new Set([496, 626]);
+  const list = fullList.filter((r) => {
+    const id = +r.countryId;
+    if (!Number.isFinite(id) || APP_SEARCH_EXCLUDED_IDS.has(id)) return false;
+    if (typeof COUNTRIES !== 'undefined' && COUNTRIES[id] && COUNTRIES[id].searchGroupOnly) return false;
+    return true;
+  });
+  const fuelPresets = ['mid'];
+  const rowJobs = list.flatMap((row) => {
+    const out = [];
+    fuelPresets.forEach((p) => {
+      if (p === 'mid' && +row.countryId === 458) {
+        out.push({ row, preset: 'mid' });
+        out.push({ row, preset: 'my_budi95' });
+      } else {
+        out.push({ row, preset: p });
+      }
+    });
+    return out;
+  });
+  let enriched = rowJobs.map((job, originalIndex) => {
+    const { row, preset } = job;
+    const meta = dashboardFuelMetaForRow(row, preset);
+    const displayLabel = dashboardRowDisplayLabel(row, preset);
+    const series = dashboardFilterSeries(row, caches);
+    const st = dashboardRowStats(series, meta.key, meta.sym, meta.dec);
+    const usdSort = dashboardLatestUsdForSort(series, meta.key, meta.sym);
+    return { row, originalIndex, st, usdSort, displayLabel, priceKey: meta.key, preset };
+  });
+  enriched = enriched.filter((e) => dashboardRowHasUsdSpot(e.st));
+  enriched = enriched.filter((e) => e.preset !== 'entry' || !dashboardEntryExcludedPriceKey(e.priceKey));
+  return enriched;
+}
+
+function appMapSearchSuggestionRowDto(e, rightMode) {
+  const primaryLabel = String(e.displayLabel != null ? e.displayLabel : e.row.label || '');
+  const subLabel = DASHBOARD_FUEL_DISPLAY_LABELS[e.preset] || '';
+  const iso2 = dashboardFlagIso2ForCountryId(e.row.countryId);
+  const spotText = e.st && e.st.spot != null ? String(e.st.spot) : '—';
+  const pctHtml =
+    rightMode === 'pct' ? dashboardPctCellHtml(dashboardPctForPeriod(e.st, 'm')) : '';
+  return { row: e.row, primaryLabel, subLabel, iso2, spotText, pctHtml };
+}
+
+/** @returns {{ cheapest: object[], priciest: object[], monthUp: object[] } | null} */
+function getAppMapSearchSuggestionSlices() {
+  if (!_dashboardDataCache) return null;
+  const base = buildAppMapSearchSuggestionEnrichedRows();
+  if (!base.length) return null;
+  const tie = (a, b) => a.originalIndex - b.originalIndex;
+  const cheapest = [...base]
+    .filter((e) => e.usdSort != null && Number.isFinite(e.usdSort))
+    .sort((a, b) => a.usdSort - b.usdSort || tie(a, b))
+    .slice(0, n)
+    .map((e) => appMapSearchSuggestionRowDto(e, 'usd'));
+  const priciest = [...base]
+    .filter((e) => e.usdSort != null && Number.isFinite(e.usdSort))
+    .sort((a, b) => b.usdSort - a.usdSort || tie(a, b))
+    .slice(0, n)
+    .map((e) => appMapSearchSuggestionRowDto(e, 'usd'));
+  const monthUp = [...base]
+    .filter((e) => e.st && e.st.m != null && Number.isFinite(e.st.m) && e.st.m > 0.0001)
+    .sort((a, b) => b.st.m - a.st.m || tie(a, b))
+    .slice(0, n)
+    .map((e) => appMapSearchSuggestionRowDto(e, 'pct'));
+  return { cheapest, priciest, monthUp };
+}
+
 function hideDashboardSearchSuggestions() {
   const panel = document.getElementById('app-dashboard-search-suggestions');
   if (!panel) return;
@@ -2610,6 +2688,36 @@ async function preloadDashboardCaches() {
     nswSnapshot,
   };
 }
+
+/**
+ * Warm the same `{ list, caches }` used by the all-regions dashboard so map search can rank
+ * mid-grade USD/L and 1M % without a second sheet pass. Safe to call from `app.html` only.
+ */
+async function ensureAppMapSearchPriceCache() {
+  if (_dashboardDataCache) return _dashboardDataCache;
+  if (!_appMapSearchPriceCachePromise) {
+    _appMapSearchPriceCachePromise = (async () => {
+      try {
+        const [, caches] = await Promise.all([
+          loadAppCurrencyRates().catch(() => {}),
+          preloadDashboardCaches(),
+        ]);
+        const list = await buildSearchRegionsList();
+        _dashboardDataCache = { list, caches };
+        return _dashboardDataCache;
+      } catch (e) {
+        console.warn('ensureAppMapSearchPriceCache', e);
+        return null;
+      }
+    })().finally(() => {
+      _appMapSearchPriceCachePromise = null;
+    });
+  }
+  return _appMapSearchPriceCachePromise;
+}
+
+window.ensureAppMapSearchPriceCache = ensureAppMapSearchPriceCache;
+window.getAppMapSearchSuggestionSlices = getAppMapSearchSuggestionSlices;
 
 async function loadAndRenderAppDashboard() {
   const tbody = document.getElementById('app-dashboard-tbody');

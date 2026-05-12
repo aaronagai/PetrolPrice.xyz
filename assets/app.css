@@ -262,7 +262,7 @@
       top: calc(100% + 8px);
       z-index: 50;
       display: none;
-      max-height: min(320px, calc(100dvh - 200px));
+      max-height: min(420px, calc(100dvh - 200px));
       overflow: auto;
       padding: 4px 0;
       margin: 0;
@@ -344,6 +344,84 @@
     .search-item-dropdown-icon{
       display: block;
       pointer-events: none;
+    }
+    .search-suggest-wrap{
+      padding: 2px 0 6px;
+    }
+    .search-suggest-section{
+      margin: 0 4px 10px;
+    }
+    .search-suggest-head{
+      padding: 6px 12px 4px;
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .search-suggest-empty{
+      padding: 6px 12px 4px;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+    .search-suggest-divider{
+      height: 1px;
+      margin: 4px 8px 8px;
+      background: color-mix(in srgb, var(--sheet-frost-stroke) 85%, transparent);
+    }
+    .search-item-suggest{
+      align-items: center;
+      gap: 10px;
+    }
+    .search-suggest-left{
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .search-suggest-flag{
+      flex-shrink: 0;
+      width: 1.15rem;
+      height: 0.82rem;
+      margin-top: 0.2rem;
+      border-radius: 2px;
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent);
+    }
+    .search-suggest-flag--ph{
+      display: inline-block;
+      background: color-mix(in srgb, var(--text-muted) 22%, transparent);
+    }
+    .search-suggest-text{
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .search-suggest-primary{
+      font-size: 0.9375rem;
+      font-weight: 400;
+      line-height: 1.25;
+    }
+    .search-suggest-sub{
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+    .search-suggest-metric{
+      flex-shrink: 0;
+      font-size: 0.8125rem;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      text-align: right;
+      max-width: 42%;
+    }
+    .search-item-suggest .search-suggest-metric .app-dsh-pct{
+      font-weight: 400;
     }
     button.topbar-home{
       appearance: none;
