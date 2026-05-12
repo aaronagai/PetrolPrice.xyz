@@ -312,7 +312,7 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="assets/config.js?v=sheet-1lMorb5F"></script>
   <script src="assets/utils.js?v=no-region-groups-1"></script>
-  <script src="assets/app-dashboard-core.js?v=158"></script>
+  <script src="assets/app-dashboard-core.js?v=159"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=124"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -2116,6 +2116,11 @@
       let filterDebounceT = 0;
       const openMenu = () => {
         open = true;
+        if (countrySearchPanel) {
+          try {
+            delete countrySearchPanel.dataset.ppxPullInsetSessionMaxH;
+          } catch (_) {}
+        }
         if (countrySearchSheet) {
           countrySearchSheet.hidden = false;
           countrySearchSheet.setAttribute('aria-hidden', 'false');
@@ -2137,6 +2142,11 @@
       };
       const closeMenu = () => {
         open = false;
+        if (countrySearchPanel) {
+          try {
+            delete countrySearchPanel.dataset.ppxPullInsetSessionMaxH;
+          } catch (_) {}
+        }
         if (countrySearchSheet) {
           countrySearchSheet.hidden = true;
           countrySearchSheet.setAttribute('aria-hidden', 'true');

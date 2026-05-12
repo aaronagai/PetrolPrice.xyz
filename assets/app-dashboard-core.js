@@ -22,10 +22,33 @@ function ppxSearchPullSheetHeightRange() {
   return { minH, maxH: Math.max(minH + 8, maxH) };
 }
 
+function ppxResolveSearchPullSheetForInset(panel) {
+  if (!panel || typeof panel.closest !== 'function') return null;
+  return panel.closest('.app-country-search-sheet, .app-dashboard-region-search-sheet');
+}
+
 function ppxSyncSearchPullSheetSideInset(panel) {
   if (!panel || typeof panel.getBoundingClientRect !== 'function') return;
   try {
-    const currentH = Math.round(panel.getBoundingClientRect().height);
+    const sheet = ppxResolveSearchPullSheetForInset(panel);
+    if (sheet && sheet.hidden) {
+      try {
+        delete panel.dataset.ppxPullInsetSessionMaxH;
+      } catch (_) {}
+      return;
+    }
+    const measuredH = Math.round(panel.getBoundingClientRect().height);
+    if (!Number.isFinite(measuredH) || measuredH < 1) return;
+    let prevMax = 0;
+    try {
+      const raw = panel.dataset.ppxPullInsetSessionMaxH;
+      if (raw != null && raw !== '') prevMax = Math.max(0, parseInt(raw, 10) || 0);
+    } catch (_) {}
+    const sessionH = Math.max(prevMax, measuredH);
+    try {
+      panel.dataset.ppxPullInsetSessionMaxH = String(sessionH);
+    } catch (_) {}
+    const currentH = sessionH;
     const { minH, maxH } = ppxSearchPullSheetHeightRange();
     const span = maxH - minH;
     const t = span <= 0 ? 1 : (currentH - minH) / span;
@@ -45,7 +68,12 @@ function ppxWireSearchPullSheetInsetLayout(panel, sheet) {
   if (!panel || panel.dataset.ppxPullInsetWired === '1') return;
   panel.dataset.ppxPullInsetWired = '1';
   const run = function () {
-    if (!sheet || sheet.hidden) return;
+    if (!sheet || sheet.hidden) {
+      try {
+        delete panel.dataset.ppxPullInsetSessionMaxH;
+      } catch (_) {}
+      return;
+    }
     ppxSyncSearchPullSheetSideInset(panel);
   };
   if (typeof ResizeObserver !== 'undefined') {
@@ -2104,6 +2132,12 @@ function wireDashboardRegionSearchSheetUiOnce() {
 
 function hideDashboardSearchSuggestions() {
   const sheet = document.getElementById('app-dashboard-region-search-sheet');
+  const panel = sheet && sheet.querySelector('.app-dashboard-region-search-sheet-panel');
+  if (panel) {
+    try {
+      delete panel.dataset.ppxPullInsetSessionMaxH;
+    } catch (_) {}
+  }
   if (sheet) {
     sheet.hidden = true;
     sheet.setAttribute('aria-hidden', 'true');
@@ -2125,11 +2159,16 @@ function showDashboardSearchSuggestions() {
   wireDashboardRegionSearchSheetUiOnce();
   const sheet = document.getElementById('app-dashboard-region-search-sheet');
   if (!sheet || !_dashboardDataCache) return;
+  const panel = sheet.querySelector('.app-dashboard-region-search-sheet-panel');
+  if (panel) {
+    try {
+      delete panel.dataset.ppxPullInsetSessionMaxH;
+    } catch (_) {}
+  }
   _dashboardRegionSearchSheetOpen = true;
   _dashboardSearchSuggestionsOpen = true;
   sheet.hidden = false;
   sheet.setAttribute('aria-hidden', 'false');
-  const panel = sheet.querySelector('.app-dashboard-region-search-sheet-panel');
   if (panel) {
     ppxWireSearchPullSheetInsetLayout(panel, sheet);
     requestAnimationFrame(function () {
