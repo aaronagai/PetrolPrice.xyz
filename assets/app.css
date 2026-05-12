@@ -562,32 +562,30 @@
     }
 
     /*
-     * Bottom tab bar (flush to viewport bottom): full-width bar (light = neutral charcoal strip
-     * on warm page bg; dark = slightly lifted gray vs --bg), square top edge. Inactive tabs use
-     * outline icons; active (and drag-preview) uses orange label + filled icon on the bar, with no
-     * decorative underline/glow. Tokens: --liquid-nav-* on .app-liquid-nav; dark
-     * overrides in prefers-color-scheme only (no data-theme toggle in app). Drag hit-testing
-     * stays on .app-liquid-nav__pill.
+     * Bottom tab bar (flush to viewport bottom): bar fill matches page (--bg), separated from
+     * content by a hairline top border; soft downward shadow only (no upward “lift” shadow).
+     * Inactive tabs use outline icons; active (and drag-preview) uses orange label + filled icon,
+     * no decorative underline/glow. Tokens: --liquid-nav-* on .app-liquid-nav; dark overrides in
+     * prefers-color-scheme only (no data-theme toggle in app). Drag hit-testing stays on
+     * .app-liquid-nav__pill.
      */
     .app-liquid-nav{
       view-transition-name: app-liquid-nav;
-      /* Light scheme: crisp neutral strip on warm #f1f1f0 page (see :root --bg). */
-      --liquid-nav-bar: #2a2a2f;
-      --liquid-nav-bar-keyline: rgba(255, 255, 255, 0.11);
-      --liquid-nav-bar-shadow:
-        0 -1px 0 rgba(0, 0, 0, 0.28),
-        0 -6px 22px rgba(0, 0, 0, 0.14);
+      /* Light: same surface as body; icons/hover use --text-derived tokens (not on-charcoal). */
+      --liquid-nav-bar: var(--bg);
+      --liquid-nav-bar-keyline: var(--hairline);
+      --liquid-nav-bar-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
       /* Muted copy on bar (reserved); tab labels are sr-hidden until active. */
-      --liquid-nav-on-bar-fg-muted: rgba(255, 255, 255, 0.78);
-      --liquid-nav-on-bar-icon: rgba(255, 255, 255, 0.96);
-      --liquid-nav-icon-inactive: rgba(255, 255, 255, 0.96);
-      --liquid-nav-hover-bg: rgba(255, 255, 255, 0.1);
-      --liquid-nav-press-bg: rgba(255, 255, 255, 0.07);
-      --liquid-nav-search-hover-bg: rgba(255, 255, 255, 0.12);
-      --liquid-nav-search-hover-fg: rgba(255, 255, 255, 0.99);
-      --liquid-nav-search-press-bg: rgba(255, 255, 255, 0.09);
-      --liquid-nav-focus-ring: rgba(255, 255, 255, 0.82);
-      --liquid-nav-search-focus-ring: rgba(255, 255, 255, 0.72);
+      --liquid-nav-on-bar-fg-muted: var(--muted);
+      --liquid-nav-on-bar-icon: color-mix(in srgb, var(--text) 88%, transparent);
+      --liquid-nav-icon-inactive: var(--icon-fg);
+      --liquid-nav-hover-bg: var(--menu-hover);
+      --liquid-nav-press-bg: rgba(0, 0, 0, 0.08);
+      --liquid-nav-search-hover-bg: rgba(0, 0, 0, 0.08);
+      --liquid-nav-search-hover-fg: var(--text);
+      --liquid-nav-search-press-bg: rgba(0, 0, 0, 0.06);
+      --liquid-nav-focus-ring: color-mix(in srgb, var(--text) 38%, transparent);
+      --liquid-nav-search-focus-ring: color-mix(in srgb, var(--text) 48%, transparent);
       --liquid-nav-active-fg: var(--orange);
       --liquid-nav-active-icon: var(--orange);
       position: fixed;
@@ -616,8 +614,8 @@
         max(16px, env(safe-area-inset-left, 0px));
       border-radius: 0;
       background: var(--liquid-nav-bar);
-      border: 1px solid var(--liquid-nav-bar-keyline);
-      border-bottom: none;
+      border: none;
+      border-top: 1px solid var(--liquid-nav-bar-keyline);
       box-shadow: var(--liquid-nav-bar-shadow);
       touch-action: manipulation;
     }
@@ -813,22 +811,20 @@
     }
     @media (prefers-color-scheme: dark) {
       .app-liquid-nav{
-        /* Lifted vs --bg #0c0c0c / --surface #1a1a1a: own slab, no milky halo. */
-        --liquid-nav-bar: #3a3a40;
-        --liquid-nav-bar-keyline: rgba(255, 255, 255, 0.1);
-        --liquid-nav-bar-shadow:
-          0 -1px 0 rgba(0, 0, 0, 0.65),
-          0 -8px 26px rgba(0, 0, 0, 0.48);
-        --liquid-nav-on-bar-fg-muted: rgba(255, 255, 255, 0.76);
-        --liquid-nav-on-bar-icon: rgba(255, 255, 255, 0.96);
-        --liquid-nav-icon-inactive: rgba(255, 255, 255, 0.96);
-        --liquid-nav-hover-bg: rgba(255, 255, 255, 0.12);
-        --liquid-nav-press-bg: rgba(255, 255, 255, 0.08);
-        --liquid-nav-search-hover-bg: rgba(255, 255, 255, 0.14);
-        --liquid-nav-search-hover-fg: #ffffff;
-        --liquid-nav-search-press-bg: rgba(255, 255, 255, 0.1);
-        --liquid-nav-focus-ring: rgba(255, 255, 255, 0.88);
-        --liquid-nav-search-focus-ring: rgba(255, 255, 255, 0.78);
+        /* Same fill as body --bg; hairline + mild downward shadow only. */
+        --liquid-nav-bar: var(--bg);
+        --liquid-nav-bar-keyline: var(--hairline);
+        --liquid-nav-bar-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+        --liquid-nav-on-bar-fg-muted: var(--muted);
+        --liquid-nav-on-bar-icon: color-mix(in srgb, var(--text) 90%, transparent);
+        --liquid-nav-icon-inactive: var(--icon-fg);
+        --liquid-nav-hover-bg: var(--menu-hover);
+        --liquid-nav-press-bg: rgba(255, 255, 255, 0.1);
+        --liquid-nav-search-hover-bg: rgba(255, 255, 255, 0.12);
+        --liquid-nav-search-hover-fg: var(--text);
+        --liquid-nav-search-press-bg: rgba(255, 255, 255, 0.08);
+        --liquid-nav-focus-ring: color-mix(in srgb, var(--text) 55%, transparent);
+        --liquid-nav-search-focus-ring: color-mix(in srgb, var(--text) 62%, transparent);
       }
     }
     @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))){
