@@ -1504,21 +1504,109 @@
     .app-dashboard-search-row .search-field{
       width: 100%;
       min-width: 0;
+      position: relative;
     }
-    /** Dashboard region search: flat strip (no frosted pill / outline like the map). */
-    .app-dashboard-search-row .app-dashboard-search.search{
+    .app-dashboard-search-suggestions{
+      margin-top: 2px;
+      padding: 8px 0 4px;
+    }
+    .app-dashboard-search-suggest-section + .app-dashboard-search-suggest-section{
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+    }
+    .app-dashboard-search-suggest-head{
+      margin-bottom: 6px;
+    }
+    .app-dashboard-search-suggest-title{
+      display: block;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .app-dashboard-search-suggest-list{
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .app-dashboard-search-suggest-empty{
+      font-size: 0.8125rem;
+      font-weight: 400;
+      color: var(--muted);
+      padding: 4px 0 6px;
+    }
+    .app-dashboard-search-suggest-item{
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       width: 100%;
-      max-width: 100%;
-      box-sizing: border-box;
-      height: auto;
-      min-height: 40px;
-      padding: 6px 0 8px;
-      border-radius: 0;
+      margin: 0;
+      padding: 7px 2px;
       border: none;
-      box-shadow: none;
+      border-radius: 8px;
       background: transparent;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font);
+      font-size: 0.875rem;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-dashboard-search-suggest-item:hover,
+    .app-dashboard-search-suggest-item:focus-visible{
+      background: color-mix(in srgb, var(--line) 45%, transparent);
+      outline: none;
+    }
+    .app-dashboard-search-suggest-item-main{
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .app-dashboard-search-suggest-item-main .app-dashboard-flag{
+      margin-top: 0.2em;
+    }
+    .app-dashboard-search-suggest-text{
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .app-dashboard-search-suggest-primary{
+      line-height: 1.25;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    .app-dashboard-search-suggest-sub{
+      margin-top: 2px;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+    .app-dashboard-search-suggest-value{
+      flex-shrink: 0;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+    .app-dashboard-search-suggest-value .app-dsh-pct{
+      font-weight: 500;
+    }
+    @keyframes app-dashboard-row-flash{
+      0%, 100%{ background-color: transparent; }
+      40%{ background-color: color-mix(in srgb, var(--orange) 20%, transparent); }
+    }
+    .app-dashboard-table tbody tr.app-dashboard-row.app-dashboard-row--flash{
+      animation: app-dashboard-row-flash 1.25s ease-out;
     }
     .app-dashboard-toolbar{
       position: relative;

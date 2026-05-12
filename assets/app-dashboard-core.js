@@ -259,6 +259,11 @@ var _dashboardSortBound = false;
 var _dashboardColumnHeadersBound = false;
 var _dashboardRegionSearchBound = false;
 var _dashboardRegionSearchDebounce = null;
+var _dashboardSearchSuggestHideTimer = null;
+var _dashboardSearchSuggestionsOpen = false;
+
+/** Rows per section in the dashboard region search suggestion panel (cheapest / priciest / top 1M %). */
+const DASHBOARD_SEARCH_SUGGESTIONS_PER_SECTION = 6;
 var _dashboardPullToRefreshBound = false;
 var _dashboardPullToRefreshStartY = 0;
 var _dashboardPullToRefreshPulled = false;
@@ -1650,10 +1655,237 @@ function readDashboardRegionSearchFromDom() {
   return { norm: t ? t.toLowerCase() : '', text: t };
 }
 
+/** Stable key for a dashboard table row (matches dedupe / suggestion targeting). */
+function dashboardEnrichedRowKey(e) {
+  const r = e.row;
+  const regionTag =
+    r.myRegion || r.sgProvider || r.hkProvider || r.idCity || r.laProvince || r.mmRegion || r.vnArea || '';
+  return `${r.countryId}|${regionTag}|${e.priceKey}`;
+}
+
+/**
+ * Build enriched dashboard rows with the same filters as the table, before sort.
+ * @param {string} searchNorm lowercase substring filter; use '' for the full visible set (suggestions).
+ */
+function buildDashboardEnrichedVisibleRows(searchNorm) {
+  if (!_dashboardDataCache) return [];
+  const { list: fullList, caches } = _dashboardDataCache;
+  let list = fullList;
+  const countryFilterIds = getDashboardCountryFilterIds();
+  if (countryFilterIds != null && countryFilterIds.length) {
+    const allow = new Set();
+    countryFilterIds.forEach((cid) => {
+      const id = +cid;
+      if (!Number.isFinite(id)) return;
+      const groupIds = DASHBOARD_COUNTRY_GROUPS[id];
+      if (groupIds && groupIds.length) groupIds.forEach((g) => allow.add(+g));
+      else allow.add(id);
+    });
+    list = list.filter((r) => allow.has(+r.countryId));
+  }
+  const fuelPresetsRaw = getDashboardFuelPresets() || ['mid'];
+  const fuelPresets = fuelPresetsRaw.includes('all') ? ['all'] : fuelPresetsRaw;
+  const rowJobs =
+    fuelPresets.length === 1 && fuelPresets[0] === 'all'
+      ? list.flatMap((row) => {
+          const jobs = DASHBOARD_FUEL_PRESETS_ALL.map((p) => ({ row, preset: p }));
+          if (+row.countryId === 458) jobs.push({ row, preset: 'my_budi95' });
+          return jobs;
+        })
+      : list.flatMap((row) => {
+          const out = [];
+          fuelPresets.forEach((p) => {
+            if (p === 'mid' && +row.countryId === 458) {
+              out.push({ row, preset: 'mid' });
+              out.push({ row, preset: 'my_budi95' });
+            } else {
+              out.push({ row, preset: p });
+            }
+          });
+          return out;
+        });
+
+  let enriched = rowJobs.map((job, originalIndex) => {
+    const { row, preset } = job;
+    const meta = dashboardFuelMetaForRow(row, preset);
+    const displayLabel = dashboardRowDisplayLabel(row, preset);
+    const series = dashboardFilterSeries(row, caches);
+    const st = dashboardRowStats(series, meta.key, meta.sym, meta.dec);
+    const usdSort = dashboardLatestUsdForSort(series, meta.key, meta.sym);
+    const pctSort = dashboardPctForPeriod(st, getDashboardPeriodKey());
+    return { row, originalIndex, st, usdSort, pctSort, displayLabel, priceKey: meta.key, preset };
+  });
+  enriched = enriched.filter((e) => dashboardRowHasUsdSpot(e.st));
+  enriched = enriched.filter((e) => e.preset !== 'entry' || !dashboardEntryExcludedPriceKey(e.priceKey));
+  if ((fuelPresets.length === 1 && fuelPresets[0] === 'all') || fuelPresets.length > 1) {
+    const seen = new Set();
+    enriched = enriched.filter((e) => {
+      const r = e.row;
+      const regionTag =
+        r.myRegion || r.sgProvider || r.hkProvider || r.idCity || r.laProvince || r.mmRegion || r.vnArea || '';
+      const key = `${r.countryId}|${regionTag}|${e.priceKey}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+  const norm = String(searchNorm || '').trim().toLowerCase();
+  if (norm) {
+    enriched = enriched.filter(function (e) {
+      const lab = String(e.displayLabel != null ? e.displayLabel : e.row.label || '').toLowerCase();
+      return lab.includes(norm);
+    });
+  }
+  return enriched;
+}
+
+function hideDashboardSearchSuggestions() {
+  const panel = document.getElementById('app-dashboard-search-suggestions');
+  if (!panel) return;
+  _dashboardSearchSuggestionsOpen = false;
+  panel.hidden = true;
+  panel.setAttribute('aria-hidden', 'true');
+}
+
+function showDashboardSearchSuggestions() {
+  const panel = document.getElementById('app-dashboard-search-suggestions');
+  if (!panel || !_dashboardDataCache) return;
+  _dashboardSearchSuggestionsOpen = true;
+  panel.hidden = false;
+  panel.setAttribute('aria-hidden', 'false');
+  renderDashboardSearchSuggestions();
+}
+
+function maybeToggleDashboardSearchSuggestionsFromInput() {
+  const input = document.getElementById('app-dashboard-region-search');
+  const panel = document.getElementById('app-dashboard-search-suggestions');
+  if (!input || !panel) return;
+  const q = String(input.value || '').trim();
+  if (q) {
+    hideDashboardSearchSuggestions();
+    return;
+  }
+  if (document.activeElement === input && _dashboardDataCache) showDashboardSearchSuggestions();
+  else hideDashboardSearchSuggestions();
+}
+
+function renderDashboardSearchSuggestions() {
+  const panel = document.getElementById('app-dashboard-search-suggestions');
+  if (!panel || !_dashboardDataCache) return;
+  const base = buildDashboardEnrichedVisibleRows('');
+  const n = DASHBOARD_SEARCH_SUGGESTIONS_PER_SECTION;
+  const tie = (a, b) => a.originalIndex - b.originalIndex;
+
+  const cheapest = [...base]
+    .filter((e) => e.usdSort != null && Number.isFinite(e.usdSort))
+    .sort((a, b) => a.usdSort - b.usdSort || tie(a, b))
+    .slice(0, n);
+
+  const priciest = [...base]
+    .filter((e) => e.usdSort != null && Number.isFinite(e.usdSort))
+    .sort((a, b) => b.usdSort - a.usdSort || tie(a, b))
+    .slice(0, n);
+
+  const topMonthUp = [...base]
+    .filter((e) => e.st && e.st.m != null && Number.isFinite(e.st.m) && e.st.m > 0.0001)
+    .sort((a, b) => b.st.m - a.st.m || tie(a, b))
+    .slice(0, n);
+
+  function fillSection(sectionEl, rows, valueKind) {
+    if (!sectionEl) return;
+    const listEl = sectionEl.querySelector('.app-dashboard-search-suggest-list');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+    if (!rows.length) {
+      const empty = document.createElement('div');
+      empty.className = 'app-dashboard-search-suggest-empty';
+      empty.textContent = 'No data for current filters';
+      listEl.appendChild(empty);
+      return;
+    }
+    rows.forEach(function (e) {
+      const labelText = String(e.displayLabel != null ? e.displayLabel : e.row.label || '');
+      const sub = DASHBOARD_FUEL_DISPLAY_LABELS[e.preset] || '';
+      const rowKey = dashboardEnrichedRowKey(e);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'app-dashboard-search-suggest-item';
+      btn.setAttribute('data-dashboard-row-key', rowKey);
+      btn.setAttribute('aria-label', `Filter table to ${labelText}`);
+
+      const left = document.createElement('div');
+      left.className = 'app-dashboard-search-suggest-item-main';
+      const flagEl = document.createElement('span');
+      flagEl.setAttribute('aria-hidden', 'true');
+      const iso2 = dashboardFlagIso2ForCountryId(e.row.countryId);
+      if (iso2) flagEl.className = `app-dashboard-flag fi fi-${iso2}`;
+      else {
+        flagEl.className = 'app-dashboard-flag app-dashboard-flag--placeholder';
+        flagEl.dataset.countryId = String(e.row.countryId != null ? e.row.countryId : '');
+      }
+      const textWrap = document.createElement('div');
+      textWrap.className = 'app-dashboard-search-suggest-text';
+      const prim = document.createElement('div');
+      prim.className = 'app-dashboard-search-suggest-primary';
+      prim.textContent = labelText;
+      textWrap.appendChild(prim);
+      if (sub) {
+        const sec = document.createElement('div');
+        sec.className = 'app-dashboard-search-suggest-sub';
+        sec.textContent = sub;
+        textWrap.appendChild(sec);
+      }
+      left.appendChild(flagEl);
+      left.appendChild(textWrap);
+
+      const right = document.createElement('div');
+      right.className = 'app-dashboard-search-suggest-value';
+      if (valueKind === 'pct') {
+        right.innerHTML = dashboardPctCellHtml(dashboardPctForPeriod(e.st, 'm'));
+      } else {
+        right.textContent = e.st && e.st.spot != null ? String(e.st.spot) : '—';
+      }
+
+      btn.appendChild(left);
+      btn.appendChild(right);
+      listEl.appendChild(btn);
+    });
+  }
+
+  fillSection(panel.querySelector('[data-suggest-section="cheapest"]'), cheapest, 'spot');
+  fillSection(panel.querySelector('[data-suggest-section="priciest"]'), priciest, 'spot');
+  fillSection(panel.querySelector('[data-suggest-section="month_up"]'), topMonthUp, 'pct');
+}
+
+function dashboardScrollToRowKey(rowKey) {
+  if (!rowKey) return;
+  const tbody = document.getElementById('app-dashboard-tbody');
+  if (!tbody) return;
+  let tr = null;
+  tbody.querySelectorAll('tr[data-dashboard-row-key]').forEach(function (r) {
+    if (!tr && r.getAttribute('data-dashboard-row-key') === rowKey) tr = r;
+  });
+  if (!tr) return;
+  try {
+    tr.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  } catch (_) {
+    try {
+      tr.scrollIntoView(true);
+    } catch (_) {}
+  }
+  tr.classList.add('app-dashboard-row--flash');
+  setTimeout(function () {
+    try {
+      tr.classList.remove('app-dashboard-row--flash');
+    } catch (_) {}
+  }, 1600);
+}
+
 function wireAppDashboardRegionSearch() {
   const input = document.getElementById('app-dashboard-region-search');
   if (!input || _dashboardRegionSearchBound) return;
   _dashboardRegionSearchBound = true;
+  const field = input.closest('.search-field');
 
   function scheduleRender() {
     if (_dashboardRegionSearchDebounce) clearTimeout(_dashboardRegionSearchDebounce);
@@ -1663,7 +1895,10 @@ function wireAppDashboardRegionSearch() {
     }, 200);
   }
 
-  input.addEventListener('input', scheduleRender);
+  input.addEventListener('input', function () {
+    maybeToggleDashboardSearchSuggestionsFromInput();
+    scheduleRender();
+  });
   input.addEventListener('change', function () {
     if (_dashboardDataCache) renderAppDashboardTbody();
   });
@@ -1674,6 +1909,47 @@ function wireAppDashboardRegionSearch() {
       if (_dashboardDataCache) renderAppDashboardTbody();
     }
   });
+
+  if (field) {
+    field.addEventListener('focusin', function (ev) {
+      if (ev.target !== input) return;
+      if (!String(input.value || '').trim() && _dashboardDataCache) showDashboardSearchSuggestions();
+    });
+    field.addEventListener('focusout', function () {
+      clearTimeout(_dashboardSearchSuggestHideTimer);
+      _dashboardSearchSuggestHideTimer = setTimeout(function () {
+        _dashboardSearchSuggestHideTimer = null;
+        if (!field.contains(document.activeElement)) hideDashboardSearchSuggestions();
+      }, 120);
+    });
+    const panel = document.getElementById('app-dashboard-search-suggestions');
+    if (panel && !panel.dataset.ppxSuggestUi) {
+      panel.dataset.ppxSuggestUi = '1';
+      panel.addEventListener('mousedown', function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest('.app-dashboard-search-suggest-item')) {
+          ev.preventDefault();
+        }
+      });
+      panel.addEventListener('click', function (ev) {
+        const btn = ev.target && ev.target.closest && ev.target.closest('.app-dashboard-search-suggest-item');
+        if (!btn) return;
+        const key = btn.getAttribute('data-dashboard-row-key');
+        const input = document.getElementById('app-dashboard-region-search');
+        const baseRows = buildDashboardEnrichedVisibleRows('');
+        const hit = baseRows.find((x) => dashboardEnrichedRowKey(x) === key);
+        const labelText = hit
+          ? String(hit.displayLabel != null ? hit.displayLabel : hit.row.label || '')
+          : '';
+        if (input && labelText) input.value = labelText;
+        hideDashboardSearchSuggestions();
+        if (_dashboardDataCache) renderAppDashboardTbody();
+        dashboardScrollToRowKey(key);
+        try {
+          if (input) input.blur();
+        } catch (_) {}
+      });
+    }
+  }
 }
 
 /** Mobile: pull down at top to reload the page. */
@@ -1735,23 +2011,7 @@ function renderAppDashboardTbody() {
   const statusEl = document.getElementById('app-dashboard-status');
   if (!tbody || !_dashboardDataCache) return;
   const { norm: regionSearchNorm, text: regionSearchText } = readDashboardRegionSearchFromDom();
-  const { list: fullList, caches } = _dashboardDataCache;
-  let list = fullList;
   const countryFilterIds = getDashboardCountryFilterIds();
-  if (countryFilterIds != null && countryFilterIds.length) {
-    const allow = new Set();
-    countryFilterIds.forEach((cid) => {
-      const id = +cid;
-      if (!Number.isFinite(id)) return;
-      const groupIds = DASHBOARD_COUNTRY_GROUPS[id];
-      if (groupIds && groupIds.length) groupIds.forEach((g) => allow.add(+g));
-      else allow.add(id);
-    });
-    list = list.filter((r) => allow.has(+r.countryId));
-  }
-  const period = getDashboardPeriodKey();
-  tbody.innerHTML = '';
-  const frag = document.createDocumentFragment();
   const fuelPresetsRaw = getDashboardFuelPresets() || ['mid'];
   const fuelPresets = fuelPresetsRaw.includes('all') ? ['all'] : fuelPresetsRaw;
   const fuelLabel =
@@ -1767,62 +2027,17 @@ function renderAppDashboardTbody() {
         ? `${dashboardCountryName(countryFilterIds[0])} only`
         : `${countryFilterIds.length} countries`;
 
-  const rowJobs =
-    fuelPresets.length === 1 && fuelPresets[0] === 'all'
-      ? list.flatMap((row) => {
-          const jobs = DASHBOARD_FUEL_PRESETS_ALL.map((p) => ({ row, preset: p }));
-          if (+row.countryId === 458) jobs.push({ row, preset: 'my_budi95' });
-          return jobs;
-        })
-      : list.flatMap((row) => {
-          const out = [];
-          fuelPresets.forEach((p) => {
-            if (p === 'mid' && +row.countryId === 458) {
-              out.push({ row, preset: 'mid' });
-              out.push({ row, preset: 'my_budi95' });
-            } else {
-              out.push({ row, preset: p });
-            }
-          });
-          return out;
-        });
-
-  let enriched = rowJobs.map((job, originalIndex) => {
-    const { row, preset } = job;
-    const meta = dashboardFuelMetaForRow(row, preset);
-    const displayLabel = dashboardRowDisplayLabel(row, preset);
-    const series = dashboardFilterSeries(row, caches);
-    const st = dashboardRowStats(series, meta.key, meta.sym, meta.dec);
-    const usdSort = dashboardLatestUsdForSort(series, meta.key, meta.sym);
-    const pctSort = dashboardPctForPeriod(st, period);
-    return { row, originalIndex, st, usdSort, pctSort, displayLabel, priceKey: meta.key, preset };
-  });
-  enriched = enriched.filter((e) => dashboardRowHasUsdSpot(e.st));
-  enriched = enriched.filter((e) => e.preset !== 'entry' || !dashboardEntryExcludedPriceKey(e.priceKey));
-  if ((fuelPresets.length === 1 && fuelPresets[0] === 'all') || fuelPresets.length > 1) {
-    const seen = new Set();
-    enriched = enriched.filter((e) => {
-      const r = e.row;
-      const regionTag =
-        r.myRegion || r.sgProvider || r.hkProvider || r.idCity || r.laProvince || r.mmRegion || r.vnArea || '';
-      const key = `${r.countryId}|${regionTag}|${e.priceKey}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  }
-  if (regionSearchNorm) {
-    enriched = enriched.filter(function (e) {
-      const lab = String(e.displayLabel != null ? e.displayLabel : e.row.label || '').toLowerCase();
-      return lab.includes(regionSearchNorm);
-    });
-  }
+  const period = getDashboardPeriodKey();
+  tbody.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  let enriched = buildDashboardEnrichedVisibleRows(regionSearchNorm);
   enriched.sort((a, b) => compareDashboardSortRows(a, b, sortMode));
 
   enriched.forEach((item, displayIdx) => {
     const { row, st, displayLabel } = item;
     const tr = document.createElement('tr');
     tr.className = 'app-dashboard-row';
+    tr.dataset.dashboardRowKey = dashboardEnrichedRowKey(item);
     tr.tabIndex = 0;
     tr.setAttribute('role', 'button');
     const labelText = String(displayLabel != null ? displayLabel : row.label || '');
@@ -1879,6 +2094,11 @@ function renderAppDashboardTbody() {
     const shown = enriched.length;
     const searchFrag = regionSearchText ? ` · matching "${regionSearchText}"` : '';
     statusEl.textContent = `${shown} regions · ${countryStatus} · ${fuelLabel} · sort: ${sortLabel}${searchFrag} · prices USD/L · sheet/API columns vary by market`;
+  }
+  if (_dashboardSearchSuggestionsOpen) {
+    try {
+      renderDashboardSearchSuggestions();
+    } catch (_) {}
   }
 }
 
@@ -2401,6 +2621,7 @@ async function loadAndRenderAppDashboard() {
   wireAppDashboardColumnHeaders();
   wireAppDashboardRegionSearch();
   wireAppDashboardPullToRefresh();
+  hideDashboardSearchSuggestions();
   tbody.innerHTML = '';
   if (statusEl) statusEl.textContent = 'Loading…';
   try {
@@ -2414,9 +2635,16 @@ async function loadAndRenderAppDashboard() {
     const list = await buildSearchRegionsList();
     _dashboardDataCache = { list, caches };
     renderAppDashboardTbody();
+    try {
+      const inp = document.getElementById('app-dashboard-region-search');
+      if (inp && document.activeElement === inp && !String(inp.value || '').trim()) {
+        showDashboardSearchSuggestions();
+      }
+    } catch (_) {}
   } catch (e) {
     console.error(e);
     _dashboardDataCache = null;
+    hideDashboardSearchSuggestions();
     tbody.innerHTML =
       '<tr><td colspan="4" class="app-dashboard-td app-dashboard-td--err">Could not load prices. Check connection and try again.</td></tr>';
     if (statusEl) statusEl.textContent = '';

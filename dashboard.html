@@ -20,7 +20,7 @@
   />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=163" />
+  <link rel="stylesheet" href="assets/app.css?v=164" />
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -53,6 +53,31 @@
               spellcheck="false"
               aria-label="Search regions by name"
             />
+          </div>
+          <div
+            id="app-dashboard-search-suggestions"
+            class="app-dashboard-search-suggestions"
+            hidden
+            aria-hidden="true"
+          >
+            <section class="app-dashboard-search-suggest-section" data-suggest-section="cheapest" aria-label="Cheapest spot prices">
+              <div class="app-dashboard-search-suggest-head">
+                <span class="app-dashboard-search-suggest-title">Cheapest</span>
+              </div>
+              <div class="app-dashboard-search-suggest-list" role="list"></div>
+            </section>
+            <section class="app-dashboard-search-suggest-section" data-suggest-section="priciest" aria-label="Most expensive spot prices">
+              <div class="app-dashboard-search-suggest-head">
+                <span class="app-dashboard-search-suggest-title">Most expensive</span>
+              </div>
+              <div class="app-dashboard-search-suggest-list" role="list"></div>
+            </section>
+            <section class="app-dashboard-search-suggest-section" data-suggest-section="month_up" aria-label="Highest month percent change">
+              <div class="app-dashboard-search-suggest-head">
+                <span class="app-dashboard-search-suggest-title">Highest +% (1M)</span>
+              </div>
+              <div class="app-dashboard-search-suggest-list" role="list"></div>
+            </section>
           </div>
         </div>
       </div>
@@ -439,7 +464,7 @@
 
   <script src="assets/config.js?v=sheet-1lMorb5F"></script>
   <script src="assets/utils.js?v=no-region-groups-1"></script>
-  <script src="assets/app-dashboard-core.js?v=147"></script>
+  <script src="assets/app-dashboard-core.js?v=148"></script>
   <script src="assets/app-settings.js?v=123"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
