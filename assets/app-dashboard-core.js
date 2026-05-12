@@ -2224,7 +2224,7 @@ function dashboardPriceMetaForRow(row) {
   if (cid === 158) return { key: 'ron95', sym: 'TWD', dec: 2 };
   if (cid === 392) return { key: 'ron90', sym: 'JPY', dec: 0 };
   if (cid === 410) return { key: 'gasoline', sym: 'KRW', dec: 0 };
-  if (cid === 344) return { key: 'premium_petrol', sym: 'HKD', dec: 2 };
+  if (cid === 344) return { key: 'standard_petrol', sym: 'HKD', dec: 2 };
   if (cid === 96) return { key: 'gasoline', sym: 'BND', dec: 2 };
   if (cid === 764) return { key: 'gasohol_95', sym: 'THB', dec: 2 };
   if (cid === 608) return { key: 'ron95', sym: 'PHP', dec: 2 };
@@ -2308,9 +2308,10 @@ function dashboardFuelMetaForRow(row, preset) {
   }
   if (cid === 344) {
     if (p === 'diesel' || p === 'premium_diesel') return { key: 'diesel', sym: 'HKD', dec: 2 };
-    if (p === 'entry') return { key: 'standard_petrol', sym: 'HKD', dec: 2 };
-    if (p === 'mid' || p === 'premium') return { key: 'premium_petrol', sym: 'HKD', dec: 2 };
-    return { key: 'premium_petrol', sym: 'HKD', dec: 2 };
+    /* Sheet: `standard_petrol` vs `premium_petrol` only — map dashboard mid/entry → standard, premium → premium. */
+    if (p === 'entry' || p === 'mid') return { key: 'standard_petrol', sym: 'HKD', dec: 2 };
+    if (p === 'premium') return { key: 'premium_petrol', sym: 'HKD', dec: 2 };
+    return { key: 'standard_petrol', sym: 'HKD', dec: 2 };
   }
   if (cid === 96) {
     if (p === 'diesel') return { key: 'diesel', sym: 'BND', dec: 2 };
@@ -2435,6 +2436,15 @@ function dashboardFuelTypeShortLabel(priceKey, countryId) {
     for (let i = 0; i < VIC_FUELS.length; i++) {
       const f = VIC_FUELS[i];
       if (f && f.key === k) return f.label;
+    }
+  }
+  if (cid === 344 && typeof HK_FUELS !== 'undefined') {
+    for (let i = 0; i < HK_FUELS.length; i++) {
+      const f = HK_FUELS[i];
+      if (!f || f.key !== k) continue;
+      if (k === 'standard_petrol') return 'Standard';
+      if (k === 'premium_petrol') return 'Premium';
+      return f.label;
     }
   }
   const lab = DASHBOARD_FUEL_TYPE_LABELS[k];
