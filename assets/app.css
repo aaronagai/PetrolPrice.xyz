@@ -1752,15 +1752,29 @@
     }
     .app-dashboard-country-option-flag{
       flex-shrink: 0;
+      align-self: center;
       width: 24px;
       height: 24px;
+      min-width: 24px;
+      min-height: 24px;
+      aspect-ratio: 1;
       border-radius: 50%;
+      overflow: hidden;
       box-sizing: border-box;
     }
+    /* flag-icons `.fi.fis` sets `width: 1em` (beats single class); lock a square box + circle clip */
     .app-dashboard-country-option-flag.fi{
-      overflow: hidden;
+      display: block;
+      line-height: 0;
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      min-height: 24px;
       background-size: cover;
       background-position: 50% 50%;
+    }
+    .app-dashboard-country-option-flag.fi::before{
+      display: none;
     }
     .app-dashboard-country-option-flag--spacer{
       pointer-events: none;
@@ -2122,16 +2136,29 @@
     }
     .app-dashboard-flag{
       flex-shrink: 0;
+      align-self: center;
       width: 14px;
       height: 14px;
+      min-width: 14px;
+      min-height: 14px;
+      aspect-ratio: 1;
       margin-top: 0.1em;
       border-radius: 50%;
+      overflow: hidden;
       box-sizing: border-box;
     }
     .app-dashboard-flag.fi{
-      overflow: hidden;
+      display: block;
+      line-height: 0;
+      width: 14px;
+      height: 14px;
+      min-width: 14px;
+      min-height: 14px;
       background-size: cover;
       background-position: 50% 50%;
+    }
+    .app-dashboard-flag.fi::before{
+      display: none;
     }
     .app-dashboard-flag--placeholder{
       background: color-mix(in srgb, var(--muted) 35%, var(--surface));
