@@ -134,6 +134,31 @@ function normalizeSheetString(s) {
 }
 
 /**
+ * Pretty label for Overviews `group` / region bucket in the country search menu (sheet values are often lowercase slugs).
+ * @param {string} raw
+ * @returns {string}
+ */
+function formatSearchRegionGroupLabel(raw) {
+  const k = normalizeSheetString(raw).toLowerCase();
+  const aliases = new Map([
+    ['sea', 'Southeast Asia'],
+    ['southeast asia', 'Southeast Asia'],
+    ['east asia', 'East Asia'],
+    ['south asia', 'South Asia'],
+    ['central asia', 'Central Asia'],
+    ['middle east', 'Middle East'],
+    ['other', 'Other'],
+  ]);
+  if (aliases.has(k)) return aliases.get(k);
+  if (!k) return 'Other';
+  return k
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
+
+/**
  * Singapore sheet: one date row then provider rows with blank date (and sometimes blank provider).
  * Forward-fill date and provider so each row is keyed for filtering by provider.
  */

@@ -239,7 +239,7 @@
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="assets/config.js?v=sheet-1lMorb5F"></script>
-  <script src="assets/utils.js?v=sheet-cdn-bust-1"></script>
+  <script src="assets/utils.js?v=region-label-1"></script>
   <script src="assets/app-dashboard-core.js?v=142"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=123"></script>
@@ -2120,7 +2120,13 @@
         let lastRegion = null;
         for (const g of groups) {
           if (g.regionName !== lastRegion) {
-            parts.push(`<div class="search-region-header" role="presentation">${escAttr(g.regionName)}</div>`);
+            parts.push(
+              `<div class="search-region-header" role="presentation">${escAttr(
+                typeof formatSearchRegionGroupLabel === 'function'
+                  ? formatSearchRegionGroupLabel(g.regionName)
+                  : g.regionName,
+              )}</div>`,
+            );
             lastRegion = g.regionName;
           }
           if (g.rows.length > 1) {
@@ -2168,7 +2174,11 @@
         const byCountry = groups.filter((g) => {
           const gn = String(g.name ?? '').toLowerCase();
           const rg = String(g.regionName ?? '').toLowerCase();
-          return gn.includes(q) || rg.includes(q);
+          const rgDisp =
+            typeof formatSearchRegionGroupLabel === 'function'
+              ? String(formatSearchRegionGroupLabel(g.regionName)).toLowerCase()
+              : rg;
+          return gn.includes(q) || rg.includes(q) || rgDisp.includes(q);
         });
         if (byCountry.length) {
           if (expandedCountryId != null && !byCountry.some((g) => g.countryId === expandedCountryId)) {
