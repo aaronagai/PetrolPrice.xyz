@@ -1926,6 +1926,8 @@ function syncDashboardRegionSearchSheetBody() {
   if (!q) {
     buckets.hidden = false;
     filtWrap.hidden = true;
+    const listEl = document.getElementById('app-dashboard-search-filtered-list');
+    if (listEl) listEl.innerHTML = '';
     renderDashboardSearchSuggestions();
   } else {
     buckets.hidden = true;

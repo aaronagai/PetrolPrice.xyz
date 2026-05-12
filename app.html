@@ -296,7 +296,7 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="assets/config.js?v=sheet-1lMorb5F"></script>
   <script src="assets/utils.js?v=no-region-groups-1"></script>
-  <script src="assets/app-dashboard-core.js?v=151"></script>
+  <script src="assets/app-dashboard-core.js?v=152"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=124"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -2050,7 +2050,7 @@
       const searchSuggestRoot = document.getElementById('app-map-search-suggestions');
       const searchBuckets = document.getElementById('app-country-search-sheet-buckets');
       let list = [];
-      /** When the field still shows the last picked label, reopening the menu lists all countries until the user types. */
+      /** When the field still shows the last picked label, the sheet still opens in “picker” mode until the user edits the text (only suggestion buckets, no full A–Z list). */
       let lastCommittedLabel = '';
       /** In country-picker mode: which country’s region rows are expanded inline (`null` = none). */
       let expandedCountryId = null;
@@ -2204,12 +2204,17 @@
           expandedCountryId = null;
           const items = list.filter((x) => x.label.toLowerCase().includes(q));
           renderFlat(items);
+          if (sheetMenu) sheetMenu.hidden = false;
           syncSearchSuggestBuckets();
           return;
         }
 
         if (!q || q === committed) {
-          renderCountries(groups);
+          /* Suggestions-only empty state: full grouped list (Malaysia chevrons, etc.) stays off-sheet until the user types. */
+          if (sheetMenu) {
+            sheetMenu.innerHTML = '';
+            sheetMenu.hidden = true;
+          }
           syncSearchSuggestBuckets();
           return;
         }
@@ -2223,12 +2228,14 @@
             expandedCountryId = null;
           }
           renderCountries(byCountry);
+          if (sheetMenu) sheetMenu.hidden = false;
           syncSearchSuggestBuckets();
           return;
         }
         expandedCountryId = null;
         const hits = list.filter((x) => x.label.toLowerCase().includes(q));
         renderFlat(hits);
+        if (sheetMenu) sheetMenu.hidden = false;
         syncSearchSuggestBuckets();
       }
 
