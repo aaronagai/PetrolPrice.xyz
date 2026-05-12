@@ -4,6 +4,54 @@
  */
 var _appCurrencyMult = null;
 
+/** Map + dashboard search pull-ups: `--pull-sheet-side-inset` tapers panel width by height (assets/app.css). */
+var PPX_SEARCH_PULL_SHEET_MIN_INSET_PX = 20;
+
+function ppxSearchPullSheetHeightRange() {
+  const vh = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
+  const minH = Math.round(vh * 0.25);
+  const maxH = Math.min(Math.round(vh * 0.92), 760);
+  return { minH, maxH: Math.max(minH + 8, maxH) };
+}
+
+function ppxSyncSearchPullSheetSideInset(panel) {
+  if (!panel || typeof panel.getBoundingClientRect !== 'function') return;
+  try {
+    const currentH = Math.round(panel.getBoundingClientRect().height);
+    const { minH, maxH } = ppxSearchPullSheetHeightRange();
+    const span = maxH - minH;
+    const t = span <= 0 ? 1 : (currentH - minH) / span;
+    const tc = Math.max(0, Math.min(1, t));
+    const inset = Math.round(PPX_SEARCH_PULL_SHEET_MIN_INSET_PX * (1 - tc));
+    panel.style.setProperty('--pull-sheet-side-inset', inset + 'px');
+    const rBase = 8;
+    const rExtra = 12;
+    const topR = Math.round(rBase + (rExtra * inset) / PPX_SEARCH_PULL_SHEET_MIN_INSET_PX);
+    panel.style.setProperty('--pull-sheet-top-radius', Math.max(rBase, Math.min(20, topR)) + 'px');
+  } catch (_) {}
+}
+
+window.__ppxSyncSearchPullSheetSideInset = ppxSyncSearchPullSheetSideInset;
+
+function ppxWireSearchPullSheetInsetLayout(panel, sheet) {
+  if (!panel || panel.dataset.ppxPullInsetWired === '1') return;
+  panel.dataset.ppxPullInsetWired = '1';
+  const run = function () {
+    if (!sheet || sheet.hidden) return;
+    ppxSyncSearchPullSheetSideInset(panel);
+  };
+  if (typeof ResizeObserver !== 'undefined') {
+    try {
+      const ro = new ResizeObserver(run);
+      ro.observe(panel);
+    } catch (_) {}
+  }
+  window.addEventListener('resize', run);
+  window.visualViewport?.addEventListener('resize', run);
+}
+
+window.__ppxWireSearchPullSheetInsetLayout = ppxWireSearchPullSheetInsetLayout;
+
 function labelVietnamArea(areaKey) {
   const a = normalizeSheetString(areaKey).toLowerCase();
   const m = /^area[_-]?(\d+)$/.exec(a);
@@ -1936,6 +1984,9 @@ function syncDashboardRegionSearchSheetBody() {
     filtWrap.hidden = false;
     renderDashboardSearchFilteredList();
   }
+  const sh = document.getElementById('app-dashboard-region-search-sheet');
+  const pnl = sh && sh.querySelector('.app-dashboard-region-search-sheet-panel');
+  if (pnl && sh && !sh.hidden) ppxSyncSearchPullSheetSideInset(pnl);
 }
 
 function renderDashboardSearchFilteredList() {
@@ -2082,6 +2133,13 @@ function showDashboardSearchSuggestions() {
   _dashboardSearchSuggestionsOpen = true;
   sheet.hidden = false;
   sheet.setAttribute('aria-hidden', 'false');
+  const panel = sheet.querySelector('.app-dashboard-region-search-sheet-panel');
+  if (panel) {
+    ppxWireSearchPullSheetInsetLayout(panel, sheet);
+    requestAnimationFrame(function () {
+      ppxSyncSearchPullSheetSideInset(panel);
+    });
+  }
   const openBtn = document.getElementById('app-dashboard-region-search-open');
   if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
   dashboardSheetsSyncBodyScroll();
