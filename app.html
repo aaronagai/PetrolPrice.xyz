@@ -67,9 +67,8 @@
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.3-4.3" />
           </svg>
-          <input id="country-search" type="search" placeholder="Search countries & regions" autocomplete="off" spellcheck="false" />
+          <input id="country-search" type="search" placeholder="Search countries & regions" autocomplete="off" spellcheck="false" aria-controls="country-search-sheet-menu" />
         </div>
-        <div class="search-menu" id="country-search-menu" role="listbox" aria-label="Country and region results"></div>
       </div>
       <button
         type="button"
@@ -139,6 +138,62 @@
             <canvas id="chart"></canvas>
           </div>
         </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="app-country-search-sheet"
+      class="app-country-search-sheet app-dashboard-bottom-sheet"
+      hidden
+      aria-hidden="true"
+    >
+      <button
+        type="button"
+        class="app-dashboard-bottom-sheet-backdrop"
+        id="app-country-search-sheet-backdrop"
+        tabindex="-1"
+        aria-label="Close search"
+      ></button>
+      <div
+        class="app-country-search-sheet-panel app-dashboard-bottom-sheet-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="app-country-search-sheet-title"
+      >
+        <div class="app-dashboard-bottom-sheet-handle" id="app-country-search-sheet-handle" role="presentation">
+          <span class="app-dashboard-bottom-sheet-handle-bar" aria-hidden="true"></span>
+        </div>
+        <h2 id="app-country-search-sheet-title" class="app-dashboard-bottom-sheet-title">Search</h2>
+        <div class="app-country-search-sheet-scroll">
+          <div id="app-country-search-sheet-buckets">
+            <div id="app-map-search-suggestions" class="app-dashboard-search-suggestions" aria-label="Featured regions">
+              <section class="app-dashboard-search-suggest-section" data-suggest-section="cheapest" aria-label="Cheapest spot prices">
+                <div class="app-dashboard-search-suggest-head">
+                  <span class="app-dashboard-search-suggest-title">Cheapest</span>
+                </div>
+                <div class="app-dashboard-search-suggest-list" role="list"></div>
+              </section>
+              <section class="app-dashboard-search-suggest-section" data-suggest-section="priciest" aria-label="Most expensive spot prices">
+                <div class="app-dashboard-search-suggest-head">
+                  <span class="app-dashboard-search-suggest-title">Most expensive</span>
+                </div>
+                <div class="app-dashboard-search-suggest-list" role="list"></div>
+              </section>
+              <section class="app-dashboard-search-suggest-section" data-suggest-section="month_up" aria-label="Highest month percent change">
+                <div class="app-dashboard-search-suggest-head">
+                  <span class="app-dashboard-search-suggest-title">Highest +% (1M)</span>
+                </div>
+                <div class="app-dashboard-search-suggest-list" role="list"></div>
+              </section>
+            </div>
+          </div>
+          <div
+            class="search-menu app-country-search-sheet-menu"
+            id="country-search-sheet-menu"
+            role="listbox"
+            aria-label="Country and region results"
+          ></div>
         </div>
       </div>
     </div>
@@ -241,9 +296,9 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="assets/config.js?v=sheet-1lMorb5F"></script>
   <script src="assets/utils.js?v=no-region-groups-1"></script>
-  <script src="assets/app-dashboard-core.js?v=149"></script>
+  <script src="assets/app-dashboard-core.js?v=151"></script>
   <script src="assets/app-map-openfreemap.js"></script>
-  <script src="assets/app-settings.js?v=123"></script>
+  <script src="assets/app-settings.js?v=124"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script>
     // COUNTRIES, COUNTRY_OVERVIEW_FALLBACK, OVERVIEW_SHEET_URL, ID_CITY_LONLAT, LA_PROVINCE_LONLAT, MY_REGIONS, TH/PH/KH/MM/VN/LA/VIC fuels — from config.js
@@ -1988,14 +2043,17 @@
 
     async function initSearch(){
       const input = document.getElementById('country-search');
-      const menu = document.getElementById('country-search-menu');
+      const countrySearchSheet = document.getElementById('app-country-search-sheet');
+      const sheetBackdrop = document.getElementById('app-country-search-sheet-backdrop');
+      const countrySearchHandle = document.getElementById('app-country-search-sheet-handle');
+      const sheetMenu = document.getElementById('country-search-sheet-menu');
+      const searchSuggestRoot = document.getElementById('app-map-search-suggestions');
+      const searchBuckets = document.getElementById('app-country-search-sheet-buckets');
       let list = [];
       /** When the field still shows the last picked label, reopening the menu lists all countries until the user types. */
       let lastCommittedLabel = '';
       /** In country-picker mode: which country’s region rows are expanded inline (`null` = none). */
       let expandedCountryId = null;
-      /** Bumps when a newer `renderCountries` run starts so stale async renders skip `menu.innerHTML`. */
-      let searchMenuRenderGen = 0;
       const EXCLUDED_COUNTRY_IDS = new Set([496, 626]); // Mongolia + Timor-Leste
 
       window.__appResetSearchInput = function appResetSearchInput() {
@@ -2036,10 +2094,25 @@
       }
       let open = false;
       let filterDebounceT = 0;
-      const openMenu = () => { open=true; menu.classList.add('open'); };
+      const openMenu = () => {
+        open = true;
+        if (countrySearchSheet) {
+          countrySearchSheet.hidden = false;
+          countrySearchSheet.setAttribute('aria-hidden', 'false');
+          try {
+            document.body.style.overflow = 'hidden';
+          } catch (_) {}
+        }
+      };
       const closeMenu = () => {
-        open=false;
-        menu.classList.remove('open');
+        open = false;
+        if (countrySearchSheet) {
+          countrySearchSheet.hidden = true;
+          countrySearchSheet.setAttribute('aria-hidden', 'true');
+          try {
+            document.body.style.overflow = '';
+          } catch (_) {}
+        }
         expandedCountryId = null;
         clearTimeout(filterDebounceT);
         filterDebounceT = 0;
@@ -2057,48 +2130,6 @@
         return s.startsWith(p) ? s.slice(p.length) : s;
       }
 
-      function pickSuggestRowHtml(dto, usePctMetric) {
-        const x = dto.row;
-        const cid = x.countryId;
-        const flag = dto.iso2
-          ? `<span class="search-suggest-flag fi fi-${escAttr(dto.iso2)}" aria-hidden="true"></span>`
-          : `<span class="search-suggest-flag search-suggest-flag--ph" aria-hidden="true"></span>`;
-        const sub = dto.subLabel
-          ? `<div class="search-suggest-sub">${escAttr(dto.subLabel)}</div>`
-          : '';
-        const right = usePctMetric
-          ? `<span class="search-suggest-metric">${dto.pctHtml || '<span class="app-dsh-pct app-dsh-pct--na">—</span>'}</span>`
-          : `<span class="search-suggest-metric">${escAttr(dto.spotText || '—')}</span>`;
-        return `<div class="search-item search-item-pick search-item-suggest" role="option" data-country-id="${cid}" data-label="${escAttr(x.label)}" data-my-region="${escAttr(x.myRegion ?? '')}" data-id-city="${escAttr(x.idCity ?? '')}" data-la-province="${escAttr(x.laProvince ?? '')}" data-sg-provider="${x.sgProvider != null ? escAttr(x.sgProvider) : ''}" data-hk-provider="${x.hkProvider != null ? escAttr(x.hkProvider) : ''}" data-mm-region="${escAttr(x.mmRegion ?? '')}" data-vn-area="${escAttr(x.vnArea ?? '')}"><span class="search-suggest-left">${flag}<span class="search-suggest-text"><span class="search-suggest-primary">${escAttr(dto.primaryLabel)}</span>${sub}</span></span>${right}</div>`;
-      }
-
-      function renderSuggestSection(title, rows, usePct) {
-        const body =
-          rows && rows.length
-            ? rows.map((d) => pickSuggestRowHtml(d, usePct)).join('')
-            : '<div class="search-suggest-empty">No data yet</div>';
-        return `<div class="search-suggest-section" role="group" aria-label="${escAttr(title)}"><div class="search-suggest-head">${escAttr(title)}</div>${body}</div>`;
-      }
-
-      function renderSearchSuggestSections() {
-        const fn =
-          typeof window.getAppMapSearchSuggestionSlices === 'function'
-            ? window.getAppMapSearchSuggestionSlices
-            : null;
-        if (!fn) return '';
-        let slices;
-        try {
-          slices = fn();
-        } catch (_) {
-          return '';
-        }
-        if (slices == null) return '';
-        const a = renderSuggestSection('Cheapest', slices.cheapest, false);
-        const b = renderSuggestSection('Most expensive', slices.priciest, false);
-        const c = renderSuggestSection('Highest +% of the month', slices.monthUp, true);
-        return `<div class="search-suggest-wrap">${a}${b}${c}<div class="search-suggest-divider" role="separator" aria-hidden="true"></div></div>`;
-      }
-
       function pickRowHtmlApp(x, displayOverride, nested) {
         const cid = x.countryId;
         const shown = displayOverride != null ? escAttr(displayOverride) : escAttr(x.label);
@@ -2107,24 +2138,16 @@
       }
 
       function renderFlat(items) {
-        menu.innerHTML = items.length
+        if (!sheetMenu) return;
+        sheetMenu.innerHTML = items.length
           ? items.map((x) => pickRowHtmlApp(x)).join('')
           : '<div class="search-empty">No matches</div>';
       }
 
-      async function renderCountries(groups, opts) {
-        const myGen = ++searchMenuRenderGen;
-        const o = opts || {};
-        if (o.suggest && typeof window.ensureAppMapSearchPriceCache === 'function') {
-          try {
-            await window.ensureAppMapSearchPriceCache();
-          } catch (_) {}
-        }
-        if (myGen !== searchMenuRenderGen) return;
-        const wantSuggest = !!o.suggest && showsCountryPicker();
-        const suggestHtml = wantSuggest ? renderSearchSuggestSections() : '';
+      function renderCountries(groups) {
+        if (!sheetMenu) return;
         if (!groups.length) {
-          menu.innerHTML = suggestHtml || '<div class="search-empty">No matches</div>';
+          sheetMenu.innerHTML = '<div class="search-empty">No matches</div>';
           return;
         }
         const chevronSvg =
@@ -2145,8 +2168,23 @@
             parts.push(pickRowHtmlApp(g.rows[0], g.name));
           }
         }
-        if (myGen !== searchMenuRenderGen) return;
-        menu.innerHTML = suggestHtml + parts.join('');
+        sheetMenu.innerHTML = parts.join('');
+      }
+
+      function syncSearchSuggestBuckets() {
+        if (!searchBuckets || !searchSuggestRoot) return;
+        const show = showsCountryPicker();
+        searchBuckets.hidden = !show;
+        if (!show) return;
+        if (typeof window.ensureAppMapSearchPriceCache === 'function') {
+          void window.ensureAppMapSearchPriceCache().then(() => {
+            if (typeof window.renderAppMapSearchSuggestionPanel === 'function') {
+              try {
+                window.renderAppMapSearchSuggestionPanel(searchSuggestRoot);
+              } catch (_) {}
+            }
+          });
+        }
       }
 
       function showsCountryPicker() {
@@ -2166,11 +2204,13 @@
           expandedCountryId = null;
           const items = list.filter((x) => x.label.toLowerCase().includes(q));
           renderFlat(items);
+          syncSearchSuggestBuckets();
           return;
         }
 
         if (!q || q === committed) {
-          void renderCountries(groups, { suggest: true });
+          renderCountries(groups);
+          syncSearchSuggestBuckets();
           return;
         }
 
@@ -2182,12 +2222,14 @@
           if (expandedCountryId != null && !byCountry.some((g) => g.countryId === expandedCountryId)) {
             expandedCountryId = null;
           }
-          void renderCountries(byCountry, { suggest: false });
+          renderCountries(byCountry);
+          syncSearchSuggestBuckets();
           return;
         }
         expandedCountryId = null;
         const hits = list.filter((x) => x.label.toLowerCase().includes(q));
         renderFlat(hits);
+        syncSearchSuggestBuckets();
       }
 
       function applyPickFromRowEl(it) {
@@ -2295,34 +2337,78 @@
           filter();
         }, 56);
       });
-      input.addEventListener('keydown', (e) => {
-        if (!open) return;
-        if (e.key === 'Escape' && expandedCountryId != null) {
-          expandedCountryId = null;
-          filter();
+      document.addEventListener(
+        'pointerdown',
+        (e) => {
+          if (!open) return;
+          if (countrySearchSheet && countrySearchSheet.contains(e.target)) return;
+          if (searchField && searchField.contains(e.target)) return;
+          closeMenu();
+        },
+        true,
+      );
+      if (countrySearchSheet) {
+        countrySearchSheet.addEventListener('mousedown', (e) => {
+          const t = e.target;
+          if (t && t.closest && t.closest('.app-dashboard-search-suggest-item, .app-map-search-suggest-pick')) {
+            e.preventDefault();
+          }
+        });
+        countrySearchSheet.addEventListener('pointerdown', (e) => {
+          if (!e.isPrimary) return;
+          const expand = e.target.closest('.search-item-expand');
+          if (expand) {
+            const id = +expand.getAttribute('data-expand');
+            expandedCountryId = expandedCountryId === id ? null : id;
+            filter();
+            e.preventDefault();
+            return;
+          }
+          const it = e.target.closest('.search-item-pick, .app-map-search-suggest-pick');
+          if (!it) return;
+          applyPickFromRowEl(it);
           e.preventDefault();
-        }
-      });
-      document.addEventListener('pointerdown', (e) => {
-        if (!open) return;
-        if (menu.contains(e.target) || (searchField && searchField.contains(e.target))) return;
-        closeMenu();
-      }, true);
-      menu.addEventListener('pointerdown', (e) => {
-        if (!e.isPrimary) return;
-        const expand = e.target.closest('.search-item-expand');
-        if (expand) {
-          const id = +expand.getAttribute('data-expand');
-          expandedCountryId = expandedCountryId === id ? null : id;
-          filter();
-          e.preventDefault();
-          return;
-        }
-        const it = e.target.closest('.search-item-pick');
-        if (!it) return;
-        applyPickFromRowEl(it);
-        e.preventDefault();
-      });
+        });
+      }
+      document.addEventListener(
+        'keydown',
+        (e) => {
+          if (!open) return;
+          if (e.key !== 'Escape') return;
+          if (expandedCountryId != null) {
+            expandedCountryId = null;
+            filter();
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          closeMenu();
+          try {
+            e.preventDefault();
+            e.stopPropagation();
+          } catch (_) {}
+        },
+        true,
+      );
+      if (sheetBackdrop) {
+        sheetBackdrop.addEventListener('click', () => {
+          closeMenu();
+        });
+      }
+      if (countrySearchHandle) {
+        countrySearchHandle.addEventListener('click', () => {
+          closeMenu();
+        });
+      }
+      window.__appCloseCountrySearchSheet = closeMenu;
+      const sheetScroller = document.getElementById('sheet-scroll');
+      sheetScroller?.addEventListener(
+        'scroll',
+        () => {
+          if (open) closeMenu();
+        },
+        { passive: true },
+      );
       document.addEventListener('keydown', (e) => {
         const isMacFind = (e.metaKey && !e.ctrlKey && (e.key === 'f' || e.key === 'F'));
         const isWinFind = (e.ctrlKey && !e.metaKey && (e.key === 'f' || e.key === 'F'));

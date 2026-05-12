@@ -20,7 +20,7 @@
   />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=165" />
+  <link rel="stylesheet" href="assets/app.css?v=166" />
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -53,31 +53,6 @@
               spellcheck="false"
               aria-label="Search regions by name"
             />
-          </div>
-          <div
-            id="app-dashboard-search-suggestions"
-            class="app-dashboard-search-suggestions"
-            hidden
-            aria-hidden="true"
-          >
-            <section class="app-dashboard-search-suggest-section" data-suggest-section="cheapest" aria-label="Cheapest spot prices">
-              <div class="app-dashboard-search-suggest-head">
-                <span class="app-dashboard-search-suggest-title">Cheapest</span>
-              </div>
-              <div class="app-dashboard-search-suggest-list" role="list"></div>
-            </section>
-            <section class="app-dashboard-search-suggest-section" data-suggest-section="priciest" aria-label="Most expensive spot prices">
-              <div class="app-dashboard-search-suggest-head">
-                <span class="app-dashboard-search-suggest-title">Most expensive</span>
-              </div>
-              <div class="app-dashboard-search-suggest-list" role="list"></div>
-            </section>
-            <section class="app-dashboard-search-suggest-section" data-suggest-section="month_up" aria-label="Highest month percent change">
-              <div class="app-dashboard-search-suggest-head">
-                <span class="app-dashboard-search-suggest-title">Highest +% (1M)</span>
-              </div>
-              <div class="app-dashboard-search-suggest-list" role="list"></div>
-            </section>
           </div>
         </div>
       </div>
@@ -198,6 +173,66 @@
         </table>
       </div>
       <p class="app-dashboard-foot" id="app-dashboard-status" aria-live="polite"></p>
+    </div>
+
+    <div
+      id="app-dashboard-region-search-sheet"
+      class="app-dashboard-region-search-sheet app-dashboard-bottom-sheet"
+      hidden
+      aria-hidden="true"
+    >
+      <button
+        type="button"
+        class="app-dashboard-bottom-sheet-backdrop"
+        id="app-dashboard-region-search-sheet-backdrop"
+        tabindex="-1"
+        aria-label="Close region search"
+      ></button>
+      <div
+        class="app-dashboard-region-search-sheet-panel app-dashboard-bottom-sheet-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="app-dashboard-region-search-sheet-title"
+      >
+        <div
+          class="app-dashboard-bottom-sheet-handle"
+          id="app-dashboard-region-search-sheet-handle"
+          role="presentation"
+        >
+          <span class="app-dashboard-bottom-sheet-handle-bar" aria-hidden="true"></span>
+        </div>
+        <h2 id="app-dashboard-region-search-sheet-title" class="app-dashboard-bottom-sheet-title">Search regions</h2>
+        <div class="app-dashboard-region-search-sheet-scroll">
+          <div id="app-dashboard-region-search-sheet-buckets">
+            <div id="app-dashboard-search-suggestions" class="app-dashboard-search-suggestions" aria-label="Featured regions">
+              <section class="app-dashboard-search-suggest-section" data-suggest-section="cheapest" aria-label="Cheapest spot prices">
+                <div class="app-dashboard-search-suggest-head">
+                  <span class="app-dashboard-search-suggest-title">Cheapest</span>
+                </div>
+                <div class="app-dashboard-search-suggest-list" role="list"></div>
+              </section>
+              <section class="app-dashboard-search-suggest-section" data-suggest-section="priciest" aria-label="Most expensive spot prices">
+                <div class="app-dashboard-search-suggest-head">
+                  <span class="app-dashboard-search-suggest-title">Most expensive</span>
+                </div>
+                <div class="app-dashboard-search-suggest-list" role="list"></div>
+              </section>
+              <section class="app-dashboard-search-suggest-section" data-suggest-section="month_up" aria-label="Highest month percent change">
+                <div class="app-dashboard-search-suggest-head">
+                  <span class="app-dashboard-search-suggest-title">Highest +% (1M)</span>
+                </div>
+                <div class="app-dashboard-search-suggest-list" role="list"></div>
+              </section>
+            </div>
+            <div id="app-dashboard-search-filtered-wrap" class="app-dashboard-search-filtered-wrap" hidden>
+              <div class="app-dashboard-search-suggest-head">
+                <span class="app-dashboard-search-suggest-title">Matching regions</span>
+              </div>
+              <div id="app-dashboard-search-filtered-list" class="app-dashboard-search-suggest-list" role="list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div
@@ -464,8 +499,8 @@
 
   <script src="assets/config.js?v=sheet-1lMorb5F"></script>
   <script src="assets/utils.js?v=no-region-groups-1"></script>
-  <script src="assets/app-dashboard-core.js?v=149"></script>
-  <script src="assets/app-settings.js?v=123"></script>
+  <script src="assets/app-dashboard-core.js?v=151"></script>
+  <script src="assets/app-settings.js?v=124"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       initAppSettingsSheet({

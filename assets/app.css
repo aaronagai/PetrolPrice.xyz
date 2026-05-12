@@ -1995,6 +1995,72 @@
       outline: 2px solid rgba(255, 106, 0, 0.45);
       outline-offset: 2px;
     }
+    /* Region search + map country search: tall bottom sheets (shared panel animation). */
+    .app-dashboard-region-search-sheet,
+    .app-country-search-sheet{
+      z-index: 200;
+    }
+    .app-dashboard-region-search-sheet-panel.app-dashboard-bottom-sheet-panel,
+    .app-country-search-sheet-panel.app-dashboard-bottom-sheet-panel{
+      max-height: min(92dvh, 760px);
+    }
+    .app-dashboard-region-search-sheet-scroll,
+    .app-country-search-sheet-scroll{
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 12px 4px;
+      padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    }
+    .app-dashboard-search-filtered-wrap{
+      margin-top: 4px;
+    }
+    .app-country-search-sheet-menu.search-menu{
+      position: relative;
+      left: auto;
+      right: auto;
+      top: auto;
+      z-index: 0;
+      display: block;
+      max-height: none;
+      margin-top: 8px;
+      border-radius: 14px;
+      border: 1px solid var(--sheet-frost-stroke);
+      background: color-mix(in srgb, var(--sheet-frost-fill) 92%, transparent);
+      backdrop-filter: blur(var(--sheet-frost-blur)) saturate(175%);
+      -webkit-backdrop-filter: blur(var(--sheet-frost-blur)) saturate(175%);
+      box-shadow: var(--shadow);
+    }
+    .app-country-search-sheet-menu .search-item:hover,
+    .app-country-search-sheet-menu .search-item:focus-visible,
+    .app-country-search-sheet-menu .search-item.active{
+      background: var(--menu-hover);
+      outline: none;
+      color: var(--text);
+    }
+    .app-country-search-sheet-menu .search-item:hover .search-item-chevron,
+    .app-country-search-sheet-menu .search-item:focus-visible .search-item-chevron,
+    .app-country-search-sheet-menu .search-item.active .search-item-chevron{
+      color: inherit;
+      opacity: 0.9;
+    }
+    @media (prefers-color-scheme: dark) {
+      .app-country-search-sheet-menu .search-item:hover,
+      .app-country-search-sheet-menu .search-item:focus-visible,
+      .app-country-search-sheet-menu .search-item.active{
+        color: #fff;
+      }
+    }
+    .app-country-search-sheet .app-dashboard-bottom-sheet-panel{
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .app-country-search-sheet .app-dashboard-bottom-sheet-title{
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
     /* Row-detail pull-up sheet — opens when a dashboard table row is tapped. The body
        is an iframe loading `app.html?cards=1&country=<id>` so the cards are
        byte-for-byte identical to the map view. The panel borrows the same frosted
