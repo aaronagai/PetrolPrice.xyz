@@ -2064,10 +2064,6 @@
       padding-left: 0;
       padding-right: 0;
     }
-    .app-country-search-sheet .app-dashboard-bottom-sheet-title{
-      padding-left: 20px;
-      padding-right: 20px;
-    }
 
     /* Row-detail pull-up sheet — opens when a dashboard table row is tapped. The body
        is an iframe loading `app.html?cards=1&country=<id>` so the cards are
