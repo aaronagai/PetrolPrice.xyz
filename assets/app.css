@@ -2082,6 +2082,15 @@
       padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
       padding-left: max(12px, env(safe-area-inset-left, 0px));
     }
+    body:has(.app-liquid-nav) .app-dashboard-region-search-sheet-scroll,
+    body:has(.app-liquid-nav) .app-country-search-sheet-scroll{
+      /* Nav (z-index 220) stacks above these sheets (z-index 200); match
+         `body:has(.app-liquid-nav) .app-dashboard-scroll` so the last row can scroll clear. */
+      padding-bottom: max(
+        16px,
+        calc(80px + env(safe-area-inset-bottom, 0px))
+      );
+    }
     .app-dashboard-search-filtered-wrap{
       margin-top: 4px;
     }
