@@ -585,6 +585,67 @@
         inset 0 1px 0 var(--glass-inset),
         inset 0 10px 28px -8px var(--liquid-nav-pill-inner-dim);
     }
+    .app-liquid-nav__bar{
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: min(calc(var(--liquid-nav-pill-max-width) + 76px), calc(100vw - 40px));
+      pointer-events: auto;
+    }
+    .app-liquid-nav__bar .app-liquid-nav__pill{
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: var(--liquid-nav-pill-max-width);
+      width: auto;
+    }
+    .app-liquid-nav__search{
+      flex: 0 0 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 12px 4px;
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 100vmax;
+      background: var(--liquid-nav-pill-bg);
+      color: var(--liquid-nav-label);
+      font-family: var(--font);
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      appearance: none;
+      -webkit-appearance: none;
+      touch-action: manipulation;
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      backdrop-filter: blur(12px) saturate(140%);
+      box-shadow:
+        var(--shadow),
+        inset 0 1px 0 var(--glass-inset),
+        inset 0 10px 28px -8px var(--liquid-nav-pill-inner-dim);
+      transition: background 0.22s ease, box-shadow 0.22s ease, color 0.18s ease, transform 0.12s ease;
+    }
+    .app-liquid-nav__search:hover{
+      color: color-mix(in srgb, var(--text) 78%, var(--muted));
+    }
+    .app-liquid-nav__search:active{
+      transform: scale(0.97);
+    }
+    .app-liquid-nav__search:focus-visible{
+      outline: 2px solid color-mix(in srgb, var(--text) 35%, transparent);
+      outline-offset: 2px;
+    }
+    .app-liquid-nav__search .app-liquid-nav__icon{
+      color: var(--liquid-nav-icon);
+    }
     .app-liquid-nav__pill::before{
       content: '';
       position: absolute;
@@ -763,6 +824,11 @@
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
       }
+      .app-liquid-nav__search{
+        background: var(--liquid-nav-pill-bg-opaque);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
       .app-liquid-nav__pill::before,
       .app-liquid-nav__pill::after{
         opacity: 0.25;
@@ -770,6 +836,14 @@
     }
     @media (prefers-reduced-transparency: reduce){
       .app-liquid-nav__pill{
+        transform: none;
+        background: var(--liquid-nav-pill-bg-opaque);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        border-color: var(--line);
+        box-shadow: var(--shadow);
+      }
+      .app-liquid-nav__search{
         transform: none;
         background: var(--liquid-nav-pill-bg-opaque);
         -webkit-backdrop-filter: none;
@@ -1463,10 +1537,6 @@
         margin-left: 12px;
         margin-right: 12px;
       }
-      .app-dashboard .app-dashboard-search-row{
-        margin-left: 12px;
-        margin-right: 12px;
-      }
       .app-dashboard .app-dsh-pct--up{ color: #16a34a; }
       .app-dashboard .app-dsh-pct--down{ color: #dc2626; }
       .app-dashboard .app-dashboard-td--err{
@@ -1568,6 +1638,16 @@
         font-size: var(--header-lockup-font-size-sm);
       }
     }
+    .app-dashboard-region-search-sheet-field{
+      flex-shrink: 0;
+      padding: 0 16px 10px;
+    }
+    .app-dashboard-region-search-sheet-field.search-field{
+      flex: none;
+      width: auto;
+      min-width: 0;
+      z-index: auto;
+    }
     .app-dashboard-scroll{
       flex: 1;
       min-height: 0;
@@ -1587,18 +1667,6 @@
     }
     .app-dashboard-scroll::-webkit-scrollbar-track{
       background: transparent;
-    }
-    .app-dashboard-search-row{
-      position: relative;
-      flex-shrink: 0;
-      /* Same band as .app-dashboard-top: fixed bottom sheets use z-index 200. */
-      z-index: 220;
-      margin: 10px 16px 8px;
-    }
-    .app-dashboard-search-row .search-field{
-      width: 100%;
-      min-width: 0;
-      position: relative;
     }
     .app-dashboard-search-suggestions{
       margin-top: 2px;

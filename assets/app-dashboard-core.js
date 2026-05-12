@@ -2018,10 +2018,22 @@ function wireDashboardRegionSearchSheetUiOnce() {
   _dashboardRegionSearchSheetUiBound = true;
   backdrop.addEventListener('click', function () {
     hideDashboardSearchSuggestions();
+    const openBtn = document.getElementById('app-dashboard-region-search-open');
+    if (openBtn) {
+      try {
+        openBtn.focus();
+      } catch (_) {}
+    }
   });
   if (handle) {
     handle.addEventListener('click', function () {
       hideDashboardSearchSuggestions();
+      const openBtn = document.getElementById('app-dashboard-region-search-open');
+      if (openBtn) {
+        try {
+          openBtn.focus();
+        } catch (_) {}
+      }
     });
   }
   document.addEventListener(
@@ -2029,6 +2041,12 @@ function wireDashboardRegionSearchSheetUiOnce() {
     function (ev) {
       if (ev.key !== 'Escape' || sheet.hidden) return;
       hideDashboardSearchSuggestions();
+      const openBtn = document.getElementById('app-dashboard-region-search-open');
+      if (openBtn) {
+        try {
+          openBtn.focus();
+        } catch (_) {}
+      }
       try {
         ev.preventDefault();
       } catch (_) {}
@@ -2043,6 +2061,14 @@ function hideDashboardSearchSuggestions() {
     sheet.hidden = true;
     sheet.setAttribute('aria-hidden', 'true');
   }
+  const openBtn = document.getElementById('app-dashboard-region-search-open');
+  if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+  const inp = document.getElementById('app-dashboard-region-search');
+  if (inp) {
+    try {
+      inp.blur();
+    } catch (_) {}
+  }
   _dashboardRegionSearchSheetOpen = false;
   _dashboardSearchSuggestionsOpen = false;
   dashboardSheetsSyncBodyScroll();
@@ -2056,6 +2082,8 @@ function showDashboardSearchSuggestions() {
   _dashboardSearchSuggestionsOpen = true;
   sheet.hidden = false;
   sheet.setAttribute('aria-hidden', 'false');
+  const openBtn = document.getElementById('app-dashboard-region-search-open');
+  if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
   dashboardSheetsSyncBodyScroll();
   syncDashboardRegionSearchSheetBody();
 }
@@ -2267,6 +2295,20 @@ function wireAppDashboardRegionSearch() {
       });
     }
   }
+
+  const openBtn = document.getElementById('app-dashboard-region-search-open');
+  if (openBtn && !openBtn.dataset.ppxDashSearchOpenBound) {
+    openBtn.dataset.ppxDashSearchOpenBound = '1';
+    openBtn.addEventListener('click', function () {
+      if (!_dashboardDataCache) return;
+      showDashboardSearchSuggestions();
+      window.setTimeout(function () {
+        try {
+          input.focus();
+        } catch (_) {}
+      }, 0);
+    });
+  }
 }
 
 /** Mobile: pull down at top to reload the page. */
@@ -2281,7 +2323,8 @@ function wireAppDashboardPullToRefresh() {
     try {
       const t = ev && ev.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return false;
-      if (t && typeof t.closest === 'function' && t.closest('.app-dashboard-toolbar, .app-dashboard-search-row')) return false;
+      if (t && typeof t.closest === 'function' && t.closest('.app-dashboard-toolbar, .app-dashboard-region-search-sheet-field'))
+        return false;
     } catch (_) {}
     return true;
   }

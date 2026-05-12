@@ -36,25 +36,6 @@
         </div>
       </div>
     </header>
-    <div class="app-dashboard-search-row" role="search">
-      <div class="app-dashboard-search-field search-field">
-        <div class="app-dashboard-search search">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-          <input
-            id="app-dashboard-region-search"
-            class="app-dashboard-search-input"
-            type="search"
-            placeholder="Search regions…"
-            autocomplete="off"
-            spellcheck="false"
-            aria-label="Search regions by name"
-          />
-        </div>
-      </div>
-    </div>
     <div class="app-dashboard-scroll">
       <div class="app-dashboard-toolbar">
         <div class="app-dashboard-toolbar-field">
@@ -202,6 +183,23 @@
           <span class="app-dashboard-bottom-sheet-handle-bar" aria-hidden="true"></span>
         </div>
         <h2 id="app-dashboard-region-search-sheet-title" class="app-dashboard-bottom-sheet-title">Search regions</h2>
+        <div class="app-dashboard-region-search-sheet-field search-field" role="search">
+          <div class="app-dashboard-search search">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="app-dashboard-region-search"
+              class="app-dashboard-search-input"
+              type="search"
+              placeholder="Search regions…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search regions by name"
+            />
+          </div>
+        </div>
         <div class="app-dashboard-region-search-sheet-scroll">
           <div id="app-dashboard-region-search-sheet-buckets">
             <div id="app-dashboard-search-suggestions" class="app-dashboard-search-suggestions" aria-label="Featured regions">
@@ -418,42 +416,60 @@
     </div>
   </div>
 
-  <nav class="app-liquid-nav" aria-label="Main navigation">
-    <div class="app-liquid-nav__pill">
-      <a href="app.html" class="app-liquid-nav__item">
+  <nav class="app-liquid-nav app-liquid-nav--dashboard-search" aria-label="Main navigation">
+    <div class="app-liquid-nav__bar">
+      <div class="app-liquid-nav__pill">
+        <a href="app.html" class="app-liquid-nav__item">
+          <span class="app-liquid-nav__icon-wrap" aria-hidden="true">
+            <svg class="app-liquid-nav__icon app-liquid-nav__icon--muted" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <ellipse cx="12" cy="12" rx="3.5" ry="9" stroke="currentColor" stroke-width="2" />
+              <path d="M3 12h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <svg class="app-liquid-nav__icon app-liquid-nav__icon--strong" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.25" />
+              <ellipse cx="12" cy="12" rx="3.5" ry="9" stroke="currentColor" stroke-width="2.25" />
+              <path d="M3 12h18" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="app-liquid-nav__label">Map</span>
+        </a>
+        <a href="dashboard.html" class="app-liquid-nav__item app-liquid-nav__item--active" aria-current="page">
+          <span class="app-liquid-nav__icon-wrap" aria-hidden="true">
+            <svg class="app-liquid-nav__icon app-liquid-nav__icon--muted" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M5 7h14M5 12h14M5 17h14"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg class="app-liquid-nav__icon app-liquid-nav__icon--strong" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="4" y="6" width="16" height="2.25" rx="1.125" fill="currentColor" />
+              <rect x="4" y="11" width="16" height="2.25" rx="1.125" fill="currentColor" />
+              <rect x="4" y="16" width="16" height="2.25" rx="1.125" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="app-liquid-nav__label">Dashboard</span>
+        </a>
+      </div>
+      <button
+        type="button"
+        id="app-dashboard-region-search-open"
+        class="app-liquid-nav__search"
+        aria-haspopup="dialog"
+        aria-controls="app-dashboard-region-search-sheet"
+        aria-expanded="false"
+      >
         <span class="app-liquid-nav__icon-wrap" aria-hidden="true">
-          <svg class="app-liquid-nav__icon app-liquid-nav__icon--muted" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
-            <ellipse cx="12" cy="12" rx="3.5" ry="9" stroke="currentColor" stroke-width="2" />
-            <path d="M3 12h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
-          <svg class="app-liquid-nav__icon app-liquid-nav__icon--strong" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.25" />
-            <ellipse cx="12" cy="12" rx="3.5" ry="9" stroke="currentColor" stroke-width="2.25" />
-            <path d="M3 12h18" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" />
+          <svg class="app-liquid-nav__icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
           </svg>
         </span>
-        <span class="app-liquid-nav__label">Map</span>
-      </a>
-      <a href="dashboard.html" class="app-liquid-nav__item app-liquid-nav__item--active" aria-current="page">
-        <span class="app-liquid-nav__icon-wrap" aria-hidden="true">
-          <svg class="app-liquid-nav__icon app-liquid-nav__icon--muted" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M5 7h14M5 12h14M5 17h14"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <svg class="app-liquid-nav__icon app-liquid-nav__icon--strong" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="4" y="6" width="16" height="2.25" rx="1.125" fill="currentColor" />
-            <rect x="4" y="11" width="16" height="2.25" rx="1.125" fill="currentColor" />
-            <rect x="4" y="16" width="16" height="2.25" rx="1.125" fill="currentColor" />
-          </svg>
-        </span>
-        <span class="app-liquid-nav__label">Dashboard</span>
-      </a>
+        <span class="app-liquid-nav__label">Search</span>
+      </button>
     </div>
   </nav>
 
@@ -499,7 +515,7 @@
 
   <script src="assets/config.js?v=sheet-1lMorb5F"></script>
   <script src="assets/utils.js?v=no-region-groups-1"></script>
-  <script src="assets/app-dashboard-core.js?v=153"></script>
+  <script src="assets/app-dashboard-core.js?v=154"></script>
   <script src="assets/app-settings.js?v=124"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
