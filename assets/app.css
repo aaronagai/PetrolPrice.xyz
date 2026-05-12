@@ -589,9 +589,7 @@
       bottom: 0;
       /* Above .app-dashboard (120) and above pull-up sheets (200); below export modal (250). */
       z-index: 220;
-      display: flex;
-      justify-content: stretch;
-      align-items: stretch;
+      display: block;
       pointer-events: none;
       padding: 0;
     }
@@ -826,7 +824,7 @@
     }
     @media (prefers-color-scheme: dark) {
       .app-liquid-nav{
-        /* Slightly elevated vs near-black page bg so the bar reads as its own surface. */
+        /* Contrast vs near-black page bg so the bar reads as its own surface. */
         --liquid-nav-bar: #3f3f44;
         --liquid-nav-bar-keyline: rgba(255, 255, 255, 0.175);
         --liquid-nav-bar-shadow: 0 -8px 32px rgba(0, 0, 0, 0.42);
@@ -2161,12 +2159,11 @@
       height: var(--dashboard-detail-sheet-h, 50vh);
       max-height: calc(100dvh - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       padding: 0;
-      /* The floating Map / Dashboard / Settings nav (z-index 220) hovers over the
-         panel's bottom strip. Pad the panel so the iframe's flex: 1 child shrinks
-         and stops above the nav, instead of letting the chart card's axis labels
-         sit underneath it. Padding lives on the panel (not the iframe scroll
-         container) so it works whether the cards overflow or not. */
-      padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+      /* Fixed bottom nav (z-index 220) covers the panel's bottom strip. Pad the panel
+         so the iframe's flex: 1 child shrinks and stops above the nav, instead of
+         letting the chart card's axis labels sit underneath it. Padding lives on the
+         panel (not the iframe scroll container) so it works whether the cards overflow or not. */
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
       overflow: hidden;
       border-radius: 26px 26px 0 0;
       border: 1px solid var(--sheet-frost-stroke);
@@ -2536,7 +2533,7 @@
     /* Settings (highlight USD toggle) */
     /* Settings pull-up sheet — rides on top of the shared .app-dashboard-bottom-sheet* base. */
     .app-settings-sheet{
-      /* Sit behind the liquid nav (z-index 220) so the nav pill remains tappable. */
+      /* Sit behind the bottom tab bar (z-index 220) so the bar stays tappable. */
       z-index: 130;
     }
     .app-settings-sheet .app-dashboard-bottom-sheet-panel{
@@ -2576,8 +2573,8 @@
       outline-offset: 2px;
     }
     .app-settings-sheet-body{
-      /* Extra bottom padding so content isn't tucked behind the liquid nav pill. */
-      padding: 6px 20px calc(120px + env(safe-area-inset-bottom, 0px));
+      /* Extra bottom padding so content clears the flush bottom tab bar. */
+      padding: 6px 20px calc(100px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
       gap: 18px;
