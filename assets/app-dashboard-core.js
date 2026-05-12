@@ -2072,7 +2072,6 @@ function wireDashboardRegionSearchSheetUiOnce() {
   if (_dashboardRegionSearchSheetUiBound) return;
   const sheet = document.getElementById('app-dashboard-region-search-sheet');
   const backdrop = document.getElementById('app-dashboard-region-search-sheet-backdrop');
-  const handle = document.getElementById('app-dashboard-region-search-sheet-handle');
   if (!sheet || !backdrop) return;
   _dashboardRegionSearchSheetUiBound = true;
   backdrop.addEventListener('click', function () {
@@ -2084,17 +2083,6 @@ function wireDashboardRegionSearchSheetUiOnce() {
       } catch (_) {}
     }
   });
-  if (handle) {
-    handle.addEventListener('click', function () {
-      hideDashboardSearchSuggestions();
-      const openBtn = document.getElementById('app-dashboard-region-search-open');
-      if (openBtn) {
-        try {
-          openBtn.focus();
-        } catch (_) {}
-      }
-    });
-  }
   document.addEventListener(
     'keydown',
     function (ev) {

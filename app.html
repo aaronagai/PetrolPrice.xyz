@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=188" />
+  <link rel="stylesheet" href="assets/app.css?v=189" />
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
   <!-- styles: assets/app.css -->
@@ -152,9 +152,6 @@
         aria-modal="true"
         aria-label="Country and region search"
       >
-        <div class="app-dashboard-bottom-sheet-handle" id="app-country-search-sheet-handle" role="presentation">
-          <span class="app-dashboard-bottom-sheet-handle-bar" aria-hidden="true"></span>
-        </div>
         <div class="app-country-search-sheet-query">
           <div class="search-field">
             <div class="search" aria-label="Search">
@@ -315,7 +312,7 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="assets/config.js?v=sheet-1lMorb5F"></script>
   <script src="assets/utils.js?v=no-region-groups-1"></script>
-  <script src="assets/app-dashboard-core.js?v=157"></script>
+  <script src="assets/app-dashboard-core.js?v=158"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=124"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -2069,7 +2066,6 @@
         ? countrySearchSheet.querySelector('.app-country-search-sheet-panel')
         : null;
       const sheetBackdrop = document.getElementById('app-country-search-sheet-backdrop');
-      const countrySearchHandle = document.getElementById('app-country-search-sheet-handle');
       const sheetMenu = document.getElementById('country-search-sheet-menu');
       const searchSuggestRoot = document.getElementById('app-map-search-suggestions');
       const searchBuckets = document.getElementById('app-country-search-sheet-buckets');
@@ -2458,12 +2454,6 @@
       );
       if (sheetBackdrop) {
         sheetBackdrop.addEventListener('click', () => {
-          closeMenu();
-          focusMapCountrySearchOpenButton();
-        });
-      }
-      if (countrySearchHandle) {
-        countrySearchHandle.addEventListener('click', () => {
           closeMenu();
           focusMapCountrySearchOpenButton();
         });
