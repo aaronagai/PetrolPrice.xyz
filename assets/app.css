@@ -289,6 +289,12 @@
       letter-spacing: 0.01em;
       color: var(--text);
     }
+    .search-field .search-menu .search-item.search-item-expand{
+      font-weight: 600;
+    }
+    .search-field .search-menu .search-item.search-item-pick{
+      font-weight: 400;
+    }
     .search-field .search-menu .search-item:hover,
     .search-field .search-menu .search-item:focus-visible,
     .search-field .search-menu .search-item.active{
@@ -313,17 +319,6 @@
       padding: 12px 14px;
       color: var(--text-muted);
       font-size: 0.9rem;
-    }
-    .search-region-header{
-      /* Match `.search-item` horizontal margin so headers line up with country rows. */
-      padding: 10px 12px 0 12px;
-      margin: 0 4px;
-      font-weight: 600;
-      font-size: 0.82rem;
-      letter-spacing: 0.01em;
-      color: var(--text-muted);
-      user-select: none;
-      pointer-events: none;
     }
     .search-item-expand{
       display: flex;
@@ -1707,18 +1702,6 @@
     .app-dashboard-country-sheet-list{
       padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     }
-    /* Non-interactive region bucket labels (Overviews `group`, same buckets as map search). */
-    .app-dashboard-country-region{
-      padding: 12px 16px 4px;
-      margin: 0;
-      font-weight: 600;
-      font-size: 0.82rem;
-      letter-spacing: 0.01em;
-      color: var(--text-muted);
-      user-select: none;
-      pointer-events: none;
-      border-bottom: 1px solid var(--hairline);
-    }
     .app-dashboard-sort-option,
     .app-dashboard-fuel-option,
     .app-dashboard-country-option{
@@ -1743,6 +1726,9 @@
       appearance: none;
       -webkit-appearance: none;
       -moz-appearance: none;
+    }
+    .app-dashboard-country-option{
+      font-weight: 400;
     }
     .app-dashboard-fuel-option[aria-selected='true']::after{
       content: '✓';

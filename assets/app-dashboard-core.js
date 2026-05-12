@@ -1020,30 +1020,9 @@ function getDashboardCountryFilterId() {
 }
 
 /**
- * Build country → raw `group` and group display order from the Overviews sheet (cached in `ensureSheetRows`).
- * Excludes Mongolia (496) and Timor-Leste (626), matching the map country picker.
- * @returns {Promise<{ countryIdToRegion: Map<number,string>, regionIndexByName: Map<string,number> }>}
+ * Fills the country bottom sheet: “All countries” then every selectable country A–Z.
  */
-async function loadDashboardOverviewCountryGrouping() {
-  const empty = { countryIdToRegion: new Map(), regionIndexByName: new Map() };
-  try {
-    if (typeof OVERVIEW_SHEET_URL === 'undefined' || typeof ensureSheetRows !== 'function') return empty;
-    if (typeof COUNTRIES === 'undefined' || !COUNTRIES) return empty;
-    const overRows = await ensureSheetRows(OVERVIEW_SHEET_URL);
-    if (!Array.isArray(overRows) || !overRows.length) return empty;
-    if (typeof parseOverviewRegionGroupingFromRows !== 'function') return empty;
-    const EXCLUDED_COUNTRY_IDS = new Set([496, 626]);
-    return parseOverviewRegionGroupingFromRows(overRows, COUNTRIES, EXCLUDED_COUNTRY_IDS);
-  } catch (_) {
-    return empty;
-  }
-}
-
-/**
- * Fills the country bottom sheet: “All countries”, then region headers (Southeast Asia, …) and options.
- * Depends on `preloadDashboardCaches()` (or any prior `ensureSheetRows(OVERVIEW_SHEET_URL)`) for warm fetch.
- */
-async function populateAppDashboardCountryMenu() {
+function populateAppDashboardCountryMenu() {
   const menu = document.getElementById('app-dashboard-country-menu');
   if (!menu) return;
 
@@ -1065,50 +1044,12 @@ async function populateAppDashboardCountryMenu() {
     return;
   }
 
-  const { countryIdToRegion, regionIndexByName } = await loadDashboardOverviewCountryGrouping();
-  const hasGrouping = countryIdToRegion.size > 0;
-
   const ids = Object.keys(COUNTRIES)
     .map((k) => +k)
-    .filter((id) => isDashboardSelectableCountryId(id));
+    .filter((id) => isDashboardSelectableCountryId(id))
+    .sort((a, b) => String(COUNTRIES[a].name).localeCompare(String(COUNTRIES[b].name)));
 
-  function regionSortKey(id) {
-    const raw = countryIdToRegion.get(id);
-    if (raw == null || String(raw).trim() === '') return '';
-    return String(raw).trim();
-  }
-
-  function regionOrder(id) {
-    return regionIndexByName.get(regionSortKey(id)) ?? 9999;
-  }
-
-  ids.sort((a, b) => {
-    if (hasGrouping) {
-      const rd = regionOrder(a) - regionOrder(b);
-      if (rd !== 0) return rd;
-    }
-    return String(COUNTRIES[a].name).localeCompare(String(COUNTRIES[b].name));
-  });
-
-  let lastRaw = null;
-  for (const id of ids) {
-    if (hasGrouping) {
-      const rw = regionSortKey(id);
-      if (rw !== lastRaw) {
-        lastRaw = rw;
-        const label =
-          typeof formatSearchRegionGroupLabel === 'function'
-            ? String(formatSearchRegionGroupLabel(rw) ?? '').trim()
-            : String(rw || '').trim();
-        if (label) {
-          const head = document.createElement('div');
-          head.className = 'app-dashboard-country-region';
-          head.setAttribute('role', 'presentation');
-          head.textContent = label;
-          frag.appendChild(head);
-        }
-      }
-    }
+  ids.forEach(function (id) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.setAttribute('role', 'option');
@@ -1116,7 +1057,7 @@ async function populateAppDashboardCountryMenu() {
     btn.setAttribute('data-country', String(id));
     btn.textContent = COUNTRIES[id].name;
     frag.appendChild(btn);
-  }
+  });
 
   menu.innerHTML = '';
   menu.appendChild(frag);
@@ -2448,7 +2389,7 @@ async function loadAndRenderAppDashboard() {
       loadAppCurrencyRates().catch(() => {}),
       preloadDashboardCaches(),
     ]);
-    await populateAppDashboardCountryMenu();
+    populateAppDashboardCountryMenu();
     wireAppDashboardCountryFilter();
     const list = await buildSearchRegionsList();
     _dashboardDataCache = { list, caches };
@@ -2460,7 +2401,7 @@ async function loadAndRenderAppDashboard() {
       '<tr><td colspan="4" class="app-dashboard-td app-dashboard-td--err">Could not load prices. Check connection and try again.</td></tr>';
     if (statusEl) statusEl.textContent = '';
     try {
-      await populateAppDashboardCountryMenu();
+      populateAppDashboardCountryMenu();
     } catch (_) {}
     try {
       wireAppDashboardCountryFilter();

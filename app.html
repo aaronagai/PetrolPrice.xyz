@@ -20,7 +20,7 @@
   <link rel="preload" href="./assets/singapore-geo.json" as="fetch" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/shared.css" />
-  <link rel="stylesheet" href="assets/app.css?v=158" />
+  <link rel="stylesheet" href="assets/app.css?v=159" />
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
   <!-- styles: assets/app.css -->
@@ -239,7 +239,7 @@
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="assets/config.js?v=sheet-1lMorb5F"></script>
-  <script src="assets/utils.js?v=no-other-region-1"></script>
+  <script src="assets/utils.js?v=no-region-groups-1"></script>
   <script src="assets/app-dashboard-core.js?v=142"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=123"></script>
@@ -1995,21 +1995,6 @@
       let expandedCountryId = null;
       const EXCLUDED_COUNTRY_IDS = new Set([496, 626]); // Mongolia + Timor-Leste
 
-      let _countryIdToRegionName = new Map();
-      let _regionIndexByName = new Map(); // preserves Overviews sheet order
-
-      async function loadRegionGrouping() {
-        if (_regionIndexByName.size || _countryIdToRegionName.size) return;
-        try {
-          const overRows = await ensureSheetRows(OVERVIEW_SHEET_URL);
-          if (!Array.isArray(overRows) || !overRows.length) return;
-          if (typeof parseOverviewRegionGroupingFromRows !== 'function') return;
-          const parsed = parseOverviewRegionGroupingFromRows(overRows, COUNTRIES, EXCLUDED_COUNTRY_IDS);
-          parsed.regionIndexByName.forEach((v, k) => _regionIndexByName.set(k, v));
-          parsed.countryIdToRegion.forEach((v, k) => _countryIdToRegionName.set(k, v));
-        } catch (_) {}
-      }
-
       window.__appResetSearchInput = function appResetSearchInput() {
         lastCommittedLabel = '';
         try {
@@ -2032,11 +2017,9 @@
           .map(([groupId, gRows]) => ({
             countryId: groupId,
             name: COUNTRIES[groupId]?.name || String(groupId),
-            regionName: _countryIdToRegionName.get(+gRows?.[0]?.countryId) || '',
-            regionIdx: _regionIndexByName.get(_countryIdToRegionName.get(+gRows?.[0]?.countryId) || '') ?? 9999,
             rows: gRows.slice().sort((a, b) => String(a.label).localeCompare(String(b.label))),
           }))
-          .sort((a, b) => a.regionIdx - b.regionIdx || a.name.localeCompare(b.name));
+          .sort((a, b) => a.name.localeCompare(b.name));
 
         return groups;
       }
@@ -2092,20 +2075,7 @@
         const chevronSvg =
           '<svg class="search-item-dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
         const parts = [];
-        let lastRegion = null;
         for (const g of groups) {
-          if (g.regionName !== lastRegion) {
-            lastRegion = g.regionName;
-            const headerText =
-              typeof formatSearchRegionGroupLabel === 'function'
-                ? String(formatSearchRegionGroupLabel(g.regionName) ?? '').trim()
-                : String(g.regionName ?? '').trim();
-            if (headerText) {
-              parts.push(
-                `<div class="search-region-header" role="presentation">${escAttr(headerText)}</div>`,
-              );
-            }
-          }
           if (g.rows.length > 1) {
             const isOpen = expandedCountryId === g.countryId;
             parts.push(
@@ -2150,12 +2120,7 @@
 
         const byCountry = groups.filter((g) => {
           const gn = String(g.name ?? '').toLowerCase();
-          const rg = String(g.regionName ?? '').toLowerCase();
-          const rgDisp =
-            typeof formatSearchRegionGroupLabel === 'function'
-              ? String(formatSearchRegionGroupLabel(g.regionName)).toLowerCase()
-              : rg;
-          return gn.includes(q) || rg.includes(q) || rgDisp.includes(q);
+          return gn.includes(q);
         });
         if (byCountry.length) {
           if (expandedCountryId != null && !byCountry.some((g) => g.countryId === expandedCountryId)) {
@@ -2316,7 +2281,6 @@
       }, true);
 
       await rebuildList();
-      await loadRegionGrouping();
     }
 
     function initChart(){
