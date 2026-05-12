@@ -699,6 +699,7 @@ const DASHBOARD_SORT_MODES = new Set([
 
 /** ISO 3166-1 alpha-2 for flag-icons (`fi fi-xx`), keyed by `COUNTRIES` id. */
 const DASHBOARD_COUNTRY_FLAG_ISO2 = {
+  36: 'au',
   458: 'my',
   702: 'sg',
   156: 'cn',
@@ -1030,9 +1031,16 @@ function populateAppDashboardCountryMenu() {
   const allBtn = document.createElement('button');
   allBtn.type = 'button';
   allBtn.setAttribute('role', 'option');
-  allBtn.className = 'app-dashboard-country-option';
+  allBtn.className = 'app-dashboard-country-option app-dashboard-country-option--all';
   allBtn.setAttribute('data-country', '');
-  allBtn.textContent = 'All countries';
+  const allSpacer = document.createElement('span');
+  allSpacer.className = 'app-dashboard-country-option-flag app-dashboard-country-option-flag--spacer';
+  allSpacer.setAttribute('aria-hidden', 'true');
+  const allLabel = document.createElement('span');
+  allLabel.className = 'app-dashboard-country-option-label';
+  allLabel.textContent = 'All countries';
+  allBtn.appendChild(allSpacer);
+  allBtn.appendChild(allLabel);
   frag.appendChild(allBtn);
 
   if (typeof COUNTRIES === 'undefined' || !COUNTRIES) {
@@ -1055,7 +1063,19 @@ function populateAppDashboardCountryMenu() {
     btn.setAttribute('role', 'option');
     btn.className = 'app-dashboard-country-option';
     btn.setAttribute('data-country', String(id));
-    btn.textContent = COUNTRIES[id].name;
+    const iso2 = dashboardFlagIso2ForCountryId(id);
+    const flag = document.createElement('span');
+    flag.setAttribute('aria-hidden', 'true');
+    if (iso2) {
+      flag.className = `app-dashboard-country-option-flag fi fi-${iso2} fis`;
+    } else {
+      flag.className = 'app-dashboard-country-option-flag app-dashboard-country-option-flag--placeholder';
+    }
+    const label = document.createElement('span');
+    label.className = 'app-dashboard-country-option-label';
+    label.textContent = COUNTRIES[id].name;
+    btn.appendChild(flag);
+    btn.appendChild(label);
     frag.appendChild(btn);
   });
 
