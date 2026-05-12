@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=184" />
+  <link rel="stylesheet" href="assets/app.css?v=187" />
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
   <!-- styles: assets/app.css -->
@@ -60,16 +60,7 @@
   <div class="app">
     <div class="map" id="map"></div>
 
-    <div class="topbar">
-      <div class="search-field">
-        <div class="search" aria-label="Search">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-          <input id="country-search" type="search" placeholder="Search countries & regions" autocomplete="off" spellcheck="false" aria-controls="country-search-sheet-menu" />
-        </div>
-      </div>
+    <div class="topbar topbar--map-actions">
       <button
         type="button"
         class="app-topbar-settings-btn"
@@ -156,13 +147,24 @@
         aria-label="Close search"
       ></button>
       <div
-        class="app-country-search-sheet-panel app-dashboard-bottom-sheet-panel"
+        class="app-country-search-sheet-panel app-dashboard-bottom-sheet-panel app-dashboard-bottom-sheet-panel--sheet-frost"
         role="dialog"
         aria-modal="true"
         aria-label="Country and region search"
       >
         <div class="app-dashboard-bottom-sheet-handle" id="app-country-search-sheet-handle" role="presentation">
           <span class="app-dashboard-bottom-sheet-handle-bar" aria-hidden="true"></span>
+        </div>
+        <div class="app-country-search-sheet-query">
+          <div class="search-field">
+            <div class="search" aria-label="Search">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input id="country-search" type="search" placeholder="Search countries & regions" autocomplete="off" spellcheck="false" aria-controls="country-search-sheet-menu" />
+            </div>
+          </div>
         </div>
         <div class="app-country-search-sheet-scroll">
           <div id="app-country-search-sheet-buckets">
@@ -313,7 +315,7 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="assets/config.js?v=sheet-1lMorb5F"></script>
   <script src="assets/utils.js?v=no-region-groups-1"></script>
-  <script src="assets/app-dashboard-core.js?v=154"></script>
+  <script src="assets/app-dashboard-core.js?v=155"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=124"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -2062,8 +2064,10 @@
       const input = document.getElementById('country-search');
       if (!input) return;
       const countrySearchOpenBtn = document.getElementById('app-map-country-search-open');
-      const offscreenSearchWrap = document.getElementById('app-country-search-offscreen');
       const countrySearchSheet = document.getElementById('app-country-search-sheet');
+      const countrySearchPanel = countrySearchSheet
+        ? countrySearchSheet.querySelector('.app-country-search-sheet-panel')
+        : null;
       const sheetBackdrop = document.getElementById('app-country-search-sheet-backdrop');
       const countrySearchHandle = document.getElementById('app-country-search-sheet-handle');
       const sheetMenu = document.getElementById('country-search-sheet-menu');
@@ -2122,6 +2126,16 @@
           try {
             document.body.style.overflow = 'hidden';
           } catch (_) {}
+        }
+        if (countrySearchPanel && countrySearchSheet && typeof window.__ppxWireSearchPullSheetInsetLayout === 'function') {
+          window.__ppxWireSearchPullSheetInsetLayout(countrySearchPanel, countrySearchSheet);
+        }
+        if (countrySearchPanel) {
+          window.requestAnimationFrame(() => {
+            if (typeof window.__ppxSyncSearchPullSheetSideInset === 'function') {
+              window.__ppxSyncSearchPullSheetSideInset(countrySearchPanel);
+            }
+          });
         }
         if (countrySearchOpenBtn) countrySearchOpenBtn.setAttribute('aria-expanded', 'true');
       };
@@ -2224,48 +2238,60 @@
       }
 
       function filter() {
-        const raw = (input.value || '').trim();
-        const q = raw.toLowerCase();
-        const committed = (lastCommittedLabel || '').trim().toLowerCase();
-        const groups = buildCountryGroups(list);
+        try {
+          const raw = (input.value || '').trim();
+          const q = raw.toLowerCase();
+          const committed = (lastCommittedLabel || '').trim().toLowerCase();
+          const groups = buildCountryGroups(list);
 
-        if (!showsCountryPicker()) {
-          expandedCountryId = null;
-          const items = list.filter((x) => x.label.toLowerCase().includes(q));
-          renderFlat(items);
-          if (sheetMenu) sheetMenu.hidden = false;
-          syncSearchSuggestBuckets();
-          return;
-        }
-
-        if (!q || q === committed) {
-          /* Suggestions-only empty state: full grouped list (Malaysia chevrons, etc.) stays off-sheet until the user types. */
-          if (sheetMenu) {
-            sheetMenu.innerHTML = '';
-            sheetMenu.hidden = true;
-          }
-          syncSearchSuggestBuckets();
-          return;
-        }
-
-        const byCountry = groups.filter((g) => {
-          const gn = String(g.name ?? '').toLowerCase();
-          return gn.includes(q);
-        });
-        if (byCountry.length) {
-          if (expandedCountryId != null && !byCountry.some((g) => g.countryId === expandedCountryId)) {
+          if (!showsCountryPicker()) {
             expandedCountryId = null;
+            const items = list.filter((x) => x.label.toLowerCase().includes(q));
+            renderFlat(items);
+            if (sheetMenu) sheetMenu.hidden = false;
+            syncSearchSuggestBuckets();
+            return;
           }
-          renderCountries(byCountry);
+
+          if (!q || q === committed) {
+            /* Suggestions-only empty state: full grouped list (Malaysia chevrons, etc.) stays off-sheet until the user types. */
+            if (sheetMenu) {
+              sheetMenu.innerHTML = '';
+              sheetMenu.hidden = true;
+            }
+            syncSearchSuggestBuckets();
+            return;
+          }
+
+          const byCountry = groups.filter((g) => {
+            const gn = String(g.name ?? '').toLowerCase();
+            return gn.includes(q);
+          });
+          if (byCountry.length) {
+            if (expandedCountryId != null && !byCountry.some((g) => g.countryId === expandedCountryId)) {
+              expandedCountryId = null;
+            }
+            renderCountries(byCountry);
+            if (sheetMenu) sheetMenu.hidden = false;
+            syncSearchSuggestBuckets();
+            return;
+          }
+          expandedCountryId = null;
+          const hits = list.filter((x) => x.label.toLowerCase().includes(q));
+          renderFlat(hits);
           if (sheetMenu) sheetMenu.hidden = false;
           syncSearchSuggestBuckets();
-          return;
+        } finally {
+          if (
+            countrySearchPanel &&
+            open &&
+            typeof window.__ppxSyncSearchPullSheetSideInset === 'function'
+          ) {
+            window.requestAnimationFrame(() => {
+              window.__ppxSyncSearchPullSheetSideInset(countrySearchPanel);
+            });
+          }
         }
-        expandedCountryId = null;
-        const hits = list.filter((x) => x.label.toLowerCase().includes(q));
-        renderFlat(hits);
-        if (sheetMenu) sheetMenu.hidden = false;
-        syncSearchSuggestBuckets();
       }
 
       function applyPickFromRowEl(it) {
@@ -2336,6 +2362,7 @@
         countrySearchOpenBtn.dataset.ppxMapSearchOpenBound = '1';
         countrySearchOpenBtn.addEventListener('click', () => {
           collapseSheetForSearch();
+          openMenu();
           window.setTimeout(() => {
             try {
               input.focus({ preventScroll: true });
@@ -2380,7 +2407,6 @@
         (e) => {
           if (!open) return;
           if (countrySearchSheet && countrySearchSheet.contains(e.target)) return;
-          if (offscreenSearchWrap && offscreenSearchWrap.contains(e.target)) return;
           if (countrySearchOpenBtn && countrySearchOpenBtn.contains(e.target)) return;
           closeMenu();
         },
@@ -2461,6 +2487,7 @@
             window.__appCollapseSheetToMin();
           } catch (_) {}
         }
+        openMenu();
         window.setTimeout(() => {
           try {
             input.focus({ preventScroll: true });
