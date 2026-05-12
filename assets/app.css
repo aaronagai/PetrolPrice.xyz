@@ -534,21 +534,25 @@
     }
 
     /*
-     * Floating tab bar: frosted pill — backdrop blur + opaque color-mix so scroll/sheet
-     * content behind reads soft without weakening tap targets (hits on .app-liquid-nav__pill).
+     * Floating tab bar: solid brand-blue capsule; inactive tabs are outline icons on the bar;
+     * active (and drag-preview) tab is a raised light/dark inner pill with orange label + icon.
+     * Drag hit-testing stays on .app-liquid-nav__pill (direct children: .app-liquid-nav__item).
      */
     .app-liquid-nav{
       view-transition-name: app-liquid-nav;
-      --liquid-nav-pill-max-width: 400px;
-      --liquid-nav-pill-bg-opaque: var(--surface);
-      --liquid-nav-pill-bg: color-mix(in srgb, var(--liquid-nav-pill-bg-opaque) 78%, transparent);
-      --liquid-nav-pill-inner-dim: rgba(0, 0, 0, 0.14);
-      --liquid-nav-active-bg: rgba(0, 0, 0, 0.07);
+      --liquid-nav-bar: #116deb;
+      --liquid-nav-bar-keyline: rgba(255, 255, 255, 0.16);
+      --liquid-nav-bar-shadow: 0 10px 28px rgba(15, 45, 94, 0.26);
+      --liquid-nav-on-bar-icon: rgba(255, 255, 255, 0.92);
+      --liquid-nav-active-pill-bg: #ffffff;
+      --liquid-nav-active-pill-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.1),
+        0 1px 2px rgba(0, 0, 0, 0.06);
+      --liquid-nav-active-pill-keyline: rgba(0, 0, 0, 0.07);
       --liquid-nav-active-fg: var(--orange);
       --liquid-nav-active-icon: var(--orange);
-      --liquid-nav-icon-hole: rgba(255, 255, 255, 0.9);
-      --liquid-nav-label: color-mix(in srgb, var(--muted) 88%, var(--text));
-      --liquid-nav-icon: var(--icon-fg);
+      --liquid-nav-icon-inactive: var(--liquid-nav-on-bar-icon);
+      --liquid-nav-bar-max-width: 520px;
       position: fixed;
       left: 0;
       right: 0;
@@ -558,124 +562,95 @@
       display: flex;
       justify-content: center;
       pointer-events: none;
-      padding: 0 20px max(18px, calc(6px + env(safe-area-inset-bottom, 0px)));
-    }
-    .app-liquid-nav__pill{
-      position: relative;
-      isolation: isolate;
-      transform: translate3d(0, -6px, 0);
-      pointer-events: auto;
-      /* pan-x made taps unreliable (browser treats slight horizontal movement as pan, no click). */
-      touch-action: manipulation;
-      display: flex;
-      flex-direction: row;
-      align-items: stretch;
-      justify-content: space-evenly;
-      gap: 2px;
-      width: 100%;
-      max-width: min(var(--liquid-nav-pill-max-width), calc(100vw - 40px));
-      padding: 5px 7px;
-      border-radius: 100vmax;
-      border: 1px solid var(--line);
-      background: var(--liquid-nav-pill-bg);
-      -webkit-backdrop-filter: blur(12px) saturate(140%);
-      backdrop-filter: blur(12px) saturate(140%);
-      box-shadow:
-        var(--shadow),
-        inset 0 1px 0 var(--glass-inset),
-        inset 0 10px 28px -8px var(--liquid-nav-pill-inner-dim);
+      padding: 0 14px max(18px, calc(6px + env(safe-area-inset-bottom, 0px)));
     }
     .app-liquid-nav__bar{
       display: flex;
       flex-direction: row;
-      align-items: stretch;
+      align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 4px;
       width: 100%;
-      max-width: min(calc(var(--liquid-nav-pill-max-width) + 76px), calc(100vw - 40px));
+      max-width: min(var(--liquid-nav-bar-max-width), calc(100vw - 28px));
       pointer-events: auto;
+      transform: translate3d(0, -6px, 0);
+      padding: 5px 6px;
+      border-radius: 100vmax;
+      background: var(--liquid-nav-bar);
+      border: 1px solid var(--liquid-nav-bar-keyline);
+      box-shadow: var(--liquid-nav-bar-shadow);
+      touch-action: manipulation;
     }
-    .app-liquid-nav__bar .app-liquid-nav__pill{
+    .app-liquid-nav__pill{
+      position: relative;
+      isolation: isolate;
       flex: 1 1 0;
       min-width: 0;
-      max-width: var(--liquid-nav-pill-max-width);
+      pointer-events: auto;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: 4px;
+      padding: 3px 4px;
+      margin: 0;
+      border-radius: 100vmax;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      max-width: none;
       width: auto;
+      min-height: 44px;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .app-liquid-nav__pill::before,
+    .app-liquid-nav__pill::after{
+      content: none;
     }
     .app-liquid-nav__search{
       flex: 0 0 auto;
-      min-width: 0;
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      padding: 5px 12px 4px;
-      margin: 0;
-      border: 1px solid var(--line);
+      padding: 0;
+      margin: 0 1px 0 0;
+      border: none;
       border-radius: 100vmax;
-      background: var(--liquid-nav-pill-bg);
-      color: var(--liquid-nav-label);
-      font-family: var(--font);
-      font-size: 0.62rem;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      line-height: 1.1;
+      background: transparent;
+      color: var(--liquid-nav-on-bar-icon);
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
       appearance: none;
       -webkit-appearance: none;
       touch-action: manipulation;
-      -webkit-backdrop-filter: blur(12px) saturate(140%);
-      backdrop-filter: blur(12px) saturate(140%);
-      box-shadow:
-        var(--shadow),
-        inset 0 1px 0 var(--glass-inset),
-        inset 0 10px 28px -8px var(--liquid-nav-pill-inner-dim);
-      transition: background 0.22s ease, box-shadow 0.22s ease, color 0.18s ease, transform 0.12s ease;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: none;
+      transition: background 0.18s ease, color 0.16s ease, transform 0.12s ease;
     }
     .app-liquid-nav__search:hover{
-      color: color-mix(in srgb, var(--text) 78%, var(--muted));
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
     }
     .app-liquid-nav__search:active{
-      transform: scale(0.97);
+      transform: scale(0.94);
+      background: rgba(255, 255, 255, 0.08);
     }
     .app-liquid-nav__search:focus-visible{
-      outline: 2px solid color-mix(in srgb, var(--text) 35%, transparent);
+      outline: 2px solid rgba(255, 255, 255, 0.72);
       outline-offset: 2px;
     }
     .app-liquid-nav__search .app-liquid-nav__icon{
-      color: var(--liquid-nav-icon);
-    }
-    .app-liquid-nav__pill::before{
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      background: linear-gradient(
-        168deg,
-        rgba(255, 255, 255, 0.2) 0%,
-        transparent 52%
-      );
-      opacity: 0.12;
-    }
-    .app-liquid-nav__pill::after{
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      background: radial-gradient(
-        120% 90% at 50% 0%,
-        rgba(255, 255, 255, 0.1) 0%,
-        transparent 50%
-      );
-      opacity: 0.14;
+      color: var(--liquid-nav-on-bar-icon);
     }
     a.app-liquid-nav__item:visited{
-      color: var(--liquid-nav-label);
+      color: inherit;
     }
     a.app-liquid-nav__item--active:visited{
       color: var(--liquid-nav-active-fg);
@@ -689,16 +664,16 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      padding: 5px 10px 4px;
+      gap: 2px;
+      padding: 6px 12px 5px;
       margin: 0;
       border: none;
       border-radius: 100vmax;
       background: transparent;
-      color: var(--liquid-nav-label);
+      color: var(--liquid-nav-on-bar-icon);
       font-family: var(--font);
       font-size: 0.62rem;
-      font-weight: 500;
+      font-weight: 600;
       letter-spacing: 0.02em;
       line-height: 1.1;
       text-decoration: none;
@@ -706,19 +681,24 @@
       -webkit-tap-highlight-color: transparent;
       appearance: none;
       -webkit-appearance: none;
-      transition: background 0.22s ease, box-shadow 0.22s ease, color 0.18s ease, transform 0.12s ease;
+      transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        color 0.18s ease,
+        transform 0.12s ease;
     }
-    .app-liquid-nav__item:hover:not(.app-liquid-nav__item--active){
-      color: color-mix(in srgb, var(--text) 78%, var(--muted));
+    .app-liquid-nav__item:hover:not(.app-liquid-nav__item--active):not(.app-liquid-nav__item--sliding-hover){
+      background: rgba(255, 255, 255, 0.08);
     }
-    .app-liquid-nav__item:active:not(.app-liquid-nav__item--active){
+    .app-liquid-nav__item:active:not(.app-liquid-nav__item--active):not(.app-liquid-nav__item--sliding-hover){
       transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.06);
     }
     .app-liquid-nav__icon-wrap{
       position: relative;
       display: block;
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       flex-shrink: 0;
     }
     .app-liquid-nav__icon{
@@ -726,10 +706,10 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: 20px;
-      height: 20px;
+      width: 21px;
+      height: 21px;
       display: block;
-      color: var(--liquid-nav-icon);
+      color: var(--liquid-nav-icon-inactive);
       pointer-events: none;
     }
     .app-liquid-nav__icon--strong{
@@ -748,13 +728,24 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .app-liquid-nav__item:not(.app-liquid-nav__item--active):not(.app-liquid-nav__item--sliding-hover) .app-liquid-nav__label{
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
     .app-liquid-nav__item--active{
-      background-color: var(--liquid-nav-active-bg);
+      background-color: var(--liquid-nav-active-pill-bg);
       color: var(--liquid-nav-active-fg);
       font-weight: 600;
       box-shadow:
-        inset 0 1px 0 var(--glass-inset),
-        0 0 0 0.5px var(--glass-keyline);
+        var(--liquid-nav-active-pill-shadow),
+        0 0 0 1px var(--liquid-nav-active-pill-keyline);
     }
     .app-liquid-nav__item--active .app-liquid-nav__icon--muted,
     .app-liquid-nav__item--active .app-liquid-nav__icon--strong{
@@ -772,12 +763,12 @@
       opacity: 1;
     }
     .app-liquid-nav__item--sliding-hover{
-      background-color: var(--liquid-nav-active-bg);
+      background-color: var(--liquid-nav-active-pill-bg);
       color: var(--liquid-nav-active-fg);
       font-weight: 600;
       box-shadow:
-        inset 0 1px 0 var(--glass-inset),
-        0 0 0 0.5px var(--glass-keyline);
+        var(--liquid-nav-active-pill-shadow),
+        0 0 0 1px var(--liquid-nav-active-pill-keyline);
     }
     .app-liquid-nav__item--sliding-hover .app-liquid-nav__icon--muted{
       display: none;
@@ -790,76 +781,34 @@
       color: var(--liquid-nav-active-icon);
     }
     .app-liquid-nav__item:focus-visible{
-      outline: 2px solid color-mix(in srgb, var(--text) 35%, transparent);
+      outline: 2px solid rgba(255, 255, 255, 0.78);
+      outline-offset: 3px;
+    }
+    .app-liquid-nav__item--active:focus-visible,
+    .app-liquid-nav__item--sliding-hover:focus-visible{
+      outline: 2px solid color-mix(in srgb, var(--orange) 65%, transparent);
       outline-offset: 2px;
     }
     @media (prefers-color-scheme: dark) {
       .app-liquid-nav{
-        --liquid-nav-pill-bg: color-mix(in srgb, var(--liquid-nav-pill-bg-opaque) 88%, transparent);
-        --liquid-nav-pill-inner-dim: rgba(0, 0, 0, 0.52);
-        --liquid-nav-active-bg: rgba(255, 255, 255, 0.12);
-        --liquid-nav-icon-hole: rgba(12, 12, 14, 0.92);
-        --liquid-nav-label: color-mix(in srgb, var(--muted) 82%, var(--text));
-      }
-      .app-liquid-nav__pill::before{
-        background: linear-gradient(
-          168deg,
-          rgba(255, 255, 255, 0.12) 0%,
-          transparent 55%
-        );
-        opacity: 0.28;
-      }
-      .app-liquid-nav__pill::after{
-        background: radial-gradient(
-          120% 90% at 50% 0%,
-          rgba(255, 255, 255, 0.08) 0%,
-          transparent 50%
-        );
-        opacity: 0.32;
+        --liquid-nav-bar: #1a4fad;
+        --liquid-nav-bar-keyline: rgba(255, 255, 255, 0.12);
+        --liquid-nav-bar-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+        --liquid-nav-active-pill-bg: #323236;
+        --liquid-nav-active-pill-shadow:
+          0 2px 10px rgba(0, 0, 0, 0.45),
+          inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        --liquid-nav-active-pill-keyline: rgba(255, 255, 255, 0.1);
       }
     }
     @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))){
-      .app-liquid-nav__pill{
-        background: var(--liquid-nav-pill-bg-opaque);
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-      }
-      .app-liquid-nav__search{
-        background: var(--liquid-nav-pill-bg-opaque);
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-      }
-      .app-liquid-nav__pill::before,
-      .app-liquid-nav__pill::after{
-        opacity: 0.25;
+      .app-liquid-nav__bar{
+        background: var(--liquid-nav-bar);
       }
     }
     @media (prefers-reduced-transparency: reduce){
-      .app-liquid-nav__pill{
-        transform: none;
-        background: var(--liquid-nav-pill-bg-opaque);
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        border-color: var(--line);
-        box-shadow: var(--shadow);
-      }
-      .app-liquid-nav__search{
-        transform: none;
-        background: var(--liquid-nav-pill-bg-opaque);
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        border-color: var(--line);
-        box-shadow: var(--shadow);
-      }
-      .app-liquid-nav__pill::before,
-      .app-liquid-nav__pill::after{
-        opacity: 0;
-      }
-      .app-liquid-nav__item--active{
-        background-color: var(--menu-hover);
-      }
-      .app-liquid-nav__item--sliding-hover{
-        background-color: var(--menu-hover);
+      .app-liquid-nav__bar{
+        transform: translate3d(0, -4px, 0);
       }
     }
     body:has(.app-liquid-nav) .app-dashboard-scroll{
