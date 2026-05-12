@@ -21,6 +21,31 @@
     var items = Array.prototype.slice.call(pill.querySelectorAll(':scope > .app-liquid-nav__item'));
     if (items.length < 2) return;
 
+    /** When `.app-liquid-nav__pill` uses `display: contents`, `getBoundingClientRect()` can be empty. */
+    function pillBounds() {
+      var pr = pill.getBoundingClientRect();
+      if (pr.width > 0 && pr.height > 0) return pr;
+      var minL = Infinity;
+      var minT = Infinity;
+      var maxR = -Infinity;
+      var maxB = -Infinity;
+      for (var t = 0; t < items.length; t++) {
+        var r = items[t].getBoundingClientRect();
+        minL = Math.min(minL, r.left);
+        minT = Math.min(minT, r.top);
+        maxR = Math.max(maxR, r.right);
+        maxB = Math.max(maxB, r.bottom);
+      }
+      return {
+        left: minL,
+        top: minT,
+        right: maxR,
+        bottom: maxB,
+        width: maxR - minL,
+        height: maxB - minT,
+      };
+    }
+
     var down = null;
     var dragMode = false;
     var suppressClick = false;
@@ -31,7 +56,7 @@
         var r = items[i].getBoundingClientRect();
         if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) return i;
       }
-      var pr = pill.getBoundingClientRect();
+      var pr = pillBounds();
       if (!(clientX >= pr.left && clientX <= pr.right && clientY >= pr.top && clientY <= pr.bottom)) return null;
       var best = 0;
       var bestD = Infinity;
