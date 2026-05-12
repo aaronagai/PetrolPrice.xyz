@@ -534,16 +534,19 @@
     }
 
     /*
-     * Floating tab bar: solid brand-blue capsule; inactive tabs are outline icons on the bar;
-     * active (and drag-preview) tab is a raised light/dark inner pill with orange label + icon.
+     * Floating tab bar: neutral dark-grey capsule; inactive tabs use high-contrast outline icons;
+     * active (and drag-preview) tab is a white inner pill with orange label + icon.
      * Drag hit-testing stays on .app-liquid-nav__pill (direct children: .app-liquid-nav__item).
      */
     .app-liquid-nav{
       view-transition-name: app-liquid-nav;
-      --liquid-nav-bar: #116deb;
-      --liquid-nav-bar-keyline: rgba(255, 255, 255, 0.16);
-      --liquid-nav-bar-shadow: 0 10px 28px rgba(15, 45, 94, 0.26);
+      --liquid-nav-bar: #3a3a40;
+      --liquid-nav-bar-keyline: rgba(255, 255, 255, 0.14);
+      --liquid-nav-bar-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+      /* Muted copy on bar (reserved); tab labels are sr-hidden until active. */
+      --liquid-nav-on-bar-fg-muted: rgba(255, 255, 255, 0.72);
       --liquid-nav-on-bar-icon: rgba(255, 255, 255, 0.92);
+      --liquid-nav-icon-inactive: rgba(255, 255, 255, 0.92);
       --liquid-nav-active-pill-bg: #ffffff;
       --liquid-nav-active-pill-shadow:
         0 2px 8px rgba(0, 0, 0, 0.1),
@@ -551,7 +554,6 @@
       --liquid-nav-active-pill-keyline: rgba(0, 0, 0, 0.07);
       --liquid-nav-active-fg: var(--orange);
       --liquid-nav-active-icon: var(--orange);
-      --liquid-nav-icon-inactive: var(--liquid-nav-on-bar-icon);
       --liquid-nav-bar-max-width: 520px;
       position: fixed;
       left: 0;
@@ -623,7 +625,7 @@
       border: none;
       border-radius: 100vmax;
       background: transparent;
-      color: var(--liquid-nav-on-bar-icon);
+      color: var(--liquid-nav-icon-inactive);
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
       appearance: none;
@@ -635,8 +637,8 @@
       transition: background 0.18s ease, color 0.16s ease, transform 0.12s ease;
     }
     .app-liquid-nav__search:hover{
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.98);
     }
     .app-liquid-nav__search:active{
       transform: scale(0.94);
@@ -647,7 +649,7 @@
       outline-offset: 2px;
     }
     .app-liquid-nav__search .app-liquid-nav__icon{
-      color: var(--liquid-nav-on-bar-icon);
+      color: var(--liquid-nav-icon-inactive);
     }
     a.app-liquid-nav__item:visited{
       color: inherit;
@@ -670,7 +672,7 @@
       border: none;
       border-radius: 100vmax;
       background: transparent;
-      color: var(--liquid-nav-on-bar-icon);
+      color: var(--liquid-nav-on-bar-fg-muted);
       font-family: var(--font);
       font-size: 0.62rem;
       font-weight: 600;
@@ -791,14 +793,18 @@
     }
     @media (prefers-color-scheme: dark) {
       .app-liquid-nav{
-        --liquid-nav-bar: #1a4fad;
-        --liquid-nav-bar-keyline: rgba(255, 255, 255, 0.12);
-        --liquid-nav-bar-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
-        --liquid-nav-active-pill-bg: #323236;
+        /* Slightly elevated vs near-black page bg so the bar reads as its own surface. */
+        --liquid-nav-bar: #48484e;
+        --liquid-nav-bar-keyline: rgba(255, 255, 255, 0.16);
+        --liquid-nav-bar-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+        --liquid-nav-on-bar-fg-muted: rgba(255, 255, 255, 0.68);
+        --liquid-nav-on-bar-icon: rgba(255, 255, 255, 0.94);
+        --liquid-nav-icon-inactive: rgba(255, 255, 255, 0.94);
+        --liquid-nav-active-pill-bg: #ffffff;
         --liquid-nav-active-pill-shadow:
-          0 2px 10px rgba(0, 0, 0, 0.45),
-          inset 0 1px 0 rgba(255, 255, 255, 0.07);
-        --liquid-nav-active-pill-keyline: rgba(255, 255, 255, 0.1);
+          0 2px 10px rgba(0, 0, 0, 0.38),
+          inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        --liquid-nav-active-pill-keyline: rgba(0, 0, 0, 0.1);
       }
     }
     @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))){
