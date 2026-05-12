@@ -602,16 +602,16 @@
       display: flex;
       flex-direction: row;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      justify-content: center;
+      gap: 20px;
       width: 100%;
       max-width: none;
       pointer-events: auto;
       padding:
         6px
-        max(16px, env(safe-area-inset-right, 0px))
+        max(12px, env(safe-area-inset-right, 0px))
         max(10px, env(safe-area-inset-bottom, 0px))
-        max(16px, env(safe-area-inset-left, 0px));
+        max(12px, env(safe-area-inset-left, 0px));
       border-radius: 0;
       background: var(--liquid-nav-bar);
       border: none;
@@ -620,8 +620,8 @@
       touch-action: manipulation;
     }
     .app-liquid-nav__pill{
-      /* Flatten Map + Dashboard into the bar flex row so space-between balances
-         globe tab, second tab, and search with consistent horizontal padding. */
+      /* Flatten Map + Dashboard into the bar flex row; bar uses centered layout + gap
+         so controls stay grouped on wide phones (pill stays display:contents for drag rects). */
       display: contents;
       position: relative;
       isolation: isolate;
