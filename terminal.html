@@ -148,7 +148,7 @@
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="assets/config.js?v=sheet-1lMorb5F"></script>
-  <script src="assets/utils.js?v=overview-group-inherit-1"></script>
+  <script src="assets/utils.js?v=no-other-region-1"></script>
   <script src="assets/terminal-map-mapkit.js"></script>
   <script src="assets/terminal-map-openfreemap.js"></script>
   <script>
@@ -2035,9 +2035,9 @@
           .map(([groupId, gRows]) => ({
             countryId: groupId,
             name: COUNTRIES[groupId]?.name || String(groupId),
-            regionName: _countryIdToRegionName.get(rowCountryId(gRows?.[0])) || 'other',
+            regionName: _countryIdToRegionName.get(rowCountryId(gRows?.[0])) || '',
             regionIdx:
-              _regionIndexByName.get(_countryIdToRegionName.get(rowCountryId(gRows?.[0])) || 'other') ?? 9999,
+              _regionIndexByName.get(_countryIdToRegionName.get(rowCountryId(gRows?.[0])) || '') ?? 9999,
             rows: gRows.slice().sort((a, b) => String(a.label).localeCompare(String(b.label))),
           }))
           .sort((a, b) => a.regionIdx - b.regionIdx || a.name.localeCompare(b.name));
@@ -2165,14 +2165,16 @@
         let lastRegion = null;
         for (const g of groups) {
           if (g.regionName !== lastRegion) {
-            parts.push(
-              `<div class="search-region-header" role="presentation">${escHtml(
-                typeof formatSearchRegionGroupLabel === 'function'
-                  ? formatSearchRegionGroupLabel(g.regionName)
-                  : g.regionName,
-              )}</div>`,
-            );
             lastRegion = g.regionName;
+            const headerText =
+              typeof formatSearchRegionGroupLabel === 'function'
+                ? String(formatSearchRegionGroupLabel(g.regionName) ?? '').trim()
+                : String(g.regionName ?? '').trim();
+            if (headerText) {
+              parts.push(
+                `<div class="search-region-header" role="presentation">${escHtml(headerText)}</div>`,
+              );
+            }
           }
           if (g.rows.length > 1) {
             const isOpen = expandedCountryId === g.countryId;

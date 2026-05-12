@@ -140,6 +140,7 @@ function normalizeSheetString(s) {
  */
 function formatSearchRegionGroupLabel(raw) {
   const k = normalizeSheetString(raw).toLowerCase();
+  if (!k || k === 'other') return '';
   const aliases = new Map([
     ['sea', 'Southeast Asia'],
     ['southeast asia', 'Southeast Asia'],
@@ -147,10 +148,8 @@ function formatSearchRegionGroupLabel(raw) {
     ['south asia', 'South Asia'],
     ['central asia', 'Central Asia'],
     ['middle east', 'Middle East'],
-    ['other', 'Other'],
   ]);
   if (aliases.has(k)) return aliases.get(k);
-  if (!k) return 'Other';
   return k
     .split(/\s+/)
     .filter(Boolean)

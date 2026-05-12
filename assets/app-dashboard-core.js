@@ -1074,7 +1074,7 @@ async function populateAppDashboardCountryMenu() {
 
   function regionSortKey(id) {
     const raw = countryIdToRegion.get(id);
-    if (raw == null || String(raw).trim() === '') return 'other';
+    if (raw == null || String(raw).trim() === '') return '';
     return String(raw).trim();
   }
 
@@ -1095,13 +1095,18 @@ async function populateAppDashboardCountryMenu() {
     if (hasGrouping) {
       const rw = regionSortKey(id);
       if (rw !== lastRaw) {
-        const head = document.createElement('div');
-        head.className = 'app-dashboard-country-region';
-        head.setAttribute('role', 'presentation');
-        head.textContent =
-          typeof formatSearchRegionGroupLabel === 'function' ? formatSearchRegionGroupLabel(rw) : rw;
-        frag.appendChild(head);
         lastRaw = rw;
+        const label =
+          typeof formatSearchRegionGroupLabel === 'function'
+            ? String(formatSearchRegionGroupLabel(rw) ?? '').trim()
+            : String(rw || '').trim();
+        if (label) {
+          const head = document.createElement('div');
+          head.className = 'app-dashboard-country-region';
+          head.setAttribute('role', 'presentation');
+          head.textContent = label;
+          frag.appendChild(head);
+        }
       }
     }
     const btn = document.createElement('button');
