@@ -169,7 +169,7 @@
     .border-live { fill:none; stroke: var(--border-live); stroke-width: 1; pointer-events:none; }
     .border-live.selected { stroke: var(--border-live-selected); }
 
-    /* Top search — above country/region bottom sheets (.app-dashboard-bottom-sheet z-index: 200). */
+    /* Top chrome — above country/region bottom sheets (.app-dashboard-bottom-sheet z-index: 200). */
     .topbar{
       position: absolute;
       top: max(12px, env(safe-area-inset-top, 0px));
@@ -179,6 +179,34 @@
       display:flex;
       gap: 10px;
       align-items: center;
+    }
+    .topbar.topbar--map-actions{
+      justify-content: flex-end;
+    }
+    /*
+     * Map app: `#country-search` stays in DOM for Cmd/Ctrl+F + sheet filtering; opened from liquid nav.
+     * Visually hidden (still programmatically focusable).
+     */
+    .app-country-search-offscreen{
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+      pointer-events: none;
+    }
+    .app-country-search-offscreen input{
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: auto;
     }
     /* Combobox: dropdown anchors under the pill; stays above the sheet. */
     .search-field{
@@ -534,15 +562,16 @@
     }
 
     /*
-     * Floating tab bar: neutral dark-grey capsule; inactive tabs use high-contrast outline icons;
-     * active (and drag-preview) tab is a white inner pill with orange label + icon.
-     * Drag hit-testing stays on .app-liquid-nav__pill (direct children: .app-liquid-nav__item).
+     * Bottom tab bar (flush to viewport bottom): full-width dark bar with slight top radius;
+     * inactive tabs use high-contrast outline icons; active (and drag-preview) tab is a white
+     * inner pill with orange label + icon. Drag hit-testing stays on .app-liquid-nav__pill
+     * (direct children: .app-liquid-nav__item).
      */
     .app-liquid-nav{
       view-transition-name: app-liquid-nav;
       --liquid-nav-bar: #323238;
       --liquid-nav-bar-keyline: rgba(255, 255, 255, 0.155);
-      --liquid-nav-bar-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+      --liquid-nav-bar-shadow: 0 -6px 28px rgba(0, 0, 0, 0.22);
       /* Muted copy on bar (reserved); tab labels are sr-hidden until active. */
       --liquid-nav-on-bar-fg-muted: rgba(255, 255, 255, 0.72);
       --liquid-nav-on-bar-icon: rgba(255, 255, 255, 0.92);
@@ -554,7 +583,6 @@
       --liquid-nav-active-pill-keyline: rgba(0, 0, 0, 0.07);
       --liquid-nav-active-fg: var(--orange);
       --liquid-nav-active-icon: var(--orange);
-      --liquid-nav-bar-max-width: 520px;
       position: fixed;
       left: 0;
       right: 0;
@@ -562,9 +590,10 @@
       /* Above .app-dashboard (120) and above pull-up sheets (200); below export modal (250). */
       z-index: 220;
       display: flex;
-      justify-content: center;
+      justify-content: stretch;
+      align-items: stretch;
       pointer-events: none;
-      padding: 0 14px max(18px, calc(6px + env(safe-area-inset-bottom, 0px)));
+      padding: 0;
     }
     .app-liquid-nav__bar{
       display: flex;
@@ -573,13 +602,17 @@
       justify-content: center;
       gap: 4px;
       width: 100%;
-      max-width: min(var(--liquid-nav-bar-max-width), calc(100vw - 28px));
+      max-width: none;
       pointer-events: auto;
-      transform: translate3d(0, -6px, 0);
-      padding: 5px 6px;
-      border-radius: 100vmax;
+      padding:
+        6px
+        max(0px, env(safe-area-inset-right, 0px))
+        max(10px, env(safe-area-inset-bottom, 0px))
+        max(0px, env(safe-area-inset-left, 0px));
+      border-radius: 16px 16px 0 0;
       background: var(--liquid-nav-bar);
       border: 1px solid var(--liquid-nav-bar-keyline);
+      border-bottom: none;
       box-shadow: var(--liquid-nav-bar-shadow);
       touch-action: manipulation;
     }
@@ -796,7 +829,7 @@
         /* Slightly elevated vs near-black page bg so the bar reads as its own surface. */
         --liquid-nav-bar: #3f3f44;
         --liquid-nav-bar-keyline: rgba(255, 255, 255, 0.175);
-        --liquid-nav-bar-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+        --liquid-nav-bar-shadow: 0 -8px 32px rgba(0, 0, 0, 0.42);
         --liquid-nav-on-bar-fg-muted: rgba(255, 255, 255, 0.68);
         --liquid-nav-on-bar-icon: rgba(255, 255, 255, 0.94);
         --liquid-nav-icon-inactive: rgba(255, 255, 255, 0.94);
@@ -812,19 +845,15 @@
         background: var(--liquid-nav-bar);
       }
     }
-    @media (prefers-reduced-transparency: reduce){
-      .app-liquid-nav__bar{
-        transform: translate3d(0, -4px, 0);
-      }
-    }
     body:has(.app-liquid-nav) .app-dashboard-scroll{
-      padding-bottom: max(16px, calc(96px + env(safe-area-inset-bottom, 0px)));
+      /* Flush bar (~56px row) + bar vertical padding + home indicator inset (also inside the bar). */
+      padding-bottom: max(16px, calc(80px + env(safe-area-inset-bottom, 0px)));
     }
     /* App sheet: fixed nav (z-index above sheet) overlaps the scroll area — pad so last cards clear it. */
     body:has(.app-liquid-nav) .sheet-scroll{
       padding-bottom: max(
         28px,
-        calc(100px + var(--sheet-bottom-extra-deadspace) + env(safe-area-inset-bottom, 0px))
+        calc(86px + var(--sheet-bottom-extra-deadspace) + env(safe-area-inset-bottom, 0px))
       );
     }
 
@@ -881,8 +910,7 @@
       overscroll-behavior-y: contain;
       -webkit-overflow-scrolling: touch;
       /* Modest padding inside the iframe scroll. The dashboard panel reserves
-         the bigger clearance for the floating nav so the chart card never lives
-         under it. */
+         clearance for the bottom nav so the chart card never lives under it. */
       padding-bottom: 28px !important;
       margin-bottom: 0 !important;
     }
