@@ -2047,7 +2047,10 @@
     }
     .app-dashboard-region-search-sheet-panel.app-dashboard-bottom-sheet-panel,
     .app-country-search-sheet-panel.app-dashboard-bottom-sheet-panel{
-      max-height: min(92dvh, 760px);
+      /* `dvh` tracks the on-screen keyboard; it shrinks while typing and was collapsing these sheets.
+         `lvh` keeps a stable ceiling; `min-height` keeps short filter results from shrinking the card. */
+      min-height: min(50lvh, 520px);
+      max-height: min(92lvh, 760px);
       --pull-sheet-side-inset: 20px;
       --pull-sheet-top-radius: 20px;
       left: auto;

@@ -8,7 +8,15 @@ var _appCurrencyMult = null;
 var PPX_SEARCH_PULL_SHEET_MIN_INSET_PX = 20;
 
 function ppxSearchPullSheetHeightRange() {
-  const vh = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
+  let vh = 0;
+  try {
+    const ih = typeof window.innerHeight === 'number' ? window.innerHeight : 0;
+    const vv = window.visualViewport && typeof window.visualViewport.height === 'number' ? window.visualViewport.height : 0;
+    /* Keyboard shrinks `visualViewport`; use the larger dimension so inset math does not jitter/collapse while typing. */
+    vh = Math.round(Math.max(ih, vv) || ih || vv || 640);
+  } catch (_) {
+    vh = 640;
+  }
   const minH = Math.round(vh * 0.25);
   const maxH = Math.min(Math.round(vh * 0.92), 760);
   return { minH, maxH: Math.max(minH + 8, maxH) };
