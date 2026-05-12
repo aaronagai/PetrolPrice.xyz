@@ -261,6 +261,8 @@ var _dashboardRegionSearchBound = false;
 var _dashboardRegionSearchDebounce = null;
 var _dashboardSearchSuggestHideTimer = null;
 var _dashboardSearchSuggestionsOpen = false;
+var _dashboardRegionSearchSheetUiBound = false;
+var _dashboardRegionSearchSheetOpen = false;
 
 /** Rows per section in the dashboard region search suggestion panel (cheapest / priciest / top 1M %). */
 const DASHBOARD_SEARCH_SUGGESTIONS_PER_SECTION = 6;
