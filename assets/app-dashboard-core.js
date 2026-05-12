@@ -1019,11 +1019,6 @@ function getDashboardCountryFilterId() {
   return +ids[0];
 }
 
-/** Match Overviews sheet `market` cell to `COUNTRIES[].name` (same as map search). */
-function dashboardOverviewCanonMarket(s) {
-  return normalizeSheetString(s).toLowerCase().replace(/[^a-z0-9]/g, '');
-}
-
 /**
  * Build country → raw `group` and group display order from the Overviews sheet (cached in `ensureSheetRows`).
  * Excludes Mongolia (496) and Timor-Leste (626), matching the map country picker.
@@ -1036,33 +1031,9 @@ async function loadDashboardOverviewCountryGrouping() {
     if (typeof COUNTRIES === 'undefined' || !COUNTRIES) return empty;
     const overRows = await ensureSheetRows(OVERVIEW_SHEET_URL);
     if (!Array.isArray(overRows) || !overRows.length) return empty;
-
+    if (typeof parseOverviewRegionGroupingFromRows !== 'function') return empty;
     const EXCLUDED_COUNTRY_IDS = new Set([496, 626]);
-    const nameToId = new Map(
-      Object.entries(COUNTRIES)
-        .map(([id, meta]) => [dashboardOverviewCanonMarket(meta?.name), +id])
-        .filter(([, cid]) => Number.isFinite(cid)),
-    );
-
-    const regionIndexByName = new Map();
-    let idx = 0;
-    for (const r of overRows) {
-      const g = String(r.group ?? '').trim();
-      if (!g) continue;
-      if (!regionIndexByName.has(g)) regionIndexByName.set(g, idx++);
-    }
-
-    const countryIdToRegion = new Map();
-    for (const r of overRows) {
-      const g = String(r.group ?? '').trim();
-      const market = r.market ?? '';
-      if (!g || !market) continue;
-      const cid = nameToId.get(dashboardOverviewCanonMarket(market));
-      if (!Number.isFinite(cid)) continue;
-      if (EXCLUDED_COUNTRY_IDS.has(cid)) continue;
-      if (!countryIdToRegion.has(cid)) countryIdToRegion.set(cid, g);
-    }
-    return { countryIdToRegion, regionIndexByName };
+    return parseOverviewRegionGroupingFromRows(overRows, COUNTRIES, EXCLUDED_COUNTRY_IDS);
   } catch (_) {
     return empty;
   }

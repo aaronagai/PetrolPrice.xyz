@@ -158,6 +158,59 @@ function formatSearchRegionGroupLabel(raw) {
     .join(' ');
 }
 
+/** Normalize Overviews `market` cells and `COUNTRIES[].name` for lookup (lowercase alnum only). */
+function overviewCanonMarketKey(s) {
+  return normalizeSheetString(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+/**
+ * Parse the **Overviews** sheet into region display order + country → raw `group` string.
+ * The sheet only fills **`group` on the first row of each block**; continuation rows leave it blank
+ * and inherit the same region until the next non-empty `group` (typical spreadsheet grouping).
+ *
+ * @param {Array<Record<string, unknown>>|null|undefined} overRows
+ * @param {Record<string, { name?: string }>|null|undefined} countriesObj - e.g. `COUNTRIES`
+ * @param {Set<number>|null|undefined} [excludedCountryIds] - defaults to Mongolia (496) + Timor-Leste (626)
+ * @returns {{ regionIndexByName: Map<string, number>, countryIdToRegion: Map<number, string> }}
+ */
+function parseOverviewRegionGroupingFromRows(overRows, countriesObj, excludedCountryIds) {
+  const regionIndexByName = new Map();
+  const countryIdToRegion = new Map();
+  const excluded =
+    excludedCountryIds instanceof Set
+      ? excludedCountryIds
+      : new Set(excludedCountryIds == null ? [496, 626] : []);
+  if (!Array.isArray(overRows) || !overRows.length || !countriesObj) {
+    return { regionIndexByName, countryIdToRegion };
+  }
+
+  const nameToId = new Map(
+    Object.entries(countriesObj)
+      .map(([id, meta]) => [overviewCanonMarketKey(meta?.name), +id])
+      .filter(([, cid]) => Number.isFinite(cid)),
+  );
+
+  let order = 0;
+  let curGroup = '';
+
+  for (const r of overRows) {
+    const rawG = normalizeSheetString(r.group ?? '');
+    if (rawG) {
+      curGroup = rawG;
+      if (!regionIndexByName.has(curGroup)) regionIndexByName.set(curGroup, order++);
+    }
+    const g = curGroup;
+    const market = normalizeSheetString(r.market ?? '');
+    if (!g || !market) continue;
+    const cid = nameToId.get(overviewCanonMarketKey(market));
+    if (!Number.isFinite(cid)) continue;
+    if (excluded.has(cid)) continue;
+    if (!countryIdToRegion.has(cid)) countryIdToRegion.set(cid, g);
+  }
+
+  return { regionIndexByName, countryIdToRegion };
+}
+
 /**
  * Singapore sheet: one date row then provider rows with blank date (and sometimes blank provider).
  * Forward-fill date and provider so each row is keyed for filtering by provider.

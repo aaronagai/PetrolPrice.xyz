@@ -239,7 +239,7 @@
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="assets/config.js?v=sheet-1lMorb5F"></script>
-  <script src="assets/utils.js?v=region-label-1"></script>
+  <script src="assets/utils.js?v=overview-group-inherit-1"></script>
   <script src="assets/app-dashboard-core.js?v=142"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=123"></script>
@@ -1998,40 +1998,15 @@
       let _countryIdToRegionName = new Map();
       let _regionIndexByName = new Map(); // preserves Overviews sheet order
 
-      function canonMarket(s) {
-        return normalizeSheetString(s).toLowerCase().replace(/[^a-z0-9]/g, '');
-      }
-
       async function loadRegionGrouping() {
         if (_regionIndexByName.size || _countryIdToRegionName.size) return;
         try {
           const overRows = await ensureSheetRows(OVERVIEW_SHEET_URL);
           if (!Array.isArray(overRows) || !overRows.length) return;
-
-          const nameToId = new Map(
-            Object.entries(COUNTRIES || {})
-              .map(([id, meta]) => [canonMarket(meta?.name), +id])
-              .filter(([, cid]) => Number.isFinite(cid)),
-          );
-
-          /* Region order (first occurrence wins). */
-          let idx = 0;
-          for (const r of overRows) {
-            const g = String(r.group ?? '').trim();
-            if (!g) continue;
-            if (!_regionIndexByName.has(g)) _regionIndexByName.set(g, idx++);
-          }
-
-          /* Country → region mapping. */
-          for (const r of overRows) {
-            const g = String(r.group ?? '').trim();
-            const market = r.market ?? '';
-            if (!g || !market) continue;
-            const cid = nameToId.get(canonMarket(market));
-            if (!Number.isFinite(cid)) continue;
-            if (EXCLUDED_COUNTRY_IDS.has(cid)) continue;
-            if (!_countryIdToRegionName.has(cid)) _countryIdToRegionName.set(cid, g);
-          }
+          if (typeof parseOverviewRegionGroupingFromRows !== 'function') return;
+          const parsed = parseOverviewRegionGroupingFromRows(overRows, COUNTRIES, EXCLUDED_COUNTRY_IDS);
+          parsed.regionIndexByName.forEach((v, k) => _regionIndexByName.set(k, v));
+          parsed.countryIdToRegion.forEach((v, k) => _countryIdToRegionName.set(k, v));
         } catch (_) {}
       }
 
