@@ -1019,6 +1019,136 @@ function getDashboardCountryFilterId() {
   return +ids[0];
 }
 
+/** Match Overviews sheet `market` cell to `COUNTRIES[].name` (same as map search). */
+function dashboardOverviewCanonMarket(s) {
+  return normalizeSheetString(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+/**
+ * Build country → raw `group` and group display order from the Overviews sheet (cached in `ensureSheetRows`).
+ * Excludes Mongolia (496) and Timor-Leste (626), matching the map country picker.
+ * @returns {Promise<{ countryIdToRegion: Map<number,string>, regionIndexByName: Map<string,number> }>}
+ */
+async function loadDashboardOverviewCountryGrouping() {
+  const empty = { countryIdToRegion: new Map(), regionIndexByName: new Map() };
+  try {
+    if (typeof OVERVIEW_SHEET_URL === 'undefined' || typeof ensureSheetRows !== 'function') return empty;
+    if (typeof COUNTRIES === 'undefined' || !COUNTRIES) return empty;
+    const overRows = await ensureSheetRows(OVERVIEW_SHEET_URL);
+    if (!Array.isArray(overRows) || !overRows.length) return empty;
+
+    const EXCLUDED_COUNTRY_IDS = new Set([496, 626]);
+    const nameToId = new Map(
+      Object.entries(COUNTRIES)
+        .map(([id, meta]) => [dashboardOverviewCanonMarket(meta?.name), +id])
+        .filter(([, cid]) => Number.isFinite(cid)),
+    );
+
+    const regionIndexByName = new Map();
+    let idx = 0;
+    for (const r of overRows) {
+      const g = String(r.group ?? '').trim();
+      if (!g) continue;
+      if (!regionIndexByName.has(g)) regionIndexByName.set(g, idx++);
+    }
+
+    const countryIdToRegion = new Map();
+    for (const r of overRows) {
+      const g = String(r.group ?? '').trim();
+      const market = r.market ?? '';
+      if (!g || !market) continue;
+      const cid = nameToId.get(dashboardOverviewCanonMarket(market));
+      if (!Number.isFinite(cid)) continue;
+      if (EXCLUDED_COUNTRY_IDS.has(cid)) continue;
+      if (!countryIdToRegion.has(cid)) countryIdToRegion.set(cid, g);
+    }
+    return { countryIdToRegion, regionIndexByName };
+  } catch (_) {
+    return empty;
+  }
+}
+
+/**
+ * Fills the country bottom sheet: “All countries”, then region headers (Southeast Asia, …) and options.
+ * Depends on `preloadDashboardCaches()` (or any prior `ensureSheetRows(OVERVIEW_SHEET_URL)`) for warm fetch.
+ */
+async function populateAppDashboardCountryMenu() {
+  const menu = document.getElementById('app-dashboard-country-menu');
+  if (!menu) return;
+
+  const frag = document.createDocumentFragment();
+  const allBtn = document.createElement('button');
+  allBtn.type = 'button';
+  allBtn.setAttribute('role', 'option');
+  allBtn.className = 'app-dashboard-country-option';
+  allBtn.setAttribute('data-country', '');
+  allBtn.textContent = 'All countries';
+  frag.appendChild(allBtn);
+
+  if (typeof COUNTRIES === 'undefined' || !COUNTRIES) {
+    menu.innerHTML = '';
+    menu.appendChild(frag);
+    try {
+      syncDashboardCountrySheetSelection(getDashboardCountryFilterIds() || []);
+    } catch (_) {}
+    return;
+  }
+
+  const { countryIdToRegion, regionIndexByName } = await loadDashboardOverviewCountryGrouping();
+  const hasGrouping = countryIdToRegion.size > 0;
+
+  const ids = Object.keys(COUNTRIES)
+    .map((k) => +k)
+    .filter((id) => isDashboardSelectableCountryId(id));
+
+  function regionSortKey(id) {
+    const raw = countryIdToRegion.get(id);
+    if (raw == null || String(raw).trim() === '') return 'other';
+    return String(raw).trim();
+  }
+
+  function regionOrder(id) {
+    return regionIndexByName.get(regionSortKey(id)) ?? 9999;
+  }
+
+  ids.sort((a, b) => {
+    if (hasGrouping) {
+      const rd = regionOrder(a) - regionOrder(b);
+      if (rd !== 0) return rd;
+    }
+    return String(COUNTRIES[a].name).localeCompare(String(COUNTRIES[b].name));
+  });
+
+  let lastRaw = null;
+  for (const id of ids) {
+    if (hasGrouping) {
+      const rw = regionSortKey(id);
+      if (rw !== lastRaw) {
+        const head = document.createElement('div');
+        head.className = 'app-dashboard-country-region';
+        head.setAttribute('role', 'presentation');
+        head.textContent =
+          typeof formatSearchRegionGroupLabel === 'function' ? formatSearchRegionGroupLabel(rw) : rw;
+        frag.appendChild(head);
+        lastRaw = rw;
+      }
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('role', 'option');
+    btn.className = 'app-dashboard-country-option';
+    btn.setAttribute('data-country', String(id));
+    btn.textContent = COUNTRIES[id].name;
+    frag.appendChild(btn);
+  }
+
+  menu.innerHTML = '';
+  menu.appendChild(frag);
+  try {
+    syncDashboardCountrySheetSelection(getDashboardCountryFilterIds() || []);
+  } catch (_) {}
+}
+
 function syncDashboardCountrySheetSelection(selectedIds) {
   const menu = document.getElementById('app-dashboard-country-menu');
   if (!menu) return;
@@ -1041,33 +1171,6 @@ function wireAppDashboardCountryFilter() {
   const labelEl = wrap && wrap.querySelector('.app-dashboard-country-trigger-label');
   if (!wrap || !trigger || !menu || !sheet || !backdrop || !labelEl || _dashboardCountryBound) return;
   _dashboardCountryBound = true;
-
-  if (!menu.querySelector('.app-dashboard-country-option')) {
-    const frag = document.createDocumentFragment();
-    const allBtn = document.createElement('button');
-    allBtn.type = 'button';
-    allBtn.setAttribute('role', 'option');
-    allBtn.className = 'app-dashboard-country-option';
-    allBtn.setAttribute('data-country', '');
-    allBtn.textContent = 'All countries';
-    frag.appendChild(allBtn);
-    if (typeof COUNTRIES !== 'undefined') {
-      Object.keys(COUNTRIES)
-        .map((k) => +k)
-        .filter((id) => isDashboardSelectableCountryId(id))
-        .sort((a, b) => String(COUNTRIES[a].name).localeCompare(String(COUNTRIES[b].name)))
-        .forEach(function (id) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.setAttribute('role', 'option');
-          btn.className = 'app-dashboard-country-option';
-          btn.setAttribute('data-country', String(id));
-          btn.textContent = COUNTRIES[id].name;
-          frag.appendChild(btn);
-        });
-    }
-    menu.appendChild(frag);
-  }
 
   function applyCountries(ids) {
     const arr = Array.isArray(ids) ? ids : [];
@@ -2356,7 +2459,6 @@ async function loadAndRenderAppDashboard() {
   const statusEl = document.getElementById('app-dashboard-status');
   if (!tbody) return;
   wireAppDashboardFuelSelect();
-  wireAppDashboardCountryFilter();
   wireAppDashboardPeriodSelect();
   wireAppDashboardSortSelect();
   wireAppDashboardColumnHeaders();
@@ -2370,6 +2472,8 @@ async function loadAndRenderAppDashboard() {
       loadAppCurrencyRates().catch(() => {}),
       preloadDashboardCaches(),
     ]);
+    await populateAppDashboardCountryMenu();
+    wireAppDashboardCountryFilter();
     const list = await buildSearchRegionsList();
     _dashboardDataCache = { list, caches };
     renderAppDashboardTbody();
@@ -2379,5 +2483,11 @@ async function loadAndRenderAppDashboard() {
     tbody.innerHTML =
       '<tr><td colspan="4" class="app-dashboard-td app-dashboard-td--err">Could not load prices. Check connection and try again.</td></tr>';
     if (statusEl) statusEl.textContent = '';
+    try {
+      await populateAppDashboardCountryMenu();
+    } catch (_) {}
+    try {
+      wireAppDashboardCountryFilter();
+    } catch (_) {}
   }
 }
