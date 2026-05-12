@@ -564,8 +564,8 @@
     /*
      * Bottom tab bar (flush to viewport bottom): full-width bar (light = neutral charcoal strip
      * on warm page bg; dark = slightly lifted gray vs --bg), square top edge. Inactive tabs use
-     * outline icons; active (and drag-preview) uses orange label + filled icon on the bar with a
-     * subtle underline — no white capsule. Tokens: --liquid-nav-* on .app-liquid-nav; dark
+     * outline icons; active (and drag-preview) uses orange label + filled icon on the bar, with no
+     * decorative underline/glow. Tokens: --liquid-nav-* on .app-liquid-nav; dark
      * overrides in prefers-color-scheme only (no data-theme toggle in app). Drag hit-testing
      * stays on .app-liquid-nav__pill.
      */
@@ -783,7 +783,7 @@
       background-color: transparent;
       color: var(--liquid-nav-active-fg);
       font-weight: 600;
-      box-shadow: inset 0 -2px 0 0 color-mix(in srgb, var(--orange) 52%, transparent);
+      box-shadow: none;
     }
     .app-liquid-nav__item--active .app-liquid-nav__icon--muted,
     .app-liquid-nav__item--active .app-liquid-nav__icon--strong,
