@@ -114,7 +114,17 @@
       overflow: hidden;
     }
 
-    .app{
+    /* Map + dashboard: shared body hook (modifiers: .ppx-shell--map / .ppx-shell--dashboard). */
+    body.ppx-shell{
+      overscroll-behavior: none;
+    }
+
+    /* Map root (.app.app--map) and standalone dashboard (.app-dashboard--page): unified viewport chrome. */
+    .app.app--map,
+    .app-dashboard.app-dashboard--page{
+      overscroll-behavior: none;
+    }
+    .app.app--map{
       position: relative;
       height: 100dvh;
       width: 100%;
@@ -807,12 +817,12 @@
         background: var(--liquid-nav-bar);
       }
     }
-    body:has(.app-liquid-nav) .app-dashboard-scroll{
+    body.ppx-shell:has(.app-liquid-nav) .app-dashboard-scroll{
       /* Flush bar (~56px row) + bar vertical padding + home indicator inset (also inside the bar). */
       padding-bottom: max(16px, calc(80px + env(safe-area-inset-bottom, 0px)));
     }
     /* App sheet: fixed nav (z-index above sheet) overlaps the scroll area — pad so last cards clear it. */
-    body:has(.app-liquid-nav) .sheet-scroll{
+    body.ppx-shell:has(.app-liquid-nav) .sheet-scroll{
       padding-bottom: max(
         28px,
         calc(86px + var(--sheet-bottom-extra-deadspace) + env(safe-area-inset-bottom, 0px))
@@ -841,7 +851,7 @@
        button works from inside the dashboard pull-up. The modal is `position: fixed;
        inset: 0` and scopes to the iframe viewport (== the panel), centering nicely
        on the pull-up sheet. */
-    body.app-cards-only .app{
+    body.app-cards-only .app.app--map{
       position: static;
       height: auto;
       min-height: 100%;
