@@ -619,8 +619,9 @@
       font-size: 0.9rem;
     }
     #country-search-menu .search-region-header{
+      /* Match `#country-search-menu .search-item` horizontal margin. */
       padding: 10px 10px 0 10px;
-      margin: 0;
+      margin: 0 4px;
       font-weight: 600;
       font-size: 0.82rem;
       letter-spacing: 0.01em;

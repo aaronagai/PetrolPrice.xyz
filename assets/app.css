@@ -315,8 +315,9 @@
       font-size: 0.9rem;
     }
     .search-region-header{
+      /* Match `.search-item` horizontal margin so headers line up with country rows. */
       padding: 10px 12px 0 12px;
-      margin: 0;
+      margin: 0 4px;
       font-weight: 600;
       font-size: 0.82rem;
       letter-spacing: 0.01em;
@@ -1738,6 +1739,10 @@
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
       position: relative;
+      box-sizing: border-box;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
     }
     .app-dashboard-fuel-option[aria-selected='true']::after{
       content: '✓';
