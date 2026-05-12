@@ -540,8 +540,8 @@
      */
     .app-liquid-nav{
       view-transition-name: app-liquid-nav;
-      --liquid-nav-bar: #3a3a40;
-      --liquid-nav-bar-keyline: rgba(255, 255, 255, 0.14);
+      --liquid-nav-bar: #323238;
+      --liquid-nav-bar-keyline: rgba(255, 255, 255, 0.155);
       --liquid-nav-bar-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
       /* Muted copy on bar (reserved); tab labels are sr-hidden until active. */
       --liquid-nav-on-bar-fg-muted: rgba(255, 255, 255, 0.72);
@@ -794,8 +794,8 @@
     @media (prefers-color-scheme: dark) {
       .app-liquid-nav{
         /* Slightly elevated vs near-black page bg so the bar reads as its own surface. */
-        --liquid-nav-bar: #48484e;
-        --liquid-nav-bar-keyline: rgba(255, 255, 255, 0.16);
+        --liquid-nav-bar: #3f3f44;
+        --liquid-nav-bar-keyline: rgba(255, 255, 255, 0.175);
         --liquid-nav-bar-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
         --liquid-nav-on-bar-fg-muted: rgba(255, 255, 255, 0.68);
         --liquid-nav-on-bar-icon: rgba(255, 255, 255, 0.94);

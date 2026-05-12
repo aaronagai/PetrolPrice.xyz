@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=172" />
+  <link rel="stylesheet" href="assets/app.css?v=173" />
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
   <!-- styles: assets/app.css -->
@@ -60,16 +60,20 @@
   <div class="app">
     <div class="map" id="map"></div>
 
-    <div class="topbar">
-      <div class="search-field">
-        <div class="search" aria-label="Search">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-          <input id="country-search" type="search" placeholder="Search countries & regions" autocomplete="off" spellcheck="false" aria-controls="country-search-sheet-menu" />
-        </div>
-      </div>
+    <div id="app-country-search-offscreen" class="app-country-search-offscreen">
+      <input
+        id="country-search"
+        type="search"
+        placeholder="Search countries & regions"
+        autocomplete="off"
+        spellcheck="false"
+        tabindex="-1"
+        aria-label="Search countries and regions"
+        aria-controls="country-search-sheet-menu"
+      />
+    </div>
+
+    <div class="topbar topbar--map-actions">
       <button
         type="button"
         class="app-topbar-settings-btn"
@@ -252,7 +256,7 @@
     </div>
   </div>
 
-  <nav class="app-liquid-nav" aria-label="Main navigation">
+  <nav class="app-liquid-nav app-liquid-nav--map-search" aria-label="Main navigation">
     <div class="app-liquid-nav__bar">
       <div class="app-liquid-nav__pill">
       <a href="app.html" class="app-liquid-nav__item app-liquid-nav__item--active" aria-current="page">
@@ -290,6 +294,22 @@
         <span class="app-liquid-nav__label">Dashboard</span>
       </a>
       </div>
+      <button
+        type="button"
+        id="app-map-country-search-open"
+        class="app-liquid-nav__search"
+        aria-label="Search countries and regions"
+        aria-haspopup="dialog"
+        aria-controls="app-country-search-sheet"
+        aria-expanded="false"
+      >
+        <span class="app-liquid-nav__icon-wrap" aria-hidden="true">
+          <svg class="app-liquid-nav__icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        </span>
+      </button>
     </div>
   </nav>
 
