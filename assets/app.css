@@ -1595,7 +1595,8 @@
     }
     .app-dashboard-region-search-sheet-field{
       flex-shrink: 0;
-      padding: 0 16px 10px;
+      /* Top/side inset matches former sheet title so the field clears the rounded top edge. */
+      padding: 14px 20px 10px;
     }
     .app-dashboard-region-search-sheet-field.search-field{
       flex: none;
@@ -2070,10 +2071,7 @@
       width: calc(100% - 2 * var(--pull-sheet-side-inset, 0px));
       border-radius: var(--pull-sheet-top-radius, 20px) var(--pull-sheet-top-radius, 20px) 0 0;
     }
-    /* Search pull-ups: no top drag pill — extra inset so the title / field clear the rounded top edge. */
-    .app-dashboard-region-search-sheet-panel.app-dashboard-bottom-sheet-panel > .app-dashboard-bottom-sheet-title{
-      padding: 14px 20px 12px;
-    }
+    /* Search pull-ups: no top drag pill — field top padding clears the rounded top edge. */
     .app-country-search-sheet-query{
       flex-shrink: 0;
       padding: 14px max(12px, env(safe-area-inset-left, 0px)) 10px max(12px, env(safe-area-inset-right, 0px));
@@ -2105,6 +2103,7 @@
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
+      touch-action: pan-y;
       -webkit-overflow-scrolling: touch;
       padding-top: 0;
       padding-right: max(12px, env(safe-area-inset-right, 0px));
