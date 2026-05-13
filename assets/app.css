@@ -2081,6 +2081,25 @@
     .app-country-search-sheet-query .search-field{
       margin: 0;
     }
+    .app-dashboard-region-search-sheet-field .search,
+    .app-country-search-sheet-query .search{
+      min-height: 44px;
+      height: auto;
+      padding: 0 4px;
+      border: none;
+      border-bottom: 1px solid var(--sheet-frost-stroke);
+      border-radius: 0;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+    }
+    .app-dashboard-region-search-sheet-field .search:focus-within,
+    .app-country-search-sheet-query .search:focus-within{
+      border-bottom-color: color-mix(in srgb, var(--orange) 65%, var(--sheet-frost-stroke));
+      outline: 2px solid rgba(255, 106, 0, 0.45);
+      outline-offset: 2px;
+    }
     .app-dashboard-region-search-sheet-scroll,
     .app-country-search-sheet-scroll{
       flex: 1 1 auto;
