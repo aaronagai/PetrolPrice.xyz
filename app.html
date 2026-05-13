@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=192" />
+  <link rel="stylesheet" href="assets/app.css?v=193" />
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
   <!-- styles: assets/app.css -->
@@ -2425,20 +2425,23 @@
             e.preventDefault();
           }
         });
-        countrySearchSheet.addEventListener('pointerdown', (e) => {
-          if (!e.isPrimary) return;
+        /* Use `click` (not `pointerdown`) so vertical drags can scroll the sheet
+           without instantly picking a row — matches dashboard suggest handling. */
+        countrySearchSheet.addEventListener('click', (e) => {
           const expand = e.target.closest('.search-item-expand');
           if (expand) {
             const id = +expand.getAttribute('data-expand');
             expandedCountryId = expandedCountryId === id ? null : id;
             filter();
             e.preventDefault();
+            e.stopPropagation();
             return;
           }
           const it = e.target.closest('.search-item-pick, .app-map-search-suggest-pick');
           if (!it) return;
           applyPickFromRowEl(it);
           e.preventDefault();
+          e.stopPropagation();
         });
       }
       document.addEventListener(
