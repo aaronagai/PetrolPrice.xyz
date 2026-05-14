@@ -51,13 +51,15 @@
       418: { name: 'Laos', url: '/terminal?country=418' },
       104: { name: 'Myanmar', url: '/terminal?country=104' },
       704: { name: 'Vietnam', url: '/terminal?country=704&vn_area=area_1' },
+      356: { name: 'India', url: '/app?country=356' },
+      496: { name: 'Mongolia', url: '/app?country=496' },
     };
 
     const NAMES = {
       36: 'Australia', 50: 'Bangladesh', 96: 'Brunei', 104: 'Myanmar',
       116: 'Cambodia', 144: 'Sri Lanka', 156: 'China', 158: 'Taiwan',
       356: 'India', 360: 'Indonesia', 392: 'Japan', 410: 'South Korea',
-      418: 'Laos', 458: 'Malaysia', 598: 'Papua New Guinea', 608: 'Philippines',
+      418: 'Laos', 458: 'Malaysia', 496: 'Mongolia', 598: 'Papua New Guinea', 608: 'Philippines',
       626: 'Timor-Leste', 702: 'Singapore', 704: 'Vietnam', 764: 'Thailand',
     };
 

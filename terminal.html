@@ -147,7 +147,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
-  <script src="assets/config.js?v=sheet-1lMorb5F"></script>
+  <script src="assets/config.js?v=sheet-1lMorb5F-in-mn"></script>
   <script src="assets/utils.js?v=no-region-groups-1"></script>
   <script src="assets/terminal-map-mapkit.js"></script>
   <script src="assets/terminal-map-openfreemap.js"></script>
@@ -1999,7 +1999,7 @@
       let activeIndex = -1;
       let lastCommittedLabel = '';
       let expandedCountryId = null;
-      const EXCLUDED_COUNTRY_IDS = new Set([496, 626]); // Mongolia + Timor-Leste
+      const EXCLUDED_COUNTRY_IDS = new Set([626]); // Timor-Leste (no public sheet in this workbook)
 
       function rowCountryId(r) {
         return +(r.countryId ?? r.id);
@@ -2402,6 +2402,8 @@
       418: { name: 'Laos', url: '/terminal?country=418' },
       104: { name: 'Myanmar', url: '/terminal?country=104' },
       704: { name: 'Vietnam', url: '/terminal?country=704&vn_area=area_1' },
+      356: { name: 'India', url: '/app?country=356' },
+      496: { name: 'Mongolia', url: '/app?country=496' },
     };
 
     const NAMES = {
@@ -2409,7 +2411,7 @@
       116:'Cambodia', 144:'Sri Lanka', 156:'China', 158:'Taiwan',
       344:'Hong Kong',
       356:'India', 360:'Indonesia', 392:'Japan', 410:'South Korea',
-      418:'Laos', 458:'Malaysia', 598:'Papua New Guinea', 608:'Philippines',
+      418:'Laos', 458:'Malaysia', 496:'Mongolia', 598:'Papua New Guinea', 608:'Philippines',
       626:'Timor-Leste', 702:'Singapore', 704:'Vietnam', 764:'Thailand',
     };
 
