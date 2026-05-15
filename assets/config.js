@@ -61,6 +61,12 @@ const IN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
 const MN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Mongolia`;
 /** Pakistan — tab `Pakistan`. China-style or `ron92`+`diesel` only (missing grades filled from RON92 in utils). ISO 586. */
 const PK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Pakistan`;
+/** Bangladesh — tab `Bangladesh` (`Date`, petrol + diesel columns; normalized in utils). ISO 50. */
+const BD_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Bangladesh`;
+/** Sri Lanka — tab `Sri Lanka`. ISO 144. */
+const LK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Sri Lanka')}`;
+/** Nepal — tab `Nepal`. ISO 524. */
+const NP_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Nepal`;
 /** Google Sheet tab name is `Hong Kong` (per-row `date` + `provider` + price columns; same provider pattern as Singapore). */
 const HK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Hong Kong')}`;
 
@@ -140,6 +146,12 @@ const COUNTRIES = {
   496: { name: 'Mongolia' },
   /** Pakistan — tab `Pakistan` (PKR/L, national rows). ISO numeric 586. */
   586: { name: 'Pakistan' },
+  /** Bangladesh — tab `Bangladesh` (BDT/L, national rows). ISO numeric 50. */
+  50: { name: 'Bangladesh' },
+  /** Sri Lanka — tab `Sri Lanka` (LKR/L, national rows). ISO numeric 144. */
+  144: { name: 'Sri Lanka' },
+  /** Nepal — tab `Nepal` (NPR/L, national rows). ISO numeric 524. */
+  524: { name: 'Nepal' },
   /** New South Wales (AU) — live FuelCheck feed via API.NSW / OneGov (proxied; see `api/nsw-fuel.js`). */
   801: { name: 'New South Wales' },
   /** Victoria (AU) — live station feed via Service Victoria Servo Saver Open API (proxied; see `api/servo-saver.js`). */
@@ -185,7 +197,17 @@ const USD_RATES = {
   /** MNT: USD per 1 MNT (refresh via Currency sheet; snapshot matches tab `mongolia` row). */
   MNT: 0.000279423,
   /** PKR: USD per 1 PKR (refresh via Currency sheet). */
-  PKR: 0.0036,
+  PKR: 0.00358892,
+  /** BDT: USD per 1 BDT (refresh via Currency sheet). */
+  BDT: 0.008144762,
+  /** LKR: USD per 1 LKR (refresh via Currency sheet). */
+  LKR: 0.003043097,
+  /** NPR: USD per 1 NPR (refresh via Currency sheet). */
+  NPR: 0.006514008,
+  /** BTN / MVR / AFN — Currency tab only until price tabs go live. */
+  BTN: 0.01042228,
+  MVR: 0.06494123,
+  AFN: 0.01600922,
   /** AUD: USD per 1 AUD (Victoria; same as RBA/FX — refresh via Currency sheet). */
   AUD: 0.64,
 };

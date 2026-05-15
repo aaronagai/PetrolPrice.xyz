@@ -147,8 +147,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
-  <script src="assets/config.js?v=sheet-1lMorb5F-mnt279"></script>
-  <script src="assets/utils.js?v=no-region-groups-2"></script>
+  <script src="assets/config.js?v=sheet-1lMorb5F-southasia"></script>
+  <script src="assets/utils.js?v=sheet-1lMorb5F-southasia"></script>
   <script src="assets/terminal-map-mapkit.js"></script>
   <script src="assets/terminal-map-openfreemap.js"></script>
   <script>
@@ -1857,6 +1857,15 @@
       if (COUNTRIES[586]) {
         rows.push({ id: 586, label: `${COUNTRIES[586].name} - National` });
       }
+      if (COUNTRIES[50]) {
+        rows.push({ id: 50, label: `${COUNTRIES[50].name} - National` });
+      }
+      if (COUNTRIES[144]) {
+        rows.push({ id: 144, label: `${COUNTRIES[144].name} - National` });
+      }
+      if (COUNTRIES[524]) {
+        rows.push({ id: 524, label: `${COUNTRIES[524].name} - National` });
+      }
       if (COUNTRIES[801]) {
         rows.push({ id: 801, searchGroupId: 36, label: `Australia - ${COUNTRIES[801].name}` });
       }
@@ -2465,6 +2474,9 @@
       356: { name: 'India', url: '/app?country=356' },
       496: { name: 'Mongolia', url: '/app?country=496' },
       586: { name: 'Pakistan', url: '/app?country=586' },
+      50: { name: 'Bangladesh', url: '/app?country=50' },
+      144: { name: 'Sri Lanka', url: '/app?country=144' },
+      524: { name: 'Nepal', url: '/app?country=524' },
     };
 
     const NAMES = {
@@ -2472,7 +2484,7 @@
       116:'Cambodia', 144:'Sri Lanka', 156:'China', 158:'Taiwan',
       344:'Hong Kong',
       356:'India', 360:'Indonesia', 392:'Japan', 410:'South Korea',
-      418:'Laos', 458:'Malaysia', 496:'Mongolia', 586:'Pakistan', 598:'Papua New Guinea', 608:'Philippines',
+      418:'Laos', 458:'Malaysia', 496:'Mongolia', 524:'Nepal', 586:'Pakistan', 598:'Papua New Guinea', 608:'Philippines',
       626:'Timor-Leste', 702:'Singapore', 704:'Vietnam', 764:'Thailand',
     };
 

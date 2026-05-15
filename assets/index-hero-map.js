@@ -54,13 +54,16 @@
       356: { name: 'India', url: '/app?country=356' },
       496: { name: 'Mongolia', url: '/app?country=496' },
       586: { name: 'Pakistan', url: '/app?country=586' },
+      50: { name: 'Bangladesh', url: '/app?country=50' },
+      144: { name: 'Sri Lanka', url: '/app?country=144' },
+      524: { name: 'Nepal', url: '/app?country=524' },
     };
 
     const NAMES = {
       36: 'Australia', 50: 'Bangladesh', 96: 'Brunei', 104: 'Myanmar',
       116: 'Cambodia', 144: 'Sri Lanka', 156: 'China', 158: 'Taiwan',
       356: 'India', 360: 'Indonesia', 392: 'Japan', 410: 'South Korea',
-      418: 'Laos', 458: 'Malaysia', 496: 'Mongolia', 586: 'Pakistan', 598: 'Papua New Guinea', 608: 'Philippines',
+      418: 'Laos', 458: 'Malaysia', 496: 'Mongolia', 524: 'Nepal', 586: 'Pakistan', 598: 'Papua New Guinea', 608: 'Philippines',
       626: 'Timor-Leste', 702: 'Singapore', 704: 'Vietnam', 764: 'Thailand',
     };
 
