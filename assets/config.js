@@ -55,6 +55,12 @@ const LA_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
 const MM_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Myanmar`;
 const VN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Vietnam`;
 const ID_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Indonesia`;
+/** India — tab `India` (national rows; same column pattern as China: `date`, `ron92`, `ron95`, `ron98`, `diesel`). ISO 356. */
+const IN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=India`;
+/** Mongolia — tab `Mongolia` (national rows; same column pattern as China). ISO 496. */
+const MN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Mongolia`;
+/** Pakistan — tab `Pakistan` (national rows; same column pattern as China). ISO 586. */
+const PK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Pakistan`;
 /** Google Sheet tab name is `Hong Kong` (per-row `date` + `provider` + price columns; same provider pattern as Singapore). */
 const HK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Hong Kong')}`;
 
@@ -128,6 +134,12 @@ const COUNTRIES = {
   116: { name: 'Cambodia' },
   418: { name: 'Laos' },
   104: { name: 'Myanmar' },
+  /** India — tab `India` (INR/L, national rows). ISO numeric 356. */
+  356: { name: 'India' },
+  /** Mongolia — tab `Mongolia` (MNT/L, national rows). ISO numeric 496. */
+  496: { name: 'Mongolia' },
+  /** Pakistan — tab `Pakistan` (PKR/L, national rows). ISO numeric 586. */
+  586: { name: 'Pakistan' },
   /** New South Wales (AU) — live FuelCheck feed via API.NSW / OneGov (proxied; see `api/nsw-fuel.js`). */
   801: { name: 'New South Wales' },
   /** Victoria (AU) — live station feed via Service Victoria Servo Saver Open API (proxied; see `api/servo-saver.js`). */
@@ -139,7 +151,7 @@ const COUNTRIES = {
  * Overwritten at runtime from the **Currency** sheet (`country_name` + `fx_rate`; see `mergeCurrencySheetRowsIntoUsdRates`).
  * Sheet `country_name` slugs → ISO: malaysia MYR, singapore SGD, brunei BND, indonesia IDR, thailand THB,
  * philippines PHP, vietnam VND, myanmar MMK, cambodia KHR, laos LAK, victoria / australia AUD.
- * App uses those codes per country: 458 MYR, 702 SGD, 344 HKD, 96 BND, 360 IDR, 764 THB, 608 PHP, 116 KHR, 104 MMK, 704 VND, 418 LAK, 801 AUD, 802 AUD.
+ * App uses those codes per country: 458 MYR, 702 SGD, 344 HKD, 96 BND, 360 IDR, 764 THB, 608 PHP, 116 KHR, 104 MMK, 704 VND, 418 LAK, 356 INR, 496 MNT, 586 PKR, 801 AUD, 802 AUD.
  *
  * **Spreadsheet format:** Put **plain numbers** in `fx_rate` (optional `RM` / `$` prefix is stripped).
  * The value must be **USD per 1 unit of local currency** (e.g. ~0.25 for MYR, ~0.00006 for IDR). If you paste
@@ -168,6 +180,12 @@ const USD_RATES = {
   LAK: 0.0000455166136,
   MMK: 0.00047,
   VND: 0.0000379795,
+  /** INR: USD per 1 INR (refresh via Currency sheet). */
+  INR: 0.012,
+  /** MNT: USD per 1 MNT (refresh via Currency sheet). */
+  MNT: 0.00029,
+  /** PKR: USD per 1 PKR (refresh via Currency sheet). */
+  PKR: 0.0036,
   /** AUD: USD per 1 AUD (Victoria; same as RBA/FX — refresh via Currency sheet). */
   AUD: 0.64,
 };

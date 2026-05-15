@@ -1164,8 +1164,31 @@ function mergeCurrencySheetRowsIntoUsdRates(rows, usdRates) {
     ['japan', 'JPY'],
     ['southkorea', 'KRW'],
     ['korea', 'KRW'],
+    ['india', 'INR'],
+    ['mongolia', 'MNT'],
+    ['pakistan', 'PKR'],
   ]);
-  const CCY_CODES = ['MYR', 'SGD', 'HKD', 'BND', 'IDR', 'THB', 'PHP', 'KHR', 'LAK', 'MMK', 'VND', 'AUD', 'CNY', 'TWD', 'JPY', 'KRW'];
+  const CCY_CODES = [
+    'MYR',
+    'SGD',
+    'HKD',
+    'BND',
+    'IDR',
+    'THB',
+    'PHP',
+    'KHR',
+    'LAK',
+    'MMK',
+    'VND',
+    'AUD',
+    'CNY',
+    'TWD',
+    'JPY',
+    'KRW',
+    'INR',
+    'MNT',
+    'PKR',
+  ];
 
   function normName(s) {
     return normalizeSheetString(s).toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -1205,6 +1228,15 @@ function mergeCurrencySheetRowsIntoUsdRates(rows, usdRates) {
     }
     if (nk === 'kr' || nk.endsWith('korea') || nk.includes('southkorea')) {
       return 'KRW';
+    }
+    if (nk === 'in' || nk.endsWith('india')) {
+      return 'INR';
+    }
+    if (nk === 'mn' || nk.endsWith('mongolia')) {
+      return 'MNT';
+    }
+    if (nk === 'pk' || nk.endsWith('pakistan')) {
+      return 'PKR';
     }
     return null;
   }

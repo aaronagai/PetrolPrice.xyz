@@ -310,9 +310,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
-  <script src="assets/config.js?v=sheet-1lMorb5F-in-mn"></script>
-  <script src="assets/utils.js?v=no-region-groups-1"></script>
-  <script src="assets/app-dashboard-core.js?v=160"></script>
+  <script src="assets/config.js?v=sheet-1lMorb5F-pk"></script>
+  <script src="assets/utils.js?v=no-region-groups-2"></script>
+  <script src="assets/app-dashboard-core.js?v=161"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=124"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -326,7 +326,7 @@
       36:'Australia', 50:'Bangladesh', 96:'Brunei', 104:'Myanmar',
       116:'Cambodia', 144:'Sri Lanka', 156:'China', 158:'Taiwan',
       356:'India', 360:'Indonesia', 392:'Japan', 410:'South Korea',
-      418:'Laos', 458:'Malaysia', 496:'Mongolia', 598:'Papua New Guinea', 608:'Philippines',
+      418:'Laos', 458:'Malaysia', 496:'Mongolia', 586:'Pakistan', 598:'Papua New Guinea', 608:'Philippines',
       344:'Hong Kong', 626:'Timor-Leste', 702:'Singapore', 704:'Vietnam', 764:'Thailand',
     };
 
@@ -556,6 +556,7 @@
       410: 'KRW',
       356: 'INR',
       496: 'MNT',
+      586: 'PKR',
       801: 'AUD',
       802: 'AUD',
     };
@@ -1032,6 +1033,39 @@
               labels,
               datasets: buildChartSeries(sliceRows, chartKeys, labels),
               countryId: 496,
+            });
+          } else emptyChart();
+          return;
+        }
+
+        if (cid === 586) {
+          const rows = await ensureSheetRows(PK_SHEET_URL);
+          if (!alive()) return;
+          const seriesAsc = sortRowsByDate(rows);
+          const { row: rSel, prev: rPrev } = selectLatestHighlightRow(seriesAsc);
+          titleEl.textContent = cname;
+          subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${cname}`;
+          renderHiRows([
+            ['RON92', fmtHiPerL('PKR', rSel.ron92, 2), fmtDeltaPerL('PKR', rSel.ron92, rPrev?.ron92, 2)],
+            ['RON95', fmtHiPerL('PKR', rSel.ron95, 2), fmtDeltaPerL('PKR', rSel.ron95, rPrev?.ron95, 2)],
+            ['RON98', fmtHiPerL('PKR', rSel.ron98, 2), fmtDeltaPerL('PKR', rSel.ron98, rPrev?.ron98, 2)],
+            ['Diesel', fmtHiPerL('PKR', rSel.diesel, 2), fmtDeltaPerL('PKR', rSel.diesel, rPrev?.diesel, 2)],
+          ]);
+          if (chartKicker) chartKicker.textContent = `${cname} petrol prices history`;
+
+          const sliceRows = rowsForPriceChart(seriesAsc).map((r) => ({ ...r, __label: fmtDate(r.date) }));
+          const labels = sliceRows.map((r) => r.__label);
+          const chartKeys = [
+            { key: 'ron92', label: 'RON92' },
+            { key: 'ron95', label: 'RON95' },
+            { key: 'ron98', label: 'RON98' },
+            { key: 'diesel', label: 'Diesel' },
+          ];
+          if (labels.length) {
+            updateChart({
+              labels,
+              datasets: buildChartSeries(sliceRows, chartKeys, labels),
+              countryId: 586,
             });
           } else emptyChart();
           return;

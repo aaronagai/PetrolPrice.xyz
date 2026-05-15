@@ -121,6 +121,15 @@ async function buildSearchRegionsList() {
   if (COUNTRIES[410]) {
     rows.push({ countryId: 410, label: `${COUNTRIES[410].name} - National` });
   }
+  if (COUNTRIES[356]) {
+    rows.push({ countryId: 356, label: `${COUNTRIES[356].name} - National` });
+  }
+  if (COUNTRIES[496]) {
+    rows.push({ countryId: 496, label: `${COUNTRIES[496].name} - National` });
+  }
+  if (COUNTRIES[586]) {
+    rows.push({ countryId: 586, label: `${COUNTRIES[586].name} - National` });
+  }
   if (COUNTRIES[801]) {
     rows.push({
       countryId: 801,
@@ -812,6 +821,9 @@ const DASHBOARD_COUNTRY_FLAG_ISO2 = {
   801: 'au',
   802: 'au',
   344: 'hk',
+  356: 'in',
+  496: 'mn',
+  586: 'pk',
 };
 
 function dashboardFlagIso2ForCountryId(countryId) {
@@ -1840,7 +1852,7 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
 function buildAppMapSearchSuggestionEnrichedRows() {
   if (!_dashboardDataCache) return [];
   const { list: fullList, caches } = _dashboardDataCache;
-  const APP_SEARCH_EXCLUDED_IDS = new Set([496, 626]);
+  const APP_SEARCH_EXCLUDED_IDS = new Set([626]);
   const list = fullList.filter((r) => {
     const id = +r.countryId;
     if (!Number.isFinite(id) || APP_SEARCH_EXCLUDED_IDS.has(id)) return false;
@@ -2599,6 +2611,9 @@ function dashboardPriceMetaForRow(row) {
   if (cid === 158) return { key: 'ron95', sym: 'TWD', dec: 2 };
   if (cid === 392) return { key: 'ron90', sym: 'JPY', dec: 0 };
   if (cid === 410) return { key: 'gasoline', sym: 'KRW', dec: 0 };
+  if (cid === 356) return { key: 'ron95', sym: 'INR', dec: 2 };
+  if (cid === 496) return { key: 'ron95', sym: 'MNT', dec: 0 };
+  if (cid === 586) return { key: 'ron95', sym: 'PKR', dec: 2 };
   if (cid === 344) return { key: 'standard_petrol', sym: 'HKD', dec: 2 };
   if (cid === 96) return { key: 'gasoline', sym: 'BND', dec: 2 };
   if (cid === 764) return { key: 'gasohol_95', sym: 'THB', dec: 2 };
@@ -2680,6 +2695,27 @@ function dashboardFuelMetaForRow(row, preset) {
     if (p === 'premium') return { key: 'gasoline', sym: 'KRW', dec: 0 };
     if (p === 'entry' || p === 'mid') return { key: 'gasoline', sym: 'KRW', dec: 0 };
     return { key: 'gasoline', sym: 'KRW', dec: 0 };
+  }
+  if (cid === 356) {
+    if (p === 'diesel') return { key: 'diesel', sym: 'INR', dec: 2 };
+    if (p === 'mid') return { key: 'ron95', sym: 'INR', dec: 2 };
+    if (p === 'premium') return { key: 'ron98', sym: 'INR', dec: 2 };
+    if (p === 'entry') return { key: 'ron92', sym: 'INR', dec: 2 };
+    return { key: 'ron95', sym: 'INR', dec: 2 };
+  }
+  if (cid === 496) {
+    if (p === 'diesel') return { key: 'diesel', sym: 'MNT', dec: 0 };
+    if (p === 'mid') return { key: 'ron95', sym: 'MNT', dec: 0 };
+    if (p === 'premium') return { key: 'ron98', sym: 'MNT', dec: 0 };
+    if (p === 'entry') return { key: 'ron92', sym: 'MNT', dec: 0 };
+    return { key: 'ron95', sym: 'MNT', dec: 0 };
+  }
+  if (cid === 586) {
+    if (p === 'diesel') return { key: 'diesel', sym: 'PKR', dec: 2 };
+    if (p === 'mid') return { key: 'ron95', sym: 'PKR', dec: 2 };
+    if (p === 'premium') return { key: 'ron98', sym: 'PKR', dec: 2 };
+    if (p === 'entry') return { key: 'ron92', sym: 'PKR', dec: 2 };
+    return { key: 'ron95', sym: 'PKR', dec: 2 };
   }
   if (cid === 344) {
     if (p === 'diesel' || p === 'premium_diesel') return { key: 'diesel', sym: 'HKD', dec: 2 };
@@ -2905,6 +2941,9 @@ function dashboardFilterSeries(row, c) {
   if (cid === 158) return sortRowsByDate(c.twRows || []);
   if (cid === 392) return sortRowsByDate(c.jpRows || []);
   if (cid === 410) return sortRowsByDate(c.krRows || []);
+  if (cid === 356) return sortRowsByDate(c.inRows || []);
+  if (cid === 496) return sortRowsByDate(c.mnRows || []);
+  if (cid === 586) return sortRowsByDate(c.pkRows || []);
   if (cid === 344) {
     let r = c.hkRows || [];
     if (row.hkProvider) {
@@ -3022,6 +3061,9 @@ async function preloadDashboardCaches() {
     laRows,
     mmRows,
     vnRows,
+    inRows,
+    mnRows,
+    pkRows,
     vicSnapshot,
     nswSnapshot,
   ] = await Promise.all([
@@ -3040,6 +3082,9 @@ async function preloadDashboardCaches() {
     ensureSheetRows(LA_SHEET_URL).catch(() => []),
     ensureSheetRows(MM_SHEET_URL).catch(() => []),
     ensureSheetRows(VN_SHEET_URL).catch(() => []),
+    ensureSheetRows(IN_SHEET_URL).catch(() => []),
+    ensureSheetRows(MN_SHEET_URL).catch(() => []),
+    ensureSheetRows(PK_SHEET_URL).catch(() => []),
     typeof ensureVicServoSnapshot === 'function'
       ? ensureVicServoSnapshot().catch((err) => {
         console.warn('Dashboard Victoria (Fair Fuel) snapshot:', err);
@@ -3069,6 +3114,9 @@ async function preloadDashboardCaches() {
     laRows,
     mmRows,
     vnRows,
+    inRows,
+    mnRows,
+    pkRows,
     vicSnapshot,
     nswSnapshot,
   };
