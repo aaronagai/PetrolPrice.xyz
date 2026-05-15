@@ -714,7 +714,15 @@ function normalizeCurrencySheetMultiplier(ccy, v) {
     'AUD',
   ]);
   if (!invertIfPerUsd.has(ccy)) return v;
-  if (v >= 1) return 1 / v;
+  if (v >= 1) v = 1 / v;
+  /**
+   * Ultra-weak units: USD per **1** IDR/MNT/VND/… is normally well **below 0.01**.
+   * A live sheet had Mongolia `fx_rate` **0.6871** (≈ USD per **1000** MNT, or a ×1000 slip), which made
+   * `MNT/L × rate` ~1000× too high. If the value is still in **[0.01, 1)** after the ≥1 inversion rule,
+   * treat it as **per-1000 local** once (÷1000).
+   */
+  const ultraWeakUsdPerOne = new Set(['MNT', 'IDR', 'VND', 'KHR', 'LAK', 'MMK', 'KRW']);
+  if (ultraWeakUsdPerOne.has(ccy) && v >= 0.01 && v < 1) v /= 1000;
   return v;
 }
 
