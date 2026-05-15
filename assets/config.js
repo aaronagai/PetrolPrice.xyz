@@ -182,8 +182,8 @@ const USD_RATES = {
   VND: 0.0000379795,
   /** INR: USD per 1 INR (refresh via Currency sheet). */
   INR: 0.012,
-  /** MNT: USD per 1 MNT (refresh via Currency sheet). */
-  MNT: 0.00029,
+  /** MNT: USD per 1 MNT (refresh via Currency sheet; snapshot matches tab `mongolia` row). */
+  MNT: 0.000279423,
   /** PKR: USD per 1 PKR (refresh via Currency sheet). */
   PKR: 0.0036,
   /** AUD: USD per 1 AUD (Victoria; same as RBA/FX — refresh via Currency sheet). */
