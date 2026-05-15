@@ -1489,8 +1489,7 @@
         border-color: #cbd5e1;
       }
       .app-dashboard .app-dashboard-toolbar{
-        margin-left: 12px;
-        margin-right: 12px;
+        margin: 12px 12px 20px;
       }
       .app-dashboard .app-dsh-pct--up{ color: #16a34a; }
       .app-dashboard .app-dsh-pct--down{ color: #dc2626; }
@@ -1539,7 +1538,7 @@
       align-items: center;
       justify-content: flex-start;
       gap: 10px;
-      padding: max(10px, env(safe-area-inset-top, 0px)) 12px 12px;
+      padding: max(10px, env(safe-area-inset-top, 0px)) 12px 16px;
       padding-left: max(12px, env(safe-area-inset-left, 0px));
       padding-right: max(12px, env(safe-area-inset-right, 0px));
       background: var(--bg);
@@ -1733,7 +1732,7 @@
       flex-wrap: nowrap;
       align-items: center;
       gap: 6px 8px;
-      margin: 0 16px 20px;
+      margin: 12px 16px 20px;
       /* Fuel + sort use fixed bottom sheets, not dropdowns in this box. */
       overflow: visible;
       padding-bottom: 2px;
