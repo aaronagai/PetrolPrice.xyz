@@ -55,11 +55,11 @@ const LA_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
 const MM_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Myanmar`;
 const VN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Vietnam`;
 const ID_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Indonesia`;
-/** India — tab `India` (national rows; same column pattern as China: `date`, `ron92`, `ron95`, `ron98`, `diesel`). ISO 356. */
+/** India — tab `India`. Either China-style national columns or `date`+`region`+`ron91`+`diesel` (aggregated in utils). ISO 356. */
 const IN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=India`;
-/** Mongolia — tab `Mongolia` (national rows; same column pattern as China). ISO 496. */
+/** Mongolia — tab `Mongolia`. China-style or `a92`+`diesel`; single petrol grade is mirrored to RON92/95/98 in utils. ISO 496. */
 const MN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Mongolia`;
-/** Pakistan — tab `Pakistan` (national rows; same column pattern as China). ISO 586. */
+/** Pakistan — tab `Pakistan`. China-style or `ron92`+`diesel` only (missing grades filled from RON92 in utils). ISO 586. */
 const PK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Pakistan`;
 /** Google Sheet tab name is `Hong Kong` (per-row `date` + `provider` + price columns; same provider pattern as Singapore). */
 const HK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Hong Kong')}`;

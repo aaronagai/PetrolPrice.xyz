@@ -1771,7 +1771,8 @@ function dashboardEnrichedRowKey(e) {
 
 /**
  * Build enriched dashboard rows with the same filters as the table, before sort.
- * @param {string} searchNorm lowercase substring filter; use '' for the full visible set (suggestions).
+ * @param {string} searchNorm lowercase substring filter on display label; use '' when the search field is empty.
+ * For the region search **pull-up** (cheapest / priciest / typeahead), use {@link buildAppMapSearchSuggestionEnrichedRows} instead — it ignores toolbar filters.
  */
 function buildDashboardEnrichedVisibleRows(searchNorm) {
   if (!_dashboardDataCache) return [];
@@ -1846,10 +1847,13 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
 }
 
 /**
- * Enriched rows for map search suggestions: same mid-grade column set as the dashboard default,
- * always 1M % for the “top monthly %” strip (not the dashboard period picker).
+ * Enriched rows for map search suggestions and the **dashboard region search pull-up**.
+ * Uses the full region list (not dashboard country / petrol-type toolbar filters): mid-grade
+ * column per region (+ Malaysia BUDI95), optional case-insensitive label substring `searchNorm`.
+ * The “top monthly %” strip still uses 1M % (`st.m`), not the dashboard period picker.
+ * @param {string} [searchNorm] lowercase substring filter on display label; omit or '' for all.
  */
-function buildAppMapSearchSuggestionEnrichedRows() {
+function buildAppMapSearchSuggestionEnrichedRows(searchNorm) {
   if (!_dashboardDataCache) return [];
   const { list: fullList, caches } = _dashboardDataCache;
   const APP_SEARCH_EXCLUDED_IDS = new Set([626]);
@@ -1883,6 +1887,13 @@ function buildAppMapSearchSuggestionEnrichedRows() {
   });
   enriched = enriched.filter((e) => dashboardRowHasUsdSpot(e.st));
   enriched = enriched.filter((e) => e.preset !== 'entry' || !dashboardEntryExcludedPriceKey(e.priceKey));
+  const norm = String(searchNorm || '').trim().toLowerCase();
+  if (norm) {
+    enriched = enriched.filter(function (e) {
+      const lab = String(e.displayLabel != null ? e.displayLabel : e.row.label || '').toLowerCase();
+      return lab.includes(norm);
+    });
+  }
   return enriched;
 }
 
@@ -2045,7 +2056,7 @@ function renderDashboardSearchFilteredList() {
     listEl.innerHTML = '';
     return;
   }
-  let enriched = buildDashboardEnrichedVisibleRows(norm);
+  let enriched = buildAppMapSearchSuggestionEnrichedRows(norm);
   enriched.sort((a, b) => compareDashboardSortRows(a, b, 'price_low'));
   const cap = 120;
   const slice = enriched.slice(0, cap);
@@ -2200,7 +2211,7 @@ function maybeToggleDashboardSearchSuggestionsFromInput() {
 function renderDashboardSearchSuggestions() {
   const panel = document.getElementById('app-dashboard-search-suggestions');
   if (!panel || !_dashboardDataCache) return;
-  const base = buildDashboardEnrichedVisibleRows('');
+  const base = buildAppMapSearchSuggestionEnrichedRows('');
   const n = DASHBOARD_SEARCH_SUGGESTIONS_PER_SECTION;
   const tie = (a, b) => a.originalIndex - b.originalIndex;
 
@@ -2227,7 +2238,7 @@ function renderDashboardSearchSuggestions() {
     if (!rows.length) {
       const empty = document.createElement('div');
       empty.className = 'app-dashboard-search-suggest-empty';
-      empty.textContent = 'No data for current filters';
+      empty.textContent = 'No comparable price data';
       listEl.appendChild(empty);
       return;
     }
@@ -2326,7 +2337,7 @@ function wireAppDashboardRegionSearch() {
 
   function onSuggestPick(btn) {
     const key = btn.getAttribute('data-dashboard-row-key');
-    const baseRows = buildDashboardEnrichedVisibleRows('');
+    const baseRows = buildAppMapSearchSuggestionEnrichedRows('');
     const hit = baseRows.find((x) => dashboardEnrichedRowKey(x) === key);
     const labelText = hit
       ? String(hit.displayLabel != null ? hit.displayLabel : hit.row.label || '')

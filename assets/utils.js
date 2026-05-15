@@ -53,6 +53,8 @@ function canonicalFuelHeader(h) {
   if (/^pertalite\b/i.test(raw)) return 'pertalite';
   if (/^dexlite\b/i.test(raw)) return 'dexlite';
   if (/^pertamina\s*dex\b/i.test(raw)) return 'pertamina_dex';
+  /* Mongolia tab sometimes labels regular petrol `A92` instead of `ron92`. */
+  if (/^a92$/i.test(raw)) return 'ron92';
   const slug = low.replace(/\s+/g, '_');
   const known = new Set([
     'ron91', 'ron92', 'ron95', 'ron98', 'diesel', 'gasoline', 'premium', 'gasoline_premium',
@@ -176,6 +178,91 @@ function normalizeMyanmarSheetRows(rows) {
     return { ...r, date: curDate };
   });
   return filled.filter((r) => normalizeSheetString(r.date) && normalizeSheetString(r.region));
+}
+
+/**
+ * India tab (current layout): `date`, `region`, `ron91`, `diesel` — multiple regions per date.
+ * Aggregate to one national row per date (mean across regions) and map RON91 into the chart keys
+ * the app expects (`ron92` / `ron95` / `ron98` share the same national pool until the sheet adds grades).
+ */
+function normalizeIndiaSheetRows(rows) {
+  if (!rows || !rows.length) return rows;
+  const hasRon91 = rows.some((r) => asNumSheetCell(r?.ron91) != null);
+  const hasChinaStyle = rows.some(
+    (r) => asNumSheetCell(r?.ron92) != null && asNumSheetCell(r?.ron95) != null,
+  );
+  if (!hasRon91 || hasChinaStyle) return rows;
+
+  /** @type {Map<string, { g: number; n: number; d: number; nd: number }>} */
+  const byDate = new Map();
+  for (const r of rows) {
+    const d = normalizeSheetString(r?.date);
+    if (!d) continue;
+    const g = asNumSheetCell(r.ron91);
+    const diesel = asNumSheetCell(r.diesel);
+    let agg = byDate.get(d);
+    if (!agg) {
+      agg = { g: 0, n: 0, d: 0, nd: 0 };
+      byDate.set(d, agg);
+    }
+    if (g != null && Number.isFinite(g)) {
+      agg.g += g;
+      agg.n++;
+    }
+    if (diesel != null && Number.isFinite(diesel)) {
+      agg.d += diesel;
+      agg.nd++;
+    }
+  }
+  const out = [];
+  for (const [d, agg] of byDate) {
+    const ron = agg.n ? agg.g / agg.n : null;
+    const die = agg.nd ? agg.d / agg.nd : null;
+    if (ron == null && die == null) continue;
+    /** @type {Record<string, unknown>} */
+    const row = { date: d };
+    if (ron != null) {
+      row.ron92 = ron;
+      row.ron95 = ron;
+      row.ron98 = ron;
+    }
+    if (die != null) row.diesel = die;
+    out.push(row);
+  }
+  return out.length ? out : rows;
+}
+
+/**
+ * Mongolia tab: often `date`, `a92` (mapped to `ron92` in headers), `diesel` — no separate RON95/98 columns.
+ * Duplicate the single petrol price into `ron95` / `ron98` so highlights and charts match the China-style UI.
+ */
+function normalizeMongoliaSheetRows(rows) {
+  if (!rows || !rows.length) return rows;
+  return rows.map((r) => {
+    if (!r || typeof r !== 'object') return r;
+    const out = { ...r };
+    const base = asNumSheetCell(out.ron92);
+    if (base == null) return r;
+    if (asNumSheetCell(out.ron95) == null) out.ron95 = base;
+    if (asNumSheetCell(out.ron98) == null) out.ron98 = base;
+    return out;
+  });
+}
+
+/**
+ * Pakistan tab: sometimes only `ron92` + `diesel`. Fill missing higher grades from RON92 for chart keys.
+ */
+function normalizePakistanSheetRows(rows) {
+  if (!rows || !rows.length) return rows;
+  return rows.map((r) => {
+    if (!r || typeof r !== 'object') return r;
+    const r92 = asNumSheetCell(r.ron92);
+    if (r92 == null) return r;
+    const out = { ...r };
+    if (asNumSheetCell(out.ron95) == null) out.ron95 = r92;
+    if (asNumSheetCell(out.ron98) == null) out.ron98 = r92;
+    return out;
+  });
 }
 
 /** Area / subnational key from a Vietnam sheet row (header aliases + `area_2` duplicate keys). */
@@ -1362,6 +1449,15 @@ async function ensureSheetRows(url) {
     }
     if (url.includes('sheet=Myanmar')) {
       rows = normalizeMyanmarSheetRows(rows);
+    }
+    if (url.includes('sheet=India')) {
+      rows = normalizeIndiaSheetRows(rows);
+    }
+    if (url.includes('sheet=Mongolia')) {
+      rows = normalizeMongoliaSheetRows(rows);
+    }
+    if (url.includes('sheet=Pakistan')) {
+      rows = normalizePakistanSheetRows(rows);
     }
   } catch (err) {
     console.error('ensureSheetRows parse failed', url, err);
