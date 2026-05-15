@@ -685,14 +685,35 @@ function asNumSheetCell(v) {
  * Currency tab `fx_rate` must be the **multiplier** such that: `local_price_per_L × rate = USD_per_L`
  * (i.e. **USD per 1 unit of local currency**).
  *
- * People often paste **local currency per 1 USD** (e.g. 4.2 MYR/$, 1.35 SGD/$, 17000 IDR/$). For every
- * SEA currency we support, the correct multiplier is **strictly below 1** (IDR/VND/etc. are tiny positives).
- * So any value **≥ 1** is treated as “per USD” and inverted. (Avoids missing 1.2–1.5 SGD/USD with the old `> 1.6` rule.)
+ * People often paste **local currency per 1 USD** (e.g. 4.2 MYR/$, 17000 IDR/$, 3550 MNT/$). For these
+ * markets the correct multiplier is **strictly below 1** (weak units are tiny positives). Any value **≥ 1**
+ * is treated as “per USD” and inverted. (Same rule as former “SEA-only” set; extended to INR/MNT/PKR
+ * and other sheet-backed codes that were missing and stayed wrong when ≥ 1.)
  */
 function normalizeCurrencySheetMultiplier(ccy, v) {
   if (v == null || !Number.isFinite(v) || v <= 0) return v;
-  const sea = new Set(['MYR', 'SGD', 'BND', 'IDR', 'THB', 'PHP', 'KHR', 'LAK', 'MMK', 'VND']);
-  if (!sea.has(ccy)) return v;
+  const invertIfPerUsd = new Set([
+    'MYR',
+    'SGD',
+    'BND',
+    'IDR',
+    'THB',
+    'PHP',
+    'KHR',
+    'LAK',
+    'MMK',
+    'VND',
+    'CNY',
+    'TWD',
+    'JPY',
+    'KRW',
+    'HKD',
+    'INR',
+    'MNT',
+    'PKR',
+    'AUD',
+  ]);
+  if (!invertIfPerUsd.has(ccy)) return v;
   if (v >= 1) return 1 / v;
   return v;
 }
