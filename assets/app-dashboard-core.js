@@ -121,9 +121,6 @@ async function buildSearchRegionsList() {
   if (COUNTRIES[410]) {
     rows.push({ countryId: 410, label: `${COUNTRIES[410].name} - National` });
   }
-  if (COUNTRIES[356]) {
-    rows.push({ countryId: 356, label: `${COUNTRIES[356].name} - National` });
-  }
   if (COUNTRIES[496]) {
     rows.push({ countryId: 496, label: `${COUNTRIES[496].name} - National` });
   }
@@ -148,18 +145,21 @@ async function buildSearchRegionsList() {
   let mmRows = [];
   let sgRows = [];
   let hkRows = [];
+  let inRows = [];
   try {
-    [vnRows, mmRows, sgRows, hkRows] = await Promise.all([
+    [vnRows, mmRows, sgRows, hkRows, inRows] = await Promise.all([
       ensureSheetRows(VN_SHEET_URL).catch(() => []),
       ensureSheetRows(MM_SHEET_URL).catch(() => []),
       ensureSheetRows(SG_SHEET_URL).catch(() => []),
       ensureSheetRows(HK_SHEET_URL).catch(() => []),
+      ensureSheetRows(IN_SHEET_URL).catch(() => []),
     ]);
   } catch (_) {
     vnRows = [];
     mmRows = [];
     sgRows = [];
     hkRows = [];
+    inRows = [];
   }
   const vnAreas = [...new Set(vnRows.map((r) => canonVietnamAreaKey(r.area)).filter(Boolean))].sort((a, b) =>
     a.localeCompare(b),
@@ -202,6 +202,19 @@ async function buildSearchRegionsList() {
     });
   } else if (COUNTRIES[344]) {
     rows.push({ countryId: 344, label: `${COUNTRIES[344].name} - National` });
+  }
+
+  if (COUNTRIES[356]) {
+    const inRegs = [...new Set(inRows.map((r) => normalizeSheetString(r.region)).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b),
+    );
+    if (inRegs.length) {
+      inRegs.forEach((reg) => {
+        rows.push({ countryId: 356, label: `${COUNTRIES[356].name} - ${reg}`, inRegion: reg });
+      });
+    } else {
+      rows.push({ countryId: 356, label: `${COUNTRIES[356].name} - National`, inRegion: '' });
+    }
   }
 
   Object.keys(LA_PROVINCE_LONLAT)
@@ -1691,6 +1704,10 @@ function dashboardPersistRowSelectionForApp(row) {
     if (row.laProvince) localStorage.setItem('terminal_la_province', String(row.laProvince));
     if (row.mmRegion) localStorage.setItem('terminal_mm_region', String(row.mmRegion));
     if (row.vnArea) localStorage.setItem('terminal_vn_area', String(row.vnArea));
+    if (cid === 356) {
+      if (row.inRegion) localStorage.setItem('terminal_in_region', String(row.inRegion));
+      else localStorage.removeItem('terminal_in_region');
+    }
   } catch (_) {}
 }
 
@@ -1765,7 +1782,15 @@ function readDashboardRegionSearchFromDom() {
 function dashboardEnrichedRowKey(e) {
   const r = e.row;
   const regionTag =
-    r.myRegion || r.sgProvider || r.hkProvider || r.idCity || r.laProvince || r.mmRegion || r.vnArea || '';
+    r.myRegion ||
+    r.sgProvider ||
+    r.hkProvider ||
+    r.idCity ||
+    r.laProvince ||
+    r.mmRegion ||
+    r.vnArea ||
+    r.inRegion ||
+    '';
   return `${r.countryId}|${regionTag}|${e.priceKey}`;
 }
 
@@ -1829,7 +1854,15 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
     enriched = enriched.filter((e) => {
       const r = e.row;
       const regionTag =
-        r.myRegion || r.sgProvider || r.hkProvider || r.idCity || r.laProvince || r.mmRegion || r.vnArea || '';
+        r.myRegion ||
+        r.sgProvider ||
+        r.hkProvider ||
+        r.idCity ||
+        r.laProvince ||
+        r.mmRegion ||
+        r.vnArea ||
+        r.inRegion ||
+        '';
       const key = `${r.countryId}|${regionTag}|${e.priceKey}`;
       if (seen.has(key)) return false;
       seen.add(key);
@@ -1946,6 +1979,7 @@ function appSearchRegionRowToPickAttributes(row) {
     'data-hk-provider': r.hkProvider != null ? String(r.hkProvider) : '',
     'data-mm-region': r.mmRegion != null ? String(r.mmRegion) : '',
     'data-vn-area': r.vnArea != null ? String(r.vnArea) : '',
+    'data-in-region': r.inRegion != null ? String(r.inRegion) : '',
   };
   return out;
 }
@@ -2899,6 +2933,10 @@ function dashboardRegionOrProviderPart(row) {
     const r = normalizeSheetString(row.mmRegion || '');
     return r || 'National';
   }
+  if (cid === 356) {
+    const r = normalizeSheetString(row.inRegion || '');
+    return r || 'National';
+  }
   if (cid === 704) {
     const a = row.vnArea;
     if (a == null || a === '') return 'National';
@@ -2952,7 +2990,12 @@ function dashboardFilterSeries(row, c) {
   if (cid === 158) return sortRowsByDate(c.twRows || []);
   if (cid === 392) return sortRowsByDate(c.jpRows || []);
   if (cid === 410) return sortRowsByDate(c.krRows || []);
-  if (cid === 356) return sortRowsByDate(c.inRows || []);
+  if (cid === 356) {
+    let r = c.inRows || [];
+    const want = normalizeSheetString(row.inRegion || '');
+    if (want) r = r.filter((x) => normalizeSheetString(x.region) === want);
+    return sortRowsByDate(r);
+  }
   if (cid === 496) return sortRowsByDate(c.mnRows || []);
   if (cid === 586) return sortRowsByDate(c.pkRows || []);
   if (cid === 344) {

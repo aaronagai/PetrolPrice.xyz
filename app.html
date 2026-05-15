@@ -393,6 +393,14 @@
         const reg = getMyanmarRegion();
         return m.find((r) => (r.mmRegion || '') === reg) || m[0];
       }
+      if (id === 356) {
+        const want = normalizeSheetString(getIndiaRegion());
+        if (want) {
+          const hit = m.find((r) => normalizeSheetString(r.inRegion || '') === want);
+          if (hit) return hit;
+        }
+        return m[0];
+      }
       if (id === 704) {
         const want = canonVietnamAreaKey(getVietnamArea()) || getVietnamArea();
         const hit = m.find((r) => canonVietnamAreaKey(r.vnArea || '') === want || (r.vnArea || '') === want);
@@ -512,6 +520,14 @@
         if (s && String(s).trim()) return String(s).trim();
       } catch (_) {}
       return 'Thuwanna';
+    }
+
+    function getIndiaRegion() {
+      try {
+        const s = localStorage.getItem('terminal_in_region');
+        if (s && String(s).trim()) return String(s).trim();
+      } catch (_) {}
+      return '';
     }
 
     function getVietnamArea() {
@@ -975,9 +991,26 @@
         if (cid === 356) {
           const rows = await ensureSheetRows(IN_SHEET_URL);
           if (!alive()) return;
-          const seriesAsc = sortRowsByDate(rows);
+          let reg = normalizeSheetString(getIndiaRegion());
+          if (!reg) {
+            const regs = [
+              ...new Set(rows.map((r) => normalizeSheetString(r.region)).filter(Boolean)),
+            ].sort((a, b) => a.localeCompare(b));
+            reg = regs[0] || '';
+          }
+          const seriesAsc = sortRowsByDate(
+            reg ? rows.filter((r) => normalizeSheetString(r.region) === reg) : rows,
+          );
+          if (!seriesAsc.length) {
+            titleEl.textContent = reg || cname;
+            subEl.textContent = 'No price rows in sheet';
+            renderHiRows([['Data', 'No rows for this region']]);
+            if (chartKicker) chartKicker.textContent = `${cname} petrol prices history`;
+            emptyChart();
+            return;
+          }
           const { row: rSel, prev: rPrev } = selectLatestHighlightRow(seriesAsc);
-          titleEl.textContent = cname;
+          titleEl.textContent = reg || cname;
           subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${cname}`;
           renderHiRows([
             ['RON92', fmtHiPerL('INR', rSel.ron92, 2), fmtDeltaPerL('INR', rSel.ron92, rPrev?.ron92, 2)],
@@ -2289,7 +2322,7 @@
         const cid = x.countryId;
         const shown = displayOverride != null ? escAttr(displayOverride) : escAttr(x.label);
         const nest = nested ? ' search-item-nested' : '';
-        return `<div class="search-item search-item-pick${nest}" role="option" data-country-id="${cid}" data-label="${escAttr(x.label)}" data-my-region="${escAttr(x.myRegion ?? '')}" data-id-city="${escAttr(x.idCity ?? '')}" data-la-province="${escAttr(x.laProvince ?? '')}" data-sg-provider="${x.sgProvider != null ? escAttr(x.sgProvider) : ''}" data-hk-provider="${x.hkProvider != null ? escAttr(x.hkProvider) : ''}" data-mm-region="${escAttr(x.mmRegion ?? '')}" data-vn-area="${escAttr(x.vnArea ?? '')}">${shown}</div>`;
+        return `<div class="search-item search-item-pick${nest}" role="option" data-country-id="${cid}" data-label="${escAttr(x.label)}" data-my-region="${escAttr(x.myRegion ?? '')}" data-id-city="${escAttr(x.idCity ?? '')}" data-la-province="${escAttr(x.laProvince ?? '')}" data-sg-provider="${x.sgProvider != null ? escAttr(x.sgProvider) : ''}" data-hk-provider="${x.hkProvider != null ? escAttr(x.hkProvider) : ''}" data-mm-region="${escAttr(x.mmRegion ?? '')}" data-vn-area="${escAttr(x.vnArea ?? '')}" data-in-region="${escAttr(x.inRegion ?? '')}">${shown}</div>`;
       }
 
       function renderFlat(items) {
@@ -2414,6 +2447,7 @@
         const sgProv = it.getAttribute('data-sg-provider');
         const mmReg = it.getAttribute('data-mm-region');
         const vnArea = it.getAttribute('data-vn-area');
+        const inReg = it.getAttribute('data-in-region');
         if (mr) {
           try { localStorage.setItem('terminal_my_region', mr); } catch (_) {}
         }
@@ -2441,6 +2475,12 @@
         }
         if (vnArea && countryId === 704) {
           try { localStorage.setItem('terminal_vn_area', vnArea); } catch (_) {}
+        }
+        if (inReg && countryId === 356) {
+          try { localStorage.setItem('terminal_in_region', inReg); } catch (_) {}
+        }
+        if (countryId === 356 && !inReg) {
+          try { localStorage.removeItem('terminal_in_region'); } catch (_) {}
         }
         setSelected(countryId, { syncSearchBar: false });
         closeMenu();

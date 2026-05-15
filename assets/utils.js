@@ -181,9 +181,9 @@ function normalizeMyanmarSheetRows(rows) {
 }
 
 /**
- * India tab (current layout): `date`, `region`, `ron91`, `diesel` — multiple regions per date.
- * Aggregate to one national row per date (mean across regions) and map RON91 into the chart keys
- * the app expects (`ron92` / `ron95` / `ron98` share the same national pool until the sheet adds grades).
+ * India tab (regional layout): `date`, `region`, `ron91`, `diesel` — one row per city/region per date.
+ * Map RON91 into the chart keys the app expects (`ron92` / `ron95` / `ron98` mirror the same pool until
+ * the sheet adds separate grades). China-style national tabs (`ron92`+`ron95` without `ron91`) pass through.
  */
 function normalizeIndiaSheetRows(rows) {
   if (!rows || !rows.length) return rows;
@@ -193,34 +193,20 @@ function normalizeIndiaSheetRows(rows) {
   );
   if (!hasRon91 || hasChinaStyle) return rows;
 
-  /** @type {Map<string, { g: number; n: number; d: number; nd: number }>} */
-  const byDate = new Map();
+  const out = [];
   for (const r of rows) {
-    const d = normalizeSheetString(r?.date);
+    if (!r || typeof r !== 'object') continue;
+    const d = normalizeSheetString(r.date);
     if (!d) continue;
+    const reg = normalizeSheetString(r.region);
     const g = asNumSheetCell(r.ron91);
     const diesel = asNumSheetCell(r.diesel);
-    let agg = byDate.get(d);
-    if (!agg) {
-      agg = { g: 0, n: 0, d: 0, nd: 0 };
-      byDate.set(d, agg);
-    }
-    if (g != null && Number.isFinite(g)) {
-      agg.g += g;
-      agg.n++;
-    }
-    if (diesel != null && Number.isFinite(diesel)) {
-      agg.d += diesel;
-      agg.nd++;
-    }
-  }
-  const out = [];
-  for (const [d, agg] of byDate) {
-    const ron = agg.n ? agg.g / agg.n : null;
-    const die = agg.nd ? agg.d / agg.nd : null;
+    const ron = g != null && Number.isFinite(g) ? g : null;
+    const die = diesel != null && Number.isFinite(diesel) ? diesel : null;
     if (ron == null && die == null) continue;
     /** @type {Record<string, unknown>} */
-    const row = { date: d };
+    const row = { ...r, date: d };
+    if (reg) row.region = reg;
     if (ron != null) {
       row.ron92 = ron;
       row.ron95 = ron;

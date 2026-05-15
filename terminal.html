@@ -181,6 +181,14 @@
       return 'Thuwanna';
     }
 
+    function getIndiaRegion() {
+      try {
+        const s = localStorage.getItem('terminal_in_region');
+        if (s && String(s).trim()) return String(s).trim();
+      } catch (_) {}
+      return '';
+    }
+
     function getVietnamArea() {
       try {
         const s = localStorage.getItem('terminal_vn_area');
@@ -1843,9 +1851,6 @@
       if (COUNTRIES[410]) {
         rows.push({ id: 410, label: `${COUNTRIES[410].name} - National` });
       }
-      if (COUNTRIES[356]) {
-        rows.push({ id: 356, label: `${COUNTRIES[356].name} - National` });
-      }
       if (COUNTRIES[496]) {
         rows.push({ id: 496, label: `${COUNTRIES[496].name} - National` });
       }
@@ -1928,6 +1933,25 @@
         }
       }
 
+      let inRowsT = [];
+      try {
+        inRowsT = await ensureSheetRows(IN_SHEET_URL);
+      } catch (_) {
+        inRowsT = [];
+      }
+      if (COUNTRIES[356]) {
+        const inRegsT = [...new Set(inRowsT.map((r) => normalizeSheetString(r.region)).filter(Boolean))].sort((a, b) =>
+          a.localeCompare(b),
+        );
+        if (inRegsT.length) {
+          inRegsT.forEach((reg) => {
+            rows.push({ id: 356, label: `${COUNTRIES[356].name} - ${reg}`, inRegion: reg });
+          });
+        } else {
+          rows.push({ id: 356, label: `${COUNTRIES[356].name} - National`, inRegion: '' });
+        }
+      }
+
       Object.keys(LA_PROVINCE_LONLAT || {})
         .sort((a, b) => a.localeCompare(b))
         .forEach((prov) => {
@@ -1987,6 +2011,14 @@
       if (id === 104) {
         const reg = getMyanmarRegion();
         return m.find((r) => (r.mmRegion || '') === reg) || m[0];
+      }
+      if (id === 356) {
+        const want = normalizeSheetString(getIndiaRegion());
+        if (want) {
+          const hit = m.find((r) => normalizeSheetString(r.inRegion || '') === want);
+          if (hit) return hit;
+        }
+        return m[0];
       }
       if (id === 704) {
         const want = canonVietnamAreaKey(getVietnamArea()) || getVietnamArea();
@@ -2145,7 +2177,7 @@
         const id = c.id;
         const shown = displayOverride != null ? escHtml(displayOverride) : escHtml(c.label);
         const nest = nested ? ' search-item-nested' : '';
-        return `<div class="search-item search-item-pick${nest}" role="option" data-id="${id}" data-label="${escAttr(c.label)}" data-my-region="${escAttr(c.myRegion ?? '')}" data-id-city="${escAttr(c.idCity ?? '')}" data-la-province="${escAttr(c.laProvince ?? '')}" data-sg-provider="${c.sgProvider != null ? escAttr(c.sgProvider) : ''}" data-hk-provider="${c.hkProvider != null ? escAttr(c.hkProvider) : ''}" data-mm-region="${escAttr(c.mmRegion ?? '')}" data-vn-area="${escAttr(c.vnArea ?? '')}"><div class="label">${shown}</div></div>`;
+        return `<div class="search-item search-item-pick${nest}" role="option" data-id="${id}" data-label="${escAttr(c.label)}" data-my-region="${escAttr(c.myRegion ?? '')}" data-id-city="${escAttr(c.idCity ?? '')}" data-la-province="${escAttr(c.laProvince ?? '')}" data-sg-provider="${c.sgProvider != null ? escAttr(c.sgProvider) : ''}" data-hk-provider="${c.hkProvider != null ? escAttr(c.hkProvider) : ''}" data-mm-region="${escAttr(c.mmRegion ?? '')}" data-vn-area="${escAttr(c.vnArea ?? '')}" data-in-region="${escAttr(c.inRegion ?? '')}"><div class="label">${shown}</div></div>`;
       }
 
       function renderFlat(list) {
@@ -2200,6 +2232,7 @@
         const hkProv = el.getAttribute('data-hk-provider') || '';
         const mmReg = el.getAttribute('data-mm-region') || '';
         const vnArea = el.getAttribute('data-vn-area') || '';
+        const inReg = el.getAttribute('data-in-region') || '';
         const displayLabel = el.getAttribute('data-label') || '';
 
         if (id === 458 && mr) setMalaysiaRegion(mr);
@@ -2235,6 +2268,12 @@
         if (vnArea && id === 704) {
           try { localStorage.setItem('terminal_vn_area', vnArea); } catch (_) {}
           delete PAGER_INDEX[704];
+        }
+        if (inReg && id === 356) {
+          try { localStorage.setItem('terminal_in_region', inReg); } catch (_) {}
+        }
+        if (id === 356 && !inReg) {
+          try { localStorage.removeItem('terminal_in_region'); } catch (_) {}
         }
 
         const picked = (displayLabel || COUNTRIES[id].name).trim();

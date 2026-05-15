@@ -55,7 +55,7 @@ const LA_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
 const MM_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Myanmar`;
 const VN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Vietnam`;
 const ID_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Indonesia`;
-/** India — tab `India`. Either China-style national columns or `date`+`region`+`ron91`+`diesel` (aggregated in utils). ISO 356. */
+/** India — tab `India`. China-style national columns, or regional `date`+`region`+`ron91`+`diesel` (normalized in utils). ISO 356. */
 const IN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=India`;
 /** Mongolia — tab `Mongolia`. China-style or `a92`+`diesel`; single petrol grade is mirrored to RON92/95/98 in utils. ISO 496. */
 const MN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Mongolia`;
@@ -134,7 +134,7 @@ const COUNTRIES = {
   116: { name: 'Cambodia' },
   418: { name: 'Laos' },
   104: { name: 'Myanmar' },
-  /** India — tab `India` (INR/L, national rows). ISO numeric 356. */
+  /** India — tab `India` (INR/L; regional `region` column or national rows). ISO numeric 356. */
   356: { name: 'India' },
   /** Mongolia — tab `Mongolia` (MNT/L, national rows). ISO numeric 496. */
   496: { name: 'Mongolia' },
