@@ -60,12 +60,14 @@
       64: { name: 'Bhutan', url: '/app?country=64' },
       462: { name: 'Maldives', url: '/app?country=462' },
       4: { name: 'Afghanistan', url: '/app?country=4' },
+      398: { name: 'Kazakhstan', url: '/app?country=398' },
+      860: { name: 'Uzbekistan', url: '/app?country=860' },
     };
 
     const NAMES = {
       36: 'Australia', 4: 'Afghanistan', 50: 'Bangladesh', 64: 'Bhutan', 96: 'Brunei', 104: 'Myanmar',
       116: 'Cambodia', 144: 'Sri Lanka', 156: 'China', 158: 'Taiwan',
-      462: 'Maldives',
+      398: 'Kazakhstan', 462: 'Maldives', 860: 'Uzbekistan',
       356: 'India', 360: 'Indonesia', 392: 'Japan', 410: 'South Korea',
       418: 'Laos', 458: 'Malaysia', 496: 'Mongolia', 524: 'Nepal', 586: 'Pakistan', 598: 'Papua New Guinea', 608: 'Philippines',
       626: 'Timor-Leste', 702: 'Singapore', 704: 'Vietnam', 764: 'Thailand',

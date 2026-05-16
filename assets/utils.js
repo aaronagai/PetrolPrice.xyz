@@ -817,7 +817,7 @@ function formatPriceChartYTick(tickValue, opts) {
     return `IDR ${formatNumberCommas(Math.round(n / 1000), 0, 0)}k`;
   }
 
-  if (countryId === 116 || countryId === 418 || countryId === 104 || countryId === 704) {
+  if (countryId === 116 || countryId === 418 || countryId === 104 || countryId === 704 || countryId === 860 || countryId === 398) {
     let core;
     if (Math.abs(n) >= 1e6) core = `${formatNumberCommas(n / 1e6, 1, 1)}M`;
     else if (Math.abs(n) >= 1000) core = `${formatNumberCommas(Math.round(n / 1000), 0, 0)}k`;
@@ -1583,7 +1583,12 @@ async function ensureSheetRows(url) {
     if (url.includes('sheet=Bhutan')) {
       rows = normalizeIndiaSheetRows(rows);
     }
-    if (url.includes('sheet=Maldives') || url.includes('sheet=Afghanistan')) {
+    if (
+      url.includes('sheet=Maldives') ||
+      url.includes('sheet=Afghanistan') ||
+      url.includes('sheet=Kazakhstan') ||
+      url.includes('sheet=Uzbekistan')
+    ) {
       rows = normalizeMongoliaSheetRows(normalizeDatedNationalFuelRows(rows));
     }
   } catch (err) {
