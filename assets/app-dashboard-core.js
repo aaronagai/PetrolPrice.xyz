@@ -136,6 +136,15 @@ async function buildSearchRegionsList() {
   if (COUNTRIES[524]) {
     rows.push({ countryId: 524, label: `${COUNTRIES[524].name} - National` });
   }
+  if (COUNTRIES[64]) {
+    rows.push({ countryId: 64, label: `${COUNTRIES[64].name} - National` });
+  }
+  if (COUNTRIES[462]) {
+    rows.push({ countryId: 462, label: `${COUNTRIES[462].name} - National` });
+  }
+  if (COUNTRIES[4]) {
+    rows.push({ countryId: 4, label: `${COUNTRIES[4].name} - National` });
+  }
   if (COUNTRIES[801]) {
     rows.push({
       countryId: 801,
@@ -849,6 +858,9 @@ const DASHBOARD_COUNTRY_FLAG_ISO2 = {
   50: 'bd',
   144: 'lk',
   524: 'np',
+  64: 'bt',
+  462: 'mv',
+  4: 'af',
 };
 
 function dashboardFlagIso2ForCountryId(countryId) {
@@ -2674,6 +2686,9 @@ function dashboardPriceMetaForRow(row) {
   if (cid === 50) return { key: 'ron92', sym: 'BDT', dec: 2 };
   if (cid === 144) return { key: 'ron92', sym: 'LKR', dec: 0 };
   if (cid === 524) return { key: 'ron92', sym: 'NPR', dec: 0 };
+  if (cid === 64) return { key: 'ron92', sym: 'BTN', dec: 2 };
+  if (cid === 462) return { key: 'ron92', sym: 'MVR', dec: 2 };
+  if (cid === 4) return { key: 'ron92', sym: 'AFN', dec: 0 };
   if (cid === 344) return { key: 'standard_petrol', sym: 'HKD', dec: 2 };
   if (cid === 96) return { key: 'gasoline', sym: 'BND', dec: 2 };
   if (cid === 764) return { key: 'gasohol_95', sym: 'THB', dec: 2 };
@@ -2791,6 +2806,21 @@ function dashboardFuelMetaForRow(row, preset) {
     if (p === 'diesel') return { key: 'diesel', sym: 'NPR', dec: 0 };
     if (p === 'mid' || p === 'premium' || p === 'entry') return { key: 'ron92', sym: 'NPR', dec: 0 };
     return { key: 'ron92', sym: 'NPR', dec: 0 };
+  }
+  if (cid === 64) {
+    if (p === 'diesel') return { key: 'diesel', sym: 'BTN', dec: 2 };
+    if (p === 'mid' || p === 'premium' || p === 'entry') return { key: 'ron92', sym: 'BTN', dec: 2 };
+    return { key: 'ron92', sym: 'BTN', dec: 2 };
+  }
+  if (cid === 462) {
+    if (p === 'diesel') return { key: 'diesel', sym: 'MVR', dec: 2 };
+    if (p === 'mid' || p === 'premium' || p === 'entry') return { key: 'ron92', sym: 'MVR', dec: 2 };
+    return { key: 'ron92', sym: 'MVR', dec: 2 };
+  }
+  if (cid === 4) {
+    if (p === 'diesel') return { key: 'diesel', sym: 'AFN', dec: 0 };
+    if (p === 'mid' || p === 'premium' || p === 'entry') return { key: 'ron92', sym: 'AFN', dec: 0 };
+    return { key: 'ron92', sym: 'AFN', dec: 0 };
   }
   if (cid === 344) {
     if (p === 'diesel' || p === 'premium_diesel') return { key: 'diesel', sym: 'HKD', dec: 2 };
@@ -3031,6 +3061,9 @@ function dashboardFilterSeries(row, c) {
   if (cid === 50) return sortRowsByDate(c.bdRows || []);
   if (cid === 144) return sortRowsByDate(c.lkRows || []);
   if (cid === 524) return sortRowsByDate(c.npRows || []);
+  if (cid === 64) return sortRowsByDate(c.btRows || []);
+  if (cid === 462) return sortRowsByDate(c.mvRows || []);
+  if (cid === 4) return sortRowsByDate(c.afRows || []);
   if (cid === 344) {
     let r = c.hkRows || [];
     if (row.hkProvider) {
@@ -3154,6 +3187,9 @@ async function preloadDashboardCaches() {
     bdRows,
     lkRows,
     npRows,
+    btRows,
+    mvRows,
+    afRows,
     vicSnapshot,
     nswSnapshot,
   ] = await Promise.all([
@@ -3178,6 +3214,9 @@ async function preloadDashboardCaches() {
     ensureSheetRows(BD_SHEET_URL).catch(() => []),
     ensureSheetRows(LK_SHEET_URL).catch(() => []),
     ensureSheetRows(NP_SHEET_URL).catch(() => []),
+    ensureSheetRows(BT_SHEET_URL).catch(() => []),
+    ensureSheetRows(MV_SHEET_URL).catch(() => []),
+    ensureSheetRows(AF_SHEET_URL).catch(() => []),
     typeof ensureVicServoSnapshot === 'function'
       ? ensureVicServoSnapshot().catch((err) => {
         console.warn('Dashboard Victoria (Fair Fuel) snapshot:', err);
@@ -3213,6 +3252,9 @@ async function preloadDashboardCaches() {
     bdRows,
     lkRows,
     npRows,
+    btRows,
+    mvRows,
+    afRows,
     vicSnapshot,
     nswSnapshot,
   };

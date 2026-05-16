@@ -67,6 +67,12 @@ const BD_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
 const LK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Sri Lanka')}`;
 /** Nepal — tab `Nepal`. ISO 524. */
 const NP_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Nepal`;
+/** Bhutan — tab `Bhutan` (`date`, `ron91`, `diesel`; normalized like India national RON91). ISO 64. */
+const BT_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Bhutan`;
+/** Maldives — tab `Maldives` (`date`, `ron92`, `diesel`). ISO 462. */
+const MV_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Maldives`;
+/** Afghanistan — tab `Afghanistan` (`date`, `ron92`, `diesel`). ISO 4. */
+const AF_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Afghanistan`;
 /** Google Sheet tab name is `Hong Kong` (per-row `date` + `provider` + price columns; same provider pattern as Singapore). */
 const HK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Hong Kong')}`;
 
@@ -152,6 +158,12 @@ const COUNTRIES = {
   144: { name: 'Sri Lanka' },
   /** Nepal — tab `Nepal` (NPR/L, national rows). ISO numeric 524. */
   524: { name: 'Nepal' },
+  /** Bhutan — tab `Bhutan` (BTN/L, national rows). ISO numeric 64. */
+  64: { name: 'Bhutan' },
+  /** Maldives — tab `Maldives` (MVR/L, national rows). ISO numeric 462. */
+  462: { name: 'Maldives' },
+  /** Afghanistan — tab `Afghanistan` (AFN/L, national rows). ISO numeric 4. */
+  4: { name: 'Afghanistan' },
   /** New South Wales (AU) — live FuelCheck feed via API.NSW / OneGov (proxied; see `api/nsw-fuel.js`). */
   801: { name: 'New South Wales' },
   /** Victoria (AU) — live station feed via Service Victoria Servo Saver Open API (proxied; see `api/servo-saver.js`). */
@@ -171,44 +183,37 @@ const COUNTRIES = {
  * Do not use **percent** or **whole cents** (e.g. “25” for 0.25) — use the decimal multiplier.
  * Fallback snapshot below when the sheet cannot load.
  */
+/** Snapshot from Currency tab when the sheet cannot load; refreshed at runtime via `mergeCurrencySheetRowsIntoUsdRates`. */
 const USD_RATES = {
-  MYR: 0.2527648,
-  SGD: 0.7870299,
-  /** China: USD per 1 CNY (refresh via Currency sheet). */
-  CNY: 0.14,
-  /** Taiwan: USD per 1 TWD (refresh via Currency sheet). */
-  TWD: 0.031,
-  /** Japan: USD per 1 JPY (refresh via Currency sheet). */
-  JPY: 0.0065,
-  /** South Korea: USD per 1 KRW (refresh via Currency sheet). */
-  KRW: 0.00072,
-  /** Hong Kong: USD per 1 HKD (refresh via Currency sheet). */
-  HKD: 0.128,
-  BND: 0.7862731,
-  IDR: 0.0000582988399,
-  THB: 0.03122073,
-  PHP: 0.0166668056,
-  KHR: 0.000249066002,
-  LAK: 0.0000455166136,
+  MYR: 0.2531967,
+  SGD: 0.780822987,
+  BND: 0.7809413,
+  IDR: 0.0000568086599,
+  THB: 0.03067016,
+  PHP: 0.01623185,
+  KHR: 0.0002488623,
+  LAK: 0.0000455128,
   MMK: 0.00047,
-  VND: 0.0000379795,
-  /** INR: USD per 1 INR (refresh via Currency sheet). */
-  INR: 0.012,
-  /** MNT: USD per 1 MNT (refresh via Currency sheet; snapshot matches tab `mongolia` row). */
+  VND: 0.0000379435,
+  CNY: 0.146845,
+  HKD: 0.127667452,
+  TWD: 0.031669121,
+  JPY: 0.00631094,
+  KRW: 0.0006676114,
   MNT: 0.000279423,
-  /** PKR: USD per 1 PKR (refresh via Currency sheet). */
-  PKR: 0.00358892,
-  /** BDT: USD per 1 BDT (refresh via Currency sheet). */
-  BDT: 0.008144762,
-  /** LKR: USD per 1 LKR (refresh via Currency sheet). */
-  LKR: 0.003043097,
-  /** NPR: USD per 1 NPR (refresh via Currency sheet). */
-  NPR: 0.006514008,
-  /** BTN / MVR / AFN — Currency tab only until price tabs go live. */
-  BTN: 0.01042228,
-  MVR: 0.06494123,
-  AFN: 0.01600922,
-  /** AUD: USD per 1 AUD (Victoria; same as RBA/FX — refresh via Currency sheet). */
+  INR: 0.01041987,
+  PKR: 0.003583418,
+  BDT: 0.008132277,
+  LKR: 0.003038432,
+  NPR: 0.006504051,
+  BTN: 0.01040635,
+  MVR: 0.06489908,
+  AFN: 0.01602564,
+  KZT: 0.002125994,
+  UZS: 0.0000833446,
+  KGS: 0.0114351058,
+  TJS: 0.1069855,
+  TMT: 0.2854215,
   AUD: 0.64,
 };
 

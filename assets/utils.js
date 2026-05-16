@@ -53,8 +53,8 @@ function canonicalFuelHeader(h) {
   if (/^pertalite\b/i.test(raw)) return 'pertalite';
   if (/^dexlite\b/i.test(raw)) return 'dexlite';
   if (/^pertamina\s*dex\b/i.test(raw)) return 'pertamina_dex';
-  /* Mongolia tab sometimes labels regular petrol `A92` instead of `ron92`. */
-  if (/^a92$/i.test(raw)) return 'ron92';
+  /* Mongolia / Central Asia tabs sometimes label petrol `A92` / `AI92` instead of `ron92`. */
+  if (/^a92$/i.test(raw) || /^ai92$/i.test(raw)) return 'ron92';
   /* Bangladesh / Sri Lanka / Nepal: `Petrol (BDT/L)`, `Auto Diesel (LKR/L)`, etc. */
   if (/\bdiesel\b/i.test(low)) return 'diesel';
   if (/\bpetrol\b/i.test(low) || /\bgasoline\b/i.test(low)) return 'ron92';
@@ -241,6 +241,12 @@ function normalizeMongoliaSheetRows(rows) {
 /**
  * Bangladesh / Sri Lanka / Nepal tabs: friendly petrol + diesel column titles → `ron92` + `diesel`; drop undated rows.
  */
+/** Drop rows with no parseable `date` (notes-only or spacer rows on national tabs). */
+function normalizeDatedNationalFuelRows(rows) {
+  if (!rows || !rows.length) return rows;
+  return rows.filter((r) => r && normalizeSheetString(r.date));
+}
+
 function normalizePetrolDieselSheetRows(rows) {
   if (!rows || !rows.length) return rows;
   const out = [];
@@ -741,6 +747,14 @@ function normalizeCurrencySheetMultiplier(ccy, v) {
     'BDT',
     'LKR',
     'NPR',
+    'BTN',
+    'MVR',
+    'AFN',
+    'KZT',
+    'UZS',
+    'KGS',
+    'TJS',
+    'TMT',
     'AUD',
   ]);
   if (!invertIfPerUsd.has(ccy)) return v;
@@ -751,7 +765,7 @@ function normalizeCurrencySheetMultiplier(ccy, v) {
    * `MNT/L × rate` ~1000× too high. If the value is still in **[0.01, 1)** after the ≥1 inversion rule,
    * treat it as **per-1000 local** once (÷1000).
    */
-  const ultraWeakUsdPerOne = new Set(['MNT', 'IDR', 'VND', 'KHR', 'LAK', 'MMK', 'KRW']);
+  const ultraWeakUsdPerOne = new Set(['MNT', 'IDR', 'VND', 'KHR', 'LAK', 'MMK', 'KRW', 'UZS']);
   if (ultraWeakUsdPerOne.has(ccy) && v >= 0.01 && v < 1) v /= 1000;
   return v;
 }
@@ -1305,6 +1319,11 @@ function mergeCurrencySheetRowsIntoUsdRates(rows, usdRates) {
     ['bhutan', 'BTN'],
     ['maldives', 'MVR'],
     ['afghanistan', 'AFN'],
+    ['kazakhstan', 'KZT'],
+    ['uzbekistan', 'UZS'],
+    ['kyrgyzstan', 'KGS'],
+    ['tajikistan', 'TJS'],
+    ['turkmenistan', 'TMT'],
   ]);
   const CCY_CODES = [
     'MYR',
@@ -1332,6 +1351,11 @@ function mergeCurrencySheetRowsIntoUsdRates(rows, usdRates) {
     'BTN',
     'MVR',
     'AFN',
+    'KZT',
+    'UZS',
+    'KGS',
+    'TJS',
+    'TMT',
   ];
 
   function normName(s) {
@@ -1399,6 +1423,21 @@ function mergeCurrencySheetRowsIntoUsdRates(rows, usdRates) {
     }
     if (nk.endsWith('afghanistan')) {
       return 'AFN';
+    }
+    if (nk.endsWith('kazakhstan')) {
+      return 'KZT';
+    }
+    if (nk.endsWith('uzbekistan')) {
+      return 'UZS';
+    }
+    if (nk.endsWith('kyrgyzstan')) {
+      return 'KGS';
+    }
+    if (nk.endsWith('tajikistan')) {
+      return 'TJS';
+    }
+    if (nk.endsWith('turkmenistan')) {
+      return 'TMT';
     }
     return null;
   }
@@ -1540,6 +1579,12 @@ async function ensureSheetRows(url) {
       url.includes('sheet=Nepal')
     ) {
       rows = normalizePetrolDieselSheetRows(rows);
+    }
+    if (url.includes('sheet=Bhutan')) {
+      rows = normalizeIndiaSheetRows(rows);
+    }
+    if (url.includes('sheet=Maldives') || url.includes('sheet=Afghanistan')) {
+      rows = normalizeMongoliaSheetRows(normalizeDatedNationalFuelRows(rows));
     }
   } catch (err) {
     console.error('ensureSheetRows parse failed', url, err);

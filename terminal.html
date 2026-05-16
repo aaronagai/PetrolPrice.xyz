@@ -147,8 +147,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
-  <script src="assets/config.js?v=sheet-1lMorb5F-southasia"></script>
-  <script src="assets/utils.js?v=sheet-1lMorb5F-southasia"></script>
+  <script src="assets/config.js?v=sheet-1lMorb5F-markets2"></script>
+  <script src="assets/utils.js?v=sheet-1lMorb5F-markets2"></script>
   <script src="assets/terminal-map-mapkit.js"></script>
   <script src="assets/terminal-map-openfreemap.js"></script>
   <script>
@@ -1866,6 +1866,15 @@
       if (COUNTRIES[524]) {
         rows.push({ id: 524, label: `${COUNTRIES[524].name} - National` });
       }
+      if (COUNTRIES[64]) {
+        rows.push({ id: 64, label: `${COUNTRIES[64].name} - National` });
+      }
+      if (COUNTRIES[462]) {
+        rows.push({ id: 462, label: `${COUNTRIES[462].name} - National` });
+      }
+      if (COUNTRIES[4]) {
+        rows.push({ id: 4, label: `${COUNTRIES[4].name} - National` });
+      }
       if (COUNTRIES[801]) {
         rows.push({ id: 801, searchGroupId: 36, label: `Australia - ${COUNTRIES[801].name}` });
       }
@@ -2477,11 +2486,15 @@
       50: { name: 'Bangladesh', url: '/app?country=50' },
       144: { name: 'Sri Lanka', url: '/app?country=144' },
       524: { name: 'Nepal', url: '/app?country=524' },
+      64: { name: 'Bhutan', url: '/app?country=64' },
+      462: { name: 'Maldives', url: '/app?country=462' },
+      4: { name: 'Afghanistan', url: '/app?country=4' },
     };
 
     const NAMES = {
-      36:'Australia', 50:'Bangladesh', 96:'Brunei', 104:'Myanmar',
+      36:'Australia', 4:'Afghanistan', 50:'Bangladesh', 64:'Bhutan', 96:'Brunei', 104:'Myanmar',
       116:'Cambodia', 144:'Sri Lanka', 156:'China', 158:'Taiwan',
+      462:'Maldives',
       344:'Hong Kong',
       356:'India', 360:'Indonesia', 392:'Japan', 410:'South Korea',
       418:'Laos', 458:'Malaysia', 496:'Mongolia', 524:'Nepal', 586:'Pakistan', 598:'Papua New Guinea', 608:'Philippines',
