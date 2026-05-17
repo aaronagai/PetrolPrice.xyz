@@ -591,6 +591,8 @@
       --liquid-nav-search-focus-ring: color-mix(in srgb, var(--text) 48%, transparent);
       --liquid-nav-active-fg: var(--orange);
       --liquid-nav-active-icon: var(--orange);
+      /* Height of the fixed bar stack (icons + bar padding + home indicator). */
+      --app-liquid-nav-clearance: calc(92px + env(safe-area-inset-bottom, 0px));
       position: fixed;
       left: 0;
       right: 0;
@@ -839,11 +841,15 @@
       /* Flush bar (~56px row) + bar vertical padding + home indicator inset (also inside the bar). */
       padding-bottom: max(16px, calc(80px + env(safe-area-inset-bottom, 0px)));
     }
-    /* App sheet: fixed nav (z-index above sheet) overlaps the scroll area — pad so last cards clear it. */
-    body.ppx-shell:has(.app-liquid-nav) .sheet-scroll{
+    /* Map price/details pull-up: nav (z-index 220) stacks above the sheet (z-index 20).
+       Reserve a bottom band inside the card so highlights/chart never sit under the bar. */
+    body.ppx-shell:has(.app-liquid-nav):not(.app-cards-only) .app--map > .sheet{
+      padding-bottom: var(--app-liquid-nav-clearance);
+    }
+    body.ppx-shell:has(.app-liquid-nav):not(.app-cards-only) .app--map > .sheet .sheet-scroll{
       padding-bottom: max(
         28px,
-        calc(86px + var(--sheet-bottom-extra-deadspace) + env(safe-area-inset-bottom, 0px))
+        calc(16px + var(--sheet-bottom-extra-deadspace))
       );
     }
 
