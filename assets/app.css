@@ -193,6 +193,24 @@
     .topbar.topbar--map-actions{
       justify-content: flex-end;
     }
+    /** Map page: same wordmark header as dashboard, overlaid on the map. */
+    .app--map > .app-map-top{
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 220;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+    }
+    .app--map > .app-map-top .app-dashboard-top-brand-row{
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .app--map > .app-map-top .app-topbar-settings-btn{
+      flex-shrink: 0;
+    }
     /* Combobox: dropdown anchors under the pill; stays above the sheet. */
     .search-field{
       flex: 1;
@@ -840,6 +858,7 @@
     }
     body.app-cards-only .map,
     body.app-cards-only .topbar,
+    body.app-cards-only .app-map-top,
     body.app-cards-only .app-liquid-nav,
     body.app-cards-only #app-settings-sheet,
     body.app-cards-only #sg-provider-menu,

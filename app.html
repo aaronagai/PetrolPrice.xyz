@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=198" />
+  <link rel="stylesheet" href="assets/app.css?v=199" />
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
   <!-- styles: assets/app.css -->
@@ -60,7 +60,13 @@
   <div class="app app--map">
     <div class="map" id="map"></div>
 
-    <div class="topbar topbar--map-actions">
+    <header class="app-dashboard-top app-map-top" aria-label="PetrolPrice">
+      <div class="app-dashboard-top-brand-row">
+        <div class="app-dashboard-brand site-wordmark site-wordmark-lockup">
+          <img src="assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <span>petrolprice.xyz</span>
+        </div>
+      </div>
       <button
         type="button"
         class="app-topbar-settings-btn"
@@ -81,7 +87,7 @@
           <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none" />
         </svg>
       </button>
-    </div>
+    </header>
 
     <div id="sg-provider-menu" class="sg-provider-menu" role="listbox" aria-label="Singapore petrol provider" aria-hidden="true"></div>
     <div id="hk-provider-menu" class="sg-provider-menu" role="listbox" aria-label="Hong Kong fuel provider" aria-hidden="true"></div>
