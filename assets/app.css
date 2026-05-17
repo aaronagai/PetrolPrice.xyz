@@ -117,6 +117,20 @@
     /* Map + dashboard: shared body hook (modifiers: .ppx-shell--map / .ppx-shell--dashboard). */
     body.ppx-shell{
       overscroll-behavior: none;
+      /* Wordmark row + .app-dashboard-top padding — used to cap search pull-up height. */
+      --ppx-top-chrome-block: calc(
+        max(10px, env(safe-area-inset-top, 0px)) + 16px + max(40px, var(--header-lockup-logo-height))
+      );
+    }
+    @media (max-width: 639px) {
+      body.ppx-shell{
+        --ppx-top-chrome-block: calc(
+          max(10px, env(safe-area-inset-top, 0px)) + 16px + max(40px, var(--header-lockup-logo-height-sm))
+        );
+      }
+    }
+    body.ppx-shell:has(.app-liquid-nav){
+      --ppx-bottom-chrome-block: calc(92px + env(safe-area-inset-bottom, 0px));
     }
 
     /* Map root (.app.app--map) and standalone dashboard (.app-dashboard--page): unified viewport chrome. */
@@ -199,10 +213,9 @@
       top: 0;
       left: 0;
       right: 0;
+      width: 100%;
       z-index: 220;
       justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 10px;
     }
     .app--map > .app-map-top .app-dashboard-top-brand-row{
       flex: 1 1 auto;
@@ -592,7 +605,7 @@
       --liquid-nav-active-fg: var(--orange);
       --liquid-nav-active-icon: var(--orange);
       /* Height of the fixed bar stack (icons + bar padding + home indicator). */
-      --app-liquid-nav-clearance: calc(92px + env(safe-area-inset-bottom, 0px));
+      --app-liquid-nav-clearance: var(--ppx-bottom-chrome-block);
       position: fixed;
       left: 0;
       right: 0;
@@ -2083,9 +2096,18 @@
     .app-dashboard-region-search-sheet-panel.app-dashboard-bottom-sheet-panel,
     .app-country-search-sheet-panel.app-dashboard-bottom-sheet-panel{
       /* `dvh` tracks the on-screen keyboard; it shrinks while typing and was collapsing these sheets.
-         `lvh` keeps a stable ceiling; `min-height` keeps short filter results from shrinking the card. */
-      min-height: min(50lvh, 520px);
-      max-height: min(92lvh, 760px);
+         `lvh` keeps a stable ceiling; `min-height` keeps short filter results from shrinking the card.
+         Cap height below the fixed wordmark header (z-index 220) so the sheet never tucks under it. */
+      min-height: min(
+        50lvh,
+        520px,
+        calc(100lvh - var(--ppx-top-chrome-block) - var(--ppx-bottom-chrome-block, 24px))
+      );
+      max-height: min(
+        92lvh,
+        760px,
+        calc(100lvh - var(--ppx-top-chrome-block) - 8px)
+      );
       --pull-sheet-side-inset: 0px;
       --pull-sheet-top-radius: 20px;
       left: 0;
