@@ -4,8 +4,8 @@
  */
 var _appCurrencyMult = null;
 
-/** Map + dashboard search pull-ups: `--pull-sheet-side-inset` tapers panel width by height (assets/app.css). */
-var PPX_SEARCH_PULL_SHEET_MIN_INSET_PX = 20;
+/** Search pull-up panels are full width; inset sync is a no-op (kept for resize wiring). */
+var PPX_SEARCH_PULL_SHEET_MIN_INSET_PX = 0;
 
 function ppxSearchPullSheetHeightRange() {
   let vh = 0;
@@ -53,12 +53,18 @@ function ppxSyncSearchPullSheetSideInset(panel) {
     const span = maxH - minH;
     const t = span <= 0 ? 1 : (currentH - minH) / span;
     const tc = Math.max(0, Math.min(1, t));
-    const inset = Math.round(PPX_SEARCH_PULL_SHEET_MIN_INSET_PX * (1 - tc));
+    const inset = PPX_SEARCH_PULL_SHEET_MIN_INSET_PX <= 0
+      ? 0
+      : Math.round(PPX_SEARCH_PULL_SHEET_MIN_INSET_PX * (1 - tc));
     panel.style.setProperty('--pull-sheet-side-inset', inset + 'px');
-    const rBase = 8;
-    const rExtra = 12;
-    const topR = Math.round(rBase + (rExtra * inset) / PPX_SEARCH_PULL_SHEET_MIN_INSET_PX);
-    panel.style.setProperty('--pull-sheet-top-radius', Math.max(rBase, Math.min(20, topR)) + 'px');
+    if (PPX_SEARCH_PULL_SHEET_MIN_INSET_PX <= 0) {
+      panel.style.setProperty('--pull-sheet-top-radius', '20px');
+    } else {
+      const rBase = 8;
+      const rExtra = 12;
+      const topR = Math.round(rBase + (rExtra * inset) / PPX_SEARCH_PULL_SHEET_MIN_INSET_PX);
+      panel.style.setProperty('--pull-sheet-top-radius', Math.max(rBase, Math.min(20, topR)) + 'px');
+    }
   } catch (_) {}
 }
 
