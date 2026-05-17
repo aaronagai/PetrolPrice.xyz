@@ -392,7 +392,7 @@ function aggregateSingaporeProviderRows(rows) {
     out.push(row);
   }
   out.sort((a, b) => parseRowDateMs(a.date) - parseRowDateMs(b.date));
-  return out;
+  return rowsWithinSheetPublishWindow(out);
 }
 
 /**
@@ -464,9 +464,13 @@ function parseRowDateMs(v) {
  * (guards against sheet typos e.g. `2026-12-04` instead of `2026-05-04`). Grace covers TZ + early sheet rows.
  * @param {number} [graceDays=14]
  */
-function sheetLatestCutoffMs(graceDays = 14) {
-  const g = Number(graceDays);
-  const days = Number.isFinite(g) && g >= 0 ? g : 14;
+function sheetLatestCutoffMs(graceDays) {
+  const defaultGrace =
+    typeof SHEET_FUTURE_DATE_GRACE_DAYS === 'number' && SHEET_FUTURE_DATE_GRACE_DAYS >= 0
+      ? SHEET_FUTURE_DATE_GRACE_DAYS
+      : 14;
+  const g = graceDays != null ? Number(graceDays) : defaultGrace;
+  const days = Number.isFinite(g) && g >= 0 ? g : defaultGrace;
   const now = new Date();
   return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + days);
 }
@@ -485,7 +489,10 @@ function rowsWithinSheetPublishWindow(rows, graceDays = 14) {
 }
 
 function sortRowsByDate(rows) {
-  return (rows || []).slice().filter(r => r?.date).sort((a, b) => {
+  const withDate = (rows || []).slice().filter((r) => r?.date);
+  const eligible = withDate.filter((r) => isRowDateWithinSheetCutoff(r.date));
+  const pool = eligible.length ? eligible : withDate;
+  return pool.sort((a, b) => {
     const ta = parseRowDateMs(a.date);
     const tb = parseRowDateMs(b.date);
     if (Number.isFinite(ta) && Number.isFinite(tb)) return ta - tb;
@@ -897,8 +904,8 @@ async function ensureMalaysiaRows() {
       : json && Array.isArray(json.results)
         ? json.results
         : [];
-  const rows = raw.filter(
-    (r) => r && String(r.series_type || '').toLowerCase() === 'level',
+  const rows = rowsWithinSheetPublishWindow(
+    raw.filter((r) => r && String(r.series_type || '').toLowerCase() === 'level'),
   );
   if (rows.length) _myRows = rows;
   return rows;
@@ -1624,6 +1631,10 @@ async function ensureSheetRows(url) {
   } catch (err) {
     console.error('ensureSheetRows parse failed', url, err);
     rows = [];
+  }
+
+  if (!url.includes('sheet=Currency')) {
+    rows = rowsWithinSheetPublishWindow(rows);
   }
 
   _sheetCache.set(url, { rows, t: now });

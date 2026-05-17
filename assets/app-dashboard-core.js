@@ -1757,14 +1757,10 @@ function dashboardPersistRowSelectionForApp(row) {
 
 /** Latest spot in USD/L for sorting (matches dashboard spot column). */
 function dashboardLatestUsdForSort(seriesAsc, priceKey, sym) {
-  const pool =
-    typeof rowsWithinSheetPublishWindow === 'function'
-      ? rowsWithinSheetPublishWindow(seriesAsc)
-      : seriesAsc;
-  if (!pool || !pool.length) return null;
+  if (!seriesAsc || !seriesAsc.length) return null;
   let latestVal = null;
-  for (let i = pool.length - 1; i >= 0; i--) {
-    const v = asNum(pool[i][priceKey]);
+  for (let i = seriesAsc.length - 1; i >= 0; i--) {
+    const v = asNum(seriesAsc[i][priceKey]);
     if (v != null && Number.isFinite(v)) {
       latestVal = v;
       break;
@@ -3185,30 +3181,26 @@ function dashboardFilterSeries(row, c) {
 }
 
 function dashboardRowStats(seriesAsc, priceKey, sym, dec) {
-  const pool =
-    typeof rowsWithinSheetPublishWindow === 'function'
-      ? rowsWithinSheetPublishWindow(seriesAsc)
-      : seriesAsc;
-  if (!pool.length) {
+  if (!seriesAsc.length) {
     return { spot: '—', w: null, m: null, mo3: null, ytd: null, y: null };
   }
   let latestVal = null;
   let latestMs = NaN;
-  for (let i = pool.length - 1; i >= 0; i--) {
-    const v = asNum(pool[i][priceKey]);
+  for (let i = seriesAsc.length - 1; i >= 0; i--) {
+    const v = asNum(seriesAsc[i][priceKey]);
     if (v == null || !Number.isFinite(v)) continue;
     latestVal = v;
-    latestMs = parseRowDateMs(pool[i].date);
+    latestMs = parseRowDateMs(seriesAsc[i].date);
     break;
   }
   if (!Number.isFinite(latestMs) || latestVal == null) {
     return { spot: '—', w: null, m: null, mo3: null, ytd: null, y: null };
   }
-  const wPast = dashboardFindValueAtOrBefore(pool, priceKey, latestMs - 7 * MS_PER_DAY);
-  const mPast = dashboardFindValueAtOrBefore(pool, priceKey, latestMs - 30 * MS_PER_DAY);
-  const mo3Past = dashboardFindValueAtOrBefore(pool, priceKey, latestMs - 90 * MS_PER_DAY);
-  const ytdPast = dashboardFindValueAtOrBefore(pool, priceKey, dashboardYearStartUtcMs(latestMs));
-  const yPast = dashboardFindValueAtOrBefore(pool, priceKey, latestMs - 365 * MS_PER_DAY);
+  const wPast = dashboardFindValueAtOrBefore(seriesAsc, priceKey, latestMs - 7 * MS_PER_DAY);
+  const mPast = dashboardFindValueAtOrBefore(seriesAsc, priceKey, latestMs - 30 * MS_PER_DAY);
+  const mo3Past = dashboardFindValueAtOrBefore(seriesAsc, priceKey, latestMs - 90 * MS_PER_DAY);
+  const ytdPast = dashboardFindValueAtOrBefore(seriesAsc, priceKey, dashboardYearStartUtcMs(latestMs));
+  const yPast = dashboardFindValueAtOrBefore(seriesAsc, priceKey, latestMs - 365 * MS_PER_DAY);
   return {
     spot: dashboardFormatSpot(sym, latestVal, dec),
     w: dashboardPctChange(latestVal, wPast),
