@@ -459,6 +459,31 @@ function parseRowDateMs(v) {
   return Number.isFinite(t) ? t : NaN;
 }
 
+/**
+ * Latest row date we treat as published. Rows beyond this are ignored for “as of” / spot / charts
+ * (guards against sheet typos e.g. `2026-12-04` instead of `2026-05-04`). Grace covers TZ + early sheet rows.
+ * @param {number} [graceDays=14]
+ */
+function sheetLatestCutoffMs(graceDays = 14) {
+  const g = Number(graceDays);
+  const days = Number.isFinite(g) && g >= 0 ? g : 14;
+  const now = new Date();
+  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + days);
+}
+
+/** True when a sheet date is not unreasonably far in the future. */
+function isRowDateWithinSheetCutoff(dateVal, graceDays = 14) {
+  const t = parseRowDateMs(dateVal);
+  return Number.isFinite(t) && t <= sheetLatestCutoffMs(graceDays);
+}
+
+/** Drop far-future dated rows; if that would remove everything, return the input unchanged. */
+function rowsWithinSheetPublishWindow(rows, graceDays = 14) {
+  const src = rows || [];
+  const kept = src.filter((r) => isRowDateWithinSheetCutoff(r?.date, graceDays));
+  return kept.length ? kept : src;
+}
+
 function sortRowsByDate(rows) {
   return (rows || []).slice().filter(r => r?.date).sort((a, b) => {
     const ta = parseRowDateMs(a.date);
@@ -475,7 +500,7 @@ function sortRowsByDate(rows) {
  * Prev is the nearest row with a strictly older date for week-on-week deltas.
  */
 function selectLatestHighlightRow(sortedAsc) {
-  const rows = sortedAsc || [];
+  const rows = rowsWithinSheetPublishWindow(sortedAsc || []);
   if (!rows.length) return { row: {}, prev: null };
 
   let bestMs = -Infinity;
@@ -666,16 +691,17 @@ function takeLastN(arr, n) {
  * ending at the newest row (see CHART_HISTORY_LOOKBACK_DAYS in config.js, default 90 days).
  */
 function rowsForPriceChart(sortedAsc) {
-  const rows = sortedAsc || [];
+  const rows = rowsWithinSheetPublishWindow(sortedAsc || []);
   if (!rows.length) return [];
   const days =
     typeof CHART_HISTORY_LOOKBACK_DAYS === 'number' && CHART_HISTORY_LOOKBACK_DAYS > 0
       ? CHART_HISTORY_LOOKBACK_DAYS
       : 90;
+  const cutoff = sheetLatestCutoffMs();
   let endMs = NaN;
   for (let i = rows.length - 1; i >= 0; i--) {
     const t = parseRowDateMs(rows[i].date);
-    if (Number.isFinite(t)) {
+    if (Number.isFinite(t) && t <= cutoff) {
       endMs = t;
       break;
     }
@@ -684,7 +710,7 @@ function rowsForPriceChart(sortedAsc) {
   const startMs = endMs - days * 86400000;
   return rows.filter((r) => {
     const t = parseRowDateMs(r.date);
-    return Number.isFinite(t) && t >= startMs;
+    return Number.isFinite(t) && t >= startMs && t <= cutoff;
   });
 }
 
