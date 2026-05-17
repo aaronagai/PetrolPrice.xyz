@@ -1591,8 +1591,7 @@
     }
     .app-dashboard-region-search-sheet-field{
       flex-shrink: 0;
-      /* Top/side inset matches former sheet title so the field clears the rounded top edge. */
-      padding: 14px 20px 10px;
+      padding: 6px 20px 10px;
     }
     .app-dashboard-region-search-sheet-field.search-field{
       flex: none;
@@ -2071,11 +2070,32 @@
       margin-left: 0;
       margin-right: 0;
       border-radius: 20px 20px 0 0;
+      /* Slide-in keyframes fight inline pull-down transform — open via one-shot class instead. */
+      animation: none;
     }
-    /* Search pull-ups: no top drag pill — field top padding clears the rounded top edge. */
+    .app-dashboard-region-search-sheet-panel.app-dashboard-bottom-sheet-panel:not(.is-sheet-dragging),
+    .app-country-search-sheet-panel.app-dashboard-bottom-sheet-panel:not(.is-sheet-dragging){
+      animation: app-dashboard-sheet-in 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .app-dashboard-region-search-sheet-panel.is-sheet-dragging,
+    .app-country-search-sheet-panel.is-sheet-dragging{
+      animation: none !important;
+    }
+    /* Search pull-ups: drag handle + pull-down-to-dismiss on chrome / scroll (at top). */
+    .app-search-sheet-drag-handle{
+      touch-action: none;
+      cursor: grab;
+      padding: 10px 16px 2px;
+    }
+    .app-search-sheet-drag-handle:active{
+      cursor: grabbing;
+    }
+    .app-search-sheet-drag-chrome{
+      touch-action: none;
+    }
     .app-country-search-sheet-query{
       flex-shrink: 0;
-      padding: 14px max(12px, env(safe-area-inset-left, 0px)) 10px max(12px, env(safe-area-inset-right, 0px));
+      padding: 6px max(12px, env(safe-area-inset-left, 0px)) 10px max(12px, env(safe-area-inset-right, 0px));
     }
     .app-country-search-sheet-query .search-field{
       margin: 0;
@@ -2105,6 +2125,7 @@
       min-height: 0;
       overflow-y: auto;
       touch-action: pan-y;
+      overscroll-behavior-y: contain;
       -webkit-overflow-scrolling: touch;
       padding-top: 0;
       padding-right: max(12px, env(safe-area-inset-right, 0px));

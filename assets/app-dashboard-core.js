@@ -94,6 +94,221 @@ function ppxWireSearchPullSheetInsetLayout(panel, sheet) {
 
 window.__ppxWireSearchPullSheetInsetLayout = ppxWireSearchPullSheetInsetLayout;
 
+/**
+ * Pull down on the handle, search chrome, or (when scrolled to top) the list to close a search sheet.
+ * @param {HTMLElement} panel
+ * @param {{ onClose: () => void, scrollEl?: HTMLElement|null }} options
+ */
+function wirePullDownDismissSearchSheet(panel, options) {
+  if (!panel || panel.dataset.ppxPullDismissWired === '1') return;
+  panel.dataset.ppxPullDismissWired = '1';
+  const onClose = options && typeof options.onClose === 'function' ? options.onClose : function () {};
+  const scrollEl =
+    (options && options.scrollEl) ||
+    panel.querySelector('.app-country-search-sheet-scroll, .app-dashboard-region-search-sheet-scroll');
+
+  const DISMISS_PX = 72;
+  const DISMISS_FRAC = 0.12;
+  const TAP_PX = 10;
+  const SCROLL_DRAG_START_PX = 8;
+  const BLOCK_DRAG_SEL = 'input, textarea';
+
+  let dragging = false;
+  let suppressClick = false;
+  let startY = 0;
+  let startX = 0;
+  let activePointer = null;
+  let captureEl = null;
+  let tapOnHandle = false;
+  /** @type {{ startY: number, startX: number, pointerId: number|null }|null} */
+  let pendingScroll = null;
+
+  const clearTransform = function (animate) {
+    panel.classList.remove('is-sheet-dragging');
+    panel.style.animation = '';
+    panel.style.transition = animate ? 'transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)' : 'none';
+    panel.style.transform = '';
+    if (!animate) panel.style.transition = '';
+  };
+
+  const setTransformDy = function (dy) {
+    const y = Math.max(0, dy);
+    panel.style.transform = y > 0.5 ? 'translateY(' + y + 'px)' : '';
+  };
+
+  const unbindWindowDrag = function () {
+    window.removeEventListener('pointermove', onPointerMove, true);
+    window.removeEventListener('pointerup', onPointerEnd, true);
+    window.removeEventListener('pointercancel', onPointerEnd, true);
+  };
+
+  const finishDrag = function (dy, totalMove) {
+    unbindWindowDrag();
+    const h = panel.getBoundingClientRect().height || 400;
+    if (tapOnHandle && totalMove < TAP_PX) {
+      clearTransform(false);
+      onClose();
+      return;
+    }
+    if (dy >= SCROLL_DRAG_START_PX) suppressClick = true;
+
+    if (dy >= DISMISS_PX || dy >= h * DISMISS_FRAC) {
+      let closed = false;
+      const runClose = function () {
+        if (closed) return;
+        closed = true;
+        clearTransform(false);
+        onClose();
+      };
+      panel.style.transition = 'transform 0.25s cubic-bezier(0.4, 0, 1, 1)';
+      panel.style.transform = 'translateY(' + Math.ceil(h + 48) + 'px)';
+      const done = function () {
+        panel.removeEventListener('transitionend', done);
+        runClose();
+      };
+      panel.addEventListener('transitionend', done);
+      window.setTimeout(runClose, 320);
+      return;
+    }
+    clearTransform(true);
+  };
+
+  const beginDrag = function (ev, el, fromHandle) {
+    dragging = true;
+    tapOnHandle = !!fromHandle;
+    captureEl = el || panel;
+    startY = ev.clientY;
+    startX = ev.clientX;
+    activePointer = ev.pointerId != null ? ev.pointerId : null;
+    panel.classList.add('is-sheet-dragging');
+    panel.style.animation = 'none';
+    panel.style.transition = 'none';
+    if (scrollEl) scrollEl.style.touchAction = 'none';
+    if (captureEl.setPointerCapture && activePointer != null) {
+      try {
+        captureEl.setPointerCapture(activePointer);
+      } catch (_) {}
+    }
+    window.addEventListener('pointermove', onPointerMove, true);
+    window.addEventListener('pointerup', onPointerEnd, true);
+    window.addEventListener('pointercancel', onPointerEnd, true);
+  };
+
+  const onPointerDown = function (ev) {
+    if (ev.button != null && ev.button !== 0) return;
+    const sheet = panel.closest('.app-dashboard-bottom-sheet');
+    if (sheet && sheet.hidden) return;
+    const target = ev.target;
+    if (target && target.closest && target.closest(BLOCK_DRAG_SEL)) return;
+
+    const onHandle = !!(target && target.closest && target.closest('.app-search-sheet-drag-handle'));
+    const onChrome = !!(target && target.closest && target.closest('.app-search-sheet-drag-chrome'));
+    const inScroll = !!(scrollEl && target && scrollEl.contains(target));
+
+    if (onHandle) {
+      beginDrag(ev, target.closest('.app-search-sheet-drag-handle'), true);
+      if (ev.cancelable) ev.preventDefault();
+      return;
+    }
+
+    if (onChrome) {
+      beginDrag(ev, target.closest('.app-search-sheet-drag-chrome'), false);
+      if (ev.cancelable) ev.preventDefault();
+      return;
+    }
+
+    if (inScroll && scrollEl && (scrollEl.scrollTop || 0) <= 2) {
+      pendingScroll = {
+        startY: ev.clientY,
+        startX: ev.clientX,
+        pointerId: ev.pointerId != null ? ev.pointerId : null,
+      };
+    }
+  };
+
+  const onPointerMove = function (ev) {
+    if (pendingScroll && !dragging) {
+      if (pendingScroll.pointerId != null && ev.pointerId !== pendingScroll.pointerId) return;
+      const dy = ev.clientY - pendingScroll.startY;
+      const dx = ev.clientX - pendingScroll.startX;
+      if (dy > SCROLL_DRAG_START_PX && dy > Math.abs(dx) * 1.1) {
+        if (scrollEl && (scrollEl.scrollTop || 0) > 2) {
+          pendingScroll = null;
+          return;
+        }
+        pendingScroll = null;
+        beginDrag(ev, scrollEl, false);
+        setTransformDy(dy);
+        if (ev.cancelable) ev.preventDefault();
+      }
+      return;
+    }
+
+    if (!dragging) return;
+    if (scrollEl && (scrollEl.scrollTop || 0) > 2 && ev.clientY - startY < 0) {
+      dragging = false;
+      unbindWindowDrag();
+      clearTransform(false);
+      if (scrollEl) scrollEl.style.touchAction = '';
+      return;
+    }
+    const dy = ev.clientY - startY;
+    if (dy > 0) setTransformDy(dy);
+    else clearTransform(false);
+    if (ev.cancelable) ev.preventDefault();
+  };
+
+  const onPointerEnd = function (ev) {
+    if (pendingScroll) {
+      if (pendingScroll.pointerId == null || ev.pointerId === pendingScroll.pointerId) pendingScroll = null;
+      return;
+    }
+    if (!dragging) return;
+    dragging = false;
+    if (scrollEl) scrollEl.style.touchAction = '';
+    if (captureEl && captureEl.releasePointerCapture && activePointer != null) {
+      try {
+        captureEl.releasePointerCapture(activePointer);
+      } catch (_) {}
+    }
+    captureEl = null;
+    activePointer = null;
+    const dy = Math.max(0, ev.clientY - startY);
+    const totalMove = Math.abs(ev.clientY - startY);
+    finishDrag(dy, totalMove);
+    if (ev.cancelable) ev.preventDefault();
+  };
+
+  panel.addEventListener('pointerdown', onPointerDown);
+  panel.addEventListener('pointermove', onPointerMove);
+  panel.addEventListener('pointerup', onPointerEnd);
+  panel.addEventListener('pointercancel', onPointerEnd);
+  panel.addEventListener(
+    'click',
+    function (ev) {
+      if (!suppressClick) return;
+      suppressClick = false;
+      ev.preventDefault();
+      ev.stopPropagation();
+    },
+    true,
+  );
+
+  const handle = panel.querySelector('.app-search-sheet-drag-handle');
+  if (handle) {
+    handle.style.touchAction = 'none';
+    handle.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      const sheet = panel.closest('.app-dashboard-bottom-sheet');
+      if (sheet && sheet.hidden) return;
+      ev.preventDefault();
+      onClose();
+    });
+  }
+}
+
+window.__ppxWirePullDownDismissSearchSheet = wirePullDownDismissSearchSheet;
+
 function labelVietnamArea(areaKey) {
   const a = normalizeSheetString(areaKey).toLowerCase();
   const m = /^area[_-]?(\d+)$/.exec(a);
@@ -2207,8 +2422,12 @@ function wireDashboardRegionSearchSheetUiOnce() {
   if (_dashboardRegionSearchSheetUiBound) return;
   const sheet = document.getElementById('app-dashboard-region-search-sheet');
   const backdrop = document.getElementById('app-dashboard-region-search-sheet-backdrop');
+  const panel = sheet && sheet.querySelector('.app-dashboard-region-search-sheet-panel');
   if (!sheet || !backdrop) return;
   _dashboardRegionSearchSheetUiBound = true;
+  if (panel) {
+    wirePullDownDismissSearchSheet(panel, { onClose: hideDashboardSearchSuggestions });
+  }
   backdrop.addEventListener('click', function () {
     hideDashboardSearchSuggestions();
     const openBtn = document.getElementById('app-dashboard-region-search-open');
@@ -2244,6 +2463,8 @@ function hideDashboardSearchSuggestions() {
     try {
       delete panel.dataset.ppxPullInsetSessionMaxH;
     } catch (_) {}
+    panel.style.transform = '';
+    panel.style.transition = '';
   }
   if (sheet) {
     sheet.hidden = true;

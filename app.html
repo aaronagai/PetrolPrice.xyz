@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=195" />
+  <link rel="stylesheet" href="assets/app.css?v=197" />
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
   <!-- styles: assets/app.css -->
@@ -152,7 +152,10 @@
         aria-modal="true"
         aria-label="Country and region search"
       >
-        <div class="app-country-search-sheet-query">
+        <div class="app-dashboard-bottom-sheet-handle app-search-sheet-drag-handle" role="button" tabindex="0" aria-label="Drag down to close search">
+          <span class="app-dashboard-bottom-sheet-handle-bar" aria-hidden="true"></span>
+        </div>
+        <div class="app-country-search-sheet-query app-search-sheet-drag-chrome">
           <div class="search-field">
             <div class="search" aria-label="Search">
               <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -312,7 +315,7 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="assets/config.js?v=sheet-1lMorb5F-markets4"></script>
   <script src="assets/utils.js?v=sheet-1lMorb5F-datefix2"></script>
-  <script src="assets/app-dashboard-core.js?v=166"></script>
+  <script src="assets/app-dashboard-core.js?v=168"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=124"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -2563,6 +2566,8 @@
           try {
             delete countrySearchPanel.dataset.ppxPullInsetSessionMaxH;
           } catch (_) {}
+          countrySearchPanel.style.transform = '';
+          countrySearchPanel.style.transition = '';
         }
         if (countrySearchSheet) {
           countrySearchSheet.hidden = true;
@@ -2893,6 +2898,14 @@
         sheetBackdrop.addEventListener('click', () => {
           closeMenu();
           focusMapCountrySearchOpenButton();
+        });
+      }
+      if (countrySearchPanel && typeof window.__ppxWirePullDownDismissSearchSheet === 'function') {
+        window.__ppxWirePullDownDismissSearchSheet(countrySearchPanel, {
+          onClose: function () {
+            closeMenu();
+            focusMapCountrySearchOpenButton();
+          },
         });
       }
       window.__appCloseCountrySearchSheet = closeMenu;

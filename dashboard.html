@@ -20,7 +20,7 @@
   />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=195" />
+  <link rel="stylesheet" href="assets/app.css?v=197" />
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -175,7 +175,10 @@
         aria-modal="true"
         aria-label="Region search"
       >
-        <div class="app-dashboard-region-search-sheet-field search-field" role="search">
+        <div class="app-dashboard-bottom-sheet-handle app-search-sheet-drag-handle" role="button" tabindex="0" aria-label="Drag down to close search">
+          <span class="app-dashboard-bottom-sheet-handle-bar" aria-hidden="true"></span>
+        </div>
+        <div class="app-dashboard-region-search-sheet-field app-search-sheet-drag-chrome search-field" role="search">
           <div class="app-dashboard-search search">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8" />
@@ -507,7 +510,7 @@
 
   <script src="assets/config.js?v=sheet-1lMorb5F-markets4"></script>
   <script src="assets/utils.js?v=sheet-1lMorb5F-datefix2"></script>
-  <script src="assets/app-dashboard-core.js?v=166"></script>
+  <script src="assets/app-dashboard-core.js?v=168"></script>
   <script src="assets/app-settings.js?v=124"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
