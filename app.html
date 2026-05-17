@@ -310,9 +310,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
-  <script src="assets/config.js?v=sheet-1lMorb5F-markets3"></script>
-  <script src="assets/utils.js?v=sheet-1lMorb5F-markets3"></script>
-  <script src="assets/app-dashboard-core.js?v=162"></script>
+  <script src="assets/config.js?v=sheet-1lMorb5F-markets4"></script>
+  <script src="assets/utils.js?v=sheet-1lMorb5F-markets4"></script>
+  <script src="assets/app-dashboard-core.js?v=163"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=124"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -325,7 +325,7 @@
     const MAP_COUNTRY_NAMES = {
       36:'Australia', 4:'Afghanistan', 50:'Bangladesh', 64:'Bhutan', 96:'Brunei', 104:'Myanmar',
       116:'Cambodia', 144:'Sri Lanka', 156:'China', 158:'Taiwan',
-      398:'Kazakhstan', 462:'Maldives', 860:'Uzbekistan',
+      398:'Kazakhstan', 417:'Kyrgyzstan', 462:'Maldives', 762:'Tajikistan', 795:'Turkmenistan', 860:'Uzbekistan',
       356:'India', 360:'Indonesia', 392:'Japan', 410:'South Korea',
       418:'Laos', 458:'Malaysia', 496:'Mongolia', 524:'Nepal', 586:'Pakistan', 598:'Papua New Guinea', 608:'Philippines',
       344:'Hong Kong', 626:'Timor-Leste', 702:'Singapore', 704:'Vietnam', 764:'Thailand',
@@ -581,7 +581,10 @@
       462: 'MVR',
       4: 'AFN',
       398: 'KZT',
+      417: 'KGS',
       860: 'UZS',
+      762: 'TJS',
+      795: 'TMT',
       801: 'AUD',
       802: 'AUD',
     };
@@ -1301,6 +1304,80 @@
           ];
           if (labels.length) {
             updateChart({ labels, datasets: buildChartSeries(sliceRows, chartKeys, labels), countryId: 860 });
+          } else emptyChart();
+          return;
+        }
+
+        if (cid === 417) {
+          const rows = await ensureSheetRows(KG_SHEET_URL);
+          if (!alive()) return;
+          const seriesAsc = sortRowsByDate(rows);
+          const { row: rSel, prev: rPrev } = selectLatestHighlightRow(seriesAsc);
+          titleEl.textContent = cname;
+          subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${cname}`;
+          renderHiRows([
+            ['Petrol AI-92', fmtHiPerL('KGS', rSel.ron92, 1), fmtDeltaPerL('KGS', rSel.ron92, rPrev?.ron92, 1)],
+            ['Diesel', fmtHiPerL('KGS', rSel.diesel, 1), fmtDeltaPerL('KGS', rSel.diesel, rPrev?.diesel, 1)],
+          ]);
+          if (chartKicker) chartKicker.textContent = `${cname} petrol prices history`;
+          const sliceRows = rowsForPriceChart(seriesAsc).map((r) => ({ ...r, __label: fmtDate(r.date) }));
+          const labels = sliceRows.map((r) => r.__label);
+          const chartKeys = [
+            { key: 'ron92', label: 'Petrol AI-92' },
+            { key: 'diesel', label: 'Diesel' },
+          ];
+          if (labels.length) {
+            updateChart({ labels, datasets: buildChartSeries(sliceRows, chartKeys, labels), countryId: 417 });
+          } else emptyChart();
+          return;
+        }
+
+        if (cid === 762) {
+          const rows = await ensureSheetRows(TJ_SHEET_URL);
+          if (!alive()) return;
+          const seriesAsc = sortRowsByDate(rows);
+          const { row: rSel, prev: rPrev } = selectLatestHighlightRow(seriesAsc);
+          titleEl.textContent = cname;
+          subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${cname}`;
+          renderHiRows([
+            ['Petrol AI-92', fmtHiPerL('TJS', rSel.ron92, 1), fmtDeltaPerL('TJS', rSel.ron92, rPrev?.ron92, 1)],
+            ['Diesel', fmtHiPerL('TJS', rSel.diesel, 1), fmtDeltaPerL('TJS', rSel.diesel, rPrev?.diesel, 1)],
+          ]);
+          if (chartKicker) chartKicker.textContent = `${cname} petrol prices history`;
+          const sliceRows = rowsForPriceChart(seriesAsc).map((r) => ({ ...r, __label: fmtDate(r.date) }));
+          const labels = sliceRows.map((r) => r.__label);
+          const chartKeys = [
+            { key: 'ron92', label: 'Petrol AI-92' },
+            { key: 'diesel', label: 'Diesel' },
+          ];
+          if (labels.length) {
+            updateChart({ labels, datasets: buildChartSeries(sliceRows, chartKeys, labels), countryId: 762 });
+          } else emptyChart();
+          return;
+        }
+
+        if (cid === 795) {
+          const rows = await ensureSheetRows(TM_SHEET_URL);
+          if (!alive()) return;
+          const seriesAsc = sortRowsByDate(rows);
+          const { row: rSel, prev: rPrev } = selectLatestHighlightRow(seriesAsc);
+          titleEl.textContent = cname;
+          subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${cname}`;
+          renderHiRows([
+            ['Petrol AI-92', fmtHiPerL('TMT', rSel.ron92, 2), fmtDeltaPerL('TMT', rSel.ron92, rPrev?.ron92, 2)],
+            ['Petrol AI-95', fmtHiPerL('TMT', rSel.ron95, 2), fmtDeltaPerL('TMT', rSel.ron95, rPrev?.ron95, 2)],
+            ['Diesel', fmtHiPerL('TMT', rSel.diesel, 2), fmtDeltaPerL('TMT', rSel.diesel, rPrev?.diesel, 2)],
+          ]);
+          if (chartKicker) chartKicker.textContent = `${cname} petrol prices history`;
+          const sliceRows = rowsForPriceChart(seriesAsc).map((r) => ({ ...r, __label: fmtDate(r.date) }));
+          const labels = sliceRows.map((r) => r.__label);
+          const chartKeys = [
+            { key: 'ron92', label: 'Petrol AI-92' },
+            { key: 'ron95', label: 'Petrol AI-95' },
+            { key: 'diesel', label: 'Diesel' },
+          ];
+          if (labels.length) {
+            updateChart({ labels, datasets: buildChartSeries(sliceRows, chartKeys, labels), countryId: 795 });
           } else emptyChart();
           return;
         }

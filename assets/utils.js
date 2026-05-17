@@ -55,6 +55,7 @@ function canonicalFuelHeader(h) {
   if (/^pertamina\s*dex\b/i.test(raw)) return 'pertamina_dex';
   /* Mongolia / Central Asia tabs sometimes label petrol `A92` / `AI92` instead of `ron92`. */
   if (/^a92$/i.test(raw) || /^ai92$/i.test(raw)) return 'ron92';
+  if (/^a95$/i.test(raw) || /^ai95$/i.test(raw)) return 'ron95';
   /* Bangladesh / Sri Lanka / Nepal: `Petrol (BDT/L)`, `Auto Diesel (LKR/L)`, etc. */
   if (/\bdiesel\b/i.test(low)) return 'diesel';
   if (/\bpetrol\b/i.test(low) || /\bgasoline\b/i.test(low)) return 'ron92';
@@ -1587,7 +1588,10 @@ async function ensureSheetRows(url) {
       url.includes('sheet=Maldives') ||
       url.includes('sheet=Afghanistan') ||
       url.includes('sheet=Kazakhstan') ||
-      url.includes('sheet=Uzbekistan')
+      url.includes('sheet=Uzbekistan') ||
+      url.includes('sheet=Kyrgyzstan') ||
+      url.includes('sheet=Tajikistan') ||
+      url.includes('sheet=Turkmenistan')
     ) {
       rows = normalizeMongoliaSheetRows(normalizeDatedNationalFuelRows(rows));
     }

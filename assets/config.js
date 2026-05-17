@@ -77,6 +77,12 @@ const AF_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
 const KZ_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Kazakhstan`;
 /** Uzbekistan — tab `Uzbekistan` (`date`, `ai92`, `diesel`). ISO 860. */
 const UZ_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Uzbekistan`;
+/** Kyrgyzstan — tab `Kyrgyzstan` (`date`, `ai92`, `diesel`). ISO 417. */
+const KG_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Kyrgyzstan`;
+/** Tajikistan — tab `Tajikistan` (`date`, `ai92`, `diesel`). ISO 762. */
+const TJ_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Tajikistan`;
+/** Turkmenistan — tab `Turkmenistan` (`date`, `ai92`, `ai95`, `diesel`). ISO 795. */
+const TM_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Turkmenistan`;
 /** Google Sheet tab name is `Hong Kong` (per-row `date` + `provider` + price columns; same provider pattern as Singapore). */
 const HK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Hong Kong')}`;
 
@@ -172,6 +178,12 @@ const COUNTRIES = {
   398: { name: 'Kazakhstan' },
   /** Uzbekistan — tab `Uzbekistan` (UZS/L, national rows). ISO numeric 860. */
   860: { name: 'Uzbekistan' },
+  /** Kyrgyzstan — tab `Kyrgyzstan` (KGS/L, national rows). ISO numeric 417. */
+  417: { name: 'Kyrgyzstan' },
+  /** Tajikistan — tab `Tajikistan` (TJS/L, national rows). ISO numeric 762. */
+  762: { name: 'Tajikistan' },
+  /** Turkmenistan — tab `Turkmenistan` (TMT/L, national rows). ISO numeric 795. */
+  795: { name: 'Turkmenistan' },
   /** New South Wales (AU) — live FuelCheck feed via API.NSW / OneGov (proxied; see `api/nsw-fuel.js`). */
   801: { name: 'New South Wales' },
   /** Victoria (AU) — live station feed via Service Victoria Servo Saver Open API (proxied; see `api/servo-saver.js`). */
