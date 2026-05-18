@@ -85,6 +85,18 @@ const KG_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
 const TJ_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Tajikistan`;
 /** Turkmenistan — tab `Turkmenistan` (`date`, `ai92`, `ai95`, `diesel`). ISO 795. */
 const TM_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Turkmenistan`;
+/** UAE — tab `UAE` (`date`, `eplus_91`, `special_95`, `super_98`, `diesel`; columns → RON keys in utils). ISO 784. */
+const AE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=UAE`;
+/** Saudi Arabia — tab `Saudi Arabia` (`date`, `ron91`, `ron95`, `diesel`). ISO 682. */
+const SA_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Saudi Arabia')}`;
+/** Qatar — tab `Qatar` (`date`, `premium_91`, `super_95`, `diesel`). ISO 634. */
+const QA_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Qatar`;
+/** Kuwait — tab `Kuwait` (`date`, `premium_91`, `super_95`, `ultra_98`, `diesel`). ISO 414. */
+const KW_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Kuwait`;
+/** Bahrain — tab `Bahrain` (`date`, `regular_91`, `premium_95`, `super_98`, `diesel`). ISO 48. */
+const BH_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Bahrain`;
+/** Oman — tab `Oman` (`date`, `gasoline_m91`, `gasoline_m95`, `ultimax_98`, `diesel`). ISO 512. */
+const OM_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Oman`;
 /** Google Sheet tab name is `Hong Kong` (per-row `date` + `provider` + price columns; same provider pattern as Singapore). */
 const HK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Hong Kong')}`;
 
@@ -186,6 +198,18 @@ const COUNTRIES = {
   762: { name: 'Tajikistan' },
   /** Turkmenistan — tab `Turkmenistan` (TMT/L, national rows). ISO numeric 795. */
   795: { name: 'Turkmenistan' },
+  /** UAE — tab `UAE` (AED/L, national rows). ISO numeric 784. */
+  784: { name: 'United Arab Emirates' },
+  /** Saudi Arabia — tab `Saudi Arabia` (SAR/L, national rows). ISO numeric 682. */
+  682: { name: 'Saudi Arabia' },
+  /** Qatar — tab `Qatar` (QAR/L, national rows). ISO numeric 634. */
+  634: { name: 'Qatar' },
+  /** Kuwait — tab `Kuwait` (KWD/L, national rows). ISO numeric 414. */
+  414: { name: 'Kuwait' },
+  /** Bahrain — tab `Bahrain` (BHD/L, national rows). ISO numeric 48. */
+  48: { name: 'Bahrain' },
+  /** Oman — tab `Oman` (OMR/L, national rows). ISO numeric 512. */
+  512: { name: 'Oman' },
   /** New South Wales (AU) — live FuelCheck feed via API.NSW / OneGov (proxied; see `api/nsw-fuel.js`). */
   801: { name: 'New South Wales' },
   /** Victoria (AU) — live station feed via Service Victoria Servo Saver Open API (proxied; see `api/servo-saver.js`). */
@@ -236,6 +260,12 @@ const USD_RATES = {
   KGS: 0.0114351058,
   TJS: 0.1069855,
   TMT: 0.2854215,
+  AED: 0.2722459,
+  SAR: 0.266492132,
+  QAR: 0.2854215,
+  KWD: 0.308127,
+  BHD: 0.376742,
+  OMR: 0.384117,
   AUD: 0.64,
 };
 

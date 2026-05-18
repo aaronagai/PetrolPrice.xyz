@@ -319,9 +319,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
-  <script src="assets/config.js?v=sheet-1lMorb5F-markets4"></script>
-  <script src="assets/utils.js?v=sheet-1lMorb5F-datefix2"></script>
-  <script src="assets/app-dashboard-core.js?v=168"></script>
+  <script src="assets/config.js?v=sheet-1lMorb5F-markets5"></script>
+  <script src="assets/utils.js?v=sheet-1lMorb5F-markets5"></script>
+  <script src="assets/app-dashboard-core.js?v=169"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=124"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -334,7 +334,8 @@
     const MAP_COUNTRY_NAMES = {
       36:'Australia', 4:'Afghanistan', 50:'Bangladesh', 64:'Bhutan', 96:'Brunei', 104:'Myanmar',
       116:'Cambodia', 144:'Sri Lanka', 156:'China', 158:'Taiwan',
-      398:'Kazakhstan', 417:'Kyrgyzstan', 462:'Maldives', 762:'Tajikistan', 795:'Turkmenistan', 860:'Uzbekistan',
+      48:'Bahrain', 398:'Kazakhstan', 414:'Kuwait', 417:'Kyrgyzstan', 462:'Maldives', 512:'Oman',
+      634:'Qatar', 682:'Saudi Arabia', 762:'Tajikistan', 784:'United Arab Emirates', 795:'Turkmenistan', 860:'Uzbekistan',
       356:'India', 360:'Indonesia', 392:'Japan', 410:'South Korea',
       418:'Laos', 458:'Malaysia', 496:'Mongolia', 524:'Nepal', 586:'Pakistan', 598:'Papua New Guinea', 608:'Philippines',
       344:'Hong Kong', 626:'Timor-Leste', 702:'Singapore', 704:'Vietnam', 764:'Thailand',
@@ -594,6 +595,12 @@
       860: 'UZS',
       762: 'TJS',
       795: 'TMT',
+      784: 'AED',
+      682: 'SAR',
+      634: 'QAR',
+      414: 'KWD',
+      48: 'BHD',
+      512: 'OMR',
       801: 'AUD',
       802: 'AUD',
     };
@@ -747,6 +754,31 @@
 
     function setHiLoading() {
       renderHiRows([['Prices', 'Loading…']]);
+    }
+
+    async function paintAppNationalFuelCard(params) {
+      const { cid, sheetUrl, sym, dec, fuels, chartKeys, alive, titleEl, subEl, chartKicker } = params;
+      const rows = await ensureSheetRows(sheetUrl);
+      if (!alive()) return false;
+      const seriesAsc = sortRowsByDate(rows);
+      const { row: rSel, prev: rPrev } = selectLatestHighlightRow(seriesAsc);
+      const cname = COUNTRIES[cid]?.name || '—';
+      titleEl.textContent = cname;
+      subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${cname}`;
+      renderHiRows(
+        fuels.map(([label, key]) => [
+          label,
+          fmtHiPerL(sym, rSel[key], dec),
+          fmtDeltaPerL(sym, rSel[key], rPrev?.[key], dec),
+        ]),
+      );
+      if (chartKicker) chartKicker.textContent = `${cname} petrol prices history`;
+      const sliceRows = rowsForPriceChart(seriesAsc).map((r) => ({ ...r, __label: fmtDate(r.date) }));
+      const labels = sliceRows.map((r) => r.__label);
+      if (labels.length) {
+        updateChart({ labels, datasets: buildChartSeries(sliceRows, chartKeys, labels), countryId: cid });
+      } else emptyChart();
+      return true;
     }
 
     function resetHiTitleInteractivity() {
@@ -1389,6 +1421,127 @@
             updateChart({ labels, datasets: buildChartSeries(sliceRows, chartKeys, labels), countryId: 795 });
           } else emptyChart();
           return;
+        }
+
+        const gccNational = [
+          {
+            cid: 784,
+            sheetUrl: AE_SHEET_URL,
+            sym: 'AED',
+            dec: 2,
+            fuels: [
+              ['Petrol 91', 'ron91'],
+              ['Petrol 95', 'ron95'],
+              ['Petrol 98', 'ron98'],
+              ['Diesel', 'diesel'],
+            ],
+            chartKeys: [
+              { key: 'ron91', label: 'Petrol 91' },
+              { key: 'ron95', label: 'Petrol 95' },
+              { key: 'ron98', label: 'Petrol 98' },
+              { key: 'diesel', label: 'Diesel' },
+            ],
+          },
+          {
+            cid: 682,
+            sheetUrl: SA_SHEET_URL,
+            sym: 'SAR',
+            dec: 2,
+            fuels: [
+              ['RON 91', 'ron91'],
+              ['RON 95', 'ron95'],
+              ['Diesel', 'diesel'],
+            ],
+            chartKeys: [
+              { key: 'ron91', label: 'RON 91' },
+              { key: 'ron95', label: 'RON 95' },
+              { key: 'diesel', label: 'Diesel' },
+            ],
+          },
+          {
+            cid: 634,
+            sheetUrl: QA_SHEET_URL,
+            sym: 'QAR',
+            dec: 2,
+            fuels: [
+              ['Petrol 91', 'ron91'],
+              ['Petrol 95', 'ron95'],
+              ['Diesel', 'diesel'],
+            ],
+            chartKeys: [
+              { key: 'ron91', label: 'Petrol 91' },
+              { key: 'ron95', label: 'Petrol 95' },
+              { key: 'diesel', label: 'Diesel' },
+            ],
+          },
+          {
+            cid: 414,
+            sheetUrl: KW_SHEET_URL,
+            sym: 'KWD',
+            dec: 3,
+            fuels: [
+              ['Petrol 91', 'ron91'],
+              ['Petrol 95', 'ron95'],
+              ['Petrol 98', 'ron98'],
+              ['Diesel', 'diesel'],
+            ],
+            chartKeys: [
+              { key: 'ron91', label: 'Petrol 91' },
+              { key: 'ron95', label: 'Petrol 95' },
+              { key: 'ron98', label: 'Petrol 98' },
+              { key: 'diesel', label: 'Diesel' },
+            ],
+          },
+          {
+            cid: 48,
+            sheetUrl: BH_SHEET_URL,
+            sym: 'BHD',
+            dec: 3,
+            fuels: [
+              ['Petrol 91', 'ron91'],
+              ['Petrol 95', 'ron95'],
+              ['Petrol 98', 'ron98'],
+              ['Diesel', 'diesel'],
+            ],
+            chartKeys: [
+              { key: 'ron91', label: 'Petrol 91' },
+              { key: 'ron95', label: 'Petrol 95' },
+              { key: 'ron98', label: 'Petrol 98' },
+              { key: 'diesel', label: 'Diesel' },
+            ],
+          },
+          {
+            cid: 512,
+            sheetUrl: OM_SHEET_URL,
+            sym: 'OMR',
+            dec: 3,
+            fuels: [
+              ['Petrol 91', 'ron91'],
+              ['Petrol 95', 'ron95'],
+              ['Petrol 98', 'ron98'],
+              ['Diesel', 'diesel'],
+            ],
+            chartKeys: [
+              { key: 'ron91', label: 'Petrol 91' },
+              { key: 'ron95', label: 'Petrol 95' },
+              { key: 'ron98', label: 'Petrol 98' },
+              { key: 'diesel', label: 'Diesel' },
+            ],
+          },
+        ];
+        const gccHit = gccNational.find((m) => m.cid === cid);
+        if (gccHit) {
+          if (
+            await paintAppNationalFuelCard({
+              ...gccHit,
+              alive,
+              titleEl,
+              subEl,
+              chartKicker,
+            })
+          ) {
+            return;
+          }
         }
 
         if (cid === 344) {

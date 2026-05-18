@@ -65,12 +65,19 @@
       417: { name: 'Kyrgyzstan', url: '/app?country=417' },
       762: { name: 'Tajikistan', url: '/app?country=762' },
       795: { name: 'Turkmenistan', url: '/app?country=795' },
+      784: { name: 'United Arab Emirates', url: '/app?country=784' },
+      682: { name: 'Saudi Arabia', url: '/app?country=682' },
+      634: { name: 'Qatar', url: '/app?country=634' },
+      414: { name: 'Kuwait', url: '/app?country=414' },
+      48: { name: 'Bahrain', url: '/app?country=48' },
+      512: { name: 'Oman', url: '/app?country=512' },
     };
 
     const NAMES = {
       36: 'Australia', 4: 'Afghanistan', 50: 'Bangladesh', 64: 'Bhutan', 96: 'Brunei', 104: 'Myanmar',
       116: 'Cambodia', 144: 'Sri Lanka', 156: 'China', 158: 'Taiwan',
-      398: 'Kazakhstan', 417: 'Kyrgyzstan', 462: 'Maldives', 762: 'Tajikistan', 795: 'Turkmenistan', 860: 'Uzbekistan',
+      48: 'Bahrain', 398: 'Kazakhstan', 414: 'Kuwait', 417: 'Kyrgyzstan', 462: 'Maldives', 512: 'Oman',
+      634: 'Qatar', 682: 'Saudi Arabia', 762: 'Tajikistan', 784: 'United Arab Emirates', 795: 'Turkmenistan', 860: 'Uzbekistan',
       356: 'India', 360: 'Indonesia', 392: 'Japan', 410: 'South Korea',
       418: 'Laos', 458: 'Malaysia', 496: 'Mongolia', 524: 'Nepal', 586: 'Pakistan', 598: 'Papua New Guinea', 608: 'Philippines',
       626: 'Timor-Leste', 702: 'Singapore', 704: 'Vietnam', 764: 'Thailand',

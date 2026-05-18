@@ -56,6 +56,10 @@ function canonicalFuelHeader(h) {
   /* Mongolia / Central Asia tabs sometimes label petrol `A92` / `AI92` instead of `ron92`. */
   if (/^a92$/i.test(raw) || /^ai92$/i.test(raw)) return 'ron92';
   if (/^a95$/i.test(raw) || /^ai95$/i.test(raw)) return 'ron95';
+  /* Gulf tabs: brand-specific petrol column titles → standard RON keys. */
+  if (/^eplus_91$|^regular_91$|^premium_91$|^gasoline_m91$/i.test(low)) return 'ron91';
+  if (/^special_95$|^premium_95$|^super_95$|^gasoline_m95$/i.test(low)) return 'ron95';
+  if (/^super_98$|^ultra_98$|^ultimax_98$/i.test(low)) return 'ron98';
   /* Bangladesh / Sri Lanka / Nepal: `Petrol (BDT/L)`, `Auto Diesel (LKR/L)`, etc. */
   if (/\bdiesel\b/i.test(low)) return 'diesel';
   if (/\bpetrol\b/i.test(low) || /\bgasoline\b/i.test(low)) return 'ron92';
@@ -67,6 +71,7 @@ function canonicalFuelHeader(h) {
     'gasohol_91', 'gasohol_95', 'e20', 'e85',
     'kerosene',
     'gasoline_91', 'gasoline_95',
+    'ron91',
   ]);
   if (known.has(slug)) return slug;
   if (low === 'premium') return 'premium';
@@ -81,6 +86,7 @@ const FUEL_PRICE_HEADER_KEYS = new Set([
   'gasohol_91', 'gasohol_95', 'e20', 'e85',
   'kerosene',
   'gasoline_91', 'gasoline_95',
+  'ron91',
   'ron95_v', 'ron95_iii', 'ron92_ii', 'diesel_euro5', 'diesel_euro2', 'premium_diesel',
 ]);
 
@@ -1627,6 +1633,16 @@ async function ensureSheetRows(url) {
       url.includes('sheet=Turkmenistan')
     ) {
       rows = normalizeMongoliaSheetRows(normalizeDatedNationalFuelRows(rows));
+    }
+    if (
+      url.includes('sheet=UAE') ||
+      url.includes('sheet=Saudi%20Arabia') ||
+      url.includes('sheet=Qatar') ||
+      url.includes('sheet=Kuwait') ||
+      url.includes('sheet=Bahrain') ||
+      url.includes('sheet=Oman')
+    ) {
+      rows = normalizeDatedNationalFuelRows(rows);
     }
   } catch (err) {
     console.error('ensureSheetRows parse failed', url, err);
