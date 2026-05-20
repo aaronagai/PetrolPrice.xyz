@@ -319,9 +319,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
-  <script src="assets/config.js?v=sheet-1lMorb5F-markets5"></script>
-  <script src="assets/utils.js?v=sheet-1lMorb5F-markets5"></script>
-  <script src="assets/app-dashboard-core.js?v=169"></script>
+  <script src="assets/config.js?v=sheet-1lMorb5F-markets6"></script>
+  <script src="assets/utils.js?v=sheet-1lMorb5F-markets6"></script>
+  <script src="assets/app-dashboard-core.js?v=170"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=124"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -332,13 +332,15 @@
 
     /** ISO id → name for map hover/hit (same set as terminal). */
     const MAP_COUNTRY_NAMES = {
-      36:'Australia', 4:'Afghanistan', 50:'Bangladesh', 64:'Bhutan', 96:'Brunei', 104:'Myanmar',
+      36:'Australia', 4:'Afghanistan', 48:'Bahrain', 50:'Bangladesh', 64:'Bhutan', 96:'Brunei', 104:'Myanmar',
       116:'Cambodia', 144:'Sri Lanka', 156:'China', 158:'Taiwan',
-      48:'Bahrain', 398:'Kazakhstan', 414:'Kuwait', 417:'Kyrgyzstan', 462:'Maldives', 512:'Oman',
-      634:'Qatar', 682:'Saudi Arabia', 762:'Tajikistan', 784:'United Arab Emirates', 795:'Turkmenistan', 860:'Uzbekistan',
+      364:'Iran', 368:'Iraq', 376:'Israel', 398:'Kazakhstan', 400:'Jordan', 417:'Kyrgyzstan', 422:'Lebanon',
+      462:'Maldives', 512:'Oman', 626:'Timor-Leste', 634:'Qatar', 682:'Saudi Arabia', 762:'Tajikistan',
+      784:'United Arab Emirates', 795:'Turkmenistan', 860:'Uzbekistan', 887:'Yemen',
+      414:'Kuwait',
       356:'India', 360:'Indonesia', 392:'Japan', 410:'South Korea',
       418:'Laos', 458:'Malaysia', 496:'Mongolia', 524:'Nepal', 586:'Pakistan', 598:'Papua New Guinea', 608:'Philippines',
-      344:'Hong Kong', 626:'Timor-Leste', 702:'Singapore', 704:'Vietnam', 764:'Thailand',
+      344:'Hong Kong', 702:'Singapore', 704:'Vietnam', 764:'Thailand',
     };
 
     let selected = 458;
@@ -603,6 +605,13 @@
       512: 'OMR',
       801: 'AUD',
       802: 'AUD',
+      626: 'USD',
+      376: 'ILS',
+      400: 'JOD',
+      422: 'LBP',
+      368: 'IQD',
+      364: 'IRR',
+      887: 'YER',
     };
 
     function chartOptions(countryId, chartUsdMode = false) {
@@ -1529,11 +1538,117 @@
             ],
           },
         ];
+        const wmNational = [
+          {
+            cid: 626,
+            sheetUrl: TL_SHEET_URL,
+            sym: 'USD',
+            dec: 2,
+            fuels: [
+              ['Petrol', 'ron92'],
+              ['Diesel', 'diesel'],
+            ],
+            chartKeys: [
+              { key: 'ron92', label: 'Petrol' },
+              { key: 'diesel', label: 'Diesel' },
+            ],
+          },
+          {
+            cid: 376,
+            sheetUrl: IL_SHEET_URL,
+            sym: 'ILS',
+            dec: 2,
+            fuels: [['Gasoline 95', 'ron95']],
+            chartKeys: [{ key: 'ron95', label: 'Gasoline 95' }],
+          },
+          {
+            cid: 400,
+            sheetUrl: JO_SHEET_URL,
+            sym: 'JOD',
+            dec: 3,
+            fuels: [
+              ['Gasoline 90', 'ron90'],
+              ['Gasoline 95', 'ron95'],
+              ['Gasoline 98', 'ron98'],
+              ['Diesel', 'diesel'],
+            ],
+            chartKeys: [
+              { key: 'ron90', label: 'Gasoline 90' },
+              { key: 'ron95', label: 'Gasoline 95' },
+              { key: 'ron98', label: 'Gasoline 98' },
+              { key: 'diesel', label: 'Diesel' },
+            ],
+          },
+          {
+            cid: 422,
+            sheetUrl: LB_SHEET_URL,
+            sym: 'LBP',
+            dec: 0,
+            fuels: [
+              ['Gasoline 95', 'ron95'],
+              ['Gasoline 98', 'ron98'],
+              ['Diesel', 'diesel'],
+            ],
+            chartKeys: [
+              { key: 'ron95', label: 'Gasoline 95' },
+              { key: 'ron98', label: 'Gasoline 98' },
+              { key: 'diesel', label: 'Diesel' },
+            ],
+          },
+          {
+            cid: 368,
+            sheetUrl: IQ_SHEET_URL,
+            sym: 'IQD',
+            dec: 0,
+            fuels: [
+              ['Regular', 'ron92'],
+              ['Premium 95', 'ron95'],
+              ['Super 98', 'ron98'],
+            ],
+            chartKeys: [
+              { key: 'ron92', label: 'Regular' },
+              { key: 'ron95', label: 'Premium 95' },
+              { key: 'ron98', label: 'Super 98' },
+            ],
+          },
+          {
+            cid: 364,
+            sheetUrl: IR_SHEET_URL,
+            sym: 'IRR',
+            dec: 0,
+            fuels: [
+              ['Tier 1', 'ron92'],
+              ['Tier 2', 'ron95'],
+              ['Tier 3', 'ron98'],
+            ],
+            chartKeys: [
+              { key: 'ron92', label: 'Tier 1' },
+              { key: 'ron95', label: 'Tier 2' },
+              { key: 'ron98', label: 'Tier 3' },
+            ],
+          },
+          {
+            cid: 887,
+            sheetUrl: YE_SHEET_URL,
+            sym: 'YER',
+            dec: 0,
+            fuels: [
+              ['Petrol', 'ron92'],
+              ['Diesel', 'diesel'],
+            ],
+            chartKeys: [
+              { key: 'ron92', label: 'Petrol' },
+              { key: 'diesel', label: 'Diesel' },
+            ],
+          },
+        ];
         const gccHit = gccNational.find((m) => m.cid === cid);
-        if (gccHit) {
+        const wmHit = wmNational.find((m) => m.cid === cid);
+        const nationalHit = gccHit || wmHit;
+        if (nationalHit) {
           if (
             await paintAppNationalFuelCard({
-              ...gccHit,
+              ...nationalHit,
               alive,
               titleEl,
               subEl,
@@ -2653,7 +2768,7 @@
       let lastCommittedLabel = '';
       /** In country-picker mode: which country’s region rows are expanded inline (`null` = none). */
       let expandedCountryId = null;
-      const EXCLUDED_COUNTRY_IDS = new Set([626]); // Timor-Leste (no public sheet in this workbook)
+      const EXCLUDED_COUNTRY_IDS = new Set();
 
       window.__appResetSearchInput = function appResetSearchInput() {
         lastCommittedLabel = '';

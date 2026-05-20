@@ -71,16 +71,25 @@
       414: { name: 'Kuwait', url: '/app?country=414' },
       48: { name: 'Bahrain', url: '/app?country=48' },
       512: { name: 'Oman', url: '/app?country=512' },
+      626: { name: 'Timor-Leste', url: '/app?country=626' },
+      376: { name: 'Israel', url: '/app?country=376' },
+      400: { name: 'Jordan', url: '/app?country=400' },
+      422: { name: 'Lebanon', url: '/app?country=422' },
+      368: { name: 'Iraq', url: '/app?country=368' },
+      364: { name: 'Iran', url: '/app?country=364' },
+      887: { name: 'Yemen', url: '/app?country=887' },
     };
 
     const NAMES = {
-      36: 'Australia', 4: 'Afghanistan', 50: 'Bangladesh', 64: 'Bhutan', 96: 'Brunei', 104: 'Myanmar',
+      36: 'Australia', 4: 'Afghanistan', 48: 'Bahrain', 50: 'Bangladesh', 64: 'Bhutan', 96: 'Brunei', 104: 'Myanmar',
       116: 'Cambodia', 144: 'Sri Lanka', 156: 'China', 158: 'Taiwan',
-      48: 'Bahrain', 398: 'Kazakhstan', 414: 'Kuwait', 417: 'Kyrgyzstan', 462: 'Maldives', 512: 'Oman',
-      634: 'Qatar', 682: 'Saudi Arabia', 762: 'Tajikistan', 784: 'United Arab Emirates', 795: 'Turkmenistan', 860: 'Uzbekistan',
+      364: 'Iran', 368: 'Iraq', 376: 'Israel', 398: 'Kazakhstan', 400: 'Jordan', 417: 'Kyrgyzstan', 422: 'Lebanon',
+      462: 'Maldives', 512: 'Oman', 626: 'Timor-Leste', 634: 'Qatar', 682: 'Saudi Arabia', 762: 'Tajikistan',
+      784: 'United Arab Emirates', 795: 'Turkmenistan', 860: 'Uzbekistan', 887: 'Yemen',
+      414: 'Kuwait',
       356: 'India', 360: 'Indonesia', 392: 'Japan', 410: 'South Korea',
       418: 'Laos', 458: 'Malaysia', 496: 'Mongolia', 524: 'Nepal', 586: 'Pakistan', 598: 'Papua New Guinea', 608: 'Philippines',
-      626: 'Timor-Leste', 702: 'Singapore', 704: 'Vietnam', 764: 'Thailand',
+      702: 'Singapore', 704: 'Vietnam', 764: 'Thailand',
     };
 
     const SEA_IDS = Array.from(typeof SEA !== 'undefined' ? SEA : []);

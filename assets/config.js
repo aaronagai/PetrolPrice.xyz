@@ -97,6 +97,20 @@ const KW_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
 const BH_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Bahrain`;
 /** Oman — tab `Oman` (`date`, `gasoline_m91`, `gasoline_m95`, `ultimax_98`, `diesel`). ISO 512. */
 const OM_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Oman`;
+/** Timor-Leste — tab `Timor-Leste` (`date`, `petrol`, `diesel`; USD/L). ISO 626. */
+const TL_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Timor-Leste')}`;
+/** Israel — tab `Israel` (`date`, `gasoline_95`). ISO 376. */
+const IL_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Israel`;
+/** Jordan — tab `Jordan` (`date`, `gasoline_90`, `gasoline_95`, `gasoline_98`, `diesel`). ISO 400. */
+const JO_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Jordan`;
+/** Lebanon — tab `Lebanon` (`date`, `gasoline_95`, `gasoline_98`, `diesel`). ISO 422. */
+const LB_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Lebanon`;
+/** Iraq — tab `Iraq` (`date`, `regular`, `premium_95`, `super_98`). ISO 368. */
+const IQ_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Iraq`;
+/** Iran — tab `Iran` (`date`, `gasoline_tier1`…`tier3`). ISO 364. */
+const IR_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Iran`;
+/** Yemen — tab `Yemen` (`date`, `gasoline`, `diesel`). ISO 887. */
+const YE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Yemen`;
 /** Google Sheet tab name is `Hong Kong` (per-row `date` + `provider` + price columns; same provider pattern as Singapore). */
 const HK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Hong Kong')}`;
 
@@ -167,6 +181,20 @@ const COUNTRIES = {
   764: { name: 'Thailand' },
   608: { name: 'Philippines' },
   704: { name: 'Vietnam' },
+  /** Timor-Leste — tab `Timor-Leste` (USD/L retail). ISO numeric 626. */
+  626: { name: 'Timor-Leste' },
+  /** Israel — tab `Israel` (ILS/L). ISO numeric 376. */
+  376: { name: 'Israel' },
+  /** Jordan — tab `Jordan` (JOD/L). ISO numeric 400. */
+  400: { name: 'Jordan' },
+  /** Lebanon — tab `Lebanon` (LBP/L). ISO numeric 422. */
+  422: { name: 'Lebanon' },
+  /** Iraq — tab `Iraq` (IQD/L). ISO numeric 368. */
+  368: { name: 'Iraq' },
+  /** Iran — tab `Iran` (IRR/L). ISO numeric 364. */
+  364: { name: 'Iran' },
+  /** Yemen — tab `Yemen` (YER/L). ISO numeric 887. */
+  887: { name: 'Yemen' },
   116: { name: 'Cambodia' },
   418: { name: 'Laos' },
   104: { name: 'Myanmar' },
@@ -266,6 +294,13 @@ const USD_RATES = {
   KWD: 0.308127,
   BHD: 0.376742,
   OMR: 0.384117,
+  USD: 1,
+  ILS: 0.3422138,
+  JOD: 0.70896,
+  LBP: 0.000011166946,
+  IQD: 0.000763067531,
+  IRR: 0.000000757031,
+  YER: 0.004190243,
   AUD: 0.64,
 };
 

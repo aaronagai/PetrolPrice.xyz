@@ -60,6 +60,16 @@ function canonicalFuelHeader(h) {
   if (/^eplus_91$|^regular_91$|^premium_91$|^gasoline_m91$/i.test(low)) return 'ron91';
   if (/^special_95$|^premium_95$|^super_95$|^gasoline_m95$/i.test(low)) return 'ron95';
   if (/^super_98$|^ultra_98$|^ultimax_98$/i.test(low)) return 'ron98';
+  /* Jordan / Lebanon: explicit grades before the generic `gasoline` → ron92 rule. */
+  if (/^gasoline_90$/i.test(low)) return 'ron90';
+  if (/^gasoline_95$/i.test(low)) return 'ron95';
+  if (/^gasoline_98$/i.test(low)) return 'ron98';
+  /* Iraq national tab. */
+  if (/^regular$/i.test(low)) return 'ron92';
+  /* Iran tiered pricing tab. */
+  if (/^gasoline_tier1$/i.test(low)) return 'ron92';
+  if (/^gasoline_tier2$/i.test(low)) return 'ron95';
+  if (/^gasoline_tier3$/i.test(low)) return 'ron98';
   /* Bangladesh / Sri Lanka / Nepal: `Petrol (BDT/L)`, `Auto Diesel (LKR/L)`, etc. */
   if (/\bdiesel\b/i.test(low)) return 'diesel';
   if (/\bpetrol\b/i.test(low) || /\bgasoline\b/i.test(low)) return 'ron92';
@@ -70,8 +80,8 @@ function canonicalFuelHeader(h) {
     'pertalite', 'pertamax', 'pertamax_turbo', 'dexlite', 'pertamina_dex',
     'gasohol_91', 'gasohol_95', 'e20', 'e85',
     'kerosene',
-    'gasoline_91', 'gasoline_95',
-    'ron91',
+    'gasoline_91', 'gasoline_95', 'gasoline_98', 'gasoline_90',
+    'ron91', 'ron90',
   ]);
   if (known.has(slug)) return slug;
   if (low === 'premium') return 'premium';
@@ -85,8 +95,8 @@ const FUEL_PRICE_HEADER_KEYS = new Set([
   'pertalite', 'pertamax', 'pertamax_turbo', 'dexlite', 'pertamina_dex',
   'gasohol_91', 'gasohol_95', 'e20', 'e85',
   'kerosene',
-  'gasoline_91', 'gasoline_95',
-  'ron91',
+  'gasoline_91', 'gasoline_95', 'gasoline_98', 'gasoline_90',
+  'ron91', 'ron90',
   'ron95_v', 'ron95_iii', 'ron92_ii', 'diesel_euro5', 'diesel_euro2', 'premium_diesel',
 ]);
 
@@ -1616,7 +1626,8 @@ async function ensureSheetRows(url) {
     if (
       url.includes('sheet=Bangladesh') ||
       url.includes('sheet=Sri%20Lanka') ||
-      url.includes('sheet=Nepal')
+      url.includes('sheet=Nepal') ||
+      url.includes('sheet=Timor-Leste')
     ) {
       rows = normalizePetrolDieselSheetRows(rows);
     }
@@ -1640,7 +1651,13 @@ async function ensureSheetRows(url) {
       url.includes('sheet=Qatar') ||
       url.includes('sheet=Kuwait') ||
       url.includes('sheet=Bahrain') ||
-      url.includes('sheet=Oman')
+      url.includes('sheet=Oman') ||
+      url.includes('sheet=Israel') ||
+      url.includes('sheet=Jordan') ||
+      url.includes('sheet=Lebanon') ||
+      url.includes('sheet=Iraq') ||
+      url.includes('sheet=Iran') ||
+      url.includes('sheet=Yemen')
     ) {
       rows = normalizeDatedNationalFuelRows(rows);
     }
