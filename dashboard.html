@@ -20,9 +20,12 @@
   />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=207" />
+  <link rel="stylesheet" href="assets/app.css?v=208" />
   <script>
-    /** iOS Safari: `position:fixed` shells stop painting below the layout viewport — pin html to 100lvh. */
+    /**
+     * iPhone Safari: pin the page to the *visible* layout viewport (innerHeight), not 100lvh —
+     * extra lvh below innerHeight is unpainted black. Reserve bottom scroll space for the floating URL bar.
+     */
     (function () {
       var probe;
       function readLvhPx() {
@@ -35,19 +38,34 @@
         }
         return probe.getBoundingClientRect().height;
       }
-      function syncPpxViewportHeight() {
+      function syncPpxSafariViewport() {
         var root = document.documentElement;
-        var h = readLvhPx();
-        if (h > 0) {
-          root.style.height = h + 'px';
-          root.style.minHeight = h + 'px';
+        var inner = window.innerHeight || 0;
+        if (inner > 0) {
+          root.style.height = inner + 'px';
+          root.style.minHeight = inner + 'px';
         }
+        var inset = 0;
+        var lvh = readLvhPx();
+        if (lvh > inner) inset = lvh - inner;
+        if (window.visualViewport) {
+          var vv = window.visualViewport;
+          var gap = inner - (vv.offsetTop + vv.height);
+          if (gap > 1) inset = Math.max(inset, gap);
+        }
+        if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+          inset = Math.max(inset, 72);
+        } else if (inset < 24) {
+          inset = 24;
+        }
+        root.style.setProperty('--ppx-safari-bottom-inset', Math.round(inset) + 'px');
       }
-      syncPpxViewportHeight();
-      window.addEventListener('resize', syncPpxViewportHeight, { passive: true });
-      window.addEventListener('orientationchange', syncPpxViewportHeight, { passive: true });
+      syncPpxSafariViewport();
+      window.addEventListener('resize', syncPpxSafariViewport, { passive: true });
+      window.addEventListener('orientationchange', syncPpxSafariViewport, { passive: true });
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', syncPpxViewportHeight, { passive: true });
+        window.visualViewport.addEventListener('resize', syncPpxSafariViewport, { passive: true });
+        window.visualViewport.addEventListener('scroll', syncPpxSafariViewport, { passive: true });
       }
     })();
   </script>

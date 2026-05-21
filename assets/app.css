@@ -138,22 +138,21 @@
       --ppx-bottom-chrome-block: calc(92px + env(safe-area-inset-bottom, 0px));
     }
     /*
-     * Standalone dashboard (iPhone Safari): avoid `position:fixed` on the page shell — Safari
-     * will not paint below the layout viewport for fixed boxes (black band above the URL bar).
-     * Use document flow + html/body at 100lvh (large viewport = full screen behind toolbars).
+     * Standalone dashboard (iPhone Safari): shell = visible layout viewport only (JS sets html
+     * height to innerHeight). Extra 100lvh below that is unpainted black; bottom inset is scroll padding.
      */
     html:has(body.ppx-shell--dashboard){
-      height: 100lvh;
-      min-height: 100lvh;
+      height: 100%;
+      min-height: 100svh;
       min-height: -webkit-fill-available;
       overflow: hidden;
+      --ppx-safari-bottom-inset: 88px;
     }
     body.ppx-shell.ppx-shell--dashboard{
       display: flex;
       flex-direction: column;
       width: 100%;
-      min-height: 100lvh;
-      min-height: -webkit-fill-available;
+      min-height: 100%;
       height: 100%;
       max-height: none;
       overflow: hidden;
@@ -1702,13 +1701,19 @@
       scrollbar-width: thin;
       scrollbar-color: var(--scroll-thumb) transparent;
     }
-    /* Mobile Safari: no extra padding — shell is 100lvh; scroll-padding only for last row legibility. */
+    /* Mobile Safari: scroll past the floating URL bar (inset from JS --ppx-safari-bottom-inset). */
+    @media (max-width: 639px) {
+      body.ppx-shell--dashboard .app-dashboard-scroll{
+        padding-bottom: calc(
+          var(--ppx-safari-bottom-inset, 88px) + env(safe-area-inset-bottom, 0px)
+        );
+        scroll-padding-bottom: calc(
+          var(--ppx-safari-bottom-inset, 88px) + env(safe-area-inset-bottom, 0px)
+        );
+      }
+    }
     @supports (padding: env(safe-area-inset-bottom)) {
       @media (max-width: 639px) {
-        body.ppx-shell--dashboard .app-dashboard-scroll{
-          padding-bottom: 0;
-          scroll-padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
-        }
         body.ppx-shell:not(:has(.app-liquid-nav:not([hidden]))):not(.ppx-shell--dashboard) .app-dashboard-scroll{
           padding-bottom: 0;
           scroll-padding-bottom: max(
