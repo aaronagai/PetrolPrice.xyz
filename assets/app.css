@@ -107,6 +107,9 @@
 
     *{ box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
+    html{
+      background: var(--bg);
+    }
     body{
       background: var(--bg);
       color: var(--text);
@@ -116,6 +119,8 @@
 
     /* Map + dashboard: shared body hook (modifiers: .ppx-shell--map / .ppx-shell--dashboard). */
     body.ppx-shell{
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
       overscroll-behavior: none;
       /* Wordmark row + .app-dashboard-top padding — used to cap search pull-up height. */
       --ppx-top-chrome-block: calc(
@@ -141,6 +146,9 @@
     .app.app--map{
       position: relative;
       height: 100dvh;
+      height: -webkit-fill-available;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
       width: 100%;
     }
 
@@ -1494,6 +1502,10 @@
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
+      height: 100dvh;
+      height: -webkit-fill-available;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
     }
 
     /* Light mode: CoinGecko-style list — white canvas, slate chrome, cool gray controls */
@@ -1654,9 +1666,24 @@
       overflow: auto;
       -webkit-overflow-scrolling: touch;
       /* No top padding — padding here lets tbody paint above sticky thead in the inset. */
-      padding: 0 0 max(12px, env(safe-area-inset-bottom, 0px));
+      padding: 0;
+      /* Desktop: modest scroll end inset; mobile Safari override below. */
+      scroll-padding-bottom: 12px;
       scrollbar-width: thin;
       scrollbar-color: var(--scroll-thumb) transparent;
+    }
+    /* Mobile Safari: bleed table to viewport bottom (content scrolls under floating chrome).
+       scroll-padding-bottom lifts the last row into a readable band when scrolled to end. */
+    @supports (padding: env(safe-area-inset-bottom)) {
+      @media (max-width: 639px) {
+        body.ppx-shell:not(:has(.app-liquid-nav:not([hidden]))) .app-dashboard-scroll{
+          padding-bottom: 0;
+          scroll-padding-bottom: max(
+            72px,
+            calc(56px + env(safe-area-inset-bottom, 0px))
+          );
+        }
+      }
     }
     .app-dashboard-scroll::-webkit-scrollbar{
       width: 6px;
