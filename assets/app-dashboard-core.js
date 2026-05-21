@@ -711,6 +711,10 @@ const DASHBOARD_FUEL_PRESETS_ALL = Object.freeze(['entry', 'mid', 'premium', 'di
 
 const DASHBOARD_FUEL_KEYS = new Set(['all', 'entry', 'mid', 'premium', 'diesel']);
 
+/** Toolbar defaults when no dashboard filter preference is stored (localStorage unset). */
+const DASHBOARD_DEFAULT_FUEL_PRESETS = Object.freeze(['mid']);
+const DASHBOARD_DEFAULT_PERIOD_KEY = 'm';
+
 /** Sheet/API keys that are RON95-class (or HK “premium petrol” / AU P95) — not Entry (90–91) on the dashboard. */
 const DASHBOARD_ENTRY_EXCLUDED_PRICE_KEYS = new Set([
   'ron95',
@@ -1197,7 +1201,7 @@ function readStoredDashboardPeriod() {
     const s = localStorage.getItem('app_dashboard_period');
     if (s === 'w' || s === 'm' || s === '3m' || s === 'ytd' || s === 'y') return s;
   } catch (_) {}
-  return 'm';
+  return DASHBOARD_DEFAULT_PERIOD_KEY;
 }
 
 function persistDashboardPeriod(key) {
@@ -1665,10 +1669,11 @@ function wireAppDashboardCountryFilter() {
 function readStoredDashboardFuel() {
   try {
     const s = localStorage.getItem('app_dashboard_fuel');
+    if (s == null || s === '') return null;
     if (s === 'default') return 'mid';
     if (s === 'all' || s === 'mid' || s === 'premium' || s === 'entry' || s === 'diesel') return s;
   } catch (_) {}
-  return 'mid';
+  return null;
 }
 
 function persistDashboardFuel(key) {
@@ -1716,16 +1721,19 @@ function getDashboardFuelPresets() {
   }
   const storedMulti = readStoredDashboardFuelPresets();
   if (storedMulti != null) return storedMulti;
-  /* Back-compat: migrate legacy single preset selection. */
+  /* Back-compat: migrate legacy single preset selection when that key exists. */
   const legacy = readStoredDashboardFuel();
-  persistDashboardFuelPresets([legacy]);
-  return [legacy];
+  if (legacy != null) {
+    persistDashboardFuelPresets([legacy]);
+    return [legacy];
+  }
+  return [...DASHBOARD_DEFAULT_FUEL_PRESETS];
 }
 
 /** Back-compat: single-preset readers use first selected preset. */
 function getDashboardFuelPreset() {
   const presets = getDashboardFuelPresets();
-  if (!presets || !presets.length) return 'mid';
+  if (!presets || !presets.length) return DASHBOARD_DEFAULT_FUEL_PRESETS[0];
   return presets.includes('all') ? 'all' : presets[0];
 }
 
@@ -1745,7 +1753,7 @@ function wireAppDashboardFuelSelect() {
     let uniq = arr.map((m) => String(m).trim()).filter((m) => DASHBOARD_FUEL_KEYS.has(m));
     uniq = Array.from(new Set(uniq));
     if (uniq.includes('all')) uniq = ['all'];
-    if (!uniq.length) uniq = ['mid'];
+    if (!uniq.length) uniq = [...DASHBOARD_DEFAULT_FUEL_PRESETS];
     wrap.setAttribute('data-fuels', uniq.join(','));
     labelEl.textContent =
       uniq.length === 1 ? (DASHBOARD_FUEL_DISPLAY_LABELS[uniq[0]] || uniq[0]) : `${uniq.length} types`;
@@ -1757,7 +1765,7 @@ function wireAppDashboardFuelSelect() {
   }
 
   function syncFromStorage() {
-    applyFuels(getDashboardFuelPresets() || ['mid']);
+    applyFuels(getDashboardFuelPresets() || [...DASHBOARD_DEFAULT_FUEL_PRESETS]);
   }
 
   function openMenu() {
@@ -2154,7 +2162,7 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
     });
     list = list.filter((r) => allow.has(+r.countryId));
   }
-  const fuelPresetsRaw = getDashboardFuelPresets() || ['mid'];
+  const fuelPresetsRaw = getDashboardFuelPresets() || [...DASHBOARD_DEFAULT_FUEL_PRESETS];
   const fuelPresets = fuelPresetsRaw.includes('all') ? ['all'] : fuelPresetsRaw;
   const rowJobs =
     fuelPresets.length === 1 && fuelPresets[0] === 'all'
@@ -2869,7 +2877,7 @@ function renderAppDashboardTbody() {
   if (!tbody || !_dashboardDataCache) return;
   const { norm: regionSearchNorm, text: regionSearchText } = readDashboardRegionSearchFromDom();
   const countryFilterIds = getDashboardCountryFilterIds();
-  const fuelPresetsRaw = getDashboardFuelPresets() || ['mid'];
+  const fuelPresetsRaw = getDashboardFuelPresets() || [...DASHBOARD_DEFAULT_FUEL_PRESETS];
   const fuelPresets = fuelPresetsRaw.includes('all') ? ['all'] : fuelPresetsRaw;
   const fuelLabel =
     fuelPresets.length === 1
