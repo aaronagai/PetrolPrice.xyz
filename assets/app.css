@@ -137,6 +137,11 @@
     body.ppx-shell:has(.app-liquid-nav:not([hidden])){
       --ppx-bottom-chrome-block: calc(92px + env(safe-area-inset-bottom, 0px));
     }
+    /* Standalone dashboard: no liquid nav — fill via fixed inset, not dvh (dvh stops above Safari floating bar). */
+    body.ppx-shell--dashboard{
+      min-height: 100%;
+      height: 100%;
+    }
 
     /* Map root (.app.app--map) and standalone dashboard (.app-dashboard--page): unified viewport chrome. */
     .app.app--map,
@@ -1502,10 +1507,6 @@
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      height: 100dvh;
-      height: -webkit-fill-available;
-      min-height: 100dvh;
-      min-height: -webkit-fill-available;
     }
 
     /* Light mode: CoinGecko-style list — white canvas, slate chrome, cool gray controls */
@@ -1676,11 +1677,12 @@
        scroll-padding-bottom lifts the last row into a readable band when scrolled to end. */
     @supports (padding: env(safe-area-inset-bottom)) {
       @media (max-width: 639px) {
+        body.ppx-shell--dashboard .app-dashboard-scroll,
         body.ppx-shell:not(:has(.app-liquid-nav:not([hidden]))) .app-dashboard-scroll{
           padding-bottom: 0;
           scroll-padding-bottom: max(
-            72px,
-            calc(56px + env(safe-area-inset-bottom, 0px))
+            16px,
+            calc(52px + env(safe-area-inset-bottom, 0px))
           );
         }
       }
@@ -2299,11 +2301,8 @@
       height: var(--dashboard-detail-sheet-h, 50vh);
       max-height: calc(100dvh - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       padding: 0;
-      /* Fixed bottom nav (z-index 220) covers the panel's bottom strip. Pad the panel
-         so the iframe's flex: 1 child shrinks and stops above the nav, instead of
-         letting the chart card's axis labels sit underneath it. Padding lives on the
-         panel (not the iframe scroll container) so it works whether the cards overflow or not. */
-      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      /* Standalone dashboard has no liquid nav — safe-area only; map embeds keep nav clearance via app.html. */
+      padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
       overflow: hidden;
       border-radius: 26px 26px 0 0;
       border: 1px solid var(--sheet-frost-stroke);
