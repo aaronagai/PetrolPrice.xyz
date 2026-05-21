@@ -20,7 +20,7 @@
   />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=201" />
+  <link rel="stylesheet" href="assets/app.css?v=202" />
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -35,6 +35,20 @@
           <span>petrolprice.xyz</span>
         </div>
       </div>
+      <button
+        type="button"
+        id="app-dashboard-region-search-open"
+        class="app-topbar-icon-btn"
+        aria-label="Search regions"
+        aria-haspopup="dialog"
+        aria-controls="app-dashboard-region-search-sheet"
+        aria-expanded="false"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+      </button>
     </header>
     <div class="app-dashboard-scroll">
       <div class="app-dashboard-toolbar">
@@ -411,60 +425,17 @@
     </div>
   </div>
 
-  <nav class="app-liquid-nav" aria-label="Main navigation">
+  <!-- Bottom liquid nav retired; search lives in .app-dashboard-top -->
+  <nav class="app-liquid-nav" aria-label="Main navigation" hidden>
     <div class="app-liquid-nav__bar">
       <div class="app-liquid-nav__pill">
-        <a href="app.html" class="app-liquid-nav__item">
-          <span class="app-liquid-nav__icon-wrap" aria-hidden="true">
-            <svg class="app-liquid-nav__icon app-liquid-nav__icon--muted" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
-              <ellipse cx="12" cy="12" rx="3.5" ry="9" stroke="currentColor" stroke-width="2" />
-              <path d="M3 12h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            </svg>
-            <svg class="app-liquid-nav__icon app-liquid-nav__icon--strong" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.25" />
-              <ellipse cx="12" cy="12" rx="3.5" ry="9" stroke="currentColor" stroke-width="2.25" />
-              <path d="M3 12h18" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" />
-            </svg>
-          </span>
+        <a href="app.html" class="app-liquid-nav__item" hidden>
           <span class="app-liquid-nav__label">Map</span>
         </a>
         <a href="dashboard.html" class="app-liquid-nav__item app-liquid-nav__item--active" aria-current="page">
-          <span class="app-liquid-nav__icon-wrap" aria-hidden="true">
-            <svg class="app-liquid-nav__icon app-liquid-nav__icon--muted" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M5 7h14M5 12h14M5 17h14"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            <svg class="app-liquid-nav__icon app-liquid-nav__icon--strong" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <rect x="4" y="6" width="16" height="2.25" rx="1.125" fill="currentColor" />
-              <rect x="4" y="11" width="16" height="2.25" rx="1.125" fill="currentColor" />
-              <rect x="4" y="16" width="16" height="2.25" rx="1.125" fill="currentColor" />
-            </svg>
-          </span>
           <span class="app-liquid-nav__label">Dashboard</span>
         </a>
       </div>
-      <button
-        type="button"
-        id="app-dashboard-region-search-open"
-        class="app-liquid-nav__search"
-        aria-label="Search regions"
-        aria-haspopup="dialog"
-        aria-controls="app-dashboard-region-search-sheet"
-        aria-expanded="false"
-      >
-        <span class="app-liquid-nav__icon-wrap" aria-hidden="true">
-          <svg class="app-liquid-nav__icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-        </span>
-      </button>
     </div>
   </nav>
 
@@ -524,6 +495,5 @@
       void loadAndRenderAppDashboard();
     });
   </script>
-  <script src="assets/app-liquid-nav-drag.js?v=86"></script>
 </body>
 </html>

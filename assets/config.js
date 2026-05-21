@@ -1,6 +1,12 @@
 /* Shared constants — loaded by index.html, terminal.html, app.html */
 
 /**
+ * Map app (`app.html`) sunset: hide from nav, redirects, and marketing links.
+ * The file stays in the repo for dashboard detail iframes (`app.html?cards=1&country=…`).
+ */
+const PPX_MAP_APP_SUNSET = true;
+
+/**
  * Apple MapKit JS JWT (see https://developer.apple.com/documentation/mapkitjs/creating-a-maps-token).
  * Tokens expire (often ~30 minutes). For production, mint JWTs on your server and/or set
  * window.__MAPKIT_JWT at runtime. Leave empty to use OpenFreeMap (MapLibre) in terminal.html.

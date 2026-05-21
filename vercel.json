@@ -10,7 +10,7 @@
   },
   "cleanUrls": true,
   "redirects": [
-    { "source": "/", "destination": "/app", "permanent": false },
+    { "source": "/", "destination": "/dashboard", "permanent": false },
     { "source": "/about.html", "destination": "/about", "permanent": true },
     { "source": "/careers.html", "destination": "/careers", "permanent": true },
     { "source": "/faq.html", "destination": "/faq", "permanent": true },

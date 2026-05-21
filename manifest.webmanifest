@@ -2,7 +2,7 @@
   "name": "PetrolPrice",
   "short_name": "PetrolPrice",
   "description": "Live fuel prices and regional insights",
-  "start_url": "/app",
+  "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f1f1f0",
