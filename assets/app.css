@@ -156,10 +156,10 @@
       height: 100%;
       max-height: none;
       overflow: hidden;
-      --header-lockup-font-size: 1.125rem;
-      --header-lockup-font-size-sm: 1.0625rem;
-      --header-lockup-logo-height: 1.375rem;
-      --header-lockup-logo-height-sm: 1.25rem;
+      --header-lockup-font-size: 1.25rem;
+      --header-lockup-font-size-sm: 1.125rem;
+      --header-lockup-logo-height: 1.5rem;
+      --header-lockup-logo-height-sm: 1.375rem;
     }
     /* Map root (.app.app--map) and standalone dashboard (.app-dashboard--page): unified viewport chrome. */
     .app.app--map,
@@ -1519,6 +1519,7 @@
       --ppx-dsh-fs-suggest: 1.125rem;
       --ppx-dsh-fs-suggest-sub: 1rem;
       --ppx-dsh-fs-suggest-val: 1.0625rem;
+      --ppx-dsh-page-inset: 20px;
       position: fixed;
       inset: 0;
       z-index: 120;
@@ -1577,8 +1578,8 @@
         --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
       }
       .app-dashboard .app-dashboard-table-outer{
-        margin-left: 12px;
-        margin-right: 12px;
+        margin-left: var(--ppx-dsh-page-inset);
+        margin-right: var(--ppx-dsh-page-inset);
         border: none;
         background: #ffffff;
         box-shadow: none;
@@ -1593,7 +1594,7 @@
         border-color: #cbd5e1;
       }
       .app-dashboard .app-dashboard-toolbar{
-        margin: 12px 12px 20px;
+        margin: 12px var(--ppx-dsh-page-inset) 20px;
       }
       .app-dashboard .app-dsh-pct--up{ color: #16a34a; }
       .app-dashboard .app-dsh-pct--down{ color: #dc2626; }
@@ -1642,9 +1643,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: max(10px, env(safe-area-inset-top, 0px)) 12px 16px;
-      padding-left: max(12px, env(safe-area-inset-left, 0px));
-      padding-right: max(12px, env(safe-area-inset-right, 0px));
+      padding: max(10px, env(safe-area-inset-top, 0px)) var(--ppx-dsh-page-inset) 16px;
+      padding-left: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
       background: var(--bg);
     }
     .app-dashboard-top .app-topbar-icon-btn{
@@ -2601,7 +2602,7 @@
       outline-offset: 0;
     }
     .app-dashboard-td{
-      padding: 8px 4px;
+      padding: 9px 4px;
       vertical-align: middle;
       border-bottom: 1px solid var(--hairline);
       color: var(--text);
@@ -2626,10 +2627,10 @@
     .app-dashboard-flag{
       flex-shrink: 0;
       align-self: center;
-      width: 16px;
-      height: 16px;
-      min-width: 16px;
-      min-height: 16px;
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      min-height: 18px;
       aspect-ratio: 1;
       margin-top: 0.1em;
       border-radius: 50%;
@@ -2639,10 +2640,10 @@
     .app-dashboard-flag.fi{
       display: block;
       line-height: 0;
-      width: 16px;
-      height: 16px;
-      min-width: 16px;
-      min-height: 16px;
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      min-height: 18px;
       background-size: cover;
       background-position: 50% 50%;
     }
