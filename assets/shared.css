@@ -3,10 +3,10 @@
   --font:      'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'DM Mono', 'Fira Code', monospace;
   /* Header wordmark + " | About" — one size everywhere (index + About/Careers/FAQ) */
-  --header-lockup-font-size: 1rem;
-  --header-lockup-font-size-sm: 1rem;
-  --header-lockup-logo-height: 1.25rem;
-  --header-lockup-logo-height-sm: 1.125rem;
+  --header-lockup-font-size: 1.125rem;
+  --header-lockup-font-size-sm: 1.0625rem;
+  --header-lockup-logo-height: 1.375rem;
+  --header-lockup-logo-height-sm: 1.25rem;
 }
 
 /* ── Add to Home Screen (iOS) ─────────────────────────────────────────────── */
