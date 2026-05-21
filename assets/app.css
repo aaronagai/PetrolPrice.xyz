@@ -137,12 +137,22 @@
     body.ppx-shell:has(.app-liquid-nav:not([hidden])){
       --ppx-bottom-chrome-block: calc(92px + env(safe-area-inset-bottom, 0px));
     }
-    /* Standalone dashboard: no liquid nav — fill via fixed inset, not dvh (dvh stops above Safari floating bar). */
-    body.ppx-shell--dashboard{
-      min-height: 100%;
+    /*
+     * Standalone dashboard (iPhone Safari): use large viewport + JS --ppx-vh so the shell
+     * extends behind the floating URL bar. `100dvh` / `inset:0` alone stop above that chrome.
+     */
+    html:has(body.ppx-shell--dashboard){
+      min-height: 100lvh;
+      min-height: var(--ppx-vh, 100lvh);
       height: 100%;
     }
-
+    body.ppx-shell.ppx-shell--dashboard{
+      min-height: 100lvh;
+      min-height: var(--ppx-vh, 100lvh);
+      height: 100lvh;
+      height: var(--ppx-vh, 100lvh);
+      max-height: none;
+    }
     /* Map root (.app.app--map) and standalone dashboard (.app-dashboard--page): unified viewport chrome. */
     .app.app--map,
     .app-dashboard.app-dashboard--page{
@@ -1507,6 +1517,17 @@
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
+      /* Taller than dynamic viewport so table scrolls under Safari bottom chrome */
+      top: 0;
+      right: 0;
+      bottom: auto;
+      left: 0;
+      width: 100%;
+      height: 100lvh;
+      height: var(--ppx-vh, 100lvh);
+      min-height: 100lvh;
+      min-height: var(--ppx-vh, 100lvh);
+      max-height: none;
     }
 
     /* Light mode: CoinGecko-style list — white canvas, slate chrome, cool gray controls */
@@ -1673,12 +1694,14 @@
       scrollbar-width: thin;
       scrollbar-color: var(--scroll-thumb) transparent;
     }
-    /* Mobile Safari: bleed table to viewport bottom (content scrolls under floating chrome).
-       scroll-padding-bottom lifts the last row into a readable band when scrolled to end. */
+    /* Mobile Safari: no extra padding — shell is 100lvh; scroll-padding only for last row legibility. */
     @supports (padding: env(safe-area-inset-bottom)) {
       @media (max-width: 639px) {
-        body.ppx-shell--dashboard .app-dashboard-scroll,
-        body.ppx-shell:not(:has(.app-liquid-nav:not([hidden]))) .app-dashboard-scroll{
+        body.ppx-shell--dashboard .app-dashboard-scroll{
+          padding-bottom: 0;
+          scroll-padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+        }
+        body.ppx-shell:not(:has(.app-liquid-nav:not([hidden]))):not(.ppx-shell--dashboard) .app-dashboard-scroll{
           padding-bottom: 0;
           scroll-padding-bottom: max(
             16px,

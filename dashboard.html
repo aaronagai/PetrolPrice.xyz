@@ -6,7 +6,7 @@
   <meta name="application-name" content="PetrolPrice" />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ff6a00" />
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1a1a" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0c0c" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/appicon.png?v=4" />
   <title>Prices | PetrolPrice</title>
@@ -20,7 +20,48 @@
   />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=205" />
+  <link rel="stylesheet" href="assets/app.css?v=206" />
+  <script>
+    /** iOS Safari: extend shell below layout viewport so the table scrolls under the floating URL bar. */
+    (function () {
+      var probe;
+      function readLvhPx() {
+        if (!probe) {
+          probe = document.createElement('div');
+          probe.setAttribute('aria-hidden', 'true');
+          probe.style.cssText =
+            'position:fixed;top:0;left:0;width:0;height:100lvh;pointer-events:none;visibility:hidden;z-index:-1';
+          document.documentElement.appendChild(probe);
+        }
+        return probe.getBoundingClientRect().height;
+      }
+      function syncPpxViewportHeight() {
+        var root = document.documentElement;
+        var inner = window.innerHeight || 0;
+        var lvh = readLvhPx();
+        var h = Math.max(inner, lvh);
+        if (window.visualViewport) {
+          var vv = window.visualViewport;
+          h = Math.max(h, vv.height + (vv.offsetTop || 0));
+        }
+        var outer = window.outerHeight || 0;
+        if (outer > inner) {
+          h = Math.max(h, outer);
+        } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+          /* Floating URL bar: layout viewport is shorter than the physical screen band. */
+          h = Math.max(h, inner + 72);
+        }
+        if (h > 0) root.style.setProperty('--ppx-vh', h + 'px');
+      }
+      syncPpxViewportHeight();
+      window.addEventListener('resize', syncPpxViewportHeight, { passive: true });
+      window.addEventListener('orientationchange', syncPpxViewportHeight, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncPpxViewportHeight, { passive: true });
+        window.visualViewport.addEventListener('scroll', syncPpxViewportHeight, { passive: true });
+      }
+    })();
+  </script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
