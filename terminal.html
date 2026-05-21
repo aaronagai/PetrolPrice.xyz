@@ -147,8 +147,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
-  <script src="assets/config.js?v=sheet-1lMorb5F-markets6"></script>
-  <script src="assets/utils.js?v=sheet-1lMorb5F-markets6"></script>
+  <script src="assets/config.js?v=sheet-1lMorb5F-markets7"></script>
+  <script src="assets/utils.js?v=sheet-1lMorb5F-markets7"></script>
   <script src="assets/terminal-map-mapkit.js"></script>
   <script src="assets/terminal-map-openfreemap.js"></script>
   <script>
@@ -184,6 +184,14 @@
     function getIndiaRegion() {
       try {
         const s = localStorage.getItem('terminal_in_region');
+        if (s && String(s).trim()) return String(s).trim();
+      } catch (_) {}
+      return '';
+    }
+
+    function getUsState() {
+      try {
+        const s = localStorage.getItem('terminal_us_state');
         if (s && String(s).trim()) return String(s).trim();
       } catch (_) {}
       return '';
@@ -1970,6 +1978,25 @@
         }
       }
 
+      let usRowsT = [];
+      try {
+        usRowsT = await ensureSheetRows(US_SHEET_URL);
+      } catch (_) {
+        usRowsT = [];
+      }
+      if (COUNTRIES[840]) {
+        const usStatesT = [...new Set(usRowsT.map((r) => normalizeSheetString(r.state)).filter(Boolean))].sort((a, b) =>
+          a.localeCompare(b),
+        );
+        if (usStatesT.length) {
+          usStatesT.forEach((st) => {
+            rows.push({ id: 840, label: `${COUNTRIES[840].name} - ${st}`, usState: st });
+          });
+        } else {
+          rows.push({ id: 840, label: `${COUNTRIES[840].name} - National`, usState: '' });
+        }
+      }
+
       Object.keys(LA_PROVINCE_LONLAT || {})
         .sort((a, b) => a.localeCompare(b))
         .forEach((prov) => {
@@ -2034,6 +2061,14 @@
         const want = normalizeSheetString(getIndiaRegion());
         if (want) {
           const hit = m.find((r) => normalizeSheetString(r.inRegion || '') === want);
+          if (hit) return hit;
+        }
+        return m[0];
+      }
+      if (id === 840) {
+        const want = normalizeSheetString(getUsState());
+        if (want) {
+          const hit = m.find((r) => normalizeSheetString(r.usState || '') === want);
           if (hit) return hit;
         }
         return m[0];
@@ -2195,7 +2230,7 @@
         const id = c.id;
         const shown = displayOverride != null ? escHtml(displayOverride) : escHtml(c.label);
         const nest = nested ? ' search-item-nested' : '';
-        return `<div class="search-item search-item-pick${nest}" role="option" data-id="${id}" data-label="${escAttr(c.label)}" data-my-region="${escAttr(c.myRegion ?? '')}" data-id-city="${escAttr(c.idCity ?? '')}" data-la-province="${escAttr(c.laProvince ?? '')}" data-sg-provider="${c.sgProvider != null ? escAttr(c.sgProvider) : ''}" data-hk-provider="${c.hkProvider != null ? escAttr(c.hkProvider) : ''}" data-mm-region="${escAttr(c.mmRegion ?? '')}" data-vn-area="${escAttr(c.vnArea ?? '')}" data-in-region="${escAttr(c.inRegion ?? '')}"><div class="label">${shown}</div></div>`;
+        return `<div class="search-item search-item-pick${nest}" role="option" data-id="${id}" data-label="${escAttr(c.label)}" data-my-region="${escAttr(c.myRegion ?? '')}" data-id-city="${escAttr(c.idCity ?? '')}" data-la-province="${escAttr(c.laProvince ?? '')}" data-sg-provider="${c.sgProvider != null ? escAttr(c.sgProvider) : ''}" data-hk-provider="${c.hkProvider != null ? escAttr(c.hkProvider) : ''}" data-mm-region="${escAttr(c.mmRegion ?? '')}" data-vn-area="${escAttr(c.vnArea ?? '')}" data-in-region="${escAttr(c.inRegion ?? '')}" data-us-state="${escAttr(c.usState ?? '')}"><div class="label">${shown}</div></div>`;
       }
 
       function renderFlat(list) {
@@ -2251,6 +2286,7 @@
         const mmReg = el.getAttribute('data-mm-region') || '';
         const vnArea = el.getAttribute('data-vn-area') || '';
         const inReg = el.getAttribute('data-in-region') || '';
+        const usSt = el.getAttribute('data-us-state') || '';
         const displayLabel = el.getAttribute('data-label') || '';
 
         if (id === 458 && mr) setMalaysiaRegion(mr);
@@ -2292,6 +2328,12 @@
         }
         if (id === 356 && !inReg) {
           try { localStorage.removeItem('terminal_in_region'); } catch (_) {}
+        }
+        if (usSt && id === 840) {
+          try { localStorage.setItem('terminal_us_state', usSt); } catch (_) {}
+        }
+        if (id === 840 && !usSt) {
+          try { localStorage.removeItem('terminal_us_state'); } catch (_) {}
         }
 
         const picked = (displayLabel || COUNTRIES[id].name).trim();
@@ -2507,6 +2549,7 @@
       368: { name: 'Iraq', url: '/app?country=368' },
       364: { name: 'Iran', url: '/app?country=364' },
       887: { name: 'Yemen', url: '/app?country=887' },
+      840: { name: 'United States', url: '/app?country=840' },
     };
 
     const NAMES = {
@@ -2515,7 +2558,7 @@
       364:'Iran', 368:'Iraq', 376:'Israel', 398:'Kazakhstan', 400:'Jordan', 417:'Kyrgyzstan', 422:'Lebanon',
       462:'Maldives', 512:'Oman', 626:'Timor-Leste', 634:'Qatar', 682:'Saudi Arabia', 762:'Tajikistan',
       784:'United Arab Emirates', 795:'Turkmenistan', 860:'Uzbekistan', 887:'Yemen',
-      414:'Kuwait',
+      414:'Kuwait', 840:'United States',
       344:'Hong Kong',
       356:'India', 360:'Indonesia', 392:'Japan', 410:'South Korea',
       418:'Laos', 458:'Malaysia', 496:'Mongolia', 524:'Nepal', 586:'Pakistan', 598:'Papua New Guinea', 608:'Philippines',

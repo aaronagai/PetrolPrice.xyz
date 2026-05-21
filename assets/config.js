@@ -111,6 +111,10 @@ const IQ_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
 const IR_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Iran`;
 /** Yemen — tab `Yemen` (`date`, `gasoline`, `diesel`). ISO 887. */
 const YE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Yemen`;
+/** United States — tab `USA` (`date`, `state`, `regular`, `midgrade`, `premium`, `diesel`; sheet values are USD/gal → L in utils). ISO 840. */
+const US_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=USA`;
+/** US retail sheet prices are per gallon; divide by this to store USD/L for the app. */
+const US_GALLON_LITERS = 3.785411784;
 /** Google Sheet tab name is `Hong Kong` (per-row `date` + `provider` + price columns; same provider pattern as Singapore). */
 const HK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Hong Kong')}`;
 
@@ -195,6 +199,8 @@ const COUNTRIES = {
   364: { name: 'Iran' },
   /** Yemen — tab `Yemen` (YER/L). ISO numeric 887. */
   887: { name: 'Yemen' },
+  /** United States — tab `USA` (USD/gal in sheet → USD/L in app; per state). ISO numeric 840. */
+  840: { name: 'United States' },
   116: { name: 'Cambodia' },
   418: { name: 'Laos' },
   104: { name: 'Myanmar' },

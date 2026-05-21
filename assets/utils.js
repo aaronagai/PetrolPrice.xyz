@@ -45,6 +45,7 @@ function canonicalFuelHeader(h) {
   if (/country varies|changes date|\bdate\b/i.test(raw) && !/update/i.test(raw)) return 'date';
   if (/indonesia.*city|region.*city/i.test(raw)) return 'city';
   if (/^province$/i.test(raw)) return 'province';
+  if (/^state$/i.test(raw)) return 'state';
   if (/provider$/i.test(raw) || /daily provider/i.test(raw)) return 'provider';
   if (/brunei.*seasonally gasoline/i.test(raw) && !/premium/i.test(raw)) return 'gasoline';
   /* Indonesia: headers may include RON (e.g. "Pertalite 90") — map to stable row keys. */
@@ -81,7 +82,7 @@ function canonicalFuelHeader(h) {
     'gasohol_91', 'gasohol_95', 'e20', 'e85',
     'kerosene',
     'gasoline_91', 'gasoline_95', 'gasoline_98', 'gasoline_90',
-    'ron91', 'ron90',
+    'ron91', 'ron90', 'midgrade',
   ]);
   if (known.has(slug)) return slug;
   if (low === 'premium') return 'premium';
@@ -96,7 +97,7 @@ const FUEL_PRICE_HEADER_KEYS = new Set([
   'gasohol_91', 'gasohol_95', 'e20', 'e85',
   'kerosene',
   'gasoline_91', 'gasoline_95', 'gasoline_98', 'gasoline_90',
-  'ron91', 'ron90',
+  'ron91', 'ron90', 'midgrade', 'premium',
   'ron95_v', 'ron95_iii', 'ron92_ii', 'diesel_euro5', 'diesel_euro2', 'premium_diesel',
 ]);
 
@@ -187,6 +188,35 @@ function normalizeSingaporeSheetRows(rows) {
  * Myanmar sheet: one `date` cell per update block, then many `region` rows with a blank date.
  * Forward-fill `date` so rows can be filtered by region and sorted for charts / pager.
  */
+/**
+ * USA tab: `date`, `state`, `regular`, `midgrade`, `premium`, `diesel` (USD per gallon in the sheet).
+ * `regular` is canonicalized to `ron92` (shared with Iraq); prices are converted to USD/L.
+ */
+function normalizeUsaSheetRows(rows) {
+  if (!rows || !rows.length) return [];
+  const gal =
+    typeof US_GALLON_LITERS === 'number' && US_GALLON_LITERS > 0 ? US_GALLON_LITERS : 3.785411784;
+  const keys = ['ron92', 'midgrade', 'premium', 'diesel'];
+  const out = [];
+  for (const r of rows) {
+    if (!r || typeof r !== 'object') continue;
+    const d = normalizeSheetString(r.date);
+    const st = normalizeSheetString(r.state);
+    if (!d || !st) continue;
+    /** @type {Record<string, unknown>} */
+    const row = { ...r, date: d, state: st };
+    let hasPrice = false;
+    for (const k of keys) {
+      const galVal = asNumSheetCell(r[k]);
+      if (galVal == null) continue;
+      row[k] = galVal / gal;
+      hasPrice = true;
+    }
+    if (hasPrice) out.push(row);
+  }
+  return out.length ? out : rows;
+}
+
 function normalizeMyanmarSheetRows(rows) {
   if (!rows || !rows.length) return [];
   let curDate = '';
@@ -1610,6 +1640,9 @@ async function ensureSheetRows(url) {
     if (url.includes('sheet=Singapore') || url.includes('Hong%20Kong')) {
       const norm = normalizeSingaporeSheetRows(rows);
       rows = sortedSingaporeProviders(norm).length ? norm : aggregateSingaporeProviderRows(rows);
+    }
+    if (url.includes('sheet=USA')) {
+      rows = normalizeUsaSheetRows(rows);
     }
     if (url.includes('sheet=Myanmar')) {
       rows = normalizeMyanmarSheetRows(rows);

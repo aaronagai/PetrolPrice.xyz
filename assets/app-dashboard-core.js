@@ -439,13 +439,15 @@ async function buildSearchRegionsList() {
   let sgRows = [];
   let hkRows = [];
   let inRows = [];
+  let usRows = [];
   try {
-    [vnRows, mmRows, sgRows, hkRows, inRows] = await Promise.all([
+    [vnRows, mmRows, sgRows, hkRows, inRows, usRows] = await Promise.all([
       ensureSheetRows(VN_SHEET_URL).catch(() => []),
       ensureSheetRows(MM_SHEET_URL).catch(() => []),
       ensureSheetRows(SG_SHEET_URL).catch(() => []),
       ensureSheetRows(HK_SHEET_URL).catch(() => []),
       ensureSheetRows(IN_SHEET_URL).catch(() => []),
+      ensureSheetRows(US_SHEET_URL).catch(() => []),
     ]);
   } catch (_) {
     vnRows = [];
@@ -453,6 +455,7 @@ async function buildSearchRegionsList() {
     sgRows = [];
     hkRows = [];
     inRows = [];
+    usRows = [];
   }
   const vnAreas = [...new Set(vnRows.map((r) => canonVietnamAreaKey(r.area)).filter(Boolean))].sort((a, b) =>
     a.localeCompare(b),
@@ -507,6 +510,19 @@ async function buildSearchRegionsList() {
       });
     } else {
       rows.push({ countryId: 356, label: `${COUNTRIES[356].name} - National`, inRegion: '' });
+    }
+  }
+
+  if (COUNTRIES[840]) {
+    const usStates = [...new Set(usRows.map((r) => normalizeSheetString(r.state)).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b),
+    );
+    if (usStates.length) {
+      usStates.forEach((st) => {
+        rows.push({ countryId: 840, label: `${COUNTRIES[840].name} - ${st}`, usState: st });
+      });
+    } else {
+      rows.push({ countryId: 840, label: `${COUNTRIES[840].name} - National`, usState: '' });
     }
   }
 
@@ -1154,6 +1170,7 @@ const DASHBOARD_COUNTRY_FLAG_ISO2 = {
   368: 'iq',
   364: 'ir',
   887: 'ye',
+  840: 'us',
 };
 
 function dashboardFlagIso2ForCountryId(countryId) {
@@ -2025,6 +2042,10 @@ function dashboardPersistRowSelectionForApp(row) {
       if (row.inRegion) localStorage.setItem('terminal_in_region', String(row.inRegion));
       else localStorage.removeItem('terminal_in_region');
     }
+    if (cid === 840) {
+      if (row.usState) localStorage.setItem('terminal_us_state', String(row.usState));
+      else localStorage.removeItem('terminal_us_state');
+    }
   } catch (_) {}
 }
 
@@ -2107,6 +2128,7 @@ function dashboardEnrichedRowKey(e) {
     r.mmRegion ||
     r.vnArea ||
     r.inRegion ||
+    r.usState ||
     '';
   return `${r.countryId}|${regionTag}|${e.priceKey}`;
 }
@@ -2179,6 +2201,7 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
         r.mmRegion ||
         r.vnArea ||
         r.inRegion ||
+        r.usState ||
         '';
       const key = `${r.countryId}|${regionTag}|${e.priceKey}`;
       if (seen.has(key)) return false;
@@ -2297,6 +2320,7 @@ function appSearchRegionRowToPickAttributes(row) {
     'data-mm-region': r.mmRegion != null ? String(r.mmRegion) : '',
     'data-vn-area': r.vnArea != null ? String(r.vnArea) : '',
     'data-in-region': r.inRegion != null ? String(r.inRegion) : '',
+    'data-us-state': r.usState != null ? String(r.usState) : '',
   };
   return out;
 }
@@ -3006,6 +3030,7 @@ function dashboardPriceMetaForRow(row) {
   if (cid === 368) return { key: 'ron95', sym: 'IQD', dec: 0 };
   if (cid === 364) return { key: 'ron95', sym: 'IRR', dec: 0 };
   if (cid === 887) return { key: 'ron92', sym: 'YER', dec: 0 };
+  if (cid === 840) return { key: 'midgrade', sym: 'USD', dec: 3 };
   if (cid === 344) return { key: 'standard_petrol', sym: 'HKD', dec: 2 };
   if (cid === 96) return { key: 'gasoline', sym: 'BND', dec: 2 };
   if (cid === 764) return { key: 'gasohol_95', sym: 'THB', dec: 2 };
@@ -3248,6 +3273,13 @@ function dashboardFuelMetaForRow(row, preset) {
     if (p === 'mid' || p === 'premium' || p === 'entry') return { key: 'ron92', sym: 'YER', dec: 0 };
     return { key: 'ron92', sym: 'YER', dec: 0 };
   }
+  if (cid === 840) {
+    if (p === 'diesel') return { key: 'diesel', sym: 'USD', dec: 3 };
+    if (p === 'premium') return { key: 'premium', sym: 'USD', dec: 3 };
+    if (p === 'entry') return { key: 'ron92', sym: 'USD', dec: 3 };
+    if (p === 'mid') return { key: 'midgrade', sym: 'USD', dec: 3 };
+    return { key: 'midgrade', sym: 'USD', dec: 3 };
+  }
   if (cid === 344) {
     if (p === 'diesel' || p === 'premium_diesel') return { key: 'diesel', sym: 'HKD', dec: 2 };
     /* Sheet: `standard_petrol` vs `premium_petrol` only — map dashboard mid/entry → standard, premium → premium. */
@@ -3345,6 +3377,8 @@ var DASHBOARD_FUEL_TYPE_LABELS = {
   pertamax_turbo: 'Pertamax Turbo 98',
   dexlite: 'Dexlite',
   pertamina_dex: 'Pertamina Dex',
+  midgrade: 'Mid-grade',
+  premium: 'Premium',
   ron95_v: 'RON95 (V)',
   ron95_iii: 'RON95 (III)',
   ron92_ii: 'RON92 (II)',
@@ -3373,6 +3407,15 @@ function dashboardFuelTypeShortLabel(priceKey, countryId) {
       vpower_diesel: 'V-Power Diesel',
     };
     if (Object.prototype.hasOwnProperty.call(bn, k)) return bn[k];
+  }
+  if (cid === 840) {
+    const us = {
+      ron92: 'Regular',
+      midgrade: 'Mid-grade',
+      premium: 'Premium',
+      diesel: 'Diesel',
+    };
+    if (Object.prototype.hasOwnProperty.call(us, k)) return us[k];
   }
   if ((cid === 801 || cid === 802) && typeof VIC_FUELS !== 'undefined') {
     for (let i = 0; i < VIC_FUELS.length; i++) {
@@ -3422,6 +3465,10 @@ function dashboardRegionOrProviderPart(row) {
   if (cid === 356) {
     const r = normalizeSheetString(row.inRegion || '');
     return r || 'National';
+  }
+  if (cid === 840) {
+    const s = row.usState != null && String(row.usState).trim();
+    return s || 'National';
   }
   if (cid === 704) {
     const a = row.vnArea;
@@ -3508,6 +3555,12 @@ function dashboardFilterSeries(row, c) {
   if (cid === 368) return sortRowsByDate(c.iqRows || []);
   if (cid === 364) return sortRowsByDate(c.irRows || []);
   if (cid === 887) return sortRowsByDate(c.yeRows || []);
+  if (cid === 840) {
+    let r = c.usRows || [];
+    const want = normalizeSheetString(row.usState || '');
+    if (want) r = r.filter((x) => normalizeSheetString(x.state) === want);
+    return sortRowsByDate(r);
+  }
   if (cid === 344) {
     let r = c.hkRows || [];
     if (row.hkProvider) {
@@ -3652,6 +3705,7 @@ async function preloadDashboardCaches() {
     iqRows,
     irRows,
     yeRows,
+    usRows,
     vicSnapshot,
     nswSnapshot,
   ] = await Promise.all([
@@ -3697,6 +3751,7 @@ async function preloadDashboardCaches() {
     ensureSheetRows(IQ_SHEET_URL).catch(() => []),
     ensureSheetRows(IR_SHEET_URL).catch(() => []),
     ensureSheetRows(YE_SHEET_URL).catch(() => []),
+    ensureSheetRows(US_SHEET_URL).catch(() => []),
     typeof ensureVicServoSnapshot === 'function'
       ? ensureVicServoSnapshot().catch((err) => {
         console.warn('Dashboard Victoria (Fair Fuel) snapshot:', err);
@@ -3753,6 +3808,7 @@ async function preloadDashboardCaches() {
     iqRows,
     irRows,
     yeRows,
+    usRows,
     vicSnapshot,
     nswSnapshot,
   };
