@@ -615,9 +615,14 @@
       bottom: 0;
       /* Above .app-dashboard (120) and above pull-up sheets (200); below export modal (250). */
       z-index: 220;
-      display: block;
       pointer-events: none;
       padding: 0;
+    }
+    .app-liquid-nav:not([hidden]){
+      display: block;
+    }
+    .app-liquid-nav[hidden]{
+      display: none !important;
     }
     .app-liquid-nav__bar{
       display: flex;
