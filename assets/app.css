@@ -138,20 +138,25 @@
       --ppx-bottom-chrome-block: calc(92px + env(safe-area-inset-bottom, 0px));
     }
     /*
-     * Standalone dashboard (iPhone Safari): use large viewport + JS --ppx-vh so the shell
-     * extends behind the floating URL bar. `100dvh` / `inset:0` alone stop above that chrome.
+     * Standalone dashboard (iPhone Safari): avoid `position:fixed` on the page shell — Safari
+     * will not paint below the layout viewport for fixed boxes (black band above the URL bar).
+     * Use document flow + html/body at 100lvh (large viewport = full screen behind toolbars).
      */
     html:has(body.ppx-shell--dashboard){
+      height: 100lvh;
       min-height: 100lvh;
-      min-height: var(--ppx-vh, 100lvh);
-      height: 100%;
+      min-height: -webkit-fill-available;
+      overflow: hidden;
     }
     body.ppx-shell.ppx-shell--dashboard{
+      display: flex;
+      flex-direction: column;
+      width: 100%;
       min-height: 100lvh;
-      min-height: var(--ppx-vh, 100lvh);
-      height: 100lvh;
-      height: var(--ppx-vh, 100lvh);
+      min-height: -webkit-fill-available;
+      height: 100%;
       max-height: none;
+      overflow: hidden;
     }
     /* Map root (.app.app--map) and standalone dashboard (.app-dashboard--page): unified viewport chrome. */
     .app.app--map,
@@ -1512,22 +1517,25 @@
       visibility: visible;
       pointer-events: auto;
     }
-    /* Standalone dashboard.html — always visible full-screen layout */
+    /* Standalone dashboard.html — document flow (not fixed) so iOS Safari paints behind URL bar */
     .app-dashboard.app-dashboard--page{
+      position: relative;
+      inset: auto;
+      top: auto;
+      right: auto;
+      bottom: auto;
+      left: auto;
+      z-index: 1;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      max-height: none;
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      /* Taller than dynamic viewport so table scrolls under Safari bottom chrome */
-      top: 0;
-      right: 0;
-      bottom: auto;
-      left: 0;
-      width: 100%;
-      height: 100lvh;
-      height: var(--ppx-vh, 100lvh);
-      min-height: 100lvh;
-      min-height: var(--ppx-vh, 100lvh);
-      max-height: none;
     }
 
     /* Light mode: CoinGecko-style list — white canvas, slate chrome, cool gray controls */
