@@ -1503,22 +1503,22 @@
 
     /* Full-screen prices dashboard — uses same tokens as map app (light / dark via prefers-color-scheme) */
     .app-dashboard{
-      --ppx-dsh-fs-table: 0.875rem;
-      --ppx-dsh-fs-table-sm: 0.8125rem;
-      --ppx-dsh-fs-th: 0.6875rem;
-      --ppx-dsh-fs-th-sm: 0.65rem;
-      --ppx-dsh-fs-th-rank: 0.625rem;
-      --ppx-dsh-fs-toolbar: 0.875rem;
-      --ppx-dsh-fs-period: 0.75rem;
-      --ppx-dsh-fs-period-sm: 0.6875rem;
-      --ppx-dsh-fs-rank: 0.75rem;
-      --ppx-dsh-fs-sheet: 0.9375rem;
-      --ppx-dsh-fs-sheet-title: 1.0625rem;
-      --ppx-dsh-fs-foot: 0.75rem;
-      --ppx-dsh-fs-suggest-title: 0.75rem;
-      --ppx-dsh-fs-suggest: 1rem;
-      --ppx-dsh-fs-suggest-sub: 0.875rem;
-      --ppx-dsh-fs-suggest-val: 0.9375rem;
+      --ppx-dsh-fs-table: 1rem;
+      --ppx-dsh-fs-table-sm: 0.9375rem;
+      --ppx-dsh-fs-th: 0.8125rem;
+      --ppx-dsh-fs-th-sm: 0.75rem;
+      --ppx-dsh-fs-th-rank: 0.6875rem;
+      --ppx-dsh-fs-toolbar: 1rem;
+      --ppx-dsh-fs-period: 0.875rem;
+      --ppx-dsh-fs-period-sm: 0.8125rem;
+      --ppx-dsh-fs-rank: 0.875rem;
+      --ppx-dsh-fs-sheet: 1.0625rem;
+      --ppx-dsh-fs-sheet-title: 1.1875rem;
+      --ppx-dsh-fs-foot: 0.875rem;
+      --ppx-dsh-fs-suggest-title: 0.875rem;
+      --ppx-dsh-fs-suggest: 1.125rem;
+      --ppx-dsh-fs-suggest-sub: 1rem;
+      --ppx-dsh-fs-suggest-val: 1.0625rem;
       position: fixed;
       inset: 0;
       z-index: 120;
