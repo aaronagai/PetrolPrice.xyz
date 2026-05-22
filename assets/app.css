@@ -1722,7 +1722,6 @@
       min-height: 0;
       overflow: auto;
       -webkit-overflow-scrolling: touch;
-      /* No top padding — padding here lets tbody paint above sticky thead in the inset. */
       padding: 0;
       /* Desktop: modest scroll end inset; mobile Safari override below. */
       scroll-padding-bottom: 12px;
@@ -2551,13 +2550,6 @@
     .app-dashboard-table tbody tr.app-dashboard-row:focus-visible{
       outline: 2px solid var(--metric-k, currentColor);
       outline-offset: -2px;
-    }
-    .app-dashboard-table thead th{
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--bg);
-      background-clip: padding-box;
     }
     .app-dashboard-th--period{
       text-transform: none;
