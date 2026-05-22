@@ -153,7 +153,7 @@
   <script src="assets/terminal-map-openfreemap.js"></script>
   <script>
     // COUNTRIES, COUNTRY_OVERVIEW_FALLBACK, OVERVIEW_SHEET_URL, ID_CITY_LONLAT, LA_PROVINCE_LONLAT, MY_REGIONS, TH_FUELS, PH_FUELS, KH/MM/LA/VIC fuels — from config.js
-    // ensureMalaysiaRows, ensureSheetRows, ensureVicServoSnapshot, ensureNswFuelSnapshot, mergeCurrencySheetRowsIntoUsdRates, cssVar, withAlpha, takeLastN, rowsForPriceChart, asNum, buildChartSeries, formatPriceChartYTick — from utils.js
+    // ensureMalaysiaRows, ensureSheetRows, ensureVicServoSnapshot, mergeCurrencySheetRowsIntoUsdRates, cssVar, withAlpha, takeLastN, rowsForPriceChart, asNum, buildChartSeries, formatPriceChartYTick — from utils.js
 
     let MY_INDEX = null; // selected week index in ascending series
     // Per-country selected index for the highlights pager (all non-Malaysia).
@@ -631,7 +631,6 @@
       418: 'LAK',
       104: 'MMK',
       704: 'VND',
-      801: 'AUD',
       802: 'AUD',
     };
 
@@ -725,7 +724,7 @@
 
       const CHART_CCY = {
         360: 'IDR', 458: 'MYR', 344: 'HKD', 702: 'SGD', 96: 'BND', 764: 'THB', 608: 'PHP',
-        116: 'KHR', 418: 'LAK', 104: 'MMK', 704: 'VND', 801: 'AUD', 802: 'AUD',
+        116: 'KHR', 418: 'LAK', 104: 'MMK', 704: 'VND', 802: 'AUD',
       };
       const ccyKey = CHART_CCY[countryId];
       const usdMult =
@@ -1407,70 +1406,6 @@
         return;
       }
 
-      if (countryId === 801) {
-        try {
-          const snap = await ensureNswFuelSnapshot();
-          const mins = snap.mins || {};
-          const hasMin = Object.keys(mins).length > 0;
-          const vf = typeof VIC_FUELS !== 'undefined' ? VIC_FUELS : [];
-          if (!hasMin) {
-            setRightPanel({
-              kicker: 'New South Wales (FuelCheck)',
-              titleA: COUNTRIES[801].name,
-              titleB: 'Overview',
-              subtag: '',
-              infoTitle: COUNTRIES[801].name,
-              infoSub: snap.hint || 'Set NSW_FUEL_API_KEY and NSW_FUEL_API_SECRET in Vercel, or check the API response.',
-              infoLines: [['Status', 'No prices parsed', '-']],
-            });
-            destroyRightChart();
-            return;
-          }
-          const subBits = [snap.stationCount ? `≥ ${snap.stationCount} sites` : 'lowest in response', snap.asOf].filter(
-            (x) => x != null && x !== '',
-          );
-          const row0 = { __label: 'NSW' };
-          const chartKeys = [];
-          for (const f of vf) {
-            if (mins[f.key] == null) continue;
-            row0[f.key] = mins[f.key];
-            chartKeys.push({ key: f.key, label: f.label });
-          }
-          const sliceRows = [row0, { ...row0, __label: ' ' }];
-          const labels = ['NSW', ' '];
-          const datasets = buildChartSeries(sliceRows, chartKeys, labels);
-          setRightPanel({
-            kicker: 'New South Wales (FuelCheck)',
-            titleA: COUNTRIES[801].name,
-            titleB: 'Overview',
-            subtag: legendHtml(datasets),
-            infoTitle: COUNTRIES[801].name,
-            infoSub: subBits.length ? subBits.join(' · ') : 'AUD/L',
-            infoLines: vf
-              .filter((f) => mins[f.key] != null)
-              .map((f) => [f.label, fmtTerminalPerL('AUD', mins[f.key], 2), '']),
-          });
-          renderRightChart({ labels, datasets, countryId: 801, animate: true });
-        } catch (e) {
-          const fromObj =
-            e && e.body && (e.body.error || (typeof e.body === 'string' && e.body))
-              ? (e.body.error || e.body)
-              : null;
-          const msg = (e && e.message) || fromObj || 'Request failed';
-          setRightPanel({
-            kicker: 'New South Wales (FuelCheck)',
-            titleA: COUNTRIES[801] && COUNTRIES[801].name,
-            titleB: 'Overview',
-            subtag: '',
-            infoTitle: COUNTRIES[801] && COUNTRIES[801].name,
-            infoSub: 'Could not load live feed',
-            infoLines: [['Error', String(msg).replace(/\s+/g, ' ').slice(0, 420), '-']],
-          });
-          destroyRightChart();
-        }
-        return;
-      }
-
       if (countryId === 802) {
         try {
           const snap = await ensureVicServoSnapshot();
@@ -1882,9 +1817,6 @@
       }
       if (COUNTRIES[4]) {
         rows.push({ id: 4, label: `${COUNTRIES[4].name} - National` });
-      }
-      if (COUNTRIES[801]) {
-        rows.push({ id: 801, searchGroupId: 36, label: `Australia - ${COUNTRIES[801].name}` });
       }
       if (COUNTRIES[802]) {
         rows.push({ id: 802, searchGroupId: 36, label: `Australia - ${COUNTRIES[802].name}` });

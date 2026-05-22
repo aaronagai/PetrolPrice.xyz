@@ -174,7 +174,7 @@ const SEA = new Set([96, 104, 116, 360, 418, 458, 608, 626, 702, 704, 764]);
 
 /** Live countries — sheet- or API-backed price feeds. */
 const COUNTRIES = {
-  /** Search / UI parent only: NSW (801) and Victoria (802) show under this group; not a map or data target. */
+  /** Search / UI parent only: Victoria (802) shows under this group; not a map or data target. */
   36: { name: 'Australia', searchGroupOnly: true },
   458: { name: 'Malaysia' },
   702: { name: 'Singapore' },
@@ -254,8 +254,6 @@ const COUNTRIES = {
   48: { name: 'Bahrain' },
   /** Oman — tab `Oman` (OMR/L, national rows). ISO numeric 512. */
   512: { name: 'Oman' },
-  /** New South Wales (AU) — live FuelCheck feed via API.NSW / OneGov (proxied; see `api/nsw-fuel.js`). */
-  801: { name: 'New South Wales' },
   /** Victoria (AU) — live station feed via Service Victoria Servo Saver Open API (proxied; see `api/servo-saver.js`). */
   802: { name: 'Victoria' },
 };
@@ -265,7 +263,7 @@ const COUNTRIES = {
  * Overwritten at runtime from the **Currency** sheet (`country_name` + `fx_rate`; see `mergeCurrencySheetRowsIntoUsdRates`).
  * Sheet `country_name` slugs → ISO: malaysia MYR, singapore SGD, brunei BND, indonesia IDR, thailand THB,
  * philippines PHP, vietnam VND, myanmar MMK, cambodia KHR, laos LAK, victoria / australia AUD.
- * App uses those codes per country: 458 MYR, 702 SGD, 344 HKD, 96 BND, 360 IDR, 764 THB, 608 PHP, 116 KHR, 104 MMK, 704 VND, 418 LAK, 356 INR, 496 MNT, 586 PKR, 801 AUD, 802 AUD.
+ * App uses those codes per country: 458 MYR, 702 SGD, 344 HKD, 96 BND, 360 IDR, 764 THB, 608 PHP, 116 KHR, 104 MMK, 704 VND, 418 LAK, 356 INR, 496 MNT, 586 PKR, 802 AUD.
  *
  * **Spreadsheet format:** Put **plain numbers** in `fx_rate` (optional `RM` / `$` prefix is stripped).
  * The value must be **USD per 1 unit of local currency** (e.g. ~0.25 for MYR, ~0.00006 for IDR). If you paste
@@ -380,7 +378,6 @@ const LA_FUELS = [
   { key: 'diesel', label: 'Diesel' },
 ];
 
-/** Victoria & NSW — station APIs in utils / `api/*` map free-text or FuelCode to these keys. */
 /** Hong Kong sheet columns (`date`, `provider`, …). */
 const HK_FUELS = [
   { key: 'standard_petrol', label: 'Standard petrol' },
@@ -519,16 +516,6 @@ const COUNTRY_OVERVIEW_FALLBACK = {
       [['Refinery Intake', '-'], null],
       [['Export Value', '-'], ['Import Value', '-']],
       [['Status', 'Net Importer'], null],
-    ],
-  },
-  801: {
-    oilContext:
-      "Australia's most populous state, with an economy concentrated on services, mining, and port logistics; almost all transport fuels are imported or refined from imported crude, and retail prices are published in real time through the NSW FuelCheck scheme.",
-    metricRows: [
-      [['BOPD', '-'], ['1P Reserves', '-']],
-      [['Refining', 'Import-led'], null],
-      [['Data', 'FuelCheck (NSW)'], null],
-      [['Status', 'Price transparency'], null],
     ],
   },
   802: {

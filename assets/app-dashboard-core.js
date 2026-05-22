@@ -420,13 +420,6 @@ async function buildSearchRegionsList() {
   if (COUNTRIES[887]) {
     rows.push({ countryId: 887, label: `${COUNTRIES[887].name} - National` });
   }
-  if (COUNTRIES[801]) {
-    rows.push({
-      countryId: 801,
-      searchGroupId: 36,
-      label: `Australia - ${COUNTRIES[801].name}`,
-    });
-  }
   if (COUNTRIES[802]) {
     rows.push({
       countryId: 802,
@@ -1160,7 +1153,6 @@ const DASHBOARD_COUNTRY_FLAG_ISO2 = {
   116: 'kh',
   418: 'la',
   104: 'mm',
-  801: 'au',
   802: 'au',
   344: 'hk',
   356: 'in',
@@ -1411,16 +1403,16 @@ function wireAppDashboardColumnHeaders() {
 /**
  * Country ids that act as UI groups in the dashboard filter (not real data rows).
  * Selecting a group id should match any row whose `countryId` is in the associated list.
- * 36 (Australia) groups NSW (801) + Victoria (802).
+ * 36 (Australia) groups Victoria (802).
  */
-const DASHBOARD_COUNTRY_GROUPS = Object.freeze({ 36: Object.freeze([801, 802]) });
+const DASHBOARD_COUNTRY_GROUPS = Object.freeze({ 36: Object.freeze([802]) });
 
 /**
  * Country ids that exist in data/config but should NOT appear as standalone options in
  * the dashboard country filter (they're surfaced through a group entry instead).
- * 801 (NSW) and 802 (Victoria) roll up under 36 (Australia).
+ * 802 (Victoria) rolls up under 36 (Australia).
  */
-const DASHBOARD_COUNTRY_HIDDEN_FROM_FILTER = Object.freeze(new Set([801, 802]));
+const DASHBOARD_COUNTRY_HIDDEN_FROM_FILTER = Object.freeze(new Set([802]));
 
 function isDashboardSelectableCountryId(id) {
   if (!Number.isFinite(id)) return false;
@@ -3135,7 +3127,6 @@ function dashboardPriceMetaForRow(row) {
   if (cid === 104) return { key: 'ron92', sym: 'MMK', dec: 0 };
   if (cid === 704) return { key: 'ron95_v', sym: 'VND', dec: 0 };
   if (cid === 418) return { key: 'gasoline_95', sym: 'LAK', dec: 0 };
-  if (cid === 801) return { key: 'p95', sym: 'AUD', dec: 2 };
   if (cid === 802) return { key: 'p95', sym: 'AUD', dec: 2 };
   return { key: 'ron95', sym: 'MYR', dec: 2 };
 }
@@ -3159,7 +3150,6 @@ function dashboardFuelMetaForRow(row, preset) {
     if (cid === 96) return { key: 'vpower_diesel', sym: 'BND', dec: 2 };
     if (cid === 360) return { key: 'pertamina_dex', sym: 'IDR', dec: 0 };
     if (cid === 104) return { key: 'premium_diesel', sym: 'MMK', dec: 0 };
-    if (cid === 801) return { key: 'diesel_premium', sym: 'AUD', dec: 2 };
     if (cid === 802) return { key: 'diesel_premium', sym: 'AUD', dec: 2 };
     if (cid === 344) return { key: 'diesel', sym: 'HKD', dec: 2 };
     return { key: '__none__', sym: 'USD', dec: 2 };
@@ -3442,7 +3432,7 @@ function dashboardFuelMetaForRow(row, preset) {
     if (p === 'entry') return { key: 'gasoline_91', sym: 'LAK', dec: 0 };
     return { key: 'gasoline_95', sym: 'LAK', dec: 0 };
   }
-  if (cid === 801 || cid === 802) {
+  if (cid === 802) {
     if (p === 'diesel') return { key: 'diesel', sym: 'AUD', dec: 2 };
     if (p === 'entry') return { key: 'ulp', sym: 'AUD', dec: 2 };
     if (p === 'mid') return { key: 'p95', sym: 'AUD', dec: 2 };
@@ -3526,7 +3516,7 @@ function dashboardFuelTypeShortLabel(priceKey, countryId) {
     };
     if (Object.prototype.hasOwnProperty.call(ca, k)) return ca[k];
   }
-  if ((cid === 801 || cid === 802) && typeof VIC_FUELS !== 'undefined') {
+  if (cid === 802 && typeof VIC_FUELS !== 'undefined') {
     for (let i = 0; i < VIC_FUELS.length; i++) {
       const f = VIC_FUELS[i];
       if (f && f.key === k) return f.label;
@@ -3594,8 +3584,8 @@ function dashboardRegionOrProviderPart(row) {
     const p = row.laProvince != null && String(row.laProvince).trim();
     return p || 'National';
   }
-  /* NSW & Victoria: single-state live feed; not a “national” sub-region. */
-  if (cid === 801 || cid === 802) return '';
+  /* Victoria: single-state live feed; not a “national” sub-region. */
+  if (cid === 802) return '';
   if (cid === 96 || cid === 764 || cid === 608 || cid === 116) return 'National';
   return 'National';
 }
@@ -3603,7 +3593,7 @@ function dashboardRegionOrProviderPart(row) {
 /** Country + sub-region lines for the Region column (fuel tier is in the toolbar). */
 function dashboardRowDisplayParts(row) {
   const cid = +row.countryId;
-  if (cid === 801 || cid === 802) {
+  if (cid === 802) {
     return { country: 'Australia', region: dashboardCountryName(cid) };
   }
   return {
@@ -3756,17 +3746,6 @@ function dashboardFilterSeries(row, c) {
     }
     return sortRowsByDate([row]);
   }
-  if (cid === 801) {
-    const snap = c.nswSnapshot;
-    if (!snap || !snap.mins) return [];
-    const t = snap.fetchedAt != null ? +snap.fetchedAt : Date.now();
-    const dateStr = new Date(t).toISOString().slice(0, 10);
-    const r = { date: dateStr };
-    for (const k of Object.keys(snap.mins)) {
-      if (Object.prototype.hasOwnProperty.call(snap.mins, k)) r[k] = snap.mins[k];
-    }
-    return sortRowsByDate([r]);
-  }
   return [];
 }
 
@@ -3857,7 +3836,6 @@ async function preloadDashboardCaches() {
     usRows,
     caRows,
     vicSnapshot,
-    nswSnapshot,
   ] = await Promise.all([
     ensureMalaysiaRows().catch((e) => { console.warn('Dashboard fetch failed: Malaysia', e); return []; }),
     ensureSheetRows(SG_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
@@ -3909,12 +3887,6 @@ async function preloadDashboardCaches() {
         return null;
       })
       : Promise.resolve(null),
-    typeof ensureNswFuelSnapshot === 'function'
-      ? ensureNswFuelSnapshot().catch((err) => {
-        console.warn('Dashboard NSW (FuelCheck) snapshot:', err);
-        return null;
-      })
-      : Promise.resolve(null),
   ]);
   return {
     myRows,
@@ -3962,7 +3934,6 @@ async function preloadDashboardCaches() {
     usRows,
     caRows,
     vicSnapshot,
-    nswSnapshot,
   };
 }
 
