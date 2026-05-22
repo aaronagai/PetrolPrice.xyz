@@ -2189,7 +2189,7 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
     const meta = dashboardFuelMetaForRow(row, preset);
     const displayLabel = dashboardRowDisplayLabel(row, preset);
     const series = dashboardFilterSeries(row, caches);
-    const st = dashboardRowStats(series, meta.key, meta.sym, meta.dec);
+    const st = dashboardRowStats(series, meta.key, meta.sym, meta.dec, row.countryId);
     const usdSort = dashboardLatestUsdForSort(series, meta.key, meta.sym);
     const pctSort = dashboardPctForPeriod(st, getDashboardPeriodKey());
     return { row, originalIndex, st, usdSort, pctSort, displayLabel, priceKey: meta.key, preset };
@@ -2262,7 +2262,7 @@ function buildAppMapSearchSuggestionEnrichedRows(searchNorm) {
     const meta = dashboardFuelMetaForRow(row, preset);
     const displayLabel = dashboardRowDisplayLabel(row, preset);
     const series = dashboardFilterSeries(row, caches);
-    const st = dashboardRowStats(series, meta.key, meta.sym, meta.dec);
+    const st = dashboardRowStats(series, meta.key, meta.sym, meta.dec, row.countryId);
     const usdSort = dashboardLatestUsdForSort(series, meta.key, meta.sym);
     return { row, originalIndex, st, usdSort, displayLabel, priceKey: meta.key, preset };
   });
@@ -2958,10 +2958,13 @@ function renderAppDashboardTbody() {
     frag.appendChild(tr);
   });
   tbody.appendChild(frag);
+  syncDashboardPriceColumnHeader(countryFilterIds, enriched);
   if (statusEl) {
     const shown = enriched.length;
     const searchFrag = regionSearchText ? ` · matching "${regionSearchText}"` : '';
-    statusEl.textContent = `${shown} regions · ${countryStatus} · ${fuelLabel} · sort: ${sortLabel}${searchFrag} · prices USD/L · sheet/API columns vary by market`;
+    const unit = dashboardPriceUnitLabel(countryFilterIds, enriched);
+    const unitNote = unit === 'USD/gal' ? ' · prices USD/gal' : ' · prices USD/L (USA per gal)';
+    statusEl.textContent = `${shown} regions · ${countryStatus} · ${fuelLabel} · sort: ${sortLabel}${searchFrag}${unitNote} · sheet/API columns vary by market`;
   }
   if (_dashboardSearchSuggestionsOpen) {
     try {
@@ -3510,13 +3513,38 @@ function dashboardRowDisplayLabel(row, fuelPreset) {
   return `${country} - ${place} (${ft})`;
 }
 
-/** Dashboard table always shows spot prices in USD/L (Currency sheet / USD_RATES); `decimals` unused but kept for callers. */
-function dashboardFormatSpot(sym, value, decimals) {
+/** Dashboard spot column: USD/L (USA rows → USD/gal). `decimals` unused but kept for callers. */
+function dashboardFormatSpot(sym, value, decimals, countryId) {
   const x = parseFloat(String(value == null ? '' : value).replace(/,/g, '').trim());
   if (!Number.isFinite(x)) return '—';
   const m = getAppUsdMultiplier(sym);
   if (m == null) return '—';
+  if (typeof formatUsdSpotDisplay === 'function') {
+    return formatUsdSpotDisplay(x * m, countryId, 2, 2);
+  }
   return `$${formatNumberCommas(x * m, 2, 2)}/L`;
+}
+
+function dashboardPriceUnitLabel(countryFilterIds, enriched) {
+  if (countryFilterIds != null && countryFilterIds.length === 1 && +countryFilterIds[0] === 840) {
+    return 'USD/gal';
+  }
+  if (enriched && enriched.length) {
+    const hasUs = enriched.some((e) => +e.row.countryId === 840);
+    const hasOther = enriched.some((e) => +e.row.countryId !== 840);
+    if (hasUs && !hasOther) return 'USD/gal';
+  }
+  return 'USD/L';
+}
+
+function syncDashboardPriceColumnHeader(countryFilterIds, enriched) {
+  const unit = dashboardPriceUnitLabel(countryFilterIds, enriched);
+  const col = document.getElementById('app-dashboard-th-price-col');
+  const btn = document.getElementById('app-dashboard-th-price');
+  if (col) {
+    col.title = unit === 'USD/gal' ? 'Price (USD per gallon)' : 'Price (USD per litre)';
+  }
+  if (btn) btn.textContent = unit;
 }
 
 function dashboardFilterSeries(row, c) {
@@ -3632,7 +3660,7 @@ function dashboardFilterSeries(row, c) {
   return [];
 }
 
-function dashboardRowStats(seriesAsc, priceKey, sym, dec) {
+function dashboardRowStats(seriesAsc, priceKey, sym, dec, countryId) {
   if (!seriesAsc.length) {
     return { spot: '—', w: null, m: null, mo3: null, ytd: null, y: null };
   }
@@ -3654,7 +3682,7 @@ function dashboardRowStats(seriesAsc, priceKey, sym, dec) {
   const ytdPast = dashboardFindValueAtOrBefore(seriesAsc, priceKey, dashboardYearStartUtcMs(latestMs));
   const yPast = dashboardFindValueAtOrBefore(seriesAsc, priceKey, latestMs - 365 * MS_PER_DAY);
   return {
-    spot: dashboardFormatSpot(sym, latestVal, dec),
+    spot: dashboardFormatSpot(sym, latestVal, dec, countryId),
     w: dashboardPctChange(latestVal, wPast),
     m: dashboardPctChange(latestVal, mPast),
     mo3: dashboardPctChange(latestVal, mo3Past),

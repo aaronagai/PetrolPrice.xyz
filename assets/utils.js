@@ -190,7 +190,7 @@ function normalizeSingaporeSheetRows(rows) {
  */
 /**
  * USA tab: `date`, `state`, `regular`, `midgrade`, `premium`, `diesel` (USD per gallon in the sheet).
- * `regular` is canonicalized to `ron92` (shared with Iraq); prices are converted to USD/L.
+ * `regular` is canonicalized to `ron92` (shared with Iraq); prices are stored as USD/L for charts/sort, displayed as USD/gal.
  */
 function normalizeUsaSheetRows(rows) {
   if (!rows || !rows.length) return [];
@@ -640,6 +640,48 @@ function fmtPerL(sym, n, decimals = 2) {
   return `${sym} ${formatNumberCommas(x, dec, dec)}/L`;
 }
 
+/** US retail prices are shown per gallon (sheet is USD/gal; app stores USD/L internally). */
+function ppxUsGallonLiters() {
+  return typeof US_GALLON_LITERS === 'number' && US_GALLON_LITERS > 0 ? US_GALLON_LITERS : 3.785411784;
+}
+
+function ppxCountryUsesUsdPerGallon(countryId) {
+  return +countryId === 840;
+}
+
+/**
+ * Format a USD price stored per litre for display (USA → USD/gal).
+ * @param {number|string} usdPerLiter
+ * @param {number|null|undefined} countryId
+ */
+function formatUsdSpotDisplay(usdPerLiter, countryId, minDec = 2, maxDec = 2) {
+  const x = parseFloat(String(usdPerLiter == null ? '' : usdPerLiter).replace(/,/g, '').trim());
+  if (!Number.isFinite(x)) return '—';
+  const min = Number.isFinite(minDec) ? Math.min(20, Math.floor(minDec)) : 2;
+  const max = Number.isFinite(maxDec) ? Math.min(20, Math.floor(maxDec)) : min;
+  if (ppxCountryUsesUsdPerGallon(countryId)) {
+    return `$${formatNumberCommas(x * ppxUsGallonLiters(), min, max)}/gal`;
+  }
+  return `$${formatNumberCommas(x, min, max)}/L`;
+}
+
+/**
+ * Format USD absolute change between two per-litre values (USA → per gallon).
+ */
+function formatUsdDeltaDisplay(curPerLiter, prevPerLiter, countryId, minDec = 2, maxDec = 2) {
+  const cur = parseFloat(String(curPerLiter).replace(/,/g, ''));
+  const prev = parseFloat(String(prevPerLiter).replace(/,/g, ''));
+  if (!Number.isFinite(cur) || !Number.isFinite(prev)) return '-';
+  const gal = ppxCountryUsesUsdPerGallon(countryId) ? ppxUsGallonLiters() : 1;
+  const diff = (cur - prev) * gal;
+  if (Math.abs(diff) < 1e-9) return '-';
+  const min = Number.isFinite(minDec) ? Math.min(20, Math.floor(minDec)) : 2;
+  const max = Number.isFinite(maxDec) ? Math.min(20, Math.floor(maxDec)) : min;
+  const mag = formatNumberCommas(Math.abs(diff), min, max);
+  if (diff > 0) return `+$${mag}`;
+  return `-$${mag}`;
+}
+
 // ── Geography helpers ────────────────────────────────────────────────────────
 
 /**
@@ -889,7 +931,8 @@ function formatPriceChartYTick(tickValue, opts) {
     rawIso != null && String(rawIso).trim() ? String(rawIso).trim().toUpperCase() : null;
 
   if (usdMode) {
-    return `$${formatNumberCommas(n, 2, 2)}`;
+    const v = ppxCountryUsesUsdPerGallon(countryId) ? n * ppxUsGallonLiters() : n;
+    return `$${formatNumberCommas(v, 2, 2)}`;
   }
 
   if (countryId === 360) {

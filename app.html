@@ -660,6 +660,9 @@
         if (m != null && Number.isFinite(m) && m > 0) {
           usdMult = m;
           chartUsdMode = true;
+          if (countryId === 840 && typeof ppxUsGallonLiters === 'function') {
+            usdMult *= ppxUsGallonLiters();
+          }
         }
       }
 
@@ -1078,11 +1081,23 @@
           const { row: rSel, prev: rPrev } = selectLatestHighlightRow(seriesAsc);
           titleEl.textContent = st || cname;
           subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${cname}`;
+          const hiUsd840 = function (n) {
+            const s =
+              typeof formatUsdSpotDisplay === 'function'
+                ? formatUsdSpotDisplay(n, 840, 2, 2)
+                : fmtHiPerL('USD', n, 3);
+            return s === '—' ? 'Unavailable' : s;
+          };
+          const dUsd840 = function (cur, prev) {
+            return typeof formatUsdDeltaDisplay === 'function'
+              ? formatUsdDeltaDisplay(cur, prev, 840, 2, 2)
+              : fmtDeltaPerL('USD', cur, prev, 3);
+          };
           renderHiRows([
-            ['Regular', fmtHiPerL('USD', rSel.ron92, 3), fmtDeltaPerL('USD', rSel.ron92, rPrev?.ron92, 3)],
-            ['Mid-grade', fmtHiPerL('USD', rSel.midgrade, 3), fmtDeltaPerL('USD', rSel.midgrade, rPrev?.midgrade, 3)],
-            ['Premium', fmtHiPerL('USD', rSel.premium, 3), fmtDeltaPerL('USD', rSel.premium, rPrev?.premium, 3)],
-            ['Diesel', fmtHiPerL('USD', rSel.diesel, 3), fmtDeltaPerL('USD', rSel.diesel, rPrev?.diesel, 3)],
+            ['Regular', hiUsd840(rSel.ron92), dUsd840(rSel.ron92, rPrev?.ron92)],
+            ['Mid-grade', hiUsd840(rSel.midgrade), dUsd840(rSel.midgrade, rPrev?.midgrade)],
+            ['Premium', hiUsd840(rSel.premium), dUsd840(rSel.premium, rPrev?.premium)],
+            ['Diesel', hiUsd840(rSel.diesel), dUsd840(rSel.diesel, rPrev?.diesel)],
           ]);
           if (chartKicker) chartKicker.textContent = `${cname} petrol prices history`;
 

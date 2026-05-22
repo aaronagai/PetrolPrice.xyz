@@ -205,7 +205,7 @@ const COUNTRIES = {
   364: { name: 'Iran' },
   /** Yemen — tab `Yemen` (YER/L). ISO numeric 887. */
   887: { name: 'Yemen' },
-  /** United States — tab `USA` (USD/gal in sheet → USD/L in app; per state). ISO numeric 840. */
+  /** United States — tab `USA` (USD/gal in sheet; stored as USD/L internally, shown as USD/gal). ISO numeric 840. */
   840: { name: 'United States' },
   116: { name: 'Cambodia' },
   418: { name: 'Laos' },

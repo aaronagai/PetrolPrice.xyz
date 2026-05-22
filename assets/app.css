@@ -1729,14 +1729,15 @@
       scrollbar-width: thin;
       scrollbar-color: var(--scroll-thumb) transparent;
     }
-    /* Mobile Safari: scroll past the floating URL bar (inset from JS --ppx-safari-bottom-inset). */
+    /* Mobile Safari: let rows scroll all the way behind the floating URL bar — no fat
+       padding-bottom (that would paint empty page-bg under the bar). scroll-padding-bottom
+       only affects focus / keyboard scroll math, not painted layout, so the last row
+       stays focusable above the bar. */
     @media (max-width: 639px) {
       body.ppx-shell--dashboard .app-dashboard-scroll{
-        padding-bottom: calc(
-          var(--ppx-safari-bottom-inset, 88px) + env(safe-area-inset-bottom, 0px)
-        );
+        padding-bottom: env(safe-area-inset-bottom, 0px);
         scroll-padding-bottom: calc(
-          var(--ppx-safari-bottom-inset, 88px) + env(safe-area-inset-bottom, 0px)
+          var(--ppx-safari-bottom-inset, 60px) + env(safe-area-inset-bottom, 0px)
         );
       }
     }
