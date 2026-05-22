@@ -20,7 +20,7 @@
   />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=214" />
+  <link rel="stylesheet" href="assets/app.css?v=216" />
   <script>
     /**
      * iPhone Safari: pin the page to the *visible* layout viewport (innerHeight), not 100lvh —
@@ -44,6 +44,14 @@
         if (inner > 0) {
           root.style.height = inner + 'px';
           root.style.minHeight = inner + 'px';
+          root.style.setProperty('--ppx-visible-vh', inner + 'px');
+        }
+        var header = document.querySelector('.app-dashboard-top');
+        if (header) {
+          var headerH = Math.ceil(header.getBoundingClientRect().height);
+          if (headerH > 0) {
+            root.style.setProperty('--ppx-top-chrome-block', headerH + 'px');
+          }
         }
         var inset = 0;
         var lvh = readLvhPx();
@@ -60,7 +68,9 @@
         }
         root.style.setProperty('--ppx-safari-bottom-inset', Math.round(inset) + 'px');
       }
+      window.__ppxSyncSafariViewport = syncPpxSafariViewport;
       syncPpxSafariViewport();
+      document.addEventListener('DOMContentLoaded', syncPpxSafariViewport);
       window.addEventListener('resize', syncPpxSafariViewport, { passive: true });
       window.addEventListener('orientationchange', syncPpxSafariViewport, { passive: true });
       if (window.visualViewport) {
@@ -232,7 +242,7 @@
         aria-label="Close region search"
       ></button>
       <div
-        class="app-dashboard-region-search-sheet-panel app-dashboard-bottom-sheet-panel app-dashboard-bottom-sheet-panel--sheet-frost"
+        class="app-dashboard-region-search-sheet-panel app-dashboard-bottom-sheet-panel"
         role="dialog"
         aria-modal="true"
         aria-label="Region search"

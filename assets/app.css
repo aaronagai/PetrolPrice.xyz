@@ -156,10 +156,10 @@
       height: 100%;
       max-height: none;
       overflow: hidden;
-      --header-lockup-font-size: 1.25rem;
-      --header-lockup-font-size-sm: 1.125rem;
-      --header-lockup-logo-height: 1.5rem;
-      --header-lockup-logo-height-sm: 1.375rem;
+      --header-lockup-font-size: 1.0625rem;
+      --header-lockup-font-size-sm: 1rem;
+      --header-lockup-logo-height: 1.25rem;
+      --header-lockup-logo-height-sm: 1.125rem;
     }
     /* Map root (.app.app--map) and standalone dashboard (.app-dashboard--page): unified viewport chrome. */
     .app.app--map,
@@ -2190,20 +2190,32 @@
     .app-country-search-sheet{
       z-index: 200;
     }
+    .app-dashboard-region-search-sheet-panel.app-dashboard-bottom-sheet-panel{
+      background: #ffffff;
+      border: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: 0 -12px 48px rgba(15, 23, 42, 0.18);
+    }
+    @media (prefers-color-scheme: dark) {
+      .app-dashboard-region-search-sheet-panel.app-dashboard-bottom-sheet-panel{
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+    }
     .app-dashboard-region-search-sheet-panel.app-dashboard-bottom-sheet-panel,
     .app-country-search-sheet-panel.app-dashboard-bottom-sheet-panel{
-      /* `dvh` tracks the on-screen keyboard; it shrinks while typing and was collapsing these sheets.
-         `lvh` keeps a stable ceiling; `min-height` keeps short filter results from shrinking the card.
-         Cap height below the fixed wordmark header (z-index 220) so the sheet never tucks under it. */
+      /* Use visible viewport (innerHeight on dashboard via --ppx-visible-vh), not lvh — lvh exceeds
+         iPhone Safari's layout viewport and let the sheet tuck under the fixed header (z-index 220). */
       min-height: min(
-        50lvh,
+        calc(var(--ppx-visible-vh, 100svh) * 0.5),
         520px,
-        calc(100lvh - var(--ppx-top-chrome-block) - var(--ppx-bottom-chrome-block, 24px))
+        calc(var(--ppx-visible-vh, 100svh) - var(--ppx-top-chrome-block) - var(--ppx-bottom-chrome-block, 24px))
       );
       max-height: min(
-        92lvh,
+        calc(var(--ppx-visible-vh, 100svh) * 0.92),
         760px,
-        calc(100lvh - var(--ppx-top-chrome-block) - 8px)
+        calc(var(--ppx-visible-vh, 100svh) - var(--ppx-top-chrome-block) - 12px)
       );
       --pull-sheet-side-inset: 0px;
       --pull-sheet-top-radius: 20px;
@@ -2250,7 +2262,7 @@
       height: auto;
       padding: 0 4px;
       border: none;
-      border-bottom: 1px solid var(--sheet-frost-stroke);
+      border-bottom: 1px solid var(--hairline);
       border-radius: 0;
       background: transparent;
       backdrop-filter: none;

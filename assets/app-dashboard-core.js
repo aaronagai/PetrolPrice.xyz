@@ -2579,6 +2579,9 @@ function showDashboardSearchSuggestions() {
   }
   _dashboardRegionSearchSheetOpen = true;
   _dashboardSearchSuggestionsOpen = true;
+  if (typeof window.__ppxSyncSafariViewport === 'function') {
+    window.__ppxSyncSafariViewport();
+  }
   sheet.hidden = false;
   sheet.setAttribute('aria-hidden', 'false');
   if (panel) {
