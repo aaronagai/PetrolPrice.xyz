@@ -2729,10 +2729,10 @@
         --ppx-dsh-fs-suggest-val: 0.8125rem;
       }
       body.ppx-shell--dashboard{
-        --header-lockup-font-size: 1rem;
-        --header-lockup-font-size-sm: 0.9375rem;
-        --header-lockup-logo-height: 1.125rem;
-        --header-lockup-logo-height-sm: 1rem;
+        --header-lockup-font-size: 0.875rem;
+        --header-lockup-font-size-sm: 0.8125rem;
+        --header-lockup-logo-height: 1rem;
+        --header-lockup-logo-height-sm: 0.875rem;
       }
       .app-dashboard-flag,
       .app-dashboard-flag.fi{
