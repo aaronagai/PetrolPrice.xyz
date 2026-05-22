@@ -192,6 +192,32 @@ function normalizeSingaporeSheetRows(rows) {
  * USA tab: `date`, `state`, `regular`, `midgrade`, `premium`, `diesel` (USD per gallon in the sheet).
  * `regular` is canonicalized to `ron92` (shared with Iraq); prices are stored as USD/L for charts/sort, displayed as USD/gal.
  */
+/**
+ * Canada tab: `date`, `province`, `regular`, `premium`, `diesel` (CAD/L).
+ * `regular` → `ron92` for shared fuel keys; `caProvince` mirrors `usState` wiring.
+ */
+function normalizeCanadaSheetRows(rows) {
+  if (!rows || !rows.length) return [];
+  const out = [];
+  for (const r of rows) {
+    if (!r || typeof r !== 'object') continue;
+    const d = normalizeSheetString(r.date);
+    const prov = normalizeSheetString(r.province);
+    if (!d || !prov) continue;
+    const reg = asNumSheetCell(r.regular);
+    const prem = asNumSheetCell(r.premium);
+    const die = asNumSheetCell(r.diesel);
+    if (reg == null && prem == null && die == null) continue;
+    /** @type {Record<string, unknown>} */
+    const row = { ...r, date: d, caProvince: prov };
+    if (reg != null) row.ron92 = reg;
+    if (prem != null) row.premium = prem;
+    if (die != null) row.diesel = die;
+    out.push(row);
+  }
+  return out.length ? out : rows;
+}
+
 function normalizeUsaSheetRows(rows) {
   if (!rows || !rows.length) return [];
   const gal =
@@ -1686,6 +1712,9 @@ async function ensureSheetRows(url) {
     }
     if (url.includes('sheet=USA')) {
       rows = normalizeUsaSheetRows(rows);
+    }
+    if (url.includes('sheet=Canada')) {
+      rows = normalizeCanadaSheetRows(rows);
     }
     if (url.includes('sheet=Myanmar')) {
       rows = normalizeMyanmarSheetRows(rows);

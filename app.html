@@ -256,9 +256,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
-  <script src="assets/config.js?v=sheet-1lMorb5F-markets7"></script>
-  <script src="assets/utils.js?v=sheet-1lMorb5F-markets7"></script>
-  <script src="assets/app-dashboard-core.js?v=172"></script>
+  <script src="assets/config.js?v=sheet-1lMorb5F-markets8"></script>
+  <script src="assets/utils.js?v=sheet-1lMorb5F-markets8"></script>
+  <script src="assets/app-dashboard-core.js?v=173"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=124"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -274,7 +274,7 @@
       364:'Iran', 368:'Iraq', 376:'Israel', 398:'Kazakhstan', 400:'Jordan', 417:'Kyrgyzstan', 422:'Lebanon',
       462:'Maldives', 512:'Oman', 626:'Timor-Leste', 634:'Qatar', 682:'Saudi Arabia', 762:'Tajikistan',
       784:'United Arab Emirates', 795:'Turkmenistan', 860:'Uzbekistan', 887:'Yemen',
-      414:'Kuwait', 840:'United States',
+      414:'Kuwait', 840:'United States', 124:'Canada',
       356:'India', 360:'Indonesia', 392:'Japan', 410:'South Korea',
       418:'Laos', 458:'Malaysia', 496:'Mongolia', 524:'Nepal', 586:'Pakistan', 598:'Papua New Guinea', 608:'Philippines',
       344:'Hong Kong', 702:'Singapore', 704:'Vietnam', 764:'Thailand',
@@ -355,6 +355,14 @@
         const want = normalizeSheetString(getUsState());
         if (want) {
           const hit = m.find((r) => normalizeSheetString(r.usState || '') === want);
+          if (hit) return hit;
+        }
+        return m[0];
+      }
+      if (id === 124) {
+        const want = normalizeSheetString(getCaProvince());
+        if (want) {
+          const hit = m.find((r) => normalizeSheetString(r.caProvince || '') === want);
           if (hit) return hit;
         }
         return m[0];
@@ -496,6 +504,14 @@
       return '';
     }
 
+    function getCaProvince() {
+      try {
+        const s = localStorage.getItem('terminal_ca_province');
+        if (s && String(s).trim()) return String(s).trim();
+      } catch (_) {}
+      return '';
+    }
+
     function getVietnamArea() {
       try {
         const s = localStorage.getItem('terminal_vn_area');
@@ -566,6 +582,7 @@
       364: 'IRR',
       887: 'YER',
       840: 'USD',
+      124: 'CAD',
     };
 
     function chartOptions(countryId, chartUsdMode = false) {
@@ -1114,6 +1131,54 @@
               labels,
               datasets: buildChartSeries(sliceRows, chartKeys, labels),
               countryId: 840,
+            });
+          } else emptyChart();
+          return;
+        }
+
+        if (cid === 124) {
+          const rows = await ensureSheetRows(CA_SHEET_URL);
+          if (!alive()) return;
+          let prov = normalizeSheetString(getCaProvince());
+          if (!prov) {
+            const provs = [
+              ...new Set(rows.map((r) => normalizeSheetString(r.caProvince)).filter(Boolean)),
+            ].sort((a, b) => a.localeCompare(b));
+            prov = provs[0] || '';
+          }
+          const seriesAsc = sortRowsByDate(
+            prov ? rows.filter((r) => normalizeSheetString(r.caProvince) === prov) : rows,
+          );
+          if (!seriesAsc.length) {
+            titleEl.textContent = prov || cname;
+            subEl.textContent = 'No price rows in sheet';
+            renderHiRows([['Data', 'No rows for this province']]);
+            if (chartKicker) chartKicker.textContent = `${cname} petrol prices history`;
+            emptyChart();
+            return;
+          }
+          const { row: rSel, prev: rPrev } = selectLatestHighlightRow(seriesAsc);
+          titleEl.textContent = prov || cname;
+          subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${cname}`;
+          renderHiRows([
+            ['Regular', fmtHiPerL('CAD', rSel.ron92, 2), fmtDeltaPerL('CAD', rSel.ron92, rPrev?.ron92, 2)],
+            ['Premium', fmtHiPerL('CAD', rSel.premium, 2), fmtDeltaPerL('CAD', rSel.premium, rPrev?.premium, 2)],
+            ['Diesel', fmtHiPerL('CAD', rSel.diesel, 2), fmtDeltaPerL('CAD', rSel.diesel, rPrev?.diesel, 2)],
+          ]);
+          if (chartKicker) chartKicker.textContent = `${cname} petrol prices history`;
+
+          const sliceRows = rowsForPriceChart(seriesAsc).map((r) => ({ ...r, __label: fmtDate(r.date) }));
+          const labels = sliceRows.map((r) => r.__label);
+          const chartKeys = [
+            { key: 'ron92', label: 'Regular' },
+            { key: 'premium', label: 'Premium' },
+            { key: 'diesel', label: 'Diesel' },
+          ];
+          if (labels.length) {
+            updateChart({
+              labels,
+              datasets: buildChartSeries(sliceRows, chartKeys, labels),
+              countryId: 124,
             });
           } else emptyChart();
           return;
@@ -2898,7 +2963,7 @@
         const cid = x.countryId;
         const shown = displayOverride != null ? escAttr(displayOverride) : escAttr(x.label);
         const nest = nested ? ' search-item-nested' : '';
-        return `<div class="search-item search-item-pick${nest}" role="option" data-country-id="${cid}" data-label="${escAttr(x.label)}" data-my-region="${escAttr(x.myRegion ?? '')}" data-id-city="${escAttr(x.idCity ?? '')}" data-la-province="${escAttr(x.laProvince ?? '')}" data-sg-provider="${x.sgProvider != null ? escAttr(x.sgProvider) : ''}" data-hk-provider="${x.hkProvider != null ? escAttr(x.hkProvider) : ''}" data-mm-region="${escAttr(x.mmRegion ?? '')}" data-vn-area="${escAttr(x.vnArea ?? '')}" data-in-region="${escAttr(x.inRegion ?? '')}" data-us-state="${escAttr(x.usState ?? '')}">${shown}</div>`;
+        return `<div class="search-item search-item-pick${nest}" role="option" data-country-id="${cid}" data-label="${escAttr(x.label)}" data-my-region="${escAttr(x.myRegion ?? '')}" data-id-city="${escAttr(x.idCity ?? '')}" data-la-province="${escAttr(x.laProvince ?? '')}" data-sg-provider="${x.sgProvider != null ? escAttr(x.sgProvider) : ''}" data-hk-provider="${x.hkProvider != null ? escAttr(x.hkProvider) : ''}" data-mm-region="${escAttr(x.mmRegion ?? '')}" data-vn-area="${escAttr(x.vnArea ?? '')}" data-in-region="${escAttr(x.inRegion ?? '')}" data-us-state="${escAttr(x.usState ?? '')}" data-ca-province="${escAttr(x.caProvince ?? '')}">${shown}</div>`;
       }
 
       function renderFlat(items) {
@@ -3025,6 +3090,7 @@
         const vnArea = it.getAttribute('data-vn-area');
         const inReg = it.getAttribute('data-in-region');
         const usSt = it.getAttribute('data-us-state');
+        const caProv = it.getAttribute('data-ca-province');
         if (mr) {
           try { localStorage.setItem('terminal_my_region', mr); } catch (_) {}
         }
@@ -3064,6 +3130,12 @@
         }
         if (countryId === 840 && !usSt) {
           try { localStorage.removeItem('terminal_us_state'); } catch (_) {}
+        }
+        if (caProv && countryId === 124) {
+          try { localStorage.setItem('terminal_ca_province', caProv); } catch (_) {}
+        }
+        if (countryId === 124 && !caProv) {
+          try { localStorage.removeItem('terminal_ca_province'); } catch (_) {}
         }
         setSelected(countryId, { syncSearchBar: false });
         closeMenu();
