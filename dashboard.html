@@ -20,30 +20,17 @@
   />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=218" />
+  <link rel="stylesheet" href="assets/app.css?v=219" />
   <script>
     /**
-     * iPhone Safari: pin the page to the *visible* layout viewport (innerHeight), not 100lvh —
-     * extra lvh below innerHeight is unpainted black. Reserve bottom scroll space for the floating URL bar.
+     * iPhone Safari: let the page extend behind the floating URL bar (large viewport, 100lvh).
+     * Track the *visible* viewport (innerHeight) only for inset math used by the search pull-up.
      */
     (function () {
-      var probe;
-      function readLvhPx() {
-        if (!probe) {
-          probe = document.createElement('div');
-          probe.setAttribute('aria-hidden', 'true');
-          probe.style.cssText =
-            'position:absolute;top:0;left:0;width:0;height:100lvh;pointer-events:none;visibility:hidden';
-          document.documentElement.appendChild(probe);
-        }
-        return probe.getBoundingClientRect().height;
-      }
       function syncPpxSafariViewport() {
         var root = document.documentElement;
         var inner = window.innerHeight || 0;
         if (inner > 0) {
-          root.style.height = inner + 'px';
-          root.style.minHeight = inner + 'px';
           root.style.setProperty('--ppx-visible-vh', inner + 'px');
         }
         var header = document.querySelector('.app-dashboard-top');
@@ -53,18 +40,16 @@
             root.style.setProperty('--ppx-top-chrome-block', headerH + 'px');
           }
         }
+        /* Height of the floating URL bar overlay (gap between layout and visual viewport).
+           Used as scroll-padding so the last row stays reachable above the bar. */
         var inset = 0;
-        var lvh = readLvhPx();
-        if (lvh > inner) inset = lvh - inner;
         if (window.visualViewport) {
           var vv = window.visualViewport;
           var gap = inner - (vv.offsetTop + vv.height);
-          if (gap > 1) inset = Math.max(inset, gap);
+          if (gap > 1) inset = gap;
         }
         if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-          inset = Math.max(inset, 72);
-        } else if (inset < 24) {
-          inset = 24;
+          inset = Math.max(inset, 60);
         }
         root.style.setProperty('--ppx-safari-bottom-inset', Math.round(inset) + 'px');
       }

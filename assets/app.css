@@ -138,24 +138,26 @@
       --ppx-bottom-chrome-block: calc(92px + env(safe-area-inset-bottom, 0px));
     }
     /*
-     * Standalone dashboard (iPhone Safari): shell = visible layout viewport only (JS sets html
-     * height to innerHeight). Extra 100lvh below that is unpainted black; bottom inset is scroll padding.
+     * Standalone dashboard (iPhone Safari): page fills the *large* viewport (100lvh) so
+     * content extends behind the floating Safari URL bar. Scroll-padding keeps the last
+     * row reachable above the bar.
      */
     html:has(body.ppx-shell--dashboard){
-      height: 100%;
-      min-height: 100svh;
-      min-height: -webkit-fill-available;
+      height: 100lvh;
+      min-height: 100lvh;
       overflow: hidden;
-      --ppx-safari-bottom-inset: 88px;
+      background: var(--bg);
+      --ppx-safari-bottom-inset: 60px;
     }
     body.ppx-shell.ppx-shell--dashboard{
       display: flex;
       flex-direction: column;
       width: 100%;
-      min-height: 100%;
-      height: 100%;
+      height: 100lvh;
+      min-height: 100lvh;
       max-height: none;
       overflow: hidden;
+      background: var(--bg);
       --header-lockup-font-size: 1.25rem;
       --header-lockup-font-size-sm: 1.125rem;
       --header-lockup-logo-height: 1.5rem;
