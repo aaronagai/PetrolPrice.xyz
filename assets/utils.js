@@ -1009,7 +1009,7 @@ async function ensureMalaysiaRows() {
       if (!res2.ok) throw new Error(`Malaysia proxy ${res2.status}`);
       json = await res2.json();
     } catch (e2) {
-      throw e;
+      throw e2;
     }
   }
   const raw = Array.isArray(json)
@@ -1672,7 +1672,14 @@ async function ensureSheetRows(url) {
   const hit = _sheetCache.get(url);
   const ttl = url.includes('sheet=Currency') ? CURRENCY_SHEET_CACHE_TTL_MS : SHEET_CACHE_TTL_MS;
   if (hit && now - hit.t < ttl) return hit.rows;
-  const res = await fetch(googleSheetCsvFetchUrl(url), { cache: 'no-store' });
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 15_000);
+  let res;
+  try {
+    res = await fetch(googleSheetCsvFetchUrl(url), { cache: 'no-store', signal: ac.signal });
+  } finally {
+    clearTimeout(timer);
+  }
   if (!res.ok) throw new Error(`Sheet fetch ${res.status}`);
   const text = await res.text();
   const headerIdx =
