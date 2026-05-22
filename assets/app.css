@@ -156,10 +156,10 @@
       height: 100%;
       max-height: none;
       overflow: hidden;
-      --header-lockup-font-size: 1.0625rem;
-      --header-lockup-font-size-sm: 1rem;
-      --header-lockup-logo-height: 1.25rem;
-      --header-lockup-logo-height-sm: 1.125rem;
+      --header-lockup-font-size: 1.25rem;
+      --header-lockup-font-size-sm: 1.125rem;
+      --header-lockup-logo-height: 1.5rem;
+      --header-lockup-logo-height-sm: 1.375rem;
     }
     /* Map root (.app.app--map) and standalone dashboard (.app-dashboard--page): unified viewport chrome. */
     .app.app--map,
@@ -1536,6 +1536,11 @@
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
+    }
+    @media (min-width: 640px) {
+      .app-dashboard{
+        --ppx-dsh-page-inset: 48px;
+      }
     }
     /* Standalone dashboard.html — document flow (not fixed) so iOS Safari paints behind URL bar */
     .app-dashboard.app-dashboard--page{
