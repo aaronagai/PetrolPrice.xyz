@@ -1550,7 +1550,15 @@ function populateAppDashboardCountryMenu() {
     const label = document.createElement('span');
     label.className = 'app-dashboard-country-option-label';
     label.textContent = COUNTRIES[id].name;
-    appendCountryOptionGlobe(btn);
+    const iso2 = dashboardFlagIso2ForCountryId(id);
+    if (iso2) {
+      const flagEl = document.createElement('span');
+      flagEl.className = 'app-dashboard-country-option-flag fi fi-' + iso2;
+      flagEl.setAttribute('aria-hidden', 'true');
+      btn.appendChild(flagEl);
+    } else {
+      appendCountryOptionGlobe(btn);
+    }
     btn.appendChild(label);
     frag.appendChild(btn);
   });
@@ -1582,8 +1590,22 @@ function wireAppDashboardCountryFilter() {
   const backdrop = document.getElementById('app-dashboard-country-backdrop');
   const handle = document.getElementById('app-dashboard-country-sheet-handle');
   const labelEl = wrap && wrap.querySelector('.app-dashboard-country-trigger-label');
+  const iconEl = wrap && wrap.querySelector('.app-dashboard-country-trigger-icon');
   if (!wrap || !trigger || !menu || !sheet || !backdrop || !labelEl || _dashboardCountryBound) return;
   _dashboardCountryBound = true;
+
+  const GLOBE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
+
+  function setTriggerIcon(iso2) {
+    if (!iconEl) return;
+    if (iso2) {
+      iconEl.innerHTML = '';
+      iconEl.className = 'app-dashboard-country-trigger-icon fi fi-' + iso2;
+    } else {
+      iconEl.className = 'app-dashboard-country-trigger-icon';
+      iconEl.innerHTML = GLOBE_SVG;
+    }
+  }
 
   function applyCountries(ids) {
     const arr = Array.isArray(ids) ? ids : [];
@@ -1594,11 +1616,13 @@ function wireAppDashboardCountryFilter() {
     if (!uniq.length) {
       wrap.setAttribute('data-countries', '');
       labelEl.textContent = 'All countries';
+      setTriggerIcon(null);
       persistDashboardCountryIds([]);
       syncDashboardCountrySheetSelection([]);
     } else {
       wrap.setAttribute('data-countries', uniq.join(','));
       labelEl.textContent = uniq.length === 1 ? COUNTRIES[uniq[0]].name : `${uniq.length} countries`;
+      setTriggerIcon(uniq.length === 1 ? dashboardFlagIso2ForCountryId(uniq[0]) : null);
       persistDashboardCountryIds(uniq);
       syncDashboardCountrySheetSelection(uniq);
     }
@@ -3984,6 +4008,8 @@ async function loadAndRenderAppDashboard() {
   wireAppDashboardColumnHeaders();
   wireAppDashboardRegionSearch();
   wireAppDashboardPullToRefresh();
+  populateAppDashboardCountryMenu();
+  wireAppDashboardCountryFilter();
   hideDashboardSearchSuggestions();
   tbody.innerHTML = '';
   if (statusEl) statusEl.textContent = 'Loading…';
@@ -3993,8 +4019,6 @@ async function loadAndRenderAppDashboard() {
       loadAppCurrencyRates().catch(() => {}),
       preloadDashboardCaches(),
     ]);
-    populateAppDashboardCountryMenu();
-    wireAppDashboardCountryFilter();
     const list = await buildSearchRegionsList();
     _dashboardDataCache = { list, caches };
     renderAppDashboardTbody();
@@ -4011,11 +4035,5 @@ async function loadAndRenderAppDashboard() {
     tbody.innerHTML =
       '<tr><td colspan="4" class="app-dashboard-td app-dashboard-td--err">Could not load prices. Check connection and try again.</td></tr>';
     if (statusEl) statusEl.textContent = '';
-    try {
-      populateAppDashboardCountryMenu();
-    } catch (_) {}
-    try {
-      wireAppDashboardCountryFilter();
-    } catch (_) {}
   }
 }

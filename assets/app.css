@@ -1960,6 +1960,24 @@
     .app-dashboard-sort-trigger-icon svg{
       display: block;
     }
+    .app-dashboard-country-trigger-icon{
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      margin-right: 5px;
+      color: var(--metric-k);
+    }
+    .app-dashboard-country-trigger-icon svg{
+      display: block;
+    }
+    .app-dashboard-country-trigger-icon.fi{
+      width: 1.2em;
+      height: 0.9em;
+      margin-right: 5px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
     .app-dashboard-sort-trigger-label,
     .app-dashboard-country-trigger-label,
     .app-dashboard-fuel-trigger-label{
