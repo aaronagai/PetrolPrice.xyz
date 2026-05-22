@@ -1201,8 +1201,8 @@ function dashboardFlagIso2ForCountryId(countryId) {
 
 const DASHBOARD_SORT_DISPLAY_LABELS = {
   default: 'Default order',
-  region_az: 'Region A–Z',
-  region_za: 'Region Z–A',
+  region_az: 'Market A–Z',
+  region_za: 'Market Z–A',
   price_low: 'Price: low to high',
   price_high: 'Price: high to low',
   change_high: 'Change %: highest first',
@@ -1504,18 +1504,26 @@ function populateAppDashboardCountryMenu() {
   if (!menu) return;
 
   const frag = document.createDocumentFragment();
+  function appendCountryOptionGlobe(parent) {
+    const icon = document.createElement('span');
+    icon.className = 'app-dashboard-country-option-flag app-dashboard-country-option-flag--globe';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path>' +
+      '<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
+    parent.appendChild(icon);
+  }
+
   const allBtn = document.createElement('button');
   allBtn.type = 'button';
   allBtn.setAttribute('role', 'option');
   allBtn.className = 'app-dashboard-country-option app-dashboard-country-option--all';
   allBtn.setAttribute('data-country', '');
-  const allSpacer = document.createElement('span');
-  allSpacer.className = 'app-dashboard-country-option-flag app-dashboard-country-option-flag--spacer';
-  allSpacer.setAttribute('aria-hidden', 'true');
   const allLabel = document.createElement('span');
   allLabel.className = 'app-dashboard-country-option-label';
   allLabel.textContent = 'All countries';
-  allBtn.appendChild(allSpacer);
+  appendCountryOptionGlobe(allBtn);
   allBtn.appendChild(allLabel);
   frag.appendChild(allBtn);
 
@@ -1539,18 +1547,10 @@ function populateAppDashboardCountryMenu() {
     btn.setAttribute('role', 'option');
     btn.className = 'app-dashboard-country-option';
     btn.setAttribute('data-country', String(id));
-    const iso2 = dashboardFlagIso2ForCountryId(id);
-    const flag = document.createElement('span');
-    flag.setAttribute('aria-hidden', 'true');
-    if (iso2) {
-      flag.className = `app-dashboard-country-option-flag fi fi-${iso2} fis`;
-    } else {
-      flag.className = 'app-dashboard-country-option-flag app-dashboard-country-option-flag--placeholder';
-    }
     const label = document.createElement('span');
     label.className = 'app-dashboard-country-option-label';
     label.textContent = COUNTRIES[id].name;
-    btn.appendChild(flag);
+    appendCountryOptionGlobe(btn);
     btn.appendChild(label);
     frag.appendChild(btn);
   });
@@ -2100,8 +2100,21 @@ function compareDashboardSortRows(a, b, mode) {
   if (mode === 'default') return tie;
   const la = String(a.displayLabel != null ? a.displayLabel : a.row.label || '');
   const lb = String(b.displayLabel != null ? b.displayLabel : b.row.label || '');
-  if (mode === 'region_az') return la.localeCompare(lb, undefined, { sensitivity: 'base' }) || tie;
-  if (mode === 'region_za') return lb.localeCompare(la, undefined, { sensitivity: 'base' }) || tie;
+  if (mode === 'region_az' || mode === 'region_za') {
+    const ca = String(a.displayCountry != null ? a.displayCountry : '');
+    const cb = String(b.displayCountry != null ? b.displayCountry : '');
+    const ra = String(a.displayRegion != null ? a.displayRegion : '');
+    const rb = String(b.displayRegion != null ? b.displayRegion : '');
+    if (ca || cb) {
+      const cmp =
+        ca.localeCompare(cb, undefined, { sensitivity: 'base' }) ||
+        ra.localeCompare(rb, undefined, { sensitivity: 'base' });
+      return mode === 'region_az' ? cmp || tie : -cmp || tie;
+    }
+    return mode === 'region_az'
+      ? la.localeCompare(lb, undefined, { sensitivity: 'base' }) || tie
+      : lb.localeCompare(la, undefined, { sensitivity: 'base' }) || tie;
+  }
   if (mode === 'price_low') {
     const av = a.usdSort;
     const bv = b.usdSort;
@@ -2209,12 +2222,24 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
   let enriched = rowJobs.map((job, originalIndex) => {
     const { row, preset } = job;
     const meta = dashboardFuelMetaForRow(row, preset);
-    const displayLabel = dashboardRowDisplayLabel(row, preset);
+    const parts = dashboardRowDisplayParts(row);
+    const displayLabel = `${parts.country} ${parts.region}`.trim();
     const series = dashboardFilterSeries(row, caches);
     const st = dashboardRowStats(series, meta.key, meta.sym, meta.dec, row.countryId);
     const usdSort = dashboardLatestUsdForSort(series, meta.key, meta.sym);
     const pctSort = dashboardPctForPeriod(st, getDashboardPeriodKey());
-    return { row, originalIndex, st, usdSort, pctSort, displayLabel, priceKey: meta.key, preset };
+    return {
+      row,
+      originalIndex,
+      st,
+      usdSort,
+      pctSort,
+      displayCountry: parts.country,
+      displayRegion: parts.region,
+      displayLabel,
+      priceKey: meta.key,
+      preset,
+    };
   });
   enriched = enriched.filter((e) => dashboardRowHasUsdSpot(e.st));
   enriched = enriched.filter((e) => e.preset !== 'entry' || !dashboardEntryExcludedPriceKey(e.priceKey));
@@ -2243,7 +2268,8 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
   const norm = String(searchNorm || '').trim().toLowerCase();
   if (norm) {
     enriched = enriched.filter(function (e) {
-      const lab = String(e.displayLabel != null ? e.displayLabel : e.row.label || '').toLowerCase();
+      const lab = `${e.displayCountry || ''} ${e.displayRegion || ''} ${e.displayLabel || e.row.label || ''}`
+        .toLowerCase();
       return lab.includes(norm);
     });
   }
@@ -2283,18 +2309,30 @@ function buildAppMapSearchSuggestionEnrichedRows(searchNorm) {
   let enriched = rowJobs.map((job, originalIndex) => {
     const { row, preset } = job;
     const meta = dashboardFuelMetaForRow(row, preset);
-    const displayLabel = dashboardRowDisplayLabel(row, preset);
+    const parts = dashboardRowDisplayParts(row);
+    const displayLabel = `${parts.country} ${parts.region}`.trim();
     const series = dashboardFilterSeries(row, caches);
     const st = dashboardRowStats(series, meta.key, meta.sym, meta.dec, row.countryId);
     const usdSort = dashboardLatestUsdForSort(series, meta.key, meta.sym);
-    return { row, originalIndex, st, usdSort, displayLabel, priceKey: meta.key, preset };
+    return {
+      row,
+      originalIndex,
+      st,
+      usdSort,
+      displayCountry: parts.country,
+      displayRegion: parts.region,
+      displayLabel,
+      priceKey: meta.key,
+      preset,
+    };
   });
   enriched = enriched.filter((e) => dashboardRowHasUsdSpot(e.st));
   enriched = enriched.filter((e) => e.preset !== 'entry' || !dashboardEntryExcludedPriceKey(e.priceKey));
   const norm = String(searchNorm || '').trim().toLowerCase();
   if (norm) {
     enriched = enriched.filter(function (e) {
-      const lab = String(e.displayLabel != null ? e.displayLabel : e.row.label || '').toLowerCase();
+      const lab = `${e.displayCountry || ''} ${e.displayRegion || ''} ${e.displayLabel || e.row.label || ''}`
+        .toLowerCase();
       return lab.includes(norm);
     });
   }
@@ -2471,19 +2509,20 @@ function renderDashboardSearchFilteredList() {
   if (!slice.length) {
     const empty = document.createElement('div');
     empty.className = 'app-dashboard-search-suggest-empty';
-    empty.textContent = 'No regions match your search';
+    empty.textContent = 'No markets match your search';
     listEl.appendChild(empty);
     return;
   }
   slice.forEach(function (e) {
-    const labelText = String(e.displayLabel != null ? e.displayLabel : e.row.label || '');
+    const country = String(e.displayCountry != null ? e.displayCountry : '');
+    const region = String(e.displayRegion != null ? e.displayRegion : '');
     const sub = DASHBOARD_FUEL_DISPLAY_LABELS[e.preset] || '';
     const rowKey = dashboardEnrichedRowKey(e);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'app-dashboard-search-suggest-item';
     btn.setAttribute('data-dashboard-row-key', rowKey);
-    btn.setAttribute('aria-label', 'Filter table to ' + labelText);
+    btn.setAttribute('aria-label', 'Filter table to ' + country + ', ' + region);
 
     const left = document.createElement('div');
     left.className = 'app-dashboard-search-suggest-item-main';
@@ -2497,10 +2536,7 @@ function renderDashboardSearchFilteredList() {
     }
     const textWrap = document.createElement('div');
     textWrap.className = 'app-dashboard-search-suggest-text';
-    const prim = document.createElement('div');
-    prim.className = 'app-dashboard-search-suggest-primary';
-    prim.textContent = labelText;
-    textWrap.appendChild(prim);
+    textWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
     if (sub) {
       const sec = document.createElement('div');
       sec.className = 'app-dashboard-search-suggest-sub';
@@ -2659,14 +2695,15 @@ function renderDashboardSearchSuggestions() {
       return;
     }
     rows.forEach(function (e) {
-      const labelText = String(e.displayLabel != null ? e.displayLabel : e.row.label || '');
+      const country = String(e.displayCountry != null ? e.displayCountry : '');
+      const region = String(e.displayRegion != null ? e.displayRegion : '');
       const sub = DASHBOARD_FUEL_DISPLAY_LABELS[e.preset] || '';
       const rowKey = dashboardEnrichedRowKey(e);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'app-dashboard-search-suggest-item';
       btn.setAttribute('data-dashboard-row-key', rowKey);
-      btn.setAttribute('aria-label', `Filter table to ${labelText}`);
+      btn.setAttribute('aria-label', `Filter table to ${country}, ${region}`);
 
       const left = document.createElement('div');
       left.className = 'app-dashboard-search-suggest-item-main';
@@ -2680,10 +2717,7 @@ function renderDashboardSearchSuggestions() {
       }
       const textWrap = document.createElement('div');
       textWrap.className = 'app-dashboard-search-suggest-text';
-      const prim = document.createElement('div');
-      prim.className = 'app-dashboard-search-suggest-primary';
-      prim.textContent = labelText;
-      textWrap.appendChild(prim);
+      textWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
       if (sub) {
         const sec = document.createElement('div');
         sec.className = 'app-dashboard-search-suggest-sub';
@@ -2756,7 +2790,7 @@ function wireAppDashboardRegionSearch() {
     const baseRows = buildAppMapSearchSuggestionEnrichedRows('');
     const hit = baseRows.find((x) => dashboardEnrichedRowKey(x) === key);
     const labelText = hit
-      ? String(hit.displayLabel != null ? hit.displayLabel : hit.row.label || '')
+      ? [hit.displayCountry, hit.displayRegion].filter(Boolean).join(' - ')
       : '';
     if (input && labelText) input.value = labelText;
     hideDashboardSearchSuggestions();
@@ -2926,15 +2960,17 @@ function renderAppDashboardTbody() {
   enriched.sort((a, b) => compareDashboardSortRows(a, b, sortMode));
 
   enriched.forEach((item, displayIdx) => {
-    const { row, st, displayLabel } = item;
+    const { row, st, displayCountry, displayRegion, displayLabel } = item;
     const tr = document.createElement('tr');
     tr.className = 'app-dashboard-row';
     tr.dataset.dashboardRowKey = dashboardEnrichedRowKey(item);
     tr.tabIndex = 0;
     tr.setAttribute('role', 'button');
-    const labelText = String(displayLabel != null ? displayLabel : row.label || '');
-    if (labelText) tr.setAttribute('aria-label', `Open details for ${labelText}`);
-    const detailItem = { row, st, displayLabel: labelText, priceKey: item.priceKey };
+    const country = String(displayCountry != null ? displayCountry : '');
+    const region = String(displayRegion != null ? displayRegion : '');
+    const ariaLabel = country && region ? `${country}, ${region}` : String(displayLabel != null ? displayLabel : row.label || '');
+    if (ariaLabel) tr.setAttribute('aria-label', `Open details for ${ariaLabel}`);
+    const detailItem = { row, st, displayLabel: ariaLabel, priceKey: item.priceKey };
     const activate = function () {
       try {
         dashboardOpenDetailSheet(detailItem);
@@ -2963,11 +2999,8 @@ function renderAppDashboardTbody() {
       flagEl.className = 'app-dashboard-flag app-dashboard-flag--placeholder';
       flagEl.dataset.countryId = String(row.countryId != null ? row.countryId : '');
     }
-    const regionLabel = document.createElement('span');
-    regionLabel.className = 'app-dashboard-region-label';
-    regionLabel.textContent = labelText;
     regionWrap.appendChild(flagEl);
-    regionWrap.appendChild(regionLabel);
+    regionWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
     tdName.appendChild(regionWrap);
     const tdPrice = document.createElement('td');
     tdPrice.className = 'app-dashboard-td app-dashboard-td--price';
@@ -2986,9 +3019,8 @@ function renderAppDashboardTbody() {
   if (statusEl) {
     const shown = enriched.length;
     const searchFrag = regionSearchText ? ` · matching "${regionSearchText}"` : '';
-    const unit = dashboardPriceUnitLabel(countryFilterIds, enriched);
-    const unitNote = unit === 'USD/gal' ? ' · prices USD/gal' : ' · prices USD/L (USA per gal)';
-    statusEl.textContent = `${shown} regions · ${countryStatus} · ${fuelLabel} · sort: ${sortLabel}${searchFrag}${unitNote} · sheet/API columns vary by market`;
+    const unitNote = ' · prices USD';
+    statusEl.textContent = `${shown} markets · ${countryStatus} · ${fuelLabel} · sort: ${sortLabel}${searchFrag}${unitNote} · sheet/API columns vary by market`;
   }
   if (_dashboardSearchSuggestionsOpen) {
     try {
@@ -3544,16 +3576,36 @@ function dashboardRegionOrProviderPart(row) {
   return 'National';
 }
 
-/** `Malaysia - Semenanjung (RON95)` — reflects chosen petrol type (entry / mid / premium / diesel). */
-function dashboardRowDisplayLabel(row, fuelPreset) {
-  const country = dashboardCountryName(+row.countryId);
-  const place = dashboardRegionOrProviderPart(row);
-  const meta = dashboardFuelMetaForRow(row, fuelPreset);
-  const ft = dashboardFuelTypeShortLabel(meta.key, row.countryId);
-  if (+row.countryId === 801 || +row.countryId === 802) {
-    return `${country} (${ft})`;
+/** Country + sub-region lines for the Region column (fuel tier is in the toolbar). */
+function dashboardRowDisplayParts(row) {
+  const cid = +row.countryId;
+  if (cid === 801 || cid === 802) {
+    return { country: 'Australia', region: dashboardCountryName(cid) };
   }
-  return `${country} - ${place} (${ft})`;
+  return {
+    country: dashboardCountryName(cid),
+    region: dashboardRegionOrProviderPart(row),
+  };
+}
+
+/** Flat label for search, sort fallback, and filter matching. */
+function dashboardRowDisplayLabel(row, _fuelPreset) {
+  const { country, region } = dashboardRowDisplayParts(row);
+  return `${country} ${region}`.trim();
+}
+
+function dashboardBuildRegionLabelEl(country, region) {
+  const wrap = document.createElement('div');
+  wrap.className = 'app-dashboard-region-label';
+  const countryEl = document.createElement('span');
+  countryEl.className = 'app-dashboard-region-country';
+  countryEl.textContent = country || '';
+  const regionEl = document.createElement('span');
+  regionEl.className = 'app-dashboard-region-place';
+  regionEl.textContent = region || '';
+  wrap.appendChild(countryEl);
+  wrap.appendChild(regionEl);
+  return wrap;
 }
 
 /** Dashboard spot column: USD/L (USA rows → USD/gal). `decimals` unused but kept for callers. */
@@ -3568,26 +3620,11 @@ function dashboardFormatSpot(sym, value, decimals, countryId) {
   return `$${formatNumberCommas(x * m, 2, 2)}/L`;
 }
 
-function dashboardPriceUnitLabel(countryFilterIds, enriched) {
-  if (countryFilterIds != null && countryFilterIds.length === 1 && +countryFilterIds[0] === 840) {
-    return 'USD/gal';
-  }
-  if (enriched && enriched.length) {
-    const hasUs = enriched.some((e) => +e.row.countryId === 840);
-    const hasOther = enriched.some((e) => +e.row.countryId !== 840);
-    if (hasUs && !hasOther) return 'USD/gal';
-  }
-  return 'USD/L';
-}
-
-function syncDashboardPriceColumnHeader(countryFilterIds, enriched) {
-  const unit = dashboardPriceUnitLabel(countryFilterIds, enriched);
+function syncDashboardPriceColumnHeader(_countryFilterIds, _enriched) {
   const col = document.getElementById('app-dashboard-th-price-col');
   const btn = document.getElementById('app-dashboard-th-price');
-  if (col) {
-    col.title = unit === 'USD/gal' ? 'Price (USD per gallon)' : 'Price (USD per litre)';
-  }
-  if (btn) btn.textContent = unit;
+  if (col) col.title = 'Price';
+  if (btn) btn.textContent = 'Price';
 }
 
 function dashboardFilterSeries(row, c) {

@@ -20,7 +20,7 @@
   />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=222" />
+  <link rel="stylesheet" href="assets/app.css?v=236" />
   <script>
     /**
      * iPhone Safari: let the page extend behind the floating URL bar (large viewport, 100lvh).
@@ -82,7 +82,7 @@
         type="button"
         id="app-dashboard-region-search-open"
         class="app-topbar-icon-btn"
-        aria-label="Search regions"
+        aria-label="Search markets"
         aria-haspopup="dialog"
         aria-controls="app-dashboard-region-search-sheet"
         aria-expanded="false"
@@ -155,7 +155,7 @@
         </div>
       </div>
       <div class="app-dashboard-table-outer">
-        <table class="app-dashboard-table" aria-label="All regions and prices">
+        <table class="app-dashboard-table" aria-label="All markets and prices">
           <thead>
             <tr>
               <th class="app-dashboard-th app-dashboard-th--rank">#</th>
@@ -164,16 +164,16 @@
                   type="button"
                   class="app-dashboard-col-head-btn"
                   id="app-dashboard-th-region"
-                  aria-label="Sort by region, A to Z or Z to A"
+                  aria-label="Sort by market, A to Z or Z to A"
                 >
-                  Region
+                  Market
                 </button>
               </th>
               <th
                 class="app-dashboard-th app-dashboard-th--price app-dashboard-th--sortable"
                 id="app-dashboard-th-price-col"
                 scope="col"
-                title="Price (USD per litre)"
+                title="Price"
               >
                 <button
                   type="button"
@@ -181,7 +181,7 @@
                   id="app-dashboard-th-price"
                   aria-label="Sort by price, high to low or low to high"
                 >
-                  USD/L
+                  Price
                 </button>
               </th>
               <th
@@ -211,6 +211,17 @@
         </table>
       </div>
       <p class="app-dashboard-foot" id="app-dashboard-status" aria-live="polite"></p>
+      <footer class="site-footer site-footer--dashboard" aria-label="Site footer">
+        <div class="footer-row footer-row-top">
+          <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+          <nav class="footer-nav-primary" aria-label="Footer">
+            <a href="about/">About</a>
+            <a href="careers/">Careers</a>
+            <a href="investors/">Investors</a>
+            <a href="faq/">FAQ</a>
+          </nav>
+        </div>
+      </footer>
     </div>
 
     <div
@@ -224,13 +235,13 @@
         class="app-dashboard-bottom-sheet-backdrop"
         id="app-dashboard-region-search-sheet-backdrop"
         tabindex="-1"
-        aria-label="Close region search"
+        aria-label="Close market search"
       ></button>
       <div
         class="app-dashboard-region-search-sheet-panel app-dashboard-bottom-sheet-panel"
         role="dialog"
         aria-modal="true"
-        aria-label="Region search"
+        aria-label="Market search"
       >
         <div class="app-dashboard-bottom-sheet-handle app-search-sheet-drag-handle" role="button" tabindex="0" aria-label="Drag down to close search">
           <span class="app-dashboard-bottom-sheet-handle-bar" aria-hidden="true"></span>
@@ -245,16 +256,16 @@
               id="app-dashboard-region-search"
               class="app-dashboard-search-input"
               type="search"
-              placeholder="Search regions…"
+              placeholder="Search markets…"
               autocomplete="off"
               spellcheck="false"
-              aria-label="Search regions by name"
+              aria-label="Search markets by name"
             />
           </div>
         </div>
         <div class="app-dashboard-region-search-sheet-scroll">
           <div id="app-dashboard-region-search-sheet-buckets">
-            <div id="app-dashboard-search-suggestions" class="app-dashboard-search-suggestions" aria-label="Featured regions">
+            <div id="app-dashboard-search-suggestions" class="app-dashboard-search-suggestions" aria-label="Featured markets">
               <section class="app-dashboard-search-suggest-section" data-suggest-section="cheapest" aria-label="Cheapest spot prices">
                 <div class="app-dashboard-search-suggest-head">
                   <span class="app-dashboard-search-suggest-title">Cheapest</span>
@@ -276,7 +287,7 @@
             </div>
             <div id="app-dashboard-search-filtered-wrap" class="app-dashboard-search-filtered-wrap" hidden>
               <div class="app-dashboard-search-suggest-head">
-                <span class="app-dashboard-search-suggest-title">Matching regions</span>
+                <span class="app-dashboard-search-suggest-title">Matching markets</span>
               </div>
               <div id="app-dashboard-search-filtered-list" class="app-dashboard-search-suggest-list" role="list"></div>
             </div>
@@ -379,8 +390,8 @@
         <h2 id="app-dashboard-sort-sheet-title" class="app-dashboard-sort-sheet-title app-dashboard-bottom-sheet-title">Sort By</h2>
         <div id="app-dashboard-sort-menu" class="app-dashboard-sort-sheet-list app-dashboard-bottom-sheet-list" role="listbox" aria-labelledby="app-dashboard-sort-sheet-title">
           <button type="button" role="option" class="app-dashboard-sort-option" data-sort="default">Default order</button>
-          <button type="button" role="option" class="app-dashboard-sort-option" data-sort="region_az">Region A–Z</button>
-          <button type="button" role="option" class="app-dashboard-sort-option" data-sort="region_za">Region Z–A</button>
+          <button type="button" role="option" class="app-dashboard-sort-option" data-sort="region_az">Market A–Z</button>
+          <button type="button" role="option" class="app-dashboard-sort-option" data-sort="region_za">Market Z–A</button>
           <button type="button" role="option" class="app-dashboard-sort-option" data-sort="price_low">Price: low to high</button>
           <button type="button" role="option" class="app-dashboard-sort-option" data-sort="price_high">Price: high to low</button>
           <button type="button" role="option" class="app-dashboard-sort-option" data-sort="change_high">Change %: highest first</button>
@@ -457,11 +468,11 @@
       >
         <span class="app-dashboard-bottom-sheet-handle-bar" aria-hidden="true"></span>
       </div>
-      <h2 id="app-dashboard-detail-sheet-title" class="app-dashboard-detail-sheet-sr-title" hidden>Region details</h2>
+      <h2 id="app-dashboard-detail-sheet-title" class="app-dashboard-detail-sheet-sr-title" hidden>Market details</h2>
       <iframe
         id="app-dashboard-detail-frame"
         class="app-dashboard-detail-frame"
-        title="Region details"
+        title="Market details"
         loading="lazy"
         referrerpolicy="same-origin"
       ></iframe>
@@ -510,7 +521,7 @@
 
   <script src="assets/config.js?v=sheet-1lMorb5F-markets8"></script>
   <script src="assets/utils.js?v=sheet-1lMorb5F-markets8"></script>
-  <script src="assets/app-dashboard-core.js?v=173"></script>
+  <script src="assets/app-dashboard-core.js?v=179"></script>
   <script src="assets/app-settings.js?v=124"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {

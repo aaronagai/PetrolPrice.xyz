@@ -122,15 +122,17 @@
       min-height: 100dvh;
       min-height: -webkit-fill-available;
       overscroll-behavior: none;
+      /* Safe area + extra clearance so the wordmark clears Dynamic Island / notch. */
+      --ppx-header-top-pad: calc(env(safe-area-inset-top, 0px) + 12px);
       /* Wordmark row + .app-dashboard-top padding — used to cap search pull-up height. */
       --ppx-top-chrome-block: calc(
-        max(10px, env(safe-area-inset-top, 0px)) + 16px + max(40px, var(--header-lockup-logo-height))
+        var(--ppx-header-top-pad) + 16px + max(40px, var(--header-lockup-logo-height))
       );
     }
     @media (max-width: 639px) {
       body.ppx-shell{
         --ppx-top-chrome-block: calc(
-          max(10px, env(safe-area-inset-top, 0px)) + 16px + max(40px, var(--header-lockup-logo-height-sm))
+          var(--ppx-header-top-pad) + 16px + max(40px, var(--header-lockup-logo-height-sm))
         );
       }
     }
@@ -1521,6 +1523,7 @@
       --ppx-dsh-fs-suggest: 1.125rem;
       --ppx-dsh-fs-suggest-sub: 1rem;
       --ppx-dsh-fs-suggest-val: 1.0625rem;
+      --ppx-dsh-flag-size: 24px;
       --ppx-dsh-page-inset: 20px;
       position: fixed;
       inset: 0;
@@ -1544,7 +1547,7 @@
         --ppx-dsh-page-inset: 48px;
       }
     }
-    /* Standalone dashboard.html — document flow (not fixed) so iOS Safari paints behind URL bar */
+    /* Standalone dashboard.html — one scroll surface (wordmark + table); not fixed top chrome. */
     .app-dashboard.app-dashboard--page{
       position: relative;
       inset: auto;
@@ -1560,9 +1563,25 @@
       width: 100%;
       height: 100%;
       max-height: none;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
+    }
+    .app-dashboard.app-dashboard--page::-webkit-scrollbar{
+      width: 6px;
+    }
+    .app-dashboard.app-dashboard--page::-webkit-scrollbar-thumb{
+      background: var(--scroll-thumb);
+      border-radius: 999px;
+    }
+    .app-dashboard.app-dashboard--page::-webkit-scrollbar-track{
+      background: transparent;
     }
 
     /* Light mode: CoinGecko-style list — white canvas, slate chrome, cool gray controls */
@@ -1644,19 +1663,29 @@
     .app-dashboard-top{
       flex-shrink: 0;
       position: relative;
-      z-index: 220;
+      z-index: 1;
       display: flex;
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: max(10px, env(safe-area-inset-top, 0px)) var(--ppx-dsh-page-inset) 16px;
+      padding: var(--ppx-header-top-pad) var(--ppx-dsh-page-inset) 16px;
       padding-left: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
       padding-right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
       background: var(--bg);
     }
     .app-dashboard-top .app-topbar-icon-btn{
       flex-shrink: 0;
+      box-shadow:
+        0 2px 4px rgba(15, 23, 42, 0.1),
+        0 6px 16px rgba(15, 23, 42, 0.14);
+    }
+    @media (prefers-color-scheme: dark) {
+      .app-dashboard-top .app-topbar-icon-btn{
+        box-shadow:
+          0 2px 6px rgba(0, 0, 0, 0.35),
+          0 8px 22px rgba(0, 0, 0, 0.42);
+      }
     }
     .app-dashboard-top-brand-row{
       display: flex;
@@ -1718,25 +1747,36 @@
       z-index: auto;
     }
     .app-dashboard-scroll{
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
-      overflow: auto;
-      -webkit-overflow-scrolling: touch;
+      overflow: visible;
       padding: 0;
-      /* Desktop: modest scroll end inset; mobile Safari override below. */
-      scroll-padding-bottom: 12px;
-      scrollbar-width: thin;
-      scrollbar-color: var(--scroll-thumb) transparent;
+      padding-bottom: 0;
     }
-    /* Mobile Safari: let rows scroll all the way behind the floating URL bar — no fat
-       padding-bottom (that would paint empty page-bg under the bar). scroll-padding-bottom
-       only affects focus / keyboard scroll math, not painted layout, so the last row
-       stays focusable above the bar. */
+    .app-dashboard .site-footer--dashboard{
+      flex-shrink: 0;
+      margin-top: 8px;
+      padding: 32px var(--ppx-dsh-page-inset) max(32px, calc(20px + env(safe-area-inset-bottom, 0px)));
+      padding-left: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
+      background: var(--bg);
+      --footer-rule: color-mix(in srgb, var(--line) 72%, var(--bg));
+    }
     @media (max-width: 639px) {
-      body.ppx-shell--dashboard .app-dashboard-scroll{
-        padding-bottom: env(safe-area-inset-bottom, 0px);
+      .app-dashboard .site-footer--dashboard{
+        padding-bottom: calc(
+          var(--ppx-safari-bottom-inset, 60px) + env(safe-area-inset-bottom, 0px) + 24px
+        );
+      }
+    }
+    body.ppx-shell--dashboard .app-dashboard.app-dashboard--page{
+      scroll-padding-bottom: max(48px, calc(24px + env(safe-area-inset-bottom, 0px)));
+    }
+    /* Mobile Safari: extra scroll room above the floating URL bar. */
+    @media (max-width: 639px) {
+      body.ppx-shell--dashboard .app-dashboard.app-dashboard--page{
         scroll-padding-bottom: calc(
-          var(--ppx-safari-bottom-inset, 60px) + env(safe-area-inset-bottom, 0px)
+          var(--ppx-safari-bottom-inset, 60px) + env(safe-area-inset-bottom, 0px) + 24px
         );
       }
     }
@@ -1750,16 +1790,6 @@
           );
         }
       }
-    }
-    .app-dashboard-scroll::-webkit-scrollbar{
-      width: 6px;
-    }
-    .app-dashboard-scroll::-webkit-scrollbar-thumb{
-      background: var(--scroll-thumb);
-      border-radius: 999px;
-    }
-    .app-dashboard-scroll::-webkit-scrollbar-track{
-      background: transparent;
     }
     .app-dashboard-search-suggestions{
       margin-top: 2px;
@@ -1821,13 +1851,10 @@
     .app-dashboard-search-suggest-item-main{
       display: flex;
       flex-direction: row;
-      align-items: flex-start;
+      align-items: center;
       gap: 8px;
       min-width: 0;
       flex: 1 1 auto;
-    }
-    .app-dashboard-search-suggest-item-main .app-dashboard-flag{
-      margin-top: 0.2em;
     }
     .app-dashboard-search-suggest-text{
       min-width: 0;
@@ -2121,34 +2148,22 @@
       min-width: 24px;
       min-height: 24px;
       aspect-ratio: 1;
-      border-radius: 50%;
-      overflow: hidden;
       box-sizing: border-box;
     }
-    /* flag-icons `.fi.fis` sets `width: 1em` (beats single class); lock a square box + circle clip */
-    .app-dashboard-country-option-flag.fi{
-      display: block;
-      line-height: 0;
-      width: 24px;
-      height: 24px;
-      min-width: 24px;
-      min-height: 24px;
-      background-size: cover;
-      background-position: 50% 50%;
-    }
-    .app-dashboard-country-option-flag.fi::before{
-      display: none;
-    }
-    .app-dashboard-country-option-flag--spacer{
+    .app-dashboard-country-option-flag--globe{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: color-mix(in srgb, var(--muted) 50%, var(--text));
+      background: color-mix(in srgb, var(--muted) 28%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
       pointer-events: none;
     }
-    .app-dashboard-country-option-flag--placeholder{
-      background: color-mix(in srgb, var(--muted) 35%, var(--surface));
-      border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
-    }
     @media (prefers-color-scheme: dark) {
-      .app-dashboard-country-option-flag--placeholder{
-        background: rgba(255, 255, 255, 0.12);
+      .app-dashboard-country-option-flag--globe{
+        color: rgba(255, 255, 255, 0.72);
+        background: rgba(255, 255, 255, 0.1);
         border-color: rgba(255, 255, 255, 0.14);
       }
     }
@@ -2464,6 +2479,23 @@
       border-spacing: 0;
       font-size: var(--ppx-dsh-fs-table);
     }
+    .app-dashboard-table thead th{
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: var(--bg);
+      box-shadow: 0 1px 0 var(--hairline);
+    }
+    .app-dashboard-table thead th::after{
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 6px;
+      pointer-events: none;
+      background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 88%, transparent), transparent);
+    }
     .app-dashboard-th{
       text-align: left;
       padding: 6px 3px;
@@ -2534,6 +2566,14 @@
       text-align: right;
       min-width: 0;
       width: 32%;
+      padding-right: 6px;
+    }
+    .app-dashboard-th--chg.app-dashboard-th--period .app-dashboard-period-head{
+      width: 100%;
+      justify-content: flex-end;
+    }
+    .app-dashboard-th--chg.app-dashboard-th--period .app-dashboard-period-dropdown{
+      margin-left: auto;
     }
     .app-dashboard-table tbody{
       position: relative;
@@ -2647,19 +2687,17 @@
     }
     .app-dashboard-region-cell{
       display: flex;
-      align-items: flex-start;
-      gap: 4px;
+      align-items: center;
+      gap: 8px;
       min-width: 0;
     }
     .app-dashboard-flag{
       flex-shrink: 0;
-      align-self: center;
-      width: 18px;
-      height: 18px;
-      min-width: 18px;
-      min-height: 18px;
+      width: var(--ppx-dsh-flag-size);
+      height: var(--ppx-dsh-flag-size);
+      min-width: var(--ppx-dsh-flag-size);
+      min-height: var(--ppx-dsh-flag-size);
       aspect-ratio: 1;
-      margin-top: 0.1em;
       border-radius: 50%;
       overflow: hidden;
       box-sizing: border-box;
@@ -2667,10 +2705,10 @@
     .app-dashboard-flag.fi{
       display: block;
       line-height: 0;
-      width: 18px;
-      height: 18px;
-      min-width: 18px;
-      min-height: 18px;
+      width: var(--ppx-dsh-flag-size);
+      height: var(--ppx-dsh-flag-size);
+      min-width: var(--ppx-dsh-flag-size);
+      min-height: var(--ppx-dsh-flag-size);
       background-size: cover;
       background-position: 50% 50%;
     }
@@ -2688,14 +2726,34 @@
       }
     }
     .app-dashboard-region-label{
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
       min-width: 0;
       overflow: visible;
       white-space: normal;
-      /* Wrap at word boundaries only; avoid hyphenating mid-word (e.g. "Semenan-jung"). */
       word-break: normal;
       overflow-wrap: break-word;
       hyphens: manual;
-      line-height: 1.25;
+    }
+    .app-dashboard-region-country{
+      font-weight: 600;
+      font-size: inherit;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .app-dashboard-region-place{
+      font-weight: 400;
+      font-size: 0.875em;
+      line-height: 1.2;
+      color: var(--muted);
+    }
+    .app-dashboard-search-suggest-text .app-dashboard-region-label{
+      gap: 1px;
+    }
+    .app-dashboard-search-suggest-text .app-dashboard-region-country{
+      font-weight: 500;
     }
     .app-dashboard-td--price{
       text-align: right;
@@ -2705,9 +2763,11 @@
     }
     .app-dashboard-td--chg{
       text-align: right;
+      padding-right: 6px;
     }
-    .app-dashboard-td .app-dsh-pct{
-      display: inline-block;
+    .app-dashboard-td--chg .app-dsh-pct{
+      display: block;
+      width: 100%;
       text-align: right;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -2738,15 +2798,15 @@
 
     @media (max-width: 639px) {
       .app-dashboard{
-        --ppx-dsh-fs-table: 0.75rem;
-        --ppx-dsh-fs-table-sm: 0.6875rem;
-        --ppx-dsh-fs-th: 0.625rem;
-        --ppx-dsh-fs-th-sm: 0.5625rem;
-        --ppx-dsh-fs-th-rank: 0.5rem;
-        --ppx-dsh-fs-toolbar: 0.75rem;
-        --ppx-dsh-fs-period: 0.625rem;
-        --ppx-dsh-fs-period-sm: 0.5625rem;
-        --ppx-dsh-fs-rank: 0.625rem;
+        --ppx-dsh-fs-table: 0.8125rem;
+        --ppx-dsh-fs-table-sm: 0.75rem;
+        --ppx-dsh-fs-th: 0.6875rem;
+        --ppx-dsh-fs-th-sm: 0.625rem;
+        --ppx-dsh-fs-th-rank: 0.5625rem;
+        --ppx-dsh-fs-toolbar: 0.875rem;
+        --ppx-dsh-fs-period: 0.75rem;
+        --ppx-dsh-fs-period-sm: 0.6875rem;
+        --ppx-dsh-fs-rank: 0.6875rem;
         --ppx-dsh-fs-sheet: 0.875rem;
         --ppx-dsh-fs-sheet-title: 1rem;
         --ppx-dsh-fs-foot: 0.625rem;
@@ -2761,12 +2821,18 @@
         --header-lockup-logo-height: 1rem;
         --header-lockup-logo-height-sm: 0.875rem;
       }
-      .app-dashboard-flag,
-      .app-dashboard-flag.fi{
-        width: 14px;
-        height: 14px;
-        min-width: 14px;
-        min-height: 14px;
+      .app-dashboard{
+        --ppx-dsh-flag-size: 22px;
+      }
+      .app-dashboard-td{
+        padding: 10px 4px;
+      }
+      .app-dashboard-region-country{
+        font-size: 0.875rem;
+        line-height: 1.25;
+      }
+      .app-dashboard-region-place{
+        font-size: 0.8125rem;
       }
     }
 
@@ -2779,7 +2845,7 @@
         padding: 5px 2px;
       }
       .app-dashboard-td{
-        padding: 6px 2px;
+        padding: 9px 3px;
       }
       .app-dashboard-period-btn{
         font-size: var(--ppx-dsh-fs-period-sm);
