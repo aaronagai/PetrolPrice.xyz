@@ -123,7 +123,7 @@
       min-height: -webkit-fill-available;
       overscroll-behavior: none;
       /* Safe area + extra clearance so the wordmark clears Dynamic Island / notch. */
-      --ppx-header-top-pad: calc(env(safe-area-inset-top, 0px) + 12px);
+      --ppx-header-top-pad: calc(env(safe-area-inset-top, 0px) + 24px);
       /* Wordmark row + .app-dashboard-top padding — used to cap search pull-up height. */
       --ppx-top-chrome-block: calc(
         var(--ppx-header-top-pad) + 16px + max(40px, var(--header-lockup-logo-height))
@@ -147,7 +147,13 @@
     html:has(body.ppx-shell--dashboard){
       height: 100lvh;
       min-height: 100lvh;
+      /* overflow:clip (not hidden) avoids creating a scroll container on the root,
+         letting iOS Safari recognise the inner app-dashboard--page div as the scroll
+         surface so the floating URL bar properly collapses on scroll.
+         Fallback: overflow:hidden for pre-Safari-16 (no Dynamic Island hardware). */
       overflow: hidden;
+      overflow: clip;
+      overscroll-behavior: none;
       background: var(--bg);
       --ppx-safari-bottom-inset: 60px;
     }
