@@ -21,8 +21,8 @@
   <meta property="og:site_name" content="petrolprice.xyz" />
   <link rel="preconnect" href="/" crossorigin />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
-  <link rel="preload" href="/assets/shared.min.css?v=256" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=256" as="style" />
+  <link rel="preload" href="/assets/shared.min.css?v=257" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=257" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -296,8 +296,8 @@
       body { font-size: 14px; }
     }
   </style>
-  <link rel="stylesheet" href="assets/shared.min.css?v=256" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/shared.min.css?v=256" /></noscript>
+  <link rel="stylesheet" href="assets/shared.min.css?v=257" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/shared.min.css?v=257" /></noscript>
   <link
     rel="stylesheet"
     href="assets/vendor/flag-icons/css/flag-icons.min.css"
@@ -305,8 +305,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=256" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=256" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=257" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=257" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -887,27 +887,18 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets11"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets11"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=200"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=201"></script>
   <script defer src="assets/app-settings.min.js?v=126"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
-      var boot = function () {
-        initAppSettingsSheet({
-          onUsdToggle: function () {
-            try {
-              if (typeof renderAppDashboardTbody === 'function') void renderAppDashboardTbody();
-            } catch (_) {}
-          },
-        });
-        void loadAndRenderAppDashboard();
-      };
-      requestAnimationFrame(function () {
-        if (typeof requestIdleCallback === 'function') {
-          requestIdleCallback(boot, { timeout: 180 });
-        } else {
-          setTimeout(boot, 0);
-        }
+      initAppSettingsSheet({
+        onUsdToggle: function () {
+          try {
+            if (typeof renderAppDashboardTbody === 'function') void renderAppDashboardTbody();
+          } catch (_) {}
+        },
       });
+      void loadAndRenderAppDashboard();
     });
   </script>
 </body>

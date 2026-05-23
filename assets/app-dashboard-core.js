@@ -108,7 +108,22 @@ function ppxYieldToMain() {
 }
 
 var _dashboardTbodyRenderGen = 0;
+var DASHBOARD_LCP_FIRST_ROWS = 12;
 var DASHBOARD_TBODY_ROW_CHUNK = 28;
+var _dashboardWarmPromise = null;
+
+/** Start sheet + currency fetches as soon as dashboard-core parses (before DOMContentLoaded boot). */
+function startDashboardWarmFetch() {
+  if (!_dashboardWarmPromise) {
+    _dashboardWarmPromise = Promise.all([
+      typeof loadAppCurrencyRates === 'function'
+        ? loadAppCurrencyRates().catch(function () {})
+        : Promise.resolve(),
+      preloadDashboardCaches(),
+    ]);
+  }
+  return _dashboardWarmPromise;
+}
 
 /**
  * Pull down on the handle, search chrome, or (when scrolled to top) the list to close a search sheet.
@@ -3146,7 +3161,7 @@ function scheduleDashboardCarouselRender() {
     } catch (_) {}
   };
   if (typeof window.requestIdleCallback === 'function') {
-    window.requestIdleCallback(run, { timeout: 2500 });
+    window.requestIdleCallback(run, { timeout: 1200 });
   } else {
     requestAnimationFrame(function () {
       requestAnimationFrame(run);
@@ -3703,13 +3718,10 @@ async function renderAppDashboardTbody() {
         : `${countryFilterIds.length} countries`;
 
   const period = getDashboardPeriodKey();
-  const frag = document.createDocumentFragment();
   let enriched = buildDashboardEnrichedVisibleRows(regionSearchNorm);
   enriched.sort((a, b) => compareDashboardSortRows(a, b, sortMode));
 
-  for (let displayIdx = 0; displayIdx < enriched.length; displayIdx++) {
-    if (renderGen !== _dashboardTbodyRenderGen) return;
-    const item = enriched[displayIdx];
+  function appendDashboardTbodyRow(frag, item, displayIdx) {
     const { row, st, displayCountry, displayRegion, displayLabel } = item;
     const tr = document.createElement('tr');
     tr.className = 'app-dashboard-row';
@@ -3763,16 +3775,37 @@ async function renderAppDashboardTbody() {
     tr.appendChild(tdPrice);
     tr.appendChild(tdChg);
     frag.appendChild(tr);
-    if (
-      displayIdx > 0 &&
-      (displayIdx + 1) % DASHBOARD_TBODY_ROW_CHUNK === 0 &&
-      displayIdx < enriched.length - 1
-    ) {
-      await ppxYieldToMain();
-    }
+    return tr;
+  }
+
+  const lcpEnd = Math.min(enriched.length, DASHBOARD_LCP_FIRST_ROWS);
+  const fragLcp = document.createDocumentFragment();
+  for (let displayIdx = 0; displayIdx < lcpEnd; displayIdx++) {
+    if (renderGen !== _dashboardTbodyRenderGen) return;
+    appendDashboardTbodyRow(fragLcp, enriched[displayIdx], displayIdx);
   }
   if (renderGen !== _dashboardTbodyRenderGen) return;
-  tbody.replaceChildren(frag);
+  tbody.replaceChildren(fragLcp);
+
+  if (enriched.length > lcpEnd) {
+    const fragTail = document.createDocumentFragment();
+    let tailSinceYield = 0;
+    for (let displayIdx = lcpEnd; displayIdx < enriched.length; displayIdx++) {
+      if (renderGen !== _dashboardTbodyRenderGen) return;
+      appendDashboardTbodyRow(fragTail, enriched[displayIdx], displayIdx);
+      tailSinceYield += 1;
+      if (
+        tailSinceYield >= DASHBOARD_TBODY_ROW_CHUNK &&
+        displayIdx < enriched.length - 1
+      ) {
+        while (fragTail.firstChild) tbody.appendChild(fragTail.firstChild);
+        tailSinceYield = 0;
+        await ppxYieldToMain();
+      }
+    }
+    if (renderGen !== _dashboardTbodyRenderGen) return;
+    while (fragTail.firstChild) tbody.appendChild(fragTail.firstChild);
+  }
   syncDashboardPriceColumnHeader(countryFilterIds, enriched);
   if (statusEl) {
     const shown = enriched.length;
@@ -4769,8 +4802,9 @@ async function loadAndRenderAppDashboard() {
   void startDashboardGeoDetection();
 
   try {
-    /* Currency + sheet caches in parallel; inline skeleton <tbody> stays until first render. */
-    const [, caches] = await Promise.all([loadAppCurrencyRates().catch(function () {}), preloadDashboardCaches()]);
+    /* Warm fetch may have started at parse time; inline skeleton <tbody> stays until first render. */
+    const warm = startDashboardWarmFetch();
+    const [, caches] = await warm;
 
     _dashboardDataCache = {
       list: buildDashboardStaticRegionsList(),
@@ -4816,4 +4850,10 @@ async function loadAndRenderAppDashboard() {
       '<tr><td colspan="4" class="app-dashboard-td app-dashboard-td--err">Could not load prices. Check connection and try again.</td></tr>';
     if (statusEl) statusEl.textContent = '';
   }
+}
+
+if (typeof document !== 'undefined') {
+  try {
+    startDashboardWarmFetch();
+  } catch (_) {}
 }
