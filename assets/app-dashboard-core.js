@@ -821,6 +821,8 @@ function dashboardSheetsSyncBodyScroll() {
     const countryS = document.getElementById('app-dashboard-country-sheet');
     const periodS = document.getElementById('app-dashboard-period-sheet');
     const detailS = document.getElementById('app-dashboard-detail-sheet');
+    const searchS = document.getElementById('app-dashboard-region-search-sheet');
+    const settingsS = document.getElementById('app-settings-sheet');
     const detailBlocksScroll =
       detailS &&
       !detailS.hidden &&
@@ -830,6 +832,8 @@ function dashboardSheetsSyncBodyScroll() {
       (fuelS && !fuelS.hidden) ||
       (countryS && !countryS.hidden) ||
       (periodS && !periodS.hidden) ||
+      (searchS && !searchS.hidden) ||
+      (settingsS && !settingsS.hidden) ||
       detailBlocksScroll;
     document.body.style.overflow = anyOpen ? 'hidden' : '';
   } catch (_) {}
@@ -1154,11 +1158,7 @@ function dashboardOpenDetailSheet(item) {
   const sheet = document.getElementById('app-dashboard-detail-sheet');
   if (!sheet) return;
   wireAppDashboardDetailSheet();
-  dashboardCloseSortSheetIfOpen();
-  dashboardCloseFuelSheetIfOpen();
-  dashboardClosePeriodSheetIfOpen();
-  dashboardCloseCountrySheetIfOpen();
-  hideDashboardSearchSuggestions();
+  closeAllDashboardBottomSheets('app-dashboard-detail-sheet');
 
   const row = item.row;
   const cid = row.countryId != null ? +row.countryId : NaN;
@@ -1378,11 +1378,7 @@ function wireAppDashboardPeriodSelect() {
   }
 
   function openMenu() {
-    hideDashboardSearchSuggestions();
-    dashboardCloseSortSheetIfOpen();
-    dashboardCloseFuelSheetIfOpen();
-    dashboardCloseCountrySheetIfOpen();
-    dashboardCloseDetailSheetIfOpen();
+    closeAllDashboardBottomSheets('app-dashboard-period-sheet');
     sheet.hidden = false;
     sheet.setAttribute('aria-hidden', 'false');
     trigger.setAttribute('aria-expanded', 'true');
@@ -1450,11 +1446,7 @@ function wireAppDashboardColumnHeaders() {
 
   regionBtn.addEventListener('click', function (e) {
     e.stopPropagation();
-    dashboardCloseSortSheetIfOpen();
-    dashboardCloseFuelSheetIfOpen();
-    dashboardClosePeriodSheetIfOpen();
-    dashboardCloseCountrySheetIfOpen();
-    dashboardCloseDetailSheetIfOpen();
+    closeAllDashboardBottomSheets();
     const cur = getDashboardSortMode();
     const next = cur === 'region_az' ? 'region_za' : 'region_az';
     applyDashboardSort(next);
@@ -1462,11 +1454,7 @@ function wireAppDashboardColumnHeaders() {
 
   priceBtn.addEventListener('click', function (e) {
     e.stopPropagation();
-    dashboardCloseSortSheetIfOpen();
-    dashboardCloseFuelSheetIfOpen();
-    dashboardClosePeriodSheetIfOpen();
-    dashboardCloseCountrySheetIfOpen();
-    dashboardCloseDetailSheetIfOpen();
+    closeAllDashboardBottomSheets();
     const cur = getDashboardSortMode();
     const next = cur === 'price_high' ? 'price_low' : 'price_high';
     applyDashboardSort(next);
@@ -1493,6 +1481,33 @@ function isDashboardSelectableCountryId(id) {
   if (DASHBOARD_COUNTRY_GROUPS[id]) return true;
   if (DASHBOARD_COUNTRY_HIDDEN_FROM_FILTER.has(id)) return false;
   return !COUNTRIES[id].searchGroupOnly;
+}
+
+/** Map a data row's countryId to the dashboard country-filter option id (handles group roll-ups). */
+function dashboardCountryFilterIdForRowCountryId(countryId) {
+  const id = +countryId;
+  if (!Number.isFinite(id)) return null;
+  if (isDashboardSelectableCountryId(id)) return id;
+  for (const groupIdStr of Object.keys(DASHBOARD_COUNTRY_GROUPS)) {
+    const groupId = +groupIdStr;
+    const members = DASHBOARD_COUNTRY_GROUPS[groupId];
+    if (Array.isArray(members) && members.some((m) => +m === id)) {
+      if (isDashboardSelectableCountryId(groupId)) return groupId;
+    }
+  }
+  return null;
+}
+
+function dashboardCountryFilterIdForRow(row) {
+  if (!row || row.countryId == null) return null;
+  return dashboardCountryFilterIdForRowCountryId(row.countryId);
+}
+
+/** Set country filter from a carousel/search suggestion row; returns applied filter id or null. */
+function dashboardSyncCountryFilterForEnrichedRow(e) {
+  const filterId = dashboardCountryFilterIdForRow(e && e.row);
+  if (filterId != null) applyDashboardCountryFilterIds([filterId]);
+  return filterId;
 }
 
 function readStoredDashboardCountryId() {
@@ -1824,6 +1839,7 @@ function wireAppDashboardCountryFilter() {
   const sheet = document.getElementById('app-dashboard-country-sheet');
   const backdrop = document.getElementById('app-dashboard-country-backdrop');
   const handle = document.getElementById('app-dashboard-country-sheet-handle');
+  const closeBtn = document.getElementById('app-dashboard-country-sheet-close');
   const labelEl = wrap && wrap.querySelector('.app-dashboard-country-trigger-label');
   if (!wrap || !trigger || !menu || !sheet || !backdrop || !labelEl || _dashboardCountryBound) return;
   _dashboardCountryBound = true;
@@ -1838,11 +1854,7 @@ function wireAppDashboardCountryFilter() {
   }
 
   function openMenu() {
-    hideDashboardSearchSuggestions();
-    dashboardCloseSortSheetIfOpen();
-    dashboardCloseFuelSheetIfOpen();
-    dashboardClosePeriodSheetIfOpen();
-    dashboardCloseDetailSheetIfOpen();
+    closeAllDashboardBottomSheets('app-dashboard-country-sheet');
     sheet.hidden = false;
     sheet.setAttribute('aria-hidden', 'false');
     trigger.setAttribute('aria-expanded', 'true');
@@ -1874,6 +1886,12 @@ function wireAppDashboardCountryFilter() {
 
   if (handle) {
     handle.addEventListener('click', function () {
+      closeMenu();
+    });
+  }
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', function () {
       closeMenu();
     });
   }
@@ -2010,11 +2028,7 @@ function wireAppDashboardFuelSelect() {
   }
 
   function openMenu() {
-    hideDashboardSearchSuggestions();
-    dashboardCloseSortSheetIfOpen();
-    dashboardCloseCountrySheetIfOpen();
-    dashboardClosePeriodSheetIfOpen();
-    dashboardCloseDetailSheetIfOpen();
+    closeAllDashboardBottomSheets('app-dashboard-fuel-sheet');
     sheet.hidden = false;
     sheet.setAttribute('aria-hidden', 'false');
     trigger.setAttribute('aria-expanded', 'true');
@@ -2191,11 +2205,7 @@ function wireAppDashboardSortSelect() {
   }
 
   function openMenu() {
-    hideDashboardSearchSuggestions();
-    dashboardCloseFuelSheetIfOpen();
-    dashboardCloseCountrySheetIfOpen();
-    dashboardClosePeriodSheetIfOpen();
-    dashboardCloseDetailSheetIfOpen();
+    closeAllDashboardBottomSheets('app-dashboard-sort-sheet');
     sheet.hidden = false;
     sheet.setAttribute('aria-hidden', 'false');
     trigger.setAttribute('aria-expanded', 'true');
@@ -2843,8 +2853,10 @@ function hideDashboardSearchSuggestions() {
     try {
       delete panel.dataset.ppxPullInsetSessionMaxH;
     } catch (_) {}
+    panel.classList.remove('is-sheet-dragging');
     panel.style.transform = '';
     panel.style.transition = '';
+    panel.style.animation = '';
   }
   if (sheet) {
     sheet.hidden = true;
@@ -2863,8 +2875,32 @@ function hideDashboardSearchSuggestions() {
   dashboardSheetsSyncBodyScroll();
 }
 
+function dashboardCloseSettingsSheetIfOpen() {
+  try {
+    if (typeof window.__appCloseSettingsSheet === 'function') window.__appCloseSettingsSheet();
+  } catch (_) {}
+}
+
+/**
+ * Close every dashboard pull-up sheet except an optional id (the sheet about to open).
+ * Ensures at most one bottom sheet is visible; resets in-flight drag/close animations.
+ * @param {string} [exceptId] element id to leave alone (must already be closed)
+ */
+function closeAllDashboardBottomSheets(exceptId) {
+  const ex = exceptId != null ? String(exceptId) : '';
+  if (ex !== 'app-dashboard-region-search-sheet') hideDashboardSearchSuggestions();
+  if (ex !== 'app-dashboard-sort-sheet') dashboardCloseSortSheetIfOpen();
+  if (ex !== 'app-dashboard-fuel-sheet') dashboardCloseFuelSheetIfOpen();
+  if (ex !== 'app-dashboard-period-sheet') dashboardClosePeriodSheetIfOpen();
+  if (ex !== 'app-dashboard-country-sheet') dashboardCloseCountrySheetIfOpen();
+  if (ex !== 'app-dashboard-detail-sheet') dashboardCloseDetailSheetIfOpen();
+  if (ex !== 'app-settings-sheet') dashboardCloseSettingsSheetIfOpen();
+  dashboardSheetsSyncBodyScroll();
+}
+
 function showDashboardSearchSuggestions() {
   wireDashboardRegionSearchSheetUiOnce();
+  closeAllDashboardBottomSheets('app-dashboard-region-search-sheet');
   const sheet = document.getElementById('app-dashboard-region-search-sheet');
   if (!sheet || !_dashboardDataCache) return;
   const panel = sheet.querySelector('.app-dashboard-region-search-sheet-panel');
@@ -2974,7 +3010,9 @@ function dashboardNearYouPickRow(rowKey) {
   const labelText = hit ? String(hit.displayLabel || '').trim() : '';
   if (input && labelText) input.value = labelText;
   hideDashboardSearchSuggestions();
-  if (_dashboardDataCache) renderAppDashboardTbody();
+  if (hit && dashboardSyncCountryFilterForEnrichedRow(hit) == null && _dashboardDataCache) {
+    renderAppDashboardTbody();
+  }
   dashboardScrollToRowKey(rowKey);
 }
 
@@ -3311,7 +3349,9 @@ function wireAppDashboardRegionSearch() {
       : '';
     if (input && labelText) input.value = labelText;
     hideDashboardSearchSuggestions();
-    if (_dashboardDataCache) renderAppDashboardTbody();
+    if (hit && dashboardSyncCountryFilterForEnrichedRow(hit) == null && _dashboardDataCache) {
+      renderAppDashboardTbody();
+    }
     dashboardScrollToRowKey(key);
     try {
       if (input) input.blur();
@@ -4546,6 +4586,14 @@ window.ensureAppMapSearchPriceCache = ensureAppMapSearchPriceCache;
 window.getAppMapSearchSuggestionSlices = getAppMapSearchSuggestionSlices;
 window.renderAppMapSearchSuggestionPanel = renderAppMapSearchSuggestionPanel;
 window.dashboardCloseRegionSearchSheetIfOpen = hideDashboardSearchSuggestions;
+window.dashboardCloseSortSheetIfOpen = dashboardCloseSortSheetIfOpen;
+window.dashboardCloseFuelSheetIfOpen = dashboardCloseFuelSheetIfOpen;
+window.dashboardClosePeriodSheetIfOpen = dashboardClosePeriodSheetIfOpen;
+window.dashboardCloseCountrySheetIfOpen = dashboardCloseCountrySheetIfOpen;
+window.dashboardCloseDetailSheetIfOpen = dashboardCloseDetailSheetIfOpen;
+window.dashboardCloseSettingsSheetIfOpen = dashboardCloseSettingsSheetIfOpen;
+window.closeAllDashboardBottomSheets = closeAllDashboardBottomSheets;
+window.dashboardSheetsSyncBodyScroll = dashboardSheetsSyncBodyScroll;
 
 async function loadAndRenderAppDashboard() {
   const tbody = document.getElementById('app-dashboard-tbody');

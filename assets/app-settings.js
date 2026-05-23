@@ -25,6 +25,10 @@ function initAppSettingsSheet(opts) {
 
   function syncBodyScroll() {
     try {
+      if (typeof window.dashboardSheetsSyncBodyScroll === 'function') {
+        window.dashboardSheetsSyncBodyScroll();
+        return;
+      }
       document.body.style.overflow = sheet.hidden ? '' : 'hidden';
     } catch (_) {}
   }
@@ -38,15 +42,10 @@ function initAppSettingsSheet(opts) {
   }
 
   function open() {
-    /* Close any dashboard sheets that might already be open to avoid overlap. */
     try {
-      if (typeof window.__appCloseCountrySearchSheet === 'function') window.__appCloseCountrySearchSheet();
-      if (typeof window.dashboardCloseRegionSearchSheetIfOpen === 'function') window.dashboardCloseRegionSearchSheetIfOpen();
-      if (typeof window.dashboardCloseSortSheetIfOpen === 'function') window.dashboardCloseSortSheetIfOpen();
-      if (typeof window.dashboardCloseFuelSheetIfOpen === 'function') window.dashboardCloseFuelSheetIfOpen();
-      if (typeof window.dashboardCloseCountrySheetIfOpen === 'function') window.dashboardCloseCountrySheetIfOpen();
-      if (typeof window.dashboardClosePeriodSheetIfOpen === 'function') window.dashboardClosePeriodSheetIfOpen();
-      if (typeof window.dashboardCloseDetailSheetIfOpen === 'function') window.dashboardCloseDetailSheetIfOpen();
+      if (typeof window.closeAllDashboardBottomSheets === 'function') {
+        window.closeAllDashboardBottomSheets('app-settings-sheet');
+      }
     } catch (_) {}
     syncToggle();
     sheet.hidden = false;

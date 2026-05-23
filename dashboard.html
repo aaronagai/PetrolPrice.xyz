@@ -29,7 +29,7 @@
   </noscript>
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=248" />
+  <link rel="stylesheet" href="assets/app.css?v=249" />
   <script>
     /**
      * iPhone Safari: shell uses 100lvh (large viewport) so content paints behind the floating URL bar.
@@ -405,7 +405,10 @@
         >
           <span class="app-dashboard-country-sheet-handle-bar app-dashboard-bottom-sheet-handle-bar" aria-hidden="true"></span>
         </div>
-        <h2 id="app-dashboard-country-sheet-title" class="app-dashboard-country-sheet-title app-dashboard-bottom-sheet-title">Country</h2>
+        <div class="app-dashboard-country-sheet-header app-dashboard-bottom-sheet-header">
+          <h2 id="app-dashboard-country-sheet-title" class="app-dashboard-country-sheet-title app-dashboard-bottom-sheet-title">Country</h2>
+          <button type="button" class="app-dashboard-bottom-sheet-close" id="app-dashboard-country-sheet-close" aria-label="Close country filter">×</button>
+        </div>
         <div
           id="app-dashboard-country-menu"
           class="app-dashboard-country-sheet-list app-dashboard-bottom-sheet-list"
@@ -611,8 +614,8 @@
   -->
   <script defer src="assets/config.js?v=sheet-1lMorb5F-markets10"></script>
   <script defer src="assets/utils.js?v=sheet-1lMorb5F-markets10"></script>
-  <script defer src="assets/app-dashboard-core.js?v=187"></script>
-  <script defer src="assets/app-settings.js?v=124"></script>
+  <script defer src="assets/app-dashboard-core.js?v=190"></script>
+  <script defer src="assets/app-settings.js?v=125"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
       initAppSettingsSheet({
