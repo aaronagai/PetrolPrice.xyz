@@ -746,6 +746,7 @@ var _dashboardCountryBound = false;
 var _dashboardSortBound = false;
 var _dashboardColumnHeadersBound = false;
 var _dashboardRegionSearchBound = false;
+var _dashboardLogoResetBound = false;
 var _dashboardRegionSearchDebounce = null;
 var _dashboardSearchSuggestHideTimer = null;
 var _dashboardSearchSuggestionsOpen = false;
@@ -3442,6 +3443,83 @@ function wireAppDashboardRegionSearch() {
   }
 }
 
+/** Reset dashboard toolbar, search, and table to first-load defaults (in-app, no navigation). */
+function dashboardResetToDefaults() {
+  closeAllDashboardBottomSheets();
+  if (_dashboardRegionSearchDebounce) {
+    clearTimeout(_dashboardRegionSearchDebounce);
+    _dashboardRegionSearchDebounce = null;
+  }
+  const input = document.getElementById('app-dashboard-region-search');
+  if (input) {
+    input.value = '';
+    try {
+      input.blur();
+    } catch (_) {}
+  }
+
+  try {
+    localStorage.removeItem('app_dashboard_countries');
+    localStorage.removeItem('app_dashboard_country');
+    localStorage.removeItem('app_dashboard_fuels');
+    localStorage.removeItem('app_dashboard_fuel');
+    localStorage.removeItem('app_dashboard_period');
+    localStorage.removeItem('app_dashboard_sort');
+  } catch (_) {}
+
+  applyDashboardCountryFilterIds([]);
+
+  const periodWrap = getDashboardPeriodRootEl();
+  const periodTrigger = document.getElementById('app-dashboard-period-trigger');
+  if (periodWrap && periodTrigger) {
+    periodWrap.setAttribute('data-period', DASHBOARD_DEFAULT_PERIOD_KEY);
+    try {
+      periodWrap.removeAttribute('data-value');
+    } catch (_) {}
+    periodTrigger.textContent = dashboardPeriodLabel(DASHBOARD_DEFAULT_PERIOD_KEY);
+    persistDashboardPeriod(DASHBOARD_DEFAULT_PERIOD_KEY);
+    syncDashboardPeriodSheetSelection(DASHBOARD_DEFAULT_PERIOD_KEY);
+  }
+
+  const fuelWrap = getDashboardFuelSelectEl();
+  const fuelLabelEl = fuelWrap && fuelWrap.querySelector('.app-dashboard-fuel-trigger-label');
+  const fuelMenu = document.getElementById('app-dashboard-fuel-menu');
+  const fuelPresets = [...DASHBOARD_DEFAULT_FUEL_PRESETS];
+  if (fuelWrap && fuelLabelEl) {
+    fuelWrap.setAttribute('data-fuels', fuelPresets.join(','));
+    fuelLabelEl.textContent = DASHBOARD_FUEL_DISPLAY_LABELS[fuelPresets[0]] || fuelPresets[0];
+    persistDashboardFuelPresets(fuelPresets);
+  }
+  if (fuelMenu) {
+    const set = new Set(fuelPresets);
+    fuelMenu.querySelectorAll('.app-dashboard-fuel-option').forEach(function (btn) {
+      const raw = btn.getAttribute('data-fuel');
+      const v = raw != null ? String(raw).trim() : '';
+      btn.setAttribute('aria-selected', v && set.has(v) ? 'true' : 'false');
+    });
+  }
+
+  applyDashboardSort('price_low');
+
+  const scroll = document.querySelector('.app-dashboard-scroll');
+  if (scroll) {
+    try {
+      scroll.scrollTop = 0;
+    } catch (_) {}
+  }
+}
+
+function wireAppDashboardLogoReset() {
+  const dash = document.getElementById('app-dashboard');
+  const brand = dash && dash.querySelector('.app-dashboard-top .app-dashboard-brand');
+  if (!brand || _dashboardLogoResetBound) return;
+  _dashboardLogoResetBound = true;
+  brand.addEventListener('click', function (e) {
+    e.preventDefault();
+    dashboardResetToDefaults();
+  });
+}
+
 /** Mobile: deliberate pull-down at scroll top reloads dashboard data (not a full navigation). */
 function wireAppDashboardPullToRefresh() {
   const scroller = document.getElementById('app-dashboard') || document.querySelector('.app-dashboard.app-dashboard--page');
@@ -4597,6 +4675,7 @@ window.dashboardCloseDetailSheetIfOpen = dashboardCloseDetailSheetIfOpen;
 window.dashboardCloseSettingsSheetIfOpen = dashboardCloseSettingsSheetIfOpen;
 window.closeAllDashboardBottomSheets = closeAllDashboardBottomSheets;
 window.dashboardSheetsSyncBodyScroll = dashboardSheetsSyncBodyScroll;
+window.dashboardResetToDefaults = dashboardResetToDefaults;
 
 async function loadAndRenderAppDashboard() {
   const tbody = document.getElementById('app-dashboard-tbody');
@@ -4608,6 +4687,7 @@ async function loadAndRenderAppDashboard() {
   wireAppDashboardSortSelect();
   wireAppDashboardColumnHeaders();
   wireAppDashboardRegionSearch();
+  wireAppDashboardLogoReset();
   wireAppDashboardPullToRefresh();
   wireAppDashboardNearYouCard();
   populateAppDashboardCountryMenu();
