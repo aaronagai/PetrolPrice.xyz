@@ -94,6 +94,22 @@ function ppxWireSearchPullSheetInsetLayout(panel, sheet) {
 
 window.__ppxWireSearchPullSheetInsetLayout = ppxWireSearchPullSheetInsetLayout;
 
+/** Yield the main thread between heavy dashboard table/carousel work (TBT). */
+function ppxYieldToMain() {
+  return new Promise(function (resolve) {
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () {
+        setTimeout(resolve, 0);
+      });
+    } else {
+      setTimeout(resolve, 0);
+    }
+  });
+}
+
+var _dashboardTbodyRenderGen = 0;
+var DASHBOARD_TBODY_ROW_CHUNK = 28;
+
 /**
  * Pull down on the handle, search chrome, or (when scrolled to top) the list to close a search sheet.
  * @param {HTMLElement} panel
@@ -3664,10 +3680,11 @@ function wireAppDashboardPullToRefresh() {
   );
 }
 
-function renderAppDashboardTbody() {
+async function renderAppDashboardTbody() {
   const tbody = document.getElementById('app-dashboard-tbody');
   const statusEl = document.getElementById('app-dashboard-status');
   if (!tbody || !_dashboardDataCache) return;
+  const renderGen = ++_dashboardTbodyRenderGen;
   const { norm: regionSearchNorm, text: regionSearchText } = readDashboardRegionSearchFromDom();
   const countryFilterIds = getDashboardCountryFilterIds();
   const fuelPresetsRaw = getDashboardFuelPresets() || [...DASHBOARD_DEFAULT_FUEL_PRESETS];
@@ -3690,7 +3707,9 @@ function renderAppDashboardTbody() {
   let enriched = buildDashboardEnrichedVisibleRows(regionSearchNorm);
   enriched.sort((a, b) => compareDashboardSortRows(a, b, sortMode));
 
-  enriched.forEach((item, displayIdx) => {
+  for (let displayIdx = 0; displayIdx < enriched.length; displayIdx++) {
+    if (renderGen !== _dashboardTbodyRenderGen) return;
+    const item = enriched[displayIdx];
     const { row, st, displayCountry, displayRegion, displayLabel } = item;
     const tr = document.createElement('tr');
     tr.className = 'app-dashboard-row';
@@ -3744,7 +3763,15 @@ function renderAppDashboardTbody() {
     tr.appendChild(tdPrice);
     tr.appendChild(tdChg);
     frag.appendChild(tr);
-  });
+    if (
+      displayIdx > 0 &&
+      (displayIdx + 1) % DASHBOARD_TBODY_ROW_CHUNK === 0 &&
+      displayIdx < enriched.length - 1
+    ) {
+      await ppxYieldToMain();
+    }
+  }
+  if (renderGen !== _dashboardTbodyRenderGen) return;
   tbody.replaceChildren(frag);
   syncDashboardPriceColumnHeader(countryFilterIds, enriched);
   if (statusEl) {
@@ -4749,16 +4776,23 @@ async function loadAndRenderAppDashboard() {
       list: buildDashboardStaticRegionsList(),
       caches,
     };
-    renderAppDashboardTbody();
+    void renderAppDashboardTbody();
     scheduleDashboardCarouselRender();
 
     const enrichToken = ++_dashboardListEnrichToken;
-    void buildSearchRegionsList(caches).then(function (list) {
-      if (enrichToken !== _dashboardListEnrichToken || !_dashboardDataCache) return;
-      _dashboardDataCache.list = list;
-      renderAppDashboardTbody();
-      scheduleDashboardCarouselRender();
-    });
+    const runListEnrich = function () {
+      void buildSearchRegionsList(caches).then(function (list) {
+        if (enrichToken !== _dashboardListEnrichToken || !_dashboardDataCache) return;
+        _dashboardDataCache.list = list;
+        void renderAppDashboardTbody();
+        scheduleDashboardCarouselRender();
+      });
+    };
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(runListEnrich, { timeout: 3500 });
+    } else {
+      setTimeout(runListEnrich, 48);
+    }
 
     void startDashboardGeoDetection().then(function () {
       try {
@@ -4783,5 +4817,3 @@ async function loadAndRenderAppDashboard() {
     if (statusEl) statusEl.textContent = '';
   }
 }
-
-startDashboardGeoDetection();

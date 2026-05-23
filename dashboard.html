@@ -10,12 +10,19 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/appicon.png?v=4" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <title>Prices | PetrolPrice</title>
-  <meta name="robots" content="noindex" />
+  <title>Live fuel prices — all markets | PetrolPrice</title>
+  <meta name="description" content="Compare live petrol and diesel prices across Southeast Asia and worldwide. Filter by country, fuel type, and sort by price or monthly change." />
+  <link rel="canonical" href="https://petrolprice.xyz/dashboard" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://petrolprice.xyz/dashboard" />
+  <meta property="og:title" content="Live fuel prices — PetrolPrice" />
+  <meta property="og:description" content="Compare live petrol and diesel prices across markets. Updated from official government and open data sources." />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
   <link rel="preconnect" href="/" crossorigin />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
-  <link rel="preload" href="/assets/shared.css" as="style" />
-  <link rel="preload" href="/assets/app.css?v=255" as="style" />
+  <link rel="preload" href="/assets/shared.min.css?v=256" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=256" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -155,6 +162,17 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .app-dashboard-sort-trigger-label,
+    .app-dashboard-country-trigger-label,
+    .app-dashboard-fuel-trigger-label {
+      display: inline-block;
+      min-height: 1.25em;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: bottom;
+    }
     .app-dashboard-table-outer { margin: 0 var(--ppx-dsh-page-inset); }
     .app-dashboard-table {
       width: 100%;
@@ -201,9 +219,13 @@
     }
     .app-dashboard-foot {
       margin: 12px var(--ppx-dsh-page-inset) 0;
-      min-height: 2.75em;
+      min-height: 3.25em;
       font-size: 0.875rem;
+      line-height: 1.35;
       color: var(--ppx-muted);
+    }
+    .site-footer.site-footer--dashboard {
+      min-height: 140px;
     }
     .app-dashboard-td {
       padding: 9px 4px;
@@ -241,32 +263,41 @@
       max-width: 100%;
     }
     .ppx-skel-bar {
+      position: relative;
       display: inline-block;
+      overflow: hidden;
       height: 12px;
       border-radius: 6px;
-      background: linear-gradient(90deg, rgba(0, 0, 0, 0.06) 25%, rgba(0, 0, 0, 0.12) 37%, rgba(0, 0, 0, 0.06) 63%);
-      background-size: 400% 100%;
-      animation: ppx-skel 1.4s ease-in-out infinite;
+      background: rgba(0, 0, 0, 0.08);
+      vertical-align: middle;
+    }
+    .ppx-skel-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.1), transparent);
+      transform: translateX(-100%);
+      will-change: transform;
+      animation: ppx-skel-shine 1.4s ease-in-out infinite;
     }
     @media (prefers-color-scheme: dark) {
-      .ppx-skel-bar {
-        background: linear-gradient(90deg, rgba(255, 255, 255, 0.06) 25%, rgba(255, 255, 255, 0.14) 37%, rgba(255, 255, 255, 0.06) 63%);
-        background-size: 400% 100%;
+      .ppx-skel-bar { background: rgba(255, 255, 255, 0.1); }
+      .ppx-skel-bar::after {
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
       }
     }
-    @keyframes ppx-skel {
-      0% { background-position: 100% 50%; }
-      100% { background-position: 0 50%; }
+    @keyframes ppx-skel-shine {
+      100% { transform: translateX(100%); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .ppx-skel-bar { animation: none; }
+      .ppx-skel-bar::after { animation: none; opacity: 0.35; transform: none; }
     }
     @media (max-width: 360px) {
       body { font-size: 14px; }
     }
   </style>
-  <link rel="stylesheet" href="assets/shared.css" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/shared.css" /></noscript>
+  <link rel="stylesheet" href="assets/shared.min.css?v=256" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/shared.min.css?v=256" /></noscript>
   <link
     rel="stylesheet"
     href="assets/vendor/flag-icons/css/flag-icons.min.css"
@@ -274,8 +305,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.css?v=255" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.css?v=255" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=256" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=256" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -854,20 +885,29 @@
       }
     })();
   </script>
-  <script defer src="assets/config.js?v=sheet-1lMorb5F-markets11"></script>
-  <script defer src="assets/utils.js?v=sheet-1lMorb5F-markets11"></script>
-  <script defer src="assets/app-dashboard-core.js?v=199"></script>
-  <script defer src="assets/app-settings.js?v=125"></script>
+  <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets11"></script>
+  <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets11"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=200"></script>
+  <script defer src="assets/app-settings.min.js?v=126"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
-      initAppSettingsSheet({
-        onUsdToggle: function () {
-          try {
-            if (typeof renderAppDashboardTbody === 'function') renderAppDashboardTbody();
-          } catch (_) {}
-        },
+      var boot = function () {
+        initAppSettingsSheet({
+          onUsdToggle: function () {
+            try {
+              if (typeof renderAppDashboardTbody === 'function') void renderAppDashboardTbody();
+            } catch (_) {}
+          },
+        });
+        void loadAndRenderAppDashboard();
+      };
+      requestAnimationFrame(function () {
+        if (typeof requestIdleCallback === 'function') {
+          requestIdleCallback(boot, { timeout: 180 });
+        } else {
+          setTimeout(boot, 0);
+        }
       });
-      void loadAndRenderAppDashboard();
     });
   </script>
 </body>

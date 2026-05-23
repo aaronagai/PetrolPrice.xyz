@@ -5,7 +5,13 @@
   "main": "index.js",
   "scripts": {
     "postinstall": "node scripts/copy-flag-icons.js",
+    "build:min": "node scripts/minify-assets.js",
+    "build": "npm run build:min",
     "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "clean-css": "^5.3.3",
+    "terser": "^5.39.0"
   },
   "repository": {
     "type": "git",

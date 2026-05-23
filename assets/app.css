@@ -2083,21 +2083,36 @@
       font-weight: 500;
     }
     .app-dashboard-near-you-skeleton{
+      position: relative;
+      overflow: hidden;
       height: 40px;
       margin: 2px 0;
       border-radius: 8px;
+      background: color-mix(in srgb, var(--line) 35%, transparent);
+    }
+    .app-dashboard-near-you-skeleton::after{
+      content: '';
+      position: absolute;
+      inset: 0;
       background: linear-gradient(
         90deg,
-        color-mix(in srgb, var(--line) 35%, transparent) 0%,
+        transparent 0%,
         color-mix(in srgb, var(--line) 55%, transparent) 50%,
-        color-mix(in srgb, var(--line) 35%, transparent) 100%
+        transparent 100%
       );
-      background-size: 200% 100%;
+      transform: translateX(-100%);
+      will-change: transform;
       animation: app-dashboard-near-you-shimmer 1.2s ease-in-out infinite;
     }
     @keyframes app-dashboard-near-you-shimmer{
-      0%{ background-position: 100% 0; }
-      100%{ background-position: -100% 0; }
+      100%{ transform: translateX(100%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .app-dashboard-near-you-skeleton::after{
+        animation: none;
+        opacity: 0.35;
+        transform: none;
+      }
     }
     @media (prefers-color-scheme: dark) {
       .app-dashboard-near-you-card{
@@ -2106,10 +2121,19 @@
       }
     }
     @keyframes app-dashboard-row-flash{
-      0%, 100%{ background-color: transparent; }
-      40%{ background-color: color-mix(in srgb, var(--orange) 20%, transparent); }
+      0%, 100%{ opacity: 0; }
+      40%{ opacity: 1; }
     }
     .app-dashboard-table tbody tr.app-dashboard-row.app-dashboard-row--flash{
+      position: relative;
+    }
+    .app-dashboard-table tbody tr.app-dashboard-row.app-dashboard-row--flash::after{
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: color-mix(in srgb, var(--orange) 20%, transparent);
+      opacity: 0;
       animation: app-dashboard-row-flash 1.25s ease-out;
     }
     .app-dashboard-toolbar{
@@ -2218,6 +2242,7 @@
     .app-dashboard-fuel-trigger-label{
       flex: 1 1 auto;
       min-width: 0;
+      min-height: 1.25em;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
