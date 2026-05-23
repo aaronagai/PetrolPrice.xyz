@@ -3017,19 +3017,29 @@ function dashboardNearYouPickRow(rowKey) {
   } catch (_) {}
 }
 
+function dashboardReplaceNearYouList(listEl, nodes) {
+  if (!listEl) return;
+  const frag = document.createDocumentFragment();
+  (nodes || []).forEach(function (node) {
+    if (node) frag.appendChild(node);
+  });
+  listEl.replaceChildren(frag);
+}
+
 function dashboardFillNearYouCardSkeleton(listEl, count) {
   if (!listEl) return;
-  listEl.innerHTML = '';
+  const nodes = [];
   for (let i = 0; i < count; i++) {
     const sk = document.createElement('div');
     sk.className = 'app-dashboard-near-you-skeleton';
     sk.setAttribute('aria-hidden', 'true');
-    listEl.appendChild(sk);
+    nodes.push(sk);
   }
+  dashboardReplaceNearYouList(listEl, nodes);
 }
 
-function dashboardAppendNearYouCardRow(listEl, e) {
-  if (!listEl || !e) return;
+function dashboardBuildNearYouCardRow(e) {
+  if (!e) return null;
   const country = String(e.displayCountry != null ? e.displayCountry : '');
   const region = String(e.displayRegion != null ? e.displayRegion : '');
   const rowKey = dashboardEnrichedRowKey(e);
@@ -3068,7 +3078,12 @@ function dashboardAppendNearYouCardRow(listEl, e) {
 
   btn.appendChild(left);
   btn.appendChild(right);
-  listEl.appendChild(btn);
+  return btn;
+}
+
+function dashboardAppendNearYouCardRow(listEl, e) {
+  const btn = dashboardBuildNearYouCardRow(e);
+  if (listEl && btn) listEl.appendChild(btn);
 }
 
 function buildDashboardCheapestCarouselRows() {
@@ -3115,7 +3130,7 @@ function scheduleDashboardCarouselRender() {
     } catch (_) {}
   };
   if (typeof window.requestIdleCallback === 'function') {
-    window.requestIdleCallback(run, { timeout: 1500 });
+    window.requestIdleCallback(run, { timeout: 2500 });
   } else {
     requestAnimationFrame(function () {
       requestAnimationFrame(run);
@@ -3138,7 +3153,7 @@ function renderDashboardNearYouSlide() {
     }
     card.hidden = true;
     card.classList.remove('app-dashboard-near-you-card--loading');
-    listEl.innerHTML = '';
+    dashboardReplaceNearYouList(listEl, []);
     return;
   }
 
@@ -3153,15 +3168,17 @@ function renderDashboardNearYouSlide() {
   card.classList.remove('app-dashboard-near-you-card--loading');
   if (!rows.length) {
     card.hidden = true;
-    listEl.innerHTML = '';
+    dashboardReplaceNearYouList(listEl, []);
     return;
   }
 
   card.hidden = false;
-  listEl.innerHTML = '';
-  rows.forEach(function (e) {
-    dashboardAppendNearYouCardRow(listEl, e);
-  });
+  dashboardReplaceNearYouList(
+    listEl,
+    rows.map(function (e) {
+      return dashboardBuildNearYouCardRow(e);
+    }),
+  );
 }
 
 function renderDashboardCheapestSlide() {
@@ -3180,16 +3197,18 @@ function renderDashboardCheapestSlide() {
   card.classList.remove('app-dashboard-near-you-card--loading');
   if (!rows.length) {
     card.hidden = true;
-    listEl.innerHTML = '';
+    dashboardReplaceNearYouList(listEl, []);
     return;
   }
 
   card.hidden = false;
-  listEl.innerHTML = '';
   listEl.removeAttribute('aria-busy');
-  rows.forEach(function (e) {
-    dashboardAppendNearYouCardRow(listEl, e);
-  });
+  dashboardReplaceNearYouList(
+    listEl,
+    rows.map(function (e) {
+      return dashboardBuildNearYouCardRow(e);
+    }),
+  );
 }
 
 function renderDashboardGainersSlide() {
@@ -3208,15 +3227,17 @@ function renderDashboardGainersSlide() {
   card.classList.remove('app-dashboard-near-you-card--loading');
   if (!rows.length) {
     card.hidden = true;
-    listEl.innerHTML = '';
+    dashboardReplaceNearYouList(listEl, []);
     return;
   }
 
   card.hidden = false;
-  listEl.innerHTML = '';
-  rows.forEach(function (e) {
-    dashboardAppendNearYouCardRow(listEl, e);
-  });
+  dashboardReplaceNearYouList(
+    listEl,
+    rows.map(function (e) {
+      return dashboardBuildNearYouCardRow(e);
+    }),
+  );
 }
 
 function renderDashboardNearYouCard() {
@@ -3665,7 +3686,6 @@ function renderAppDashboardTbody() {
         : `${countryFilterIds.length} countries`;
 
   const period = getDashboardPeriodKey();
-  tbody.innerHTML = '';
   const frag = document.createDocumentFragment();
   let enriched = buildDashboardEnrichedVisibleRows(regionSearchNorm);
   enriched.sort((a, b) => compareDashboardSortRows(a, b, sortMode));
@@ -3725,7 +3745,7 @@ function renderAppDashboardTbody() {
     tr.appendChild(tdChg);
     frag.appendChild(tr);
   });
-  tbody.appendChild(frag);
+  tbody.replaceChildren(frag);
   syncDashboardPriceColumnHeader(countryFilterIds, enriched);
   if (statusEl) {
     const shown = enriched.length;
@@ -4720,8 +4740,6 @@ async function loadAndRenderAppDashboard() {
   syncDashboardCardsCarouselVisibility();
 
   void startDashboardGeoDetection();
-
-  if (statusEl) statusEl.textContent = 'Loading…';
 
   try {
     /* Currency + sheet caches in parallel; inline skeleton <tbody> stays until first render. */

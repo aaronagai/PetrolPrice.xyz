@@ -12,29 +12,11 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <title>Prices | PetrolPrice</title>
   <meta name="robots" content="noindex" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="/" crossorigin />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
-  <link rel="preload" href="/assets/app.css?v=254" as="style" />
-  <!-- Non-blocking fonts — optional avoids header/wordmark swap CLS on slow links. -->
-  <link
-    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;600&family=Inter:wght@200;300;400;500;600;700&display=optional"
-    rel="stylesheet"
-    media="print"
-    onload="this.media='all'"
-  />
-  <noscript>
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;600&family=Inter:wght@200;300;400;500;600;700&display=optional"
-    />
-  </noscript>
-  <!--
-    Critical inline CSS — paints the dashboard shell (background, header, skeleton rows)
-    before the external `app.css` arrives. Keeps LCP-relevant pixels independent of CSS
-    blocking, especially in APAC where round-trip to origin can be 200–400ms.
-  -->
+  <link rel="preload" href="/assets/shared.css" as="style" />
+  <link rel="preload" href="/assets/app.css?v=255" as="style" />
+  <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
       color-scheme: light dark;
@@ -111,10 +93,6 @@
       overflow-x: auto;
       overflow-y: hidden;
     }
-    .app-dashboard-cards-carousel-slide {
-      flex: 0 0 calc(100% - 40px);
-      min-width: calc(100% - 40px);
-    }
     .app-dashboard-near-you-card {
       margin: 0;
       padding: 14px 14px 10px;
@@ -170,6 +148,12 @@
       border: none;
       background: var(--ppx-surface);
       box-sizing: border-box;
+      font-size: 0.8125rem;
+      line-height: 1.25;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .app-dashboard-table-outer { margin: 0 var(--ppx-dsh-page-inset); }
     .app-dashboard-table {
@@ -186,6 +170,40 @@
       text-align: left;
       border-bottom: 1px solid var(--ppx-line);
       background: var(--ppx-dashboard-canvas);
+      vertical-align: bottom;
+    }
+    .app-dashboard-th--rank { width: 8%; }
+    .app-dashboard-th--name { width: 36%; }
+    .app-dashboard-th--price { width: 24%; text-align: right; }
+    .app-dashboard-th--chg { width: 32%; text-align: right; padding-right: 6px; }
+    .app-dashboard-col-head-btn,
+    .app-dashboard-period-btn {
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    .app-dashboard-period-btn { padding: 3px 6px; min-height: 28px; }
+    .app-dashboard-flag {
+      flex-shrink: 0;
+      width: var(--ppx-dsh-flag-size);
+      height: var(--ppx-dsh-flag-size);
+      min-width: var(--ppx-dsh-flag-size);
+      min-height: var(--ppx-dsh-flag-size);
+      border-radius: 50%;
+      box-sizing: border-box;
+    }
+    .app-dashboard-table tbody tr.app-dashboard-row {
+      min-height: var(--ppx-dsh-row-min-h);
+    }
+    .app-dashboard-foot {
+      margin: 12px var(--ppx-dsh-page-inset) 0;
+      min-height: 2.75em;
+      font-size: 0.875rem;
+      color: var(--ppx-muted);
     }
     .app-dashboard-td {
       padding: 9px 4px;
@@ -195,6 +213,9 @@
     .app-dashboard-row--skeleton .app-dashboard-td {
       height: var(--ppx-dsh-row-min-h);
       box-sizing: border-box;
+    }
+    .app-dashboard-row--skeleton .app-dashboard-region-cell {
+      min-height: 2.35em;
     }
     .app-dashboard-region-cell {
       display: flex;
@@ -244,7 +265,8 @@
       body { font-size: 14px; }
     }
   </style>
-  <link rel="stylesheet" href="assets/shared.css" />
+  <link rel="stylesheet" href="assets/shared.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/shared.css" /></noscript>
   <link
     rel="stylesheet"
     href="assets/vendor/flag-icons/css/flag-icons.min.css"
@@ -252,66 +274,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.css?v=254" />
-  <script>
-    /**
-     * iPhone Safari: shell uses 100lvh (large viewport) so content paints behind the floating URL bar.
-     * --ppx-visible-vh / --ppx-safari-bottom-inset are for sheets + scroll tail only — never pin html height.
-     */
-    (function () {
-      var lvhProbe;
-      function readLvhPx() {
-        if (!lvhProbe) {
-          lvhProbe = document.createElement('div');
-          lvhProbe.setAttribute('aria-hidden', 'true');
-          lvhProbe.style.cssText =
-            'position:absolute;top:0;left:0;width:0;height:100lvh;pointer-events:none;visibility:hidden';
-          document.documentElement.appendChild(lvhProbe);
-        }
-        return lvhProbe.getBoundingClientRect().height;
-      }
-      function syncPpxSafariViewport() {
-        var root = document.documentElement;
-        var inner = window.innerHeight || 0;
-        var client = root.clientHeight || inner;
-        var layoutH = Math.max(inner, client);
-        if (inner > 0) {
-          root.style.setProperty('--ppx-visible-vh', inner + 'px');
-        }
-        var header = document.querySelector('.app-dashboard-top');
-        if (header) {
-          var headerH = Math.ceil(header.getBoundingClientRect().height);
-          if (headerH > 0) {
-            root.style.setProperty('--ppx-top-chrome-block', headerH + 'px');
-          }
-        }
-        /* Floating URL bar overlap: visualViewport gap and/or lvh minus layout height. */
-        var inset = 0;
-        if (window.visualViewport) {
-          var vv = window.visualViewport;
-          var gap = layoutH - (vv.offsetTop + vv.height);
-          if (gap > 1) inset = gap;
-        }
-        var lvh = readLvhPx();
-        if (lvh > layoutH + 1) {
-          inset = Math.max(inset, lvh - layoutH);
-        }
-        if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-          inset = Math.max(inset, 52);
-        }
-        root.style.setProperty('--ppx-safari-bottom-inset', Math.round(inset) + 'px');
-      }
-      window.__ppxSyncSafariViewport = syncPpxSafariViewport;
-      syncPpxSafariViewport();
-      document.addEventListener('DOMContentLoaded', syncPpxSafariViewport);
-      window.addEventListener('resize', syncPpxSafariViewport, { passive: true });
-      window.addEventListener('orientationchange', syncPpxSafariViewport, { passive: true });
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', syncPpxSafariViewport, { passive: true });
-        window.visualViewport.addEventListener('scroll', syncPpxSafariViewport, { passive: true });
-      }
-    })();
-  </script>
+  <link rel="stylesheet" href="assets/app.css?v=255" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.css?v=255" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -322,7 +286,7 @@
     <header class="app-dashboard-top" aria-label="Petrol prices">
       <div class="app-dashboard-top-brand-row">
         <button type="button" class="app-dashboard-brand site-wordmark site-wordmark-lockup" aria-label="Reset dashboard">
-          <img src="assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <img src="assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" fetchpriority="high" />
           <span>petrolprice.xyz</span>
         </button>
       </div>
@@ -843,16 +807,56 @@
     </div>
   </div>
 
-  <!--
-    Dashboard load optimizations (see loadAndRenderAppDashboard):
-    - Non-blocking Google Fonts (print/onload above)
-    - Wire toolbar immediately; first table paint uses sync region list + sheet caches
-    - Full search region list (VN areas, US states, etc.) enriches in background
-    - IP geolocation powers Near You / Suggested only (not the country table filter)
-  -->
+  <script defer>
+    /** Safari floating URL bar: --ppx-visible-vh / --ppx-safari-bottom-inset for sheets only. */
+    (function () {
+      var lvhProbe;
+      function readLvhPx() {
+        if (!lvhProbe) {
+          lvhProbe = document.createElement('div');
+          lvhProbe.setAttribute('aria-hidden', 'true');
+          lvhProbe.style.cssText =
+            'position:absolute;top:0;left:0;width:0;height:100lvh;pointer-events:none;visibility:hidden';
+          document.documentElement.appendChild(lvhProbe);
+        }
+        return lvhProbe.getBoundingClientRect().height;
+      }
+      function syncPpxSafariViewport() {
+        var root = document.documentElement;
+        var inner = window.innerHeight || 0;
+        var client = root.clientHeight || inner;
+        var layoutH = Math.max(inner, client);
+        if (inner > 0) root.style.setProperty('--ppx-visible-vh', inner + 'px');
+        var header = document.querySelector('.app-dashboard-top');
+        if (header) {
+          var headerH = Math.ceil(header.getBoundingClientRect().height);
+          if (headerH > 0) root.style.setProperty('--ppx-top-chrome-block', headerH + 'px');
+        }
+        var inset = 0;
+        if (window.visualViewport) {
+          var vv = window.visualViewport;
+          var gap = layoutH - (vv.offsetTop + vv.height);
+          if (gap > 1) inset = gap;
+        }
+        var lvh = readLvhPx();
+        if (lvh > layoutH + 1) inset = Math.max(inset, lvh - layoutH);
+        if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) inset = Math.max(inset, 52);
+        root.style.setProperty('--ppx-safari-bottom-inset', Math.round(inset) + 'px');
+      }
+      window.__ppxSyncSafariViewport = syncPpxSafariViewport;
+      syncPpxSafariViewport();
+      document.addEventListener('DOMContentLoaded', syncPpxSafariViewport);
+      window.addEventListener('resize', syncPpxSafariViewport, { passive: true });
+      window.addEventListener('orientationchange', syncPpxSafariViewport, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncPpxSafariViewport, { passive: true });
+        window.visualViewport.addEventListener('scroll', syncPpxSafariViewport, { passive: true });
+      }
+    })();
+  </script>
   <script defer src="assets/config.js?v=sheet-1lMorb5F-markets11"></script>
   <script defer src="assets/utils.js?v=sheet-1lMorb5F-markets11"></script>
-  <script defer src="assets/app-dashboard-core.js?v=198"></script>
+  <script defer src="assets/app-dashboard-core.js?v=199"></script>
   <script defer src="assets/app-settings.js?v=125"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
