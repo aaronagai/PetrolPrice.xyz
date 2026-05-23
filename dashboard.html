@@ -29,7 +29,7 @@
   </noscript>
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=246" />
+  <link rel="stylesheet" href="assets/app.css?v=248" />
   <script>
     /**
      * iPhone Safari: shell uses 100lvh (large viewport) so content paints behind the floating URL bar.
@@ -105,19 +105,52 @@
       </div>
     </header>
     <div class="app-dashboard-scroll">
-      <section
-        id="app-dashboard-near-you"
-        class="app-dashboard-near-you-card"
+      <div
+        class="app-dashboard-cards-carousel"
+        id="app-dashboard-cards-carousel"
+        aria-label="Market highlights"
         hidden
-        aria-label="Markets near you"
       >
-        <div class="app-dashboard-near-you-head">
-          <div class="app-dashboard-near-you-title-wrap">
-            <h2 class="app-dashboard-near-you-title">Near You</h2>
+        <section
+          id="app-dashboard-near-you"
+          class="app-dashboard-near-you-card app-dashboard-cards-carousel-slide"
+          hidden
+          aria-label="Markets near you"
+        >
+          <div class="app-dashboard-near-you-head">
+            <div class="app-dashboard-near-you-title-wrap">
+              <h2 class="app-dashboard-near-you-title">Near You</h2>
+            </div>
           </div>
-        </div>
-        <div id="app-dashboard-near-you-list" class="app-dashboard-near-you-list" role="list"></div>
-      </section>
+          <div id="app-dashboard-near-you-list" class="app-dashboard-near-you-list" role="list"></div>
+        </section>
+        <section
+          id="app-dashboard-card-cheapest"
+          class="app-dashboard-near-you-card app-dashboard-cards-carousel-slide"
+          hidden
+          aria-label="Cheapest markets"
+        >
+          <div class="app-dashboard-near-you-head">
+            <div class="app-dashboard-near-you-title-wrap">
+              <h2 class="app-dashboard-near-you-title">Cheapest</h2>
+            </div>
+          </div>
+          <div id="app-dashboard-card-cheapest-list" class="app-dashboard-near-you-list" role="list"></div>
+        </section>
+        <section
+          id="app-dashboard-card-gainers"
+          class="app-dashboard-near-you-card app-dashboard-cards-carousel-slide"
+          hidden
+          aria-label="Biggest gainers, one month percent change"
+        >
+          <div class="app-dashboard-near-you-head">
+            <div class="app-dashboard-near-you-title-wrap">
+              <h2 class="app-dashboard-near-you-title">Biggest Gainers (1M)</h2>
+            </div>
+          </div>
+          <div id="app-dashboard-card-gainers-list" class="app-dashboard-near-you-list" role="list"></div>
+        </section>
+      </div>
       <div class="app-dashboard-inline-search" role="search">
         <button
           type="button"
@@ -578,7 +611,7 @@
   -->
   <script defer src="assets/config.js?v=sheet-1lMorb5F-markets10"></script>
   <script defer src="assets/utils.js?v=sheet-1lMorb5F-markets10"></script>
-  <script defer src="assets/app-dashboard-core.js?v=185"></script>
+  <script defer src="assets/app-dashboard-core.js?v=187"></script>
   <script defer src="assets/app-settings.js?v=124"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {

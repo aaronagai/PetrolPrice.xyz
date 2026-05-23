@@ -753,7 +753,7 @@ var _dashboardRegionSearchSheetOpen = false;
 
 /** Rows per section in the dashboard region search suggestion panel (cheapest / priciest / top 1M %). */
 const DASHBOARD_SEARCH_SUGGESTIONS_PER_SECTION = 6;
-/** Near You card on dashboard.html: markets from IP geo + neighbors. */
+/** Near You card on dashboard.html: intra-country sub-markets or geo neighbors. */
 const DASHBOARD_NEAR_YOU_ROW_COUNT = 3;
 /** Map app (`app.html`) country search: trending rows per section (mid-grade + MY BUDI95; USD/L sort; 1M %). */
 const APP_MAP_SEARCH_SUGGESTIONS_PER_SECTION = 5;
@@ -2386,23 +2386,28 @@ function readDashboardRegionSearchFromDom() {
   return { norm: t ? t.toLowerCase() : '', text: t };
 }
 
+/** Sub-region / provider / state tag on a dashboard list row (empty = nationwide). */
+function dashboardRowRegionTag(row) {
+  return (
+    row.myRegion ||
+    row.sgProvider ||
+    row.hkProvider ||
+    row.idCity ||
+    row.laProvince ||
+    row.mmRegion ||
+    row.vnArea ||
+    row.inRegion ||
+    row.usState ||
+    row.caProvince ||
+    row.mxState ||
+    ''
+  );
+}
+
 /** Stable key for a dashboard table row (matches dedupe / suggestion targeting). */
 function dashboardEnrichedRowKey(e) {
   const r = e.row;
-  const regionTag =
-    r.myRegion ||
-    r.sgProvider ||
-    r.hkProvider ||
-    r.idCity ||
-    r.laProvince ||
-    r.mmRegion ||
-    r.vnArea ||
-    r.inRegion ||
-    r.usState ||
-    r.caProvince ||
-    r.mxState ||
-    '';
-  return `${r.countryId}|${regionTag}|${e.priceKey}`;
+  return `${r.countryId}|${dashboardRowRegionTag(r)}|${e.priceKey}`;
 }
 
 /**
@@ -2901,12 +2906,50 @@ function getDashboardNearYouCountryIds() {
   return [];
 }
 
-/** One cheapest mid-grade row per geo country, user country first. */
+function dashboardNearYouSubMarketKey(e) {
+  if (e.preset === 'my_budi95') return '__my_budi95__';
+  const tag = String(dashboardRowRegionTag(e.row) || '').trim();
+  return tag || '__national__';
+}
+
+function dashboardCountSubMarketsForCountry(countryId, listRows) {
+  const tags = new Set();
+  (listRows || []).forEach(function (r) {
+    if (+r.countryId !== +countryId) return;
+    tags.add(String(dashboardRowRegionTag(r) || '').trim());
+  });
+  return tags.size;
+}
+
+/** Intra-country sub-markets when geo country splits regions/providers; else neighbors. */
 function buildDashboardNearYouRows() {
   const countryIds = getDashboardNearYouCountryIds();
   if (!countryIds.length || !_dashboardDataCache) return [];
-  const allow = new Set(countryIds.map((id) => +id));
   const base = buildAppMapSearchSuggestionEnrichedRows('');
+  const userCid =
+    _dashboardGeoCountryId != null && Number.isFinite(+_dashboardGeoCountryId)
+      ? +_dashboardGeoCountryId
+      : +countryIds[0];
+  const listRows = _dashboardDataCache.list || [];
+  const subMarketCount = dashboardCountSubMarketsForCountry(userCid, listRows);
+
+  if (subMarketCount > 1) {
+    const byKey = new Map();
+    base.forEach(function (e) {
+      if (+e.row.countryId !== userCid) return;
+      if (e.usdSort == null || !Number.isFinite(e.usdSort)) return;
+      const key = dashboardNearYouSubMarketKey(e);
+      const prev = byKey.get(key);
+      if (!prev || e.usdSort < prev.usdSort) byKey.set(key, e);
+    });
+    return [...byKey.values()]
+      .sort(function (a, b) {
+        return a.usdSort - b.usdSort || a.originalIndex - b.originalIndex;
+      })
+      .slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
+  }
+
+  const allow = new Set(countryIds.map((id) => +id));
   const byCountry = new Map();
   base.forEach(function (e) {
     const cid = +e.row.countryId;
@@ -2935,7 +2978,90 @@ function dashboardNearYouPickRow(rowKey) {
   dashboardScrollToRowKey(rowKey);
 }
 
-function renderDashboardNearYouCard() {
+function dashboardFillNearYouCardSkeleton(listEl, count) {
+  if (!listEl) return;
+  listEl.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const sk = document.createElement('div');
+    sk.className = 'app-dashboard-near-you-skeleton';
+    sk.setAttribute('aria-hidden', 'true');
+    listEl.appendChild(sk);
+  }
+}
+
+function dashboardAppendNearYouCardRow(listEl, e) {
+  if (!listEl || !e) return;
+  const country = String(e.displayCountry != null ? e.displayCountry : '');
+  const region = String(e.displayRegion != null ? e.displayRegion : '');
+  const rowKey = dashboardEnrichedRowKey(e);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'app-dashboard-search-suggest-item';
+  btn.setAttribute('data-dashboard-row-key', rowKey);
+  btn.setAttribute('aria-label', `Filter table to ${country}, ${region}`);
+
+  const left = document.createElement('div');
+  left.className = 'app-dashboard-search-suggest-item-main';
+  const flagEl = document.createElement('span');
+  flagEl.setAttribute('aria-hidden', 'true');
+  const iso2 = dashboardFlagIso2ForCountryId(e.row.countryId);
+  if (iso2) flagEl.className = `app-dashboard-flag fi fi-${iso2}`;
+  else {
+    flagEl.className = 'app-dashboard-flag app-dashboard-flag--placeholder';
+    flagEl.dataset.countryId = String(e.row.countryId != null ? e.row.countryId : '');
+  }
+  const textWrap = document.createElement('div');
+  textWrap.className = 'app-dashboard-search-suggest-text';
+  textWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
+  left.appendChild(flagEl);
+  left.appendChild(textWrap);
+
+  const right = document.createElement('div');
+  right.className = 'app-dashboard-search-suggest-value';
+  const priceSpan = document.createElement('span');
+  priceSpan.className = 'app-dashboard-near-you-price';
+  priceSpan.textContent = e.st && e.st.spot != null ? String(e.st.spot) : '—';
+  const pctWrap = document.createElement('span');
+  pctWrap.className = 'app-dashboard-near-you-pct';
+  pctWrap.innerHTML = dashboardPctCellHtml(dashboardPctForPeriod(e.st, 'm'));
+  right.appendChild(priceSpan);
+  right.appendChild(pctWrap);
+
+  btn.appendChild(left);
+  btn.appendChild(right);
+  listEl.appendChild(btn);
+}
+
+function buildDashboardCheapestCarouselRows() {
+  const base = buildAppMapSearchSuggestionEnrichedRows('');
+  const tie = (a, b) => a.originalIndex - b.originalIndex;
+  return [...base]
+    .filter((e) => e.usdSort != null && Number.isFinite(e.usdSort))
+    .sort((a, b) => a.usdSort - b.usdSort || tie(a, b))
+    .slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
+}
+
+function buildDashboardBiggestGainersCarouselRows() {
+  const base = buildAppMapSearchSuggestionEnrichedRows('');
+  const tie = (a, b) => a.originalIndex - b.originalIndex;
+  return [...base]
+    .filter((e) => e.st && e.st.m != null && Number.isFinite(e.st.m) && e.st.m > 0.0001)
+    .sort((a, b) => b.st.m - a.st.m || tie(a, b))
+    .slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
+}
+
+function syncDashboardCardsCarouselVisibility() {
+  const carousel = document.getElementById('app-dashboard-cards-carousel');
+  if (!carousel) return;
+  const slides = carousel.querySelectorAll('.app-dashboard-cards-carousel-slide');
+  let anyVisible = false;
+  slides.forEach(function (slide) {
+    if (!slide.hidden) anyVisible = true;
+  });
+  carousel.hidden = !anyVisible;
+}
+
+function renderDashboardNearYouSlide() {
   const card = document.getElementById('app-dashboard-near-you');
   const listEl = document.getElementById('app-dashboard-near-you-list');
   if (!card || !listEl) return;
@@ -2945,13 +3071,7 @@ function renderDashboardNearYouCard() {
     if (!_dashboardGeoResolved && _dashboardGeoFetchPromise) {
       card.hidden = false;
       card.classList.add('app-dashboard-near-you-card--loading');
-      listEl.innerHTML = '';
-      for (let i = 0; i < DASHBOARD_NEAR_YOU_ROW_COUNT; i++) {
-        const sk = document.createElement('div');
-        sk.className = 'app-dashboard-near-you-skeleton';
-        sk.setAttribute('aria-hidden', 'true');
-        listEl.appendChild(sk);
-      }
+      dashboardFillNearYouCardSkeleton(listEl, DASHBOARD_NEAR_YOU_ROW_COUNT);
       return;
     }
     card.hidden = true;
@@ -2963,13 +3083,7 @@ function renderDashboardNearYouCard() {
   if (!_dashboardDataCache) {
     card.hidden = false;
     card.classList.add('app-dashboard-near-you-card--loading');
-    listEl.innerHTML = '';
-    for (let i = 0; i < DASHBOARD_NEAR_YOU_ROW_COUNT; i++) {
-      const sk = document.createElement('div');
-      sk.className = 'app-dashboard-near-you-skeleton';
-      sk.setAttribute('aria-hidden', 'true');
-      listEl.appendChild(sk);
-    }
+    dashboardFillNearYouCardSkeleton(listEl, DASHBOARD_NEAR_YOU_ROW_COUNT);
     return;
   }
 
@@ -2984,56 +3098,78 @@ function renderDashboardNearYouCard() {
   card.hidden = false;
   listEl.innerHTML = '';
   rows.forEach(function (e) {
-    const country = String(e.displayCountry != null ? e.displayCountry : '');
-    const region = String(e.displayRegion != null ? e.displayRegion : '');
-    const rowKey = dashboardEnrichedRowKey(e);
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'app-dashboard-search-suggest-item';
-    btn.setAttribute('data-dashboard-row-key', rowKey);
-    btn.setAttribute('aria-label', `Filter table to ${country}, ${region}`);
-
-    const left = document.createElement('div');
-    left.className = 'app-dashboard-search-suggest-item-main';
-    const flagEl = document.createElement('span');
-    flagEl.setAttribute('aria-hidden', 'true');
-    const iso2 = dashboardFlagIso2ForCountryId(e.row.countryId);
-    if (iso2) flagEl.className = `app-dashboard-flag fi fi-${iso2}`;
-    else {
-      flagEl.className = 'app-dashboard-flag app-dashboard-flag--placeholder';
-      flagEl.dataset.countryId = String(e.row.countryId != null ? e.row.countryId : '');
-    }
-    const textWrap = document.createElement('div');
-    textWrap.className = 'app-dashboard-search-suggest-text';
-    textWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
-    left.appendChild(flagEl);
-    left.appendChild(textWrap);
-
-    const right = document.createElement('div');
-    right.className = 'app-dashboard-search-suggest-value';
-    const priceSpan = document.createElement('span');
-    priceSpan.className = 'app-dashboard-near-you-price';
-    priceSpan.textContent = e.st && e.st.spot != null ? String(e.st.spot) : '—';
-    const pctWrap = document.createElement('span');
-    pctWrap.className = 'app-dashboard-near-you-pct';
-    pctWrap.innerHTML = dashboardPctCellHtml(dashboardPctForPeriod(e.st, 'm'));
-    right.appendChild(priceSpan);
-    right.appendChild(pctWrap);
-
-    btn.appendChild(left);
-    btn.appendChild(right);
-    listEl.appendChild(btn);
+    dashboardAppendNearYouCardRow(listEl, e);
   });
+}
+
+function renderDashboardCheapestSlide() {
+  const card = document.getElementById('app-dashboard-card-cheapest');
+  const listEl = document.getElementById('app-dashboard-card-cheapest-list');
+  if (!card || !listEl) return;
+
+  if (!_dashboardDataCache) {
+    card.hidden = false;
+    card.classList.add('app-dashboard-near-you-card--loading');
+    dashboardFillNearYouCardSkeleton(listEl, DASHBOARD_NEAR_YOU_ROW_COUNT);
+    return;
+  }
+
+  const rows = buildDashboardCheapestCarouselRows();
+  card.classList.remove('app-dashboard-near-you-card--loading');
+  if (!rows.length) {
+    card.hidden = true;
+    listEl.innerHTML = '';
+    return;
+  }
+
+  card.hidden = false;
+  listEl.innerHTML = '';
+  rows.forEach(function (e) {
+    dashboardAppendNearYouCardRow(listEl, e);
+  });
+}
+
+function renderDashboardGainersSlide() {
+  const card = document.getElementById('app-dashboard-card-gainers');
+  const listEl = document.getElementById('app-dashboard-card-gainers-list');
+  if (!card || !listEl) return;
+
+  if (!_dashboardDataCache) {
+    card.hidden = false;
+    card.classList.add('app-dashboard-near-you-card--loading');
+    dashboardFillNearYouCardSkeleton(listEl, DASHBOARD_NEAR_YOU_ROW_COUNT);
+    return;
+  }
+
+  const rows = buildDashboardBiggestGainersCarouselRows();
+  card.classList.remove('app-dashboard-near-you-card--loading');
+  if (!rows.length) {
+    card.hidden = true;
+    listEl.innerHTML = '';
+    return;
+  }
+
+  card.hidden = false;
+  listEl.innerHTML = '';
+  rows.forEach(function (e) {
+    dashboardAppendNearYouCardRow(listEl, e);
+  });
+}
+
+function renderDashboardNearYouCard() {
+  renderDashboardNearYouSlide();
+  renderDashboardCheapestSlide();
+  renderDashboardGainersSlide();
+  syncDashboardCardsCarouselVisibility();
 }
 
 function wireAppDashboardNearYouCard() {
   if (_dashboardNearYouBound) return;
-  const card = document.getElementById('app-dashboard-near-you');
-  const listEl = document.getElementById('app-dashboard-near-you-list');
-  if (!card || !listEl) return;
+  const carousel = document.getElementById('app-dashboard-cards-carousel');
+  if (!carousel) return;
   _dashboardNearYouBound = true;
 
-  listEl.addEventListener('click', function (ev) {
+  carousel.addEventListener('click', function (ev) {
     const btn = ev.target && ev.target.closest && ev.target.closest('.app-dashboard-search-suggest-item');
     if (!btn) return;
     const key = btn.getAttribute('data-dashboard-row-key');
@@ -3278,7 +3414,7 @@ function wireAppDashboardPullToRefresh() {
     try {
       if (!t || typeof t.closest !== 'function') return false;
       return !!t.closest(
-        '.app-dashboard-row, .app-dashboard-toolbar, .app-dashboard-inline-search, .app-dashboard-near-you-card, .app-dashboard-table, button, a, input, textarea, select, label, [role="button"], .app-dashboard-region-search-sheet-field',
+        '.app-dashboard-row, .app-dashboard-toolbar, .app-dashboard-inline-search, .app-dashboard-cards-carousel, .app-dashboard-near-you-card, .app-dashboard-table, button, a, input, textarea, select, label, [role="button"], .app-dashboard-region-search-sheet-field',
       );
     } catch (_) {
       return false;

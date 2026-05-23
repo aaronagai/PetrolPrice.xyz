@@ -1554,6 +1554,7 @@
       --ppx-dsh-fs-suggest-val: 1.0625rem;
       --ppx-dsh-flag-size: 24px;
       --ppx-dsh-page-inset: 20px;
+      --ppx-dsh-carousel-peek: clamp(32px, 9vw, 52px);
       position: fixed;
       inset: 0;
       z-index: 120;
@@ -1960,8 +1961,32 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .app-dashboard-cards-carousel{
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 10px;
+      margin: 12px 0 4px;
+      padding: 0 var(--ppx-dsh-page-inset);
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--ppx-dsh-page-inset);
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+    .app-dashboard-cards-carousel::-webkit-scrollbar{
+      display: none;
+    }
+    .app-dashboard-cards-carousel-slide{
+      flex: 0 0 calc(100% - var(--ppx-dsh-carousel-peek));
+      min-width: calc(100% - var(--ppx-dsh-carousel-peek));
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
     .app-dashboard-near-you-card{
-      margin: 12px var(--ppx-dsh-page-inset) 4px;
+      margin: 0;
       padding: 14px 14px 10px;
       border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
       border-radius: 12px;
