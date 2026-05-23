@@ -3097,7 +3097,30 @@ function syncDashboardCardsCarouselVisibility() {
   slides.forEach(function (slide) {
     if (!slide.hidden) anyVisible = true;
   });
-  carousel.hidden = !anyVisible;
+  /* Keep carousel in layout (reserved min-height) — never `hidden`, which collapses and causes CLS. */
+  carousel.hidden = false;
+  carousel.classList.toggle('app-dashboard-cards-carousel--empty', !anyVisible);
+}
+
+var _dashboardCarouselRenderQueued = false;
+
+/** Defer highlight carousel updates until after the prices table has painted (LCP priority). */
+function scheduleDashboardCarouselRender() {
+  if (_dashboardCarouselRenderQueued) return;
+  _dashboardCarouselRenderQueued = true;
+  const run = function () {
+    _dashboardCarouselRenderQueued = false;
+    try {
+      renderDashboardNearYouCard();
+    } catch (_) {}
+  };
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(run, { timeout: 1500 });
+  } else {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(run);
+    });
+  }
 }
 
 function renderDashboardNearYouSlide() {
@@ -3163,6 +3186,7 @@ function renderDashboardCheapestSlide() {
 
   card.hidden = false;
   listEl.innerHTML = '';
+  listEl.removeAttribute('aria-busy');
   rows.forEach(function (e) {
     dashboardAppendNearYouCardRow(listEl, e);
   });
@@ -4693,15 +4717,14 @@ async function loadAndRenderAppDashboard() {
   populateAppDashboardCountryMenu();
   wireAppDashboardCountryFilter();
   hideDashboardSearchSuggestions();
-  renderDashboardNearYouCard();
+  syncDashboardCardsCarouselVisibility();
 
   void startDashboardGeoDetection();
 
-  tbody.innerHTML = '';
   if (statusEl) statusEl.textContent = 'Loading…';
 
   try {
-    /* Currency + sheet caches in parallel; first paint uses sync national rows. */
+    /* Currency + sheet caches in parallel; inline skeleton <tbody> stays until first render. */
     const [, caches] = await Promise.all([loadAppCurrencyRates().catch(function () {}), preloadDashboardCaches()]);
 
     _dashboardDataCache = {
@@ -4709,21 +4732,21 @@ async function loadAndRenderAppDashboard() {
       caches,
     };
     renderAppDashboardTbody();
-    renderDashboardNearYouCard();
+    scheduleDashboardCarouselRender();
 
     const enrichToken = ++_dashboardListEnrichToken;
     void buildSearchRegionsList(caches).then(function (list) {
       if (enrichToken !== _dashboardListEnrichToken || !_dashboardDataCache) return;
       _dashboardDataCache.list = list;
       renderAppDashboardTbody();
-      renderDashboardNearYouCard();
+      scheduleDashboardCarouselRender();
     });
 
     void startDashboardGeoDetection().then(function () {
       try {
         populateAppDashboardCountryMenu();
         syncDashboardCountrySheetSelection(getDashboardCountryFilterIds() || []);
-        renderDashboardNearYouCard();
+        scheduleDashboardCarouselRender();
       } catch (_) {}
     });
 

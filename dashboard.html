@@ -14,12 +14,12 @@
   <meta name="robots" content="noindex" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- Sheets now flow through /api/sheet (same origin), so no third-party DNS prefetch needed. -->
-  <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" />
-  <link rel="preload" href="/assets/app.css?v=253" as="style" />
-  <!-- Non-blocking fonts (same print/onload pattern as home.html). -->
+  <link rel="preconnect" href="/" crossorigin />
+  <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
+  <link rel="preload" href="/assets/app.css?v=254" as="style" />
+  <!-- Non-blocking fonts — optional avoids header/wordmark swap CLS on slow links. -->
   <link
-    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;600&family=Inter:wght@200;300;400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;600&family=Inter:wght@200;300;400;500;600;700&display=optional"
     rel="stylesheet"
     media="print"
     onload="this.media='all'"
@@ -27,7 +27,7 @@
   <noscript>
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;600&family=Inter:wght@200;300;400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;600&family=Inter:wght@200;300;400;500;600;700&display=optional"
     />
   </noscript>
   <!--
@@ -36,25 +36,223 @@
     blocking, especially in APAC where round-trip to origin can be 200–400ms.
   -->
   <style>
-    :root { color-scheme: light dark; --ppx-bg:#f1f1f0; --ppx-fg:#0f0f0f; --ppx-muted:rgba(0,0,0,.55); --ppx-line:rgba(0,0,0,.10); --ppx-surface:#fff; }
-    @media (prefers-color-scheme: dark) {
-      :root { --ppx-bg:#0c0c0c; --ppx-fg:#ececec; --ppx-muted:rgba(255,255,255,.55); --ppx-line:rgba(255,255,255,.10); --ppx-surface:#161616; }
+    :root {
+      color-scheme: light dark;
+      --ppx-bg: #f1f1f0;
+      --ppx-fg: #0f0f0f;
+      --ppx-muted: rgba(0, 0, 0, 0.55);
+      --ppx-line: rgba(0, 0, 0, 0.1);
+      --ppx-surface: #fff;
+      --ppx-dashboard-canvas: #fff;
+      --ppx-dsh-page-inset: 20px;
+      --ppx-dsh-flag-size: 24px;
+      --ppx-header-top-pad: calc(env(safe-area-inset-top, 0px) + 24px);
+      --header-lockup-font-size: 1.25rem;
+      --header-lockup-logo-height: 1.5rem;
+      --ppx-dsh-carousel-reserved-h: 184px;
+      --ppx-dsh-row-min-h: 52px;
     }
-    html, body { margin: 0; padding: 0; background: var(--ppx-bg); color: var(--ppx-fg); font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ppx-bg: #0c0c0c;
+        --ppx-fg: #ececec;
+        --ppx-muted: rgba(255, 255, 255, 0.55);
+        --ppx-line: rgba(255, 255, 255, 0.1);
+        --ppx-surface: #161616;
+        --ppx-dashboard-canvas: #0c0c0c;
+      }
+    }
+    @media (max-width: 639px) {
+      :root {
+        --ppx-dsh-flag-size: 22px;
+        --header-lockup-font-size: 0.875rem;
+        --header-lockup-logo-height: 1rem;
+        --ppx-dsh-carousel-reserved-h: 176px;
+        --ppx-dsh-row-min-h: 50px;
+      }
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--ppx-bg);
+      color: var(--ppx-fg);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.ppx-shell--dashboard { background: var(--ppx-dashboard-canvas); }
     .ppx-shell { min-height: 100dvh; }
-    /* Skeleton row painted before app-dashboard-core.js renders the real <tbody>. */
-    .ppx-skel-bar { display: inline-block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, rgba(0,0,0,.06) 25%, rgba(0,0,0,.12) 37%, rgba(0,0,0,.06) 63%); background-size: 400% 100%; animation: ppx-skel 1.4s ease-in-out infinite; }
-    @media (prefers-color-scheme: dark) { .ppx-skel-bar { background: linear-gradient(90deg, rgba(255,255,255,.06) 25%, rgba(255,255,255,.14) 37%, rgba(255,255,255,.06) 63%); background-size: 400% 100%; } }
-    @keyframes ppx-skel { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
-    @media (prefers-reduced-motion: reduce) { .ppx-skel-bar { animation: none; } }
-    /* Narrow phones (<=360px): tighten so toolbar dropdowns don't overflow. */
+    .app-dashboard-top {
+      padding: var(--ppx-header-top-pad) var(--ppx-dsh-page-inset) 16px;
+      min-height: calc(var(--ppx-header-top-pad) + 16px + var(--header-lockup-logo-height));
+      background: var(--ppx-dashboard-canvas);
+    }
+    .app-dashboard-brand.site-wordmark.site-wordmark-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+      font-size: var(--header-lockup-font-size);
+      font-weight: 600;
+      line-height: 1;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    .app-dashboard-brand .site-wordmark-logo {
+      width: var(--header-lockup-logo-height);
+      height: var(--header-lockup-logo-height);
+      flex-shrink: 0;
+    }
+    .app-dashboard-cards-carousel {
+      display: flex;
+      flex-direction: row;
+      gap: 10px;
+      margin: 12px 0 4px;
+      padding: 0 var(--ppx-dsh-page-inset);
+      min-height: var(--ppx-dsh-carousel-reserved-h);
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .app-dashboard-cards-carousel-slide {
+      flex: 0 0 calc(100% - 40px);
+      min-width: calc(100% - 40px);
+    }
+    .app-dashboard-near-you-card {
+      margin: 0;
+      padding: 14px 14px 10px;
+      border: 1px solid color-mix(in srgb, var(--ppx-line) 72%, transparent);
+      border-radius: 12px;
+      background: var(--ppx-dashboard-canvas);
+      min-height: calc(var(--ppx-dsh-carousel-reserved-h) - 16px);
+      box-sizing: border-box;
+    }
+    .app-dashboard-near-you-head { margin-bottom: 6px; min-height: 22px; }
+    .app-dashboard-near-you-title { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .app-dashboard-near-you-list { display: flex; flex-direction: column; gap: 2px; min-height: 124px; }
+    .app-dashboard-near-you-skeleton {
+      height: 40px;
+      margin: 2px 0;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      .app-dashboard-near-you-skeleton { background: rgba(255, 255, 255, 0.08); }
+    }
+    .app-dashboard-inline-search {
+      margin: 8px var(--ppx-dsh-page-inset) 0;
+      min-height: 44px;
+    }
+    .app-dashboard-inline-search .search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid color-mix(in srgb, var(--ppx-line) 72%, transparent);
+      border-radius: 12px;
+      background: var(--ppx-dashboard-canvas);
+      box-sizing: border-box;
+    }
+    .app-dashboard-toolbar {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 8px;
+      margin: 12px var(--ppx-dsh-page-inset) 20px;
+      min-height: 34px;
+    }
+    .app-dashboard-toolbar-field { flex: 1 1 0; min-width: 0; }
+    .app-dashboard-fuel-trigger,
+    .app-dashboard-country-trigger,
+    .app-dashboard-sort-trigger {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      background: var(--ppx-surface);
+      box-sizing: border-box;
+    }
+    .app-dashboard-table-outer { margin: 0 var(--ppx-dsh-page-inset); }
+    .app-dashboard-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 1rem;
+    }
+    .app-dashboard-th {
+      padding: 6px 3px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-align: left;
+      border-bottom: 1px solid var(--ppx-line);
+      background: var(--ppx-dashboard-canvas);
+    }
+    .app-dashboard-td {
+      padding: 9px 4px;
+      vertical-align: middle;
+      border-bottom: 1px solid color-mix(in srgb, var(--ppx-line) 55%, transparent);
+    }
+    .app-dashboard-row--skeleton .app-dashboard-td {
+      height: var(--ppx-dsh-row-min-h);
+      box-sizing: border-box;
+    }
+    .app-dashboard-region-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .app-dashboard-flag--skeleton {
+      flex-shrink: 0;
+      width: var(--ppx-dsh-flag-size);
+      height: var(--ppx-dsh-flag-size);
+      min-width: var(--ppx-dsh-flag-size);
+      min-height: var(--ppx-dsh-flag-size);
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      .app-dashboard-flag--skeleton { background: rgba(255, 255, 255, 0.12); }
+    }
+    .app-dashboard-td--price .ppx-skel-bar,
+    .app-dashboard-td--chg .ppx-skel-bar {
+      width: 52px;
+      max-width: 100%;
+    }
+    .ppx-skel-bar {
+      display: inline-block;
+      height: 12px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.06) 25%, rgba(0, 0, 0, 0.12) 37%, rgba(0, 0, 0, 0.06) 63%);
+      background-size: 400% 100%;
+      animation: ppx-skel 1.4s ease-in-out infinite;
+    }
+    @media (prefers-color-scheme: dark) {
+      .ppx-skel-bar {
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.06) 25%, rgba(255, 255, 255, 0.14) 37%, rgba(255, 255, 255, 0.06) 63%);
+        background-size: 400% 100%;
+      }
+    }
+    @keyframes ppx-skel {
+      0% { background-position: 100% 50%; }
+      100% { background-position: 0 50%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ppx-skel-bar { animation: none; }
+    }
     @media (max-width: 360px) {
       body { font-size: 14px; }
     }
   </style>
   <link rel="stylesheet" href="assets/shared.css" />
-  <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=253" />
+  <link
+    rel="stylesheet"
+    href="assets/vendor/flag-icons/css/flag-icons.min.css"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
+  <link rel="stylesheet" href="assets/app.css?v=254" />
   <script>
     /**
      * iPhone Safari: shell uses 100lvh (large viewport) so content paints behind the floating URL bar.
@@ -134,7 +332,6 @@
         class="app-dashboard-cards-carousel"
         id="app-dashboard-cards-carousel"
         aria-label="Market highlights"
-        hidden
       >
         <section
           id="app-dashboard-near-you"
@@ -152,7 +349,6 @@
         <section
           id="app-dashboard-card-cheapest"
           class="app-dashboard-near-you-card app-dashboard-cards-carousel-slide"
-          hidden
           aria-label="Cheapest markets"
         >
           <div class="app-dashboard-near-you-head">
@@ -160,7 +356,11 @@
               <h2 class="app-dashboard-near-you-title">Cheapest</h2>
             </div>
           </div>
-          <div id="app-dashboard-card-cheapest-list" class="app-dashboard-near-you-list" role="list"></div>
+          <div id="app-dashboard-card-cheapest-list" class="app-dashboard-near-you-list" role="list" aria-busy="true">
+            <div class="app-dashboard-near-you-skeleton" aria-hidden="true"></div>
+            <div class="app-dashboard-near-you-skeleton" aria-hidden="true"></div>
+            <div class="app-dashboard-near-you-skeleton" aria-hidden="true"></div>
+          </div>
         </section>
         <section
           id="app-dashboard-card-gainers"
@@ -311,11 +511,11 @@
           </thead>
           <tbody id="app-dashboard-tbody">
             <!-- Inline skeleton rows: cleared by renderAppDashboardTbody() once data is parsed. -->
-            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td"><span class="ppx-skel-bar" style="width:60%"></span></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar" style="width:52px"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar" style="width:42px"></span></td></tr>
-            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td"><span class="ppx-skel-bar" style="width:48%"></span></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar" style="width:52px"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar" style="width:42px"></span></td></tr>
-            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td"><span class="ppx-skel-bar" style="width:70%"></span></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar" style="width:52px"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar" style="width:42px"></span></td></tr>
-            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td"><span class="ppx-skel-bar" style="width:42%"></span></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar" style="width:52px"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar" style="width:42px"></span></td></tr>
-            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td"><span class="ppx-skel-bar" style="width:58%"></span></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar" style="width:52px"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar" style="width:42px"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:60%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:48%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:70%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:42%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:58%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
           </tbody>
         </table>
       </div>
@@ -652,7 +852,7 @@
   -->
   <script defer src="assets/config.js?v=sheet-1lMorb5F-markets11"></script>
   <script defer src="assets/utils.js?v=sheet-1lMorb5F-markets11"></script>
-  <script defer src="assets/app-dashboard-core.js?v=197"></script>
+  <script defer src="assets/app-dashboard-core.js?v=198"></script>
   <script defer src="assets/app-settings.js?v=125"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
