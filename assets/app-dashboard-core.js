@@ -883,6 +883,17 @@ function dashboardCloseCountrySheetIfOpen() {
   }
 }
 
+function dashboardOpenCountrySheet() {
+  const sheet = document.getElementById('app-dashboard-country-sheet');
+  const trigger = document.getElementById('app-dashboard-country-trigger');
+  if (!sheet) return;
+  closeAllDashboardBottomSheets('app-dashboard-country-sheet');
+  sheet.hidden = false;
+  sheet.setAttribute('aria-hidden', 'false');
+  if (trigger) trigger.setAttribute('aria-expanded', 'true');
+  dashboardSheetsSyncBodyScroll();
+}
+
 function dashboardCloseDetailSheetIfOpen() {
   const sheet = document.getElementById('app-dashboard-detail-sheet');
   if (sheet && !sheet.hidden) {
@@ -1018,6 +1029,7 @@ function dashboardDetailOnViewportResize() {
 /**
  * Bind interactions on the row-detail pull-up sheet:
  * - Backdrop click closes the sheet.
+ * - Top-right × closes the sheet (same path as backdrop).
  * - The handle uses the same three height stops as map `app.html` (~¼ / ~½ / expanded):
  *   drag vertically to resize, release snaps; tap handle (no drag) closes.
  *   Enter / Space on the handle cycles stops.
@@ -1033,8 +1045,10 @@ function wireAppDashboardDetailSheet() {
   _dashboardDetailBound = true;
   const backdrop = document.getElementById('app-dashboard-detail-backdrop');
   const handle = document.getElementById('app-dashboard-detail-sheet-handle');
+  const closeBtn = document.getElementById('app-dashboard-detail-sheet-close');
   const panel = sheet.querySelector('.app-dashboard-detail-sheet-panel');
   if (backdrop) backdrop.addEventListener('click', dashboardCloseDetailSheetIfOpen);
+  if (closeBtn) closeBtn.addEventListener('click', dashboardCloseDetailSheetIfOpen);
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && !sheet.hidden) dashboardCloseDetailSheetIfOpen();
   });
@@ -1622,14 +1636,6 @@ function getDashboardCountryFilterId() {
   return +ids[0];
 }
 
-function hasStoredDashboardCountryPreference() {
-  try {
-    if (localStorage.getItem('app_dashboard_countries') != null) return true;
-    if (localStorage.getItem('app_dashboard_country') != null) return true;
-  } catch (_) {}
-  return false;
-}
-
 function getDashboardSuggestedCountryIds(countryId) {
   const id = +countryId;
   const out = [];
@@ -1703,18 +1709,6 @@ function startDashboardGeoDetection() {
     });
   }
   return _dashboardGeoFetchPromise;
-}
-
-async function maybeApplyDashboardGeoCountryDefault() {
-  if (hasStoredDashboardCountryPreference()) return;
-  const countryId = await startDashboardGeoDetection();
-  if (countryId == null || !isDashboardSelectableCountryId(countryId)) return;
-  const wrap = document.getElementById('app-dashboard-country');
-  const labelEl = wrap && wrap.querySelector('.app-dashboard-country-trigger-label');
-  if (!wrap || !labelEl || typeof COUNTRIES === 'undefined' || !COUNTRIES[countryId]) return;
-  wrap.setAttribute('data-countries', String(countryId));
-  labelEl.textContent = COUNTRIES[countryId].name;
-  persistDashboardCountryIds([countryId]);
 }
 
 /**
@@ -3010,10 +3004,23 @@ function dashboardNearYouPickRow(rowKey) {
   const labelText = hit ? String(hit.displayLabel || '').trim() : '';
   if (input && labelText) input.value = labelText;
   hideDashboardSearchSuggestions();
-  if (hit && dashboardSyncCountryFilterForEnrichedRow(hit) == null && _dashboardDataCache) {
+  let filterId = null;
+  if (hit) filterId = dashboardSyncCountryFilterForEnrichedRow(hit);
+  if (hit && filterId == null && _dashboardDataCache) {
     renderAppDashboardTbody();
   }
-  dashboardScrollToRowKey(rowKey);
+  if (!hit) return;
+  const country = String(hit.displayCountry != null ? hit.displayCountry : '');
+  const region = String(hit.displayRegion != null ? hit.displayRegion : '');
+  const ariaLabel = country && region ? `${country}, ${region}` : labelText || '';
+  try {
+    dashboardOpenDetailSheet({
+      row: hit.row,
+      st: hit.st,
+      displayLabel: ariaLabel,
+      priceKey: hit.priceKey,
+    });
+  } catch (_) {}
 }
 
 function dashboardFillNearYouCardSkeleton(listEl, count) {
@@ -3036,7 +3043,7 @@ function dashboardAppendNearYouCardRow(listEl, e) {
   btn.type = 'button';
   btn.className = 'app-dashboard-search-suggest-item';
   btn.setAttribute('data-dashboard-row-key', rowKey);
-  btn.setAttribute('aria-label', `Filter table to ${country}, ${region}`);
+  btn.setAttribute('aria-label', `Open details for ${country}, ${region}`);
 
   const left = document.createElement('div');
   left.className = 'app-dashboard-search-suggest-item-main';
@@ -3349,9 +3356,12 @@ function wireAppDashboardRegionSearch() {
       : '';
     if (input && labelText) input.value = labelText;
     hideDashboardSearchSuggestions();
-    if (hit && dashboardSyncCountryFilterForEnrichedRow(hit) == null && _dashboardDataCache) {
+    let filterId = null;
+    if (hit) filterId = dashboardSyncCountryFilterForEnrichedRow(hit);
+    if (hit && filterId == null && _dashboardDataCache) {
       renderAppDashboardTbody();
     }
+    if (filterId != null) dashboardOpenCountrySheet();
     dashboardScrollToRowKey(key);
     try {
       if (input) input.blur();
@@ -4618,12 +4628,6 @@ async function loadAndRenderAppDashboard() {
   if (statusEl) statusEl.textContent = 'Loading…';
 
   try {
-    await Promise.race([
-      maybeApplyDashboardGeoCountryDefault(),
-      new Promise(function (resolve) {
-        setTimeout(resolve, 120);
-      }),
-    ]);
     /* Currency + sheet caches in parallel; first paint uses sync national rows. */
     const [, caches] = await Promise.all([loadAppCurrencyRates().catch(function () {}), preloadDashboardCaches()]);
 

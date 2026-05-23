@@ -29,7 +29,7 @@
   </noscript>
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=249" />
+  <link rel="stylesheet" href="assets/app.css?v=251" />
   <script>
     /**
      * iPhone Safari: shell uses 100lvh (large viewport) so content paints behind the floating URL bar.
@@ -554,6 +554,12 @@
       >
         <span class="app-dashboard-bottom-sheet-handle-bar" aria-hidden="true"></span>
       </div>
+      <button
+        type="button"
+        class="app-dashboard-detail-sheet-close app-dashboard-bottom-sheet-close"
+        id="app-dashboard-detail-sheet-close"
+        aria-label="Close"
+      >×</button>
       <h2 id="app-dashboard-detail-sheet-title" class="app-dashboard-detail-sheet-sr-title" hidden>Market details</h2>
       <iframe
         id="app-dashboard-detail-frame"
@@ -610,11 +616,11 @@
     - Non-blocking Google Fonts (print/onload above)
     - Wire toolbar immediately; first table paint uses sync region list + sheet caches
     - Full search region list (VN areas, US states, etc.) enriches in background
-    - IP geolocation suggests default country when no stored filter preference
+    - IP geolocation powers Near You / Suggested only (not the country table filter)
   -->
   <script defer src="assets/config.js?v=sheet-1lMorb5F-markets10"></script>
   <script defer src="assets/utils.js?v=sheet-1lMorb5F-markets10"></script>
-  <script defer src="assets/app-dashboard-core.js?v=190"></script>
+  <script defer src="assets/app-dashboard-core.js?v=194"></script>
   <script defer src="assets/app-settings.js?v=125"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
