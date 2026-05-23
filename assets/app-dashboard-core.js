@@ -709,7 +709,8 @@ async function loadAppCurrencyRates() {
     } else {
       const fetchUrl =
         typeof googleSheetCsvFetchUrl === 'function' ? googleSheetCsvFetchUrl(url) : url;
-      const text = await (await fetch(fetchUrl, { cache: 'no-store' })).text();
+      // Proxy already sets `s-maxage=300, stale-while-revalidate=600`.
+      const text = await (await fetch(fetchUrl)).text();
       const rawLines = text.trim().split(/\r?\n/).filter((ln) => ln.length > 0);
       const lineArrays = rawLines.map((ln) => splitCSVLine(ln));
       const hi =

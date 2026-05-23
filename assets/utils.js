@@ -1026,15 +1026,20 @@ let _myRows = null;
 async function ensureMalaysiaRows() {
   if (_myRows && _myRows.length) return _myRows;
   let json = null;
+  /**
+   * Prefer the same-origin Edge proxy: it sets `s-maxage=300, stale-while-revalidate=600`
+   * so Vercel + Cloudflare serve from the edge globally, and it sidesteps occasional
+   * CORS errors from `api.data.gov.my`. Direct upstream is kept as a fallback so the
+   * Malaysia view still works if the proxy is unavailable.
+   */
   try {
-    const res = await fetch(MY_API_URL, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`Malaysia API ${res.status}`);
+    const res = await fetch('/api/my-fuel');
+    if (!res.ok) throw new Error(`Malaysia proxy ${res.status}`);
     json = await res.json();
   } catch (e) {
-    /* Browser CORS failures manifest as TypeError; retry via same-origin Vercel proxy. */
     try {
-      const res2 = await fetch('/api/my-fuel', { cache: 'no-store' });
-      if (!res2.ok) throw new Error(`Malaysia proxy ${res2.status}`);
+      const res2 = await fetch(MY_API_URL);
+      if (!res2.ok) throw new Error(`Malaysia API ${res2.status}`);
       json = await res2.json();
     } catch (e2) {
       throw e2;
@@ -1061,17 +1066,29 @@ const SHEET_CACHE_TTL_MS = 15 * 1000;
 const CURRENCY_SHEET_CACHE_TTL_MS = 5 * 1000;
 
 /**
- * Google `gviz/tq` CSV is often CDN-cached; `fetch(..., { cache: 'no-store' })` does not bypass that.
- * Append a once-per-request query param so each fetch can see newly published sheet edits sooner.
+ * Route Google `gviz/tq` CSV fetches through the same-origin Vercel Edge proxy at `/api/sheet`.
+ *
+ * Why: client-side fetches to `docs.google.com` cannot be CDN-cached by us, occasionally fail
+ * CORS, and leak the spreadsheet id. The proxy returns CSV with `Cache-Control:
+ * s-maxage=300, stale-while-revalidate=600`, so Vercel + Cloudflare can serve it from the edge.
+ *
+ * If the input is not a gviz URL, it's returned untouched.
  * @param {string} url
  * @returns {string}
  */
 function googleSheetCsvFetchUrl(url) {
   const u = String(url || '').trim();
   if (!u) return u;
+  if (/^\/api\//.test(u)) return u;
   if (!/\/spreadsheets\/d\//.test(u) || !/\/gviz\/tq/i.test(u)) return u;
-  const sep = u.includes('?') ? '&' : '?';
-  return `${u}${sep}_cb=${Date.now()}`;
+  try {
+    const parsed = new URL(u);
+    const sheet = parsed.searchParams.get('sheet') || '';
+    if (!sheet) return u;
+    return `/api/sheet?sheet=${encodeURIComponent(sheet)}`;
+  } catch (_) {
+    return u;
+  }
 }
 
 let _overviewByIdCache = null;
@@ -1226,7 +1243,9 @@ async function ensureCountryOverviewMapFromSheet() {
     _overviewByIdCacheT = now;
     return _overviewByIdCache;
   }
-  const res = await fetch(googleSheetCsvFetchUrl(url), { cache: 'no-store' });
+  // No `cache: 'no-store'` — proxy sets `s-maxage=300, stale-while-revalidate=600` so
+  // the browser, Vercel edge, and Cloudflare can all serve a warm copy.
+  const res = await fetch(googleSheetCsvFetchUrl(url));
   if (!res.ok) throw new Error(`Overview sheet ${res.status}`);
   const rows = parseCSV(await res.text(), { headerRowIndex: 0 });
   const map = parseCountryOverviewSheetRows(rows);
@@ -1701,7 +1720,7 @@ async function ensureSheetRows(url) {
   const timer = setTimeout(() => ac.abort(), 15_000);
   let res;
   try {
-    res = await fetch(googleSheetCsvFetchUrl(url), { cache: 'no-store', signal: ac.signal });
+    res = await fetch(googleSheetCsvFetchUrl(url), { signal: ac.signal });
   } finally {
     clearTimeout(timer);
   }
@@ -2099,7 +2118,8 @@ async function ensureVicServoSnapshot() {
   if (_vicServoCache.data && Date.now() - _vicServoCache.t < VIC_SERVO_CACHE_TTL_MS) {
     return _vicServoCache.data;
   }
-  const res = await fetch('/api/servo-saver', { cache: 'no-store' });
+  // Edge proxy already sets `s-maxage=300, stale-while-revalidate=600`.
+  const res = await fetch('/api/servo-saver');
   const text = await res.text();
   let json;
   try {

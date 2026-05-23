@@ -1,0 +1,163 @@
+/**
+ * Generic Google Sheets CSV proxy for petrolprice.xyz.
+ *
+ * Why:
+ * - Keeps origin requests off `docs.google.com` (no third-party CDN cache; better Cloudflare/Vercel cache hit ratio).
+ * - Gives one canonical Cache-Control surface (`s-maxage=300, stale-while-revalidate=600`) so CDNs can serve from edge.
+ * - Centralizes upstream fetch so client code stays a thin reader.
+ *
+ * Usage:
+ *   GET /api/sheet?sheet=Singapore
+ *   GET /api/sheet?sheet=South%20Korea
+ *
+ * Optional override (defaults to the production SHEET_ID baked in here so the client never
+ * has to know the spreadsheet id):
+ *   GET /api/sheet?sheet=Singapore&id=<sheet_id>
+ *
+ * Whitelisted tab names mirror `assets/config.js`. Adding a new country tab requires:
+ *   1) adding the `*_SHEET_URL` in `assets/config.js`
+ *   2) adding the tab name to `ALLOWED_SHEETS` below.
+ */
+export const config = {
+  runtime: 'edge',
+  // Match Vercel's global edge by default; can be narrowed later if needed.
+};
+
+const DEFAULT_SHEET_ID = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0';
+
+const ALLOWED_SHEETS = new Set([
+  'Singapore',
+  'China',
+  'Taiwan',
+  'Japan',
+  'South Korea',
+  'Hong Kong',
+  'Brunei',
+  'Thailand',
+  'Philippines',
+  'Cambodia',
+  'Laos',
+  'Myanmar',
+  'Vietnam',
+  'Indonesia',
+  'India',
+  'Mongolia',
+  'Pakistan',
+  'Bangladesh',
+  'Sri Lanka',
+  'Nepal',
+  'Bhutan',
+  'Maldives',
+  'Afghanistan',
+  'Kazakhstan',
+  'Uzbekistan',
+  'Kyrgyzstan',
+  'Tajikistan',
+  'Turkmenistan',
+  'UAE',
+  'Saudi Arabia',
+  'Qatar',
+  'Kuwait',
+  'Bahrain',
+  'Oman',
+  'Timor-Leste',
+  'Israel',
+  'Jordan',
+  'Lebanon',
+  'Iraq',
+  'Iran',
+  'Yemen',
+  'USA',
+  'Canada',
+  'Mexico',
+  'Currency',
+  'Overviews',
+]);
+
+const SHEET_ID_RE = /^[A-Za-z0-9_-]{20,80}$/;
+
+function corsHeaders() {
+  return {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '86400',
+  };
+}
+
+function jsonError(status, payload) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'public, max-age=0, must-revalidate',
+      ...corsHeaders(),
+    },
+  });
+}
+
+export default async function handler(req) {
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: corsHeaders() });
+  }
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    return jsonError(405, { error: 'Method not allowed' });
+  }
+
+  const url = new URL(req.url);
+  const sheet = (url.searchParams.get('sheet') || '').trim();
+  if (!sheet) {
+    return jsonError(400, { error: 'Missing required `sheet` query parameter.' });
+  }
+  if (!ALLOWED_SHEETS.has(sheet)) {
+    return jsonError(400, { error: `Sheet tab "${sheet}" is not allowed.` });
+  }
+
+  const rawId = (url.searchParams.get('id') || '').trim();
+  const sheetId = rawId && SHEET_ID_RE.test(rawId) ? rawId : DEFAULT_SHEET_ID;
+
+  const upstream =
+    `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}` +
+    `/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheet)}`;
+
+  let ures;
+  try {
+    ures = await fetch(upstream, {
+      method: req.method,
+      headers: {
+        accept: 'text/csv, text/plain, */*;q=0.8',
+        'user-agent': 'petrolprice.xyz/1.0 (+https://petrolprice.xyz)',
+      },
+      // Let Vercel/Cloudflare CDN do the caching via Cache-Control below.
+      cache: 'no-store',
+    });
+  } catch (e) {
+    return jsonError(502, {
+      error: 'Upstream Google Sheets fetch failed',
+      detail: e && e.message ? String(e.message) : String(e),
+    });
+  }
+
+  // gviz returns text/csv for CSV mode; if Google ever wraps in HTML (auth redirect), still pass through.
+  const upstreamCT = ures.headers.get('content-type') || 'text/csv; charset=utf-8';
+  const body = req.method === 'HEAD' ? null : await ures.text();
+
+  // Cache only successful responses on shared caches. Errors get short edge cache.
+  const cacheControl =
+    ures.ok
+      ? 'public, s-maxage=300, stale-while-revalidate=600'
+      : 'public, max-age=0, s-maxage=30, must-revalidate';
+
+  return new Response(body, {
+    status: ures.status,
+    headers: {
+      'Content-Type': upstreamCT.includes('csv') || upstreamCT.includes('text')
+        ? 'text/csv; charset=utf-8'
+        : upstreamCT,
+      'Cache-Control': cacheControl,
+      'Vary': 'Accept-Encoding',
+      'X-PetrolPrice-Proxy': 'sheet',
+      ...corsHeaders(),
+    },
+  });
+}

@@ -1985,6 +1985,20 @@
       scroll-snap-align: start;
       scroll-snap-stop: always;
     }
+    @media (min-width: 900px) {
+      .app-dashboard-cards-carousel{
+        overflow-x: visible;
+        scroll-snap-type: none;
+        scroll-padding-inline: 0;
+      }
+      .app-dashboard-cards-carousel-slide{
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: 400px;
+        scroll-snap-align: none;
+        scroll-snap-stop: normal;
+      }
+    }
     .app-dashboard-near-you-card{
       margin: 0;
       padding: 14px 14px 10px;

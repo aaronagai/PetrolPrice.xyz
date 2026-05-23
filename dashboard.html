@@ -9,11 +9,14 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0c0c" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/appicon.png?v=4" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <title>Prices | PetrolPrice</title>
   <meta name="robots" content="noindex" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="dns-prefetch" href="https://docs.google.com" />
+  <!-- Sheets now flow through /api/sheet (same origin), so no third-party DNS prefetch needed. -->
+  <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" />
+  <link rel="preload" href="/assets/app.css?v=252" as="style" />
   <!-- Non-blocking fonts (same print/onload pattern as home.html). -->
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;600&family=Inter:wght@200;300;400;500;600;700&display=swap"
@@ -27,9 +30,31 @@
       href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;600&family=Inter:wght@200;300;400;500;600;700&display=swap"
     />
   </noscript>
+  <!--
+    Critical inline CSS — paints the dashboard shell (background, header, skeleton rows)
+    before the external `app.css` arrives. Keeps LCP-relevant pixels independent of CSS
+    blocking, especially in APAC where round-trip to origin can be 200–400ms.
+  -->
+  <style>
+    :root { color-scheme: light dark; --ppx-bg:#f1f1f0; --ppx-fg:#0f0f0f; --ppx-muted:rgba(0,0,0,.55); --ppx-line:rgba(0,0,0,.10); --ppx-surface:#fff; }
+    @media (prefers-color-scheme: dark) {
+      :root { --ppx-bg:#0c0c0c; --ppx-fg:#ececec; --ppx-muted:rgba(255,255,255,.55); --ppx-line:rgba(255,255,255,.10); --ppx-surface:#161616; }
+    }
+    html, body { margin: 0; padding: 0; background: var(--ppx-bg); color: var(--ppx-fg); font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+    .ppx-shell { min-height: 100dvh; }
+    /* Skeleton row painted before app-dashboard-core.js renders the real <tbody>. */
+    .ppx-skel-bar { display: inline-block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, rgba(0,0,0,.06) 25%, rgba(0,0,0,.12) 37%, rgba(0,0,0,.06) 63%); background-size: 400% 100%; animation: ppx-skel 1.4s ease-in-out infinite; }
+    @media (prefers-color-scheme: dark) { .ppx-skel-bar { background: linear-gradient(90deg, rgba(255,255,255,.06) 25%, rgba(255,255,255,.14) 37%, rgba(255,255,255,.06) 63%); background-size: 400% 100%; } }
+    @keyframes ppx-skel { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+    @media (prefers-reduced-motion: reduce) { .ppx-skel-bar { animation: none; } }
+    /* Narrow phones (<=360px): tighten so toolbar dropdowns don't overflow. */
+    @media (max-width: 360px) {
+      body { font-size: 14px; }
+    }
+  </style>
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=251" />
+  <link rel="stylesheet" href="assets/app.css?v=252" />
   <script>
     /**
      * iPhone Safari: shell uses 100lvh (large viewport) so content paints behind the floating URL bar.
@@ -284,7 +309,14 @@
               </th>
             </tr>
           </thead>
-          <tbody id="app-dashboard-tbody"></tbody>
+          <tbody id="app-dashboard-tbody">
+            <!-- Inline skeleton rows: cleared by renderAppDashboardTbody() once data is parsed. -->
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td"><span class="ppx-skel-bar" style="width:60%"></span></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar" style="width:52px"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar" style="width:42px"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td"><span class="ppx-skel-bar" style="width:48%"></span></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar" style="width:52px"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar" style="width:42px"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td"><span class="ppx-skel-bar" style="width:70%"></span></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar" style="width:52px"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar" style="width:42px"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td"><span class="ppx-skel-bar" style="width:42%"></span></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar" style="width:52px"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar" style="width:42px"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td"><span class="ppx-skel-bar" style="width:58%"></span></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar" style="width:52px"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar" style="width:42px"></span></td></tr>
+          </tbody>
         </table>
       </div>
       <p class="app-dashboard-foot" id="app-dashboard-status" aria-live="polite"></p>
@@ -618,9 +650,9 @@
     - Full search region list (VN areas, US states, etc.) enriches in background
     - IP geolocation powers Near You / Suggested only (not the country table filter)
   -->
-  <script defer src="assets/config.js?v=sheet-1lMorb5F-markets10"></script>
-  <script defer src="assets/utils.js?v=sheet-1lMorb5F-markets10"></script>
-  <script defer src="assets/app-dashboard-core.js?v=194"></script>
+  <script defer src="assets/config.js?v=sheet-1lMorb5F-markets11"></script>
+  <script defer src="assets/utils.js?v=sheet-1lMorb5F-markets11"></script>
+  <script defer src="assets/app-dashboard-core.js?v=195"></script>
   <script defer src="assets/app-settings.js?v=125"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {

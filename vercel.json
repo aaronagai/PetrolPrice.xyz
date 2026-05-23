@@ -1,10 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {
-    "api/my-fuel.js": {
-      "maxDuration": 30
-    }
-  },
   "cleanUrls": true,
   "redirects": [
     { "source": "/", "destination": "/dashboard", "permanent": false },
@@ -15,17 +10,63 @@
     { "source": "/terms.html", "destination": "/terms", "permanent": true }
   ],
   "rewrites": [
+    { "source": "/app", "destination": "/app.html" },
+    { "source": "/dashboard", "destination": "/dashboard.html" },
+    { "source": "/terminal", "destination": "/terminal.html" }
+  ],
+  "headers": [
     {
-      "source": "/app",
-      "destination": "/app.html"
+      "source": "/(.*\\.html)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
+        { "key": "Vary", "value": "Accept-Encoding" }
+      ]
     },
     {
-      "source": "/dashboard",
-      "destination": "/dashboard.html"
+      "source": "/(dashboard|terminal|app|home)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
+        { "key": "Vary", "value": "Accept-Encoding" }
+      ]
     },
     {
-      "source": "/terminal",
-      "destination": "/terminal.html"
+      "source": "/assets/(.*\\.(?:js|css|woff2|woff|ttf))",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" },
+        { "key": "Vary", "value": "Accept-Encoding" }
+      ]
+    },
+    {
+      "source": "/assets/(.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico))",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/assets/(.*\\.(?:json|topojson))",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" },
+        { "key": "Vary", "value": "Accept-Encoding" }
+      ]
+    },
+    {
+      "source": "/(apple-touch-icon\\.png|favicon\\.ico)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/manifest\\.webmanifest",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" },
+        { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Vary", "value": "Accept-Encoding" }
+      ]
     }
   ]
 }
