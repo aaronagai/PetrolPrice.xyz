@@ -2999,20 +2999,12 @@ function buildDashboardNearYouRows() {
 
 function dashboardNearYouPickRow(rowKey) {
   if (!rowKey) return;
-  const input = document.getElementById('app-dashboard-region-search');
   const baseRows = buildAppMapSearchSuggestionEnrichedRows('');
   const hit = baseRows.find((x) => dashboardEnrichedRowKey(x) === rowKey);
-  const labelText = hit ? String(hit.displayLabel || '').trim() : '';
-  if (input && labelText) input.value = labelText;
-  hideDashboardSearchSuggestions();
-  let filterId = null;
-  if (hit) filterId = dashboardSyncCountryFilterForEnrichedRow(hit);
-  if (hit && filterId == null && _dashboardDataCache) {
-    renderAppDashboardTbody();
-  }
   if (!hit) return;
   const country = String(hit.displayCountry != null ? hit.displayCountry : '');
   const region = String(hit.displayRegion != null ? hit.displayRegion : '');
+  const labelText = String(hit.displayLabel || '').trim();
   const ariaLabel = country && region ? `${country}, ${region}` : labelText || '';
   try {
     dashboardOpenDetailSheet({
