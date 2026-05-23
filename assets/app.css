@@ -162,8 +162,17 @@
       overflow: hidden;
       overflow: clip;
       overscroll-behavior: none;
-      background: var(--bg);
+      /* Match dashboard table canvas — root --bg is grey (#f1f1f0) and shows in the
+         Safari bottom inset unless the shell paints the same white as the table. */
+      --ppx-dashboard-canvas: #ffffff;
+      background: var(--ppx-dashboard-canvas);
       --ppx-safari-bottom-inset: 60px;
+    }
+    @media (prefers-color-scheme: dark) {
+      html:has(body.ppx-shell--dashboard){
+        --ppx-dashboard-canvas: #0c0c0c;
+        background: var(--ppx-dashboard-canvas);
+      }
     }
     body.ppx-shell.ppx-shell--dashboard{
       display: flex;
@@ -179,7 +188,7 @@
       min-height: 100lvh;
       max-height: none;
       overflow: hidden;
-      background: var(--bg);
+      background: var(--ppx-dashboard-canvas, #ffffff);
       --header-lockup-font-size: 1.25rem;
       --header-lockup-font-size-sm: 1.125rem;
       --header-lockup-logo-height: 1.5rem;
@@ -1686,7 +1695,7 @@
       display: flex;
       flex-direction: row;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 10px;
       padding: var(--ppx-header-top-pad) var(--ppx-dsh-page-inset) 16px;
       padding-left: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
@@ -1714,6 +1723,7 @@
       gap: 0.5rem;
       min-width: 0;
       flex: 1 1 auto;
+      width: 100%;
       justify-content: flex-start;
     }
     .app-dashboard-brand{
@@ -1771,6 +1781,10 @@
       overflow: visible;
       padding: 0;
       padding-bottom: 0;
+      background: var(--bg);
+    }
+    body.ppx-shell--dashboard .app-dashboard-scroll{
+      background: var(--ppx-dashboard-canvas, var(--bg, #ffffff));
     }
     .app-dashboard .site-footer--dashboard{
       flex-shrink: 0;
@@ -1782,9 +1796,11 @@
       --footer-rule: color-mix(in srgb, var(--line) 72%, var(--bg));
     }
     body.ppx-shell--dashboard .app-dashboard.app-dashboard--page{
+      background: var(--ppx-dashboard-canvas, var(--bg, #ffffff));
       scroll-padding-bottom: max(48px, calc(24px + env(safe-area-inset-bottom, 0px)));
     }
-    /* Mobile Safari: transparent tail so rows scroll under the URL bar without a painted gap. */
+    /* Mobile Safari: white scroll tail so content extends behind the floating URL bar
+       (html/body grey --bg must not show through this spacer). */
     @media (max-width: 639px) {
       body.ppx-shell--dashboard .app-dashboard-scroll::after{
         content: "";
@@ -1793,6 +1809,7 @@
         height: calc(
           var(--ppx-safari-bottom-inset, 60px) + env(safe-area-inset-bottom, 0px) + 16px
         );
+        background: var(--ppx-dashboard-canvas, var(--bg, #ffffff));
         pointer-events: none;
       }
       body.ppx-shell--dashboard .app-dashboard.app-dashboard--page{
@@ -1903,6 +1920,118 @@
     }
     .app-dashboard-search-suggest-value .app-dsh-pct{
       font-weight: 500;
+    }
+    .app-dashboard-inline-search{
+      margin: 8px var(--ppx-dsh-page-inset) 0;
+    }
+    .app-dashboard-inline-search-btn{
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      text-align: left;
+    }
+    .app-dashboard-inline-search-btn:focus-visible .search{
+      outline: 2px solid color-mix(in srgb, var(--orange) 55%, transparent);
+      outline-offset: 2px;
+    }
+    .app-dashboard-inline-search .search{
+      border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+      border-radius: 12px;
+      background: var(--ppx-dashboard-canvas, #ffffff);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+      height: 44px;
+    }
+    .app-dashboard-inline-search-placeholder{
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font);
+      font-size: 0.875rem;
+      font-weight: 300;
+      letter-spacing: 0.02em;
+      color: var(--input-ph);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .app-dashboard-near-you-card{
+      margin: 12px var(--ppx-dsh-page-inset) 4px;
+      padding: 14px 14px 10px;
+      border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+      border-radius: 12px;
+      background: var(--ppx-dashboard-canvas, #ffffff);
+    }
+    .app-dashboard-near-you-head{
+      margin-bottom: 6px;
+    }
+    .app-dashboard-near-you-title-wrap{
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .app-dashboard-near-you-title{
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .app-dashboard-near-you-list{
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .app-dashboard-near-you-card .app-dashboard-search-suggest-value{
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+    .app-dashboard-near-you-price{
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      font-size: var(--ppx-dsh-fs-suggest-val);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .app-dashboard-near-you-pct{
+      line-height: 1.1;
+    }
+    .app-dashboard-near-you-pct .app-dsh-pct{
+      font-size: var(--ppx-dsh-fs-suggest-sub);
+      font-weight: 500;
+    }
+    .app-dashboard-near-you-skeleton{
+      height: 36px;
+      margin: 2px 0;
+      border-radius: 8px;
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--line) 35%, transparent) 0%,
+        color-mix(in srgb, var(--line) 55%, transparent) 50%,
+        color-mix(in srgb, var(--line) 35%, transparent) 100%
+      );
+      background-size: 200% 100%;
+      animation: app-dashboard-near-you-shimmer 1.2s ease-in-out infinite;
+    }
+    @keyframes app-dashboard-near-you-shimmer{
+      0%{ background-position: 100% 0; }
+      100%{ background-position: -100% 0; }
+    }
+    @media (prefers-color-scheme: dark) {
+      .app-dashboard-near-you-card{
+        border-color: color-mix(in srgb, var(--line) 85%, transparent);
+        background: var(--ppx-dashboard-canvas, #0c0c0c);
+      }
     }
     @keyframes app-dashboard-row-flash{
       0%, 100%{ background-color: transparent; }

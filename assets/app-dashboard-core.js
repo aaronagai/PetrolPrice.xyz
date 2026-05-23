@@ -753,6 +753,8 @@ var _dashboardRegionSearchSheetOpen = false;
 
 /** Rows per section in the dashboard region search suggestion panel (cheapest / priciest / top 1M %). */
 const DASHBOARD_SEARCH_SUGGESTIONS_PER_SECTION = 6;
+/** Near You card on dashboard.html: markets from IP geo + neighbors. */
+const DASHBOARD_NEAR_YOU_ROW_COUNT = 3;
 /** Map app (`app.html`) country search: trending rows per section (mid-grade + MY BUDI95; USD/L sort; 1M %). */
 const APP_MAP_SEARCH_SUGGESTIONS_PER_SECTION = 5;
 var _appMapSearchPriceCachePromise = null;
@@ -763,6 +765,8 @@ var _dashboardPullToRefreshActive = false;
 var _dashboardGeoSuggestedIds = null;
 var _dashboardGeoCountryId = null;
 var _dashboardGeoFetchPromise = null;
+var _dashboardGeoResolved = false;
+var _dashboardNearYouBound = false;
 var _dashboardListEnrichToken = 0;
 const DASHBOARD_FUEL_STATUS_LABELS = {
   all: 'All types',
@@ -1529,6 +1533,52 @@ function persistDashboardCountryIds(ids) {
   } catch (_) {}
 }
 
+function applyDashboardCountryFilterIds(ids) {
+  const wrap = document.getElementById('app-dashboard-country');
+  const labelEl = wrap && wrap.querySelector('.app-dashboard-country-trigger-label');
+  const iconEl = wrap && wrap.querySelector('.app-dashboard-country-trigger-icon');
+  if (!wrap || !labelEl) return;
+  const GLOBE_SVG =
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
+  const arr = Array.isArray(ids) ? ids : [];
+  const cleaned = arr
+    .map((x) => +x)
+    .filter((id) => Number.isFinite(id) && isDashboardSelectableCountryId(id));
+  const uniq = Array.from(new Set(cleaned));
+  if (!uniq.length) {
+    wrap.setAttribute('data-countries', '');
+    labelEl.textContent = 'All countries';
+    if (iconEl) {
+      iconEl.className = 'app-dashboard-country-trigger-icon';
+      iconEl.innerHTML = GLOBE_SVG;
+    }
+    persistDashboardCountryIds([]);
+    syncDashboardCountrySheetSelection([]);
+  } else {
+    wrap.setAttribute('data-countries', uniq.join(','));
+    labelEl.textContent =
+      uniq.length === 1 && typeof COUNTRIES !== 'undefined' && COUNTRIES[uniq[0]]
+        ? COUNTRIES[uniq[0]].name
+        : `${uniq.length} countries`;
+    if (iconEl) {
+      const iso2 = uniq.length === 1 ? dashboardFlagIso2ForCountryId(uniq[0]) : null;
+      if (iso2) {
+        iconEl.innerHTML = '';
+        iconEl.className = 'app-dashboard-country-trigger-icon fi fi-' + iso2;
+      } else {
+        iconEl.className = 'app-dashboard-country-trigger-icon';
+        iconEl.innerHTML = GLOBE_SVG;
+      }
+    }
+    persistDashboardCountryIds(uniq);
+    syncDashboardCountrySheetSelection(uniq);
+  }
+  try {
+    localStorage.removeItem('app_dashboard_country');
+  } catch (_) {}
+  if (_dashboardDataCache) renderAppDashboardTbody();
+}
+
 function getDashboardCountryFilterIds() {
   const wrap = document.getElementById('app-dashboard-country');
   if (wrap) {
@@ -1630,6 +1680,11 @@ function startDashboardGeoDetection() {
       return id;
     })().catch(function () {
       return null;
+    }).finally(function () {
+      _dashboardGeoResolved = true;
+      try {
+        renderDashboardNearYouCard();
+      } catch (_) {}
     });
   }
   return _dashboardGeoFetchPromise;
@@ -1770,46 +1825,11 @@ function wireAppDashboardCountryFilter() {
   const backdrop = document.getElementById('app-dashboard-country-backdrop');
   const handle = document.getElementById('app-dashboard-country-sheet-handle');
   const labelEl = wrap && wrap.querySelector('.app-dashboard-country-trigger-label');
-  const iconEl = wrap && wrap.querySelector('.app-dashboard-country-trigger-icon');
   if (!wrap || !trigger || !menu || !sheet || !backdrop || !labelEl || _dashboardCountryBound) return;
   _dashboardCountryBound = true;
 
-  const GLOBE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
-
-  function setTriggerIcon(iso2) {
-    if (!iconEl) return;
-    if (iso2) {
-      iconEl.innerHTML = '';
-      iconEl.className = 'app-dashboard-country-trigger-icon fi fi-' + iso2;
-    } else {
-      iconEl.className = 'app-dashboard-country-trigger-icon';
-      iconEl.innerHTML = GLOBE_SVG;
-    }
-  }
-
   function applyCountries(ids) {
-    const arr = Array.isArray(ids) ? ids : [];
-    const cleaned = arr
-      .map((x) => +x)
-      .filter((id) => Number.isFinite(id) && isDashboardSelectableCountryId(id));
-    const uniq = Array.from(new Set(cleaned));
-    if (!uniq.length) {
-      wrap.setAttribute('data-countries', '');
-      labelEl.textContent = 'All countries';
-      setTriggerIcon(null);
-      persistDashboardCountryIds([]);
-      syncDashboardCountrySheetSelection([]);
-    } else {
-      wrap.setAttribute('data-countries', uniq.join(','));
-      labelEl.textContent = uniq.length === 1 ? COUNTRIES[uniq[0]].name : `${uniq.length} countries`;
-      setTriggerIcon(uniq.length === 1 ? dashboardFlagIso2ForCountryId(uniq[0]) : null);
-      persistDashboardCountryIds(uniq);
-      syncDashboardCountrySheetSelection(uniq);
-    }
-    try {
-      localStorage.removeItem('app_dashboard_country');
-    } catch (_) {}
-    if (_dashboardDataCache) renderAppDashboardTbody();
+    applyDashboardCountryFilterIds(ids);
   }
 
   function syncFromStorage() {
@@ -2785,7 +2805,7 @@ function wireDashboardRegionSearchSheetUiOnce() {
   }
   backdrop.addEventListener('click', function () {
     hideDashboardSearchSuggestions();
-    const openBtn = document.getElementById('app-dashboard-region-search-open');
+    const openBtn = document.getElementById('app-dashboard-region-search-inline');
     if (openBtn) {
       try {
         openBtn.focus();
@@ -2797,7 +2817,7 @@ function wireDashboardRegionSearchSheetUiOnce() {
     function (ev) {
       if (ev.key !== 'Escape' || sheet.hidden) return;
       hideDashboardSearchSuggestions();
-      const openBtn = document.getElementById('app-dashboard-region-search-open');
+      const openBtn = document.getElementById('app-dashboard-region-search-inline');
       if (openBtn) {
         try {
           openBtn.focus();
@@ -2825,8 +2845,8 @@ function hideDashboardSearchSuggestions() {
     sheet.hidden = true;
     sheet.setAttribute('aria-hidden', 'true');
   }
-  const openBtn = document.getElementById('app-dashboard-region-search-open');
-  if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+  const searchOpenBtn = document.getElementById('app-dashboard-region-search-inline');
+  if (searchOpenBtn) searchOpenBtn.setAttribute('aria-expanded', 'false');
   const inp = document.getElementById('app-dashboard-region-search');
   if (inp) {
     try {
@@ -2861,14 +2881,164 @@ function showDashboardSearchSuggestions() {
       ppxSyncSearchPullSheetSideInset(panel);
     });
   }
-  const openBtn = document.getElementById('app-dashboard-region-search-open');
-  if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+  const searchOpenBtn = document.getElementById('app-dashboard-region-search-inline');
+  if (searchOpenBtn) searchOpenBtn.setAttribute('aria-expanded', 'true');
   dashboardSheetsSyncBodyScroll();
   syncDashboardRegionSearchSheetBody();
 }
 
 function maybeToggleDashboardSearchSuggestionsFromInput() {
   if (_dashboardRegionSearchSheetOpen) syncDashboardRegionSearchSheetBody();
+}
+
+function getDashboardNearYouCountryIds() {
+  if (_dashboardGeoCountryId != null && Number.isFinite(+_dashboardGeoCountryId)) {
+    return getDashboardSuggestedCountryIds(_dashboardGeoCountryId);
+  }
+  if (Array.isArray(_dashboardGeoSuggestedIds) && _dashboardGeoSuggestedIds.length) {
+    return _dashboardGeoSuggestedIds.slice();
+  }
+  return [];
+}
+
+/** One cheapest mid-grade row per geo country, user country first. */
+function buildDashboardNearYouRows() {
+  const countryIds = getDashboardNearYouCountryIds();
+  if (!countryIds.length || !_dashboardDataCache) return [];
+  const allow = new Set(countryIds.map((id) => +id));
+  const base = buildAppMapSearchSuggestionEnrichedRows('');
+  const byCountry = new Map();
+  base.forEach(function (e) {
+    const cid = +e.row.countryId;
+    if (!allow.has(cid)) return;
+    if (e.usdSort == null || !Number.isFinite(e.usdSort)) return;
+    const prev = byCountry.get(cid);
+    if (!prev || e.usdSort < prev.usdSort) byCountry.set(cid, e);
+  });
+  const out = [];
+  countryIds.forEach(function (cid) {
+    const hit = byCountry.get(+cid);
+    if (hit) out.push(hit);
+  });
+  return out.slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
+}
+
+function dashboardNearYouPickRow(rowKey) {
+  if (!rowKey) return;
+  const input = document.getElementById('app-dashboard-region-search');
+  const baseRows = buildAppMapSearchSuggestionEnrichedRows('');
+  const hit = baseRows.find((x) => dashboardEnrichedRowKey(x) === rowKey);
+  const labelText = hit ? String(hit.displayLabel || '').trim() : '';
+  if (input && labelText) input.value = labelText;
+  hideDashboardSearchSuggestions();
+  if (_dashboardDataCache) renderAppDashboardTbody();
+  dashboardScrollToRowKey(rowKey);
+}
+
+function renderDashboardNearYouCard() {
+  const card = document.getElementById('app-dashboard-near-you');
+  const listEl = document.getElementById('app-dashboard-near-you-list');
+  if (!card || !listEl) return;
+
+  const countryIds = getDashboardNearYouCountryIds();
+  if (!countryIds.length) {
+    if (!_dashboardGeoResolved && _dashboardGeoFetchPromise) {
+      card.hidden = false;
+      card.classList.add('app-dashboard-near-you-card--loading');
+      listEl.innerHTML = '';
+      for (let i = 0; i < DASHBOARD_NEAR_YOU_ROW_COUNT; i++) {
+        const sk = document.createElement('div');
+        sk.className = 'app-dashboard-near-you-skeleton';
+        sk.setAttribute('aria-hidden', 'true');
+        listEl.appendChild(sk);
+      }
+      return;
+    }
+    card.hidden = true;
+    card.classList.remove('app-dashboard-near-you-card--loading');
+    listEl.innerHTML = '';
+    return;
+  }
+
+  if (!_dashboardDataCache) {
+    card.hidden = false;
+    card.classList.add('app-dashboard-near-you-card--loading');
+    listEl.innerHTML = '';
+    for (let i = 0; i < DASHBOARD_NEAR_YOU_ROW_COUNT; i++) {
+      const sk = document.createElement('div');
+      sk.className = 'app-dashboard-near-you-skeleton';
+      sk.setAttribute('aria-hidden', 'true');
+      listEl.appendChild(sk);
+    }
+    return;
+  }
+
+  const rows = buildDashboardNearYouRows();
+  card.classList.remove('app-dashboard-near-you-card--loading');
+  if (!rows.length) {
+    card.hidden = true;
+    listEl.innerHTML = '';
+    return;
+  }
+
+  card.hidden = false;
+  listEl.innerHTML = '';
+  rows.forEach(function (e) {
+    const country = String(e.displayCountry != null ? e.displayCountry : '');
+    const region = String(e.displayRegion != null ? e.displayRegion : '');
+    const rowKey = dashboardEnrichedRowKey(e);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'app-dashboard-search-suggest-item';
+    btn.setAttribute('data-dashboard-row-key', rowKey);
+    btn.setAttribute('aria-label', `Filter table to ${country}, ${region}`);
+
+    const left = document.createElement('div');
+    left.className = 'app-dashboard-search-suggest-item-main';
+    const flagEl = document.createElement('span');
+    flagEl.setAttribute('aria-hidden', 'true');
+    const iso2 = dashboardFlagIso2ForCountryId(e.row.countryId);
+    if (iso2) flagEl.className = `app-dashboard-flag fi fi-${iso2}`;
+    else {
+      flagEl.className = 'app-dashboard-flag app-dashboard-flag--placeholder';
+      flagEl.dataset.countryId = String(e.row.countryId != null ? e.row.countryId : '');
+    }
+    const textWrap = document.createElement('div');
+    textWrap.className = 'app-dashboard-search-suggest-text';
+    textWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
+    left.appendChild(flagEl);
+    left.appendChild(textWrap);
+
+    const right = document.createElement('div');
+    right.className = 'app-dashboard-search-suggest-value';
+    const priceSpan = document.createElement('span');
+    priceSpan.className = 'app-dashboard-near-you-price';
+    priceSpan.textContent = e.st && e.st.spot != null ? String(e.st.spot) : '—';
+    const pctWrap = document.createElement('span');
+    pctWrap.className = 'app-dashboard-near-you-pct';
+    pctWrap.innerHTML = dashboardPctCellHtml(dashboardPctForPeriod(e.st, 'm'));
+    right.appendChild(priceSpan);
+    right.appendChild(pctWrap);
+
+    btn.appendChild(left);
+    btn.appendChild(right);
+    listEl.appendChild(btn);
+  });
+}
+
+function wireAppDashboardNearYouCard() {
+  if (_dashboardNearYouBound) return;
+  const card = document.getElementById('app-dashboard-near-you');
+  const listEl = document.getElementById('app-dashboard-near-you-list');
+  if (!card || !listEl) return;
+  _dashboardNearYouBound = true;
+
+  listEl.addEventListener('click', function (ev) {
+    const btn = ev.target && ev.target.closest && ev.target.closest('.app-dashboard-search-suggest-item');
+    if (!btn) return;
+    const key = btn.getAttribute('data-dashboard-row-key');
+    if (key) dashboardNearYouPickRow(key);
+  });
 }
 
 function renderDashboardSearchSuggestions() {
@@ -3073,18 +3243,23 @@ function wireAppDashboardRegionSearch() {
     }
   }
 
-  const openBtn = document.getElementById('app-dashboard-region-search-open');
-  if (openBtn && !openBtn.dataset.ppxDashSearchOpenBound) {
-    openBtn.dataset.ppxDashSearchOpenBound = '1';
-    openBtn.addEventListener('click', function () {
-      if (!_dashboardDataCache) return;
-      showDashboardSearchSuggestions();
-      window.setTimeout(function () {
-        try {
-          input.focus();
-        } catch (_) {}
-      }, 0);
-    });
+  function openDashboardRegionSearchSheet(ev) {
+    if (ev) {
+      ev.preventDefault();
+    }
+    if (!_dashboardDataCache) return;
+    showDashboardSearchSuggestions();
+    window.setTimeout(function () {
+      try {
+        input.focus();
+      } catch (_) {}
+    }, 0);
+  }
+
+  const searchOpenBtn = document.getElementById('app-dashboard-region-search-inline');
+  if (searchOpenBtn && !searchOpenBtn.dataset.ppxDashSearchOpenBound) {
+    searchOpenBtn.dataset.ppxDashSearchOpenBound = '1';
+    searchOpenBtn.addEventListener('click', openDashboardRegionSearchSheet);
   }
 }
 
@@ -3103,7 +3278,7 @@ function wireAppDashboardPullToRefresh() {
     try {
       if (!t || typeof t.closest !== 'function') return false;
       return !!t.closest(
-        '.app-dashboard-row, .app-dashboard-toolbar, .app-dashboard-table, button, a, input, textarea, select, label, [role="button"], .app-dashboard-region-search-sheet-field',
+        '.app-dashboard-row, .app-dashboard-toolbar, .app-dashboard-inline-search, .app-dashboard-near-you-card, .app-dashboard-table, button, a, input, textarea, select, label, [role="button"], .app-dashboard-region-search-sheet-field',
       );
     } catch (_) {
       return false;
@@ -4247,9 +4422,11 @@ async function loadAndRenderAppDashboard() {
   wireAppDashboardColumnHeaders();
   wireAppDashboardRegionSearch();
   wireAppDashboardPullToRefresh();
+  wireAppDashboardNearYouCard();
   populateAppDashboardCountryMenu();
   wireAppDashboardCountryFilter();
   hideDashboardSearchSuggestions();
+  renderDashboardNearYouCard();
 
   void startDashboardGeoDetection();
 
@@ -4271,18 +4448,21 @@ async function loadAndRenderAppDashboard() {
       caches,
     };
     renderAppDashboardTbody();
+    renderDashboardNearYouCard();
 
     const enrichToken = ++_dashboardListEnrichToken;
     void buildSearchRegionsList(caches).then(function (list) {
       if (enrichToken !== _dashboardListEnrichToken || !_dashboardDataCache) return;
       _dashboardDataCache.list = list;
       renderAppDashboardTbody();
+      renderDashboardNearYouCard();
     });
 
     void startDashboardGeoDetection().then(function () {
       try {
         populateAppDashboardCountryMenu();
         syncDashboardCountrySheetSelection(getDashboardCountryFilterIds() || []);
+        renderDashboardNearYouCard();
       } catch (_) {}
     });
 
