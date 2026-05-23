@@ -147,8 +147,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
-  <script src="assets/config.js?v=sheet-1lMorb5F-markets7"></script>
-  <script src="assets/utils.js?v=sheet-1lMorb5F-markets7"></script>
+  <script src="assets/config.js?v=sheet-1lMorb5F-markets9"></script>
+  <script src="assets/utils.js?v=sheet-1lMorb5F-markets9"></script>
   <script src="assets/terminal-map-mapkit.js"></script>
   <script src="assets/terminal-map-openfreemap.js"></script>
   <script>
@@ -1948,6 +1948,25 @@
         }
       }
 
+      let mxRowsT = [];
+      try {
+        mxRowsT = await ensureSheetRows(MX_SHEET_URL);
+      } catch (_) {
+        mxRowsT = [];
+      }
+      if (COUNTRIES[484]) {
+        const mxStatesT = [...new Set(mxRowsT.map((r) => normalizeSheetString(r.mxState)).filter(Boolean))].sort(
+          (a, b) => a.localeCompare(b),
+        );
+        if (mxStatesT.length) {
+          mxStatesT.forEach((st) => {
+            rows.push({ id: 484, label: `${COUNTRIES[484].name} - ${st}`, mxState: st });
+          });
+        } else {
+          rows.push({ id: 484, label: `${COUNTRIES[484].name} - National`, mxState: '' });
+        }
+      }
+
       Object.keys(LA_PROVINCE_LONLAT || {})
         .sort((a, b) => a.localeCompare(b))
         .forEach((prov) => {
@@ -2031,6 +2050,17 @@
         } catch (_) {}
         if (want) {
           const hit = m.find((r) => normalizeSheetString(r.caProvince || '') === want);
+          if (hit) return hit;
+        }
+        return m[0];
+      }
+      if (id === 484) {
+        let want = '';
+        try {
+          want = normalizeSheetString(localStorage.getItem('terminal_mx_state') || '');
+        } catch (_) {}
+        if (want) {
+          const hit = m.find((r) => normalizeSheetString(r.mxState || '') === want);
           if (hit) return hit;
         }
         return m[0];
@@ -2192,7 +2222,7 @@
         const id = c.id;
         const shown = displayOverride != null ? escHtml(displayOverride) : escHtml(c.label);
         const nest = nested ? ' search-item-nested' : '';
-        return `<div class="search-item search-item-pick${nest}" role="option" data-id="${id}" data-label="${escAttr(c.label)}" data-my-region="${escAttr(c.myRegion ?? '')}" data-id-city="${escAttr(c.idCity ?? '')}" data-la-province="${escAttr(c.laProvince ?? '')}" data-sg-provider="${c.sgProvider != null ? escAttr(c.sgProvider) : ''}" data-hk-provider="${c.hkProvider != null ? escAttr(c.hkProvider) : ''}" data-mm-region="${escAttr(c.mmRegion ?? '')}" data-vn-area="${escAttr(c.vnArea ?? '')}" data-in-region="${escAttr(c.inRegion ?? '')}" data-us-state="${escAttr(c.usState ?? '')}" data-ca-province="${escAttr(c.caProvince ?? '')}"><div class="label">${shown}</div></div>`;
+        return `<div class="search-item search-item-pick${nest}" role="option" data-id="${id}" data-label="${escAttr(c.label)}" data-my-region="${escAttr(c.myRegion ?? '')}" data-id-city="${escAttr(c.idCity ?? '')}" data-la-province="${escAttr(c.laProvince ?? '')}" data-sg-provider="${c.sgProvider != null ? escAttr(c.sgProvider) : ''}" data-hk-provider="${c.hkProvider != null ? escAttr(c.hkProvider) : ''}" data-mm-region="${escAttr(c.mmRegion ?? '')}" data-vn-area="${escAttr(c.vnArea ?? '')}" data-in-region="${escAttr(c.inRegion ?? '')}" data-us-state="${escAttr(c.usState ?? '')}" data-ca-province="${escAttr(c.caProvince ?? '')}" data-mx-state="${escAttr(c.mxState ?? '')}"><div class="label">${shown}</div></div>`;
       }
 
       function renderFlat(list) {
@@ -2303,6 +2333,13 @@
         }
         if (id === 124 && !caProv) {
           try { localStorage.removeItem('terminal_ca_province'); } catch (_) {}
+        }
+        const mxSt = it.getAttribute('data-mx-state');
+        if (mxSt && id === 484) {
+          try { localStorage.setItem('terminal_mx_state', mxSt); } catch (_) {}
+        }
+        if (id === 484 && !mxSt) {
+          try { localStorage.removeItem('terminal_mx_state'); } catch (_) {}
         }
 
         const picked = (displayLabel || COUNTRIES[id].name).trim();
@@ -2520,6 +2557,7 @@
       887: { name: 'Yemen', url: '/dashboard?country=887' },
       840: { name: 'United States', url: '/dashboard?country=840' },
       124: { name: 'Canada', url: '/dashboard?country=124' },
+      484: { name: 'Mexico', url: '/dashboard?country=484' },
     };
 
     const NAMES = {
@@ -2528,7 +2566,7 @@
       364:'Iran', 368:'Iraq', 376:'Israel', 398:'Kazakhstan', 400:'Jordan', 417:'Kyrgyzstan', 422:'Lebanon',
       462:'Maldives', 512:'Oman', 626:'Timor-Leste', 634:'Qatar', 682:'Saudi Arabia', 762:'Tajikistan',
       784:'United Arab Emirates', 795:'Turkmenistan', 860:'Uzbekistan', 887:'Yemen',
-      414:'Kuwait', 840:'United States', 124:'Canada',
+      414:'Kuwait', 840:'United States', 124:'Canada', 484:'Mexico',
       344:'Hong Kong',
       356:'India', 360:'Indonesia', 392:'Japan', 410:'South Korea',
       418:'Laos', 458:'Malaysia', 496:'Mongolia', 524:'Nepal', 586:'Pakistan', 598:'Papua New Guinea', 608:'Philippines',

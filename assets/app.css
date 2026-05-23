@@ -131,6 +131,8 @@
     }
     @media (max-width: 639px) {
       body.ppx-shell{
+        /* iPhone Dynamic Island: extra clearance beyond safe-area inset. */
+        --ppx-header-top-pad: calc(env(safe-area-inset-top, 0px) + 24px);
         --ppx-top-chrome-block: calc(
           var(--ppx-header-top-pad) + 16px + max(40px, var(--header-lockup-logo-height-sm))
         );
@@ -145,7 +147,13 @@
      * row reachable above the bar.
      */
     html:has(body.ppx-shell--dashboard){
+      height: -webkit-fill-available;
+      height: 100vh;
+      height: 100dvh;
       height: 100lvh;
+      min-height: -webkit-fill-available;
+      min-height: 100vh;
+      min-height: 100dvh;
       min-height: 100lvh;
       /* overflow:clip (not hidden) avoids creating a scroll container on the root,
          letting iOS Safari recognise the inner app-dashboard--page div as the scroll
@@ -161,7 +169,13 @@
       display: flex;
       flex-direction: column;
       width: 100%;
+      height: -webkit-fill-available;
+      height: 100vh;
+      height: 100dvh;
       height: 100lvh;
+      min-height: -webkit-fill-available;
+      min-height: 100vh;
+      min-height: 100dvh;
       min-height: 100lvh;
       max-height: none;
       overflow: hidden;
@@ -1562,12 +1576,11 @@
       bottom: auto;
       left: auto;
       z-index: 1;
-      flex: 1 1 auto;
+      flex: 1 1 0;
       display: flex;
       flex-direction: column;
       min-height: 0;
       width: 100%;
-      height: 100%;
       max-height: none;
       overflow-x: hidden;
       overflow-y: auto;
@@ -1768,21 +1781,23 @@
       background: var(--bg);
       --footer-rule: color-mix(in srgb, var(--line) 72%, var(--bg));
     }
-    @media (max-width: 639px) {
-      .app-dashboard .site-footer--dashboard{
-        padding-bottom: calc(
-          var(--ppx-safari-bottom-inset, 60px) + env(safe-area-inset-bottom, 0px) + 24px
-        );
-      }
-    }
     body.ppx-shell--dashboard .app-dashboard.app-dashboard--page{
       scroll-padding-bottom: max(48px, calc(24px + env(safe-area-inset-bottom, 0px)));
     }
-    /* Mobile Safari: extra scroll room above the floating URL bar. */
+    /* Mobile Safari: transparent tail so rows scroll under the URL bar without a painted gap. */
     @media (max-width: 639px) {
+      body.ppx-shell--dashboard .app-dashboard-scroll::after{
+        content: "";
+        display: block;
+        flex-shrink: 0;
+        height: calc(
+          var(--ppx-safari-bottom-inset, 60px) + env(safe-area-inset-bottom, 0px) + 16px
+        );
+        pointer-events: none;
+      }
       body.ppx-shell--dashboard .app-dashboard.app-dashboard--page{
         scroll-padding-bottom: calc(
-          var(--ppx-safari-bottom-inset, 60px) + env(safe-area-inset-bottom, 0px) + 24px
+          var(--ppx-safari-bottom-inset, 60px) + env(safe-area-inset-bottom, 0px) + 16px
         );
       }
     }
@@ -2153,6 +2168,7 @@
       letter-spacing: 0.01em;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
       position: relative;
       box-sizing: border-box;
       appearance: none;
@@ -2225,6 +2241,19 @@
       outline: 2px solid rgba(255, 106, 0, 0.45);
       outline-offset: 0;
     }
+    .app-dashboard-country-sheet-section-label{
+      margin: 0;
+      padding: 14px 16px 6px;
+      font-family: var(--font);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .app-dashboard-country-option--suggested{
+      font-weight: 500;
+    }
     .app-dashboard-fuel-trigger:focus-visible,
     .app-dashboard-country-trigger:focus-visible,
     .app-dashboard-sort-trigger:focus-visible{
@@ -2251,17 +2280,17 @@
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
       box-shadow:
-        0 -2px 8px rgba(15, 23, 42, 0.06),
-        0 -12px 40px rgba(15, 23, 42, 0.14),
-        0 -24px 64px rgba(15, 23, 42, 0.1);
+        0 -1px 4px rgba(15, 23, 42, 0.04),
+        0 -6px 20px rgba(15, 23, 42, 0.06),
+        0 -12px 32px rgba(15, 23, 42, 0.05);
     }
     @media (prefers-color-scheme: dark) {
       .app-dashboard-region-search-sheet-panel.app-dashboard-bottom-sheet-panel{
         background: var(--surface);
         box-shadow:
-          0 -2px 10px rgba(0, 0, 0, 0.35),
-          0 -16px 48px rgba(0, 0, 0, 0.45),
-          0 -28px 72px rgba(0, 0, 0, 0.35);
+          0 -1px 6px rgba(0, 0, 0, 0.2),
+          0 -8px 24px rgba(0, 0, 0, 0.25),
+          0 -14px 40px rgba(0, 0, 0, 0.18);
       }
     }
     .app-dashboard-region-search-sheet-panel.app-dashboard-bottom-sheet-panel,
@@ -2605,6 +2634,7 @@
     }
     .app-dashboard-table tbody tr.app-dashboard-row{
       cursor: pointer;
+      touch-action: manipulation;
       transition: background-color 120ms ease;
     }
     .app-dashboard-table tbody tr.app-dashboard-row:hover,

@@ -14,22 +14,44 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="dns-prefetch" href="https://docs.google.com" />
+  <!-- Non-blocking fonts (same print/onload pattern as home.html). -->
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;600&family=Inter:wght@200;300;400;500;600;700&display=swap"
     rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
   />
+  <noscript>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;600&family=Inter:wght@200;300;400;500;600;700&display=swap"
+    />
+  </noscript>
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=236" />
+  <link rel="stylesheet" href="assets/app.css?v=240" />
   <script>
     /**
-     * iPhone Safari: let the page extend behind the floating URL bar (large viewport, 100lvh).
-     * Track the *visible* viewport (innerHeight) only for inset math used by the search pull-up.
+     * iPhone Safari: shell uses 100lvh (large viewport) so content paints behind the floating URL bar.
+     * --ppx-visible-vh / --ppx-safari-bottom-inset are for sheets + scroll tail only — never pin html height.
      */
     (function () {
+      var lvhProbe;
+      function readLvhPx() {
+        if (!lvhProbe) {
+          lvhProbe = document.createElement('div');
+          lvhProbe.setAttribute('aria-hidden', 'true');
+          lvhProbe.style.cssText =
+            'position:absolute;top:0;left:0;width:0;height:100lvh;pointer-events:none;visibility:hidden';
+          document.documentElement.appendChild(lvhProbe);
+        }
+        return lvhProbe.getBoundingClientRect().height;
+      }
       function syncPpxSafariViewport() {
         var root = document.documentElement;
         var inner = window.innerHeight || 0;
+        var client = root.clientHeight || inner;
+        var layoutH = Math.max(inner, client);
         if (inner > 0) {
           root.style.setProperty('--ppx-visible-vh', inner + 'px');
         }
@@ -40,16 +62,19 @@
             root.style.setProperty('--ppx-top-chrome-block', headerH + 'px');
           }
         }
-        /* Height of the floating URL bar overlay (gap between layout and visual viewport).
-           Used as scroll-padding so the last row stays reachable above the bar. */
+        /* Floating URL bar overlap: visualViewport gap and/or lvh minus layout height. */
         var inset = 0;
         if (window.visualViewport) {
           var vv = window.visualViewport;
-          var gap = inner - (vv.offsetTop + vv.height);
+          var gap = layoutH - (vv.offsetTop + vv.height);
           if (gap > 1) inset = gap;
         }
+        var lvh = readLvhPx();
+        if (lvh > layoutH + 1) {
+          inset = Math.max(inset, lvh - layoutH);
+        }
         if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-          inset = Math.max(inset, 60);
+          inset = Math.max(inset, 52);
         }
         root.style.setProperty('--ppx-safari-bottom-inset', Math.round(inset) + 'px');
       }
@@ -221,6 +246,12 @@
             <a href="investors/">Investors</a>
             <a href="faq/">FAQ</a>
           </nav>
+        </div>
+        <div class="footer-divider" aria-hidden="true"></div>
+        <div class="footer-row footer-row-bottom">
+          <div class="footer-legal">
+            <span class="footer-copyright">© 2026 petrolprice.xyz. All rights reserved.</span>
+          </div>
         </div>
       </footer>
     </div>
@@ -520,11 +551,18 @@
     </div>
   </div>
 
-  <script src="assets/config.js?v=sheet-1lMorb5F-markets8"></script>
-  <script src="assets/utils.js?v=sheet-1lMorb5F-markets8"></script>
-  <script src="assets/app-dashboard-core.js?v=179"></script>
-  <script src="assets/app-settings.js?v=124"></script>
-  <script>
+  <!--
+    Dashboard load optimizations (see loadAndRenderAppDashboard):
+    - Non-blocking Google Fonts (print/onload above)
+    - Wire toolbar immediately; first table paint uses sync region list + sheet caches
+    - Full search region list (VN areas, US states, etc.) enriches in background
+    - IP geolocation suggests default country when no stored filter preference
+  -->
+  <script defer src="assets/config.js?v=sheet-1lMorb5F-markets10"></script>
+  <script defer src="assets/utils.js?v=sheet-1lMorb5F-markets10"></script>
+  <script defer src="assets/app-dashboard-core.js?v=181"></script>
+  <script defer src="assets/app-settings.js?v=124"></script>
+  <script defer>
     document.addEventListener('DOMContentLoaded', function () {
       initAppSettingsSheet({
         onUsdToggle: function () {

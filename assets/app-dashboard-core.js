@@ -317,7 +317,7 @@ function labelVietnamArea(areaKey) {
 }
 
 /** Search suggestions: MY regions, BN/TH/PH/KH national, VN areas + MM stations from sheets, SG providers, LA provinces, ID cities (matches terminal; list refetched when search opens). */
-async function buildSearchRegionsList() {
+function buildDashboardStaticRegionsList() {
   const rows = [];
   const vnName = (COUNTRIES[704] && COUNTRIES[704].name) || 'Vietnam';
   MY_REGIONS.forEach((r) => {
@@ -427,114 +427,25 @@ async function buildSearchRegionsList() {
       label: `Australia - ${COUNTRIES[802].name}`,
     });
   }
-  let vnRows = [];
-  let mmRows = [];
-  let sgRows = [];
-  let hkRows = [];
-  let inRows = [];
-  let usRows = [];
-  let caRows = [];
-  try {
-    [vnRows, mmRows, sgRows, hkRows, inRows, usRows, caRows] = await Promise.all([
-      ensureSheetRows(VN_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-      ensureSheetRows(MM_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-      ensureSheetRows(SG_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-      ensureSheetRows(HK_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-      ensureSheetRows(IN_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-      ensureSheetRows(US_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-      ensureSheetRows(CA_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ]);
-  } catch (_) {
-    vnRows = [];
-    mmRows = [];
-    sgRows = [];
-    hkRows = [];
-    inRows = [];
-    usRows = [];
-    caRows = [];
-  }
-  const vnAreas = [...new Set(vnRows.map((r) => canonVietnamAreaKey(r.area)).filter(Boolean))].sort((a, b) =>
-    a.localeCompare(b),
-  );
-  if (vnAreas.length) {
-    vnAreas.forEach((ar) => {
-      rows.push({
-        countryId: 704,
-        label: `${vnName} - ${labelVietnamArea(ar)}`,
-        vnArea: ar,
-      });
-    });
-  } else {
-    rows.push({ countryId: 704, label: `${vnName} - National`, vnArea: '' });
-  }
+  rows.push({ countryId: 704, label: `${vnName} - National`, vnArea: '' });
   rows.push({ countryId: 116, label: `${COUNTRIES[116].name} - National` });
-  const mmRegs = [...new Set(mmRows.map((r) => normalizeSheetString(r.region)).filter(Boolean))].sort((a, b) =>
-    a.localeCompare(b),
-  );
-  if (mmRegs.length) {
-    mmRegs.forEach((reg) => {
-      rows.push({ countryId: 104, label: `${COUNTRIES[104].name} - ${reg}`, mmRegion: reg });
-    });
-  } else {
-    rows.push({ countryId: 104, label: `${COUNTRIES[104].name} - National`, mmRegion: '' });
-  }
-
-  const sgProvs = sortedSingaporeProviders(sgRows);
-  if (sgProvs.length) {
-    sgProvs.forEach((p) => {
-      rows.push({ countryId: 702, label: `${COUNTRIES[702].name} - ${p}`, sgProvider: p });
-    });
-  } else {
-    rows.push({ countryId: 702, label: `${COUNTRIES[702].name} - National` });
-  }
-  const hkProvs = sortedSingaporeProviders(hkRows);
-  if (hkProvs.length) {
-    hkProvs.forEach((p) => {
-      rows.push({ countryId: 344, label: `${COUNTRIES[344].name} - ${p}`, hkProvider: p });
-    });
-  } else if (COUNTRIES[344]) {
+  rows.push({ countryId: 104, label: `${COUNTRIES[104].name} - National`, mmRegion: '' });
+  rows.push({ countryId: 702, label: `${COUNTRIES[702].name} - National` });
+  if (COUNTRIES[344]) {
     rows.push({ countryId: 344, label: `${COUNTRIES[344].name} - National` });
   }
-
   if (COUNTRIES[356]) {
-    const inRegs = [...new Set(inRows.map((r) => normalizeSheetString(r.region)).filter(Boolean))].sort((a, b) =>
-      a.localeCompare(b),
-    );
-    if (inRegs.length) {
-      inRegs.forEach((reg) => {
-        rows.push({ countryId: 356, label: `${COUNTRIES[356].name} - ${reg}`, inRegion: reg });
-      });
-    } else {
-      rows.push({ countryId: 356, label: `${COUNTRIES[356].name} - National`, inRegion: '' });
-    }
+    rows.push({ countryId: 356, label: `${COUNTRIES[356].name} - National`, inRegion: '' });
   }
-
   if (COUNTRIES[840]) {
-    const usStates = [...new Set(usRows.map((r) => normalizeSheetString(r.state)).filter(Boolean))].sort((a, b) =>
-      a.localeCompare(b),
-    );
-    if (usStates.length) {
-      usStates.forEach((st) => {
-        rows.push({ countryId: 840, label: `${COUNTRIES[840].name} - ${st}`, usState: st });
-      });
-    } else {
-      rows.push({ countryId: 840, label: `${COUNTRIES[840].name} - National`, usState: '' });
-    }
+    rows.push({ countryId: 840, label: `${COUNTRIES[840].name} - National`, usState: '' });
   }
-
   if (COUNTRIES[124]) {
-    const caProvs = [...new Set(caRows.map((r) => normalizeSheetString(r.caProvince)).filter(Boolean))].sort(
-      (a, b) => a.localeCompare(b),
-    );
-    if (caProvs.length) {
-      caProvs.forEach((prov) => {
-        rows.push({ countryId: 124, label: `${COUNTRIES[124].name} - ${prov}`, caProvince: prov });
-      });
-    } else {
-      rows.push({ countryId: 124, label: `${COUNTRIES[124].name} - National`, caProvince: '' });
-    }
+    rows.push({ countryId: 124, label: `${COUNTRIES[124].name} - National`, caProvince: '' });
   }
-
+  if (COUNTRIES[484]) {
+    rows.push({ countryId: 484, label: `${COUNTRIES[484].name} - National`, mxState: '' });
+  }
   Object.keys(LA_PROVINCE_LONLAT)
     .sort((a, b) => a.localeCompare(b))
     .forEach((prov) => {
@@ -545,13 +456,165 @@ async function buildSearchRegionsList() {
     .forEach((city) => {
       rows.push({ countryId: 360, label: `${COUNTRIES[360].name} - ${city}`, idCity: city });
     });
-  if (!rows.some((x) => +x.countryId === 704)) {
-    const ins = rows.findIndex((x) => +x.countryId === 116);
-    const entry = { countryId: 704, label: `${vnName} - National`, vnArea: '' };
-    if (ins === -1) rows.push(entry);
-    else rows.splice(ins, 0, entry);
-  }
   return rows;
+}
+
+/** Replace national fallbacks with sheet-derived sub-regions when cache rows are available. */
+function applySheetDerivedSearchRegions(rows, caches) {
+  const vnName = (COUNTRIES[704] && COUNTRIES[704].name) || 'Vietnam';
+  const dynamicIds = new Set([704, 104, 702, 344, 356, 840, 124, 484]);
+  const kept = rows.filter((r) => !dynamicIds.has(+r.countryId));
+  const dynamic = [];
+  const vnRows = caches && caches.vnRows ? caches.vnRows : [];
+  const mmRows = caches && caches.mmRows ? caches.mmRows : [];
+  const sgRows = caches && caches.sgRows ? caches.sgRows : [];
+  const hkRows = caches && caches.hkRows ? caches.hkRows : [];
+  const inRows = caches && caches.inRows ? caches.inRows : [];
+  const usRows = caches && caches.usRows ? caches.usRows : [];
+  const caRows = caches && caches.caRows ? caches.caRows : [];
+  const mxRows = caches && caches.mxRows ? caches.mxRows : [];
+
+  const vnAreas = [...new Set(vnRows.map((r) => canonVietnamAreaKey(r.area)).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+  if (vnAreas.length) {
+    vnAreas.forEach((ar) => {
+      dynamic.push({
+        countryId: 704,
+        label: `${vnName} - ${labelVietnamArea(ar)}`,
+        vnArea: ar,
+      });
+    });
+  } else {
+    dynamic.push({ countryId: 704, label: `${vnName} - National`, vnArea: '' });
+  }
+
+  const mmRegs = [...new Set(mmRows.map((r) => normalizeSheetString(r.region)).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+  if (mmRegs.length) {
+    mmRegs.forEach((reg) => {
+      dynamic.push({ countryId: 104, label: `${COUNTRIES[104].name} - ${reg}`, mmRegion: reg });
+    });
+  } else {
+    dynamic.push({ countryId: 104, label: `${COUNTRIES[104].name} - National`, mmRegion: '' });
+  }
+
+  const sgProvs = sortedSingaporeProviders(sgRows);
+  if (sgProvs.length) {
+    sgProvs.forEach((p) => {
+      dynamic.push({ countryId: 702, label: `${COUNTRIES[702].name} - ${p}`, sgProvider: p });
+    });
+  } else {
+    dynamic.push({ countryId: 702, label: `${COUNTRIES[702].name} - National` });
+  }
+
+  const hkProvs = sortedSingaporeProviders(hkRows);
+  if (hkProvs.length) {
+    hkProvs.forEach((p) => {
+      dynamic.push({ countryId: 344, label: `${COUNTRIES[344].name} - ${p}`, hkProvider: p });
+    });
+  } else if (COUNTRIES[344]) {
+    dynamic.push({ countryId: 344, label: `${COUNTRIES[344].name} - National` });
+  }
+
+  if (COUNTRIES[356]) {
+    const inRegs = [...new Set(inRows.map((r) => normalizeSheetString(r.region)).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b),
+    );
+    if (inRegs.length) {
+      inRegs.forEach((reg) => {
+        dynamic.push({ countryId: 356, label: `${COUNTRIES[356].name} - ${reg}`, inRegion: reg });
+      });
+    } else {
+      dynamic.push({ countryId: 356, label: `${COUNTRIES[356].name} - National`, inRegion: '' });
+    }
+  }
+
+  if (COUNTRIES[840]) {
+    const usStates = [...new Set(usRows.map((r) => normalizeSheetString(r.state)).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b),
+    );
+    if (usStates.length) {
+      usStates.forEach((st) => {
+        dynamic.push({ countryId: 840, label: `${COUNTRIES[840].name} - ${st}`, usState: st });
+      });
+    } else {
+      dynamic.push({ countryId: 840, label: `${COUNTRIES[840].name} - National`, usState: '' });
+    }
+  }
+
+  if (COUNTRIES[124]) {
+    const caProvs = [...new Set(caRows.map((r) => normalizeSheetString(r.caProvince)).filter(Boolean))].sort(
+      (a, b) => a.localeCompare(b),
+    );
+    if (caProvs.length) {
+      caProvs.forEach((prov) => {
+        dynamic.push({ countryId: 124, label: `${COUNTRIES[124].name} - ${prov}`, caProvince: prov });
+      });
+    } else {
+      dynamic.push({ countryId: 124, label: `${COUNTRIES[124].name} - National`, caProvince: '' });
+    }
+  }
+
+  if (COUNTRIES[484]) {
+    const mxStates = [...new Set(mxRows.map((r) => normalizeSheetString(r.mxState)).filter(Boolean))].sort(
+      (a, b) => a.localeCompare(b),
+    );
+    if (mxStates.length) {
+      mxStates.forEach((st) => {
+        dynamic.push({ countryId: 484, label: `${COUNTRIES[484].name} - ${st}`, mxState: st });
+      });
+    } else {
+      dynamic.push({ countryId: 484, label: `${COUNTRIES[484].name} - National`, mxState: '' });
+    }
+  }
+
+  const out = kept.concat(dynamic);
+  if (!out.some((x) => +x.countryId === 704)) {
+    const ins = out.findIndex((x) => +x.countryId === 116);
+    const entry = { countryId: 704, label: `${vnName} - National`, vnArea: '' };
+    if (ins === -1) out.push(entry);
+    else out.splice(ins, 0, entry);
+  }
+  return out;
+}
+
+async function buildSearchRegionsList(caches) {
+  const staticRows = buildDashboardStaticRegionsList();
+  if (caches) {
+    return applySheetDerivedSearchRegions(staticRows, caches);
+  }
+  let vnRows = [];
+  let mmRows = [];
+  let sgRows = [];
+  let hkRows = [];
+  let inRows = [];
+  let usRows = [];
+  let caRows = [];
+  let mxRows = [];
+  try {
+    [vnRows, mmRows, sgRows, hkRows, inRows, usRows, caRows, mxRows] = await Promise.all([
+      ensureSheetRows(VN_SHEET_URL).catch(() => []),
+      ensureSheetRows(MM_SHEET_URL).catch(() => []),
+      ensureSheetRows(SG_SHEET_URL).catch(() => []),
+      ensureSheetRows(HK_SHEET_URL).catch(() => []),
+      ensureSheetRows(IN_SHEET_URL).catch(() => []),
+      ensureSheetRows(US_SHEET_URL).catch(() => []),
+      ensureSheetRows(CA_SHEET_URL).catch(() => []),
+      ensureSheetRows(MX_SHEET_URL).catch(() => []),
+    ]);
+  } catch (_) {}
+  return applySheetDerivedSearchRegions(staticRows, {
+    vnRows,
+    mmRows,
+    sgRows,
+    hkRows,
+    inRows,
+    usRows,
+    caRows,
+    mxRows,
+  });
 }
 
 function appHighlightUsdOn() {
@@ -696,6 +759,11 @@ var _appMapSearchPriceCachePromise = null;
 var _dashboardPullToRefreshBound = false;
 var _dashboardPullToRefreshStartY = 0;
 var _dashboardPullToRefreshPulled = false;
+var _dashboardPullToRefreshActive = false;
+var _dashboardGeoSuggestedIds = null;
+var _dashboardGeoCountryId = null;
+var _dashboardGeoFetchPromise = null;
+var _dashboardListEnrichToken = 0;
 const DASHBOARD_FUEL_STATUS_LABELS = {
   all: 'All types',
   entry: 'Entry (90-91)',
@@ -1184,6 +1252,7 @@ const DASHBOARD_COUNTRY_FLAG_ISO2 = {
   887: 'ye',
   840: 'us',
   124: 'ca',
+  484: 'mx',
 };
 
 function dashboardFlagIso2ForCountryId(countryId) {
@@ -1488,8 +1557,98 @@ function getDashboardCountryFilterId() {
   return +ids[0];
 }
 
+function hasStoredDashboardCountryPreference() {
+  try {
+    if (localStorage.getItem('app_dashboard_countries') != null) return true;
+    if (localStorage.getItem('app_dashboard_country') != null) return true;
+  } catch (_) {}
+  return false;
+}
+
+function getDashboardSuggestedCountryIds(countryId) {
+  const id = +countryId;
+  const out = [];
+  if (Number.isFinite(id) && isDashboardSelectableCountryId(id)) out.push(id);
+  const neighbors =
+    typeof DASHBOARD_COUNTRY_NEIGHBORS !== 'undefined' && DASHBOARD_COUNTRY_NEIGHBORS
+      ? DASHBOARD_COUNTRY_NEIGHBORS[id]
+      : null;
+  if (Array.isArray(neighbors)) {
+    neighbors.forEach(function (nid) {
+      const n = +nid;
+      if (Number.isFinite(n) && isDashboardSelectableCountryId(n) && !out.includes(n)) out.push(n);
+    });
+  }
+  return out.slice(0, 8);
+}
+
+async function detectDashboardUserCountryIso2() {
+  try {
+    if (window.__ppxDashboardGeoIso2) return window.__ppxDashboardGeoIso2;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 3500) : null;
+    const res = await fetch('https://ipapi.co/json/', {
+      signal: ctrl ? ctrl.signal : undefined,
+      cache: 'no-store',
+    });
+    if (t) clearTimeout(t);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const iso2 = String(data.country_code || data.country || '')
+      .trim()
+      .toUpperCase();
+    if (iso2.length === 2) {
+      window.__ppxDashboardGeoIso2 = iso2;
+      return iso2;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function dashboardCountryIdFromIso2(iso2) {
+  const u = String(iso2 || '')
+    .trim()
+    .toLowerCase();
+  if (!u) return null;
+  if (u === 'au') return 36;
+  for (const idStr of Object.keys(DASHBOARD_COUNTRY_FLAG_ISO2)) {
+    const id = +idStr;
+    if (DASHBOARD_COUNTRY_FLAG_ISO2[id] === u && isDashboardSelectableCountryId(id)) return id;
+  }
+  return null;
+}
+
+function startDashboardGeoDetection() {
+  if (!_dashboardGeoFetchPromise) {
+    _dashboardGeoFetchPromise = (async function () {
+      const iso2 = await detectDashboardUserCountryIso2();
+      const id = dashboardCountryIdFromIso2(iso2);
+      if (id != null) {
+        _dashboardGeoCountryId = id;
+        _dashboardGeoSuggestedIds = getDashboardSuggestedCountryIds(id);
+      }
+      return id;
+    })().catch(function () {
+      return null;
+    });
+  }
+  return _dashboardGeoFetchPromise;
+}
+
+async function maybeApplyDashboardGeoCountryDefault() {
+  if (hasStoredDashboardCountryPreference()) return;
+  const countryId = await startDashboardGeoDetection();
+  if (countryId == null || !isDashboardSelectableCountryId(countryId)) return;
+  const wrap = document.getElementById('app-dashboard-country');
+  const labelEl = wrap && wrap.querySelector('.app-dashboard-country-trigger-label');
+  if (!wrap || !labelEl || typeof COUNTRIES === 'undefined' || !COUNTRIES[countryId]) return;
+  wrap.setAttribute('data-countries', String(countryId));
+  labelEl.textContent = COUNTRIES[countryId].name;
+  persistDashboardCountryIds([countryId]);
+}
+
 /**
- * Fills the country bottom sheet: “All countries” then every selectable country A–Z.
+ * Fills the country bottom sheet: “All countries”, optional “Suggested”, then every selectable country A–Z.
  */
 function populateAppDashboardCountryMenu() {
   const menu = document.getElementById('app-dashboard-country-menu');
@@ -1507,17 +1666,57 @@ function populateAppDashboardCountryMenu() {
     parent.appendChild(icon);
   }
 
-  const allBtn = document.createElement('button');
-  allBtn.type = 'button';
-  allBtn.setAttribute('role', 'option');
-  allBtn.className = 'app-dashboard-country-option app-dashboard-country-option--all';
-  allBtn.setAttribute('data-country', '');
-  const allLabel = document.createElement('span');
-  allLabel.className = 'app-dashboard-country-option-label';
-  allLabel.textContent = 'All countries';
-  appendCountryOptionGlobe(allBtn);
-  allBtn.appendChild(allLabel);
-  frag.appendChild(allBtn);
+  function appendCountryOption(id, opts) {
+    const options = opts || {};
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('role', 'option');
+    btn.className = 'app-dashboard-country-option';
+    if (options.suggested) btn.classList.add('app-dashboard-country-option--suggested');
+    if (id == null || id === '') {
+      btn.classList.add('app-dashboard-country-option--all');
+      btn.setAttribute('data-country', '');
+      const allLabel = document.createElement('span');
+      allLabel.className = 'app-dashboard-country-option-label';
+      allLabel.textContent = 'All countries';
+      appendCountryOptionGlobe(btn);
+      btn.appendChild(allLabel);
+    } else {
+      btn.setAttribute('data-country', String(id));
+      const label = document.createElement('span');
+      label.className = 'app-dashboard-country-option-label';
+      label.textContent = COUNTRIES[id].name;
+      const iso2 = dashboardFlagIso2ForCountryId(id);
+      if (iso2) {
+        const flagEl = document.createElement('span');
+        flagEl.className = 'app-dashboard-country-option-flag fi fi-' + iso2;
+        flagEl.setAttribute('aria-hidden', 'true');
+        btn.appendChild(flagEl);
+      } else {
+        appendCountryOptionGlobe(btn);
+      }
+      btn.appendChild(label);
+    }
+    frag.appendChild(btn);
+  }
+
+  appendCountryOption(null);
+
+  const suggestedSet = new Set();
+  const suggestedIds = Array.isArray(_dashboardGeoSuggestedIds) ? _dashboardGeoSuggestedIds : [];
+  const usableSuggested = suggestedIds.filter(function (id) {
+    return Number.isFinite(+id) && isDashboardSelectableCountryId(+id);
+  });
+  if (usableSuggested.length) {
+    const head = document.createElement('div');
+    head.className = 'app-dashboard-country-sheet-section-label';
+    head.textContent = 'Suggested';
+    frag.appendChild(head);
+    usableSuggested.forEach(function (id) {
+      suggestedSet.add(+id);
+      appendCountryOption(+id, { suggested: true });
+    });
+  }
 
   if (typeof COUNTRIES === 'undefined' || !COUNTRIES) {
     menu.innerHTML = '';
@@ -1530,29 +1729,18 @@ function populateAppDashboardCountryMenu() {
 
   const ids = Object.keys(COUNTRIES)
     .map((k) => +k)
-    .filter((id) => isDashboardSelectableCountryId(id))
+    .filter((id) => isDashboardSelectableCountryId(id) && !suggestedSet.has(id))
     .sort((a, b) => String(COUNTRIES[a].name).localeCompare(String(COUNTRIES[b].name)));
 
+  if (ids.length) {
+    const head = document.createElement('div');
+    head.className = 'app-dashboard-country-sheet-section-label';
+    head.textContent = usableSuggested.length ? 'All countries' : 'Countries';
+    frag.appendChild(head);
+  }
+
   ids.forEach(function (id) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.setAttribute('role', 'option');
-    btn.className = 'app-dashboard-country-option';
-    btn.setAttribute('data-country', String(id));
-    const label = document.createElement('span');
-    label.className = 'app-dashboard-country-option-label';
-    label.textContent = COUNTRIES[id].name;
-    const iso2 = dashboardFlagIso2ForCountryId(id);
-    if (iso2) {
-      const flagEl = document.createElement('span');
-      flagEl.className = 'app-dashboard-country-option-flag fi fi-' + iso2;
-      flagEl.setAttribute('aria-hidden', 'true');
-      btn.appendChild(flagEl);
-    } else {
-      appendCountryOptionGlobe(btn);
-    }
-    btn.appendChild(label);
-    frag.appendChild(btn);
+    appendCountryOption(id);
   });
 
   menu.innerHTML = '';
@@ -2091,6 +2279,10 @@ function dashboardPersistRowSelectionForApp(row) {
       if (row.caProvince) localStorage.setItem('terminal_ca_province', String(row.caProvince));
       else localStorage.removeItem('terminal_ca_province');
     }
+    if (cid === 484) {
+      if (row.mxState) localStorage.setItem('terminal_mx_state', String(row.mxState));
+      else localStorage.removeItem('terminal_mx_state');
+    }
   } catch (_) {}
 }
 
@@ -2188,6 +2380,7 @@ function dashboardEnrichedRowKey(e) {
     r.inRegion ||
     r.usState ||
     r.caProvince ||
+    r.mxState ||
     '';
   return `${r.countryId}|${regionTag}|${e.priceKey}`;
 }
@@ -2274,6 +2467,7 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
         r.inRegion ||
         r.usState ||
         r.caProvince ||
+        r.mxState ||
         '';
       const key = `${r.countryId}|${regionTag}|${e.priceKey}`;
       if (seen.has(key)) return false;
@@ -2407,6 +2601,7 @@ function appSearchRegionRowToPickAttributes(row) {
     'data-in-region': r.inRegion != null ? String(r.inRegion) : '',
     'data-us-state': r.usState != null ? String(r.usState) : '',
     'data-ca-province': r.caProvince != null ? String(r.caProvince) : '',
+    'data-mx-state': r.mxState != null ? String(r.mxState) : '',
   };
   return out;
 }
@@ -2893,20 +3088,31 @@ function wireAppDashboardRegionSearch() {
   }
 }
 
-/** Mobile: pull down at top to reload the page. */
+/** Mobile: deliberate pull-down at scroll top reloads dashboard data (not a full navigation). */
 function wireAppDashboardPullToRefresh() {
-  const scroller = document.querySelector('.app-dashboard-scroll');
+  const scroller = document.getElementById('app-dashboard') || document.querySelector('.app-dashboard.app-dashboard--page');
   if (!scroller || _dashboardPullToRefreshBound) return;
   _dashboardPullToRefreshBound = true;
 
-  const THRESHOLD_PX = 70;
+  const THRESHOLD_PX = 100;
+  const MIN_GESTURE_MS = 320;
+  let gestureStartMs = 0;
+  let maxPullDy = 0;
+
+  function isInteractiveTarget(t) {
+    try {
+      if (!t || typeof t.closest !== 'function') return false;
+      return !!t.closest(
+        '.app-dashboard-row, .app-dashboard-toolbar, .app-dashboard-table, button, a, input, textarea, select, label, [role="button"], .app-dashboard-region-search-sheet-field',
+      );
+    } catch (_) {
+      return false;
+    }
+  }
 
   function canTrigger(ev) {
     try {
-      const t = ev && ev.target;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return false;
-      if (t && typeof t.closest === 'function' && t.closest('.app-dashboard-toolbar, .app-dashboard-region-search-sheet-field'))
-        return false;
+      if (isInteractiveTarget(ev && ev.target)) return false;
     } catch (_) {}
     return true;
   }
@@ -2914,11 +3120,16 @@ function wireAppDashboardPullToRefresh() {
   scroller.addEventListener(
     'touchstart',
     function (ev) {
+      _dashboardPullToRefreshPulled = false;
+      _dashboardPullToRefreshActive = false;
+      maxPullDy = 0;
+      gestureStartMs = 0;
       if (!canTrigger(ev)) return;
-      if (scroller.scrollTop > 0) return;
+      if (scroller.scrollTop > 2) return;
       const y = ev.touches && ev.touches[0] ? ev.touches[0].clientY : 0;
       _dashboardPullToRefreshStartY = y;
-      _dashboardPullToRefreshPulled = false;
+      _dashboardPullToRefreshActive = true;
+      gestureStartMs = Date.now();
     },
     { passive: true },
   );
@@ -2926,10 +3137,15 @@ function wireAppDashboardPullToRefresh() {
   scroller.addEventListener(
     'touchmove',
     function (ev) {
-      if (!canTrigger(ev)) return;
-      if (scroller.scrollTop > 0) return;
+      if (!_dashboardPullToRefreshActive || !canTrigger(ev)) return;
+      if (scroller.scrollTop > 2) {
+        _dashboardPullToRefreshActive = false;
+        _dashboardPullToRefreshPulled = false;
+        return;
+      }
       const y = ev.touches && ev.touches[0] ? ev.touches[0].clientY : 0;
       const dy = y - _dashboardPullToRefreshStartY;
+      if (dy > 0) maxPullDy = Math.max(maxPullDy, dy);
       if (dy > THRESHOLD_PX) _dashboardPullToRefreshPulled = true;
     },
     { passive: true },
@@ -2938,11 +3154,34 @@ function wireAppDashboardPullToRefresh() {
   scroller.addEventListener(
     'touchend',
     function () {
-      if (_dashboardPullToRefreshPulled) {
+      if (!_dashboardPullToRefreshActive) return;
+      _dashboardPullToRefreshActive = false;
+      const elapsed = Date.now() - gestureStartMs;
+      if (
+        _dashboardPullToRefreshPulled &&
+        maxPullDy >= THRESHOLD_PX &&
+        elapsed >= MIN_GESTURE_MS &&
+        scroller.scrollTop <= 2
+      ) {
+        _dashboardPullToRefreshPulled = false;
         try {
-          window.location.reload();
+          void loadAndRenderAppDashboard();
         } catch (_) {}
       }
+      _dashboardPullToRefreshPulled = false;
+      maxPullDy = 0;
+      gestureStartMs = 0;
+    },
+    { passive: true },
+  );
+
+  scroller.addEventListener(
+    'touchcancel',
+    function () {
+      _dashboardPullToRefreshActive = false;
+      _dashboardPullToRefreshPulled = false;
+      maxPullDy = 0;
+      gestureStartMs = 0;
     },
     { passive: true },
   );
@@ -3118,6 +3357,7 @@ function dashboardPriceMetaForRow(row) {
   if (cid === 887) return { key: 'ron92', sym: 'YER', dec: 0 };
   if (cid === 840) return { key: 'midgrade', sym: 'USD', dec: 3 };
   if (cid === 124) return { key: 'ron92', sym: 'CAD', dec: 2 };
+  if (cid === 484) return { key: 'ron92', sym: 'MXN', dec: 2 };
   if (cid === 344) return { key: 'standard_petrol', sym: 'HKD', dec: 2 };
   if (cid === 96) return { key: 'gasoline', sym: 'BND', dec: 2 };
   if (cid === 764) return { key: 'gasohol_95', sym: 'THB', dec: 2 };
@@ -3371,6 +3611,12 @@ function dashboardFuelMetaForRow(row, preset) {
     if (p === 'entry' || p === 'mid') return { key: 'ron92', sym: 'CAD', dec: 2 };
     return { key: 'ron92', sym: 'CAD', dec: 2 };
   }
+  if (cid === 484) {
+    if (p === 'diesel') return { key: 'diesel', sym: 'MXN', dec: 2 };
+    if (p === 'premium') return { key: 'premium', sym: 'MXN', dec: 2 };
+    if (p === 'entry' || p === 'mid') return { key: 'ron92', sym: 'MXN', dec: 2 };
+    return { key: 'ron92', sym: 'MXN', dec: 2 };
+  }
   if (cid === 344) {
     if (p === 'diesel' || p === 'premium_diesel') return { key: 'diesel', sym: 'HKD', dec: 2 };
     /* Sheet: `standard_petrol` vs `premium_petrol` only — map dashboard mid/entry → standard, premium → premium. */
@@ -3516,7 +3762,15 @@ function dashboardFuelTypeShortLabel(priceKey, countryId) {
     };
     if (Object.prototype.hasOwnProperty.call(ca, k)) return ca[k];
   }
-  if (cid === 802 && typeof VIC_FUELS !== 'undefined') {
+  if (cid === 484) {
+    const mx = {
+      ron92: 'Magna',
+      premium: 'Premium',
+      diesel: 'Diesel',
+    };
+    if (Object.prototype.hasOwnProperty.call(mx, k)) return mx[k];
+  }
+  if ((cid === 801 || cid === 802) && typeof VIC_FUELS !== 'undefined') {
     for (let i = 0; i < VIC_FUELS.length; i++) {
       const f = VIC_FUELS[i];
       if (f && f.key === k) return f.label;
@@ -3572,6 +3826,10 @@ function dashboardRegionOrProviderPart(row) {
   if (cid === 124) {
     const p = row.caProvince != null && String(row.caProvince).trim();
     return p || 'National';
+  }
+  if (cid === 484) {
+    const s = row.mxState != null && String(row.mxState).trim();
+    return s || 'National';
   }
   if (cid === 704) {
     const a = row.vnArea;
@@ -3698,6 +3956,12 @@ function dashboardFilterSeries(row, c) {
     let r = c.caRows || [];
     const want = normalizeSheetString(row.caProvince || '');
     if (want) r = r.filter((x) => normalizeSheetString(x.caProvince) === want);
+    return sortRowsByDate(r);
+  }
+  if (cid === 484) {
+    let r = c.mxRows || [];
+    const want = normalizeSheetString(row.mxState || '');
+    if (want) r = r.filter((x) => normalizeSheetString(x.mxState) === want);
     return sortRowsByDate(r);
   }
   if (cid === 344) {
@@ -3835,6 +4099,7 @@ async function preloadDashboardCaches() {
     yeRows,
     usRows,
     caRows,
+    mxRows,
     vicSnapshot,
   ] = await Promise.all([
     ensureMalaysiaRows().catch((e) => { console.warn('Dashboard fetch failed: Malaysia', e); return []; }),
@@ -3881,6 +4146,7 @@ async function preloadDashboardCaches() {
     ensureSheetRows(YE_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
     ensureSheetRows(US_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
     ensureSheetRows(CA_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
+    ensureSheetRows(MX_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
     typeof ensureVicServoSnapshot === 'function'
       ? ensureVicServoSnapshot().catch((err) => {
         console.warn('Dashboard Victoria (Fair Fuel) snapshot:', err);
@@ -3933,6 +4199,7 @@ async function preloadDashboardCaches() {
     yeRows,
     usRows,
     caRows,
+    mxRows,
     vicSnapshot,
   };
 }
@@ -3950,7 +4217,7 @@ async function ensureAppMapSearchPriceCache() {
           loadAppCurrencyRates().catch(() => {}),
           preloadDashboardCaches(),
         ]);
-        const list = await buildSearchRegionsList();
+        const list = await buildSearchRegionsList(caches);
         _dashboardDataCache = { list, caches };
         return _dashboardDataCache;
       } catch (e) {
@@ -3973,6 +4240,7 @@ async function loadAndRenderAppDashboard() {
   const tbody = document.getElementById('app-dashboard-tbody');
   const statusEl = document.getElementById('app-dashboard-status');
   if (!tbody) return;
+
   wireAppDashboardFuelSelect();
   wireAppDashboardPeriodSelect();
   wireAppDashboardSortSelect();
@@ -3982,17 +4250,42 @@ async function loadAndRenderAppDashboard() {
   populateAppDashboardCountryMenu();
   wireAppDashboardCountryFilter();
   hideDashboardSearchSuggestions();
+
+  void startDashboardGeoDetection();
+
   tbody.innerHTML = '';
   if (statusEl) statusEl.textContent = 'Loading…';
+
   try {
-    /* Currency + all dashboard fetches in parallel; search list then uses warm sheet cache. */
-    const [, caches] = await Promise.all([
-      loadAppCurrencyRates().catch(() => {}),
-      preloadDashboardCaches(),
+    await Promise.race([
+      maybeApplyDashboardGeoCountryDefault(),
+      new Promise(function (resolve) {
+        setTimeout(resolve, 120);
+      }),
     ]);
-    const list = await buildSearchRegionsList();
-    _dashboardDataCache = { list, caches };
+    /* Currency + sheet caches in parallel; first paint uses sync national rows. */
+    const [, caches] = await Promise.all([loadAppCurrencyRates().catch(function () {}), preloadDashboardCaches()]);
+
+    _dashboardDataCache = {
+      list: buildDashboardStaticRegionsList(),
+      caches,
+    };
     renderAppDashboardTbody();
+
+    const enrichToken = ++_dashboardListEnrichToken;
+    void buildSearchRegionsList(caches).then(function (list) {
+      if (enrichToken !== _dashboardListEnrichToken || !_dashboardDataCache) return;
+      _dashboardDataCache.list = list;
+      renderAppDashboardTbody();
+    });
+
+    void startDashboardGeoDetection().then(function () {
+      try {
+        populateAppDashboardCountryMenu();
+        syncDashboardCountrySheetSelection(getDashboardCountryFilterIds() || []);
+      } catch (_) {}
+    });
+
     try {
       const inp = document.getElementById('app-dashboard-region-search');
       if (inp && document.activeElement === inp && !String(inp.value || '').trim()) {
@@ -4008,3 +4301,5 @@ async function loadAndRenderAppDashboard() {
     if (statusEl) statusEl.textContent = '';
   }
 }
+
+startDashboardGeoDetection();

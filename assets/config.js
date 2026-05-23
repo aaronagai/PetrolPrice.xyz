@@ -121,6 +121,8 @@ const YE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
 const US_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=USA`;
 /** Canada — tab `Canada` (`date`, `province`, `regular`, `premium`, `diesel`; CAD/L). ISO 124. */
 const CA_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Canada`;
+/** Mexico — tab `Mexico` (`date`, `state`, `regular`, `premium`, `diesel`; MXN/L). ISO 484. */
+const MX_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Mexico`;
 /** US retail sheet prices are per gallon; divide by this to store USD/L for the app. */
 const US_GALLON_LITERS = 3.785411784;
 /** Google Sheet tab name is `Hong Kong` (per-row `date` + `provider` + price columns; same provider pattern as Singapore). */
@@ -211,6 +213,8 @@ const COUNTRIES = {
   840: { name: 'United States' },
   /** Canada — tab `Canada` (CAD/L, per province). ISO numeric 124. */
   124: { name: 'Canada' },
+  /** Mexico — tab `Mexico` (MXN/L, per state). ISO numeric 484. */
+  484: { name: 'Mexico' },
   116: { name: 'Cambodia' },
   418: { name: 'Laos' },
   104: { name: 'Myanmar' },
@@ -259,11 +263,64 @@ const COUNTRIES = {
 };
 
 /**
+ * Geographic neighbors for dashboard country-filter suggestions (ISO numeric ids).
+ * Used after IP geolocation to surface nearby markets in the country sheet.
+ */
+const DASHBOARD_COUNTRY_NEIGHBORS = Object.freeze({
+  36: [702, 458, 764, 360, 608, 704, 116, 104, 418, 156, 158, 392, 410, 344, 356],
+  458: [702, 764, 360, 96, 704, 608, 116, 104, 418, 156, 344],
+  702: [458, 764, 360, 96, 608, 704, 116, 36],
+  156: [458, 704, 764, 392, 410, 344, 158, 496, 586, 356, 4],
+  158: [156, 392, 410, 344, 702, 458],
+  392: [156, 410, 158, 344, 702, 496, 840],
+  410: [156, 392, 158, 344, 702, 496],
+  344: [156, 392, 410, 702, 458, 764, 704, 608],
+  96: [458, 764, 360, 702, 704, 608],
+  360: [764, 608, 458, 702, 96, 704, 116, 418, 104, 36],
+  764: [458, 360, 608, 96, 704, 116, 418, 104, 702, 344],
+  608: [764, 360, 458, 702, 96, 704, 116, 36],
+  704: [764, 608, 116, 418, 104, 458, 360, 156, 702, 96],
+  626: [360, 764, 608, 704, 418, 116],
+  376: [400, 422, 682, 784, 634, 414, 48, 512, 368, 364],
+  400: [376, 422, 682, 784, 368, 364, 887],
+  422: [376, 400, 368, 364],
+  368: [376, 400, 422, 682, 784, 634, 364, 887],
+  364: [368, 422, 376, 400, 586, 4, 356],
+  887: [368, 364, 682, 784],
+  840: [124, 484, 392, 410],
+  124: [840, 484],
+  484: [840, 124],
+  116: [764, 704, 418, 104, 360, 608, 458],
+  418: [764, 704, 116, 104, 360, 458, 608],
+  104: [764, 704, 116, 418, 360, 458, 356],
+  356: [586, 4, 156, 764, 704, 104, 418, 524, 64, 50, 144, 462],
+  496: [156, 392, 410, 586, 4, 398, 860],
+  586: [356, 4, 156, 496, 860, 417, 762, 795],
+  50: [356, 586, 144, 524, 64, 4],
+  144: [356, 50, 524, 64, 462],
+  524: [356, 50, 144, 64, 586],
+  64: [356, 524, 50, 144, 586],
+  462: [356, 144, 50],
+  4: [586, 356, 496, 398, 860, 417, 762, 795, 364],
+  398: [4, 860, 417, 762, 795, 496, 586],
+  860: [4, 398, 417, 762, 795, 586, 496],
+  417: [4, 398, 860, 762, 795, 496],
+  762: [4, 398, 860, 417, 795, 496],
+  795: [4, 398, 860, 417, 762, 496, 586],
+  784: [682, 634, 414, 48, 512, 376, 400, 368],
+  682: [784, 634, 414, 48, 512, 376, 400, 368, 887],
+  634: [784, 682, 414, 48, 512, 376],
+  414: [784, 682, 634, 48, 512, 376, 400],
+  48: [784, 682, 634, 414, 512, 376, 400],
+  512: [784, 682, 634, 414, 48, 376, 400],
+});
+
+/**
  * USD conversion: multiply local price/L by this for USD/L.
  * Overwritten at runtime from the **Currency** sheet (`country_name` + `fx_rate`; see `mergeCurrencySheetRowsIntoUsdRates`).
  * Sheet `country_name` slugs → ISO: malaysia MYR, singapore SGD, brunei BND, indonesia IDR, thailand THB,
  * philippines PHP, vietnam VND, myanmar MMK, cambodia KHR, laos LAK, victoria / australia AUD.
- * App uses those codes per country: 458 MYR, 702 SGD, 344 HKD, 96 BND, 360 IDR, 764 THB, 608 PHP, 116 KHR, 104 MMK, 704 VND, 418 LAK, 356 INR, 496 MNT, 586 PKR, 802 AUD.
+ * App uses those codes per country: 458 MYR, 702 SGD, 344 HKD, 96 BND, 360 IDR, 764 THB, 608 PHP, 116 KHR, 104 MMK, 704 VND, 418 LAK, 356 INR, 496 MNT, 586 PKR, 124 CAD, 484 MXN, 801 AUD, 802 AUD.
  *
  * **Spreadsheet format:** Put **plain numbers** in `fx_rate` (optional `RM` / `$` prefix is stripped).
  * The value must be **USD per 1 unit of local currency** (e.g. ~0.25 for MYR, ~0.00006 for IDR). If you paste
@@ -310,6 +367,7 @@ const USD_RATES = {
   OMR: 0.384117,
   USD: 1,
   CAD: 0.73,
+  MXN: 0.051,
   ILS: 0.3422138,
   JOD: 0.70896,
   LBP: 0.000011166946,

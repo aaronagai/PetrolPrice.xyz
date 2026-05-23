@@ -80,6 +80,7 @@
       887: { name: 'Yemen', url: '/dashboard?country=887' },
       840: { name: 'United States', url: '/dashboard?country=840' },
       124: { name: 'Canada', url: '/dashboard?country=124' },
+      484: { name: 'Mexico', url: '/dashboard?country=484' },
     };
 
     const NAMES = {
@@ -88,7 +89,7 @@
       364: 'Iran', 368: 'Iraq', 376: 'Israel', 398: 'Kazakhstan', 400: 'Jordan', 417: 'Kyrgyzstan', 422: 'Lebanon',
       462: 'Maldives', 512: 'Oman', 626: 'Timor-Leste', 634: 'Qatar', 682: 'Saudi Arabia', 762: 'Tajikistan',
       784: 'United Arab Emirates', 795: 'Turkmenistan', 860: 'Uzbekistan', 887: 'Yemen',
-      414: 'Kuwait', 840: 'United States', 124: 'Canada',
+      414: 'Kuwait', 840: 'United States', 124: 'Canada', 484: 'Mexico',
       356: 'India', 360: 'Indonesia', 392: 'Japan', 410: 'South Korea',
       418: 'Laos', 458: 'Malaysia', 496: 'Mongolia', 524: 'Nepal', 586: 'Pakistan', 598: 'Papua New Guinea', 608: 'Philippines',
       702: 'Singapore', 704: 'Vietnam', 764: 'Thailand',

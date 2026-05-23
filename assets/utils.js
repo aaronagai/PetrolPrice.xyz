@@ -45,7 +45,9 @@ function canonicalFuelHeader(h) {
   if (/country varies|changes date|\bdate\b/i.test(raw) && !/update/i.test(raw)) return 'date';
   if (/indonesia.*city|region.*city/i.test(raw)) return 'city';
   if (/^province$/i.test(raw)) return 'province';
+  if (/^estado$/i.test(raw)) return 'state';
   if (/^state$/i.test(raw)) return 'state';
+  if (/^magna$/i.test(low)) return 'ron92';
   if (/provider$/i.test(raw) || /daily provider/i.test(raw)) return 'provider';
   if (/brunei.*seasonally gasoline/i.test(raw) && !/premium/i.test(raw)) return 'gasoline';
   /* Indonesia: headers may include RON (e.g. "Pertalite 90") — map to stable row keys. */
@@ -210,6 +212,32 @@ function normalizeCanadaSheetRows(rows) {
     if (reg == null && prem == null && die == null) continue;
     /** @type {Record<string, unknown>} */
     const row = { ...r, date: d, caProvince: prov };
+    if (reg != null) row.ron92 = reg;
+    if (prem != null) row.premium = prem;
+    if (die != null) row.diesel = die;
+    out.push(row);
+  }
+  return out.length ? out : rows;
+}
+
+/**
+ * Mexico tab: `date`, `state` (or `estado`), `regular`/`magna`, `premium`, `diesel` (MXN/L).
+ * `regular`/`magna` → `ron92`; `mxState` mirrors `caProvince` wiring.
+ */
+function normalizeMexicoSheetRows(rows) {
+  if (!rows || !rows.length) return [];
+  const out = [];
+  for (const r of rows) {
+    if (!r || typeof r !== 'object') continue;
+    const d = normalizeSheetString(r.date);
+    const st = normalizeSheetString(r.state || r.estado || r.province);
+    if (!d || !st) continue;
+    const reg = asNumSheetCell(r.regular ?? r.magna ?? r.ron92);
+    const prem = asNumSheetCell(r.premium);
+    const die = asNumSheetCell(r.diesel);
+    if (reg == null && prem == null && die == null) continue;
+    /** @type {Record<string, unknown>} */
+    const row = { ...r, date: d, mxState: st };
     if (reg != null) row.ron92 = reg;
     if (prem != null) row.premium = prem;
     if (die != null) row.diesel = die;
@@ -1719,6 +1747,9 @@ async function ensureSheetRows(url) {
     }
     if (url.includes('sheet=Canada')) {
       rows = normalizeCanadaSheetRows(rows);
+    }
+    if (url.includes('sheet=Mexico')) {
+      rows = normalizeMexicoSheetRows(rows);
     }
     if (url.includes('sheet=Myanmar')) {
       rows = normalizeMyanmarSheetRows(rows);
