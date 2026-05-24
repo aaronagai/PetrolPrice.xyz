@@ -3617,8 +3617,11 @@ function dashboardFillNearYouCardSkeleton(listEl, count) {
   dashboardReplaceNearYouList(listEl, nodes);
 }
 
-function dashboardBuildNearYouCardRow(e) {
+function dashboardBuildNearYouCardRow(e, opts) {
   if (!e) return null;
+  opts = opts || {};
+  const fuelOnly = !!opts.fuelOnly;
+  const showRegion = !!opts.showRegion;
   const country = String(e.displayCountry != null ? e.displayCountry : '');
   const region = String(e.displayRegion != null ? e.displayRegion : '');
   const fuel = dashboardEnrichedRowFuelLabel(e);
@@ -3627,7 +3630,9 @@ function dashboardBuildNearYouCardRow(e) {
   btn.type = 'button';
   btn.className = 'app-dashboard-search-suggest-item';
   btn.setAttribute('data-dashboard-row-key', rowKey);
-  const ariaParts = [country, region, fuel].filter(Boolean);
+  const ariaParts = fuelOnly
+    ? [fuel, showRegion ? region : ''].filter(Boolean)
+    : [country, region, fuel].filter(Boolean);
   btn.setAttribute('aria-label', `Open details for ${ariaParts.join(', ')}`);
 
   const left = document.createElement('div');
@@ -3642,8 +3647,12 @@ function dashboardBuildNearYouCardRow(e) {
   }
   const textWrap = document.createElement('div');
   textWrap.className = 'app-dashboard-search-suggest-text';
-  textWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
-  dashboardAppendEnrichedRowFuelSubline(textWrap, e);
+  if (fuelOnly) {
+    textWrap.appendChild(dashboardBuildFuelOnlyLabelEl(e, showRegion));
+  } else {
+    textWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
+    dashboardAppendEnrichedRowFuelSubline(textWrap, e);
+  }
   left.appendChild(flagEl);
   left.appendChild(textWrap);
 
@@ -3783,10 +3792,14 @@ function renderDashboardNearYouSlide() {
 
   card.hidden = false;
   listEl.removeAttribute('aria-busy');
+  const regionHint = dashboardFuelLabelRegionHintFn(rows);
   dashboardReplaceNearYouList(
     listEl,
     rows.map(function (e) {
-      return dashboardBuildNearYouCardRow(e);
+      return dashboardBuildNearYouCardRow(e, {
+        fuelOnly: true,
+        showRegion: regionHint(e),
+      });
     }),
   );
   ensureDashboardCarouselDefaultScroll();
@@ -3831,10 +3844,14 @@ function renderDashboardDieselNearYouSlide() {
   }
 
   card.hidden = false;
+  const regionHint = dashboardFuelLabelRegionHintFn(rows);
   dashboardReplaceNearYouList(
     listEl,
     rows.map(function (e) {
-      return dashboardBuildNearYouCardRow(e);
+      return dashboardBuildNearYouCardRow(e, {
+        fuelOnly: true,
+        showRegion: regionHint(e),
+      });
     }),
   );
 }
@@ -3953,12 +3970,17 @@ async function renderDashboardNearYouCard() {
  * search markets bar. Tap a row → opens the existing detail sheet (same
  * `dashboardNearYouPickRow` path as the carousel cards).
  */
-function dashboardBuildNearYouTableRow(e, displayIdx) {
+function dashboardBuildNearYouTableRow(e, displayIdx, opts) {
   if (!e) return null;
+  opts = opts || {};
+  const fuelOnly = !!opts.fuelOnly;
+  const showRegion = !!opts.showRegion;
   const country = String(e.displayCountry != null ? e.displayCountry : '');
   const region = String(e.displayRegion != null ? e.displayRegion : '');
   const fuel = dashboardEnrichedRowFuelLabel(e);
-  const ariaParts = [country, region, fuel].filter(Boolean);
+  const ariaParts = fuelOnly
+    ? [fuel, showRegion ? region : ''].filter(Boolean)
+    : [country, region, fuel].filter(Boolean);
   const ariaLabel = ariaParts.join(', ');
   const rowKey = dashboardEnrichedRowKey(e);
 
@@ -3988,8 +4010,12 @@ function dashboardBuildNearYouTableRow(e, displayIdx) {
   wrap.appendChild(flagEl);
   const textWrap = document.createElement('div');
   textWrap.className = 'app-dashboard-search-suggest-text app-dashboard-near-table-text';
-  textWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
-  dashboardAppendEnrichedRowFuelSubline(textWrap, e);
+  if (fuelOnly) {
+    textWrap.appendChild(dashboardBuildFuelOnlyLabelEl(e, showRegion));
+  } else {
+    textWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
+    dashboardAppendEnrichedRowFuelSubline(textWrap, e);
+  }
   wrap.appendChild(textWrap);
   tdName.appendChild(wrap);
 
@@ -4065,9 +4091,13 @@ function renderDashboardNearYouTable() {
   }
 
   section.hidden = false;
+  const regionHint = dashboardFuelLabelRegionHintFn(rows);
   const frag = document.createDocumentFragment();
   rows.forEach(function (e, i) {
-    const tr = dashboardBuildNearYouTableRow(e, i);
+    const tr = dashboardBuildNearYouTableRow(e, i, {
+      fuelOnly: true,
+      showRegion: regionHint(e),
+    });
     if (tr) frag.appendChild(tr);
   });
   tbody.replaceChildren(frag);
@@ -5273,6 +5303,37 @@ function dashboardRowDisplayParts(row) {
     country: dashboardCountryName(cid),
     region: dashboardRegionOrProviderPart(row),
   };
+}
+
+function dashboardFuelLabelRegionHintFn(rows) {
+  const counts = new Map();
+  (rows || []).forEach(function (e) {
+    const f = dashboardEnrichedRowFuelLabel(e);
+    if (f) counts.set(f, (counts.get(f) || 0) + 1);
+  });
+  return function (e) {
+    const f = dashboardEnrichedRowFuelLabel(e);
+    return !!(f && (counts.get(f) || 0) > 1);
+  };
+}
+
+function dashboardBuildFuelOnlyLabelEl(e, showRegion) {
+  const wrap = document.createElement('div');
+  wrap.className = 'app-dashboard-fuel-only-label';
+  const fuelEl = document.createElement('span');
+  fuelEl.className = 'app-dashboard-fuel-only-label-main';
+  fuelEl.textContent = dashboardEnrichedRowFuelLabel(e) || '—';
+  wrap.appendChild(fuelEl);
+  if (showRegion) {
+    const region = String(e.displayRegion != null ? e.displayRegion : '').trim();
+    if (region) {
+      const regionEl = document.createElement('span');
+      regionEl.className = 'app-dashboard-fuel-only-label-sub';
+      regionEl.textContent = region;
+      wrap.appendChild(regionEl);
+    }
+  }
+  return wrap;
 }
 
 function dashboardEnrichedRowFuelLabel(e) {
