@@ -789,7 +789,7 @@ var _dashboardRegionSearchSheetOpen = false;
 
 /** Rows per section in the dashboard region search suggestion panel (cheapest / priciest / top 1M %). */
 const DASHBOARD_SEARCH_SUGGESTIONS_PER_SECTION = 6;
-/** Cheapest Near You card on dashboard.html: geo neighbors/sub-markets, cheapest first. */
+/** Cheapest Near You / Diesel Near You cards: geo neighbors/sub-markets, cheapest first. */
 const DASHBOARD_NEAR_YOU_ROW_COUNT = 3;
 /** Map app (`app.html`) country search: trending rows per section (mid-grade + MY BUDI95; USD/L sort; 1M %). */
 const APP_MAP_SEARCH_SUGGESTIONS_PER_SECTION = 5;
@@ -2558,23 +2558,22 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
  * The “top monthly %” strip still uses 1M % (`st.m`), not the dashboard period picker.
  * @param {string} [searchNorm] lowercase substring filter on display label; omit or '' for all.
  */
-/* Memoize the (expensive) full-list mid-grade enrichment for one data version.
-   Each carousel render currently invokes this 3–5 times (Near You, Cheapest,
-   Gainers, search suggestions) — caching by data identity removes the dup work
-   without changing semantics. The function does NOT depend on period/fuel
-   filters, so the result is reusable across slides. */
-var _suggestionRowsMemo = null;
+/* Memoize the (expensive) full-list enrichment for one data version.
+   Each carousel render invokes this several times (Near You, Diesel Near You,
+   Cheapest, Gainers, search suggestions) — caching by data identity removes
+   dup work without changing semantics. */
+var _suggestionRowsMemos = Object.create(null);
 var _suggestionRowsMemoVersion = -1;
-function buildAppMapSearchSuggestionEnrichedRows(searchNorm) {
+function buildAppMapSearchSuggestionEnrichedRows(searchNorm, fuelPreset) {
   if (!_dashboardDataCache) return [];
   const norm = String(searchNorm || '').trim().toLowerCase();
-  let base;
-  if (
-    _suggestionRowsMemo &&
-    _suggestionRowsMemoVersion === _dashboardDataVersion
-  ) {
-    base = _suggestionRowsMemo;
-  } else {
+  const presetKey = fuelPreset === 'diesel' ? 'diesel' : 'mid';
+  if (_suggestionRowsMemoVersion !== _dashboardDataVersion) {
+    _suggestionRowsMemos = Object.create(null);
+    _suggestionRowsMemoVersion = _dashboardDataVersion;
+  }
+  let base = _suggestionRowsMemos[presetKey];
+  if (!base) {
     const { list: fullList, caches } = _dashboardDataCache;
     const APP_SEARCH_EXCLUDED_IDS = new Set();
     const list = fullList.filter((r) => {
@@ -2583,7 +2582,7 @@ function buildAppMapSearchSuggestionEnrichedRows(searchNorm) {
       if (typeof COUNTRIES !== 'undefined' && COUNTRIES[id] && COUNTRIES[id].searchGroupOnly) return false;
       return true;
     });
-    const fuelPresets = ['mid'];
+    const fuelPresets = presetKey === 'diesel' ? ['diesel'] : ['mid'];
     const rowJobs = list.flatMap((row) => {
       const out = [];
       fuelPresets.forEach((p) => {
@@ -2619,8 +2618,7 @@ function buildAppMapSearchSuggestionEnrichedRows(searchNorm) {
     enriched = enriched.filter((e) => dashboardRowHasUsdSpot(e.st));
     enriched = enriched.filter((e) => e.preset !== 'entry' || !dashboardEntryExcludedPriceKey(e.priceKey));
     base = enriched;
-    _suggestionRowsMemo = base;
-    _suggestionRowsMemoVersion = _dashboardDataVersion;
+    _suggestionRowsMemos[presetKey] = base;
   }
   if (!norm) return base;
   return base.filter(function (e) {
@@ -3004,10 +3002,10 @@ function dashboardCountSubMarketsForCountry(countryId, listRows) {
 }
 
 /** Intra-country sub-markets when geo country splits regions/providers; else neighbors. */
-function buildDashboardNearYouRows() {
+function buildDashboardNearYouRowsFromBase(getBaseRows) {
   const countryIds = getDashboardNearYouCountryIds();
   if (!countryIds.length || !_dashboardDataCache) return [];
-  const base = buildAppMapSearchSuggestionEnrichedRows('');
+  const base = getBaseRows('');
   const userCid =
     _dashboardGeoCountryId != null && Number.isFinite(+_dashboardGeoCountryId)
       ? +_dashboardGeoCountryId
@@ -3052,10 +3050,25 @@ function buildDashboardNearYouRows() {
     .slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
 }
 
+function buildDashboardNearYouRows() {
+  return buildDashboardNearYouRowsFromBase(buildAppMapSearchSuggestionEnrichedRows);
+}
+
+function buildDashboardNearYouDieselRows() {
+  return buildDashboardNearYouRowsFromBase(function (norm) {
+    return buildAppMapSearchSuggestionEnrichedRows(norm, 'diesel');
+  });
+}
+
 function dashboardNearYouPickRow(rowKey) {
   if (!rowKey) return;
   const baseRows = buildAppMapSearchSuggestionEnrichedRows('');
-  const hit = baseRows.find((x) => dashboardEnrichedRowKey(x) === rowKey);
+  let hit = baseRows.find((x) => dashboardEnrichedRowKey(x) === rowKey);
+  if (!hit) {
+    hit = buildAppMapSearchSuggestionEnrichedRows('', 'diesel').find(
+      (x) => dashboardEnrichedRowKey(x) === rowKey,
+    );
+  }
   if (!hit) return;
   const country = String(hit.displayCountry != null ? hit.displayCountry : '');
   const region = String(hit.displayRegion != null ? hit.displayRegion : '');
@@ -3239,6 +3252,53 @@ function renderDashboardNearYouSlide() {
   );
 }
 
+function renderDashboardDieselNearYouSlide() {
+  const card = document.getElementById('app-dashboard-card-diesel-near-you');
+  const listEl = document.getElementById('app-dashboard-card-diesel-near-you-list');
+  if (!card || !listEl) return;
+
+  const countryIds = getDashboardNearYouCountryIds();
+  if (!countryIds.length) {
+    if (!_dashboardGeoResolved && _dashboardGeoFetchPromise) {
+      card.hidden = false;
+      card.classList.add('app-dashboard-near-you-card--loading');
+      dashboardFillNearYouCardSkeleton(listEl, DASHBOARD_NEAR_YOU_ROW_COUNT);
+      return;
+    }
+    card.hidden = true;
+    card.classList.remove('app-dashboard-near-you-card--loading');
+    dashboardReplaceNearYouList(listEl, []);
+    return;
+  }
+
+  if (!_dashboardDataCache) {
+    card.hidden = false;
+    card.classList.add('app-dashboard-near-you-card--loading');
+    dashboardFillNearYouCardSkeleton(listEl, DASHBOARD_NEAR_YOU_ROW_COUNT);
+    return;
+  }
+
+  const rows = buildDashboardNearYouDieselRows();
+  card.classList.remove('app-dashboard-near-you-card--loading');
+  if (!rows.length) {
+    card.hidden = false;
+    const empty = document.createElement('div');
+    empty.className = 'app-dashboard-search-suggest-empty';
+    empty.textContent = 'No diesel prices near you';
+    empty.setAttribute('role', 'status');
+    dashboardReplaceNearYouList(listEl, [empty]);
+    return;
+  }
+
+  card.hidden = false;
+  dashboardReplaceNearYouList(
+    listEl,
+    rows.map(function (e) {
+      return dashboardBuildNearYouCardRow(e);
+    }),
+  );
+}
+
 function renderDashboardCheapestSlide() {
   const card = document.getElementById('app-dashboard-card-cheapest');
   const listEl = document.getElementById('app-dashboard-card-cheapest-list');
@@ -3300,11 +3360,13 @@ function renderDashboardGainersSlide() {
 
 /* Each slide synchronously walks the full enriched-rows list and stamps DOM.
    With memoization in place the per-slide cost dropped, but on Moto G the
-   three slides + visibility sync still combine into one ~30–60 ms task. Yield
+   four slides + visibility sync still combine into one ~30–60 ms task. Yield
    between them so each slide is its own short task and we don't spike TBT
    when the carousel renders inside the load-tracking window. */
 async function renderDashboardNearYouCard() {
   try { renderDashboardNearYouSlide(); } catch (_) {}
+  await ppxYieldToMain();
+  try { renderDashboardDieselNearYouSlide(); } catch (_) {}
   await ppxYieldToMain();
   try { renderDashboardCheapestSlide(); } catch (_) {}
   await ppxYieldToMain();

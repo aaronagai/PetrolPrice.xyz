@@ -22,7 +22,7 @@
   <link rel="preconnect" href="/" crossorigin />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=257" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=260" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=261" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -387,8 +387,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=260" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=260" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=261" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=261" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -422,6 +422,19 @@
             </div>
           </div>
           <div id="app-dashboard-near-you-list" class="app-dashboard-near-you-list" role="list"></div>
+        </section>
+        <section
+          id="app-dashboard-card-diesel-near-you"
+          class="app-dashboard-near-you-card app-dashboard-cards-carousel-slide"
+          hidden
+          aria-label="Cheapest diesel near you"
+        >
+          <div class="app-dashboard-near-you-head">
+            <div class="app-dashboard-near-you-title-wrap">
+              <h2 class="app-dashboard-near-you-title">Diesel Near You</h2>
+            </div>
+          </div>
+          <div id="app-dashboard-card-diesel-near-you-list" class="app-dashboard-near-you-list" role="list"></div>
         </section>
         <section
           id="app-dashboard-card-cheapest"
@@ -980,7 +993,7 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets12"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets12"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=203"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=204"></script>
   <script defer src="assets/app-settings.min.js?v=126"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
