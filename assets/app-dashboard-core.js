@@ -3467,9 +3467,8 @@ function dashboardCountSubMarketsForCountry(countryId, listRows) {
 
 /**
  * Intra-country sub-markets when geo country splits regions/providers; else neighbors.
- * `limit` controls the result cap — used by the 3-row carousel slide
- * (DASHBOARD_NEAR_YOU_ROW_COUNT) AND the wider "Near You" table section
- * (DASHBOARD_NEAR_YOU_TABLE_ROW_COUNT).
+ * `limit` controls the result cap for the 3-row carousel slides
+ * (DASHBOARD_NEAR_YOU_ROW_COUNT).
  */
 function buildDashboardNearYouRowsFromBase(getBaseRows, limit) {
   const cap = Number.isFinite(+limit) && +limit > 0 ? +limit : DASHBOARD_NEAR_YOU_ROW_COUNT;
@@ -3555,12 +3554,27 @@ function buildDashboardNearYouDieselRows() {
   });
 }
 
-/** Wider "Near You" table section between the carousel and the search bar. */
+/** Wider country table between the carousel and the search bar — user's country only. */
 function buildDashboardNearYouTableRows() {
-  return buildDashboardNearYouRowsFromBase(
-    buildAppMapSearchSuggestionEnrichedRows,
-    DASHBOARD_NEAR_YOU_TABLE_ROW_COUNT,
-  );
+  if (!_dashboardDataCache) return [];
+  const userCid =
+    _dashboardGeoCountryId != null && Number.isFinite(+_dashboardGeoCountryId)
+      ? +_dashboardGeoCountryId
+      : null;
+  if (userCid == null) return [];
+
+  const base = buildAppMapSearchSuggestionEnrichedRows('');
+  const byKey = new Map();
+  base.forEach(function (e) {
+    if (+e.row.countryId !== userCid) return;
+    if (e.usdSort == null || !Number.isFinite(e.usdSort)) return;
+    const key = dashboardNearYouSubMarketKey(e);
+    const prev = byKey.get(key);
+    if (!prev || e.usdSort < prev.usdSort) byKey.set(key, e);
+  });
+  return [...byKey.values()].sort(function (a, b) {
+    return a.usdSort - b.usdSort || a.originalIndex - b.originalIndex;
+  });
 }
 
 function dashboardNearYouPickRow(rowKey) {
@@ -4010,19 +4024,29 @@ function dashboardFillNearYouTableSkeleton(tbody, count) {
 function renderDashboardNearYouTable() {
   const section = document.getElementById('app-dashboard-near-table-section');
   const tbody = document.getElementById('app-dashboard-near-table-body');
+  const titleEl = section && section.querySelector('.app-dashboard-near-table-title');
+  const tableEl = section && section.querySelector('.app-dashboard-near-table');
   if (!section || !tbody) return;
 
-  const countryIds = getDashboardNearYouCountryIds();
-  if (!countryIds.length) {
+  const userCid =
+    _dashboardGeoCountryId != null && Number.isFinite(+_dashboardGeoCountryId)
+      ? +_dashboardGeoCountryId
+      : null;
+  if (!userCid) {
     if (!_dashboardGeoResolved && _dashboardGeoFetchPromise) {
       section.hidden = false;
+      if (titleEl) titleEl.textContent = '…';
       dashboardFillNearYouTableSkeleton(tbody, DASHBOARD_NEAR_YOU_TABLE_ROW_COUNT);
       return;
     }
-    /* Geo failed and no cached country — hide instead of showing an empty card. */
     section.hidden = true;
     return;
   }
+
+  const countryName = dashboardCountryName(userCid);
+  if (titleEl) titleEl.textContent = countryName;
+  section.setAttribute('aria-label', countryName);
+  if (tableEl) tableEl.setAttribute('aria-label', countryName);
 
   if (!_dashboardDataCache) {
     section.hidden = false;

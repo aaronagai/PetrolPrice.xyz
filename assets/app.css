@@ -2713,7 +2713,11 @@
        and turns off the sticky-thead from the main table since it's a short list. */
     .app-dashboard-near-table-section{
       margin: 10px 0 10px;
-      padding-top: 12px;
+    }
+    .app-dashboard-near-table-section::before{
+      content: '';
+      display: block;
+      margin: 0 var(--ppx-dsh-page-inset) 12px;
       border-top: 1px solid var(--hairline, rgba(0, 0, 0, 0.08));
     }
     .app-dashboard-near-table-section[hidden]{
