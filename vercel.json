@@ -13,7 +13,8 @@
   "rewrites": [
     { "source": "/app", "destination": "/app.html" },
     { "source": "/dashboard", "destination": "/dashboard.html" },
-    { "source": "/terminal", "destination": "/terminal.html" }
+    { "source": "/terminal", "destination": "/terminal.html" },
+    { "source": "/api", "destination": "/api.html" }
   ],
   "headers": [
     {
@@ -24,7 +25,7 @@
       ]
     },
     {
-      "source": "/(dashboard|terminal|app|home)",
+      "source": "/(dashboard|terminal|app|home|api)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
         { "key": "Vary", "value": "Accept-Encoding" }
