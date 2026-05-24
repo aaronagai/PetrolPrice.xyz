@@ -32,7 +32,6 @@
       --grab: rgba(0, 0, 0, 0.2);
       --scroll-thumb: rgba(0, 0, 0, 0.22);
       --sticky-raised: rgba(0, 0, 0, 0.12);
-      --export-icon: rgba(0, 0, 0, 0.42);
       --chart-legend: rgba(0, 0, 0, 0.48);
       --chart-tick: rgba(0, 0, 0, 0.45);
       --chart-grid: rgba(0, 0, 0, 0.06);
@@ -49,7 +48,6 @@
       --border-live-selected: rgba(255, 106, 0, 0.78);
       --sg-stroke: rgba(32, 32, 32, 0.58);
       --sg-stroke-selected: rgba(255, 106, 0, 0.9);
-      --export-story-img-bg: #ffffff;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -84,7 +82,6 @@
         --grab: rgba(255, 255, 255, 0.28);
         --scroll-thumb: rgba(255, 255, 255, 0.22);
         --sticky-raised: rgba(0, 0, 0, 0.5);
-        --export-icon: rgba(255, 255, 255, 0.45);
         --chart-legend: rgba(255, 255, 255, 0.5);
         --chart-tick: rgba(255, 255, 255, 0.45);
         --chart-grid: rgba(255, 255, 255, 0.08);
@@ -101,7 +98,6 @@
         --border-live-selected: rgba(255, 106, 0, 0.85);
         --sg-stroke: rgba(255, 255, 255, 0.42);
         --sg-stroke-selected: rgba(255, 200, 140, 0.95);
-        --export-story-img-bg: #1a1a1a;
       }
     }
 
@@ -957,10 +953,6 @@
     body.app-cards-only #app-dashboard{
       display: none !important;
     }
-    /* Keep .export-story-modal alive in cards-only so the highlight / chart export
-       button works from inside the dashboard pull-up. The modal is `position: fixed;
-       inset: 0` and scopes to the iframe viewport (== the panel), centering nicely
-       on the pull-up sheet. */
     body.app-cards-only .app.app--map{
       position: static;
       height: auto;
@@ -1159,70 +1151,6 @@
       text-transform: uppercase;
       opacity: 0.85;
     }
-    /* Highlights: date line + export beside the text */
-    .card-sub-row{
-      display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 6px;
-      min-width: 0;
-      margin-top: 6px;
-    }
-    #card-highlights .card-sub-row{
-      margin-top: 0;
-    }
-    #card-highlights .card-sub-row .sub{
-      margin-top: 0;
-      flex: 0 1 auto;
-      min-width: 0;
-      max-width: 100%;
-    }
-    /* Kicker + export beside the text */
-    .card-head-inline{
-      display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 6px;
-      min-width: 0;
-    }
-    .card-head-inline .kicker{
-      flex: 0 1 auto;
-      min-width: 0;
-      max-width: 100%;
-    }
-    .card-export{
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 26px;
-      height: 26px;
-      margin: 0;
-      padding: 0;
-      border: none;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--export-icon);
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .card-export:disabled{
-      opacity: 0.45;
-      cursor: wait;
-      pointer-events: none;
-    }
-    .card-export svg{
-      width: 14px;
-      height: 14px;
-    }
-    .card-export:focus-visible{
-      outline: 2px solid rgba(255, 106, 0, 0.45);
-      outline-offset: 2px;
-    }
     .kicker{
       font-family: var(--font);
       font-size: 0.72rem;
@@ -1420,118 +1348,6 @@
         max-width: 520px;
         margin: 0 auto;
       }
-    }
-
-    /* Export: IG story preview (9:16) — save via share sheet or download on tap.
-       Above top chrome (.topbar / .app-dashboard-top z-index: 220) so the modal fully covers the app. */
-    .export-story-modal{
-      position: fixed;
-      inset: 0;
-      z-index: 250;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      padding-bottom: max(12px, env(safe-area-inset-bottom));
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.22s ease, visibility 0.22s;
-    }
-    .export-story-modal.export-story-modal--open{
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
-    .export-story-backdrop{
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-    .export-story-dialog{
-      position: relative;
-      z-index: 1;
-      width: min(100%, 380px);
-      max-height: min(94dvh, 900px);
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 12px;
-    }
-    .export-story-header{
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 0 2px;
-    }
-    .export-story-heading{
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #fff;
-      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
-    }
-    .export-story-close{
-      flex-shrink: 0;
-      width: 40px;
-      height: 40px;
-      margin: 0;
-      padding: 0;
-      border: none;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.2);
-      color: #fff;
-      font-size: 1.35rem;
-      line-height: 1;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .export-story-close:focus-visible{
-      outline: 2px solid var(--orange);
-      outline-offset: 2px;
-    }
-    .export-story-frame{
-      width: min(100%, 300px);
-      aspect-ratio: 9 / 16;
-      margin: 0 auto;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #0a0a0a;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
-    }
-    .export-story-frame img{
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      background: var(--export-story-img-bg);
-    }
-    .export-story-save{
-      margin: 0;
-      padding: 14px 20px;
-      border: none;
-      border-radius: 14px;
-      background: var(--orange);
-      color: #fff;
-      font-family: var(--font);
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      cursor: pointer;
-      box-shadow: 0 4px 20px rgba(255, 106, 0, 0.35);
-      -webkit-tap-highlight-color: transparent;
-    }
-    .export-story-save:focus-visible{
-      outline: 2px solid #fff;
-      outline-offset: 3px;
-    }
-    .export-story-save:disabled{
-      opacity: 0.55;
-      cursor: wait;
     }
 
     /* Full-screen prices dashboard — uses same tokens as map app (light / dark via prefers-color-scheme) */

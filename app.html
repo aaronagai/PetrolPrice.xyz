@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=225" />
+  <link rel="stylesheet" href="assets/app.css?v=226" />
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
   <!-- styles: assets/app.css -->
@@ -98,32 +98,14 @@
         <div class="card" id="card-highlights">
           <div class="pad">
             <div class="hi-highlight-kicker" id="hi-highlight-kicker">Highlight</div>
-            <div class="card-sub-row">
-              <div class="sub" id="hi-sub">—</div>
-              <button type="button" class="card-export" aria-label="Export highlights" title="Export">
-                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M15 3h6v6" />
-                  <path d="M10 14 21 3" />
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                </svg>
-              </button>
-            </div>
+            <div class="sub" id="hi-sub">—</div>
             <div class="lines hi-lines" id="hi-lines"></div>
           </div>
         </div>
 
         <div class="card" id="card-history">
           <div class="pad">
-            <div class="card-head-inline">
-              <div class="kicker" id="chart-kicker"></div>
-              <button type="button" class="card-export" aria-label="Export price history" title="Export">
-                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M15 3h6v6" />
-                  <path d="M10 14 21 3" />
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                </svg>
-              </button>
-            </div>
+            <div class="kicker" id="chart-kicker"></div>
           </div>
           <div class="chart-wrap">
             <canvas id="chart"></canvas>
@@ -239,19 +221,6 @@
       </div>
     </div>
 
-    <div class="export-story-modal" id="export-story-modal" aria-hidden="true">
-      <div class="export-story-backdrop" aria-hidden="true"></div>
-      <div class="export-story-dialog" role="dialog" aria-modal="true" aria-labelledby="export-story-heading">
-        <div class="export-story-header">
-          <h2 class="export-story-heading" id="export-story-heading">Story preview</h2>
-          <button type="button" class="export-story-close" id="export-story-close" aria-label="Close">×</button>
-        </div>
-        <div class="export-story-frame">
-          <img id="export-story-preview" alt="" width="1080" height="1920" />
-        </div>
-        <button type="button" class="export-story-save" id="export-story-save">Save to gallery</button>
-      </div>
-    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
@@ -261,8 +230,6 @@
   <script src="assets/app-dashboard-core.js?v=195"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=124"></script>
-  <!-- html2canvas is only used by the export-story feature; deferred so it doesn't compete with map/chart bootstrap. -->
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <script>
     // COUNTRIES, COUNTRY_OVERVIEW_FALLBACK, OVERVIEW_SHEET_URL, ID_CITY_LONLAT, LA_PROVINCE_LONLAT, MY_REGIONS, TH/PH/KH/MM/VN/LA/VIC fuels — from config.js
     // ensureMalaysiaRows, ensureSheetRows, ensureVicServoSnapshot, mergeCurrencySheetRowsIntoUsdRates, cssVar, withAlpha, rowsForPriceChart, selectLatestHighlightRow, fmtDateFromRow, asNum, buildChartSeries, formatPriceChartYTick — from utils.js
@@ -3410,347 +3377,6 @@
       });
     }
 
-    const APP_STORY_W = 1080;
-    const APP_STORY_H = 1920;
-    /** Side margins on the 9:16 canvas (tighter = slightly larger content). */
-    const APP_STORY_PAD = 52;
-    /** Bottom band for logo + domain (must be ≥ APP_STORY_PAD so content never overlaps). */
-    const APP_STORY_FOOTER_H = Math.max(APP_STORY_PAD, 136);
-    /** Empty band at the top of story exports (Instagram-safe headroom). */
-    const APP_STORY_TOP_DEAD = 250;
-    /** Surface gap between orange header and snapshot (px). */
-    const APP_STORY_SNAPSHOT_TOP_GAP = 22;
-    /** Gap between snapshot bottom and footer strip so chart/legend never touches the logo (px). */
-    const APP_STORY_SNAPSHOT_FOOT_GAP = 40;
-    /** Capture width for off-screen clones (wider = less pillar + less side letterbox when composing). */
-    const APP_EXPORT_CAPTURE_W = 540;
-    /** Taller chart block in highlight export vs in-app 210px — reads better on 9:16 stories. */
-    const APP_EXPORT_CHART_WRAP_HEIGHT = 260;
-
-    let _exportStoryBlob = null;
-    let _exportStoryObjectUrl = null;
-    let _exportStoryFilename = '';
-
-    function closeExportStoryModal() {
-      const modal = document.getElementById('export-story-modal');
-      const img = document.getElementById('export-story-preview');
-      if (modal) {
-        modal.classList.remove('export-story-modal--open');
-        modal.setAttribute('aria-hidden', 'true');
-      }
-      if (img) {
-        img.removeAttribute('src');
-        img.alt = '';
-      }
-      if (_exportStoryObjectUrl) {
-        URL.revokeObjectURL(_exportStoryObjectUrl);
-        _exportStoryObjectUrl = null;
-      }
-      _exportStoryBlob = null;
-      _exportStoryFilename = '';
-    }
-
-    function openExportStoryModal(blob, filename) {
-      closeExportStoryModal();
-      _exportStoryBlob = blob;
-      _exportStoryFilename = filename;
-      _exportStoryObjectUrl = URL.createObjectURL(blob);
-      const modal = document.getElementById('export-story-modal');
-      const img = document.getElementById('export-story-preview');
-      if (!modal || !img) return;
-      img.src = _exportStoryObjectUrl;
-      img.alt = 'Instagram story preview';
-      modal.classList.add('export-story-modal--open');
-      modal.setAttribute('aria-hidden', 'false');
-      document.getElementById('export-story-save')?.focus();
-    }
-
-    async function saveExportStoryToGallery() {
-      const blob = _exportStoryBlob;
-      const filename = _exportStoryFilename || 'petrolprice-story.png';
-      if (!blob) return;
-      const file = new File([blob], filename, { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file] });
-          return;
-        } catch (e) {
-          if (e && e.name === 'AbortError') return;
-        }
-      }
-      if (!_exportStoryObjectUrl) return;
-      const a = document.createElement('a');
-      a.href = _exportStoryObjectUrl;
-      a.download = filename;
-      a.rel = 'noopener';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    }
-
-    function initExportStoryModal() {
-      const modal = document.getElementById('export-story-modal');
-      if (!modal) return;
-      modal.querySelector('.export-story-backdrop')?.addEventListener('click', closeExportStoryModal);
-      document.getElementById('export-story-close')?.addEventListener('click', closeExportStoryModal);
-      document.getElementById('export-story-save')?.addEventListener('click', async () => {
-        const btn = document.getElementById('export-story-save');
-        if (!btn || btn.disabled) return;
-        btn.disabled = true;
-        try {
-          await saveExportStoryToGallery();
-        } catch (err) {
-          console.error(err);
-        } finally {
-          btn.disabled = false;
-        }
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape') return;
-        if (!modal.classList.contains('export-story-modal--open')) return;
-        closeExportStoryModal();
-      });
-    }
-
-    function appExportSlug(cardId) {
-      if (cardId === 'card-highlights') return 'highlights';
-      if (cardId === 'card-history') return 'history';
-      return 'export';
-    }
-
-    function loadImageForStoryExport(url) {
-      return new Promise((resolve) => {
-        const im = new Image();
-        im.onload = () => resolve(im);
-        im.onerror = () => resolve(null);
-        im.src = url;
-      });
-    }
-
-    async function appComposeStoryPng(snapCanvas) {
-      const out = document.createElement('canvas');
-      out.width = APP_STORY_W;
-      out.height = APP_STORY_H;
-      const ctx = out.getContext('2d');
-      const surface = cssVar('--surface', '#ffffff');
-      ctx.fillStyle = surface;
-      ctx.fillRect(0, 0, APP_STORY_W, APP_STORY_H);
-      const px = APP_STORY_PAD;
-      const headerH = APP_STORY_TOP_DEAD;
-      const contentPad = headerH + APP_STORY_SNAPSHOT_TOP_GAP;
-      if (headerH > 0) {
-        const orange = cssVar('--orange', '#ff6a00');
-        const cx = APP_STORY_W * 0.5;
-        const cy = 0;
-        const r1 = Math.hypot(APP_STORY_W * 0.5, headerH) * 1.12;
-        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r1);
-        g.addColorStop(0, '#ffe0c2');
-        g.addColorStop(0.18, '#ffb366');
-        g.addColorStop(0.45, orange);
-        g.addColorStop(0.72, 'rgba(255, 106, 0, 0.35)');
-        g.addColorStop(1, surface);
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, APP_STORY_W, headerH);
-      }
-      const maxW = APP_STORY_W - APP_STORY_PAD * 2;
-      const maxH =
-        APP_STORY_H - contentPad - APP_STORY_FOOTER_H - APP_STORY_SNAPSHOT_FOOT_GAP;
-      const sw = snapCanvas.width;
-      const sh = snapCanvas.height;
-
-      async function stampFooter() {
-        const footTop = APP_STORY_H - APP_STORY_FOOTER_H;
-        const logoSrc = new URL('assets/appicon.png', window.location.href).href;
-        const logo = await loadImageForStoryExport(logoSrc);
-        const logoSize = 44;
-        const gap = 14;
-        const label = 'petrolprice.xyz';
-        ctx.save();
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = cssVar('--text', '#141414');
-        ctx.font = '600 30px Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-        const textW = ctx.measureText(label).width;
-        const blockW = (logo && logo.naturalWidth ? logoSize + gap : 0) + textW;
-        let x = Math.round((APP_STORY_W - blockW) / 2);
-        /* Centre in footer strip (snapshot ends above footTop thanks to SNAPSHOT_FOOT_GAP). */
-        const yMid = Math.round(footTop + APP_STORY_FOOTER_H / 2);
-        if (logo && logo.naturalWidth) {
-          ctx.drawImage(logo, x, Math.round(yMid - logoSize / 2), logoSize, logoSize);
-          x += logoSize + gap;
-        }
-        ctx.fillText(label, x, yMid);
-        ctx.restore();
-      }
-
-      if (sw <= 0 || sh <= 0) {
-        await stampFooter();
-        return out;
-      }
-      const slotAspect = maxW / maxH;
-      const snapAspect = sw / sh;
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      /**
-       * Narrow/tall snapshot: scale to full usable width; if too tall, crop from the bottom only so the
-       * region title at the top of the capture is never clipped (center-crop used to cut "Semenanjung").
-       * Wider snapshot: uniform "contain" scale — never side-crop (that was clipping titles and prices).
-       */
-      if (snapAspect < slotAspect) {
-        const sc = maxW / sw;
-        const dh = sh * sc;
-        if (dh > maxH) {
-          const srcH = maxH / sc;
-          const sy = 0;
-          ctx.drawImage(snapCanvas, 0, sy, sw, srcH, px, contentPad, maxW, maxH);
-        } else {
-          const dhR = Math.round(dh);
-          const dy = Math.round(contentPad + (maxH - dhR) / 2);
-          ctx.drawImage(snapCanvas, 0, 0, sw, sh, px, dy, maxW, dhR);
-        }
-        await stampFooter();
-        return out;
-      }
-      const sc = Math.min(maxW / sw, maxH / sh);
-      const dw = Math.round(sw * sc);
-      const dh = Math.round(sh * sc);
-      const dx = Math.round((APP_STORY_W - dw) / 2);
-      const dy = Math.round(contentPad + (maxH - dh) / 2);
-      ctx.drawImage(snapCanvas, 0, 0, sw, sh, dx, dy, dw, dh);
-      await stampFooter();
-      return out;
-    }
-
-    async function exportCardAsInstagramStory(cardId) {
-      const html2canvas = window.html2canvas;
-      if (typeof html2canvas !== 'function') throw new Error('html2canvas missing');
-
-      const exportBg = cssVar('--surface', '#ffffff');
-      const h2cOpts = {
-        scale: 2,
-        backgroundColor: exportBg,
-        logging: false,
-        useCORS: true,
-        allowTaint: true,
-      };
-      const stripExports = (root) => {
-        root?.querySelectorAll('.card-export').forEach((n) => n.remove());
-      };
-
-      /** Chart.js only draws on the live canvas — copy pixels onto a cloned card for html2canvas. */
-      function copyCanvasesFromLiveToClone(liveRoot, cloneRoot) {
-        if (!liveRoot || !cloneRoot) return;
-        const liveCanvases = liveRoot.querySelectorAll('canvas');
-        const cloneCanvases = cloneRoot.querySelectorAll('canvas');
-        const n = Math.min(liveCanvases.length, cloneCanvases.length);
-        for (let i = 0; i < n; i++) {
-          const src = liveCanvases[i];
-          const dst = cloneCanvases[i];
-          try {
-            dst.width = src.width;
-            dst.height = src.height;
-            dst.getContext('2d').drawImage(src, 0, 0);
-          } catch (_) {}
-        }
-      }
-
-      function stripIdsForExport(root) {
-        root?.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
-      }
-
-      let snap;
-      if (cardId === 'card-highlights') {
-        const histLive = document.getElementById('card-history');
-        const liveCw = histLive?.querySelector('.chart-wrap');
-        const prevH = liveCw ? liveCw.style.height : '';
-        const prevMin = liveCw ? liveCw.style.minHeight : '';
-        try {
-          if (liveCw) {
-            liveCw.style.height = `${APP_EXPORT_CHART_WRAP_HEIGHT}px`;
-            liveCw.style.minHeight = `${APP_EXPORT_CHART_WRAP_HEIGHT}px`;
-            try {
-              RIGHT_CHART?.resize();
-            } catch (_) {}
-            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-          }
-          const wrap = document.createElement('div');
-          wrap.style.cssText =
-            `position:fixed;left:-16000px;top:0;width:${APP_EXPORT_CAPTURE_W}px;max-width:100%;background:${exportBg};padding:36px 16px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px;align-items:stretch;`;
-          /* Off-sheet clones are not under .sheet — vars fall back to 34px vs 14px pad and misalign the title. */
-          wrap.style.setProperty('--sheet-gutter-x', '0px');
-          wrap.style.setProperty('--sheet-scroll-pad-left', '0px');
-          wrap.style.setProperty('--sheet-card-pad-x', '14px');
-          wrap.style.setProperty('--sheet-text-inset-left', '14px');
-          const st = document.getElementById('sheet-region-sticky')?.cloneNode(true);
-          const hi = document.getElementById('card-highlights')?.cloneNode(true);
-          const hist = histLive?.cloneNode(true);
-          stripExports(st);
-          stripExports(hi);
-          stripExports(hist);
-          stripIdsForExport(st);
-          stripIdsForExport(hi);
-          stripIdsForExport(hist);
-          copyCanvasesFromLiveToClone(histLive, hist);
-          if (st) wrap.appendChild(st);
-          if (hi) wrap.appendChild(hi);
-          if (hist) wrap.appendChild(hist);
-          document.body.appendChild(wrap);
-          try {
-            snap = await html2canvas(wrap, h2cOpts);
-          } finally {
-            wrap.remove();
-          }
-        } finally {
-          if (liveCw) {
-            liveCw.style.height = prevH;
-            liveCw.style.minHeight = prevMin;
-            try {
-              RIGHT_CHART?.resize();
-            } catch (_) {}
-          }
-        }
-      } else if (cardId === 'card-history') {
-        const live = document.getElementById('card-history');
-        if (!live) return;
-        live.scrollIntoView({ block: 'nearest', behavior: 'auto' });
-        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-        snap = await html2canvas(live, {
-          ...h2cOpts,
-          ignoreElements: (el) => el.classList && el.classList.contains('card-export'),
-        });
-      } else return;
-
-      if (!snap) return;
-      const story = await appComposeStoryPng(snap);
-      const blob = await new Promise((resolve, reject) => {
-        story.toBlob((b) => (b ? resolve(b) : reject(new Error('Story export failed'))), 'image/png', 0.95);
-      });
-      const slug = appExportSlug(cardId);
-      openExportStoryModal(blob, `petrolprice-${slug}-story.png`);
-    }
-
-    function initCardExport() {
-      const sheet = document.getElementById('sheet');
-      if (!sheet) return;
-      sheet.addEventListener('click', async (e) => {
-        const btn = e.target.closest('.card-export');
-        if (!btn || !sheet.contains(btn)) return;
-        e.preventDefault();
-        e.stopPropagation();
-        const card = btn.closest('.card');
-        const cardId = card?.id;
-        if (!cardId) return;
-        if (typeof window.html2canvas !== 'function') return;
-        btn.disabled = true;
-        try {
-          await exportCardAsInstagramStory(cardId);
-        } catch (err) {
-          console.error(err);
-        } finally {
-          btn.disabled = false;
-        }
-      });
-    }
-
     /* Settings sheet init is wired below via initAppSettingsSheet() from assets/app-settings.js. */
 
     // Init
@@ -3763,9 +3389,6 @@
         refreshHighlights(selected).catch(function () {});
       },
     });
-    initExportStoryModal();
-    initCardExport();
-
     (function initAppColorScheme() {
       const mq = window.matchMedia('(prefers-color-scheme: dark)');
       function syncThemeMeta() {
