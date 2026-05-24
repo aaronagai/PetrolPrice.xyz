@@ -4595,11 +4595,7 @@ async function renderAppDashboardTbody() {
     tr.setAttribute('role', 'button');
     const country = String(displayCountry != null ? displayCountry : '');
     const region = String(displayRegion != null ? displayRegion : '');
-    const fuel = dashboardEnrichedRowFuelLabel(item);
-    const ariaParts = [country, region, fuel].filter(Boolean);
-    const ariaLabel = ariaParts.length
-      ? ariaParts.join(', ')
-      : String(displayLabel != null ? displayLabel : row.label || '');
+    const ariaLabel = country && region ? `${country}, ${region}` : String(displayLabel != null ? displayLabel : row.label || '');
     if (ariaLabel) tr.setAttribute('aria-label', `Open details for ${ariaLabel}`);
     const detailItem = { row, st, displayLabel: ariaLabel, priceKey: item.priceKey };
     const activate = function () {
@@ -4631,11 +4627,7 @@ async function renderAppDashboardTbody() {
       flagEl.dataset.countryId = String(row.countryId != null ? row.countryId : '');
     }
     regionWrap.appendChild(flagEl);
-    const textWrap = document.createElement('div');
-    textWrap.className = 'app-dashboard-search-suggest-text';
-    textWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
-    dashboardAppendEnrichedRowFuelSubline(textWrap, item);
-    regionWrap.appendChild(textWrap);
+    regionWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
     tdName.appendChild(regionWrap);
     const tdPrice = document.createElement('td');
     tdPrice.className = 'app-dashboard-td app-dashboard-td--price';
