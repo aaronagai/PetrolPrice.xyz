@@ -581,7 +581,7 @@ function buildDashboardStaticRegionsList() {
 /** Replace national fallbacks with sheet-derived sub-regions when cache rows are available. */
 function applySheetDerivedSearchRegions(rows, caches) {
   const vnName = (COUNTRIES[704] && COUNTRIES[704].name) || 'Vietnam';
-  const dynamicIds = new Set([704, 104, 702, 344, 356, 840, 124, 484]);
+  const dynamicIds = new Set([704, 104, 702, 344, 356, 840, 124, 484, 360]);
   const kept = rows.filter((r) => !dynamicIds.has(+r.countryId));
   const dynamic = [];
   const vnRows = caches && caches.vnRows ? caches.vnRows : [];
@@ -589,6 +589,7 @@ function applySheetDerivedSearchRegions(rows, caches) {
   const sgRows = caches && caches.sgRows ? caches.sgRows : [];
   const hkRows = caches && caches.hkRows ? caches.hkRows : [];
   const inRows = caches && caches.inRows ? caches.inRows : [];
+  const idRows = caches && caches.idRows ? caches.idRows : [];
   const usRows = caches && caches.usRows ? caches.usRows : [];
   const caRows = caches && caches.caRows ? caches.caRows : [];
   const mxRows = caches && caches.mxRows ? caches.mxRows : [];
@@ -686,6 +687,20 @@ function applySheetDerivedSearchRegions(rows, caches) {
       });
     } else {
       dynamic.push({ countryId: 484, label: `${COUNTRIES[484].name} - National`, mxState: '' });
+    }
+  }
+
+  if (COUNTRIES[360]) {
+    const fromSheet = [...new Set(idRows.map((r) => normalizeSheetString(r.city)).filter(Boolean))];
+    const fromConfig =
+      typeof ID_CITY_LONLAT !== 'undefined' ? Object.keys(ID_CITY_LONLAT) : [];
+    const cities = [...new Set(fromConfig.concat(fromSheet))].sort((a, b) => a.localeCompare(b));
+    if (cities.length) {
+      cities.forEach(function (city) {
+        dynamic.push({ countryId: 360, label: `${COUNTRIES[360].name} - ${city}`, idCity: city });
+      });
+    } else {
+      dynamic.push({ countryId: 360, label: `${COUNTRIES[360].name} - National`, idCity: '' });
     }
   }
 
@@ -2959,10 +2974,11 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
 
   let enriched = rowJobs.map((job, originalIndex) => {
     const { row, preset } = job;
-    const meta = dashboardFuelMetaForRow(row, preset);
+    const series = dashboardFilterSeries(row, caches);
+    const meta = dashboardBestFuelMetaForRow(row, preset, series);
+    const resolvedPreset = meta.resolvedPreset || preset;
     const parts = dashboardRowDisplayParts(row);
     const displayLabel = `${parts.country} ${parts.region}`.trim();
-    const series = dashboardFilterSeries(row, caches);
     const st = dashboardRowStats(series, meta.key, meta.sym, meta.dec, row.countryId);
     const usdSort = dashboardLatestUsdForSort(series, meta.key, meta.sym);
     const pctSort = dashboardPctForPeriod(st, getDashboardPeriodKey());
@@ -2976,7 +2992,7 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
       displayRegion: parts.region,
       displayLabel,
       priceKey: meta.key,
-      preset,
+      preset: resolvedPreset,
     };
   });
   enriched = enriched.filter((e) => dashboardRowHasUsdSpot(e.st));
@@ -3061,10 +3077,11 @@ function buildAppMapSearchSuggestionEnrichedRows(searchNorm, fuelPreset) {
     });
     let enriched = rowJobs.map((job, originalIndex) => {
       const { row, preset } = job;
-      const meta = dashboardFuelMetaForRow(row, preset);
+      const series = dashboardFilterSeries(row, caches);
+      const meta = dashboardBestFuelMetaForRow(row, preset, series);
+      const resolvedPreset = meta.resolvedPreset || preset;
       const parts = dashboardRowDisplayParts(row);
       const displayLabel = `${parts.country} ${parts.region}`.trim();
-      const series = dashboardFilterSeries(row, caches);
       const st = dashboardRowStats(series, meta.key, meta.sym, meta.dec, row.countryId);
       const usdSort = dashboardLatestUsdForSort(series, meta.key, meta.sym);
       return {
@@ -3076,7 +3093,7 @@ function buildAppMapSearchSuggestionEnrichedRows(searchNorm, fuelPreset) {
         displayRegion: parts.region,
         displayLabel,
         priceKey: meta.key,
-        preset,
+        preset: resolvedPreset,
       };
     });
     enriched = enriched.filter((e) => dashboardRowHasUsdSpot(e.st));
@@ -5095,6 +5112,76 @@ function dashboardFuelMetaForRow(row, preset) {
   return { key: 'ron95', sym: 'MYR', dec: 2 };
 }
 
+const DASHBOARD_FUEL_PRESET_TRY_ORDER = Object.freeze({
+  mid: ['mid', 'entry', 'premium', 'diesel'],
+  entry: ['entry', 'mid', 'premium', 'diesel'],
+  premium: ['premium', 'mid', 'diesel', 'entry'],
+  diesel: ['diesel', 'premium_diesel', 'mid', 'entry'],
+  premium_diesel: ['premium_diesel', 'diesel'],
+  my_budi95: ['my_budi95'],
+});
+
+function dashboardLastNumericInSeries(seriesAsc, priceKey) {
+  if (!priceKey || priceKey === '__none__' || !seriesAsc || !seriesAsc.length) return null;
+  for (let i = seriesAsc.length - 1; i >= 0; i--) {
+    const v = typeof asNum === 'function' ? asNum(seriesAsc[i][priceKey]) : NaN;
+    if (v != null && Number.isFinite(v)) return v;
+  }
+  return null;
+}
+
+function dashboardNumericFuelKeysInSeries(seriesAsc) {
+  if (!seriesAsc || !seriesAsc.length) return [];
+  const skip = new Set([
+    'date',
+    'provider',
+    'region',
+    'state',
+    'province',
+    'area',
+    'city',
+    'myregion',
+    'my_region',
+    'label',
+    'country',
+    'countryid',
+  ]);
+  const keys = [];
+  const sample = seriesAsc[seriesAsc.length - 1];
+  Object.keys(sample).forEach(function (k) {
+    if (skip.has(String(k).toLowerCase())) return;
+    if (dashboardLastNumericInSeries(seriesAsc, k) != null) keys.push(k);
+  });
+  return keys;
+}
+
+/**
+ * Pick a fuel column that actually has sheet data for this row. Avoids hiding whole
+ * countries when the default mid-grade key is empty but entry/premium columns exist.
+ */
+function dashboardBestFuelMetaForRow(row, preset, seriesAsc) {
+  const tries = DASHBOARD_FUEL_PRESET_TRY_ORDER[preset] || DASHBOARD_FUEL_PRESET_TRY_ORDER.mid;
+  for (let i = 0; i < tries.length; i++) {
+    const p = tries[i];
+    const meta = dashboardFuelMetaForRow(row, p);
+    if (meta.key !== '__none__' && dashboardLastNumericInSeries(seriesAsc, meta.key) != null) {
+      return { key: meta.key, sym: meta.sym, dec: meta.dec, resolvedPreset: p };
+    }
+  }
+  const fallbackKeys = dashboardNumericFuelKeysInSeries(seriesAsc);
+  if (fallbackKeys.length) {
+    const base = dashboardFuelMetaForRow(row, 'mid');
+    return {
+      key: fallbackKeys[0],
+      sym: base.sym,
+      dec: base.dec,
+      resolvedPreset: preset,
+    };
+  }
+  const meta = dashboardFuelMetaForRow(row, preset);
+  return { key: meta.key, sym: meta.sym, dec: meta.dec, resolvedPreset: preset };
+}
+
 /** Short fuel name for the Region column: `Country - Place (this)`. Keys match {@link dashboardFuelMetaForRow}. */
 var DASHBOARD_FUEL_TYPE_LABELS = {
   diesel: 'Diesel',
@@ -5400,7 +5487,11 @@ function dashboardFilterSeries(row, c) {
   if (cid === 608) return sortRowsByDate(c.phRows || []);
   if (cid === 360) {
     const city = normalizeSheetString(row.idCity || '');
-    const r = (c.idRows || []).filter((x) => normalizeSheetString(x.city) === city);
+    let r = c.idRows || [];
+    if (city) {
+      const want = city.toLowerCase();
+      r = r.filter((x) => normalizeSheetString(x.city).toLowerCase() === want);
+    }
     return sortRowsByDate(r);
   }
   if (cid === 116) return sortRowsByDate(c.khRows || []);
