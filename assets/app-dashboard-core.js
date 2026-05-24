@@ -789,7 +789,7 @@ var _dashboardRegionSearchSheetOpen = false;
 
 /** Rows per section in the dashboard region search suggestion panel (cheapest / priciest / top 1M %). */
 const DASHBOARD_SEARCH_SUGGESTIONS_PER_SECTION = 6;
-/** Near You card on dashboard.html: intra-country sub-markets or geo neighbors. */
+/** Cheapest Near You card on dashboard.html: geo neighbors/sub-markets, cheapest first. */
 const DASHBOARD_NEAR_YOU_ROW_COUNT = 3;
 /** Map app (`app.html`) country search: trending rows per section (mid-grade + MY BUDI95; USD/L sort; 1M %). */
 const APP_MAP_SEARCH_SUGGESTIONS_PER_SECTION = 5;
@@ -3045,7 +3045,11 @@ function buildDashboardNearYouRows() {
     const hit = byCountry.get(+cid);
     if (hit) out.push(hit);
   });
-  return out.slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
+  return out
+    .sort(function (a, b) {
+      return a.usdSort - b.usdSort || a.originalIndex - b.originalIndex;
+    })
+    .slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
 }
 
 function dashboardNearYouPickRow(rowKey) {
