@@ -2712,7 +2712,9 @@
        Reuses .app-dashboard-table cell rules; this just scopes the heading + spacing
        and turns off the sticky-thead from the main table since it's a short list. */
     .app-dashboard-near-table-section{
-      margin: 6px 0 10px;
+      margin: 10px 0 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline, rgba(0, 0, 0, 0.08));
     }
     .app-dashboard-near-table-section[hidden]{
       display: none;
