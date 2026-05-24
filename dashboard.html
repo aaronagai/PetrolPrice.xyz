@@ -22,7 +22,7 @@
   <link rel="preconnect" href="/" crossorigin />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=257" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=262" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=263" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -388,8 +388,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=262" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=262" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=263" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=263" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -911,16 +911,34 @@
         aria-label="Close"
       >×</button>
       <h2 id="app-dashboard-detail-sheet-title" class="app-dashboard-detail-sheet-sr-title" hidden>Market details</h2>
-      <iframe
-        id="app-dashboard-detail-frame"
-        class="app-dashboard-detail-frame"
-        title="Market details"
-        loading="lazy"
-        referrerpolicy="same-origin"
-      ></iframe>
+      <div class="app-dashboard-detail-body sheet" id="app-dashboard-detail-body" aria-label="Market details">
+        <div class="sheet-region-sticky" id="app-dashboard-detail-region-sticky">
+          <div class="sheet-region-head">
+            <div class="title" id="app-dashboard-detail-hi-title"></div>
+          </div>
+        </div>
+        <div class="sheet-scroll app-dashboard-detail-scroll" id="app-dashboard-detail-scroll">
+          <div class="sheet-cards-stack">
+            <div class="card" id="app-dashboard-detail-hi-card">
+              <div class="pad">
+                <div class="hi-highlight-kicker">Highlight</div>
+                <div class="sub" id="app-dashboard-detail-hi-sub">—</div>
+                <div class="lines hi-lines" id="app-dashboard-detail-hi-lines"></div>
+              </div>
+            </div>
+            <div class="card" id="app-dashboard-detail-chart-card">
+              <div class="pad">
+                <div class="kicker" id="app-dashboard-detail-chart-kicker"></div>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="app-dashboard-detail-chart" aria-label="Price history chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-
   <div
     id="app-settings-sheet"
     class="app-settings-sheet app-dashboard-bottom-sheet"
@@ -1010,7 +1028,7 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets12"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets12"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=206"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=207"></script>
   <script defer src="assets/app-settings.min.js?v=126"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {

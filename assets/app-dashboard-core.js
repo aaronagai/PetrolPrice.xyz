@@ -943,12 +943,10 @@ function dashboardCloseDetailSheetIfOpen() {
       panel.style.transform = '';
     }
     _dashboardDetailSnapIndex = 0;
-    /* Tear down the embedded `app.html` iframe so its chart loop, fetches, and
-       map-init side effects stop running while the sheet is closed. */
-    const frame = document.getElementById('app-dashboard-detail-frame');
-    if (frame) {
-      try { frame.src = 'about:blank'; } catch (_) {}
-    }
+    _dashboardDetailRenderEpoch += 1;
+    dashboardDetailDestroyChart();
+    const body = document.getElementById('app-dashboard-detail-body');
+    if (body) body.classList.remove('sheet-scrollable');
     dashboardSheetsSyncBodyScroll();
   }
 }
@@ -970,18 +968,345 @@ function dashboardDetailHeights() {
   return { quarter, half, expanded };
 }
 
-/** Cards-only `app.html` iframe: allow inner `.sheet-scroll` only at the expanded snap (same as map app). */
-function dashboardDetailSyncCardsOnlyIframeScroll(intendedHeightPx) {
-  const frame = document.getElementById('app-dashboard-detail-frame');
-  const sheet = document.getElementById('app-dashboard-detail-sheet');
-  if (!frame || !sheet || sheet.hidden) return;
-  let src = '';
-  try {
-    src = String(frame.getAttribute('src') || frame.src || '');
-  } catch (_) {
-    src = '';
+let _dashboardDetailChart = null;
+let _dashboardDetailChartJsPromise = null;
+let _dashboardDetailRenderEpoch = 0;
+
+const DASHBOARD_DETAIL_CHART_CCY = {
+  458: 'MYR', 702: 'SGD', 96: 'BND', 360: 'IDR', 764: 'THB', 608: 'PHP', 116: 'KHR',
+  104: 'MMK', 704: 'VND', 418: 'LAK', 344: 'HKD', 156: 'CNY', 158: 'TWD', 392: 'JPY',
+  410: 'KRW', 356: 'INR', 496: 'MNT', 586: 'PKR', 50: 'BDT', 144: 'LKR', 524: 'NPR',
+  64: 'BTN', 462: 'MVR', 4: 'AFN', 398: 'KZT', 860: 'UZS', 762: 'TJS', 795: 'TMT',
+  784: 'AED', 682: 'SAR', 634: 'QAR', 414: 'KWD', 48: 'BHD', 512: 'OMR', 802: 'AUD',
+  626: 'USD', 376: 'ILS', 400: 'JOD', 422: 'LBP', 368: 'IQD', 364: 'IRR', 887: 'YER',
+  840: 'USD', 124: 'CAD', 484: 'MXN',
+};
+
+function dashboardFmtHiPerL(sym, n, decimals) {
+  if (appHighlightUsdOn()) {
+    const mult = getAppUsdMultiplier(sym);
+    const x = parseFloat(String(n == null ? '' : n).replace(/,/g, '').trim());
+    if (!Number.isFinite(x) || mult == null) return 'Unavailable';
+    const usd = x * mult;
+    return `$${formatNumberCommas(usd, 2, 2)}/L`;
   }
-  if (!src || src.includes('about:blank')) return;
+  const s = fmtPerL(sym, n, decimals);
+  return s === '—' ? 'Unavailable' : s;
+}
+
+function dashboardFmtDeltaPerL(sym, currentVal, prevVal, decimals) {
+  const cur = parseFloat(String(currentVal).replace(/,/g, ''));
+  const prev = parseFloat(String(prevVal).replace(/,/g, ''));
+  if (!Number.isFinite(cur) || !Number.isFinite(prev)) return '-';
+  if (appHighlightUsdOn()) {
+    const mult = getAppUsdMultiplier(sym);
+    if (mult == null) return '-';
+    const diff = cur * mult - prev * mult;
+    if (Math.abs(diff) < 1e-9) return '-';
+    const mag = formatNumberCommas(Math.abs(diff), 2, 2);
+    return diff > 0 ? `+$${mag}` : `-$${mag}`;
+  }
+  const dec = Number.isFinite(decimals) && decimals >= 0 ? Math.min(20, Math.floor(decimals)) : 2;
+  if (cur.toFixed(dec) === prev.toFixed(dec)) return '-';
+  const diff = cur - prev;
+  const mag = formatNumberCommas(Math.abs(diff), dec, dec);
+  return diff > 0 ? `+${sym} ${mag}` : `-${sym} ${mag}`;
+}
+
+function dashboardDetailRenderHiRows(pairs) {
+  const el = document.getElementById('app-dashboard-detail-hi-lines');
+  if (!el) return;
+  el.innerHTML = (pairs || []).map(function (row) {
+    const k = row[0];
+    const v = row[1];
+    const d = row[2];
+    if (d != null && d !== '') {
+      return `<div class="hi-row"><span class="hi-k">${k}</span><div class="hi-price-block"><span class="hi-v">${v}</span><span class="hi-delta" aria-label="Change vs previous update">${d}</span></div></div>`;
+    }
+    return `<div class="hi-row"><span class="hi-k">${k}</span><span class="hi-v hi-v--alone">${v}</span></div>`;
+  }).join('');
+}
+
+function dashboardDetailHighlightSpec(row) {
+  const cid = +row.countryId;
+  const parts = dashboardRowDisplayParts(row);
+  const cname = parts.country || dashboardCountryName(cid) || '—';
+
+  if (cid === 458) {
+    const isEast = row.myRegion === 'SabahSarawak';
+    const dieselKey = isEast ? 'diesel_eastmsia' : 'diesel';
+    const dieselLabel = isEast ? 'Diesel (East MY)' : 'Diesel';
+    return {
+      title: isEast ? 'East Malaysia' : 'Semenanjung',
+      countryName: cname,
+      fuels: [
+        { label: 'BUDI95', key: 'ron95_budi95', sym: 'MYR', dec: 2 },
+        { label: 'RON95', key: 'ron95', sym: 'MYR', dec: 2 },
+        { label: 'RON97', key: 'ron97', sym: 'MYR', dec: 2 },
+        { label: dieselLabel, key: dieselKey, sym: 'MYR', dec: 2 },
+      ],
+      chartKeys: [
+        { key: 'ron95_budi95', label: 'BUDI95', color: '#9333ea' },
+        { key: 'ron95', label: 'RON95', color: '#fbbf24' },
+        { key: 'ron97', label: 'RON97', color: '#16a34a' },
+        { key: dieselKey, label: dieselLabel, color: cssVar('--chart-line-muted', '#111827') },
+      ],
+    };
+  }
+
+  if (cid === 702) {
+    const prov = row.sgProvider ? String(row.sgProvider).trim() : 'National';
+    return {
+      title: prov,
+      countryName: cname,
+      fuels: [
+        { label: 'RON92', key: 'ron92', sym: 'SGD', dec: 2 },
+        { label: 'RON95', key: 'ron95', sym: 'SGD', dec: 2 },
+        { label: 'RON98', key: 'ron98', sym: 'SGD', dec: 2 },
+        { label: 'Diesel', key: 'diesel', sym: 'SGD', dec: 2 },
+      ],
+      chartKeys: [
+        { key: 'ron92', label: 'RON92' },
+        { key: 'ron95', label: 'RON95' },
+        { key: 'ron98', label: 'RON98' },
+        { key: 'diesel', label: 'Diesel' },
+      ],
+    };
+  }
+
+  if (cid === 344) {
+    const prov = row.hkProvider ? String(row.hkProvider).trim() : 'National';
+    const vf = typeof HK_FUELS !== 'undefined' ? HK_FUELS : [
+      { key: 'standard_petrol', label: 'Standard petrol' },
+      { key: 'premium_petrol', label: 'Premium petrol' },
+      { key: 'diesel', label: 'Diesel' },
+    ];
+    return {
+      title: prov,
+      countryName: cname,
+      fuels: vf.map(function (f) { return { label: f.label, key: f.key, sym: 'HKD', dec: 2 }; }),
+      chartKeys: vf.map(function (f) { return { key: f.key, label: f.label }; }),
+    };
+  }
+
+  const presets = ['entry', 'mid', 'premium', 'diesel'];
+  const fuels = [];
+  const chartKeys = [];
+  presets.forEach(function (p) {
+    const meta = dashboardFuelMetaForRow(row, p);
+    if (!meta || meta.key === '__none__') return;
+    const label = dashboardFuelTypeShortLabel(meta.key, cid) || p;
+    fuels.push({ label: label, key: meta.key, sym: meta.sym, dec: meta.dec });
+    chartKeys.push({ key: meta.key, label: label });
+  });
+  const title = parts.region && parts.region !== 'National' ? parts.region : cname;
+  return { title: title, countryName: cname, fuels: fuels, chartKeys: chartKeys };
+}
+
+function dashboardEnsureChartJs() {
+  if (typeof window.Chart !== 'undefined') return Promise.resolve();
+  if (!_dashboardDetailChartJsPromise) {
+    _dashboardDetailChartJsPromise = new Promise(function (resolve, reject) {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
+      s.defer = true;
+      s.onload = function () { resolve(); };
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  return _dashboardDetailChartJsPromise;
+}
+
+function dashboardDetailDestroyChart() {
+  if (_dashboardDetailChart) {
+    try { _dashboardDetailChart.destroy(); } catch (_) {}
+    _dashboardDetailChart = null;
+  }
+}
+
+function dashboardDetailEmptyChart() {
+  dashboardDetailDestroyChart();
+  const cv = document.getElementById('app-dashboard-detail-chart');
+  if (!cv || typeof window.Chart === 'undefined') return;
+  const ctx = cv.getContext('2d');
+  if (!ctx) return;
+  _dashboardDetailChart = new Chart(ctx, {
+    type: 'line',
+    data: { labels: ['—'], datasets: [{ label: 'No data', data: [null], borderColor: cssVar('--chart-empty', '#d4d4d4') }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
+  });
+}
+
+function dashboardDetailUpdateChart(payload) {
+  const cv = document.getElementById('app-dashboard-detail-chart');
+  if (!cv || typeof window.Chart === 'undefined') return;
+  const ctx = cv.getContext('2d');
+  if (!ctx) return;
+  const countryId = payload.countryId;
+  const ccy = countryId != null ? DASHBOARD_DETAIL_CHART_CCY[countryId] : null;
+  let usdMult = 1;
+  let chartUsdMode = false;
+  if (ccy && appHighlightUsdOn()) {
+    const m = getAppUsdMultiplier(ccy);
+    if (m != null && Number.isFinite(m) && m > 0) {
+      usdMult = m;
+      chartUsdMode = true;
+      if (countryId === 840) usdMult *= ppxUsGallonLiters();
+    }
+  }
+  const mkFill = function (stroke) {
+    const grad = ctx.createLinearGradient(0, 0, 0, cv.height || 210);
+    grad.addColorStop(0, withAlpha(stroke, 0.16));
+    grad.addColorStop(1, withAlpha(stroke, 0));
+    return grad;
+  };
+  const nextDs = (payload.datasets || []).map(function (ds) {
+    return {
+      label: ds.label,
+      data: (ds.data || []).map(function (v) {
+        if (v == null || v === '') return v;
+        const x = typeof v === 'number' ? v : parseFloat(String(v).replace(/,/g, ''));
+        return Number.isFinite(x) ? x * usdMult : v;
+      }),
+      borderColor: ds.color,
+      backgroundColor: mkFill(ds.color),
+      borderWidth: 2,
+      pointRadius: 0,
+      tension: 0.35,
+      fill: true,
+      spanGaps: true,
+    };
+  });
+  dashboardDetailDestroyChart();
+  const tickColor = cssVar('--muted', '#888');
+  const gridColor = cssVar('--hairline', '#eee');
+  _dashboardDetailChart = new Chart(ctx, {
+    type: 'line',
+    data: { labels: payload.labels || [], datasets: nextDs },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: { legend: { labels: { color: tickColor } }, tooltip: { enabled: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 10 }, maxTicksLimit: 8 } },
+        y: {
+          grid: { color: gridColor },
+          ticks: {
+            color: tickColor,
+            font: { size: 10 },
+            callback: function (v) {
+              return formatPriceChartYTick(v, { usdMode: chartUsdMode, countryId: countryId, isoCurrency: ccy });
+            },
+          },
+        },
+      },
+    },
+  });
+}
+
+function dashboardDetailShowShell(row) {
+  const parts = dashboardRowDisplayParts(row);
+  const spec = dashboardDetailHighlightSpec(row);
+  const titleEl = document.getElementById('app-dashboard-detail-hi-title');
+  const subEl = document.getElementById('app-dashboard-detail-hi-sub');
+  const kickerEl = document.getElementById('app-dashboard-detail-chart-kicker');
+  if (titleEl) titleEl.textContent = spec.title || parts.region || parts.country || '—';
+  if (subEl) subEl.textContent = '—';
+  if (kickerEl) kickerEl.textContent = parts.country ? `${parts.country} petrol prices history` : '';
+  dashboardDetailRenderHiRows([['Prices', 'Loading…']]);
+}
+
+function dashboardDetailPaintFromSeries(row, seriesAsc, epoch) {
+  if (epoch != null && epoch !== _dashboardDetailRenderEpoch) return;
+  if (!seriesAsc || !seriesAsc.length) {
+    dashboardDetailRenderHiRows([['Prices', 'Unavailable']]);
+    dashboardDetailEmptyChart();
+    return;
+  }
+  const spec = dashboardDetailHighlightSpec(row);
+  const { row: rSel, prev: rPrev } = selectLatestHighlightRow(seriesAsc);
+  const titleEl = document.getElementById('app-dashboard-detail-hi-title');
+  const subEl = document.getElementById('app-dashboard-detail-hi-sub');
+  const kickerEl = document.getElementById('app-dashboard-detail-chart-kicker');
+  if (titleEl) titleEl.textContent = spec.title;
+  if (subEl) subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${spec.countryName}`;
+  if (kickerEl) kickerEl.textContent = `${spec.countryName} petrol prices history`;
+  const pairs = spec.fuels.map(function (f) {
+    return [
+      f.label,
+      dashboardFmtHiPerL(f.sym, rSel[f.key], f.dec),
+      dashboardFmtDeltaPerL(f.sym, rSel[f.key], rPrev ? rPrev[f.key] : null, f.dec),
+    ];
+  });
+  dashboardDetailRenderHiRows(pairs);
+  void dashboardEnsureChartJs().then(function () {
+    if (epoch != null && epoch !== _dashboardDetailRenderEpoch) return;
+    const sliceRows = rowsForPriceChart(seriesAsc).map(function (r) {
+      return Object.assign({}, r, { __label: fmtDate(r.date) });
+    });
+    const labels = sliceRows.map(function (r) { return r.__label; });
+    if (labels.length) {
+      dashboardDetailUpdateChart({
+        labels: labels,
+        datasets: buildChartSeries(sliceRows, spec.chartKeys, labels),
+        countryId: +row.countryId,
+      });
+    } else dashboardDetailEmptyChart();
+  }).catch(function () {});
+}
+
+async function dashboardDetailFetchSeriesFallback(row) {
+  const cid = +row.countryId;
+  try {
+    if (cid === 458) {
+      const rows = await ensureMalaysiaRows();
+      const caches = Object.assign({}, _dashboardDataCache && _dashboardDataCache.caches, { myRows: rows });
+      return dashboardFilterSeries(row, caches);
+    }
+    const urlByCid = {
+      702: typeof SG_SHEET_URL !== 'undefined' ? SG_SHEET_URL : null,
+      156: typeof CN_SHEET_URL !== 'undefined' ? CN_SHEET_URL : null,
+      344: typeof HK_SHEET_URL !== 'undefined' ? HK_SHEET_URL : null,
+    };
+    const url = urlByCid[cid];
+    if (url) {
+      const rows = await ensureSheetRows(url);
+      const key = cid === 702 ? 'sgRows' : cid === 156 ? 'cnRows' : cid === 344 ? 'hkRows' : null;
+      if (key) {
+        const caches = Object.assign({}, _dashboardDataCache && _dashboardDataCache.caches);
+        caches[key] = rows;
+        return dashboardFilterSeries(row, caches);
+      }
+    }
+  } catch (_) {}
+  return [];
+}
+
+async function dashboardDetailPaintWhenReady(item, epoch) {
+  try {
+    let caches = _dashboardDataCache && _dashboardDataCache.caches;
+    if (!caches) {
+      const warm = startDashboardWarmFetch();
+      const pair = await warm;
+      caches = pair[1];
+    }
+    if (epoch !== _dashboardDetailRenderEpoch) return;
+    let seriesAsc = caches ? dashboardFilterSeries(item.row, caches) : [];
+    if (!seriesAsc.length) seriesAsc = await dashboardDetailFetchSeriesFallback(item.row);
+    dashboardDetailPaintFromSeries(item.row, seriesAsc, epoch);
+  } catch (_) {
+    if (epoch === _dashboardDetailRenderEpoch) dashboardDetailRenderHiRows([['Prices', 'Unavailable']]);
+  }
+}
+
+/** Native detail scroll: allow inner scroll only at expanded snap (same as map cards-only). */
+function dashboardDetailSyncNativeScroll(intendedHeightPx) {
+  const body = document.getElementById('app-dashboard-detail-body');
+  const scroll = document.getElementById('app-dashboard-detail-scroll');
+  const sheet = document.getElementById('app-dashboard-detail-sheet');
+  if (!body || !scroll || !sheet || sheet.hidden) return;
   const { expanded } = dashboardDetailHeights();
   const tol = 4;
   let h;
@@ -992,13 +1317,9 @@ function dashboardDetailSyncCardsOnlyIframeScroll(intendedHeightPx) {
     h = panel ? Math.round(panel.getBoundingClientRect().height) : 0;
   }
   const full = h >= expanded - tol;
-  try {
-    const w = frame.contentWindow;
-    const fn = w && w.__appSetCardsOnlySheetScroll;
-    if (typeof fn === 'function') fn(full);
-  } catch (_) {}
+  body.classList.toggle('sheet-scrollable', full);
+  if (!full) scroll.scrollTop = 0;
 }
-
 function dashboardDetailApplyHeight(panel, sheet, px) {
   const rounded = Math.round(px);
   if (sheet) {
@@ -1011,7 +1332,7 @@ function dashboardDetailApplyHeight(panel, sheet, px) {
     sheet.classList.toggle('app-dashboard-detail-sheet--peek', peek);
     if (peek !== wasPeek) dashboardSheetsSyncBodyScroll();
   }
-  dashboardDetailSyncCardsOnlyIframeScroll(rounded);
+  dashboardDetailSyncNativeScroll(rounded);
 }
 
 function dashboardDetailNearestSnapIndex(h) {
@@ -1071,8 +1392,8 @@ function dashboardDetailOnViewportResize() {
  *   Enter / Space on the handle cycles stops.
  * - Escape key closes the sheet.
  *
- * The drag handler is bound to the visible handle area above the iframe because
- * the iframe captures pointer events inside its own document.
+ * The drag handler is bound to the visible handle area above the card body because
+ * inner scroll regions capture pointer events when the sheet is expanded.
  */
 function wireAppDashboardDetailSheet() {
   if (_dashboardDetailBound) return;
@@ -1199,9 +1520,8 @@ function wireAppDashboardDetailSheet() {
 }
 
 /**
- * Show the row-detail bottom sheet for a clicked dashboard row by pointing its
- * iframe at `app.html?cards=1&country=<id>` so the highlight + history cards
- * render with the exact same styling as the map view.
+ * Show the row-detail bottom sheet for a clicked dashboard row. Renders highlight +
+ * history cards from in-memory dashboard cache (no iframe reload).
  */
 function dashboardOpenDetailSheet(item) {
   if (!item || !item.row) return;
@@ -1211,31 +1531,26 @@ function dashboardOpenDetailSheet(item) {
   closeAllDashboardBottomSheets('app-dashboard-detail-sheet');
 
   const row = item.row;
-  const cid = row.countryId != null ? +row.countryId : NaN;
-  /* Persist sub-region selection so the embedded `app.html` reads it via the same
-     `terminal_*` localStorage keys the search bar writes. */
   try { dashboardPersistRowSelectionForApp(row); } catch (_) {}
 
-  const frame = document.getElementById('app-dashboard-detail-frame');
-  if (frame) {
-    const params = new URLSearchParams();
-    params.set('cards', '1');
-    if (Number.isFinite(cid)) params.set('country', String(cid));
-    /* Cache-bust per-row so the iframe re-runs setSelected even when the same row
-       is re-tapped after closing the sheet. */
-    params.set('t', String(Date.now()));
-    frame.addEventListener('load', dashboardDetailSyncCardsOnlyIframeScroll, { once: true });
-    frame.src = `app.html?${params.toString()}`;
-    requestAnimationFrame(function () {
-      requestAnimationFrame(dashboardDetailSyncCardsOnlyIframeScroll);
-    });
+  const epoch = ++_dashboardDetailRenderEpoch;
+  const caches = _dashboardDataCache && _dashboardDataCache.caches;
+  const seriesAsc = caches ? dashboardFilterSeries(row, caches) : [];
+  if (seriesAsc.length) {
+    dashboardDetailPaintFromSeries(row, seriesAsc, epoch);
+  } else {
+    dashboardDetailShowShell(row);
+    void dashboardDetailPaintWhenReady(item, epoch);
   }
+
   const panel = sheet.querySelector('.app-dashboard-detail-sheet-panel');
-  /* Snap index 1 = ~½ viewport — same midsize stop as the map sheet's default half height. */
   if (panel) dashboardDetailSetSnap(1, panel, sheet, { instant: true });
   sheet.hidden = false;
   sheet.setAttribute('aria-hidden', 'false');
   dashboardSheetsSyncBodyScroll();
+  requestAnimationFrame(function () {
+    dashboardDetailSyncNativeScroll();
+  });
 }
 
 const DASHBOARD_SORT_STATUS_LABELS = {
