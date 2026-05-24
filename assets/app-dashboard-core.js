@@ -789,7 +789,7 @@ var _dashboardRegionSearchSheetOpen = false;
 
 /** Rows per section in the dashboard region search suggestion panel (cheapest / priciest / top 1M %). */
 const DASHBOARD_SEARCH_SUGGESTIONS_PER_SECTION = 6;
-/** Cheapest Near You / Diesel Near You cards: geo neighbors/sub-markets, cheapest first. */
+/** Petrol Near You / Diesel Near You cards: geo neighbors/sub-markets, cheapest first. */
 const DASHBOARD_NEAR_YOU_ROW_COUNT = 3;
 /** Map app (`app.html`) country search: trending rows per section (mid-grade + MY BUDI95; USD/L sort; 1M %). */
 const APP_MAP_SEARCH_SUGGESTIONS_PER_SECTION = 5;
