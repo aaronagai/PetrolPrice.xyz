@@ -3162,6 +3162,15 @@ function buildDashboardCheapestCarouselRows() {
     .slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
 }
 
+function buildDashboardMostExpensiveCarouselRows() {
+  const base = buildAppMapSearchSuggestionEnrichedRows('');
+  const tie = (a, b) => a.originalIndex - b.originalIndex;
+  return [...base]
+    .filter((e) => e.usdSort != null && Number.isFinite(e.usdSort))
+    .sort((a, b) => b.usdSort - a.usdSort || tie(a, b))
+    .slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
+}
+
 function buildDashboardBiggestGainersCarouselRows() {
   const base = buildAppMapSearchSuggestionEnrichedRows('');
   const tie = (a, b) => a.originalIndex - b.originalIndex;
@@ -3329,6 +3338,36 @@ function renderDashboardCheapestSlide() {
   );
 }
 
+function renderDashboardMostExpensiveSlide() {
+  const card = document.getElementById('app-dashboard-card-most-expensive');
+  const listEl = document.getElementById('app-dashboard-card-most-expensive-list');
+  if (!card || !listEl) return;
+
+  if (!_dashboardDataCache) {
+    card.hidden = false;
+    card.classList.add('app-dashboard-near-you-card--loading');
+    dashboardFillNearYouCardSkeleton(listEl, DASHBOARD_NEAR_YOU_ROW_COUNT);
+    return;
+  }
+
+  const rows = buildDashboardMostExpensiveCarouselRows();
+  card.classList.remove('app-dashboard-near-you-card--loading');
+  if (!rows.length) {
+    card.hidden = true;
+    dashboardReplaceNearYouList(listEl, []);
+    return;
+  }
+
+  card.hidden = false;
+  listEl.removeAttribute('aria-busy');
+  dashboardReplaceNearYouList(
+    listEl,
+    rows.map(function (e) {
+      return dashboardBuildNearYouCardRow(e);
+    }),
+  );
+}
+
 function renderDashboardGainersSlide() {
   const card = document.getElementById('app-dashboard-card-gainers');
   const listEl = document.getElementById('app-dashboard-card-gainers-list');
@@ -3360,7 +3399,7 @@ function renderDashboardGainersSlide() {
 
 /* Each slide synchronously walks the full enriched-rows list and stamps DOM.
    With memoization in place the per-slide cost dropped, but on Moto G the
-   four slides + visibility sync still combine into one ~30–60 ms task. Yield
+   five slides + visibility sync still combine into one ~30–60 ms task. Yield
    between them so each slide is its own short task and we don't spike TBT
    when the carousel renders inside the load-tracking window. */
 async function renderDashboardNearYouCard() {
@@ -3369,6 +3408,8 @@ async function renderDashboardNearYouCard() {
   try { renderDashboardDieselNearYouSlide(); } catch (_) {}
   await ppxYieldToMain();
   try { renderDashboardCheapestSlide(); } catch (_) {}
+  await ppxYieldToMain();
+  try { renderDashboardMostExpensiveSlide(); } catch (_) {}
   await ppxYieldToMain();
   try { renderDashboardGainersSlide(); } catch (_) {}
   try { syncDashboardCardsCarouselVisibility(); } catch (_) {}

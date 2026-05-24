@@ -1870,7 +1870,7 @@
       .app-dashboard-cards-carousel-slide{
         flex: 1 1 0;
         min-width: 0;
-        max-width: min(280px, calc((100% - 30px) / 4));
+        max-width: min(280px, calc((100% - 40px) / 5));
         scroll-snap-align: none;
         scroll-snap-stop: normal;
       }
@@ -1932,7 +1932,8 @@
       font-size: var(--ppx-dsh-fs-suggest-sub);
       font-weight: 500;
     }
-    #app-dashboard-card-cheapest{
+    #app-dashboard-card-cheapest,
+    #app-dashboard-card-most-expensive{
       min-height: calc(var(--ppx-dsh-carousel-reserved-h) - 16px);
     }
     .app-dashboard-near-you-skeleton{

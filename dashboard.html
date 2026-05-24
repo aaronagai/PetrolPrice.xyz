@@ -22,7 +22,7 @@
   <link rel="preconnect" href="/" crossorigin />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=257" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=261" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=262" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -153,7 +153,8 @@
       background: rgba(0, 0, 0, 0.06);
       box-sizing: border-box;
     }
-    #app-dashboard-card-cheapest {
+    #app-dashboard-card-cheapest,
+    #app-dashboard-card-most-expensive {
       min-height: calc(var(--ppx-dsh-carousel-reserved-h) - 16px);
     }
     @media (prefers-color-scheme: dark) {
@@ -387,8 +388,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=261" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=261" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=262" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=262" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -447,6 +448,22 @@
             </div>
           </div>
           <div id="app-dashboard-card-cheapest-list" class="app-dashboard-near-you-list" role="list" aria-busy="true">
+            <div class="app-dashboard-near-you-skeleton" aria-hidden="true"></div>
+            <div class="app-dashboard-near-you-skeleton" aria-hidden="true"></div>
+            <div class="app-dashboard-near-you-skeleton" aria-hidden="true"></div>
+          </div>
+        </section>
+        <section
+          id="app-dashboard-card-most-expensive"
+          class="app-dashboard-near-you-card app-dashboard-cards-carousel-slide"
+          aria-label="Most expensive markets globally"
+        >
+          <div class="app-dashboard-near-you-head">
+            <div class="app-dashboard-near-you-title-wrap">
+              <h2 class="app-dashboard-near-you-title">Most Expensive Globally</h2>
+            </div>
+          </div>
+          <div id="app-dashboard-card-most-expensive-list" class="app-dashboard-near-you-list" role="list" aria-busy="true">
             <div class="app-dashboard-near-you-skeleton" aria-hidden="true"></div>
             <div class="app-dashboard-near-you-skeleton" aria-hidden="true"></div>
             <div class="app-dashboard-near-you-skeleton" aria-hidden="true"></div>
@@ -690,7 +707,7 @@
               </section>
               <section class="app-dashboard-search-suggest-section" data-suggest-section="priciest" aria-label="Most expensive spot prices">
                 <div class="app-dashboard-search-suggest-head">
-                  <span class="app-dashboard-search-suggest-title">Most expensive</span>
+                  <span class="app-dashboard-search-suggest-title">Most Expensive Globally</span>
                 </div>
                 <div class="app-dashboard-search-suggest-list" role="list"></div>
               </section>
@@ -993,7 +1010,7 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets12"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets12"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=205"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=206"></script>
   <script defer src="assets/app-settings.min.js?v=126"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
