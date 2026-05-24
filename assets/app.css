@@ -1372,6 +1372,7 @@
       --ppx-dsh-page-inset: 20px;
       --ppx-dsh-content-max: 1200px;
       --ppx-dsh-carousel-peek: clamp(32px, 9vw, 52px);
+      --ppx-dsh-carousel-slide-w: calc(100% - var(--ppx-dsh-carousel-peek));
       --ppx-dsh-carousel-reserved-h: 184px;
       --ppx-dsh-row-min-h: 52px;
       --ppx-dsh-near-you-item-h: 44px;
@@ -1421,6 +1422,17 @@
       .app-dashboard{
         --ppx-dsh-page-inset: 48px;
         --ppx-dsh-visible-rows: 15;
+      }
+    }
+    @media (min-width: 900px) {
+      .app-dashboard{
+        --ppx-dsh-carousel-peek: clamp(40px, 5vw, 72px);
+        --ppx-dsh-carousel-slide-w: min(440px, calc(100% - var(--ppx-dsh-carousel-peek)));
+      }
+    }
+    @media (min-width: 1280px) {
+      .app-dashboard{
+        --ppx-dsh-carousel-slide-w: min(480px, calc((100% - var(--ppx-dsh-carousel-peek) - 10px) / 2));
       }
     }
     @media (min-width: 1200px) {
@@ -1853,6 +1865,13 @@
       scroll-padding-inline: var(--ppx-dsh-page-inset);
       scrollbar-width: none;
       overscroll-behavior-x: contain;
+      cursor: grab;
+      touch-action: pan-x;
+    }
+    .app-dashboard-cards-carousel--dragging{
+      cursor: grabbing;
+      scroll-snap-type: none;
+      user-select: none;
     }
     .app-dashboard-cards-carousel--empty{
       visibility: hidden;
@@ -1862,29 +1881,14 @@
       display: none;
     }
     .app-dashboard-cards-carousel-slide{
-      flex: 0 0 calc(100% - var(--ppx-dsh-carousel-peek));
-      min-width: calc(100% - var(--ppx-dsh-carousel-peek));
+      flex: 0 0 var(--ppx-dsh-carousel-slide-w);
+      min-width: var(--ppx-dsh-carousel-slide-w);
       scroll-snap-align: start;
       scroll-snap-stop: always;
-    }
-    @media (min-width: 900px) {
-      .app-dashboard-cards-carousel{
-        overflow-x: visible;
-        scroll-snap-type: none;
-        scroll-padding-inline: 0;
-      }
-      .app-dashboard-cards-carousel-slide{
-        flex: 1 1 0;
-        min-width: 0;
-        max-width: min(280px, calc((100% - 40px) / 5));
-        scroll-snap-align: none;
-        scroll-snap-stop: normal;
-      }
     }
     @media (min-width: 1280px) {
       .app-dashboard-cards-carousel{
         gap: clamp(10px, 1.1vw, 16px);
-        justify-content: center;
       }
     }
     .app-dashboard-near-you-card{
@@ -1923,6 +1927,7 @@
     .app-dashboard-near-you-card .app-dashboard-search-suggest-item{
       min-height: 44px;
       box-sizing: border-box;
+      cursor: pointer;
     }
     .app-dashboard-near-you-card .app-dashboard-search-suggest-value{
       display: flex;

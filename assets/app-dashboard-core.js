@@ -4069,6 +4069,56 @@ function renderDashboardNearYouTable() {
   tbody.replaceChildren(frag);
 }
 
+function wireDashboardCardsCarouselDragScroll(carousel) {
+  if (!carousel || carousel.dataset.ppDragScroll === '1') return;
+  carousel.dataset.ppDragScroll = '1';
+
+  let dragging = false;
+  let moved = false;
+  let startX = 0;
+  let scrollStart = 0;
+  let activePointer = null;
+
+  carousel.addEventListener('pointerdown', function (ev) {
+    if (ev.button !== 0) return;
+    if (ev.target.closest('.app-dashboard-search-suggest-item')) return;
+    dragging = true;
+    moved = false;
+    activePointer = ev.pointerId;
+    startX = ev.clientX;
+    scrollStart = carousel.scrollLeft;
+    carousel.classList.add('app-dashboard-cards-carousel--dragging');
+    try { carousel.setPointerCapture(ev.pointerId); } catch (_) {}
+  });
+
+  carousel.addEventListener('pointermove', function (ev) {
+    if (!dragging || ev.pointerId !== activePointer) return;
+    const dx = ev.clientX - startX;
+    if (Math.abs(dx) > 5) moved = true;
+    carousel.scrollLeft = scrollStart - dx;
+  });
+
+  function finishDrag(ev) {
+    if (!dragging || (activePointer != null && ev.pointerId !== activePointer)) return;
+    dragging = false;
+    activePointer = null;
+    carousel.classList.remove('app-dashboard-cards-carousel--dragging');
+    try { carousel.releasePointerCapture(ev.pointerId); } catch (_) {}
+    if (moved) carousel.dataset.ppDragMoved = '1';
+  }
+
+  carousel.addEventListener('pointerup', finishDrag);
+  carousel.addEventListener('pointercancel', finishDrag);
+
+  carousel.addEventListener('click', function (ev) {
+    if (carousel.dataset.ppDragMoved === '1') {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      carousel.removeAttribute('data-pp-drag-moved');
+    }
+  }, true);
+}
+
 function wireAppDashboardNearYouCard() {
   if (_dashboardNearYouBound) return;
   const carousel = document.getElementById('app-dashboard-cards-carousel');
@@ -4078,6 +4128,8 @@ function wireAppDashboardNearYouCard() {
   try {
     carousel.scrollLeft = 0;
   } catch (_) {}
+
+  wireDashboardCardsCarouselDragScroll(carousel);
 
   carousel.addEventListener('click', function (ev) {
     const btn = ev.target && ev.target.closest && ev.target.closest('.app-dashboard-search-suggest-item');
