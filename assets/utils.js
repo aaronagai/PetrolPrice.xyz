@@ -1,5 +1,49 @@
 /* Shared utility functions — loaded by index.html, terminal.html, app.html */
 
+/**
+ * Yield to the main thread so the browser can paint, run input handlers, etc.
+ * Prefers `scheduler.yield()` (Chrome 115+) → MessageChannel macrotask →
+ * `setTimeout(0)` fallback. Critical for breaking up long sync work like
+ * back-to-back CSV parses chained off `Promise.all([fetch1, fetch2, …])`,
+ * which otherwise execute as one giant task and spike TBT on slow phones.
+ */
+var _ppxYieldChannel = null;
+var _ppxYieldQueue = [];
+
+function _ppxYieldEnsureChannel() {
+  if (_ppxYieldChannel) return _ppxYieldChannel;
+  if (typeof MessageChannel === 'undefined') return null;
+  var ch = new MessageChannel();
+  ch.port1.onmessage = function () {
+    var resolve = _ppxYieldQueue.shift();
+    if (resolve) resolve();
+  };
+  _ppxYieldChannel = ch;
+  return ch;
+}
+
+function ppxYieldToMain() {
+  if (
+    typeof scheduler !== 'undefined' &&
+    scheduler &&
+    typeof scheduler.yield === 'function'
+  ) {
+    try {
+      return scheduler.yield();
+    } catch (_) {}
+  }
+  var ch = _ppxYieldEnsureChannel();
+  if (ch) {
+    return new Promise(function (resolve) {
+      _ppxYieldQueue.push(resolve);
+      ch.port2.postMessage(null);
+    });
+  }
+  return new Promise(function (resolve) {
+    setTimeout(resolve, 0);
+  });
+}
+
 /** Split one CSV line respecting quoted fields and "" escapes. */
 function splitCSVLine(line) {
   const out = [];
@@ -1726,6 +1770,11 @@ async function ensureSheetRows(url) {
   }
   if (!res.ok) throw new Error(`Sheet fetch ${res.status}`);
   const text = await res.text();
+  /* Break the long-task chain: when ~45 sheet fetches resolve, all `.text()`
+     microtasks would otherwise run `parseCSV` back-to-back in one task and
+     spike TBT (~300–600 ms on Moto G). Yielding here makes each parse its
+     own macrotask, letting the browser paint/respond between sheets. */
+  await ppxYieldToMain();
   const headerIdx =
     typeof SHEET_CSV_HEADER_ROW_INDEX === 'number' && SHEET_CSV_HEADER_ROW_INDEX >= 0
       ? SHEET_CSV_HEADER_ROW_INDEX

@@ -94,22 +94,18 @@ function ppxWireSearchPullSheetInsetLayout(panel, sheet) {
 
 window.__ppxWireSearchPullSheetInsetLayout = ppxWireSearchPullSheetInsetLayout;
 
-/** Yield the main thread between heavy dashboard table/carousel work (TBT). */
-function ppxYieldToMain() {
-  return new Promise(function (resolve) {
-    if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(function () {
-        setTimeout(resolve, 0);
-      });
-    } else {
-      setTimeout(resolve, 0);
-    }
-  });
-}
+/* `ppxYieldToMain` is defined in utils.js (MessageChannel + scheduler.yield)
+   and shared across files. Function declarations in two scripts override each
+   other in load order — keeping it out of dashboard-core preserves the faster
+   utils.js implementation. */
 
 var _dashboardTbodyRenderGen = 0;
-var DASHBOARD_LCP_FIRST_ROWS = 12;
-var DASHBOARD_TBODY_ROW_CHUNK = 28;
+/** First N rows painted synchronously to satisfy LCP. Lowered from 12 → 8:
+    the LCP element is only the first row's text, and 8 still keeps the table
+    visibly populated above-the-fold while shaving ~30 ms of sync DOM build
+    on Moto G-class hardware. */
+var DASHBOARD_LCP_FIRST_ROWS = 8;
+var DASHBOARD_TBODY_ROW_CHUNK = 24;
 var _dashboardWarmPromise = null;
 
 /** Start sheet + currency fetches as soon as dashboard-core parses (before DOMContentLoaded boot). */
@@ -771,6 +767,13 @@ async function loadAppCurrencyRates() {
 const MS_PER_DAY = 86400000;
 
 var _dashboardDataCache = null;
+/* Bumped whenever `_dashboardDataCache` (or its `.list`) is replaced; lets us
+   memoize derived enriched-row arrays for one render cycle. The carousel +
+   search-suggestions paths re-derive the same rows 3–5 times per render. */
+var _dashboardDataVersion = 0;
+function bumpDashboardDataVersion() {
+  _dashboardDataVersion = (_dashboardDataVersion + 1) | 0;
+}
 var _dashboardPeriodBound = false;
 var _dashboardFuelBound = false;
 var _dashboardCountryBound = false;
@@ -2555,60 +2558,76 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
  * The “top monthly %” strip still uses 1M % (`st.m`), not the dashboard period picker.
  * @param {string} [searchNorm] lowercase substring filter on display label; omit or '' for all.
  */
+/* Memoize the (expensive) full-list mid-grade enrichment for one data version.
+   Each carousel render currently invokes this 3–5 times (Near You, Cheapest,
+   Gainers, search suggestions) — caching by data identity removes the dup work
+   without changing semantics. The function does NOT depend on period/fuel
+   filters, so the result is reusable across slides. */
+var _suggestionRowsMemo = null;
+var _suggestionRowsMemoVersion = -1;
 function buildAppMapSearchSuggestionEnrichedRows(searchNorm) {
   if (!_dashboardDataCache) return [];
-  const { list: fullList, caches } = _dashboardDataCache;
-  const APP_SEARCH_EXCLUDED_IDS = new Set();
-  const list = fullList.filter((r) => {
-    const id = +r.countryId;
-    if (!Number.isFinite(id) || APP_SEARCH_EXCLUDED_IDS.has(id)) return false;
-    if (typeof COUNTRIES !== 'undefined' && COUNTRIES[id] && COUNTRIES[id].searchGroupOnly) return false;
-    return true;
-  });
-  const fuelPresets = ['mid'];
-  const rowJobs = list.flatMap((row) => {
-    const out = [];
-    fuelPresets.forEach((p) => {
-      if (p === 'mid' && +row.countryId === 458) {
-        out.push({ row, preset: 'mid' });
-        out.push({ row, preset: 'my_budi95' });
-      } else {
-        out.push({ row, preset: p });
-      }
-    });
-    return out;
-  });
-  let enriched = rowJobs.map((job, originalIndex) => {
-    const { row, preset } = job;
-    const meta = dashboardFuelMetaForRow(row, preset);
-    const parts = dashboardRowDisplayParts(row);
-    const displayLabel = `${parts.country} ${parts.region}`.trim();
-    const series = dashboardFilterSeries(row, caches);
-    const st = dashboardRowStats(series, meta.key, meta.sym, meta.dec, row.countryId);
-    const usdSort = dashboardLatestUsdForSort(series, meta.key, meta.sym);
-    return {
-      row,
-      originalIndex,
-      st,
-      usdSort,
-      displayCountry: parts.country,
-      displayRegion: parts.region,
-      displayLabel,
-      priceKey: meta.key,
-      preset,
-    };
-  });
-  enriched = enriched.filter((e) => dashboardRowHasUsdSpot(e.st));
-  enriched = enriched.filter((e) => e.preset !== 'entry' || !dashboardEntryExcludedPriceKey(e.priceKey));
   const norm = String(searchNorm || '').trim().toLowerCase();
-  if (norm) {
-    enriched = enriched.filter(function (e) {
-      const lab = `${e.displayCountry || ''} ${e.displayRegion || ''} ${e.displayLabel || e.row.label || ''}`
-        .toLowerCase();
-      return lab.includes(norm);
+  let base;
+  if (
+    _suggestionRowsMemo &&
+    _suggestionRowsMemoVersion === _dashboardDataVersion
+  ) {
+    base = _suggestionRowsMemo;
+  } else {
+    const { list: fullList, caches } = _dashboardDataCache;
+    const APP_SEARCH_EXCLUDED_IDS = new Set();
+    const list = fullList.filter((r) => {
+      const id = +r.countryId;
+      if (!Number.isFinite(id) || APP_SEARCH_EXCLUDED_IDS.has(id)) return false;
+      if (typeof COUNTRIES !== 'undefined' && COUNTRIES[id] && COUNTRIES[id].searchGroupOnly) return false;
+      return true;
     });
+    const fuelPresets = ['mid'];
+    const rowJobs = list.flatMap((row) => {
+      const out = [];
+      fuelPresets.forEach((p) => {
+        if (p === 'mid' && +row.countryId === 458) {
+          out.push({ row, preset: 'mid' });
+          out.push({ row, preset: 'my_budi95' });
+        } else {
+          out.push({ row, preset: p });
+        }
+      });
+      return out;
+    });
+    let enriched = rowJobs.map((job, originalIndex) => {
+      const { row, preset } = job;
+      const meta = dashboardFuelMetaForRow(row, preset);
+      const parts = dashboardRowDisplayParts(row);
+      const displayLabel = `${parts.country} ${parts.region}`.trim();
+      const series = dashboardFilterSeries(row, caches);
+      const st = dashboardRowStats(series, meta.key, meta.sym, meta.dec, row.countryId);
+      const usdSort = dashboardLatestUsdForSort(series, meta.key, meta.sym);
+      return {
+        row,
+        originalIndex,
+        st,
+        usdSort,
+        displayCountry: parts.country,
+        displayRegion: parts.region,
+        displayLabel,
+        priceKey: meta.key,
+        preset,
+      };
+    });
+    enriched = enriched.filter((e) => dashboardRowHasUsdSpot(e.st));
+    enriched = enriched.filter((e) => e.preset !== 'entry' || !dashboardEntryExcludedPriceKey(e.priceKey));
+    base = enriched;
+    _suggestionRowsMemo = base;
+    _suggestionRowsMemoVersion = _dashboardDataVersion;
   }
-  return enriched;
+  if (!norm) return base;
+  return base.filter(function (e) {
+    const lab = `${e.displayCountry || ''} ${e.displayRegion || ''} ${e.displayLabel || e.row.label || ''}`
+      .toLowerCase();
+    return lab.includes(norm);
+  });
 }
 
 function appMapSearchSuggestionRowDto(e, rightMode) {
@@ -3150,7 +3169,11 @@ function syncDashboardCardsCarouselVisibility() {
 
 var _dashboardCarouselRenderQueued = false;
 
-/** Defer highlight carousel updates until after the prices table has painted (LCP priority). */
+/** Defer highlight carousel updates until after the prices table has painted (LCP priority).
+    Increased timeout 1200 → 2500 ms: the carousel is below the inline search
+    + toolbar and rarely visible above-the-fold on mobile, so giving the main
+    thread more headroom keeps it out of the TBT measurement window when the
+    browser is otherwise idle. */
 function scheduleDashboardCarouselRender() {
   if (_dashboardCarouselRenderQueued) return;
   _dashboardCarouselRenderQueued = true;
@@ -3161,7 +3184,7 @@ function scheduleDashboardCarouselRender() {
     } catch (_) {}
   };
   if (typeof window.requestIdleCallback === 'function') {
-    window.requestIdleCallback(run, { timeout: 1200 });
+    window.requestIdleCallback(run, { timeout: 2500 });
   } else {
     requestAnimationFrame(function () {
       requestAnimationFrame(run);
@@ -3271,11 +3294,18 @@ function renderDashboardGainersSlide() {
   );
 }
 
-function renderDashboardNearYouCard() {
-  renderDashboardNearYouSlide();
-  renderDashboardCheapestSlide();
-  renderDashboardGainersSlide();
-  syncDashboardCardsCarouselVisibility();
+/* Each slide synchronously walks the full enriched-rows list and stamps DOM.
+   With memoization in place the per-slide cost dropped, but on Moto G the
+   three slides + visibility sync still combine into one ~30–60 ms task. Yield
+   between them so each slide is its own short task and we don't spike TBT
+   when the carousel renders inside the load-tracking window. */
+async function renderDashboardNearYouCard() {
+  try { renderDashboardNearYouSlide(); } catch (_) {}
+  await ppxYieldToMain();
+  try { renderDashboardCheapestSlide(); } catch (_) {}
+  await ppxYieldToMain();
+  try { renderDashboardGainersSlide(); } catch (_) {}
+  try { syncDashboardCardsCarouselVisibility(); } catch (_) {}
 }
 
 function wireAppDashboardNearYouCard() {
@@ -3788,6 +3818,12 @@ async function renderAppDashboardTbody() {
   tbody.replaceChildren(fragLcp);
 
   if (enriched.length > lcpEnd) {
+    /* Yield BEFORE starting the tail so the LCP paint commits and the browser
+       can flush input/render. Without this, the first 24-row tail chunk
+       executes in the same task as the LCP paint and inflates TBT. */
+    await ppxYieldToMain();
+    if (renderGen !== _dashboardTbodyRenderGen) return;
+
     const fragTail = document.createDocumentFragment();
     let tailSinceYield = 0;
     for (let displayIdx = lcpEnd; displayIdx < enriched.length; displayIdx++) {
@@ -4755,6 +4791,7 @@ async function ensureAppMapSearchPriceCache() {
         ]);
         const list = await buildSearchRegionsList(caches);
         _dashboardDataCache = { list, caches };
+        bumpDashboardDataVersion();
         return _dashboardDataCache;
       } catch (e) {
         console.warn('ensureAppMapSearchPriceCache', e);
@@ -4794,7 +4831,10 @@ async function loadAndRenderAppDashboard() {
   wireAppDashboardLogoReset();
   wireAppDashboardPullToRefresh();
   wireAppDashboardNearYouCard();
-  populateAppDashboardCountryMenu();
+  /* Country menu has ~45 buttons. The country sheet is hidden initially and
+     event-delegated, so we can build it after the LCP table has painted.
+     `startDashboardGeoDetection().then(...)` below also calls
+     `populateAppDashboardCountryMenu()`, so this idle call is opportunistic. */
   wireAppDashboardCountryFilter();
   hideDashboardSearchSuggestions();
   syncDashboardCardsCarouselVisibility();
@@ -4810,14 +4850,34 @@ async function loadAndRenderAppDashboard() {
       list: buildDashboardStaticRegionsList(),
       caches,
     };
+    bumpDashboardDataVersion();
     void renderAppDashboardTbody();
     scheduleDashboardCarouselRender();
 
+    /* Defer country menu population until after the table paints — keeps it
+       off the LCP critical path. The sheet is event-delegated and starts
+       hidden, so an empty menu is harmless if the user opens it within the
+       first frame. */
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(function () {
+        try { populateAppDashboardCountryMenu(); } catch (_) {}
+      }, { timeout: 1500 });
+    } else {
+      setTimeout(function () {
+        try { populateAppDashboardCountryMenu(); } catch (_) {}
+      }, 60);
+    }
+
     const enrichToken = ++_dashboardListEnrichToken;
     const runListEnrich = function () {
-      void buildSearchRegionsList(caches).then(function (list) {
+      void buildSearchRegionsList(caches).then(async function (list) {
         if (enrichToken !== _dashboardListEnrichToken || !_dashboardDataCache) return;
         _dashboardDataCache.list = list;
+        bumpDashboardDataVersion();
+        /* Yield once before the second table re-render so the carousel paint
+           and any pending input run before we rebuild ~150 rows. */
+        await ppxYieldToMain();
+        if (enrichToken !== _dashboardListEnrichToken || !_dashboardDataCache) return;
         void renderAppDashboardTbody();
         scheduleDashboardCarouselRender();
       });
@@ -4845,6 +4905,7 @@ async function loadAndRenderAppDashboard() {
   } catch (e) {
     console.error(e);
     _dashboardDataCache = null;
+    bumpDashboardDataVersion();
     hideDashboardSearchSuggestions();
     tbody.innerHTML =
       '<tr><td colspan="4" class="app-dashboard-td app-dashboard-td--err">Could not load prices. Check connection and try again.</td></tr>';
