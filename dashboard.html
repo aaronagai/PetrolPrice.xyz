@@ -22,7 +22,7 @@
   <link rel="preconnect" href="/" crossorigin />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=257" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=258" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=259" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -40,6 +40,18 @@
       --header-lockup-logo-height: 1.5rem;
       --ppx-dsh-carousel-reserved-h: 184px;
       --ppx-dsh-row-min-h: 52px;
+      --ppx-dsh-near-you-item-h: 44px;
+      --ppx-dsh-near-you-list-h: calc(3 * var(--ppx-dsh-near-you-item-h) + 4px);
+      --ppx-dsh-table-thead-h: 34px;
+      --ppx-dsh-table-skeleton-rows: 5;
+      --ppx-dsh-table-outer-min-h: calc(var(--ppx-dsh-table-thead-h) + var(--ppx-dsh-table-skeleton-rows) * var(--ppx-dsh-row-min-h));
+      --ppx-dsh-foot-reserved-h: 2.4em;
+      --ppx-dsh-footer-reserved-h: 160px;
+    }
+    @media (min-width: 640px) {
+      :root {
+        --ppx-dsh-page-inset: 48px;
+      }
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -111,12 +123,16 @@
     }
     .app-dashboard-near-you-head { margin-bottom: 6px; min-height: 22px; }
     .app-dashboard-near-you-title { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.2; }
-    .app-dashboard-near-you-list { display: flex; flex-direction: column; gap: 2px; min-height: 124px; }
+    .app-dashboard-near-you-list { display: flex; flex-direction: column; gap: 2px; min-height: var(--ppx-dsh-near-you-list-h); }
     .app-dashboard-near-you-skeleton {
-      height: 40px;
+      height: var(--ppx-dsh-near-you-item-h);
       margin: 2px 0;
       border-radius: 8px;
       background: rgba(0, 0, 0, 0.06);
+      box-sizing: border-box;
+    }
+    #app-dashboard-card-cheapest {
+      min-height: calc(var(--ppx-dsh-carousel-reserved-h) - 16px);
     }
     @media (prefers-color-scheme: dark) {
       .app-dashboard-near-you-skeleton { background: rgba(255, 255, 255, 0.08); }
@@ -173,7 +189,10 @@
       white-space: nowrap;
       vertical-align: bottom;
     }
-    .app-dashboard-table-outer { margin: 0 var(--ppx-dsh-page-inset); }
+    .app-dashboard-table-outer {
+      margin: 0 var(--ppx-dsh-page-inset);
+      min-height: var(--ppx-dsh-table-outer-min-h);
+    }
     .app-dashboard-table {
       width: 100%;
       table-layout: fixed;
@@ -219,13 +238,52 @@
     }
     .app-dashboard-foot {
       margin: 12px var(--ppx-dsh-page-inset) 0;
-      min-height: 3.25em;
+      min-height: var(--ppx-dsh-foot-reserved-h);
       font-size: 0.875rem;
       line-height: 1.35;
       color: var(--ppx-muted);
     }
     .site-footer.site-footer--dashboard {
-      min-height: 140px;
+      flex-shrink: 0;
+      box-sizing: border-box;
+      width: 100%;
+      margin-top: 8px;
+      padding: 32px var(--ppx-dsh-page-inset) 32px;
+      background: var(--ppx-bg);
+      min-height: var(--ppx-dsh-footer-reserved-h);
+    }
+    .site-footer--dashboard .footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px 28px;
+    }
+    .site-footer--dashboard .footer-brand {
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .site-footer--dashboard .footer-nav-primary {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: clamp(16px, 3vw, 36px);
+    }
+    .site-footer--dashboard .footer-nav-primary a {
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: var(--ppx-muted);
+      text-decoration: none;
+    }
+    .site-footer--dashboard .footer-divider {
+      height: 1px;
+      margin: 28px 0 24px;
+      background: var(--ppx-line);
+    }
+    .site-footer--dashboard .footer-copyright {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--ppx-muted);
     }
     .app-dashboard-td {
       padding: 9px 4px;
@@ -305,8 +363,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=258" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=258" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=259" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=259" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
