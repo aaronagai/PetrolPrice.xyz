@@ -22,7 +22,7 @@
   <link rel="preconnect" href="/" crossorigin />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=257" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=259" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=260" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -42,15 +42,36 @@
       --ppx-dsh-row-min-h: 52px;
       --ppx-dsh-near-you-item-h: 44px;
       --ppx-dsh-near-you-list-h: calc(3 * var(--ppx-dsh-near-you-item-h) + 4px);
+      --ppx-top-chrome-block: calc(var(--ppx-header-top-pad) + 16px + var(--header-lockup-logo-height));
+      --ppx-dsh-carousel-block: calc(12px + var(--ppx-dsh-carousel-reserved-h) + 4px);
+      --ppx-dsh-search-block: 52px;
+      --ppx-dsh-toolbar-block: 66px;
       --ppx-dsh-table-thead-h: 34px;
-      --ppx-dsh-table-skeleton-rows: 5;
-      --ppx-dsh-table-outer-min-h: calc(var(--ppx-dsh-table-thead-h) + var(--ppx-dsh-table-skeleton-rows) * var(--ppx-dsh-row-min-h));
-      --ppx-dsh-foot-reserved-h: 2.4em;
+      --ppx-dsh-visible-rows: 10;
+      --ppx-dsh-table-rows-est: 170;
+      --ppx-dsh-foot-reserved-h: calc(2 * 1.35em);
       --ppx-dsh-footer-reserved-h: 160px;
+      --ppx-dsh-status-block: calc(12px + var(--ppx-dsh-foot-reserved-h));
+      --ppx-dsh-footer-block: calc(8px + var(--ppx-dsh-footer-reserved-h));
+      --ppx-dsh-table-outer-min-h-full: calc(var(--ppx-dsh-table-thead-h) + var(--ppx-dsh-table-rows-est) * var(--ppx-dsh-row-min-h));
+      --ppx-dsh-table-outer-min-h-viewport: calc(
+        100dvh
+        - var(--ppx-top-chrome-block)
+        - var(--ppx-dsh-carousel-block)
+        - var(--ppx-dsh-search-block)
+        - var(--ppx-dsh-toolbar-block)
+        - var(--ppx-dsh-status-block)
+        - var(--ppx-dsh-footer-block)
+      );
+      --ppx-dsh-table-outer-min-h: max(
+        var(--ppx-dsh-table-outer-min-h-full),
+        var(--ppx-dsh-table-outer-min-h-viewport)
+      );
     }
     @media (min-width: 640px) {
       :root {
         --ppx-dsh-page-inset: 48px;
+        --ppx-dsh-visible-rows: 15;
       }
     }
     @media (prefers-color-scheme: dark) {
@@ -68,6 +89,7 @@
         --ppx-dsh-flag-size: 22px;
         --header-lockup-font-size: 0.875rem;
         --header-lockup-logo-height: 1rem;
+        --ppx-top-chrome-block: calc(var(--ppx-header-top-pad) + 16px + var(--header-lockup-logo-height));
         --ppx-dsh-carousel-reserved-h: 176px;
         --ppx-dsh-row-min-h: 50px;
       }
@@ -248,9 +270,14 @@
       box-sizing: border-box;
       width: 100%;
       margin-top: 8px;
-      padding: 32px var(--ppx-dsh-page-inset) 32px;
+      padding: 32px var(--ppx-dsh-page-inset) max(32px, calc(20px + env(safe-area-inset-bottom, 0px)));
       background: var(--ppx-bg);
       min-height: var(--ppx-dsh-footer-reserved-h);
+    }
+    @media (min-width: 640px) {
+      .site-footer.site-footer--dashboard {
+        height: var(--ppx-dsh-footer-reserved-h);
+      }
     }
     .site-footer--dashboard .footer-row {
       display: flex;
@@ -293,9 +320,6 @@
     .app-dashboard-row--skeleton .app-dashboard-td {
       height: var(--ppx-dsh-row-min-h);
       box-sizing: border-box;
-    }
-    .app-dashboard-row--skeleton .app-dashboard-region-cell {
-      min-height: 2.35em;
     }
     .app-dashboard-region-cell {
       display: flex;
@@ -363,8 +387,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=259" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=259" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=260" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=260" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -569,10 +593,20 @@
             <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:70%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
             <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:42%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
             <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:58%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:55%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:63%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:46%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:52%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:68%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:44%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:57%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:61%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:49%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:66%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
           </tbody>
         </table>
       </div>
-      <p class="app-dashboard-foot" id="app-dashboard-status" aria-live="polite"></p>
+      <p class="app-dashboard-foot" id="app-dashboard-status" aria-live="polite">Loading…</p>
       <footer class="site-footer site-footer--dashboard" aria-label="Site footer">
         <div class="footer-row footer-row-top">
           <div class="footer-brand site-wordmark">petrolprice.xyz</div>
