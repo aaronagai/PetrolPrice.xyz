@@ -89,6 +89,7 @@ function canonicalFuelHeader(h) {
   if (/country varies|changes date|\bdate\b/i.test(raw) && !/update/i.test(raw)) return 'date';
   if (/indonesia.*city|region.*city/i.test(raw)) return 'city';
   if (/^province$/i.test(raw)) return 'province';
+  if (/^state_region$/i.test(raw)) return 'region';
   if (/^estado$/i.test(raw)) return 'state';
   if (/^state$/i.test(raw)) return 'state';
   if (/^magna$/i.test(low)) return 'ron92';
@@ -100,7 +101,8 @@ function canonicalFuelHeader(h) {
   if (/^pertalite\b/i.test(raw)) return 'pertalite';
   if (/^dexlite\b/i.test(raw)) return 'dexlite';
   if (/^pertamina\s*dex\b/i.test(raw)) return 'pertamina_dex';
-  /* Mongolia / Central Asia tabs sometimes label petrol `A92` / `AI92` instead of `ron92`. */
+  /* Mongolia / Central Asia tabs sometimes label petrol `A80` / `A92` / `AI92` instead of `ron92`. */
+  if (/^a80$/i.test(raw)) return 'ron91';
   if (/^a92$/i.test(raw) || /^ai92$/i.test(raw)) return 'ron92';
   if (/^a95$/i.test(raw) || /^ai95$/i.test(raw)) return 'ron95';
   /* Gulf tabs: brand-specific petrol column titles → standard RON keys. */
@@ -113,6 +115,8 @@ function canonicalFuelHeader(h) {
   if (/^gasoline_98$/i.test(low)) return 'ron98';
   /* Iraq national tab. */
   if (/^regular$/i.test(low)) return 'ron92';
+  if (/^premium_95$/i.test(low)) return 'ron95';
+  if (/^super_98$/i.test(low)) return 'ron98';
   /* Iran tiered pricing tab. */
   if (/^gasoline_tier1$/i.test(low)) return 'ron92';
   if (/^gasoline_tier2$/i.test(low)) return 'ron95';
@@ -325,7 +329,12 @@ function normalizeMyanmarSheetRows(rows) {
     if (d) curDate = d;
     return { ...r, date: curDate };
   });
-  return filled.filter((r) => normalizeSheetString(r.date) && normalizeSheetString(r.region));
+  return filled
+    .map((r) => {
+      const reg = normalizeSheetString(r.region || r.state_region || '');
+      return reg ? { ...r, region: reg } : r;
+    })
+    .filter((r) => normalizeSheetString(r.date) && normalizeSheetString(r.region || r.state_region || ''));
 }
 
 /**
@@ -361,6 +370,7 @@ function normalizeIndiaSheetRows(rows) {
       row.ron98 = ron;
     }
     if (die != null) row.diesel = die;
+    mirrorNationalFuelGradeAliasesOnRow(row);
     out.push(row);
   }
   return out.length ? out : rows;
@@ -375,10 +385,41 @@ function normalizeMongoliaSheetRows(rows) {
   return rows.map((r) => {
     if (!r || typeof r !== 'object') return r;
     const out = { ...r };
+    mirrorNationalFuelGradeAliasesOnRow(out);
     const base = asNumSheetCell(out.ron92);
     if (base == null) return r;
     if (asNumSheetCell(out.ron95) == null) out.ron95 = base;
     if (asNumSheetCell(out.ron98) == null) out.ron98 = base;
+    return out;
+  });
+}
+
+/**
+ * Copy alternate petrol column keys into the grades the dashboard expects (`ron92` / `ron95`),
+ * without overwriting when the sheet already has distinct grades (e.g. Gulf RON91+95+98).
+ */
+function mirrorNationalFuelGradeAliasesOnRow(row) {
+  if (!row || typeof row !== 'object') return;
+  const has = (k) => asNumSheetCell(row[k]) != null;
+  const copy = (from, to) => {
+    if (!has(to) && has(from)) row[to] = row[from];
+  };
+  copy('ron91', 'ron92');
+  copy('ron95', 'ron92');
+  copy('ron91', 'ron95');
+  copy('gasoline', 'ron92');
+  copy('gasoline', 'ron95');
+  copy('ron92', 'ron95');
+  copy('ron92', 'ron98');
+}
+
+/** Run {@link mirrorNationalFuelGradeAliasesOnRow} on every row after country-specific parsers. */
+function normalizeNationalFuelGradeAliases(rows) {
+  if (!rows || !rows.length) return rows;
+  return rows.map((r) => {
+    if (!r || typeof r !== 'object') return r;
+    const out = { ...r };
+    mirrorNationalFuelGradeAliasesOnRow(out);
     return out;
   });
 }
@@ -408,6 +449,7 @@ function normalizePetrolDieselSheetRows(rows) {
       if (/\bdiesel\b/i.test(lk)) row.diesel = v;
       else if (/\bpetrol\b/i.test(lk) || /\bgasoline\b/i.test(lk)) row.ron92 = v;
     }
+    mirrorNationalFuelGradeAliasesOnRow(row);
     if (asNumSheetCell(row.ron92) != null || asNumSheetCell(row.diesel) != null) out.push(row);
   }
   return out.length ? out : rows;
@@ -1914,6 +1956,7 @@ async function ensureSheetRows(url) {
   }
 
   if (!url.includes('sheet=Currency')) {
+    rows = normalizeNationalFuelGradeAliases(rows);
     rows = rowsWithinSheetPublishWindow(rows);
   }
 

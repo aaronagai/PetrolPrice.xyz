@@ -103,7 +103,7 @@ const COUNTRIES = [
   { iso2: 'LK', name: 'Sri Lanka',         currency: 'LKR', source: 'sheet', sheet: 'Sri Lanka',
     map: { RON95: ['ron92'], diesel: ['diesel'] } },
   { iso2: 'NP', name: 'Nepal',             currency: 'NPR', source: 'sheet', sheet: 'Nepal',
-    map: { RON95: ['ron92'], diesel: ['diesel'] } },
+    map: { RON95: ['ron91', 'ron92'], diesel: ['diesel'] } },
   { iso2: 'BT', name: 'Bhutan',            currency: 'BTN', source: 'sheet', sheet: 'Bhutan',
     map: { RON95: ['ron91', 'ron92'], diesel: ['diesel'] } },
   { iso2: 'MV', name: 'Maldives',          currency: 'MVR', source: 'sheet', sheet: 'Maldives',

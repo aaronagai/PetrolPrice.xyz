@@ -4751,14 +4751,14 @@ function dashboardPriceMetaForRow(row) {
   if (cid === 156) return { key: 'ron95', sym: 'CNY', dec: 2 };
   if (cid === 158) return { key: 'ron95', sym: 'TWD', dec: 2 };
   if (cid === 392) return { key: 'ron90', sym: 'JPY', dec: 0 };
-  if (cid === 410) return { key: 'gasoline', sym: 'KRW', dec: 0 };
+  if (cid === 410) return { key: 'ron92', sym: 'KRW', dec: 0 };
   if (cid === 356) return { key: 'ron95', sym: 'INR', dec: 2 };
   if (cid === 496) return { key: 'ron95', sym: 'MNT', dec: 0 };
   if (cid === 586) return { key: 'ron95', sym: 'PKR', dec: 2 };
-  if (cid === 50) return { key: 'ron92', sym: 'BDT', dec: 2 };
+  if (cid === 50) return { key: 'ron95', sym: 'BDT', dec: 2 };
   if (cid === 144) return { key: 'ron92', sym: 'LKR', dec: 0 };
-  if (cid === 524) return { key: 'ron92', sym: 'NPR', dec: 0 };
-  if (cid === 64) return { key: 'ron92', sym: 'BTN', dec: 2 };
+  if (cid === 524) return { key: 'ron91', sym: 'NPR', dec: 0 };
+  if (cid === 64) return { key: 'ron91', sym: 'BTN', dec: 2 };
   if (cid === 462) return { key: 'ron92', sym: 'MVR', dec: 2 };
   if (cid === 4) return { key: 'ron92', sym: 'AFN', dec: 0 };
   if (cid === 398) return { key: 'ron92', sym: 'KZT', dec: 0 };
@@ -4856,11 +4856,10 @@ function dashboardFuelMetaForRow(row, preset) {
     return { key: 'ron90', sym: 'JPY', dec: 0 };
   }
   if (cid === 410) {
-    /* South Korea sheet: gasoline + diesel only (no premium/regular split). */
+    /* South Korea sheet: `gasoline` header is canonicalized to `ron92` at parse. */
     if (p === 'diesel') return { key: 'diesel', sym: 'KRW', dec: 0 };
-    if (p === 'premium') return { key: 'gasoline', sym: 'KRW', dec: 0 };
-    if (p === 'entry' || p === 'mid') return { key: 'gasoline', sym: 'KRW', dec: 0 };
-    return { key: 'gasoline', sym: 'KRW', dec: 0 };
+    if (p === 'premium' || p === 'entry' || p === 'mid') return { key: 'ron92', sym: 'KRW', dec: 0 };
+    return { key: 'ron92', sym: 'KRW', dec: 0 };
   }
   if (cid === 356) {
     if (p === 'diesel') return { key: 'diesel', sym: 'INR', dec: 2 };
@@ -4885,8 +4884,9 @@ function dashboardFuelMetaForRow(row, preset) {
   }
   if (cid === 50) {
     if (p === 'diesel') return { key: 'diesel', sym: 'BDT', dec: 2 };
-    if (p === 'mid' || p === 'premium' || p === 'entry') return { key: 'ron92', sym: 'BDT', dec: 2 };
-    return { key: 'ron92', sym: 'BDT', dec: 2 };
+    /* Sheet tab is `ron95` + diesel; aliases also fill `ron92`. */
+    if (p === 'mid' || p === 'premium' || p === 'entry') return { key: 'ron95', sym: 'BDT', dec: 2 };
+    return { key: 'ron95', sym: 'BDT', dec: 2 };
   }
   if (cid === 144) {
     if (p === 'diesel') return { key: 'diesel', sym: 'LKR', dec: 0 };
@@ -4895,12 +4895,14 @@ function dashboardFuelMetaForRow(row, preset) {
   }
   if (cid === 524) {
     if (p === 'diesel') return { key: 'diesel', sym: 'NPR', dec: 0 };
-    if (p === 'mid' || p === 'premium' || p === 'entry') return { key: 'ron92', sym: 'NPR', dec: 0 };
+    if (p === 'entry') return { key: 'ron91', sym: 'NPR', dec: 0 };
+    if (p === 'mid' || p === 'premium') return { key: 'ron92', sym: 'NPR', dec: 0 };
     return { key: 'ron92', sym: 'NPR', dec: 0 };
   }
   if (cid === 64) {
     if (p === 'diesel') return { key: 'diesel', sym: 'BTN', dec: 2 };
-    if (p === 'mid' || p === 'premium' || p === 'entry') return { key: 'ron92', sym: 'BTN', dec: 2 };
+    if (p === 'entry') return { key: 'ron91', sym: 'BTN', dec: 2 };
+    if (p === 'mid' || p === 'premium') return { key: 'ron92', sym: 'BTN', dec: 2 };
     return { key: 'ron92', sym: 'BTN', dec: 2 };
   }
   if (cid === 462) {
