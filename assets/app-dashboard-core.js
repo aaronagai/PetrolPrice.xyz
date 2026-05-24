@@ -971,6 +971,17 @@ function dashboardDetailHeights() {
 let _dashboardDetailChart = null;
 let _dashboardDetailChartJsPromise = null;
 let _dashboardDetailRenderEpoch = 0;
+let _dashboardDetailChartResizeT = 0;
+
+function dashboardDetailScheduleChartResize() {
+  clearTimeout(_dashboardDetailChartResizeT);
+  _dashboardDetailChartResizeT = window.setTimeout(function () {
+    _dashboardDetailChartResizeT = 0;
+    try {
+      if (_dashboardDetailChart) _dashboardDetailChart.resize();
+    } catch (_) {}
+  }, 72);
+}
 
 const DASHBOARD_DETAIL_CHART_CCY = {
   458: 'MYR', 702: 'SGD', 96: 'BND', 360: 'IDR', 764: 'THB', 608: 'PHP', 116: 'KHR',
@@ -1136,6 +1147,7 @@ function dashboardDetailEmptyChart() {
     data: { labels: ['—'], datasets: [{ label: 'No data', data: [null], borderColor: cssVar('--chart-empty', '#d4d4d4') }] },
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
   });
+  dashboardDetailScheduleChartResize();
 }
 
 function dashboardDetailUpdateChart(payload) {
@@ -1204,6 +1216,7 @@ function dashboardDetailUpdateChart(payload) {
       },
     },
   });
+  dashboardDetailScheduleChartResize();
 }
 
 function dashboardDetailShowShell(row) {
@@ -1319,6 +1332,7 @@ function dashboardDetailSyncNativeScroll(intendedHeightPx) {
   const full = h >= expanded - tol;
   body.classList.toggle('sheet-scrollable', full);
   if (!full) scroll.scrollTop = 0;
+  if (full) dashboardDetailScheduleChartResize();
 }
 function dashboardDetailApplyHeight(panel, sheet, px) {
   const rounded = Math.round(px);
@@ -1362,6 +1376,8 @@ function dashboardDetailSetSnap(i, panel, sheet, opts) {
       if (e && e.propertyName && e.propertyName !== 'height') return;
       panel.removeEventListener('transitionend', done);
       panel.style.transition = '';
+      dashboardDetailSyncNativeScroll();
+      dashboardDetailScheduleChartResize();
     };
     panel.addEventListener('transitionend', done);
     setTimeout(done, 280);
@@ -1404,8 +1420,18 @@ function wireAppDashboardDetailSheet() {
   const handle = document.getElementById('app-dashboard-detail-sheet-handle');
   const closeBtn = document.getElementById('app-dashboard-detail-sheet-close');
   const panel = sheet.querySelector('.app-dashboard-detail-sheet-panel');
-  if (backdrop) backdrop.addEventListener('click', dashboardCloseDetailSheetIfOpen);
-  if (closeBtn) closeBtn.addEventListener('click', dashboardCloseDetailSheetIfOpen);
+  if (backdrop) {
+    backdrop.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      dashboardCloseDetailSheetIfOpen();
+    });
+  }
+  if (closeBtn) {
+    closeBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      dashboardCloseDetailSheetIfOpen();
+    });
+  }
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && !sheet.hidden) dashboardCloseDetailSheetIfOpen();
   });
@@ -1550,6 +1576,7 @@ function dashboardOpenDetailSheet(item) {
   dashboardSheetsSyncBodyScroll();
   requestAnimationFrame(function () {
     dashboardDetailSyncNativeScroll();
+    dashboardDetailScheduleChartResize();
   });
 }
 
