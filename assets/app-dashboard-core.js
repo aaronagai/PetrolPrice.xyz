@@ -107,15 +107,107 @@ var _dashboardTbodyRenderGen = 0;
 var DASHBOARD_LCP_FIRST_ROWS = 8;
 var DASHBOARD_TBODY_ROW_CHUNK = 24;
 var _dashboardWarmPromise = null;
+var _dashboardBundlePromise = null;
+
+/**
+ * localStorage hot-start key. Serves a single user's cached bundle as the
+ * instant first paint on repeat visits; we still revalidate in the background.
+ */
+var DASHBOARD_BUNDLE_LS_KEY = 'ppx_dashboard_bundle_v1';
+var DASHBOARD_BUNDLE_LS_TTL_MS = 5 * 60 * 1000;
+
+function dashboardApplyBundleJson(json) {
+  if (!json || typeof json !== 'object') return false;
+  try {
+    if (typeof json.my === 'string' && json.my && typeof preloadMyFuelJson === 'function') {
+      preloadMyFuelJson(json.my);
+    }
+    const sheets = json.sheets || {};
+    if (typeof window !== 'undefined' && typeof preloadSheetText === 'function') {
+      const SHEET_ID_LOCAL = typeof SHEET_ID === 'string' ? SHEET_ID : null;
+      if (SHEET_ID_LOCAL) {
+        Object.keys(sheets).forEach(function (tab) {
+          const text = sheets[tab];
+          if (!text || typeof text !== 'string') return;
+          const url =
+            `https://docs.google.com/spreadsheets/d/${SHEET_ID_LOCAL}` +
+            `/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
+          preloadSheetText(url, text);
+        });
+      }
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/** Hydrate per-sheet preload caches from localStorage if still fresh (~5 min). */
+function dashboardTryHotStartFromLocalStorage() {
+  try {
+    if (typeof localStorage === 'undefined') return false;
+    const raw = localStorage.getItem(DASHBOARD_BUNDLE_LS_KEY);
+    if (!raw) return false;
+    const cached = JSON.parse(raw);
+    if (!cached || typeof cached.t !== 'number') return false;
+    if (Date.now() - cached.t > DASHBOARD_BUNDLE_LS_TTL_MS) return false;
+    return dashboardApplyBundleJson(cached);
+  } catch (_) {
+    return false;
+  }
+}
+
+/**
+ * Single-request bundle fetch. Replaces ~45 separate `/api/sheet?sheet=...`
+ * round-trips with one `/api/dashboard-bundle` request that fans out at the
+ * edge. Stores the result in localStorage so repeat visits paint instantly.
+ */
+function fetchDashboardBundle() {
+  if (_dashboardBundlePromise) return _dashboardBundlePromise;
+  _dashboardBundlePromise = (async function () {
+    try {
+      const res = await fetch('/api/dashboard-bundle', { cache: 'default' });
+      if (!res.ok) return false;
+      const json = await res.json();
+      const ok = dashboardApplyBundleJson(json);
+      if (ok) {
+        try {
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(
+              DASHBOARD_BUNDLE_LS_KEY,
+              JSON.stringify({ v: 1, t: Date.now(), my: json.my, sheets: json.sheets }),
+            );
+          }
+        } catch (_) {}
+      }
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  })();
+  return _dashboardBundlePromise;
+}
 
 /** Start sheet + currency fetches as soon as dashboard-core parses (before DOMContentLoaded boot). */
 function startDashboardWarmFetch() {
   if (!_dashboardWarmPromise) {
+    /* Hot-start from localStorage so 2nd+ visits paint in <100 ms.
+       Cold visits fall through to the network bundle below. */
+    try { dashboardTryHotStartFromLocalStorage(); } catch (_) {}
+    /* Kick off the bundle fetch immediately. `preloadDashboardCaches` awaits
+       it so the per-sheet ensureSheetRows calls hit the populated preload
+       cache instead of doing 45 round-trips. */
+    const bundle = fetchDashboardBundle();
     _dashboardWarmPromise = Promise.all([
-      typeof loadAppCurrencyRates === 'function'
-        ? loadAppCurrencyRates().catch(function () {})
-        : Promise.resolve(),
-      preloadDashboardCaches(),
+      /* Currency tab is included in the bundle, so wait for the bundle to
+         hydrate the preload cache before calling loadAppCurrencyRates;
+         otherwise it races and triggers a duplicate /api/sheet fetch. */
+      bundle.then(function () {
+        return typeof loadAppCurrencyRates === 'function'
+          ? loadAppCurrencyRates().catch(function () {})
+          : Promise.resolve();
+      }),
+      bundle.then(function () { return preloadDashboardCaches(); }),
     ]);
   }
   return _dashboardWarmPromise;

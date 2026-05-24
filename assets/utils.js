@@ -1067,26 +1067,56 @@ let _myRows = null;
  * Fetch Malaysia fuel price rows from data.gov.my (`series_type` === level).
  * Does not cache an empty array — `[]` is truthy in JS and would otherwise block retries forever.
  */
+/**
+ * Pre-fetched payloads from `/api/dashboard-bundle` so the per-sheet ensure*
+ * helpers can skip the network round-trip during dashboard cold start.
+ * Populated once by `dashboardBundlePopulate*` below.
+ */
+const _sheetTextPreload = new Map();
+let _myJsonPreload = null;
+
+function preloadSheetText(url, text) {
+  if (typeof url !== 'string' || !url) return;
+  if (typeof text !== 'string' || !text) return;
+  _sheetTextPreload.set(url, text);
+}
+
+function preloadMyFuelJson(text) {
+  if (typeof text !== 'string' || !text) return;
+  _myJsonPreload = text;
+}
+
 async function ensureMalaysiaRows() {
   if (_myRows && _myRows.length) return _myRows;
   let json = null;
-  /**
-   * Prefer the same-origin Edge proxy: it sets `s-maxage=300, stale-while-revalidate=600`
-   * so Vercel + Cloudflare serve from the edge globally, and it sidesteps occasional
-   * CORS errors from `api.data.gov.my`. Direct upstream is kept as a fallback so the
-   * Malaysia view still works if the proxy is unavailable.
-   */
-  try {
-    const res = await fetch('/api/my-fuel');
-    if (!res.ok) throw new Error(`Malaysia proxy ${res.status}`);
-    json = await res.json();
-  } catch (e) {
+  /* Bundle preload path: dashboard-bundle already fetched data.gov.my for us. */
+  if (_myJsonPreload) {
     try {
-      const res2 = await fetch(MY_API_URL);
-      if (!res2.ok) throw new Error(`Malaysia API ${res2.status}`);
-      json = await res2.json();
-    } catch (e2) {
-      throw e2;
+      json = JSON.parse(_myJsonPreload);
+    } catch (_) {
+      json = null;
+    }
+    _myJsonPreload = null;
+  }
+  if (json == null) {
+    /**
+     * Prefer the same-origin Edge proxy: it sets `s-maxage=300, stale-while-revalidate=600`
+     * so Vercel + Cloudflare serve from the edge globally, and it sidesteps occasional
+     * CORS errors from `api.data.gov.my`. Direct upstream is kept as a fallback so the
+     * Malaysia view still works if the proxy is unavailable.
+     */
+    try {
+      const res = await fetch('/api/my-fuel');
+      if (!res.ok) throw new Error(`Malaysia proxy ${res.status}`);
+      json = await res.json();
+    } catch (e) {
+      try {
+        const res2 = await fetch(MY_API_URL);
+        if (!res2.ok) throw new Error(`Malaysia API ${res2.status}`);
+        json = await res2.json();
+      } catch (e2) {
+        throw e2;
+      }
     }
   }
   const raw = Array.isArray(json)
@@ -1760,16 +1790,25 @@ async function ensureSheetRows(url) {
   const hit = _sheetCache.get(url);
   const ttl = url.includes('sheet=Currency') ? CURRENCY_SHEET_CACHE_TTL_MS : SHEET_CACHE_TTL_MS;
   if (hit && now - hit.t < ttl) return hit.rows;
-  const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), 15_000);
-  let res;
-  try {
-    res = await fetch(googleSheetCsvFetchUrl(url), { signal: ac.signal });
-  } finally {
-    clearTimeout(timer);
+  /* Bundle preload path: the `/api/dashboard-bundle` payload already shipped
+     the CSV text for this tab, so skip the per-sheet fetch entirely. */
+  let text;
+  const preloaded = _sheetTextPreload.get(url);
+  if (preloaded != null) {
+    text = preloaded;
+    _sheetTextPreload.delete(url);
+  } else {
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 15_000);
+    let res;
+    try {
+      res = await fetch(googleSheetCsvFetchUrl(url), { signal: ac.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!res.ok) throw new Error(`Sheet fetch ${res.status}`);
+    text = await res.text();
   }
-  if (!res.ok) throw new Error(`Sheet fetch ${res.status}`);
-  const text = await res.text();
   /* Break the long-task chain: when ~45 sheet fetches resolve, all `.text()`
      microtasks would otherwise run `parseCSV` back-to-back in one task and
      spike TBT (~300–600 ms on Moto G). Yielding here makes each parse its

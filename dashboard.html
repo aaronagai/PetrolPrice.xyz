@@ -20,6 +20,13 @@
   <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <link rel="preconnect" href="/" crossorigin />
+  <!--
+    Kick off the aggregated dashboard data fetch *before* any JS parses.
+    `/api/dashboard-bundle` returns the same payloads as ~45 separate
+    `/api/sheet?sheet=...` calls so this single request replaces the cold-
+    start fan-out and gets us to first paint several seconds sooner.
+  -->
+  <link rel="preload" href="/api/dashboard-bundle" as="fetch" type="application/json" crossorigin fetchpriority="high" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=257" as="style" />
   <link rel="preload" href="/assets/app.min.css?v=265" as="style" />
@@ -1029,9 +1036,9 @@
       }
     })();
   </script>
-  <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets12"></script>
-  <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets12"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=212"></script>
+  <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets13"></script>
+  <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets13"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=213"></script>
   <script defer src="assets/app-settings.min.js?v=126"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
