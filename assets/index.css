@@ -255,10 +255,20 @@
        MOBILE  (< 640px)
     ══════════════════════════════════════���════════════════════ */
     @media (max-width: 639px) {
-      .try-terminal-btn { height: 30px; padding: 0 10px; border-radius: 9px; font-size: 0.66rem; }
+      .try-terminal-btn {
+        min-height: 44px;
+        height: auto;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 0.66rem;
+      }
 
       .hero-cta { margin-top: 18px; }
-
+      .hero-overlay {
+        width: min(92%, calc(100vw - 32px));
+        padding-left: max(0px, env(safe-area-inset-left, 0px));
+        padding-right: max(0px, env(safe-area-inset-right, 0px));
+      }
     }
 
     /* Dark system UI: tokens above switch :root; below tweaks map + chrome that sit on the dark basemap. */

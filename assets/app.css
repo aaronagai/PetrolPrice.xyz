@@ -1370,6 +1370,7 @@
       --ppx-dsh-fs-suggest-val: 1.0625rem;
       --ppx-dsh-flag-size: 24px;
       --ppx-dsh-page-inset: 20px;
+      --ppx-dsh-content-max: 1200px;
       --ppx-dsh-carousel-peek: clamp(32px, 9vw, 52px);
       --ppx-dsh-carousel-reserved-h: 184px;
       --ppx-dsh-row-min-h: 52px;
@@ -1420,6 +1421,11 @@
       .app-dashboard{
         --ppx-dsh-page-inset: 48px;
         --ppx-dsh-visible-rows: 15;
+      }
+    }
+    @media (min-width: 1200px) {
+      .app-dashboard{
+        --ppx-dsh-page-inset: max(48px, calc((100vw - var(--ppx-dsh-content-max)) / 2));
       }
     }
     /* Standalone dashboard.html — one scroll surface (wordmark + table); not fixed top chrome. */
@@ -1873,6 +1879,12 @@
         max-width: min(280px, calc((100% - 40px) / 5));
         scroll-snap-align: none;
         scroll-snap-stop: normal;
+      }
+    }
+    @media (min-width: 1280px) {
+      .app-dashboard-cards-carousel{
+        gap: clamp(10px, 1.1vw, 16px);
+        justify-content: center;
       }
     }
     .app-dashboard-near-you-card{
@@ -3047,6 +3059,41 @@
     }
 
     @media (max-width: 639px) {
+      .app-dashboard-toolbar{
+        min-height: 44px;
+        gap: 8px;
+      }
+      .app-dashboard-sort-trigger,
+      .app-dashboard-country-trigger,
+      .app-dashboard-fuel-trigger{
+        min-height: 44px;
+        padding: 8px 10px;
+      }
+      .app-dashboard-period-btn{
+        min-height: 36px;
+        padding: 4px 6px;
+      }
+      .app-dashboard-col-head-btn{
+        min-height: 40px;
+        padding: 6px 2px;
+      }
+      .app-dashboard-table-outer{
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--scroll-thumb) transparent;
+      }
+      .app-dashboard-table-outer::-webkit-scrollbar{
+        height: 4px;
+      }
+      .app-dashboard-table-outer::-webkit-scrollbar-thumb{
+        background: var(--scroll-thumb);
+        border-radius: 999px;
+      }
+      .app-dashboard-table{
+        min-width: 300px;
+      }
       .app-dashboard{
         --ppx-dsh-fs-table: 0.8125rem;
         --ppx-dsh-fs-table-sm: 0.75rem;
@@ -3091,17 +3138,50 @@
     @media (max-width: 420px) {
       .app-dashboard-table{
         font-size: var(--ppx-dsh-fs-table-sm);
+        min-width: 280px;
       }
       .app-dashboard-th{
         font-size: var(--ppx-dsh-fs-th-sm);
         padding: 5px 2px;
       }
+      .app-dashboard-th--name{
+        width: 34%;
+      }
+      .app-dashboard-th--price{
+        width: 26%;
+      }
       .app-dashboard-td{
         padding: 9px 3px;
       }
+      .app-dashboard-td--price{
+        min-width: 3.25rem;
+        font-size: var(--ppx-dsh-fs-table-sm);
+      }
       .app-dashboard-period-btn{
         font-size: var(--ppx-dsh-fs-period-sm);
-        padding: 2px 4px;
+        padding: 4px 4px;
+        min-height: 34px;
+      }
+    }
+
+    /* Filter / sort sheets: card width on tablet+; detail sheet uses its own width. */
+    @media (min-width: 640px) {
+      .app-dashboard-bottom-sheet-panel:not(.app-dashboard-detail-sheet-panel){
+        left: max(16px, calc((100vw - min(480px, calc(100vw - 32px))) / 2));
+        right: max(16px, calc((100vw - min(480px, calc(100vw - 32px))) / 2));
+        width: auto;
+      }
+      .app-dashboard-region-search-sheet-panel.app-dashboard-bottom-sheet-panel{
+        left: max(16px, calc((100vw - min(560px, calc(100vw - 32px))) / 2));
+        right: max(16px, calc((100vw - min(560px, calc(100vw - 32px))) / 2));
+        width: auto;
+      }
+    }
+    @media (min-width: 900px) {
+      .app-dashboard-detail-sheet .app-dashboard-bottom-sheet-panel{
+        left: max(16px, calc((100vw - min(560px, calc(100vw - 32px))) / 2));
+        right: max(16px, calc((100vw - min(560px, calc(100vw - 32px))) / 2));
+        width: auto;
       }
     }
 

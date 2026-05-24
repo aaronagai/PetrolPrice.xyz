@@ -803,6 +803,7 @@ var _dashboardGeoCountryId = null;
 var _dashboardGeoFetchPromise = null;
 var _dashboardGeoResolved = false;
 var _dashboardNearYouBound = false;
+var _dashboardCarouselDefaultScrollDone = false;
 var _dashboardListEnrichToken = 0;
 const DASHBOARD_FUEL_STATUS_LABELS = {
   all: 'All types',
@@ -1191,8 +1192,9 @@ function dashboardDetailUpdateChart(payload) {
     };
   });
   dashboardDetailDestroyChart();
-  const tickColor = cssVar('--muted', '#888');
-  const gridColor = cssVar('--hairline', '#eee');
+  const legendColor = cssVar('--chart-legend', 'rgba(0,0,0,0.48)');
+  const tickColor = cssVar('--chart-tick', 'rgba(0,0,0,0.45)');
+  const gridColor = cssVar('--chart-grid', 'rgba(0,0,0,0.06)');
   _dashboardDetailChart = new Chart(ctx, {
     type: 'line',
     data: { labels: payload.labels || [], datasets: nextDs },
@@ -1200,9 +1202,47 @@ function dashboardDetailUpdateChart(payload) {
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
-      plugins: { legend: { labels: { color: tickColor } }, tooltip: { enabled: false } },
+      events: [],
+      interaction: { mode: 'nearest', intersect: false },
+      plugins: {
+        legend: {
+          display: true,
+          position: 'bottom',
+          align: 'start',
+          labels: {
+            usePointStyle: false,
+            boxWidth: 11,
+            boxHeight: 2,
+            borderRadius: 1,
+            padding: 10,
+            boxPadding: 4,
+            font: {
+              family: 'Inter, system-ui, sans-serif',
+              size: 8,
+              weight: '400',
+            },
+            color: legendColor,
+            generateLabels: function (chart) {
+              const ds = chart.data.datasets || [];
+              return ds.map(function (d, i) {
+                return {
+                  text: d.label,
+                  fillStyle: d.borderColor,
+                  strokeStyle: d.borderColor,
+                  lineWidth: 0,
+                  hidden: !chart.isDatasetVisible(i),
+                  index: i,
+                  datasetIndex: i,
+                  fontColor: legendColor,
+                };
+              });
+            },
+          },
+        },
+        tooltip: { enabled: false },
+      },
       scales: {
-        x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 10 }, maxTicksLimit: 8 } },
+        x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 10 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } },
         y: {
           grid: { color: gridColor },
           ticks: {
@@ -1314,25 +1354,13 @@ async function dashboardDetailPaintWhenReady(item, epoch) {
   }
 }
 
-/** Native detail scroll: allow inner scroll only at expanded snap (same as map cards-only). */
+/** Native detail scroll: inner content scrolls at any sheet height (handle-only resize on dashboard). */
 function dashboardDetailSyncNativeScroll(intendedHeightPx) {
   const body = document.getElementById('app-dashboard-detail-body');
-  const scroll = document.getElementById('app-dashboard-detail-scroll');
   const sheet = document.getElementById('app-dashboard-detail-sheet');
-  if (!body || !scroll || !sheet || sheet.hidden) return;
-  const { expanded } = dashboardDetailHeights();
-  const tol = 4;
-  let h;
-  if (typeof intendedHeightPx === 'number' && Number.isFinite(intendedHeightPx)) {
-    h = Math.round(intendedHeightPx);
-  } else {
-    const panel = sheet.querySelector('.app-dashboard-detail-sheet-panel');
-    h = panel ? Math.round(panel.getBoundingClientRect().height) : 0;
-  }
-  const full = h >= expanded - tol;
-  body.classList.toggle('sheet-scrollable', full);
-  if (!full) scroll.scrollTop = 0;
-  if (full) dashboardDetailScheduleChartResize();
+  if (!body || !sheet || sheet.hidden) return;
+  body.classList.add('sheet-scrollable');
+  dashboardDetailScheduleChartResize();
 }
 function dashboardDetailApplyHeight(panel, sheet, px) {
   const rounded = Math.round(px);
@@ -3364,11 +3392,35 @@ function buildDashboardNearYouRowsFromBase(getBaseRows) {
       const prev = byKey.get(key);
       if (!prev || e.usdSort < prev.usdSort) byKey.set(key, e);
     });
-    return [...byKey.values()]
-      .sort(function (a, b) {
-        return a.usdSort - b.usdSort || a.originalIndex - b.originalIndex;
-      })
-      .slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
+    const out = [...byKey.values()].sort(function (a, b) {
+      return a.usdSort - b.usdSort || a.originalIndex - b.originalIndex;
+    });
+
+    /* e.g. Malaysia diesel: Semenanjung + East MY only — pad with nearest neighbor (Singapore). */
+    if (out.length < DASHBOARD_NEAR_YOU_ROW_COUNT) {
+      const present = new Set(out.map(dashboardEnrichedRowKey));
+      const neighborAllow = new Set(countryIds.map(function (id) { return +id; }));
+      const byNeighborCountry = new Map();
+      base.forEach(function (e) {
+        const cid = +e.row.countryId;
+        if (cid === userCid || !neighborAllow.has(cid)) return;
+        if (e.usdSort == null || !Number.isFinite(e.usdSort)) return;
+        const prev = byNeighborCountry.get(cid);
+        if (!prev || e.usdSort < prev.usdSort) byNeighborCountry.set(cid, e);
+      });
+      countryIds.forEach(function (cid) {
+        if (out.length >= DASHBOARD_NEAR_YOU_ROW_COUNT) return;
+        if (+cid === userCid) return;
+        const hit = byNeighborCountry.get(+cid);
+        if (!hit) return;
+        const k = dashboardEnrichedRowKey(hit);
+        if (present.has(k)) return;
+        out.push(hit);
+        present.add(k);
+      });
+    }
+
+    return out.slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
   }
 
   const allow = new Set(countryIds.map((id) => +id));
@@ -3522,6 +3574,17 @@ function buildDashboardBiggestGainersCarouselRows() {
     .slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
 }
 
+function ensureDashboardCarouselDefaultScroll() {
+  if (_dashboardCarouselDefaultScrollDone) return;
+  const carousel = document.getElementById('app-dashboard-cards-carousel');
+  const petrol = document.getElementById('app-dashboard-near-you');
+  if (!carousel || !petrol || petrol.hidden) return;
+  try {
+    carousel.scrollLeft = 0;
+  } catch (_) {}
+  _dashboardCarouselDefaultScrollDone = true;
+}
+
 function syncDashboardCardsCarouselVisibility() {
   const carousel = document.getElementById('app-dashboard-cards-carousel');
   if (!carousel) return;
@@ -3533,6 +3596,7 @@ function syncDashboardCardsCarouselVisibility() {
   /* Keep carousel in layout (reserved min-height) — never `hidden`, which collapses and causes CLS. */
   carousel.hidden = false;
   carousel.classList.toggle('app-dashboard-cards-carousel--empty', !anyVisible);
+  ensureDashboardCarouselDefaultScroll();
 }
 
 var _dashboardCarouselRenderQueued = false;
@@ -3571,6 +3635,7 @@ function renderDashboardNearYouSlide() {
       card.hidden = false;
       card.classList.add('app-dashboard-near-you-card--loading');
       dashboardFillNearYouCardSkeleton(listEl, DASHBOARD_NEAR_YOU_ROW_COUNT);
+      ensureDashboardCarouselDefaultScroll();
       return;
     }
     card.hidden = true;
@@ -3583,6 +3648,7 @@ function renderDashboardNearYouSlide() {
     card.hidden = false;
     card.classList.add('app-dashboard-near-you-card--loading');
     dashboardFillNearYouCardSkeleton(listEl, DASHBOARD_NEAR_YOU_ROW_COUNT);
+    ensureDashboardCarouselDefaultScroll();
     return;
   }
 
@@ -3595,12 +3661,14 @@ function renderDashboardNearYouSlide() {
   }
 
   card.hidden = false;
+  listEl.removeAttribute('aria-busy');
   dashboardReplaceNearYouList(
     listEl,
     rows.map(function (e) {
       return dashboardBuildNearYouCardRow(e);
     }),
   );
+  ensureDashboardCarouselDefaultScroll();
 }
 
 function renderDashboardDieselNearYouSlide() {
@@ -3762,6 +3830,10 @@ function wireAppDashboardNearYouCard() {
   const carousel = document.getElementById('app-dashboard-cards-carousel');
   if (!carousel) return;
   _dashboardNearYouBound = true;
+
+  try {
+    carousel.scrollLeft = 0;
+  } catch (_) {}
 
   carousel.addEventListener('click', function (ev) {
     const btn = ev.target && ev.target.closest && ev.target.closest('.app-dashboard-search-suggest-item');

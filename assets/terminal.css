@@ -1410,6 +1410,24 @@
       }
     }
 
+    /* Narrow viewports: clamp side columns so the map keeps usable width. */
+    @media (max-width: 900px) {
+      :root {
+        --leftW: clamp(200px, 34vw, 300px);
+        --rightW: clamp(240px, 40vw, 400px);
+      }
+    }
+    @media (max-width: 640px) {
+      :root {
+        --leftW: clamp(168px, 38vw, 240px);
+        --rightW: clamp(188px, 42vw, 280px);
+      }
+      .main .map-controls .zoom button {
+        min-width: 44px;
+        min-height: 44px;
+      }
+    }
+
     .pager {
       position: absolute;
       right: 20px;
