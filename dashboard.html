@@ -29,7 +29,7 @@
   <link rel="preload" href="/api/dashboard-bundle" as="fetch" type="application/json" crossorigin fetchpriority="high" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=257" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=265" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=266" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -395,8 +395,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=265" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=265" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=266" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=266" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -493,6 +493,30 @@
           <div id="app-dashboard-card-gainers-list" class="app-dashboard-near-you-list" role="list"></div>
         </section>
       </div>
+      <section
+        id="app-dashboard-near-table-section"
+        class="app-dashboard-near-table-section"
+        aria-label="Markets near you"
+      >
+        <h2 class="app-dashboard-near-table-title">Near You</h2>
+        <div class="app-dashboard-near-table-outer app-dashboard-table-outer">
+          <table class="app-dashboard-table app-dashboard-near-table" aria-label="Markets near you">
+            <thead>
+              <tr>
+                <th class="app-dashboard-th app-dashboard-th--rank" scope="col">#</th>
+                <th class="app-dashboard-th app-dashboard-th--name" scope="col">Market</th>
+                <th class="app-dashboard-th app-dashboard-th--price" scope="col">Price</th>
+                <th class="app-dashboard-th app-dashboard-th--chg" scope="col">1M %</th>
+              </tr>
+            </thead>
+            <tbody id="app-dashboard-near-table-body">
+              <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:55%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+              <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:48%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+              <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:62%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
       <div class="app-dashboard-inline-search" role="search">
         <button
           type="button"
@@ -1038,7 +1062,7 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets13"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets13"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=213"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=214"></script>
   <script defer src="assets/app-settings.min.js?v=126"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {

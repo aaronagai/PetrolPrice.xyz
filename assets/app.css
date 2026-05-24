@@ -2708,6 +2708,36 @@
       box-shadow: none;
       box-sizing: border-box;
     }
+    /* "Near You" mini-table sits between the highlight carousel and the search bar.
+       Reuses .app-dashboard-table cell rules; this just scopes the heading + spacing
+       and turns off the sticky-thead from the main table since it's a short list. */
+    .app-dashboard-near-table-section{
+      margin: 6px 0 10px;
+    }
+    .app-dashboard-near-table-section[hidden]{
+      display: none;
+    }
+    .app-dashboard-near-table-title{
+      margin: 0 var(--ppx-dsh-page-inset) 6px;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .app-dashboard-near-table-outer{
+      min-height: 0;
+    }
+    .app-dashboard-near-table thead th{
+      /* Short, near-the-top list — no sticky behavior needed. */
+      position: static;
+      box-shadow: none;
+    }
+    .app-dashboard-near-table thead th::after{
+      content: none;
+    }
+    .app-dashboard-near-table-row{
+      cursor: pointer;
+    }
     .app-dashboard-table{
       width: 100%;
       max-width: 100%;

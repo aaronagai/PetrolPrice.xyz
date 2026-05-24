@@ -883,6 +883,8 @@ var _dashboardRegionSearchSheetOpen = false;
 const DASHBOARD_SEARCH_SUGGESTIONS_PER_SECTION = 6;
 /** Petrol Near You / Diesel Near You cards: geo neighbors/sub-markets, cheapest first. */
 const DASHBOARD_NEAR_YOU_ROW_COUNT = 3;
+/** Wider "Near You" table section between the carousel and the search bar. */
+const DASHBOARD_NEAR_YOU_TABLE_ROW_COUNT = 8;
 /** Map app (`app.html`) country search: trending rows per section (mid-grade + MY BUDI95; USD/L sort; 1M %). */
 const APP_MAP_SEARCH_SUGGESTIONS_PER_SECTION = 5;
 var _appMapSearchPriceCachePromise = null;
@@ -3463,8 +3465,14 @@ function dashboardCountSubMarketsForCountry(countryId, listRows) {
   return tags.size;
 }
 
-/** Intra-country sub-markets when geo country splits regions/providers; else neighbors. */
-function buildDashboardNearYouRowsFromBase(getBaseRows) {
+/**
+ * Intra-country sub-markets when geo country splits regions/providers; else neighbors.
+ * `limit` controls the result cap — used by the 3-row carousel slide
+ * (DASHBOARD_NEAR_YOU_ROW_COUNT) AND the wider "Near You" table section
+ * (DASHBOARD_NEAR_YOU_TABLE_ROW_COUNT).
+ */
+function buildDashboardNearYouRowsFromBase(getBaseRows, limit) {
+  const cap = Number.isFinite(+limit) && +limit > 0 ? +limit : DASHBOARD_NEAR_YOU_ROW_COUNT;
   const countryIds = getDashboardNearYouCountryIds();
   if (!countryIds.length || !_dashboardDataCache) return [];
   const base = getBaseRows('');
@@ -3488,8 +3496,9 @@ function buildDashboardNearYouRowsFromBase(getBaseRows) {
       return a.usdSort - b.usdSort || a.originalIndex - b.originalIndex;
     });
 
-    /* e.g. Malaysia diesel: Semenanjung + East MY only — pad with nearest neighbor (Singapore). */
-    if (out.length < DASHBOARD_NEAR_YOU_ROW_COUNT) {
+    /* Pad from neighbors when local sub-markets don't fill the cap (e.g.
+       Malaysia diesel: Semenanjung + East MY only ⇒ add Singapore). */
+    if (out.length < cap) {
       const present = new Set(out.map(dashboardEnrichedRowKey));
       const neighborAllow = new Set(countryIds.map(function (id) { return +id; }));
       const byNeighborCountry = new Map();
@@ -3501,7 +3510,7 @@ function buildDashboardNearYouRowsFromBase(getBaseRows) {
         if (!prev || e.usdSort < prev.usdSort) byNeighborCountry.set(cid, e);
       });
       countryIds.forEach(function (cid) {
-        if (out.length >= DASHBOARD_NEAR_YOU_ROW_COUNT) return;
+        if (out.length >= cap) return;
         if (+cid === userCid) return;
         const hit = byNeighborCountry.get(+cid);
         if (!hit) return;
@@ -3512,7 +3521,7 @@ function buildDashboardNearYouRowsFromBase(getBaseRows) {
       });
     }
 
-    return out.slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
+    return out.slice(0, cap);
   }
 
   const allow = new Set(countryIds.map((id) => +id));
@@ -3533,7 +3542,7 @@ function buildDashboardNearYouRowsFromBase(getBaseRows) {
     .sort(function (a, b) {
       return a.usdSort - b.usdSort || a.originalIndex - b.originalIndex;
     })
-    .slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
+    .slice(0, cap);
 }
 
 function buildDashboardNearYouRows() {
@@ -3544,6 +3553,14 @@ function buildDashboardNearYouDieselRows() {
   return buildDashboardNearYouRowsFromBase(function (norm) {
     return buildAppMapSearchSuggestionEnrichedRows(norm, 'diesel');
   });
+}
+
+/** Wider "Near You" table section between the carousel and the search bar. */
+function buildDashboardNearYouTableRows() {
+  return buildDashboardNearYouRowsFromBase(
+    buildAppMapSearchSuggestionEnrichedRows,
+    DASHBOARD_NEAR_YOU_TABLE_ROW_COUNT,
+  );
 }
 
 function dashboardNearYouPickRow(rowKey) {
@@ -3907,6 +3924,8 @@ function renderDashboardGainersSlide() {
 async function renderDashboardNearYouCard() {
   try { renderDashboardNearYouSlide(); } catch (_) {}
   await ppxYieldToMain();
+  try { renderDashboardNearYouTable(); } catch (_) {}
+  await ppxYieldToMain();
   try { renderDashboardDieselNearYouSlide(); } catch (_) {}
   await ppxYieldToMain();
   try { renderDashboardCheapestSlide(); } catch (_) {}
@@ -3915,6 +3934,115 @@ async function renderDashboardNearYouCard() {
   await ppxYieldToMain();
   try { renderDashboardGainersSlide(); } catch (_) {}
   try { syncDashboardCardsCarouselVisibility(); } catch (_) {}
+}
+
+/**
+ * Wider compact "Near You" table between the highlight carousel and the
+ * search markets bar. Tap a row → opens the existing detail sheet (same
+ * `dashboardNearYouPickRow` path as the carousel cards).
+ */
+function dashboardBuildNearYouTableRow(e, displayIdx) {
+  if (!e) return null;
+  const country = String(e.displayCountry != null ? e.displayCountry : '');
+  const region = String(e.displayRegion != null ? e.displayRegion : '');
+  const ariaLabel = country && region ? `${country}, ${region}` : country || region || '';
+  const rowKey = dashboardEnrichedRowKey(e);
+
+  const tr = document.createElement('tr');
+  tr.className = 'app-dashboard-row app-dashboard-near-table-row';
+  tr.setAttribute('role', 'button');
+  tr.tabIndex = 0;
+  tr.setAttribute('data-dashboard-row-key', rowKey);
+  if (ariaLabel) tr.setAttribute('aria-label', `Open details for ${ariaLabel}`);
+
+  const tdRank = document.createElement('td');
+  tdRank.className = 'app-dashboard-td app-dashboard-td--rank';
+  tdRank.textContent = String((displayIdx | 0) + 1);
+
+  const tdName = document.createElement('td');
+  tdName.className = 'app-dashboard-td app-dashboard-td--name';
+  const wrap = document.createElement('div');
+  wrap.className = 'app-dashboard-region-cell';
+  const flagEl = document.createElement('span');
+  flagEl.setAttribute('aria-hidden', 'true');
+  const iso2 = dashboardFlagIso2ForCountryId(e.row.countryId);
+  if (iso2) flagEl.className = `app-dashboard-flag fi fi-${iso2}`;
+  else {
+    flagEl.className = 'app-dashboard-flag app-dashboard-flag--placeholder';
+    flagEl.dataset.countryId = String(e.row.countryId != null ? e.row.countryId : '');
+  }
+  wrap.appendChild(flagEl);
+  wrap.appendChild(dashboardBuildRegionLabelEl(country, region));
+  tdName.appendChild(wrap);
+
+  const tdPrice = document.createElement('td');
+  tdPrice.className = 'app-dashboard-td app-dashboard-td--price';
+  tdPrice.textContent = e.st && e.st.spot != null ? String(e.st.spot) : '—';
+
+  const tdChg = document.createElement('td');
+  tdChg.className = 'app-dashboard-td app-dashboard-td--chg';
+  tdChg.innerHTML = dashboardPctCellHtml(dashboardPctForPeriod(e.st, 'm'));
+
+  tr.appendChild(tdRank);
+  tr.appendChild(tdName);
+  tr.appendChild(tdPrice);
+  tr.appendChild(tdChg);
+  return tr;
+}
+
+function dashboardFillNearYouTableSkeleton(tbody, count) {
+  if (!tbody) return;
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < count; i++) {
+    const tr = document.createElement('tr');
+    tr.className = 'app-dashboard-row app-dashboard-row--skeleton';
+    tr.setAttribute('aria-hidden', 'true');
+    tr.innerHTML =
+      '<td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td>' +
+      '<td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:55%"></span></div></td>' +
+      '<td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td>' +
+      '<td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td>';
+    frag.appendChild(tr);
+  }
+  tbody.replaceChildren(frag);
+}
+
+function renderDashboardNearYouTable() {
+  const section = document.getElementById('app-dashboard-near-table-section');
+  const tbody = document.getElementById('app-dashboard-near-table-body');
+  if (!section || !tbody) return;
+
+  const countryIds = getDashboardNearYouCountryIds();
+  if (!countryIds.length) {
+    if (!_dashboardGeoResolved && _dashboardGeoFetchPromise) {
+      section.hidden = false;
+      dashboardFillNearYouTableSkeleton(tbody, DASHBOARD_NEAR_YOU_TABLE_ROW_COUNT);
+      return;
+    }
+    /* Geo failed and no cached country — hide instead of showing an empty card. */
+    section.hidden = true;
+    return;
+  }
+
+  if (!_dashboardDataCache) {
+    section.hidden = false;
+    dashboardFillNearYouTableSkeleton(tbody, DASHBOARD_NEAR_YOU_TABLE_ROW_COUNT);
+    return;
+  }
+
+  const rows = buildDashboardNearYouTableRows();
+  if (!rows.length) {
+    section.hidden = true;
+    return;
+  }
+
+  section.hidden = false;
+  const frag = document.createDocumentFragment();
+  rows.forEach(function (e, i) {
+    const tr = dashboardBuildNearYouTableRow(e, i);
+    if (tr) frag.appendChild(tr);
+  });
+  tbody.replaceChildren(frag);
 }
 
 function wireAppDashboardNearYouCard() {
@@ -3933,6 +4061,25 @@ function wireAppDashboardNearYouCard() {
     const key = btn.getAttribute('data-dashboard-row-key');
     if (key) dashboardNearYouPickRow(key);
   });
+
+  /* Tap a Near You table row → open detail sheet (same path as carousel). */
+  const nearTable = document.getElementById('app-dashboard-near-table-section');
+  if (nearTable) {
+    nearTable.addEventListener('click', function (ev) {
+      const tr = ev.target && ev.target.closest && ev.target.closest('.app-dashboard-near-table-row');
+      if (!tr) return;
+      const key = tr.getAttribute('data-dashboard-row-key');
+      if (key) dashboardNearYouPickRow(key);
+    });
+    nearTable.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      const tr = ev.target && ev.target.closest && ev.target.closest('.app-dashboard-near-table-row');
+      if (!tr) return;
+      ev.preventDefault();
+      const key = tr.getAttribute('data-dashboard-row-key');
+      if (key) dashboardNearYouPickRow(key);
+    });
+  }
 }
 
 function renderDashboardSearchSuggestions() {
