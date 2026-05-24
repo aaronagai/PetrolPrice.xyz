@@ -1918,13 +1918,6 @@
       letter-spacing: -0.01em;
       color: var(--text);
     }
-    .app-dashboard-near-you-subtitle{
-      margin: 2px 0 0;
-      font-size: 12px;
-      font-weight: 400;
-      line-height: 1.2;
-      color: var(--muted);
-    }
     .app-dashboard-near-you-list{
       display: flex;
       flex-direction: column;
@@ -2736,21 +2729,11 @@
       display: none;
     }
     .app-dashboard-near-table-title{
-      margin: 0 var(--ppx-dsh-page-inset) 2px;
+      margin: 0 var(--ppx-dsh-page-inset) 6px;
       font-size: 15px;
       font-weight: 700;
       line-height: 1.2;
       color: var(--text);
-    }
-    .app-dashboard-near-table-subtitle{
-      margin: 0 var(--ppx-dsh-page-inset) 6px;
-      font-size: 12px;
-      font-weight: 400;
-      line-height: 1.2;
-      color: var(--muted);
-    }
-    .app-dashboard-near-table-subtitle[hidden]{
-      display: none;
     }
     .app-dashboard-near-table-outer{
       min-height: 0;

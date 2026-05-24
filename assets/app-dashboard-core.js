@@ -4029,7 +4029,6 @@ function renderDashboardNearYouTable() {
   const section = document.getElementById('app-dashboard-near-table-section');
   const tbody = document.getElementById('app-dashboard-near-table-body');
   const titleEl = section && section.querySelector('.app-dashboard-near-table-title');
-  const subtitleEl = section && section.querySelector('.app-dashboard-near-table-subtitle');
   const tableEl = section && section.querySelector('.app-dashboard-near-table');
   if (!section || !tbody) return;
 
@@ -4050,12 +4049,8 @@ function renderDashboardNearYouTable() {
 
   const countryName = dashboardCountryName(userCid);
   if (titleEl) titleEl.textContent = countryName;
-  if (subtitleEl) {
-    subtitleEl.textContent = DASHBOARD_FUEL_DISPLAY_LABELS.mid;
-    subtitleEl.hidden = false;
-  }
   section.setAttribute('aria-label', countryName);
-  if (tableEl) tableEl.setAttribute('aria-label', `${countryName} — ${DASHBOARD_FUEL_DISPLAY_LABELS.mid}`);
+  if (tableEl) tableEl.setAttribute('aria-label', countryName);
 
   if (!_dashboardDataCache) {
     section.hidden = false;
