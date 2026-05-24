@@ -29,7 +29,7 @@
   <link rel="preload" href="/api/dashboard-bundle" as="fetch" type="application/json" crossorigin fetchpriority="high" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=257" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=269" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=270" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -395,8 +395,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=269" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=269" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=270" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=270" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -426,6 +426,7 @@
           <div class="app-dashboard-near-you-head">
             <div class="app-dashboard-near-you-title-wrap">
               <h2 class="app-dashboard-near-you-title">Petrol Near You</h2>
+              <p class="app-dashboard-near-you-subtitle">Mid-grade (92–95)</p>
             </div>
           </div>
           <div id="app-dashboard-near-you-list" class="app-dashboard-near-you-list" role="list" aria-busy="true">
@@ -443,6 +444,7 @@
           <div class="app-dashboard-near-you-head">
             <div class="app-dashboard-near-you-title-wrap">
               <h2 class="app-dashboard-near-you-title">Diesel Near You</h2>
+              <p class="app-dashboard-near-you-subtitle">Diesel</p>
             </div>
           </div>
           <div id="app-dashboard-card-diesel-near-you-list" class="app-dashboard-near-you-list" role="list"></div>
@@ -455,6 +457,7 @@
           <div class="app-dashboard-near-you-head">
             <div class="app-dashboard-near-you-title-wrap">
               <h2 class="app-dashboard-near-you-title">Cheapest Globally</h2>
+              <p class="app-dashboard-near-you-subtitle">Mid-grade (92–95)</p>
             </div>
           </div>
           <div id="app-dashboard-card-cheapest-list" class="app-dashboard-near-you-list" role="list" aria-busy="true">
@@ -471,6 +474,7 @@
           <div class="app-dashboard-near-you-head">
             <div class="app-dashboard-near-you-title-wrap">
               <h2 class="app-dashboard-near-you-title">Most Expensive Globally</h2>
+              <p class="app-dashboard-near-you-subtitle">Mid-grade (92–95)</p>
             </div>
           </div>
           <div id="app-dashboard-card-most-expensive-list" class="app-dashboard-near-you-list" role="list" aria-busy="true">
@@ -488,6 +492,7 @@
           <div class="app-dashboard-near-you-head">
             <div class="app-dashboard-near-you-title-wrap">
               <h2 class="app-dashboard-near-you-title">Biggest Gainers(1M)</h2>
+              <p class="app-dashboard-near-you-subtitle">Mid-grade (92–95)</p>
             </div>
           </div>
           <div id="app-dashboard-card-gainers-list" class="app-dashboard-near-you-list" role="list"></div>
@@ -499,6 +504,7 @@
         aria-label="Your country markets"
       >
         <h2 class="app-dashboard-near-table-title">…</h2>
+        <p class="app-dashboard-near-table-subtitle" hidden>Mid-grade (92–95)</p>
         <div class="app-dashboard-near-table-outer app-dashboard-table-outer">
           <table class="app-dashboard-table app-dashboard-near-table" aria-label="Your country markets">
             <thead>
@@ -1062,7 +1068,7 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets13"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets13"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=216"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=217"></script>
   <script defer src="assets/app-settings.min.js?v=126"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
