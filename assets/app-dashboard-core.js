@@ -3293,7 +3293,7 @@ function renderDashboardSearchFilteredList() {
     btn.type = 'button';
     btn.className = 'app-dashboard-search-suggest-item';
     btn.setAttribute('data-dashboard-row-key', rowKey);
-    btn.setAttribute('aria-label', 'Filter table to ' + [country, region, sub].filter(Boolean).join(', '));
+    btn.setAttribute('aria-label', 'Open details for ' + [country, region, sub].filter(Boolean).join(', '));
 
     const left = document.createElement('div');
     left.className = 'app-dashboard-search-suggest-item-main';
@@ -4222,7 +4222,7 @@ function renderDashboardSearchSuggestions() {
       btn.type = 'button';
       btn.className = 'app-dashboard-search-suggest-item';
       btn.setAttribute('data-dashboard-row-key', rowKey);
-      btn.setAttribute('aria-label', `Filter table to ${[country, region, sub].filter(Boolean).join(', ')}`);
+      btn.setAttribute('aria-label', `Open details for ${[country, region, sub].filter(Boolean).join(', ')}`);
 
       const left = document.createElement('div');
       left.className = 'app-dashboard-search-suggest-item-main';
@@ -4301,20 +4301,9 @@ function wireAppDashboardRegionSearch() {
 
   function onSuggestPick(btn) {
     const key = btn.getAttribute('data-dashboard-row-key');
-    const baseRows = buildAppMapSearchSuggestionEnrichedRows('');
-    const hit = baseRows.find((x) => dashboardEnrichedRowKey(x) === key);
-    const labelText = hit
-      ? [hit.displayCountry, hit.displayRegion].filter(Boolean).join(' - ')
-      : '';
-    if (input && labelText) input.value = labelText;
+    if (!key) return;
     hideDashboardSearchSuggestions();
-    let filterId = null;
-    if (hit) filterId = dashboardSyncCountryFilterForEnrichedRow(hit);
-    if (hit && filterId == null && _dashboardDataCache) {
-      renderAppDashboardTbody();
-    }
-    if (filterId != null) dashboardOpenCountrySheet();
-    dashboardScrollToRowKey(key);
+    dashboardNearYouPickRow(key);
     try {
       if (input) input.blur();
     } catch (_) {}

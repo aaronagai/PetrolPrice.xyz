@@ -1657,6 +1657,11 @@
       min-width: 0;
       z-index: auto;
     }
+    /* 16px prevents iOS Safari auto-zoom on search focus (inputs below ~16px). */
+    .app-dashboard-region-search-sheet-field .search input,
+    input.app-dashboard-search-input{
+      font-size: 1rem;
+    }
     .app-dashboard-scroll{
       flex: 1 1 auto;
       min-height: 0;
