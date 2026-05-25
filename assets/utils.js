@@ -924,14 +924,17 @@ function takeLastN(arr, n) {
 /**
  * From date-sorted ascending rows, keep rows whose date falls within the lookback window
  * ending at the newest row (see CHART_HISTORY_LOOKBACK_DAYS in config.js, default 90 days).
+ * @param {number} [lookbackDays] optional override (e.g. DASHBOARD_DETAIL_CHART_LOOKBACK_DAYS).
  */
-function rowsForPriceChart(sortedAsc) {
+function rowsForPriceChart(sortedAsc, lookbackDays) {
   const rows = rowsWithinSheetPublishWindow(sortedAsc || []);
   if (!rows.length) return [];
   const days =
-    typeof CHART_HISTORY_LOOKBACK_DAYS === 'number' && CHART_HISTORY_LOOKBACK_DAYS > 0
-      ? CHART_HISTORY_LOOKBACK_DAYS
-      : 90;
+    typeof lookbackDays === 'number' && lookbackDays > 0
+      ? lookbackDays
+      : typeof CHART_HISTORY_LOOKBACK_DAYS === 'number' && CHART_HISTORY_LOOKBACK_DAYS > 0
+        ? CHART_HISTORY_LOOKBACK_DAYS
+        : 90;
   const cutoff = sheetLatestCutoffMs();
   let endMs = NaN;
   for (let i = rows.length - 1; i >= 0; i--) {

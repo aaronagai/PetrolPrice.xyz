@@ -1405,7 +1405,11 @@ function dashboardDetailPaintFromSeries(row, seriesAsc, epoch) {
   dashboardDetailRenderHiRows(pairs);
   void dashboardEnsureChartJs().then(function () {
     if (epoch != null && epoch !== _dashboardDetailRenderEpoch) return;
-    const sliceRows = rowsForPriceChart(seriesAsc).map(function (r) {
+    const detailLookback =
+      typeof DASHBOARD_DETAIL_CHART_LOOKBACK_DAYS === 'number' && DASHBOARD_DETAIL_CHART_LOOKBACK_DAYS > 0
+        ? DASHBOARD_DETAIL_CHART_LOOKBACK_DAYS
+        : 365;
+    const sliceRows = rowsForPriceChart(seriesAsc, detailLookback).map(function (r) {
       return Object.assign({}, r, { __label: fmtDate(r.date) });
     });
     const labels = sliceRows.map(function (r) { return r.__label; });

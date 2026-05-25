@@ -47,6 +47,8 @@ const MY_API_URL = 'https://api.data.gov.my/data-catalogue/?id=fuelprice&sort=-d
 
 /** Petrol price history charts: rows from this many days before the latest observation (~3 months). */
 const CHART_HISTORY_LOOKBACK_DAYS = 90;
+/** Dashboard country detail line chart: one year of history. */
+const DASHBOARD_DETAIL_CHART_LOOKBACK_DAYS = 365;
 /** Ignore sheet/API rows dated more than this many days beyond UTC “today” (typo / wrong-month guard). */
 const SHEET_FUTURE_DATE_GRACE_DAYS = 14;
 const SG_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Singapore`;
