@@ -1615,7 +1615,11 @@
       border-radius: 0;
       background: transparent;
       box-shadow: none;
-      font: inherit;
+      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
+      font-size: var(--header-lockup-font-size);
+      font-weight: 600;
+      font-style: normal;
+      line-height: 1;
       color: inherit;
       text-align: inherit;
       cursor: pointer;

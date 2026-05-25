@@ -1,6 +1,7 @@
 /* Shared design tokens — loaded by all PetrolPrice pages */
 :root {
   --font:      'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-wordmark: 'DM Sans', system-ui, sans-serif;
   --font-mono: 'DM Mono', 'Fira Code', monospace;
   /* Header wordmark + " | About" — one size everywhere (index + About/Careers/FAQ) */
   --header-lockup-font-size: 1.25rem;
@@ -129,7 +130,7 @@
   min-width: 0;
 }
 .a2hs-title{
-  font-family: 'DM Sans', var(--font);
+  font-family: var(--font-wordmark);
   font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -194,7 +195,7 @@
   height: 48px;
   border: none;
   border-radius: 999px;
-  font-family: 'DM Sans', var(--font);
+  font-family: var(--font-wordmark);
   font-weight: 700;
   font-size: 1.05rem;
   background: #1d78d8;
@@ -212,7 +213,7 @@
 
 /* Wordmark — DM Sans Semibold (600); load DM Sans on each page via Google Fonts */
 .site-wordmark {
-  font-family: 'DM Sans', var(--font);
+  font-family: var(--font-wordmark);
   font-weight: 600;
   font-style: normal;
   letter-spacing: -0.02em;
@@ -227,6 +228,16 @@ a.site-wordmark:hover {
 
 a.site-wordmark:active {
   opacity: 0.78;
+}
+
+/* Button reset in app.css uses `font: inherit` — keep wordmark face explicit */
+button.site-wordmark.site-wordmark-lockup,
+.app-dashboard-brand.site-wordmark.site-wordmark-lockup {
+  font-family: var(--font-wordmark);
+}
+
+.app-dashboard-brand.site-wordmark > span {
+  font-family: inherit;
 }
 
 /* Logo sits left of the wordmark (terminal, index header, etc.) */
@@ -289,7 +300,7 @@ body > header .logo-block {
 .header-context-sep {
   flex-shrink: 0;
   /* Same face/size as wordmark so the pipe shares cap height and centers cleanly */
-  font-family: 'DM Sans', var(--font);
+  font-family: var(--font-wordmark);
   font-weight: 400;
   font-size: var(--header-lockup-font-size);
   line-height: 1;
@@ -301,7 +312,7 @@ body > header .logo-block {
 .header-context-label {
   flex-shrink: 0;
   /* DM Sans like the wordmark so cap/x-height matches at the same font-size; 400 reads lighter than 600 */
-  font-family: 'DM Sans', var(--font);
+  font-family: var(--font-wordmark);
   font-weight: 400;
   font-size: var(--header-lockup-font-size);
   letter-spacing: -0.01em;
@@ -311,7 +322,7 @@ body > header .logo-block {
 
 a.header-context-link {
   flex-shrink: 0;
-  font-family: 'DM Sans', var(--font);
+  font-family: var(--font-wordmark);
   font-weight: 400;
   font-size: var(--header-lockup-font-size);
   letter-spacing: -0.01em;
