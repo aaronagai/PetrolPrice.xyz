@@ -7,6 +7,21 @@
   --header-lockup-font-size-sm: 1.125rem;
   --header-lockup-logo-height: 1.5rem;
   --header-lockup-logo-height-sm: 1.375rem;
+  /* Static/marketing shell — mirrors .app-dashboard page inset + content max */
+  --ppx-page-inset: 20px;
+  --ppx-content-max: 1200px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --ppx-page-inset: 48px;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --ppx-page-inset: max(48px, calc((100vw - var(--ppx-content-max)) / 2));
+  }
 }
 
 /* ── Add to Home Screen (iOS) ─────────────────────────────────────────────── */

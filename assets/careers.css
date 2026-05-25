@@ -58,9 +58,11 @@ body > .site-footer {
 }
 
 .careers-main {
-  max-width: 38rem;
+  width: 100%;
+  max-width: var(--ppx-content-max);
   margin: 0 auto;
-  padding: 2.75rem clamp(16px, 4vw, 32px) 4.5rem;
+  padding: 2.75rem var(--ppx-page-inset) 4.5rem;
+  box-sizing: border-box;
 }
 
 .careers-title {
@@ -278,23 +280,28 @@ body:has(> main.careers-main) > header {
   justify-content: center;
 }
 
+body:has(> main.careers-main) > header {
+  padding-left: max(var(--ppx-page-inset), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--ppx-page-inset), env(safe-area-inset-right, 0px));
+}
+
 body:has(> main.careers-main) > header .logo-block {
-  flex: 0 1 38rem;
+  flex: 0 1 var(--ppx-content-max);
   width: 100%;
-  max-width: 38rem;
+  max-width: var(--ppx-content-max);
   margin-left: auto;
   margin-right: auto;
 }
 
 body:has(> main.careers-main) > .site-footer {
-  padding-left: clamp(16px, 4vw, 32px);
-  padding-right: clamp(16px, 4vw, 32px);
+  padding-left: max(var(--ppx-page-inset), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--ppx-page-inset), env(safe-area-inset-right, 0px));
 }
 
 body:has(> main.careers-main) > .site-footer .footer-divider,
 body:has(> main.careers-main) > .site-footer .footer-row {
   width: 100%;
-  max-width: 38rem;
+  max-width: var(--ppx-content-max);
   margin-left: auto;
   margin-right: auto;
 }
@@ -323,8 +330,9 @@ body:has(> main.careers-main) > .site-footer .footer-row {
 }
 
 @media (max-width: 639px) {
-  body:has(> main.careers-main) > .site-footer {
-    padding-left: 16px;
-    padding-right: 16px;
+  body:has(> main.careers-main) > header {
+    padding-left: max(var(--ppx-page-inset), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--ppx-page-inset), env(safe-area-inset-right, 0px));
   }
 }
+

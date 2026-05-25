@@ -33,7 +33,7 @@
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
   </noscript>
-  <link rel="stylesheet" href="assets/shared.css?v=2" />
+  <link rel="stylesheet" href="assets/shared.css?v=3" />
   <style>
     :root {
       color-scheme: dark;
@@ -72,14 +72,15 @@
     .api-page > .site-footer { margin-top: auto; }
 
     .api-page > header {
-      padding: 1.5rem clamp(16px, 4vw, 32px) 1rem;
+      padding: 1.5rem max(var(--ppx-page-inset), env(safe-area-inset-right, 0px)) 1rem max(var(--ppx-page-inset), env(safe-area-inset-left, 0px));
       border-bottom: 1px solid var(--api-line);
       background: var(--api-bg);
     }
 
     .api-page > header .logo-block {
-      max-width: 56rem;
+      max-width: var(--ppx-content-max);
       margin: 0 auto;
+      width: 100%;
     }
 
     .api-page > header .site-wordmark.site-wordmark-lockup {
@@ -95,10 +96,11 @@
     .api-page > header .header-context-label { color: var(--api-muted); }
 
     .api-main {
-      max-width: 56rem;
+      max-width: var(--ppx-content-max);
       margin: 0 auto;
-      padding: 2.5rem clamp(16px, 4vw, 32px) 4.5rem;
+      padding: 2.5rem var(--ppx-page-inset) 4.5rem;
       width: 100%;
+      box-sizing: border-box;
     }
 
     .api-title {
@@ -353,11 +355,11 @@
       background: var(--api-bg);
       border-top: 1px solid var(--api-line);
       color: var(--api-muted);
-      padding: 1.5rem clamp(16px, 4vw, 32px);
+      padding: 1.5rem var(--ppx-page-inset);
     }
     .api-page > .site-footer .footer-row,
     .api-page > .site-footer .footer-divider {
-      max-width: 56rem;
+      max-width: var(--ppx-content-max);
       margin-left: auto;
       margin-right: auto;
       width: 100%;
