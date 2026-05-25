@@ -57,12 +57,14 @@ body > .site-footer {
   margin-top: auto;
 }
 
+/* Horizontal bounds match .app-dashboard: --ppx-page-inset is the gutter, not padding inside a max-width box. */
 .careers-main {
   width: 100%;
-  max-width: var(--ppx-content-max);
-  margin: 0 auto;
-  padding: 2.75rem var(--ppx-page-inset) 4.5rem;
   box-sizing: border-box;
+  padding-top: 2.75rem;
+  padding-bottom: 4.5rem;
+  padding-left: max(var(--ppx-page-inset), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--ppx-page-inset), env(safe-area-inset-right, 0px));
 }
 
 .careers-title {

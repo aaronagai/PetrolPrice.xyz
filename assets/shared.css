@@ -24,6 +24,14 @@
   }
 }
 
+/* Full-width page column — mirrors .app-dashboard (inset gutters only; no inner max-width). */
+.ppx-page-content {
+  width: 100%;
+  box-sizing: border-box;
+  padding-left: max(var(--ppx-page-inset), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--ppx-page-inset), env(safe-area-inset-right, 0px));
+}
+
 /* ── Add to Home Screen (iOS) ─────────────────────────────────────────────── */
 .a2hs{
   position: fixed;

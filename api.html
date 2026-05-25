@@ -33,7 +33,7 @@
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
   </noscript>
-  <link rel="stylesheet" href="assets/shared.css?v=3" />
+  <link rel="stylesheet" href="assets/shared.css?v=4" />
   <style>
     :root {
       color-scheme: dark;
@@ -96,11 +96,12 @@
     .api-page > header .header-context-label { color: var(--api-muted); }
 
     .api-main {
-      max-width: var(--ppx-content-max);
-      margin: 0 auto;
-      padding: 2.5rem var(--ppx-page-inset) 4.5rem;
       width: 100%;
       box-sizing: border-box;
+      padding-top: 2.5rem;
+      padding-bottom: 4.5rem;
+      padding-left: max(var(--ppx-page-inset), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--ppx-page-inset), env(safe-area-inset-right, 0px));
     }
 
     .api-title {
