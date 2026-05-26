@@ -3996,7 +3996,6 @@ function dashboardBuildNearYouTableRow(e, displayIdx) {
   const textWrap = document.createElement('div');
   textWrap.className = 'app-dashboard-search-suggest-text app-dashboard-near-table-text';
   textWrap.appendChild(dashboardBuildRegionLabelEl(country, region, e.preset));
-  dashboardAppendEnrichedRowFuelSubline(textWrap, e);
   wrap.appendChild(textWrap);
   tdName.appendChild(wrap);
 

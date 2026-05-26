@@ -2184,6 +2184,21 @@
       flex: 1 1 auto;
       min-width: 0;
     }
+    .app-dashboard-near-table-text .app-dashboard-region-country,
+    .app-dashboard-near-table-text .app-dashboard-region-place{
+      font-size: inherit;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .app-dashboard-near-table-text .app-dashboard-region-country{
+      font-weight: 600;
+    }
+    .app-dashboard-near-table-text .app-dashboard-region-place{
+      font-weight: 600;
+    }
+    .app-dashboard-near-table-text .app-dashboard-search-suggest-sub{
+      display: none;
+    }
     .app-dashboard-table{
       width: 100%;
       max-width: 100%;
@@ -2626,6 +2641,11 @@
       }
       .app-dashboard-region-place{
         font-size: 0.8125rem;
+      }
+      .app-dashboard-near-table-text .app-dashboard-region-country,
+      .app-dashboard-near-table-text .app-dashboard-region-place{
+        font-size: inherit;
+        line-height: 1.2;
       }
     }
 
