@@ -162,7 +162,7 @@
          Safari bottom inset unless the shell paints the same white as the table. */
       --ppx-dashboard-canvas: #ffffff;
       background: var(--ppx-dashboard-canvas);
-      --ppx-safari-bottom-inset: 60px;
+      --ppx-safari-bottom-inset: 0px;
     }
     @media (prefers-color-scheme: dark) {
       html:has(body.ppx-shell--dashboard){
@@ -1668,7 +1668,7 @@
     .app-dashboard .site-footer--dashboard{
       flex-shrink: 0;
       margin-top: 8px;
-      padding: 32px var(--ppx-dsh-page-inset) max(32px, calc(20px + env(safe-area-inset-bottom, 0px)));
+      padding: 32px var(--ppx-dsh-page-inset) max(24px, env(safe-area-inset-bottom, 0px));
       padding-left: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
       padding-right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
       background: var(--bg);
@@ -1677,25 +1677,21 @@
     }
     body.ppx-shell--dashboard .app-dashboard.app-dashboard--page{
       background: var(--ppx-dashboard-canvas, var(--bg, #ffffff));
-      scroll-padding-bottom: max(48px, calc(24px + env(safe-area-inset-bottom, 0px)));
+      scroll-padding-bottom: max(
+        env(safe-area-inset-bottom, 0px),
+        var(--ppx-safari-bottom-inset, 0px)
+      );
     }
-    /* Mobile Safari: white scroll tail so content extends behind the floating URL bar
-       (html/body grey --bg must not show through this spacer). */
+    /* Mobile Safari: white scroll tail behind the floating URL bar only (measured via JS).
+       No extra safe-area stack — footer already clears the home indicator. */
     @media (max-width: 639px) {
       body.ppx-shell--dashboard .app-dashboard-scroll::after{
         content: "";
         display: block;
         flex-shrink: 0;
-        height: calc(
-          var(--ppx-safari-bottom-inset, 60px) + env(safe-area-inset-bottom, 0px) + 16px
-        );
+        height: var(--ppx-safari-bottom-inset, 0px);
         background: var(--ppx-dashboard-canvas, var(--bg, #ffffff));
         pointer-events: none;
-      }
-      body.ppx-shell--dashboard .app-dashboard.app-dashboard--page{
-        scroll-padding-bottom: calc(
-          var(--ppx-safari-bottom-inset, 60px) + env(safe-area-inset-bottom, 0px) + 16px
-        );
       }
     }
     @supports (padding: env(safe-area-inset-bottom)) {

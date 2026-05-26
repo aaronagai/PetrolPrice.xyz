@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" /></noscript>
   <link rel="preload" href="/assets/shared.min.css?v=259" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=278" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=279" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -267,7 +267,7 @@
       box-sizing: border-box;
       width: 100%;
       margin-top: 8px;
-      padding: 32px var(--ppx-dsh-page-inset) max(32px, calc(20px + env(safe-area-inset-bottom, 0px)));
+      padding: 32px var(--ppx-dsh-page-inset) max(24px, env(safe-area-inset-bottom, 0px));
       background: var(--ppx-bg);
     }
     .site-footer--dashboard .footer-row {
@@ -378,8 +378,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=278" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=278" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=279" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=279" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -1047,8 +1047,7 @@
         }
         var lvh = readLvhPx();
         if (lvh > layoutH + 1) inset = Math.max(inset, lvh - layoutH);
-        if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) inset = Math.max(inset, 52);
-        root.style.setProperty('--ppx-safari-bottom-inset', Math.round(inset) + 'px');
+        root.style.setProperty('--ppx-safari-bottom-inset', Math.round(Math.max(0, inset)) + 'px');
       }
       window.__ppxSyncSafariViewport = syncPpxSafariViewport;
       syncPpxSafariViewport();
