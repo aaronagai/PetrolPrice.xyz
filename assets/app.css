@@ -2071,7 +2071,7 @@
       justify-content: flex-start;
       text-align: left;
     }
-    /* Carousell-style fuel tier tabs: text-only, scrollable, animated underline. */
+    /* Carousell-style fuel tier tabs: text-only, scrollable. */
     .app-dashboard-fuel-tabs{
       position: relative;
       display: flex;
@@ -2127,22 +2127,7 @@
       font-weight: 600;
     }
     .app-dashboard-fuel-tabs-indicator{
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      height: 2px;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--text) 88%, transparent);
-      pointer-events: none;
-      transform: translateX(0);
-      transition:
-        transform 0.28s cubic-bezier(0.33, 1, 0.68, 1),
-        width 0.28s cubic-bezier(0.33, 1, 0.68, 1),
-        opacity 0.18s ease;
-      will-change: transform, width;
-    }
-    .app-dashboard-fuel-tabs-indicator[hidden]{
-      opacity: 0;
+      display: none;
     }
     .app-dashboard-country-trigger.app-dashboard-country-tabs-trigger{
       position: relative;
