@@ -2040,7 +2040,7 @@
       display: flex;
       flex: 1 1 auto;
       align-items: center;
-      gap: clamp(18px, 4vw, 26px);
+      gap: clamp(12px, 3vw, 18px);
       min-width: 0;
       padding: 2px 2px 0;
       overflow-x: auto;
