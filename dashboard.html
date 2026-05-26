@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" /></noscript>
   <link rel="preload" href="/assets/shared.min.css?v=259" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=276" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=277" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -59,24 +59,9 @@
       --ppx-dsh-toolbar-block: 66px;
       --ppx-dsh-table-thead-h: 34px;
       --ppx-dsh-visible-rows: 10;
-      --ppx-dsh-table-rows-est: 170;
       --ppx-dsh-foot-reserved-h: calc(2 * 1.35em);
-      --ppx-dsh-footer-reserved-h: 160px;
-      --ppx-dsh-status-block: calc(12px + var(--ppx-dsh-foot-reserved-h));
-      --ppx-dsh-footer-block: calc(8px + var(--ppx-dsh-footer-reserved-h));
-      --ppx-dsh-table-outer-min-h-full: calc(var(--ppx-dsh-table-thead-h) + var(--ppx-dsh-table-rows-est) * var(--ppx-dsh-row-min-h));
-      --ppx-dsh-table-outer-min-h-viewport: calc(
-        100dvh
-        - var(--ppx-top-chrome-block)
-        - var(--ppx-dsh-carousel-block)
-        - var(--ppx-dsh-search-block)
-        - var(--ppx-dsh-toolbar-block)
-        - var(--ppx-dsh-status-block)
-        - var(--ppx-dsh-footer-block)
-      );
-      --ppx-dsh-table-outer-min-h: max(
-        var(--ppx-dsh-table-outer-min-h-full),
-        var(--ppx-dsh-table-outer-min-h-viewport)
+      --ppx-dsh-table-outer-min-h: calc(
+        var(--ppx-dsh-table-thead-h) + var(--ppx-dsh-visible-rows) * var(--ppx-dsh-row-min-h)
       );
     }
     @media (min-width: 640px) {
@@ -284,12 +269,6 @@
       margin-top: 8px;
       padding: 32px var(--ppx-dsh-page-inset) max(32px, calc(20px + env(safe-area-inset-bottom, 0px)));
       background: var(--ppx-bg);
-      min-height: var(--ppx-dsh-footer-reserved-h);
-    }
-    @media (min-width: 640px) {
-      .site-footer.site-footer--dashboard {
-        height: var(--ppx-dsh-footer-reserved-h);
-      }
     }
     .site-footer--dashboard .footer-row {
       display: flex;
@@ -399,8 +378,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=276" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=276" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=277" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=277" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -552,7 +531,7 @@
               aria-expanded="false"
               aria-label="Petrol type"
             >
-              <span class="app-dashboard-fuel-trigger-label">Mid-grade (92-95)</span>
+              <span class="app-dashboard-fuel-trigger-label">Regular (93-95)</span>
             </button>
           </div>
         </div>
@@ -831,8 +810,8 @@
         <h2 id="app-dashboard-fuel-sheet-title" class="app-dashboard-fuel-sheet-title app-dashboard-bottom-sheet-title">Petrol type</h2>
         <div id="app-dashboard-fuel-menu" class="app-dashboard-fuel-sheet-list app-dashboard-bottom-sheet-list" role="listbox" aria-labelledby="app-dashboard-fuel-sheet-title">
           <button type="button" role="option" class="app-dashboard-fuel-option" data-fuel="all">All types</button>
-          <button type="button" role="option" class="app-dashboard-fuel-option" data-fuel="entry">Entry (90-91)</button>
-          <button type="button" role="option" class="app-dashboard-fuel-option" data-fuel="mid">Mid-grade (92-95)</button>
+          <button type="button" role="option" class="app-dashboard-fuel-option" data-fuel="entry">Entry (87-92)</button>
+          <button type="button" role="option" class="app-dashboard-fuel-option" data-fuel="mid">Regular (93-95)</button>
           <button type="button" role="option" class="app-dashboard-fuel-option" data-fuel="premium">Premium (97+)</button>
           <button type="button" role="option" class="app-dashboard-fuel-option" data-fuel="diesel">Diesel</button>
         </div>
@@ -1066,7 +1045,7 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets16"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets17"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=226"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=227"></script>
   <script defer src="assets/app-settings.min.js?v=126"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {

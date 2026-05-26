@@ -1379,27 +1379,13 @@
       --ppx-dsh-near-you-list-h: calc(3 * var(--ppx-dsh-near-you-item-h) + 4px);
       --ppx-dsh-table-thead-h: 34px;
       --ppx-dsh-visible-rows: 10;
-      --ppx-dsh-table-rows-est: 170;
       --ppx-dsh-carousel-block: calc(12px + var(--ppx-dsh-carousel-reserved-h) + 4px);
       --ppx-dsh-search-block: 52px;
       --ppx-dsh-toolbar-block: 66px;
       --ppx-dsh-foot-reserved-h: calc(2 * 1.35em);
-      --ppx-dsh-footer-reserved-h: 160px;
-      --ppx-dsh-status-block: calc(12px + var(--ppx-dsh-foot-reserved-h));
-      --ppx-dsh-footer-block: calc(8px + var(--ppx-dsh-footer-reserved-h));
-      --ppx-dsh-table-outer-min-h-full: calc(var(--ppx-dsh-table-thead-h) + var(--ppx-dsh-table-rows-est) * var(--ppx-dsh-row-min-h));
-      --ppx-dsh-table-outer-min-h-viewport: calc(
-        100dvh
-        - var(--ppx-top-chrome-block)
-        - var(--ppx-dsh-carousel-block)
-        - var(--ppx-dsh-search-block)
-        - var(--ppx-dsh-toolbar-block)
-        - var(--ppx-dsh-status-block)
-        - var(--ppx-dsh-footer-block)
-      );
-      --ppx-dsh-table-outer-min-h: max(
-        var(--ppx-dsh-table-outer-min-h-full),
-        var(--ppx-dsh-table-outer-min-h-viewport)
+      /* Skeleton/CLS reserve only — not viewport fill (footer is in document flow on dashboard.html). */
+      --ppx-dsh-table-outer-min-h: calc(
+        var(--ppx-dsh-table-thead-h) + var(--ppx-dsh-visible-rows) * var(--ppx-dsh-row-min-h)
       );
       position: fixed;
       inset: 0;
@@ -1684,13 +1670,7 @@
       padding-right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
       background: var(--bg);
       box-sizing: border-box;
-      min-height: var(--ppx-dsh-footer-reserved-h);
       --footer-rule: color-mix(in srgb, var(--line) 72%, var(--bg));
-    }
-    @media (min-width: 640px) {
-      .app-dashboard .site-footer--dashboard{
-        height: var(--ppx-dsh-footer-reserved-h);
-      }
     }
     body.ppx-shell--dashboard .app-dashboard.app-dashboard--page{
       background: var(--ppx-dashboard-canvas, var(--bg, #ffffff));
