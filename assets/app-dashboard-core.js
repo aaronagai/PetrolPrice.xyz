@@ -931,6 +931,20 @@ const DASHBOARD_FUEL_DISPLAY_LABELS = {
   diesel: 'Diesel',
 };
 
+/** Short tier labels for country detail highlight rows (not table/search/toolbar). */
+const DASHBOARD_DETAIL_FUEL_LABELS = Object.freeze({
+  entry: 'Entry',
+  mid: 'Regular',
+  premium: 'Premium',
+  diesel: 'Diesel',
+  premium_diesel: 'Diesel',
+  my_budi95: 'Entry',
+});
+
+function dashboardDetailFuelLabel(preset) {
+  return DASHBOARD_DETAIL_FUEL_LABELS[preset] || '';
+}
+
 /** Petrol tiers expanded when fuel = `all` (order matches sheet option list below `all`).
  * `premium_diesel` is an internal-only preset for countries with a second diesel tier
  * (e.g. Brunei V-Power Diesel); rows without a matching column get filtered by the spot check. */
@@ -2603,6 +2617,7 @@ function wireAppDashboardFuelSelect() {
   const labelEl = wrap && wrap.querySelector('.app-dashboard-fuel-trigger-label');
   if (!wrap || !trigger || !sheet || !backdrop || !menu || !labelEl || _dashboardFuelBound) return;
   _dashboardFuelBound = true;
+  dashboardDecorateFuelFilterOptions(menu);
 
   function applyFuels(modes) {
     const arr = Array.isArray(modes) ? modes : [];
@@ -2611,8 +2626,7 @@ function wireAppDashboardFuelSelect() {
     if (uniq.includes('all')) uniq = ['all'];
     if (!uniq.length) uniq = [...DASHBOARD_DEFAULT_FUEL_PRESETS];
     wrap.setAttribute('data-fuels', uniq.join(','));
-    labelEl.textContent =
-      uniq.length === 1 ? (DASHBOARD_FUEL_DISPLAY_LABELS[uniq[0]] || uniq[0]) : `${uniq.length} types`;
+    dashboardSyncFuelTriggerDisplay(trigger, uniq);
     persistDashboardFuelPresets(uniq);
     try {
       localStorage.removeItem('app_dashboard_fuel');
@@ -4513,12 +4527,13 @@ function dashboardResetToDefaults() {
   }
 
   const fuelWrap = getDashboardFuelSelectEl();
-  const fuelLabelEl = fuelWrap && fuelWrap.querySelector('.app-dashboard-fuel-trigger-label');
+  const fuelTrigger = document.getElementById('app-dashboard-fuel-trigger');
   const fuelMenu = document.getElementById('app-dashboard-fuel-menu');
   const fuelPresets = [...DASHBOARD_DEFAULT_FUEL_PRESETS];
-  if (fuelWrap && fuelLabelEl) {
+  if (fuelMenu) dashboardDecorateFuelFilterOptions(fuelMenu);
+  if (fuelWrap && fuelTrigger) {
     fuelWrap.setAttribute('data-fuels', fuelPresets.join(','));
-    fuelLabelEl.textContent = DASHBOARD_FUEL_DISPLAY_LABELS[fuelPresets[0]] || fuelPresets[0];
+    dashboardSyncFuelTriggerDisplay(fuelTrigger, fuelPresets);
     persistDashboardFuelPresets(fuelPresets);
   }
   if (fuelMenu) {
@@ -5492,6 +5507,66 @@ function dashboardFuelCheckmarkAlt(preset) {
   return DASHBOARD_FUEL_DISPLAY_LABELS[preset] || DASHBOARD_FUEL_STATUS_LABELS[preset] || String(preset);
 }
 
+/** Coloured tier icon from `/assets/checkmarks/` (filter rows ~18px, region labels 20px). */
+function dashboardCreateFuelCheckmarkEl(preset, sizePx) {
+  const ckSrc = dashboardFuelCheckmarkSrc(preset);
+  if (!ckSrc) return null;
+  const size = sizePx == null || !Number.isFinite(Number(sizePx)) ? 20 : Number(sizePx);
+  const ck = document.createElement('img');
+  ck.className = 'app-dashboard-fuel-checkmark';
+  ck.src = ckSrc;
+  ck.alt = dashboardFuelCheckmarkAlt(preset);
+  ck.width = size;
+  ck.height = size;
+  ck.decoding = 'async';
+  ck.loading = 'lazy';
+  return ck;
+}
+
+function dashboardDecorateFuelFilterOptions(menu) {
+  const root = menu || document.getElementById('app-dashboard-fuel-menu');
+  if (!root) return;
+  root.querySelectorAll('.app-dashboard-fuel-option').forEach(function (btn) {
+    if (btn.dataset.ppxFuelDecorated === '1') return;
+    const raw = btn.getAttribute('data-fuel');
+    const v = raw != null ? String(raw).trim() : '';
+    const labelText =
+      DASHBOARD_FUEL_DISPLAY_LABELS[v] || (btn.textContent || '').trim();
+    btn.textContent = '';
+    const label = document.createElement('span');
+    label.className = 'app-dashboard-fuel-option-label';
+    label.textContent = labelText;
+    const ck = dashboardCreateFuelCheckmarkEl(v, 18);
+    if (ck) {
+      ck.classList.add('app-dashboard-fuel-option-checkmark');
+      btn.appendChild(ck);
+    }
+    btn.appendChild(label);
+    btn.dataset.ppxFuelDecorated = '1';
+  });
+}
+
+function dashboardSyncFuelTriggerDisplay(trigger, presets) {
+  const labelEl =
+    trigger && trigger.querySelector && trigger.querySelector('.app-dashboard-fuel-trigger-label');
+  if (!trigger || !labelEl) return;
+  const existing = trigger.querySelector('.app-dashboard-fuel-trigger-checkmark');
+  if (existing) existing.remove();
+  const arr = Array.isArray(presets) ? presets : [];
+  if (arr.length === 1) {
+    labelEl.textContent = DASHBOARD_FUEL_DISPLAY_LABELS[arr[0]] || arr[0];
+  } else {
+    labelEl.textContent = `${arr.length} types`;
+  }
+  if (arr.length === 1 && arr[0] !== 'all') {
+    const ck = dashboardCreateFuelCheckmarkEl(arr[0], 18);
+    if (ck) {
+      ck.classList.add('app-dashboard-fuel-trigger-checkmark');
+      trigger.insertBefore(ck, labelEl);
+    }
+  }
+}
+
 function dashboardBuildRegionLabelEl(country, region, preset) {
   const wrap = document.createElement('div');
   wrap.className = 'app-dashboard-region-label';
@@ -5504,18 +5579,8 @@ function dashboardBuildRegionLabelEl(country, region, preset) {
   regionEl.className = 'app-dashboard-region-place';
   regionEl.textContent = region || '';
   placeRow.appendChild(regionEl);
-  const ckSrc = dashboardFuelCheckmarkSrc(preset);
-  if (ckSrc) {
-    const ck = document.createElement('img');
-    ck.className = 'app-dashboard-fuel-checkmark';
-    ck.src = ckSrc;
-    ck.alt = dashboardFuelCheckmarkAlt(preset);
-    ck.width = 20;
-    ck.height = 20;
-    ck.decoding = 'async';
-    ck.loading = 'lazy';
-    placeRow.appendChild(ck);
-  }
+  const ck = dashboardCreateFuelCheckmarkEl(preset, 20);
+  if (ck) placeRow.appendChild(ck);
   wrap.appendChild(countryEl);
   wrap.appendChild(placeRow);
   return wrap;
