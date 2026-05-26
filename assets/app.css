@@ -2045,6 +2045,11 @@
       max-width: 100%;
       box-sizing: border-box;
     }
+    .app-dashboard-fuel-tabs .app-dashboard-country-dropdown{
+      flex: 0 0 auto;
+      width: auto;
+      max-width: none;
+    }
     .app-dashboard-sort-trigger,
     .app-dashboard-country-trigger{
       margin: 0;
