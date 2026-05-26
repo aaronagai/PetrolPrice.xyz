@@ -1171,20 +1171,20 @@ function dashboardDetailHighlightSpec(row) {
   if (cid === 458) {
     const isEast = row.myRegion === 'SabahSarawak';
     const dieselKey = isEast ? 'diesel_eastmsia' : 'diesel';
-    const dieselLabel = isEast ? 'Diesel (East MY)' : 'Diesel';
+    const dieselLabel = dashboardDetailFuelLabel('diesel');
     return {
       title: isEast ? 'East Malaysia' : 'Semenanjung',
       countryName: cname,
       fuels: [
-        { label: 'BUDI95', key: 'ron95_budi95', sym: 'MYR', dec: 2 },
-        { label: 'RON95', key: 'ron95', sym: 'MYR', dec: 2 },
-        { label: 'RON97', key: 'ron97', sym: 'MYR', dec: 2 },
+        { label: dashboardDetailFuelLabel('my_budi95'), key: 'ron95_budi95', sym: 'MYR', dec: 2 },
+        { label: dashboardDetailFuelLabel('mid'), key: 'ron95', sym: 'MYR', dec: 2 },
+        { label: dashboardDetailFuelLabel('premium'), key: 'ron97', sym: 'MYR', dec: 2 },
         { label: dieselLabel, key: dieselKey, sym: 'MYR', dec: 2 },
       ],
       chartKeys: [
-        { key: 'ron95_budi95', label: 'BUDI95', color: '#9333ea' },
-        { key: 'ron95', label: 'RON95', color: '#fbbf24' },
-        { key: 'ron97', label: 'RON97', color: '#16a34a' },
+        { key: 'ron95_budi95', label: dashboardDetailFuelLabel('my_budi95'), color: '#9333ea' },
+        { key: 'ron95', label: dashboardDetailFuelLabel('mid'), color: '#fbbf24' },
+        { key: 'ron97', label: dashboardDetailFuelLabel('premium'), color: '#16a34a' },
         { key: dieselKey, label: dieselLabel, color: cssVar('--chart-line-muted', '#111827') },
       ],
     };
@@ -1196,16 +1196,16 @@ function dashboardDetailHighlightSpec(row) {
       title: prov,
       countryName: cname,
       fuels: [
-        { label: 'RON92', key: 'ron92', sym: 'SGD', dec: 2 },
-        { label: 'RON95', key: 'ron95', sym: 'SGD', dec: 2 },
-        { label: 'RON98', key: 'ron98', sym: 'SGD', dec: 2 },
-        { label: 'Diesel', key: 'diesel', sym: 'SGD', dec: 2 },
+        { label: dashboardDetailFuelLabel('entry'), key: 'ron92', sym: 'SGD', dec: 2 },
+        { label: dashboardDetailFuelLabel('mid'), key: 'ron95', sym: 'SGD', dec: 2 },
+        { label: dashboardDetailFuelLabel('premium'), key: 'ron98', sym: 'SGD', dec: 2 },
+        { label: dashboardDetailFuelLabel('diesel'), key: 'diesel', sym: 'SGD', dec: 2 },
       ],
       chartKeys: [
-        { key: 'ron92', label: 'RON92' },
-        { key: 'ron95', label: 'RON95' },
-        { key: 'ron98', label: 'RON98' },
-        { key: 'diesel', label: 'Diesel' },
+        { key: 'ron92', label: dashboardDetailFuelLabel('entry') },
+        { key: 'ron95', label: dashboardDetailFuelLabel('mid') },
+        { key: 'ron98', label: dashboardDetailFuelLabel('premium') },
+        { key: 'diesel', label: dashboardDetailFuelLabel('diesel') },
       ],
     };
   }
@@ -1217,11 +1217,18 @@ function dashboardDetailHighlightSpec(row) {
       { key: 'premium_petrol', label: 'Premium petrol' },
       { key: 'diesel', label: 'Diesel' },
     ];
+    const hkDetailPreset = { standard_petrol: 'entry', premium_petrol: 'premium', diesel: 'diesel' };
     return {
       title: prov,
       countryName: cname,
-      fuels: vf.map(function (f) { return { label: f.label, key: f.key, sym: 'HKD', dec: 2 }; }),
-      chartKeys: vf.map(function (f) { return { key: f.key, label: f.label }; }),
+      fuels: vf.map(function (f) {
+        const preset = hkDetailPreset[f.key] || 'mid';
+        return { label: dashboardDetailFuelLabel(preset), key: f.key, sym: 'HKD', dec: 2 };
+      }),
+      chartKeys: vf.map(function (f) {
+        const preset = hkDetailPreset[f.key] || 'mid';
+        return { key: f.key, label: dashboardDetailFuelLabel(preset) };
+      }),
     };
   }
 
@@ -1231,7 +1238,7 @@ function dashboardDetailHighlightSpec(row) {
   presets.forEach(function (p) {
     const meta = dashboardFuelMetaForRow(row, p);
     if (!meta || meta.key === '__none__') return;
-    const label = dashboardFuelTypeShortLabel(meta.key, cid) || p;
+    const label = dashboardDetailFuelLabel(p);
     fuels.push({ label: label, key: meta.key, sym: meta.sym, dec: meta.dec });
     chartKeys.push({ key: meta.key, label: label });
   });
