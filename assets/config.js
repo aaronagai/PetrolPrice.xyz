@@ -1,10 +1,8 @@
 /* Shared constants — loaded by index.html, terminal.html, app.html */
 
 /**
- * Map app (`app.html`) sunset: hide from nav, redirects, and marketing links.
- * The file stays in the repo for dashboard detail iframes (`app.html?cards=1&country=…`).
+ * Legacy map app (`app.html`) is still served at `/app` for bookmarks; primary UI is `dashboard.html`.
  */
-const PPX_MAP_APP_SUNSET = true;
 
 /**
  * Apple MapKit JS JWT (see https://developer.apple.com/documentation/mapkitjs/creating-a-maps-token).

@@ -134,9 +134,6 @@
         );
       }
     }
-    body.ppx-shell:has(.app-liquid-nav:not([hidden])){
-      --ppx-bottom-chrome-block: calc(92px + env(safe-area-inset-bottom, 0px));
-    }
     /*
      * Standalone dashboard (iPhone Safari): page fills the *large* viewport (100lvh) so
      * content extends behind the floating Safari URL bar. Scroll-padding keeps the last
@@ -632,365 +629,11 @@
       }
     }
 
-    /*
-     * Cross-document view transitions (Chrome 126+): same-named nav is morphed between
-     * app.html and dashboard.html so the bar appears to stay put on in-app navigations.
-     */
+    /* Cross-document view transitions (Chrome 126+). */
     @view-transition {
       navigation: auto;
     }
 
-    /*
-     * Bottom tab bar (flush to viewport bottom): bar fill matches page (--bg), separated from
-     * content by a hairline top border; soft downward shadow only (no upward “lift” shadow).
-     * Inactive tabs use outline icons; active (and drag-preview) uses orange label + filled icon,
-     * no decorative underline/glow. Tokens: --liquid-nav-* on .app-liquid-nav; dark overrides in
-     * prefers-color-scheme only (no data-theme toggle in app). Drag hit-testing stays on
-     * .app-liquid-nav__pill.
-     */
-    .app-liquid-nav{
-      view-transition-name: app-liquid-nav;
-      /* Light: same surface as body; icons/hover use --text-derived tokens (not on-charcoal). */
-      --liquid-nav-bar: var(--bg);
-      --liquid-nav-bar-keyline: var(--hairline);
-      --liquid-nav-bar-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
-      /* Muted copy on bar (reserved); tab labels are sr-hidden until active. */
-      --liquid-nav-on-bar-fg-muted: var(--muted);
-      --liquid-nav-on-bar-icon: color-mix(in srgb, var(--text) 88%, transparent);
-      --liquid-nav-icon-inactive: var(--icon-fg);
-      --liquid-nav-hover-bg: var(--menu-hover);
-      --liquid-nav-press-bg: rgba(0, 0, 0, 0.08);
-      --liquid-nav-search-hover-bg: rgba(0, 0, 0, 0.08);
-      --liquid-nav-search-hover-fg: var(--text);
-      --liquid-nav-search-press-bg: rgba(0, 0, 0, 0.06);
-      --liquid-nav-focus-ring: color-mix(in srgb, var(--text) 38%, transparent);
-      --liquid-nav-search-focus-ring: color-mix(in srgb, var(--text) 48%, transparent);
-      --liquid-nav-active-fg: var(--orange);
-      --liquid-nav-active-icon: var(--orange);
-      /* Height of the fixed bar stack (icons + bar padding + home indicator). */
-      --app-liquid-nav-clearance: var(--ppx-bottom-chrome-block);
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      /* Above .app-dashboard (120) and above pull-up sheets (200); below export modal (250). */
-      z-index: 220;
-      pointer-events: none;
-      padding: 0;
-    }
-    .app-liquid-nav:not([hidden]){
-      display: block;
-    }
-    .app-liquid-nav[hidden]{
-      display: none !important;
-    }
-    .app-liquid-nav__bar{
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: center;
-      gap: 20px;
-      width: 100%;
-      max-width: none;
-      pointer-events: auto;
-      padding:
-        6px
-        max(12px, env(safe-area-inset-right, 0px))
-        max(10px, env(safe-area-inset-bottom, 0px))
-        max(12px, env(safe-area-inset-left, 0px));
-      border-radius: 0;
-      background: var(--liquid-nav-bar);
-      border: none;
-      border-top: 1px solid var(--liquid-nav-bar-keyline);
-      box-shadow: var(--liquid-nav-bar-shadow);
-      touch-action: manipulation;
-    }
-    .app-liquid-nav__pill{
-      /* Flatten Map + Dashboard into the bar flex row; bar uses centered layout + gap
-         so controls stay grouped on wide phones (pill stays display:contents for drag rects). */
-      display: contents;
-      position: relative;
-      isolation: isolate;
-      pointer-events: auto;
-      touch-action: manipulation;
-      padding: 0;
-      margin: 0;
-      border-radius: 100vmax;
-      border: none;
-      background: transparent;
-      box-shadow: none;
-      max-width: none;
-      width: auto;
-      min-height: 0;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-    .app-liquid-nav__pill::before,
-    .app-liquid-nav__pill::after{
-      content: none;
-    }
-    .app-liquid-nav__search{
-      flex: 0 0 auto;
-      width: 44px;
-      min-width: 44px;
-      height: 44px;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      margin: 0;
-      border: none;
-      border-radius: 100vmax;
-      background: transparent;
-      color: var(--liquid-nav-icon-inactive);
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      appearance: none;
-      -webkit-appearance: none;
-      touch-action: manipulation;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      box-shadow: none;
-      transition: background 0.18s ease, color 0.16s ease, transform 0.12s ease;
-    }
-    .app-liquid-nav__search:hover{
-      background: var(--liquid-nav-search-hover-bg);
-      color: var(--liquid-nav-search-hover-fg);
-    }
-    .app-liquid-nav__search:active{
-      transform: scale(0.94);
-      background: var(--liquid-nav-search-press-bg);
-    }
-    .app-liquid-nav__search:focus-visible{
-      outline: 2px solid var(--liquid-nav-search-focus-ring);
-      outline-offset: 2px;
-    }
-    .app-liquid-nav__search .app-liquid-nav__icon{
-      color: var(--liquid-nav-icon-inactive);
-    }
-    a.app-liquid-nav__item:visited{
-      color: inherit;
-    }
-    a.app-liquid-nav__item--active:visited{
-      color: var(--liquid-nav-active-fg);
-    }
-    .app-liquid-nav__item{
-      position: relative;
-      z-index: 2;
-      flex: 0 0 auto;
-      min-width: 0;
-      min-height: 44px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      padding: 6px 12px 5px;
-      margin: 0;
-      border: none;
-      border-radius: 100vmax;
-      background: transparent;
-      color: var(--liquid-nav-on-bar-fg-muted);
-      font-family: var(--font);
-      font-size: 0.62rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      line-height: 1.1;
-      text-decoration: none;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      appearance: none;
-      -webkit-appearance: none;
-      transition:
-        background 0.2s ease,
-        box-shadow 0.2s ease,
-        color 0.18s ease,
-        transform 0.12s ease;
-    }
-    .app-liquid-nav__item:hover:not(.app-liquid-nav__item--active):not(.app-liquid-nav__item--sliding-hover){
-      background: var(--liquid-nav-hover-bg);
-    }
-    .app-liquid-nav__item:active:not(.app-liquid-nav__item--active):not(.app-liquid-nav__item--sliding-hover){
-      transform: scale(0.97);
-      background: var(--liquid-nav-press-bg);
-    }
-    .app-liquid-nav__icon-wrap{
-      position: relative;
-      display: block;
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
-    }
-    .app-liquid-nav__icon{
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      width: 21px;
-      height: 21px;
-      display: block;
-      color: var(--liquid-nav-icon-inactive);
-      pointer-events: none;
-    }
-    .app-liquid-nav__icon--strong{
-      display: none;
-      color: var(--liquid-nav-active-icon);
-    }
-    .app-liquid-nav__item--active .app-liquid-nav__icon--muted,
-    .app-liquid-nav__item--sliding-hover .app-liquid-nav__icon--muted{
-      display: none;
-    }
-    .app-liquid-nav__item--active .app-liquid-nav__icon--strong,
-    .app-liquid-nav__item--sliding-hover .app-liquid-nav__icon--strong{
-      display: block;
-    }
-    .app-liquid-nav__label{
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .app-liquid-nav__item:not(.app-liquid-nav__item--active):not(.app-liquid-nav__item--sliding-hover) .app-liquid-nav__label{
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-    .app-liquid-nav__item--active,
-    .app-liquid-nav__item--sliding-hover{
-      background-color: transparent;
-      color: var(--liquid-nav-active-fg);
-      font-weight: 600;
-      box-shadow: none;
-    }
-    .app-liquid-nav__item--active .app-liquid-nav__icon--muted,
-    .app-liquid-nav__item--active .app-liquid-nav__icon--strong,
-    .app-liquid-nav__item--sliding-hover .app-liquid-nav__icon--muted,
-    .app-liquid-nav__item--sliding-hover .app-liquid-nav__icon--strong{
-      color: var(--liquid-nav-active-icon);
-    }
-    .app-liquid-nav__pill.app-liquid-nav__pill--dragging{
-      -webkit-user-select: none;
-      user-select: none;
-    }
-    .app-liquid-nav__pill.app-liquid-nav__pill--dragging > .app-liquid-nav__item{
-      opacity: 0.38;
-      transition: opacity 0.06s ease;
-    }
-    .app-liquid-nav__pill.app-liquid-nav__pill--dragging > .app-liquid-nav__item.app-liquid-nav__item--sliding-hover{
-      opacity: 1;
-    }
-    .app-liquid-nav__item:focus-visible{
-      outline: 2px solid var(--liquid-nav-focus-ring);
-      outline-offset: 3px;
-    }
-    .app-liquid-nav__item--active:focus-visible,
-    .app-liquid-nav__item--sliding-hover:focus-visible{
-      outline: 2px solid color-mix(in srgb, var(--orange) 65%, transparent);
-      outline-offset: 2px;
-    }
-    @media (prefers-color-scheme: dark) {
-      .app-liquid-nav{
-        /* Same fill as body --bg; hairline + mild downward shadow only. */
-        --liquid-nav-bar: var(--bg);
-        --liquid-nav-bar-keyline: var(--hairline);
-        --liquid-nav-bar-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
-        --liquid-nav-on-bar-fg-muted: var(--muted);
-        --liquid-nav-on-bar-icon: color-mix(in srgb, var(--text) 90%, transparent);
-        --liquid-nav-icon-inactive: var(--icon-fg);
-        --liquid-nav-hover-bg: var(--menu-hover);
-        --liquid-nav-press-bg: rgba(255, 255, 255, 0.1);
-        --liquid-nav-search-hover-bg: rgba(255, 255, 255, 0.12);
-        --liquid-nav-search-hover-fg: var(--text);
-        --liquid-nav-search-press-bg: rgba(255, 255, 255, 0.08);
-        --liquid-nav-focus-ring: color-mix(in srgb, var(--text) 55%, transparent);
-        --liquid-nav-search-focus-ring: color-mix(in srgb, var(--text) 62%, transparent);
-      }
-    }
-    @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))){
-      .app-liquid-nav__bar{
-        background: var(--liquid-nav-bar);
-      }
-    }
-    body.ppx-shell:has(.app-liquid-nav:not([hidden])) .app-dashboard-scroll{
-      /* Flush bar (~56px row) + bar vertical padding + home indicator inset (also inside the bar). */
-      padding-bottom: max(16px, calc(80px + env(safe-area-inset-bottom, 0px)));
-    }
-    /* Map price/details pull-up: nav (z-index 220) stacks above the sheet (z-index 20).
-       Reserve a bottom band inside the card so highlights/chart never sit under the bar. */
-    body.ppx-shell:has(.app-liquid-nav:not([hidden])):not(.app-cards-only) .app--map > .sheet{
-      padding-bottom: var(--app-liquid-nav-clearance);
-    }
-    body.ppx-shell:has(.app-liquid-nav:not([hidden])):not(.app-cards-only) .app--map > .sheet .sheet-scroll{
-      padding-bottom: max(
-        28px,
-        calc(16px + var(--sheet-bottom-extra-deadspace))
-      );
-    }
-
-    /* Bottom sheet — three stops: ~¼, ~½, expanded; inner scroll only at expanded (full) height */
-    /* Cards-only embed mode (?cards=1) — used by the dashboard row pull-up to iframe just the details sheet. */
-    html.app-cards-only-root,
-    html.app-cards-only-root body{
-      background: transparent !important;
-    }
-    html.app-cards-only-root body{
-      overflow: visible !important;
-    }
-    body.app-cards-only .map,
-    body.app-cards-only .topbar,
-    body.app-cards-only .app-map-top,
-    body.app-cards-only .app-liquid-nav,
-    body.app-cards-only #app-settings-sheet,
-    body.app-cards-only #sg-provider-menu,
-    body.app-cards-only #hk-provider-menu,
-    body.app-cards-only #app-dashboard{
-      display: none !important;
-    }
-    body.app-cards-only .app.app--map{
-      position: static;
-      height: auto;
-      min-height: 100%;
-    }
-    body.app-cards-only .sheet{
-      position: static;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      max-width: 100%;
-      height: 100dvh;
-      max-height: 100dvh;
-      border-radius: 0;
-      border: none;
-      box-shadow: none;
-      /* Stay transparent so the parent dashboard's frosted panel shows through. */
-      background: transparent !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
-    body.app-cards-only .grab{
-      display: none;
-    }
-    body.app-cards-only .sheet-scroll{
-      overflow-y: auto !important;
-      overflow-x: hidden !important;
-      overscroll-behavior-y: contain;
-      -webkit-overflow-scrolling: touch;
-      /* Modest padding inside the iframe scroll. The dashboard panel reserves
-         clearance for the bottom nav so the chart card never lives under it. */
-      padding-bottom: 28px !important;
-      margin-bottom: 0 !important;
-    }
-    body.app-cards-only .sheet-region-sticky{
-      padding-top: 18px;
-    }
     .sheet{
       /* Horizontal rhythm: sticky headline + .sheet-scroll + .card .pad must match (inherited by children). */
       /* Extra empty band inside the card below the last card (scroll + margin below scroller). */
@@ -1692,7 +1335,7 @@
     }
     @supports (padding: env(safe-area-inset-bottom)) {
       @media (max-width: 639px) {
-        body.ppx-shell:not(:has(.app-liquid-nav:not([hidden]))):not(.ppx-shell--dashboard) .app-dashboard-scroll{
+        body.ppx-shell:not(.ppx-shell--dashboard) .app-dashboard-scroll{
           padding-bottom: 0;
           scroll-padding-bottom: max(
             16px,
@@ -2659,15 +2302,6 @@
       padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
       padding-left: max(12px, env(safe-area-inset-left, 0px));
     }
-    body:has(.app-liquid-nav:not([hidden])) .app-dashboard-region-search-sheet-scroll,
-    body:has(.app-liquid-nav:not([hidden])) .app-country-search-sheet-scroll{
-      /* Nav (z-index 220) stacks above these sheets (z-index 200); match
-         `body:has(.app-liquid-nav) .app-dashboard-scroll` so the last row can scroll clear. */
-      padding-bottom: max(
-        16px,
-        calc(80px + env(safe-area-inset-bottom, 0px))
-      );
-    }
     .app-dashboard-search-filtered-wrap{
       margin-top: 4px;
     }
@@ -2712,7 +2346,7 @@
       padding-right: 0;
     }
 
-    /* Row-detail pull-up sheet — native in-page cards (same markup as map `app.html` cards-only). */
+    /* Row-detail pull-up sheet — native in-page price cards. */
     .app-dashboard-detail-sheet{
       z-index: 130;
     }

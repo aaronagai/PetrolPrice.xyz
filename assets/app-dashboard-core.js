@@ -1064,8 +1064,6 @@ function dashboardSheetsSyncBodyScroll() {
   } catch (_) {}
 }
 
-function dashboardCloseSortSheetIfOpen() {}
-
 function dashboardCloseFuelSheetIfOpen() {
   const fuelS = document.getElementById('app-dashboard-fuel-sheet');
   const fuelWrap = getDashboardFuelSelectEl();
@@ -5991,7 +5989,6 @@ window.ensureAppMapSearchPriceCache = ensureAppMapSearchPriceCache;
 window.getAppMapSearchSuggestionSlices = getAppMapSearchSuggestionSlices;
 window.renderAppMapSearchSuggestionPanel = renderAppMapSearchSuggestionPanel;
 window.dashboardCloseRegionSearchSheetIfOpen = hideDashboardSearchSuggestions;
-window.dashboardCloseSortSheetIfOpen = dashboardCloseSortSheetIfOpen;
 window.dashboardCloseFuelSheetIfOpen = dashboardCloseFuelSheetIfOpen;
 window.dashboardClosePeriodSheetIfOpen = dashboardClosePeriodSheetIfOpen;
 window.dashboardCloseCountrySheetIfOpen = dashboardCloseCountrySheetIfOpen;

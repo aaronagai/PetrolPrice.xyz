@@ -24,7 +24,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/shared.css?v=5" />
   <link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" />
-  <link rel="stylesheet" href="assets/app.css?v=229" />
+  <link rel="stylesheet" href="assets/app.css?v=230" />
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
   <!-- styles: assets/app.css -->
@@ -2190,25 +2190,6 @@
       const scroller = document.getElementById('sheet-scroll');
       if (!sheet || !grab || !scroller) return;
 
-      let cardsOnlyEmbed = false;
-      try {
-        cardsOnlyEmbed = new URLSearchParams(window.location.search).get('cards') === '1';
-      } catch (_) {}
-
-      /* Dashboard iframe: parent sets height — inner snap math does not apply; scroll only when parent says full. */
-      if (cardsOnlyEmbed) {
-        window.__appSetCardsOnlySheetScroll = function (allow) {
-          sheet.classList.toggle('sheet-scrollable', !!allow);
-          sheet.classList.toggle('sheet-expanded', !!allow);
-          if (!allow) scroller.scrollTop = 0;
-          syncHiStickyShadow();
-        };
-        window.__appSetCardsOnlySheetScroll(false);
-        scroller.addEventListener('scroll', syncHiStickyShadow, { passive: true });
-        syncHiStickyShadow();
-        return;
-      }
-
       let dragging = false, startY = 0, startH = 0;
       let dragRaf = null;
       let pendingDy = 0;
@@ -3406,29 +3387,6 @@
       mq.addEventListener('change', onSchemeChange);
     })();
 
-    /**
-     * Cards-only embed mode: when `?cards=1` is set in the URL, hide everything
-     * except the details sheet so this page can be iframed into the dashboard's
-     * row pull-up. The body class is toggled before `load` so CSS hides the map
-     * without a flash. `?country=<id>` selects the initial region.
-     */
-    const __APP_CARDS_ONLY = (function () {
-      try {
-        const sp = new URLSearchParams(window.location.search);
-        return sp.get('cards') === '1';
-      } catch (_) {
-        return false;
-      }
-    })();
-    if (__APP_CARDS_ONLY) {
-      try { document.documentElement.classList.add('app-cards-only-root'); } catch (_) {}
-      const applyBodyClass = function () {
-        if (document.body) document.body.classList.add('app-cards-only');
-      };
-      if (document.body) applyBodyClass();
-      else document.addEventListener('DOMContentLoaded', applyBodyClass, { once: true });
-    }
-
     function __appReadInitialCidFromQuery() {
       try {
         const sp = new URLSearchParams(window.location.search);
@@ -3492,26 +3450,8 @@
 
     function __appBootUi() {
       initChart();
-      if (!__APP_CARDS_ONLY) initMap();
+      initMap();
     }
-
-    /** Cards-only iframe: set headline from `?country=` before `load` / currency fetch
-       so we never show empty or Malaysia placeholder while waiting for `setSelected`. */
-    function syncCardsOnlyPlaceholderHeadingsFromQuery() {
-      if (!__APP_CARDS_ONLY) return;
-      const id = __appReadInitialCidFromQuery();
-      const titleEl = document.getElementById('hi-title');
-      const chartKicker = document.getElementById('chart-kicker');
-      if (id == null || typeof COUNTRIES === 'undefined' || !COUNTRIES[id]) {
-        if (titleEl) titleEl.textContent = '';
-        if (chartKicker) chartKicker.textContent = '';
-        return;
-      }
-      const nm = COUNTRIES[id].name || '';
-      if (titleEl) titleEl.textContent = nm;
-      if (chartKicker) chartKicker.textContent = nm ? `${nm} petrol prices history` : '';
-    }
-    syncCardsOnlyPlaceholderHeadingsFromQuery();
 
     if (document.readyState === 'loading') {
       document.addEventListener(
