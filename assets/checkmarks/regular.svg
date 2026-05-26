@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #22b573;
+      }
+
+      .cls-2 {
+        fill: #fff;
+        font-family: DMSans-Bold, 'DM Sans';
+        font-size: 259.72px;
+        font-variation-settings: 'opsz' 14, 'wght' 700;
+        font-weight: 700;
+      }
+    </style>
+  </defs>
+  <path class="cls-1" d="M699.29,360.29h0s0,0,0,0c89.16-40.3,180.72,51.26,140.42,140.42h0s0,0,0,0c91.54,34.54,91.54,164.04,0,198.58h0s0,0,0,0c40.3,89.16-51.26,180.72-140.42,140.42h0s0,0,0,0c-34.54,91.54-164.04,91.54-198.58,0h0s0,0,0,0c-89.16,40.3-180.72-51.26-140.42-140.42h0s0,0,0,0c-91.54-34.54-91.54-164.04,0-198.58h0s0,0,0,0c-40.3-89.16,51.26-180.72,140.42-140.42h0s0,0,0,0c34.54-91.54,164.04-91.54,198.58,0Z"/>
+  <text class="cls-2" transform="translate(443.12 679)"><tspan x="0" y="0">Pp</tspan></text>
+</svg>

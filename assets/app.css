@@ -3039,11 +3039,26 @@
       line-height: 1.2;
       color: var(--text);
     }
+    .app-dashboard-region-place-row{
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      min-width: 0;
+    }
     .app-dashboard-region-place{
       font-weight: 400;
       font-size: 0.875em;
       line-height: 1.2;
       color: var(--muted);
+      min-width: 0;
+    }
+    .app-dashboard-fuel-checkmark{
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      display: block;
+      object-fit: contain;
     }
     .app-dashboard-search-suggest-text .app-dashboard-region-label{
       gap: 1px;

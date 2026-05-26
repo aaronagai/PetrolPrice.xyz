@@ -3395,8 +3395,7 @@ function renderDashboardSearchFilteredList() {
     }
     const textWrap = document.createElement('div');
     textWrap.className = 'app-dashboard-search-suggest-text';
-    textWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
-    dashboardAppendEnrichedRowFuelSubline(textWrap, e);
+    textWrap.appendChild(dashboardBuildRegionLabelEl(country, region, e.preset));
     left.appendChild(flagEl);
     left.appendChild(textWrap);
 
@@ -3747,8 +3746,7 @@ function dashboardBuildNearYouCardRow(e) {
   }
   const textWrap = document.createElement('div');
   textWrap.className = 'app-dashboard-search-suggest-text';
-  textWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
-  dashboardAppendEnrichedRowFuelSubline(textWrap, e);
+  textWrap.appendChild(dashboardBuildRegionLabelEl(country, region, e.preset));
   left.appendChild(flagEl);
   left.appendChild(textWrap);
 
@@ -4093,8 +4091,7 @@ function dashboardBuildNearYouTableRow(e, displayIdx) {
   wrap.appendChild(flagEl);
   const textWrap = document.createElement('div');
   textWrap.className = 'app-dashboard-search-suggest-text app-dashboard-near-table-text';
-  textWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
-  dashboardAppendEnrichedRowFuelSubline(textWrap, e);
+  textWrap.appendChild(dashboardBuildRegionLabelEl(country, region, e.preset));
   wrap.appendChild(textWrap);
   tdName.appendChild(wrap);
 
@@ -4324,8 +4321,7 @@ function renderDashboardSearchSuggestions() {
       }
       const textWrap = document.createElement('div');
       textWrap.className = 'app-dashboard-search-suggest-text';
-      textWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
-      dashboardAppendEnrichedRowFuelSubline(textWrap, e);
+      textWrap.appendChild(dashboardBuildRegionLabelEl(country, region, e.preset));
       left.appendChild(flagEl);
       left.appendChild(textWrap);
 
@@ -4689,7 +4685,9 @@ async function renderAppDashboardTbody() {
     tr.setAttribute('role', 'button');
     const country = String(displayCountry != null ? displayCountry : '');
     const region = String(displayRegion != null ? displayRegion : '');
-    const ariaLabel = country && region ? `${country}, ${region}` : String(displayLabel != null ? displayLabel : row.label || '');
+    const fuelAria = dashboardFuelCheckmarkAlt(item.preset);
+    const ariaLabel = [country, region, fuelAria].filter(Boolean).join(', ') ||
+      String(displayLabel != null ? displayLabel : row.label || '');
     if (ariaLabel) tr.setAttribute('aria-label', `Open details for ${ariaLabel}`);
     const detailItem = { row, st, displayLabel: ariaLabel, priceKey: item.priceKey };
     const activate = function () {
@@ -4721,7 +4719,7 @@ async function renderAppDashboardTbody() {
       flagEl.dataset.countryId = String(row.countryId != null ? row.countryId : '');
     }
     regionWrap.appendChild(flagEl);
-    regionWrap.appendChild(dashboardBuildRegionLabelEl(country, region));
+    regionWrap.appendChild(dashboardBuildRegionLabelEl(country, region, item.preset));
     tdName.appendChild(regionWrap);
     const tdPrice = document.createElement('td');
     tdPrice.className = 'app-dashboard-td app-dashboard-td--price';
@@ -5474,17 +5472,52 @@ function dashboardRowDisplayLabel(row, _fuelPreset) {
   return `${country} ${region}`.trim();
 }
 
-function dashboardBuildRegionLabelEl(country, region) {
+/** SVG filenames under `/assets/checkmarks/` keyed by dashboard fuel preset. */
+const DASHBOARD_FUEL_CHECKMARK_FILES = Object.freeze({
+  entry: 'entry.svg',
+  mid: 'regular.svg',
+  premium: 'premium.svg',
+  diesel: 'diesel.svg',
+  premium_diesel: 'diesel.svg',
+  my_budi95: 'entry.svg',
+});
+
+function dashboardFuelCheckmarkSrc(preset) {
+  const file = preset != null ? DASHBOARD_FUEL_CHECKMARK_FILES[preset] : null;
+  return file ? `/assets/checkmarks/${file}` : null;
+}
+
+function dashboardFuelCheckmarkAlt(preset) {
+  if (preset == null) return '';
+  return DASHBOARD_FUEL_DISPLAY_LABELS[preset] || DASHBOARD_FUEL_STATUS_LABELS[preset] || String(preset);
+}
+
+function dashboardBuildRegionLabelEl(country, region, preset) {
   const wrap = document.createElement('div');
   wrap.className = 'app-dashboard-region-label';
   const countryEl = document.createElement('span');
   countryEl.className = 'app-dashboard-region-country';
   countryEl.textContent = country || '';
+  const placeRow = document.createElement('span');
+  placeRow.className = 'app-dashboard-region-place-row';
   const regionEl = document.createElement('span');
   regionEl.className = 'app-dashboard-region-place';
   regionEl.textContent = region || '';
+  placeRow.appendChild(regionEl);
+  const ckSrc = dashboardFuelCheckmarkSrc(preset);
+  if (ckSrc) {
+    const ck = document.createElement('img');
+    ck.className = 'app-dashboard-fuel-checkmark';
+    ck.src = ckSrc;
+    ck.alt = dashboardFuelCheckmarkAlt(preset);
+    ck.width = 18;
+    ck.height = 18;
+    ck.decoding = 'async';
+    ck.loading = 'lazy';
+    placeRow.appendChild(ck);
+  }
   wrap.appendChild(countryEl);
-  wrap.appendChild(regionEl);
+  wrap.appendChild(placeRow);
   return wrap;
 }
 
