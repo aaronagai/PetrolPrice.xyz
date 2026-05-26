@@ -949,7 +949,7 @@ const DASHBOARD_DETAIL_FUEL_LABELS = Object.freeze({
   premium: 'Premium',
   diesel: 'Diesel',
   premium_diesel: 'Diesel',
-  my_budi95: 'Entry',
+  my_budi95: 'BUDI95',
 });
 
 function dashboardDetailFuelLabel(preset) {
