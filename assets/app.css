@@ -2068,6 +2068,7 @@
     }
     /* Carousell-style fuel tier tabs: text-only, scrollable, animated underline. */
     .app-dashboard-fuel-tabs{
+      position: relative;
       display: flex;
       align-items: stretch;
       gap: 2px;
@@ -2138,46 +2139,90 @@
     .app-dashboard-fuel-tabs-indicator[hidden]{
       opacity: 0;
     }
-    .app-dashboard-fuel-advanced{
+    .app-dashboard-country-trigger.app-dashboard-country-tabs-trigger{
       position: relative;
       flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
       align-self: center;
-      width: 32px;
+      width: auto;
+      min-width: 0;
+      min-height: 32px;
       height: 32px;
       margin: 0 0 0 2px;
-      padding: 0;
-      border: none;
+      padding: 0 6px;
+      gap: 2px;
       border-radius: 8px;
       background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      transition: color 0.2s ease, background 0.2s ease;
+      justify-content: center;
     }
-    .app-dashboard-fuel-advanced:hover{
-      color: var(--text);
+    .app-dashboard-country-tabs-trigger:hover{
       background: color-mix(in srgb, var(--text) 6%, transparent);
     }
-    .app-dashboard-fuel-advanced--multi{
+    .app-dashboard-country-tabs-trigger::after{
+      display: none;
+    }
+    .app-dashboard-country-tabs-trigger .app-dashboard-country-trigger-label{
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .app-dashboard-country-tabs-trigger .app-dashboard-country-trigger-icon{
+      margin-right: 0;
+    }
+    .app-dashboard-country-tabs-trigger .app-dashboard-country-trigger-icon svg{
+      width: 14px;
+      height: 14px;
+    }
+    .app-dashboard-country-tabs-trigger-chevron{
+      display: block;
+      flex-shrink: 0;
+      color: var(--muted);
+    }
+    .app-dashboard-country-tabs-trigger:hover .app-dashboard-country-tabs-trigger-chevron{
       color: var(--text);
     }
-    .app-dashboard-fuel-advanced--multi::after{
+    .app-dashboard-country-tabs-trigger--filtered{
+      color: var(--text);
+    }
+    .app-dashboard-country-tabs-trigger--filtered::before{
       content: '';
       position: absolute;
       top: 6px;
-      right: 6px;
+      right: 4px;
       width: 5px;
       height: 5px;
       border-radius: 50%;
       background: var(--orange);
+      pointer-events: none;
     }
-    .app-dashboard-fuel-advanced svg{
-      display: block;
+    .app-dashboard-fuel-tabs--multi::after{
+      content: '';
+      position: absolute;
+      top: 4px;
+      right: 44px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--orange);
+      pointer-events: none;
     }
-    .app-dashboard-fuel-advanced:focus-visible,
+    .app-dashboard-fuel-sheet-header{
+      flex-shrink: 0;
+      padding: 0 20px 4px;
+    }
+    .app-dashboard-fuel-sheet-hint{
+      margin: 4px 0 0;
+      font-size: 0.75rem;
+      line-height: 1.35;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .app-dashboard-country-tabs-trigger:focus-visible,
     .app-dashboard-fuel-tab:focus-visible{
       outline: 2px solid color-mix(in srgb, var(--orange) 55%, transparent);
       outline-offset: 3px;

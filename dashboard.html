@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" /></noscript>
   <link rel="preload" href="/assets/shared.min.css?v=259" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=283" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=284" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -391,8 +391,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=283" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=283" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=284" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=284" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -544,39 +544,27 @@
                 <button type="button" role="tab" class="app-dashboard-fuel-tab" data-fuel="diesel" aria-selected="false">Diesel</button>
                 <span class="app-dashboard-fuel-tabs-indicator" aria-hidden="true"></span>
               </div>
-              <button
-                type="button"
-                id="app-dashboard-fuel-advanced"
-                class="app-dashboard-fuel-advanced"
-                aria-haspopup="dialog"
-                aria-controls="app-dashboard-fuel-sheet"
-                aria-expanded="false"
-                aria-label="Advanced petrol type filters"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              </button>
+              <div class="app-dashboard-country-dropdown" id="app-dashboard-country" data-country="" data-countries="">
+                <button
+                  type="button"
+                  id="app-dashboard-country-trigger"
+                  class="app-dashboard-country-trigger app-dashboard-country-tabs-trigger"
+                  aria-haspopup="dialog"
+                  aria-controls="app-dashboard-country-sheet"
+                  aria-expanded="false"
+                  aria-label="Filter by country, all countries"
+                >
+                  <span class="app-dashboard-country-trigger-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
+                  <span class="app-dashboard-country-trigger-label">All countries</span>
+                  <svg class="app-dashboard-country-tabs-trigger-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
             </nav>
           </div>
         </div>
         <div class="app-dashboard-toolbar-filters">
-        <div class="app-dashboard-toolbar-field">
-          <div class="app-dashboard-country-dropdown" id="app-dashboard-country" data-country="" data-countries="">
-            <button
-              type="button"
-              id="app-dashboard-country-trigger"
-              class="app-dashboard-country-trigger"
-              aria-haspopup="dialog"
-              aria-controls="app-dashboard-country-sheet"
-              aria-expanded="false"
-              aria-label="Filter by country"
-            >
-              <span class="app-dashboard-country-trigger-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
-              <span class="app-dashboard-country-trigger-label">All countries</span>
-            </button>
-          </div>
-        </div>
         <div class="app-dashboard-toolbar-field">
           <div class="app-dashboard-sort-dropdown" id="app-dashboard-sort" data-sort="price_low">
             <button
@@ -852,7 +840,10 @@
         <div class="app-dashboard-fuel-sheet-handle app-dashboard-bottom-sheet-handle" id="app-dashboard-fuel-sheet-handle" role="presentation">
           <span class="app-dashboard-fuel-sheet-handle-bar app-dashboard-bottom-sheet-handle-bar" aria-hidden="true"></span>
         </div>
-        <h2 id="app-dashboard-fuel-sheet-title" class="app-dashboard-fuel-sheet-title app-dashboard-bottom-sheet-title">Petrol type</h2>
+        <div class="app-dashboard-fuel-sheet-header app-dashboard-bottom-sheet-header">
+          <h2 id="app-dashboard-fuel-sheet-title" class="app-dashboard-fuel-sheet-title app-dashboard-bottom-sheet-title">Petrol type</h2>
+          <p class="app-dashboard-fuel-sheet-hint">Long-press a tab above for multi-select and octane bands.</p>
+        </div>
         <div id="app-dashboard-fuel-menu" class="app-dashboard-fuel-sheet-list app-dashboard-bottom-sheet-list" role="listbox" aria-labelledby="app-dashboard-fuel-sheet-title">
           <button type="button" role="option" class="app-dashboard-fuel-option" data-fuel="all">All types</button>
           <button type="button" role="option" class="app-dashboard-fuel-option" data-fuel="entry">Entry (87-92)</button>
@@ -1089,7 +1080,7 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets16"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets17"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=231"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=232"></script>
   <script defer src="assets/app-settings.min.js?v=126"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {

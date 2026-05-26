@@ -1012,11 +1012,11 @@ function dashboardCloseSortSheetIfOpen() {
 
 function dashboardCloseFuelSheetIfOpen() {
   const fuelS = document.getElementById('app-dashboard-fuel-sheet');
-  const fuelT = document.getElementById('app-dashboard-fuel-advanced');
+  const fuelWrap = getDashboardFuelSelectEl();
   if (fuelS && !fuelS.hidden) {
     fuelS.hidden = true;
     fuelS.setAttribute('aria-hidden', 'true');
-    if (fuelT) fuelT.setAttribute('aria-expanded', 'false');
+    if (fuelWrap) fuelWrap.setAttribute('aria-expanded', 'false');
     dashboardSheetsSyncBodyScroll();
   }
 }
@@ -2105,6 +2105,7 @@ function persistDashboardCountryIds(ids) {
 
 function applyDashboardCountryFilterIds(ids) {
   const wrap = document.getElementById('app-dashboard-country');
+  const trigger = document.getElementById('app-dashboard-country-trigger');
   const labelEl = wrap && wrap.querySelector('.app-dashboard-country-trigger-label');
   const iconEl = wrap && wrap.querySelector('.app-dashboard-country-trigger-icon');
   if (!wrap || !labelEl) return;
@@ -2118,6 +2119,10 @@ function applyDashboardCountryFilterIds(ids) {
   if (!uniq.length) {
     wrap.setAttribute('data-countries', '');
     labelEl.textContent = 'All countries';
+    if (trigger) {
+      trigger.classList.remove('app-dashboard-country-tabs-trigger--filtered');
+      trigger.setAttribute('aria-label', 'Filter by country, all countries');
+    }
     if (iconEl) {
       iconEl.className = 'app-dashboard-country-trigger-icon';
       iconEl.innerHTML = GLOBE_SVG;
@@ -2126,10 +2131,15 @@ function applyDashboardCountryFilterIds(ids) {
     syncDashboardCountrySheetSelection([]);
   } else {
     wrap.setAttribute('data-countries', uniq.join(','));
-    labelEl.textContent =
+    const labelText =
       uniq.length === 1 && typeof COUNTRIES !== 'undefined' && COUNTRIES[uniq[0]]
         ? COUNTRIES[uniq[0]].name
         : `${uniq.length} countries`;
+    labelEl.textContent = labelText;
+    if (trigger) {
+      trigger.classList.add('app-dashboard-country-tabs-trigger--filtered');
+      trigger.setAttribute('aria-label', 'Filter by country, ' + labelText);
+    }
     if (iconEl) {
       const iso2 = uniq.length === 1 ? dashboardFlagIso2ForCountryId(uniq[0]) : null;
       if (iso2) {
@@ -2616,16 +2626,26 @@ function getDashboardFuelPreset() {
 
 function wireAppDashboardFuelSelect() {
   const wrap = getDashboardFuelSelectEl();
-  const advanced = document.getElementById('app-dashboard-fuel-advanced');
   const sheet = document.getElementById('app-dashboard-fuel-sheet');
   const backdrop = document.getElementById('app-dashboard-fuel-backdrop');
   const handle = document.getElementById('app-dashboard-fuel-sheet-handle');
   const menu = document.getElementById('app-dashboard-fuel-menu');
   const tabScroll = wrap && wrap.querySelector('.app-dashboard-fuel-tabs-scroll');
   const tabs = wrap ? wrap.querySelectorAll('.app-dashboard-fuel-tab') : [];
-  if (!wrap || !advanced || !sheet || !backdrop || !menu || !tabScroll || !tabs.length || _dashboardFuelBound) return;
+  if (!wrap || !sheet || !backdrop || !menu || !tabScroll || !tabs.length || _dashboardFuelBound) return;
   _dashboardFuelBound = true;
   dashboardDecorateFuelFilterOptions(menu);
+  wrap.setAttribute('aria-haspopup', 'dialog');
+  wrap.setAttribute('aria-controls', 'app-dashboard-fuel-sheet');
+  wrap.setAttribute('aria-expanded', 'false');
+
+  let fuelTabLongPressTimer = null;
+  let fuelTabLongPressOpened = false;
+
+  function clearFuelTabLongPress() {
+    if (fuelTabLongPressTimer) clearTimeout(fuelTabLongPressTimer);
+    fuelTabLongPressTimer = null;
+  }
 
   function applyFuels(modes) {
     const arr = Array.isArray(modes) ? modes : [];
@@ -2650,32 +2670,43 @@ function wireAppDashboardFuelSelect() {
     closeAllDashboardBottomSheets('app-dashboard-fuel-sheet');
     sheet.hidden = false;
     sheet.setAttribute('aria-hidden', 'false');
-    advanced.setAttribute('aria-expanded', 'true');
+    wrap.setAttribute('aria-expanded', 'true');
     dashboardSheetsSyncBodyScroll();
   }
 
   function closeMenu() {
     sheet.hidden = true;
     sheet.setAttribute('aria-hidden', 'true');
-    advanced.setAttribute('aria-expanded', 'false');
+    wrap.setAttribute('aria-expanded', 'false');
     dashboardSheetsSyncBodyScroll();
-  }
-
-  function toggleMenu() {
-    if (sheet.hidden) openMenu();
-    else closeMenu();
   }
 
   syncFromStorage();
 
-  advanced.addEventListener('click', function (e) {
-    e.stopPropagation();
-    toggleMenu();
+  tabScroll.addEventListener('pointerdown', function (e) {
+    const btn = e.target && e.target.closest && e.target.closest('.app-dashboard-fuel-tab');
+    if (!btn || e.button > 0) return;
+    fuelTabLongPressOpened = false;
+    clearFuelTabLongPress();
+    fuelTabLongPressTimer = setTimeout(function () {
+      fuelTabLongPressOpened = true;
+      openMenu();
+    }, 500);
   });
+
+  tabScroll.addEventListener('pointerup', clearFuelTabLongPress);
+  tabScroll.addEventListener('pointercancel', clearFuelTabLongPress);
+  tabScroll.addEventListener('pointerleave', clearFuelTabLongPress);
 
   tabScroll.addEventListener('click', function (e) {
     const btn = e.target && e.target.closest && e.target.closest('.app-dashboard-fuel-tab');
     if (!btn) return;
+    if (fuelTabLongPressOpened) {
+      fuelTabLongPressOpened = false;
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     e.stopPropagation();
     const raw = btn.getAttribute('data-fuel');
     const v = raw != null ? String(raw).trim() : '';
@@ -2741,7 +2772,8 @@ function wireAppDashboardFuelSelect() {
     if (ev.key === 'Escape' && !sheet.hidden) {
       closeMenu();
       try {
-        advanced.focus();
+        const active = tabScroll.querySelector('.app-dashboard-fuel-tab[aria-selected="true"]');
+        (active || tabScroll.querySelector('.app-dashboard-fuel-tab')).focus();
       } catch (_) {}
     }
   });
@@ -5592,10 +5624,11 @@ function dashboardSyncFuelTabsUi(presets) {
   const wrap = getDashboardFuelSelectEl();
   if (!wrap) return;
   const scrollEl = wrap.querySelector('.app-dashboard-fuel-tabs-scroll');
+  const tabsNav = wrap.querySelector('.app-dashboard-fuel-tabs');
   const tabs = wrap.querySelectorAll('.app-dashboard-fuel-tab');
-  const advanced = document.getElementById('app-dashboard-fuel-advanced');
   const arr = Array.isArray(presets) ? presets : [];
   const singleKey = arr.length === 1 ? arr[0] : null;
+  const multiSelect = arr.length > 1;
   tabs.forEach(function (btn) {
     const raw = btn.getAttribute('data-fuel');
     const v = raw != null ? String(raw).trim() : '';
@@ -5603,14 +5636,13 @@ function dashboardSyncFuelTabsUi(presets) {
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
     btn.classList.toggle('app-dashboard-fuel-tab--active', on);
   });
-  if (advanced) {
-    const multi = arr.length > 1;
-    advanced.classList.toggle('app-dashboard-fuel-advanced--multi', multi);
-    advanced.setAttribute(
+  if (tabsNav) {
+    tabsNav.classList.toggle('app-dashboard-fuel-tabs--multi', multiSelect);
+    tabsNav.setAttribute(
       'aria-label',
-      multi
-        ? arr.length + ' petrol types selected, advanced filters'
-        : 'Advanced petrol type filters',
+      multiSelect
+        ? 'Petrol type, ' + arr.length + ' types selected. Long-press a tab for advanced filters.'
+        : 'Petrol type',
     );
   }
   dashboardPositionFuelTabIndicator(scrollEl);
