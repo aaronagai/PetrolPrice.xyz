@@ -1025,6 +1025,7 @@ function dashboardCloseCountrySheetIfOpen() {
     countryS.hidden = true;
     countryS.setAttribute('aria-hidden', 'true');
     if (countryT) countryT.setAttribute('aria-expanded', 'false');
+    resetDashboardCountrySheetSearch();
     dashboardSheetsSyncBodyScroll();
   }
 }
@@ -2306,6 +2307,7 @@ function populateAppDashboardCountryMenu() {
     menu.appendChild(frag);
     try {
       syncDashboardCountrySheetSelection(getDashboardCountryFilterIds() || []);
+      syncDashboardCountrySheetSearchFilter();
     } catch (_) {}
     return;
   }
@@ -2330,7 +2332,62 @@ function populateAppDashboardCountryMenu() {
   menu.appendChild(frag);
   try {
     syncDashboardCountrySheetSelection(getDashboardCountryFilterIds() || []);
+    syncDashboardCountrySheetSearchFilter();
   } catch (_) {}
+}
+
+function readDashboardCountrySheetSearchNorm() {
+  const input = document.getElementById('app-dashboard-country-search');
+  if (!input) return '';
+  return String(input.value || '')
+    .trim()
+    .toLowerCase();
+}
+
+/** Case-insensitive substring filter for the country sheet list (does not change selection). */
+function syncDashboardCountrySheetSearchFilter() {
+  const menu = document.getElementById('app-dashboard-country-menu');
+  if (!menu) return;
+  const norm = readDashboardCountrySheetSearchNorm();
+  menu.querySelectorAll('.app-dashboard-country-option').forEach(function (btn) {
+    const raw = btn.getAttribute('data-country');
+    const v = raw != null ? String(raw).trim() : '';
+    let match = true;
+    if (norm) {
+      if (v === '') {
+        match = true;
+      } else {
+        const labelEl = btn.querySelector('.app-dashboard-country-option-label');
+        const name = labelEl ? String(labelEl.textContent || '').trim() : '';
+        match = name.toLowerCase().includes(norm);
+      }
+    }
+    btn.classList.toggle('is-filtered-out', !match);
+    btn.setAttribute('aria-hidden', match ? 'false' : 'true');
+  });
+  menu.querySelectorAll('.app-dashboard-country-sheet-section-label').forEach(function (label) {
+    let el = label.nextElementSibling;
+    let anyVisible = false;
+    while (el) {
+      if (el.classList.contains('app-dashboard-country-sheet-section-label')) break;
+      if (
+        el.classList.contains('app-dashboard-country-option') &&
+        !el.classList.contains('is-filtered-out')
+      ) {
+        anyVisible = true;
+        break;
+      }
+      el = el.nextElementSibling;
+    }
+    label.classList.toggle('is-filtered-out', !anyVisible);
+    label.setAttribute('aria-hidden', anyVisible ? 'false' : 'true');
+  });
+}
+
+function resetDashboardCountrySheetSearch() {
+  const input = document.getElementById('app-dashboard-country-search');
+  if (input) input.value = '';
+  syncDashboardCountrySheetSearchFilter();
 }
 
 function syncDashboardCountrySheetSelection(selectedIds) {
@@ -2353,6 +2410,7 @@ function wireAppDashboardCountryFilter() {
   const backdrop = document.getElementById('app-dashboard-country-backdrop');
   const handle = document.getElementById('app-dashboard-country-sheet-handle');
   const closeBtn = document.getElementById('app-dashboard-country-sheet-close');
+  const searchInput = document.getElementById('app-dashboard-country-search');
   const labelEl = wrap && wrap.querySelector('.app-dashboard-country-trigger-label');
   if (!wrap || !trigger || !menu || !sheet || !backdrop || !labelEl || _dashboardCountryBound) return;
   _dashboardCountryBound = true;
@@ -2371,13 +2429,24 @@ function wireAppDashboardCountryFilter() {
     sheet.hidden = false;
     sheet.setAttribute('aria-hidden', 'false');
     trigger.setAttribute('aria-expanded', 'true');
+    syncDashboardCountrySheetSearchFilter();
     dashboardSheetsSyncBodyScroll();
+    if (searchInput) {
+      try {
+        searchInput.focus({ preventScroll: true });
+      } catch (_) {
+        try {
+          searchInput.focus();
+        } catch (_2) {}
+      }
+    }
   }
 
   function closeMenu() {
     sheet.hidden = true;
     sheet.setAttribute('aria-hidden', 'true');
     trigger.setAttribute('aria-expanded', 'false');
+    resetDashboardCountrySheetSearch();
     dashboardSheetsSyncBodyScroll();
   }
 
@@ -2406,6 +2475,21 @@ function wireAppDashboardCountryFilter() {
   if (closeBtn) {
     closeBtn.addEventListener('click', function () {
       closeMenu();
+    });
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      syncDashboardCountrySheetSearchFilter();
+    });
+    searchInput.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') {
+        ev.stopPropagation();
+        closeMenu();
+        try {
+          trigger.focus();
+        } catch (_) {}
+      }
     });
   }
 

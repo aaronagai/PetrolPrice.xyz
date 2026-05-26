@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" /></noscript>
   <link rel="preload" href="/assets/shared.min.css?v=259" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=277" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=278" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -378,8 +378,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=277" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=277" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=278" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=278" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -776,6 +776,24 @@
           <h2 id="app-dashboard-country-sheet-title" class="app-dashboard-country-sheet-title app-dashboard-bottom-sheet-title">Country</h2>
           <button type="button" class="app-dashboard-bottom-sheet-close" id="app-dashboard-country-sheet-close" aria-label="Close country filter">×</button>
         </div>
+        <div class="app-dashboard-country-sheet-search app-dashboard-region-search-sheet-field search-field" role="search">
+          <div class="app-dashboard-search search">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="app-dashboard-country-search"
+              class="app-dashboard-search-input"
+              type="search"
+              placeholder="Search countries…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search countries by name"
+              aria-controls="app-dashboard-country-menu"
+            />
+          </div>
+        </div>
         <div
           id="app-dashboard-country-menu"
           class="app-dashboard-country-sheet-list app-dashboard-bottom-sheet-list"
@@ -1045,7 +1063,7 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets16"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets17"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=227"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=228"></script>
   <script defer src="assets/app-settings.min.js?v=126"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {

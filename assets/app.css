@@ -1636,11 +1636,13 @@
         font-size: var(--header-lockup-font-size-sm);
       }
     }
-    .app-dashboard-region-search-sheet-field{
+    .app-dashboard-region-search-sheet-field,
+    .app-dashboard-country-sheet-search{
       flex-shrink: 0;
       padding: 6px 20px 10px;
     }
-    .app-dashboard-region-search-sheet-field.search-field{
+    .app-dashboard-region-search-sheet-field.search-field,
+    .app-dashboard-country-sheet-search.search-field{
       flex: none;
       width: auto;
       min-width: 0;
@@ -1648,6 +1650,7 @@
     }
     /* 16px prevents iOS Safari auto-zoom on search focus (inputs below ~16px). */
     .app-dashboard-region-search-sheet-field .search input,
+    .app-dashboard-country-sheet-search .search input,
     input.app-dashboard-search-input{
       font-size: 1rem;
     }
@@ -2396,6 +2399,10 @@
     .app-dashboard-country-option--suggested{
       font-weight: 500;
     }
+    .app-dashboard-country-option.is-filtered-out,
+    .app-dashboard-country-sheet-section-label.is-filtered-out{
+      display: none;
+    }
     .app-dashboard-fuel-trigger:focus-visible,
     .app-dashboard-country-trigger:focus-visible,
     .app-dashboard-sort-trigger:focus-visible{
@@ -2489,6 +2496,7 @@
       margin: 0;
     }
     .app-dashboard-region-search-sheet-field .search,
+    .app-dashboard-country-sheet-search .search,
     .app-country-search-sheet-query .search{
       min-height: 44px;
       height: auto;
