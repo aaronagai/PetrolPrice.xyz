@@ -1380,7 +1380,6 @@
       --ppx-dsh-table-thead-h: 34px;
       --ppx-dsh-visible-rows: 10;
       --ppx-dsh-carousel-block: calc(12px + var(--ppx-dsh-carousel-reserved-h) + 4px);
-      --ppx-dsh-search-block: 52px;
       --ppx-dsh-toolbar-block: 66px;
       --ppx-dsh-foot-reserved-h: calc(2 * 1.35em);
       /* Skeleton/CLS reserve only — not viewport fill (footer is in document flow on dashboard.html). */
@@ -1520,8 +1519,7 @@
       .app-dashboard .app-dashboard-period-option:hover{
         background: #f1f5f9;
       }
-      .app-dashboard .app-dashboard-country-trigger,
-      .app-dashboard .app-dashboard-sort-trigger{
+      .app-dashboard .app-dashboard-country-trigger{
         border: none;
         background: #f8fafc;
         color: #0f172a;
@@ -1530,7 +1528,6 @@
         background: #ffffff;
         box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.12);
       }
-      .app-dashboard .app-dashboard-sort-option:hover,
       .app-dashboard .app-dashboard-fuel-option:hover,
       .app-dashboard .app-dashboard-country-option:hover{
         background: #f1f5f9;
@@ -1796,52 +1793,6 @@
     .app-dashboard-search-suggest-value .app-dsh-pct{
       font-weight: 500;
     }
-    .app-dashboard-inline-search{
-      margin: 12px var(--ppx-dsh-page-inset) 0;
-      min-height: 44px;
-    }
-    .app-dashboard-inline-search::before{
-      content: '';
-      display: block;
-      margin: 0 0 10px;
-      border-top: 1px solid var(--hairline, rgba(0, 0, 0, 0.08));
-    }
-    .app-dashboard-inline-search-btn{
-      display: block;
-      width: 100%;
-      margin: 0;
-      padding: 0;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      text-align: left;
-    }
-    .app-dashboard-inline-search-btn:focus-visible .search{
-      outline: 2px solid color-mix(in srgb, var(--orange) 55%, transparent);
-      outline-offset: 2px;
-    }
-    .app-dashboard-inline-search .search{
-      border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
-      border-radius: 12px;
-      background: var(--ppx-dashboard-canvas, #ffffff);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      box-shadow: none;
-      height: 44px;
-    }
-    .app-dashboard-inline-search-placeholder{
-      flex: 1;
-      min-width: 0;
-      font-family: var(--font);
-      font-size: 0.875rem;
-      font-weight: 300;
-      letter-spacing: 0.02em;
-      color: var(--input-ph);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
     .app-dashboard-cards-carousel{
       display: flex;
       flex-direction: row;
@@ -2024,15 +1975,7 @@
       width: 100%;
       min-width: 0;
     }
-    .app-dashboard-toolbar-filters{
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      gap: 6px 8px;
-      width: 100%;
-      min-width: 0;
-    }
-    /** Country + sort: two equal flex slots on the row below fuel tabs. */
+    /** Country filter slot on the row below fuel tabs. */
     .app-dashboard-toolbar-field{
       display: flex;
       flex-wrap: nowrap;
@@ -2042,8 +1985,7 @@
       flex: 1 1 0;
     }
     .app-dashboard-country-dropdown,
-    .app-dashboard-fuel-dropdown,
-    .app-dashboard-sort-dropdown{
+    .app-dashboard-fuel-dropdown{
       position: relative;
       display: block;
       min-width: 0;
@@ -2051,12 +1993,18 @@
       max-width: 100%;
       box-sizing: border-box;
     }
+    .app-dashboard-fuel-tabs .app-dashboard-fuel-tabs-actions{
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0;
+      align-self: center;
+    }
     .app-dashboard-fuel-tabs .app-dashboard-country-dropdown{
       flex: 0 0 auto;
       width: auto;
       max-width: none;
     }
-    .app-dashboard-sort-trigger,
     .app-dashboard-country-trigger{
       margin: 0;
       width: 100%;
@@ -2135,6 +2083,35 @@
     .app-dashboard-fuel-tabs-indicator{
       display: none;
     }
+    .app-dashboard-fuel-tabs-search-btn{
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-dashboard-fuel-tabs-search-btn:hover{
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+      color: var(--text);
+    }
+    .app-dashboard-fuel-tabs-search-btn svg{
+      display: block;
+      width: 16px;
+      height: 16px;
+    }
+    .app-dashboard-fuel-tabs-search-btn:focus-visible{
+      outline: 2px solid color-mix(in srgb, var(--orange) 55%, transparent);
+      outline-offset: 3px;
+    }
     .app-dashboard-country-trigger.app-dashboard-country-tabs-trigger{
       position: relative;
       flex: 0 0 auto;
@@ -2200,7 +2177,7 @@
       content: '';
       position: absolute;
       top: 4px;
-      right: 44px;
+      right: 76px;
       width: 5px;
       height: 5px;
       border-radius: 50%;
@@ -2219,27 +2196,10 @@
       font-weight: 400;
     }
     .app-dashboard-country-tabs-trigger:focus-visible,
-    .app-dashboard-fuel-tab:focus-visible{
+    .app-dashboard-fuel-tab:focus-visible,
+    .app-dashboard-fuel-tabs-search-btn:focus-visible{
       outline: 2px solid color-mix(in srgb, var(--orange) 55%, transparent);
       outline-offset: 3px;
-    }
-    .app-dashboard-sort-trigger-row{
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      flex: 1 1 auto;
-      width: 0;
-    }
-    .app-dashboard-sort-trigger-icon{
-      display: flex;
-      flex-shrink: 0;
-      align-items: center;
-      justify-content: center;
-      color: var(--metric-k);
-    }
-    .app-dashboard-sort-trigger-icon svg{
-      display: block;
     }
     .app-dashboard-country-trigger-icon{
       display: inline-flex;
@@ -2269,7 +2229,6 @@
     .app-dashboard-country-trigger-icon.fi::before{
       display: none;
     }
-    .app-dashboard-sort-trigger-label,
     .app-dashboard-country-trigger-label{
       flex: 1 1 auto;
       min-width: 0;
@@ -2278,7 +2237,6 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .app-dashboard-sort-trigger::after,
     .app-dashboard-country-trigger::after{
       content: '▾';
       flex-shrink: 0;
@@ -2417,7 +2375,6 @@
       min-height: 0;
       padding: 0 8px 4px;
     }
-    .app-dashboard-sort-sheet-list,
     .app-dashboard-fuel-sheet-list,
     .app-dashboard-period-sheet-list{
       /* Dead space so the last option isn't flush against the sheet edge / home indicator. */
@@ -2425,29 +2382,6 @@
     }
     .app-dashboard-country-sheet-list{
       padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
-    }
-    .app-dashboard-sort-option{
-      display: block;
-      width: 100%;
-      margin: 0;
-      padding: 14px 16px;
-      border: none;
-      border-radius: 0;
-      border-bottom: 1px solid var(--hairline);
-      background: transparent;
-      color: var(--text);
-      font-family: var(--font);
-      font-size: var(--ppx-dsh-fs-sheet);
-      font-weight: 600;
-      text-align: left;
-      letter-spacing: 0.01em;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      position: relative;
-      box-sizing: border-box;
-      appearance: none;
-      -webkit-appearance: none;
-      -moz-appearance: none;
     }
     .app-dashboard-fuel-option{
       display: flex;
@@ -2580,12 +2514,10 @@
     .app-dashboard-bottom-sheet-list [role='option']:last-child{
       border-bottom: none;
     }
-    .app-dashboard-sort-option:hover,
     .app-dashboard-fuel-option:hover,
     .app-dashboard-country-option:hover{
       background: var(--menu-hover);
     }
-    .app-dashboard-sort-option:focus-visible,
     .app-dashboard-fuel-option:focus-visible,
     .app-dashboard-country-option:focus-visible{
       outline: 2px solid rgba(255, 106, 0, 0.45);
@@ -2608,8 +2540,7 @@
     .app-dashboard-country-sheet-section-label.is-filtered-out{
       display: none;
     }
-    .app-dashboard-country-trigger:focus-visible,
-    .app-dashboard-sort-trigger:focus-visible{
+    .app-dashboard-country-trigger:focus-visible{
       outline: 2px solid rgba(255, 106, 0, 0.45);
       outline-offset: 2px;
     }
@@ -3324,7 +3255,6 @@
         min-height: 44px;
         gap: 8px;
       }
-      .app-dashboard-sort-trigger,
       .app-dashboard-country-trigger{
         min-height: 44px;
         padding: 8px 10px;

@@ -976,7 +976,6 @@ function dashboardEntryExcludedPriceKey(priceKey) {
 
 function dashboardSheetsSyncBodyScroll() {
   try {
-    const sortS = document.getElementById('app-dashboard-sort-sheet');
     const fuelS = document.getElementById('app-dashboard-fuel-sheet');
     const countryS = document.getElementById('app-dashboard-country-sheet');
     const periodS = document.getElementById('app-dashboard-period-sheet');
@@ -988,7 +987,6 @@ function dashboardSheetsSyncBodyScroll() {
       !detailS.hidden &&
       !detailS.classList.contains('app-dashboard-detail-sheet--peek');
     const anyOpen =
-      (sortS && !sortS.hidden) ||
       (fuelS && !fuelS.hidden) ||
       (countryS && !countryS.hidden) ||
       (periodS && !periodS.hidden) ||
@@ -999,16 +997,7 @@ function dashboardSheetsSyncBodyScroll() {
   } catch (_) {}
 }
 
-function dashboardCloseSortSheetIfOpen() {
-  const sortS = document.getElementById('app-dashboard-sort-sheet');
-  const sortT = document.getElementById('app-dashboard-sort-trigger');
-  if (sortS && !sortS.hidden) {
-    sortS.hidden = true;
-    sortS.setAttribute('aria-hidden', 'true');
-    if (sortT) sortT.setAttribute('aria-expanded', 'false');
-    dashboardSheetsSyncBodyScroll();
-  }
-}
+function dashboardCloseSortSheetIfOpen() {}
 
 function dashboardCloseFuelSheetIfOpen() {
   const fuelS = document.getElementById('app-dashboard-fuel-sheet');
@@ -1817,20 +1806,6 @@ const DASHBOARD_COUNTRY_FLAG_ISO2 = {
 function dashboardFlagIso2ForCountryId(countryId) {
   const id = +countryId;
   return DASHBOARD_COUNTRY_FLAG_ISO2[id] || null;
-}
-
-const DASHBOARD_SORT_DISPLAY_LABELS = {
-  default: 'Default order',
-  region_az: 'Market A–Z',
-  region_za: 'Market Z–A',
-  price_low: 'Price: low to high',
-  price_high: 'Price: high to low',
-  change_high: 'Change %: highest first',
-  change_low: 'Change %: lowest first',
-};
-
-function dashboardSortUsesIcon(mode) {
-  return mode === 'change_high' || mode === 'change_low';
 }
 
 function readStoredDashboardPeriod() {
@@ -2806,15 +2781,6 @@ function getDashboardSortMode() {
   return readStoredDashboardSort();
 }
 
-function syncDashboardSortSheetSelection(mode) {
-  const menu = document.getElementById('app-dashboard-sort-menu');
-  if (!menu) return;
-  menu.querySelectorAll('.app-dashboard-sort-option').forEach(function (btn) {
-    const v = btn.getAttribute('data-sort');
-    btn.setAttribute('aria-selected', v === mode ? 'true' : 'false');
-  });
-}
-
 function syncDashboardColumnHeaderSortState(mode) {
   const thRegion = document.getElementById('app-dashboard-th-region-col');
   const thPrice = document.getElementById('app-dashboard-th-price-col');
@@ -2847,93 +2813,17 @@ function applyDashboardSort(mode) {
   if (!DASHBOARD_SORT_MODES.has(mode)) return;
   const wrap = getDashboardSortSelectEl();
   if (!wrap) return;
-  const labelEl = wrap.querySelector('.app-dashboard-sort-trigger-label');
-  const iconWrap = wrap.querySelector('.app-dashboard-sort-trigger-icon');
-  if (!labelEl || !iconWrap) return;
   wrap.setAttribute('data-sort', mode);
-  labelEl.textContent = DASHBOARD_SORT_DISPLAY_LABELS[mode] || mode;
-  iconWrap.hidden = !dashboardSortUsesIcon(mode);
   persistDashboardSort(mode);
-  syncDashboardSortSheetSelection(mode);
   syncDashboardColumnHeaderSortState(mode);
   if (_dashboardDataCache) renderAppDashboardTbody();
 }
 
 function wireAppDashboardSortSelect() {
   const wrap = getDashboardSortSelectEl();
-  const trigger = document.getElementById('app-dashboard-sort-trigger');
-  const sheet = document.getElementById('app-dashboard-sort-sheet');
-  const backdrop = document.getElementById('app-dashboard-sort-backdrop');
-  const handle = document.getElementById('app-dashboard-sort-sheet-handle');
-  const menu = document.getElementById('app-dashboard-sort-menu');
-  const labelEl = wrap && wrap.querySelector('.app-dashboard-sort-trigger-label');
-  const iconWrap = wrap && wrap.querySelector('.app-dashboard-sort-trigger-icon');
-  if (!wrap || !trigger || !sheet || !backdrop || !menu || !labelEl || !iconWrap || _dashboardSortBound) return;
+  if (!wrap || _dashboardSortBound) return;
   _dashboardSortBound = true;
-
-  function syncFromStorage() {
-    applyDashboardSort(readStoredDashboardSort());
-  }
-
-  function openMenu() {
-    closeAllDashboardBottomSheets('app-dashboard-sort-sheet');
-    sheet.hidden = false;
-    sheet.setAttribute('aria-hidden', 'false');
-    trigger.setAttribute('aria-expanded', 'true');
-    dashboardSheetsSyncBodyScroll();
-  }
-
-  function closeMenu() {
-    sheet.hidden = true;
-    sheet.setAttribute('aria-hidden', 'true');
-    trigger.setAttribute('aria-expanded', 'false');
-    dashboardSheetsSyncBodyScroll();
-  }
-
-  function toggleMenu() {
-    if (sheet.hidden) openMenu();
-    else closeMenu();
-  }
-
-  syncFromStorage();
-
-  trigger.addEventListener('click', function (e) {
-    e.stopPropagation();
-    toggleMenu();
-  });
-
-  backdrop.addEventListener('click', function () {
-    closeMenu();
-  });
-
-  if (handle) {
-    handle.addEventListener('click', function () {
-      closeMenu();
-    });
-  }
-
-  menu.querySelectorAll('.app-dashboard-sort-option').forEach(function (btn) {
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      const raw = btn.getAttribute('data-sort');
-      const v = raw != null ? String(raw).trim() : '';
-      if (!DASHBOARD_SORT_MODES.has(v)) return;
-      applyDashboardSort(v);
-      closeMenu();
-      try {
-        trigger.focus();
-      } catch (_) {}
-    });
-  });
-
-  document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && !sheet.hidden) {
-      closeMenu();
-      try {
-        trigger.focus();
-      } catch (_) {}
-    }
-  });
+  applyDashboardSort(readStoredDashboardSort());
 }
 
 function dashboardCountryName(cid) {
@@ -3501,7 +3391,7 @@ function wireDashboardRegionSearchSheetUiOnce() {
   }
   backdrop.addEventListener('click', function () {
     hideDashboardSearchSuggestions();
-    const openBtn = document.getElementById('app-dashboard-region-search-inline');
+    const openBtn = document.getElementById('app-dashboard-region-search-trigger');
     if (openBtn) {
       try {
         openBtn.focus();
@@ -3513,7 +3403,7 @@ function wireDashboardRegionSearchSheetUiOnce() {
     function (ev) {
       if (ev.key !== 'Escape' || sheet.hidden) return;
       hideDashboardSearchSuggestions();
-      const openBtn = document.getElementById('app-dashboard-region-search-inline');
+      const openBtn = document.getElementById('app-dashboard-region-search-trigger');
       if (openBtn) {
         try {
           openBtn.focus();
@@ -3543,7 +3433,7 @@ function hideDashboardSearchSuggestions() {
     sheet.hidden = true;
     sheet.setAttribute('aria-hidden', 'true');
   }
-  const searchOpenBtn = document.getElementById('app-dashboard-region-search-inline');
+  const searchOpenBtn = document.getElementById('app-dashboard-region-search-trigger');
   if (searchOpenBtn) searchOpenBtn.setAttribute('aria-expanded', 'false');
   const inp = document.getElementById('app-dashboard-region-search');
   if (inp) {
@@ -3570,7 +3460,6 @@ function dashboardCloseSettingsSheetIfOpen() {
 function closeAllDashboardBottomSheets(exceptId) {
   const ex = exceptId != null ? String(exceptId) : '';
   if (ex !== 'app-dashboard-region-search-sheet') hideDashboardSearchSuggestions();
-  if (ex !== 'app-dashboard-sort-sheet') dashboardCloseSortSheetIfOpen();
   if (ex !== 'app-dashboard-fuel-sheet') dashboardCloseFuelSheetIfOpen();
   if (ex !== 'app-dashboard-period-sheet') dashboardClosePeriodSheetIfOpen();
   if (ex !== 'app-dashboard-country-sheet') dashboardCloseCountrySheetIfOpen();
@@ -3603,7 +3492,7 @@ function showDashboardSearchSuggestions() {
       ppxSyncSearchPullSheetSideInset(panel);
     });
   }
-  const searchOpenBtn = document.getElementById('app-dashboard-region-search-inline');
+  const searchOpenBtn = document.getElementById('app-dashboard-region-search-trigger');
   if (searchOpenBtn) searchOpenBtn.setAttribute('aria-expanded', 'true');
   dashboardSheetsSyncBodyScroll();
   syncDashboardRegionSearchSheetBody();
@@ -4541,7 +4430,7 @@ function wireAppDashboardRegionSearch() {
     }, 0);
   }
 
-  const searchOpenBtn = document.getElementById('app-dashboard-region-search-inline');
+  const searchOpenBtn = document.getElementById('app-dashboard-region-search-trigger');
   if (searchOpenBtn && !searchOpenBtn.dataset.ppxDashSearchOpenBound) {
     searchOpenBtn.dataset.ppxDashSearchOpenBound = '1';
     searchOpenBtn.addEventListener('click', openDashboardRegionSearchSheet);
@@ -4640,7 +4529,7 @@ function wireAppDashboardPullToRefresh() {
     try {
       if (!t || typeof t.closest !== 'function') return false;
       return !!t.closest(
-        '.app-dashboard-row, .app-dashboard-toolbar, .app-dashboard-inline-search, .app-dashboard-cards-carousel, .app-dashboard-near-you-card, .app-dashboard-table, button, a, input, textarea, select, label, [role="button"], .app-dashboard-region-search-sheet-field',
+        '.app-dashboard-row, .app-dashboard-toolbar, .app-dashboard-fuel-tabs-actions, .app-dashboard-cards-carousel, .app-dashboard-near-you-card, .app-dashboard-table, button, a, input, textarea, select, label, [role="button"], .app-dashboard-region-search-sheet-field',
       );
     } catch (_) {
       return false;

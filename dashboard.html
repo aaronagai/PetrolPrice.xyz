@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" /></noscript>
   <link rel="preload" href="/assets/shared.min.css?v=259" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=287" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=289" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -55,7 +55,6 @@
       --ppx-dsh-near-you-list-h: calc(3 * var(--ppx-dsh-near-you-item-h) + 4px);
       --ppx-top-chrome-block: calc(var(--ppx-header-top-pad) + 16px + var(--header-lockup-logo-height));
       --ppx-dsh-carousel-block: calc(12px + var(--ppx-dsh-carousel-reserved-h) + 4px);
-      --ppx-dsh-search-block: 52px;
       --ppx-dsh-toolbar-block: 66px;
       --ppx-dsh-table-thead-h: 34px;
       --ppx-dsh-visible-rows: 10;
@@ -156,21 +155,6 @@
     @media (prefers-color-scheme: dark) {
       .app-dashboard-near-you-skeleton { background: rgba(255, 255, 255, 0.08); }
     }
-    .app-dashboard-inline-search {
-      margin: 8px var(--ppx-dsh-page-inset) 0;
-      min-height: 44px;
-    }
-    .app-dashboard-inline-search .search {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      height: 44px;
-      padding: 0 12px;
-      border: 1px solid color-mix(in srgb, var(--ppx-line) 72%, transparent);
-      border-radius: 12px;
-      background: var(--ppx-dashboard-canvas);
-      box-sizing: border-box;
-    }
     .app-dashboard-toolbar {
       display: flex;
       flex-wrap: nowrap;
@@ -186,17 +170,7 @@
       min-height: auto;
     }
     .app-dashboard-toolbar-fuel { width: 100%; min-width: 0; }
-    .app-dashboard-toolbar-filters {
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      min-width: 0;
-    }
-    .app-dashboard-toolbar-field { flex: 1 1 0; min-width: 0; }
-    .app-dashboard-country-trigger,
-    .app-dashboard-sort-trigger {
+    .app-dashboard-country-trigger {
       width: 100%;
       min-height: 44px;
       padding: 6px 10px;
@@ -211,7 +185,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .app-dashboard-sort-trigger-label,
     .app-dashboard-country-trigger-label {
       display: inline-block;
       min-height: 1.25em;
@@ -391,8 +364,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=287" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=287" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=289" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=289" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -513,25 +486,6 @@
           </table>
         </div>
       </section>
-      <div class="app-dashboard-inline-search" role="search">
-        <button
-          type="button"
-          id="app-dashboard-region-search-inline"
-          class="app-dashboard-inline-search-btn"
-          aria-label="Search markets"
-          aria-haspopup="dialog"
-          aria-controls="app-dashboard-region-search-sheet"
-          aria-expanded="false"
-        >
-          <span class="app-dashboard-search search">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-            <span class="app-dashboard-inline-search-placeholder">Search markets…</span>
-          </span>
-        </button>
-      </div>
       <div class="app-dashboard-toolbar app-dashboard-toolbar--with-fuel-tabs">
         <div class="app-dashboard-toolbar-fuel">
           <div class="app-dashboard-fuel-dropdown" id="app-dashboard-fuel" data-fuel="mid" data-fuels="mid">
@@ -544,56 +498,43 @@
                 <button type="button" role="tab" class="app-dashboard-fuel-tab" data-fuel="diesel" aria-selected="false">Diesel</button>
                 <span class="app-dashboard-fuel-tabs-indicator" aria-hidden="true"></span>
               </div>
-              <div class="app-dashboard-country-dropdown" id="app-dashboard-country" data-country="" data-countries="">
+              <div class="app-dashboard-fuel-tabs-actions">
                 <button
                   type="button"
-                  id="app-dashboard-country-trigger"
-                  class="app-dashboard-country-trigger app-dashboard-country-tabs-trigger"
+                  id="app-dashboard-region-search-trigger"
+                  class="app-dashboard-fuel-tabs-search-btn"
+                  aria-label="Search markets"
                   aria-haspopup="dialog"
-                  aria-controls="app-dashboard-country-sheet"
+                  aria-controls="app-dashboard-region-search-sheet"
                   aria-expanded="false"
-                  aria-label="Filter by country, all countries"
                 >
-                  <span class="app-dashboard-country-trigger-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
-                  <span class="app-dashboard-country-trigger-label">All countries</span>
-                  <svg class="app-dashboard-country-tabs-trigger-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m6 9 6 6 6-6" />
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
                   </svg>
                 </button>
+                <div class="app-dashboard-country-dropdown" id="app-dashboard-country" data-country="" data-countries="">
+                  <button
+                    type="button"
+                    id="app-dashboard-country-trigger"
+                    class="app-dashboard-country-trigger app-dashboard-country-tabs-trigger"
+                    aria-haspopup="dialog"
+                    aria-controls="app-dashboard-country-sheet"
+                    aria-expanded="false"
+                    aria-label="Filter by country, all countries"
+                  >
+                    <span class="app-dashboard-country-trigger-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
+                    <span class="app-dashboard-country-trigger-label">All countries</span>
+                    <svg class="app-dashboard-country-tabs-trigger-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                </div>
               </div>
             </nav>
           </div>
         </div>
-        <div class="app-dashboard-toolbar-filters">
-        <div class="app-dashboard-toolbar-field">
-          <div class="app-dashboard-sort-dropdown" id="app-dashboard-sort" data-sort="price_low">
-            <button
-              type="button"
-              id="app-dashboard-sort-trigger"
-              class="app-dashboard-sort-trigger"
-              aria-haspopup="dialog"
-              aria-controls="app-dashboard-sort-sheet"
-              aria-expanded="false"
-              aria-label="Sort"
-            >
-              <span class="app-dashboard-sort-trigger-row">
-                <span class="app-dashboard-sort-trigger-icon" aria-hidden="true" hidden>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                      d="M5 5v9M2 12l3 3 3-3M19 19V10M16 12l3-3 3 3"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                </span>
-                <span class="app-dashboard-sort-trigger-label">Price: low to high</span>
-              </span>
-            </button>
-          </div>
-        </div>
-        </div>
+        <div id="app-dashboard-sort" data-sort="price_low" hidden aria-hidden="true"></div>
       </div>
       <div class="app-dashboard-table-outer">
         <table class="app-dashboard-table" aria-label="All markets and prices">
@@ -855,41 +796,6 @@
     </div>
 
     <div
-      id="app-dashboard-sort-sheet"
-      class="app-dashboard-sort-sheet app-dashboard-bottom-sheet"
-      hidden
-      aria-hidden="true"
-    >
-      <button
-        type="button"
-        class="app-dashboard-sort-sheet-backdrop app-dashboard-bottom-sheet-backdrop"
-        id="app-dashboard-sort-backdrop"
-        tabindex="-1"
-        aria-label="Close sort options"
-      ></button>
-      <div
-        class="app-dashboard-sort-sheet-panel app-dashboard-bottom-sheet-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="app-dashboard-sort-sheet-title"
-      >
-        <div class="app-dashboard-sort-sheet-handle app-dashboard-bottom-sheet-handle" id="app-dashboard-sort-sheet-handle" role="presentation">
-          <span class="app-dashboard-sort-sheet-handle-bar app-dashboard-bottom-sheet-handle-bar" aria-hidden="true"></span>
-        </div>
-        <h2 id="app-dashboard-sort-sheet-title" class="app-dashboard-sort-sheet-title app-dashboard-bottom-sheet-title">Sort By</h2>
-        <div id="app-dashboard-sort-menu" class="app-dashboard-sort-sheet-list app-dashboard-bottom-sheet-list" role="listbox" aria-labelledby="app-dashboard-sort-sheet-title">
-          <button type="button" role="option" class="app-dashboard-sort-option" data-sort="default">Default order</button>
-          <button type="button" role="option" class="app-dashboard-sort-option" data-sort="region_az">Market A–Z</button>
-          <button type="button" role="option" class="app-dashboard-sort-option" data-sort="region_za">Market Z–A</button>
-          <button type="button" role="option" class="app-dashboard-sort-option" data-sort="price_low">Price: low to high</button>
-          <button type="button" role="option" class="app-dashboard-sort-option" data-sort="price_high">Price: high to low</button>
-          <button type="button" role="option" class="app-dashboard-sort-option" data-sort="change_high">Change %: highest first</button>
-          <button type="button" role="option" class="app-dashboard-sort-option" data-sort="change_low">Change %: lowest first</button>
-        </div>
-      </div>
-    </div>
-
-    <div
       id="app-dashboard-period-sheet"
       class="app-dashboard-period-sheet app-dashboard-bottom-sheet"
       hidden
@@ -1080,7 +986,7 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets16"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets17"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=232"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=234"></script>
   <script defer src="assets/app-settings.min.js?v=126"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
