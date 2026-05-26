@@ -65,7 +65,7 @@ const LA_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
 const MM_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Myanmar`;
 const VN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Vietnam`;
 const ID_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Indonesia`;
-/** India — tab `India`. China-style national columns, or regional `date`+`region`+`ron91`+`diesel` (normalized in utils). ISO 356. */
+/** India — tab `India`. Metro `date`+`city`+`ron92`+`diesel`, or `region`+`ron91`, or China-style national (normalized in utils). ISO 356. */
 const IN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=India`;
 /** Mongolia — tab `Mongolia`. China-style or `a92`+`diesel`; single petrol grade is mirrored to RON92/95/98 in utils. ISO 496. */
 const MN_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Mongolia`;

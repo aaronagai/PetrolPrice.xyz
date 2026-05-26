@@ -337,25 +337,68 @@ function normalizeMyanmarSheetRows(rows) {
     .filter((r) => normalizeSheetString(r.date) && normalizeSheetString(r.region || r.state_region || ''));
 }
 
+/** City/region label from India tab (`region` or `city` column). */
+function indiaSheetRegionName(r) {
+  if (!r || typeof r !== 'object') return '';
+  let reg = normalizeSheetString(r.region || r.city || '');
+  if (/^kalkota$/i.test(reg)) reg = 'Kolkata';
+  return reg;
+}
+
 /**
- * India tab (regional layout): `date`, `region`, `ron91`, `diesel` — one row per city/region per date.
- * Map RON91 into the chart keys the app expects (`ron92` / `ron95` / `ron98` mirror the same pool until
- * the sheet adds separate grades). China-style national tabs (`ron92`+`ron95` without `ron91`) pass through.
+ * India tab: regional `date`+`city`/`region`+`ron92`+`diesel` (metros), or `ron91` regional, or
+ * China-style national `ron92`+`ron95`. Metro rows copy `city`→`region` and mirror `ron92` into `ron95`/`ron98`.
  */
 function normalizeIndiaSheetRows(rows) {
   if (!rows || !rows.length) return rows;
-  const hasRon91 = rows.some((r) => asNumSheetCell(r?.ron91) != null);
   const hasChinaStyle = rows.some(
     (r) => asNumSheetCell(r?.ron92) != null && asNumSheetCell(r?.ron95) != null,
   );
-  if (!hasRon91 || hasChinaStyle) return rows;
+  if (hasChinaStyle) return rows;
+
+  const hasMetroRon92 = rows.some((r) => {
+    const reg = indiaSheetRegionName(r);
+    return reg && asNumSheetCell(r?.ron92) != null;
+  });
+  const hasRon91Regional = rows.some((r) => {
+    const reg = indiaSheetRegionName(r);
+    return reg && asNumSheetCell(r?.ron91) != null;
+  });
+
+  if (hasMetroRon92 && !hasRon91Regional) {
+    const out = [];
+    for (const r of rows) {
+      if (!r || typeof r !== 'object') continue;
+      const d = normalizeSheetString(r.date);
+      if (!d) continue;
+      const reg = indiaSheetRegionName(r);
+      const ron92 = asNumSheetCell(r.ron92);
+      const diesel = asNumSheetCell(r.diesel);
+      const ron = ron92 != null && Number.isFinite(ron92) ? ron92 : null;
+      const die = diesel != null && Number.isFinite(diesel) ? diesel : null;
+      if (!reg || (ron == null && die == null)) continue;
+      /** @type {Record<string, unknown>} */
+      const row = { ...r, date: d, region: reg };
+      if (ron != null) {
+        row.ron95 = ron;
+        row.ron98 = ron;
+      }
+      if (die != null) row.diesel = die;
+      mirrorNationalFuelGradeAliasesOnRow(row);
+      out.push(row);
+    }
+    return out.length ? out : rows;
+  }
+
+  const hasRon91 = rows.some((r) => asNumSheetCell(r?.ron91) != null);
+  if (!hasRon91) return rows;
 
   const out = [];
   for (const r of rows) {
     if (!r || typeof r !== 'object') continue;
     const d = normalizeSheetString(r.date);
     if (!d) continue;
-    const reg = normalizeSheetString(r.region);
+    const reg = indiaSheetRegionName(r);
     const g = asNumSheetCell(r.ron91);
     const diesel = asNumSheetCell(r.diesel);
     const ron = g != null && Number.isFinite(g) ? g : null;
