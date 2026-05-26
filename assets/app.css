@@ -1436,6 +1436,28 @@
     .app-dashboard-search-suggest-value .app-dsh-pct{
       font-weight: 500;
     }
+    .app-dashboard-highlights-block{
+      margin: 12px 0 4px;
+    }
+    .app-dashboard-highlights-heading{
+      margin: 0 0 8px;
+      padding: 0 var(--ppx-dsh-page-inset);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .app-dashboard-highlights-block:has(.app-dashboard-cards-carousel--empty) .app-dashboard-highlights-heading{
+      visibility: hidden;
+      height: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+    .app-dashboard-highlights-block .app-dashboard-cards-carousel{
+      margin-top: 0;
+      margin-bottom: 0;
+    }
     .app-dashboard-cards-carousel{
       display: flex;
       flex-direction: row;
