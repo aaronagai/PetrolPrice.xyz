@@ -2086,7 +2086,7 @@
       display: flex;
       flex: 1 1 auto;
       align-items: center;
-      gap: clamp(14px, 4vw, 22px);
+      gap: clamp(18px, 4vw, 26px);
       min-width: 0;
       padding: 2px 2px 0;
       overflow-x: auto;
