@@ -1,4 +1,4 @@
-/* Shared utility functions — loaded by index.html, terminal.html, app.html */
+/* Shared utility functions — loaded by index.html, terminal.html, dashboard.html */
 
 /**
  * Yield to the main thread so the browser can paint, run input handlers, etc.
