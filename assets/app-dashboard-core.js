@@ -3087,6 +3087,75 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
   return enriched;
 }
 
+/** Sort Near You country table: region name, then fuel tier (BUDI95 → Entry → Regular → …). */
+const DASHBOARD_NEAR_TABLE_PRESET_ORDER = Object.freeze({
+  my_budi95: 0,
+  entry: 1,
+  mid: 2,
+  premium: 3,
+  diesel: 4,
+  premium_diesel: 5,
+});
+
+function dashboardNearTableRowSortCompare(a, b) {
+  const ra = String(a.displayRegion || '');
+  const rb = String(b.displayRegion || '');
+  if (ra !== rb) return ra.localeCompare(rb);
+  const pa = DASHBOARD_NEAR_TABLE_PRESET_ORDER[a.preset] ?? 99;
+  const pb = DASHBOARD_NEAR_TABLE_PRESET_ORDER[b.preset] ?? 99;
+  if (pa !== pb) return pa - pb;
+  return a.originalIndex - b.originalIndex;
+}
+
+/**
+ * Every fuel grade for one country (Near You table). Ignores toolbar country/fuel filters.
+ * @param {number} countryId
+ */
+function buildDashboardCountryAllFuelEnrichedRows(countryId) {
+  if (!_dashboardDataCache) return [];
+  const cid = +countryId;
+  if (!Number.isFinite(cid)) return [];
+  const { list: fullList, caches } = _dashboardDataCache;
+  const list = fullList.filter((r) => +r.countryId === cid);
+  const rowJobs = list.flatMap((row) => {
+    const jobs = DASHBOARD_FUEL_PRESETS_ALL.map((p) => ({ row, preset: p }));
+    if (cid === 458) jobs.push({ row, preset: 'my_budi95' });
+    return jobs;
+  });
+  let enriched = rowJobs.map((job, originalIndex) => {
+    const { row, preset } = job;
+    const series = dashboardFilterSeries(row, caches);
+    const meta = dashboardBestFuelMetaForRow(row, preset, series);
+    const resolvedPreset = meta.resolvedPreset || preset;
+    const parts = dashboardRowDisplayParts(row);
+    const displayLabel = `${parts.country} ${parts.region}`.trim();
+    const st = dashboardRowStats(series, meta.key, meta.sym, meta.dec, row.countryId);
+    const usdSort = dashboardLatestUsdForSort(series, meta.key, meta.sym);
+    return {
+      row,
+      originalIndex,
+      st,
+      usdSort,
+      displayCountry: parts.country,
+      displayRegion: parts.region,
+      displayLabel,
+      priceKey: meta.key,
+      preset: resolvedPreset,
+    };
+  });
+  enriched = enriched.filter((e) => dashboardRowHasUsdSpot(e.st));
+  enriched = enriched.filter((e) => e.preset !== 'entry' || !dashboardEntryExcludedPriceKey(e.priceKey));
+  const seen = new Set();
+  enriched = enriched.filter((e) => {
+    const key = dashboardEnrichedRowKey(e);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  enriched.sort(dashboardNearTableRowSortCompare);
+  return enriched;
+}
+
 /**
  * Enriched rows for map search suggestions and the **dashboard region search pull-up**.
  * Uses the full region list (not dashboard country / petrol-type toolbar filters): regular
@@ -3488,33 +3557,33 @@ function buildDashboardNearYouDieselRows() {
   });
 }
 
-/** Wider country table between the carousel and the search bar — user's country only. */
+/** Wider country table between the carousel and the search bar — user's country, all fuel grades. */
 function buildDashboardNearYouTableRows() {
-  if (!_dashboardDataCache) return [];
   const userCid =
     _dashboardGeoCountryId != null && Number.isFinite(+_dashboardGeoCountryId)
       ? +_dashboardGeoCountryId
       : null;
   if (userCid == null) return [];
-
-  const base = buildAppMapSearchSuggestionEnrichedRows('');
-  const byKey = new Map();
-  base.forEach(function (e) {
-    if (+e.row.countryId !== userCid) return;
-    if (e.usdSort == null || !Number.isFinite(e.usdSort)) return;
-    const key = dashboardNearYouSubMarketKey(e);
-    const prev = byKey.get(key);
-    if (!prev || e.usdSort < prev.usdSort) byKey.set(key, e);
-  });
-  return [...byKey.values()].sort(function (a, b) {
-    return a.usdSort - b.usdSort || a.originalIndex - b.originalIndex;
-  });
+  return buildDashboardCountryAllFuelEnrichedRows(userCid);
 }
 
 function dashboardNearYouPickRow(rowKey) {
   if (!rowKey) return;
-  const baseRows = buildAppMapSearchSuggestionEnrichedRows('');
-  let hit = baseRows.find((x) => dashboardEnrichedRowKey(x) === rowKey);
+  const userCid =
+    _dashboardGeoCountryId != null && Number.isFinite(+_dashboardGeoCountryId)
+      ? +_dashboardGeoCountryId
+      : null;
+  let hit = null;
+  if (userCid != null) {
+    hit = buildDashboardCountryAllFuelEnrichedRows(userCid).find(
+      (x) => dashboardEnrichedRowKey(x) === rowKey,
+    );
+  }
+  if (!hit) {
+    hit = buildAppMapSearchSuggestionEnrichedRows('').find(
+      (x) => dashboardEnrichedRowKey(x) === rowKey,
+    );
+  }
   if (!hit) {
     hit = buildAppMapSearchSuggestionEnrichedRows('', 'diesel').find(
       (x) => dashboardEnrichedRowKey(x) === rowKey,
@@ -3927,6 +3996,7 @@ function dashboardBuildNearYouTableRow(e, displayIdx) {
   const textWrap = document.createElement('div');
   textWrap.className = 'app-dashboard-search-suggest-text app-dashboard-near-table-text';
   textWrap.appendChild(dashboardBuildRegionLabelEl(country, region, e.preset));
+  dashboardAppendEnrichedRowFuelSubline(textWrap, e);
   wrap.appendChild(textWrap);
   tdName.appendChild(wrap);
 
@@ -5287,6 +5357,8 @@ function dashboardRowDisplayParts(row) {
 
 function dashboardEnrichedRowFuelLabel(e) {
   if (!e) return '';
+  const fromPreset = dashboardDetailFuelLabel(e.preset);
+  if (fromPreset) return fromPreset;
   const lab = dashboardFuelTypeShortLabel(e.priceKey, e.row && e.row.countryId);
   if (lab && lab !== '—') return lab;
   return DASHBOARD_FUEL_DISPLAY_LABELS[e.preset] || '';
@@ -5314,7 +5386,7 @@ const DASHBOARD_FUEL_CHECKMARK_FILES = Object.freeze({
   premium: 'premium.svg',
   diesel: 'diesel.svg',
   premium_diesel: 'diesel.svg',
-  my_budi95: 'entry.svg',
+  my_budi95: 'regular.svg',
 });
 
 function dashboardFuelCheckmarkSrc(preset) {

@@ -15,7 +15,8 @@ Key routing rules:
 - QA/testing site behavior → invoke /qa or /qa-only
 - Code review/diff check → invoke /review
 - Visual polish → invoke /design-review
-- Ship/deploy/PR → invoke /ship or /land-and-deploy
+- **Ship live to GitHub** → follow **Ship policy** below (user may say `/ship`; must land on `origin/main`, not PR-only)
+- Extra production checks after ship → invoke /canary or post-deploy steps in **SRE watch**
 - Save progress → invoke /context-save
 - Resume context → invoke /context-restore
 - Post-deploy production watch → invoke /canary
@@ -59,6 +60,22 @@ Permanent production monitoring. Live site: https://petrolprice.xyz (also serves
 - **Dead**: `error` field or missing `updated_at`
 
 Some Gulf markets (e.g. SA, KW) may show very old sheet dates when sources publish infrequently — track trend, not just absolute age.
+
+## Ship policy
+
+**`/ship` = ship live to the GitHub repo.** Finish with changes on **`origin/main`**. Vercel production deploys from `main` automatically.
+
+| Situation | What to do |
+|-----------|------------|
+| On `main` with changes | `git commit` → `git push origin main` |
+| On a feature branch | commit → push branch → **merge to `main` same session** (`gh pr merge --squash --delete-branch`) |
+| After push | `git log -1 origin/main`; `curl -sfL https://petrolprice.xyz/dashboard` |
+
+Do **not** end `/ship` with only a PR link unless the user asked for PR-only.
+
+Asset changes: run `node scripts/minify-assets.js` before commit.
+
+See also: `.cursor/rules/ship-to-github-main.mdc`
 
 ## Deploy Configuration (configured by /setup-deploy)
 

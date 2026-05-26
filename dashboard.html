@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" /></noscript>
   <link rel="preload" href="/assets/shared.min.css?v=259" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=297" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=298" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -64,6 +64,9 @@
       --ppx-dsh-row-min-h: 52px;
       --ppx-dsh-near-you-item-h: 44px;
       --ppx-dsh-near-you-list-h: calc(3 * var(--ppx-dsh-near-you-item-h) + 4px);
+      --ppx-dsh-fs-highlights: 1.375rem;
+      --ppx-dsh-fs-country: 1.25rem;
+      --ppx-dsh-fs-fuel-tab: 1.0625rem;
       --ppx-top-chrome-block: calc(var(--ppx-header-top-pad) + 16px + var(--header-lockup-logo-height));
       --ppx-dsh-carousel-block: calc(12px + var(--ppx-dsh-carousel-reserved-h) + 4px);
       --ppx-dsh-toolbar-block: 66px;
@@ -134,12 +137,12 @@
       margin: 12px 0 4px;
     }
     .app-dashboard-highlights-heading {
-      margin: 0 0 8px;
+      margin: 0 0 10px;
       padding: 0 var(--ppx-dsh-page-inset);
-      font-size: 15px;
-      font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: -0.01em;
+      font-size: var(--ppx-dsh-fs-highlights, 1.375rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
       color: var(--ppx-fg, #0f0f0f);
     }
     .app-dashboard-highlights-block .app-dashboard-cards-carousel {
@@ -391,8 +394,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=297" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=297" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=298" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=298" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -1019,7 +1022,7 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets16"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets17"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=237"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=239"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
       void (async function () {
