@@ -107,6 +107,7 @@ var _dashboardTbodyRenderGen = 0;
 var DASHBOARD_LCP_FIRST_ROWS = 8;
 var DASHBOARD_TBODY_ROW_CHUNK = 24;
 var _dashboardWarmPromise = null;
+var _dashboardWarmFullPromise = null;
 var _dashboardBundlePromise = null;
 
 /**
@@ -114,7 +115,7 @@ var _dashboardBundlePromise = null;
  * instant first paint on repeat visits; we still revalidate in the background.
  */
 var DASHBOARD_BUNDLE_LS_KEY = 'ppx_dashboard_bundle_v1';
-var DASHBOARD_BUNDLE_LS_TTL_MS = 5 * 60 * 1000;
+var DASHBOARD_BUNDLE_LS_TTL_MS = 30 * 60 * 1000;
 
 function dashboardApplyBundleJson(json) {
   if (!json || typeof json !== 'object') return false;
@@ -142,7 +143,7 @@ function dashboardApplyBundleJson(json) {
   }
 }
 
-/** Hydrate per-sheet preload caches from localStorage if still fresh (~5 min). */
+/** Hydrate per-sheet preload caches from localStorage if still fresh (~30 min). */
 function dashboardTryHotStartFromLocalStorage() {
   try {
     if (typeof localStorage === 'undefined') return false;
@@ -166,9 +167,15 @@ function fetchDashboardBundle() {
   if (_dashboardBundlePromise) return _dashboardBundlePromise;
   _dashboardBundlePromise = (async function () {
     try {
-      const res = await fetch('/api/dashboard-bundle', { cache: 'default' });
-      if (!res.ok) return false;
-      const json = await res.json();
+      var json = null;
+      if (typeof window !== 'undefined' && window.__ppxDashboardBundleFetch) {
+        json = await window.__ppxDashboardBundleFetch;
+      }
+      if (!json) {
+        const res = await fetch('/api/dashboard-bundle', { cache: 'default' });
+        if (!res.ok) return false;
+        json = await res.json();
+      }
       const ok = dashboardApplyBundleJson(json);
       if (ok) {
         try {
@@ -194,23 +201,30 @@ function startDashboardWarmFetch() {
     /* Hot-start from localStorage so 2nd+ visits paint in <100 ms.
        Cold visits fall through to the network bundle below. */
     try { dashboardTryHotStartFromLocalStorage(); } catch (_) {}
-    /* Kick off the bundle fetch immediately. `preloadDashboardCaches` awaits
-       it so the per-sheet ensureSheetRows calls hit the populated preload
-       cache instead of doing 45 round-trips. */
     const bundle = fetchDashboardBundle();
-    _dashboardWarmPromise = Promise.all([
-      /* Currency tab is included in the bundle, so wait for the bundle to
-         hydrate the preload cache before calling loadAppCurrencyRates;
-         otherwise it races and triggers a duplicate /api/sheet fetch. */
-      bundle.then(function () {
-        return typeof loadAppCurrencyRates === 'function'
-          ? loadAppCurrencyRates().catch(function () {})
-          : Promise.resolve();
+    const currencyAfterBundle = bundle.then(function () {
+      return typeof loadAppCurrencyRates === 'function'
+        ? loadAppCurrencyRates().catch(function () {})
+        : Promise.resolve();
+    });
+    const phase1Caches = bundle.then(function () {
+      return preloadDashboardCachesPhase(1);
+    });
+    _dashboardWarmPromise = Promise.all([currencyAfterBundle, phase1Caches]);
+    _dashboardWarmFullPromise = Promise.all([
+      currencyAfterBundle,
+      phase1Caches.then(function (partial) {
+        return preloadDashboardCachesPhase(2, partial);
       }),
-      bundle.then(function () { return preloadDashboardCaches(); }),
     ]);
   }
   return _dashboardWarmPromise;
+}
+
+/** Full ~45-market cache warm (phase 2 after first paint). */
+function startDashboardWarmFetchFull() {
+  startDashboardWarmFetch();
+  return _dashboardWarmFullPromise;
 }
 
 /**
@@ -5599,155 +5613,176 @@ function dashboardRowHasUsdSpot(st) {
   return true;
 }
 
-async function preloadDashboardCaches() {
-  const [
-    myRows,
-    sgRows,
-    cnRows,
-    twRows,
-    jpRows,
-    krRows,
-    hkRows,
-    bnRows,
-    thRows,
-    phRows,
-    idRows,
-    khRows,
-    laRows,
-    mmRows,
-    vnRows,
-    inRows,
-    mnRows,
-    pkRows,
-    bdRows,
-    lkRows,
-    npRows,
-    btRows,
-    mvRows,
-    afRows,
-    kzRows,
-    uzRows,
-    kgRows,
-    tjRows,
-    tmRows,
-    aeRows,
-    saRows,
-    qaRows,
-    kwRows,
-    bhRows,
-    omRows,
-    tlRows,
-    ilRows,
-    joRows,
-    lbRows,
-    iqRows,
-    irRows,
-    yeRows,
-    usRows,
-    caRows,
-    mxRows,
-    vicSnapshot,
-  ] = await Promise.all([
-    ensureMalaysiaRows().catch((e) => { console.warn('Dashboard fetch failed: Malaysia', e); return []; }),
-    ensureSheetRows(SG_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(CN_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(TW_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(JP_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(KR_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(HK_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(BN_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(TH_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(PH_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(ID_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(KH_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(LA_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(MM_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(VN_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(IN_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(MN_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(PK_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(BD_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(LK_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(NP_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(BT_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(MV_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(AF_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(KZ_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(UZ_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(KG_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(TJ_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(TM_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(AE_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(SA_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(QA_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(KW_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(BH_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(OM_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(TL_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(IL_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(JO_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(LB_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(IQ_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(IR_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(YE_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(US_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(CA_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    ensureSheetRows(MX_SHEET_URL).catch((e) => { console.warn('Dashboard sheet fetch failed:', e); return []; }),
-    typeof ensureVicServoSnapshot === 'function'
-      ? ensureVicServoSnapshot().catch((err) => {
-        console.warn('Dashboard Victoria (Fair Fuel) snapshot:', err);
-        return null;
-      })
-      : Promise.resolve(null),
-  ]);
+/** Markets parsed before first table paint (SEA + major hubs + US/CA/AE/IN). */
+var DASHBOARD_CACHE_PHASE1_KEYS = {
+  myRows: 1,
+  sgRows: 1,
+  hkRows: 1,
+  bnRows: 1,
+  thRows: 1,
+  phRows: 1,
+  idRows: 1,
+  khRows: 1,
+  laRows: 1,
+  mmRows: 1,
+  vnRows: 1,
+  cnRows: 1,
+  twRows: 1,
+  jpRows: 1,
+  krRows: 1,
+  inRows: 1,
+  aeRows: 1,
+  usRows: 1,
+  caRows: 1,
+};
+
+function dashboardSheetRowsCatch(url) {
+  return ensureSheetRows(url).catch(function (e) {
+    console.warn('Dashboard sheet fetch failed:', e);
+    return [];
+  });
+}
+
+function dashboardEmptyCaches() {
   return {
-    myRows,
-    sgRows,
-    cnRows,
-    twRows,
-    jpRows,
-    krRows,
-    hkRows,
-    bnRows,
-    thRows,
-    phRows,
-    idRows,
-    khRows,
-    laRows,
-    mmRows,
-    vnRows,
-    inRows,
-    mnRows,
-    pkRows,
-    bdRows,
-    lkRows,
-    npRows,
-    btRows,
-    mvRows,
-    afRows,
-    kzRows,
-    uzRows,
-    kgRows,
-    tjRows,
-    tmRows,
-    aeRows,
-    saRows,
-    qaRows,
-    kwRows,
-    bhRows,
-    omRows,
-    tlRows,
-    ilRows,
-    joRows,
-    lbRows,
-    iqRows,
-    irRows,
-    yeRows,
-    usRows,
-    caRows,
-    mxRows,
-    vicSnapshot,
+    myRows: [],
+    sgRows: [],
+    cnRows: [],
+    twRows: [],
+    jpRows: [],
+    krRows: [],
+    hkRows: [],
+    bnRows: [],
+    thRows: [],
+    phRows: [],
+    idRows: [],
+    khRows: [],
+    laRows: [],
+    mmRows: [],
+    vnRows: [],
+    inRows: [],
+    mnRows: [],
+    pkRows: [],
+    bdRows: [],
+    lkRows: [],
+    npRows: [],
+    btRows: [],
+    mvRows: [],
+    afRows: [],
+    kzRows: [],
+    uzRows: [],
+    kgRows: [],
+    tjRows: [],
+    tmRows: [],
+    aeRows: [],
+    saRows: [],
+    qaRows: [],
+    kwRows: [],
+    bhRows: [],
+    omRows: [],
+    tlRows: [],
+    ilRows: [],
+    joRows: [],
+    lbRows: [],
+    iqRows: [],
+    irRows: [],
+    yeRows: [],
+    usRows: [],
+    caRows: [],
+    mxRows: [],
+    vicSnapshot: null,
   };
+}
+
+var _dashboardCacheLoaders = null;
+
+function getDashboardCacheLoaders() {
+  if (_dashboardCacheLoaders) return _dashboardCacheLoaders;
+  _dashboardCacheLoaders = [
+    {
+      key: 'myRows',
+      load: function () {
+        return ensureMalaysiaRows().catch(function (e) {
+          console.warn('Dashboard fetch failed: Malaysia', e);
+          return [];
+        });
+      },
+    },
+    { key: 'sgRows', load: function () { return dashboardSheetRowsCatch(SG_SHEET_URL); } },
+    { key: 'cnRows', load: function () { return dashboardSheetRowsCatch(CN_SHEET_URL); } },
+    { key: 'twRows', load: function () { return dashboardSheetRowsCatch(TW_SHEET_URL); } },
+    { key: 'jpRows', load: function () { return dashboardSheetRowsCatch(JP_SHEET_URL); } },
+    { key: 'krRows', load: function () { return dashboardSheetRowsCatch(KR_SHEET_URL); } },
+    { key: 'hkRows', load: function () { return dashboardSheetRowsCatch(HK_SHEET_URL); } },
+    { key: 'bnRows', load: function () { return dashboardSheetRowsCatch(BN_SHEET_URL); } },
+    { key: 'thRows', load: function () { return dashboardSheetRowsCatch(TH_SHEET_URL); } },
+    { key: 'phRows', load: function () { return dashboardSheetRowsCatch(PH_SHEET_URL); } },
+    { key: 'idRows', load: function () { return dashboardSheetRowsCatch(ID_SHEET_URL); } },
+    { key: 'khRows', load: function () { return dashboardSheetRowsCatch(KH_SHEET_URL); } },
+    { key: 'laRows', load: function () { return dashboardSheetRowsCatch(LA_SHEET_URL); } },
+    { key: 'mmRows', load: function () { return dashboardSheetRowsCatch(MM_SHEET_URL); } },
+    { key: 'vnRows', load: function () { return dashboardSheetRowsCatch(VN_SHEET_URL); } },
+    { key: 'inRows', load: function () { return dashboardSheetRowsCatch(IN_SHEET_URL); } },
+    { key: 'mnRows', load: function () { return dashboardSheetRowsCatch(MN_SHEET_URL); } },
+    { key: 'pkRows', load: function () { return dashboardSheetRowsCatch(PK_SHEET_URL); } },
+    { key: 'bdRows', load: function () { return dashboardSheetRowsCatch(BD_SHEET_URL); } },
+    { key: 'lkRows', load: function () { return dashboardSheetRowsCatch(LK_SHEET_URL); } },
+    { key: 'npRows', load: function () { return dashboardSheetRowsCatch(NP_SHEET_URL); } },
+    { key: 'btRows', load: function () { return dashboardSheetRowsCatch(BT_SHEET_URL); } },
+    { key: 'mvRows', load: function () { return dashboardSheetRowsCatch(MV_SHEET_URL); } },
+    { key: 'afRows', load: function () { return dashboardSheetRowsCatch(AF_SHEET_URL); } },
+    { key: 'kzRows', load: function () { return dashboardSheetRowsCatch(KZ_SHEET_URL); } },
+    { key: 'uzRows', load: function () { return dashboardSheetRowsCatch(UZ_SHEET_URL); } },
+    { key: 'kgRows', load: function () { return dashboardSheetRowsCatch(KG_SHEET_URL); } },
+    { key: 'tjRows', load: function () { return dashboardSheetRowsCatch(TJ_SHEET_URL); } },
+    { key: 'tmRows', load: function () { return dashboardSheetRowsCatch(TM_SHEET_URL); } },
+    { key: 'aeRows', load: function () { return dashboardSheetRowsCatch(AE_SHEET_URL); } },
+    { key: 'saRows', load: function () { return dashboardSheetRowsCatch(SA_SHEET_URL); } },
+    { key: 'qaRows', load: function () { return dashboardSheetRowsCatch(QA_SHEET_URL); } },
+    { key: 'kwRows', load: function () { return dashboardSheetRowsCatch(KW_SHEET_URL); } },
+    { key: 'bhRows', load: function () { return dashboardSheetRowsCatch(BH_SHEET_URL); } },
+    { key: 'omRows', load: function () { return dashboardSheetRowsCatch(OM_SHEET_URL); } },
+    { key: 'tlRows', load: function () { return dashboardSheetRowsCatch(TL_SHEET_URL); } },
+    { key: 'ilRows', load: function () { return dashboardSheetRowsCatch(IL_SHEET_URL); } },
+    { key: 'joRows', load: function () { return dashboardSheetRowsCatch(JO_SHEET_URL); } },
+    { key: 'lbRows', load: function () { return dashboardSheetRowsCatch(LB_SHEET_URL); } },
+    { key: 'iqRows', load: function () { return dashboardSheetRowsCatch(IQ_SHEET_URL); } },
+    { key: 'irRows', load: function () { return dashboardSheetRowsCatch(IR_SHEET_URL); } },
+    { key: 'yeRows', load: function () { return dashboardSheetRowsCatch(YE_SHEET_URL); } },
+    { key: 'usRows', load: function () { return dashboardSheetRowsCatch(US_SHEET_URL); } },
+    { key: 'caRows', load: function () { return dashboardSheetRowsCatch(CA_SHEET_URL); } },
+    { key: 'mxRows', load: function () { return dashboardSheetRowsCatch(MX_SHEET_URL); } },
+    {
+      key: 'vicSnapshot',
+      load: function () {
+        return typeof ensureVicServoSnapshot === 'function'
+          ? ensureVicServoSnapshot().catch(function (err) {
+            console.warn('Dashboard Victoria (Fair Fuel) snapshot:', err);
+            return null;
+          })
+          : Promise.resolve(null);
+      },
+    },
+  ];
+  return _dashboardCacheLoaders;
+}
+
+async function preloadDashboardCachesPhase(phase, partial) {
+  const loaders = getDashboardCacheLoaders().filter(function (loader) {
+    const isPhase1 = !!DASHBOARD_CACHE_PHASE1_KEYS[loader.key];
+    return phase === 1 ? isPhase1 : !isPhase1;
+  });
+  const results = await Promise.all(loaders.map(function (loader) { return loader.load(); }));
+  const out = partial ? Object.assign(dashboardEmptyCaches(), partial) : dashboardEmptyCaches();
+  for (let i = 0; i < loaders.length; i++) {
+    out[loaders[i].key] = results[i];
+  }
+  return out;
+}
+
+async function preloadDashboardCaches() {
+  const partial = await preloadDashboardCachesPhase(1);
+  return preloadDashboardCachesPhase(2, partial);
 }
 
 window.dashboardCloseRegionSearchSheetIfOpen = hideDashboardSearchSuggestions;
@@ -5796,6 +5831,17 @@ async function loadAndRenderAppDashboard() {
     void renderAppDashboardTbody();
     scheduleDashboardCarouselRender();
 
+    void startDashboardWarmFetchFull().then(async function (fullWarm) {
+      const fullCaches = fullWarm && fullWarm[1];
+      if (!fullCaches || !_dashboardDataCache) return;
+      _dashboardDataCache.caches = fullCaches;
+      bumpDashboardDataVersion();
+      await ppxYieldToMain();
+      if (!_dashboardDataCache) return;
+      void renderAppDashboardTbody();
+      scheduleDashboardCarouselRender();
+    });
+
     /* Defer country menu population until after the table paints — keeps it
        off the LCP critical path. The sheet is event-delegated and starts
        hidden, so an empty menu is harmless if the user opens it within the
@@ -5825,18 +5871,10 @@ async function loadAndRenderAppDashboard() {
       });
     };
     if (typeof requestIdleCallback === 'function') {
-      requestIdleCallback(runListEnrich, { timeout: 3500 });
+      requestIdleCallback(runListEnrich, { timeout: 1200 });
     } else {
       setTimeout(runListEnrich, 48);
     }
-
-    void startDashboardGeoDetection().then(function () {
-      try {
-        populateAppDashboardCountryMenu();
-        syncDashboardCountrySheetSelection(getDashboardCountryFilterIds() || []);
-        scheduleDashboardCarouselRender();
-      } catch (_) {}
-    });
 
     try {
       const inp = document.getElementById('app-dashboard-region-search');

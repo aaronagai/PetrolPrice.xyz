@@ -27,6 +27,17 @@
     start fan-out and gets us to first paint several seconds sooner.
   -->
   <link rel="preload" href="/api/dashboard-bundle" as="fetch" type="application/json" crossorigin fetchpriority="high" />
+  <script>
+    (function () {
+      if (window.__ppxDashboardBundleFetch) return;
+      window.__ppxDashboardBundleFetch = fetch('/api/dashboard-bundle', {
+        cache: 'default',
+        credentials: 'same-origin',
+      })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .catch(function () { return null; });
+    })();
+  </script>
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1008,18 +1019,26 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets16"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets17"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=235"></script>
-  <script defer src="assets/app-settings.min.js?v=126"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=236"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
-      initAppSettingsSheet({
-        onUsdToggle: function () {
+      void (async function () {
+        await loadAndRenderAppDashboard();
+        var s = document.createElement('script');
+        s.src = 'assets/app-settings.min.js?v=126';
+        s.onload = function () {
           try {
-            if (typeof renderAppDashboardTbody === 'function') void renderAppDashboardTbody();
+            initAppSettingsSheet({
+              onUsdToggle: function () {
+                try {
+                  if (typeof renderAppDashboardTbody === 'function') void renderAppDashboardTbody();
+                } catch (_) {}
+              },
+            });
           } catch (_) {}
-        },
-      });
-      void loadAndRenderAppDashboard();
+        };
+        document.body.appendChild(s);
+      })();
     });
   </script>
 </body>
