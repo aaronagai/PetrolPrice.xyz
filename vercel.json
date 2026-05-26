@@ -10,11 +10,14 @@
     { "source": "/privacy.html", "destination": "/privacy", "permanent": true },
     { "source": "/terms.html", "destination": "/terms", "permanent": true },
     { "source": "/app", "destination": "/dashboard", "permanent": true },
-    { "source": "/app.html", "destination": "/dashboard", "permanent": true }
+    { "source": "/app.html", "destination": "/dashboard", "permanent": true },
+    { "source": "/home", "destination": "/dashboard", "permanent": true },
+    { "source": "/home.html", "destination": "/dashboard", "permanent": true },
+    { "source": "/terminal", "destination": "/dashboard", "permanent": true },
+    { "source": "/terminal.html", "destination": "/dashboard", "permanent": true }
   ],
   "rewrites": [
     { "source": "/dashboard", "destination": "/dashboard.html" },
-    { "source": "/terminal", "destination": "/terminal.html" },
     { "source": "/api", "destination": "/api.html" }
   ],
   "headers": [

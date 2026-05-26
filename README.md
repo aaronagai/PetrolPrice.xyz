@@ -24,9 +24,7 @@ A live fuel price tracker for Southeast Asia — real-time data sourced from off
 
 | Page | Description |
 |------|-------------|
-| `index.html` | Landing page with interactive Southeast Asia map |
-| `dashboard.html` | Primary app — global price comparison table, search, charts, PWA |
-| `terminal.html` | Terminal-themed viewer — per-country prices via `?country=<id>` |
+| `dashboard.html` | Primary app — global price comparison table, search, charts, PWA (`/` redirects here) |
 
 ## Running Locally
 
@@ -61,11 +59,8 @@ To deploy a fork on **GitHub Pages** (static only), omit or stub the Victoria li
 
 ```
 PetrolPrice.xyz/
-├── index.html              # Landing page with interactive SEA map
 ├── dashboard.html          # Primary app — global comparison, dark/light mode
-├── terminal.html           # Terminal-themed country viewer (?country= param)
-├── style.css               # Shared dark terminal theme
-├── app.js                  # Data fetching & rendering (Malaysia)
+├── vercel.json             # Redirects /, /app, /home, /terminal → dashboard
 ├── logo.svg                # Site logo
 ├── manifest.webmanifest    # PWA manifest
 ├── assets/
