@@ -1,6 +1,6 @@
 /**
  * Region list for search, USD helpers for highlights, and the all-regions prices table.
- * Loaded after config.js + utils.js by app.html and dashboard.html.
+ * Loaded after config.js + utils.js by dashboard.html.
  */
 var _appCurrencyMult = null;
 
@@ -188,83 +188,16 @@ function fetchDashboardBundle() {
   return _dashboardBundlePromise;
 }
 
-function _appPathIsMapApp() {
-  try {
-    const p = String(window.location.pathname || '').replace(/\/+$/, '');
-    return p === '/app' || p.endsWith('/app.html');
-  } catch (_) {
-    return false;
-  }
-}
-
-/** Same default as app.html boot — query `country`, then one-shot `app_selected_country`. */
-function _appReadWarmInitialCid() {
-  try {
-    const sp = new URLSearchParams(window.location.search);
-    const raw = sp.get('country');
-    if (raw != null && raw !== '') {
-      const id = +raw;
-      if (
-        Number.isFinite(id) &&
-        typeof COUNTRIES !== 'undefined' &&
-        COUNTRIES[id] &&
-        !COUNTRIES[id].searchGroupOnly
-      ) {
-        return id;
-      }
-    }
-  } catch (_) {}
-  try {
-    const stored = localStorage.getItem('app_selected_country');
-    if (stored != null && stored !== '') {
-      const id = +stored;
-      if (
-        Number.isFinite(id) &&
-        typeof COUNTRIES !== 'undefined' &&
-        COUNTRIES[id] &&
-        !COUNTRIES[id].searchGroupOnly
-      ) {
-        return id;
-      }
-    }
-  } catch (_) {}
-  return 458;
-}
-
-/** Eager-fetch the sheet/API for the country the map app will show first. */
-function warmAppSelectedCountryData() {
-  if (!_appPathIsMapApp()) return;
-  const cid = _appReadWarmInitialCid();
-  if (cid === 458) {
-    if (typeof ensureMalaysiaRows === 'function') void ensureMalaysiaRows();
-    return;
-  }
-  if (cid === 802 && typeof ensureVicServoSnapshot === 'function') {
-    void ensureVicServoSnapshot();
-    return;
-  }
-  const map =
-    typeof APP_SHEET_URL_FOR_COUNTRY_ID !== 'undefined' && APP_SHEET_URL_FOR_COUNTRY_ID
-      ? APP_SHEET_URL_FOR_COUNTRY_ID
-      : null;
-  const url = map && map[cid];
-  if (url && typeof ensureSheetRows === 'function') void ensureSheetRows(url);
-}
-
 /** Start sheet + currency fetches as soon as dashboard-core parses (before DOMContentLoaded boot). */
 function startDashboardWarmFetch() {
   if (!_dashboardWarmPromise) {
     /* Hot-start from localStorage so 2nd+ visits paint in <100 ms.
        Cold visits fall through to the network bundle below. */
     try { dashboardTryHotStartFromLocalStorage(); } catch (_) {}
-    try { warmAppSelectedCountryData(); } catch (_) {}
     /* Kick off the bundle fetch immediately. `preloadDashboardCaches` awaits
        it so the per-sheet ensureSheetRows calls hit the populated preload
        cache instead of doing 45 round-trips. */
     const bundle = fetchDashboardBundle();
-    void bundle.then(function () {
-      try { warmAppSelectedCountryData(); } catch (_) {}
-    });
     _dashboardWarmPromise = Promise.all([
       /* Currency tab is included in the bundle, so wait for the bundle to
          hydrate the preload cache before calling loadAppCurrencyRates;
@@ -967,9 +900,6 @@ const DASHBOARD_SEARCH_SUGGESTIONS_PER_SECTION = 6;
 const DASHBOARD_NEAR_YOU_ROW_COUNT = 3;
 /** Wider "Near You" table section between the carousel and the search bar. */
 const DASHBOARD_NEAR_YOU_TABLE_ROW_COUNT = 8;
-/** Map app (`app.html`) country search: trending rows per section (regular + MY BUDI95; USD/L sort; 1M %). */
-const APP_MAP_SEARCH_SUGGESTIONS_PER_SECTION = 5;
-var _appMapSearchPriceCachePromise = null;
 var _dashboardPullToRefreshBound = false;
 var _dashboardPullToRefreshStartY = 0;
 var _dashboardPullToRefreshPulled = false;
@@ -1133,7 +1063,7 @@ function dashboardCloseDetailSheetIfOpen() {
 let _dashboardDetailBound = false;
 let _dashboardDetailSnapIndex = 0;
 
-/** Match `app.html` `initSheet()` heights: ~¼, ~½, expanded. */
+/** Detail sheet height stops: ~¼, ~½, expanded. */
 function dashboardDetailViewportH() {
   return window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
 }
@@ -1620,7 +1550,7 @@ function dashboardDetailOnViewportResize() {
  * Bind interactions on the row-detail pull-up sheet:
  * - Backdrop click closes the sheet.
  * - Top-right × closes the sheet (same path as backdrop).
- * - The handle uses the same three height stops as map `app.html` (~¼ / ~½ / expanded):
+ * - The handle uses three height stops (~¼ / ~½ / expanded):
  *   drag vertically to resize, release snaps; tap handle (no drag) closes.
  *   Enter / Space on the handle cycles stops.
  * - Escape key closes the sheet.
@@ -2897,18 +2827,13 @@ function dashboardCountryName(cid) {
 }
 
 /**
- * Persist a dashboard row's selection so the map view (`app.html`) opens to the same
- * country/region card on its next load. `app_selected_country` is a one-shot signal
- * read on app.html load and cleared after use; the `terminal_*` keys mirror the
- * existing search bar persistence so the highlight and chart cards reflect the row.
+ * Persist a dashboard row's sub-market keys so terminal.html can open to the same
+ * region/provider when the user follows a deep link from the dashboard.
  */
 function dashboardPersistRowSelectionForApp(row) {
   if (!row || row.countryId == null) return;
   const cid = +row.countryId;
   if (!Number.isFinite(cid)) return;
-  try {
-    localStorage.setItem('app_selected_country', String(cid));
-  } catch (_) {}
   try {
     if (row.myRegion) localStorage.setItem('terminal_my_region', String(row.myRegion));
     if (cid === 702) {
@@ -3223,138 +3148,6 @@ function buildAppMapSearchSuggestionEnrichedRows(searchNorm, fuelPreset) {
     const lab = `${e.displayCountry || ''} ${e.displayRegion || ''} ${e.displayLabel || e.row.label || ''}`
       .toLowerCase();
     return lab.includes(norm);
-  });
-}
-
-function appMapSearchSuggestionRowDto(e, rightMode) {
-  const primaryLabel = String(e.displayLabel != null ? e.displayLabel : e.row.label || '');
-  const subLabel = DASHBOARD_FUEL_DISPLAY_LABELS[e.preset] || '';
-  const iso2 = dashboardFlagIso2ForCountryId(e.row.countryId);
-  const spotText = e.st && e.st.spot != null ? String(e.st.spot) : '—';
-  const pctHtml =
-    rightMode === 'pct' ? dashboardPctCellHtml(dashboardPctForPeriod(e.st, 'm')) : '';
-  return { row: e.row, primaryLabel, subLabel, iso2, spotText, pctHtml };
-}
-
-/** @returns {{ cheapest: object[], priciest: object[], monthUp: object[] }} */
-function getAppMapSearchSuggestionSlices() {
-  const base = buildAppMapSearchSuggestionEnrichedRows();
-  const n = APP_MAP_SEARCH_SUGGESTIONS_PER_SECTION;
-  if (!base.length) {
-    return { cheapest: [], priciest: [], monthUp: [] };
-  }
-  const tie = (a, b) => a.originalIndex - b.originalIndex;
-  const cheapest = [...base]
-    .filter((e) => e.usdSort != null && Number.isFinite(e.usdSort))
-    .sort((a, b) => a.usdSort - b.usdSort || tie(a, b))
-    .slice(0, n)
-    .map((e) => appMapSearchSuggestionRowDto(e, 'usd'));
-  const priciest = [...base]
-    .filter((e) => e.usdSort != null && Number.isFinite(e.usdSort))
-    .sort((a, b) => b.usdSort - a.usdSort || tie(a, b))
-    .slice(0, n)
-    .map((e) => appMapSearchSuggestionRowDto(e, 'usd'));
-  const monthUp = [...base]
-    .filter((e) => e.st && e.st.m != null && Number.isFinite(e.st.m) && e.st.m > 0.0001)
-    .sort((a, b) => b.st.m - a.st.m || tie(a, b))
-    .slice(0, n)
-    .map((e) => appMapSearchSuggestionRowDto(e, 'pct'));
-  return { cheapest, priciest, monthUp };
-}
-
-/** `data-*` attributes compatible with map `initSearch` pick handling (`applyPickFromRowEl`). */
-function appSearchRegionRowToPickAttributes(row) {
-  const r = row || {};
-  const out = {
-    'data-country-id': r.countryId != null ? String(r.countryId) : '',
-    'data-label': r.label != null ? String(r.label) : '',
-    'data-my-region': r.myRegion != null ? String(r.myRegion) : '',
-    'data-id-city': r.idCity != null ? String(r.idCity) : '',
-    'data-la-province': r.laProvince != null ? String(r.laProvince) : '',
-    'data-sg-provider': r.sgProvider != null ? String(r.sgProvider) : '',
-    'data-hk-provider': r.hkProvider != null ? String(r.hkProvider) : '',
-    'data-mm-region': r.mmRegion != null ? String(r.mmRegion) : '',
-    'data-vn-area': r.vnArea != null ? String(r.vnArea) : '',
-    'data-in-region': r.inRegion != null ? String(r.inRegion) : '',
-    'data-us-state': r.usState != null ? String(r.usState) : '',
-    'data-ca-province': r.caProvince != null ? String(r.caProvince) : '',
-    'data-mx-state': r.mxState != null ? String(r.mxState) : '',
-  };
-  return out;
-}
-
-/**
- * Fill the three map-search suggestion sections under `rootEl` (cheapest / priciest / top 1M % up).
- * Buttons carry the same `data-*` keys as map search pick rows.
- */
-function renderAppMapSearchSuggestionPanel(rootEl) {
-  if (!rootEl || typeof document === 'undefined') return;
-  const slices = getAppMapSearchSuggestionSlices();
-  const sections = [
-    ['cheapest', slices.cheapest, 'spot'],
-    ['priciest', slices.priciest, 'spot'],
-    ['month_up', slices.monthUp, 'pct'],
-  ];
-  sections.forEach(function (tuple) {
-    const key = tuple[0];
-    const items = tuple[1];
-    const valueKind = tuple[2];
-    const section = rootEl.querySelector('[data-suggest-section="' + key + '"]');
-    const listEl = section && section.querySelector('.app-dashboard-search-suggest-list');
-    if (!listEl) return;
-    listEl.innerHTML = '';
-    if (!items.length) {
-      const empty = document.createElement('div');
-      empty.className = 'app-dashboard-search-suggest-empty';
-      empty.textContent = 'No data yet — prices still loading';
-      listEl.appendChild(empty);
-      return;
-    }
-    items.forEach(function (dto) {
-      const row = dto.row;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'app-dashboard-search-suggest-item app-map-search-suggest-pick';
-      const attrs = appSearchRegionRowToPickAttributes(row);
-      Object.keys(attrs).forEach(function (k) {
-        const v = attrs[k];
-        if (v !== '') btn.setAttribute(k, v);
-      });
-      btn.setAttribute('aria-label', 'Go to ' + String(dto.primaryLabel || '').trim());
-
-      const left = document.createElement('div');
-      left.className = 'app-dashboard-search-suggest-item-main';
-      const flagEl = document.createElement('span');
-      flagEl.setAttribute('aria-hidden', 'true');
-      if (dto.iso2) flagEl.className = 'app-dashboard-flag fi fi-' + dto.iso2;
-      else {
-        flagEl.className = 'app-dashboard-flag app-dashboard-flag--placeholder';
-        flagEl.dataset.countryId = String(row.countryId != null ? row.countryId : '');
-      }
-      const textWrap = document.createElement('div');
-      textWrap.className = 'app-dashboard-search-suggest-text';
-      const prim = document.createElement('div');
-      prim.className = 'app-dashboard-search-suggest-primary';
-      prim.textContent = dto.primaryLabel || '';
-      textWrap.appendChild(prim);
-      if (dto.subLabel) {
-        const sec = document.createElement('div');
-        sec.className = 'app-dashboard-search-suggest-sub';
-        sec.textContent = dto.subLabel;
-        textWrap.appendChild(sec);
-      }
-      left.appendChild(flagEl);
-      left.appendChild(textWrap);
-
-      const right = document.createElement('div');
-      right.className = 'app-dashboard-search-suggest-value';
-      if (valueKind === 'pct') right.innerHTML = dto.pctHtml || '';
-      else right.textContent = dto.spotText || '—';
-
-      btn.appendChild(left);
-      btn.appendChild(right);
-      listEl.appendChild(btn);
-    });
   });
 }
 
@@ -5957,37 +5750,6 @@ async function preloadDashboardCaches() {
   };
 }
 
-/**
- * Warm the same `{ list, caches }` used by the all-regions dashboard so map search can rank
- * regular-tier USD/L and 1M % without a second sheet pass. Safe to call from `app.html` only.
- */
-async function ensureAppMapSearchPriceCache() {
-  if (_dashboardDataCache) return _dashboardDataCache;
-  if (!_appMapSearchPriceCachePromise) {
-    _appMapSearchPriceCachePromise = (async () => {
-      try {
-        const [, caches] = await Promise.all([
-          loadAppCurrencyRates().catch(() => {}),
-          preloadDashboardCaches(),
-        ]);
-        const list = await buildSearchRegionsList(caches);
-        _dashboardDataCache = { list, caches };
-        bumpDashboardDataVersion();
-        return _dashboardDataCache;
-      } catch (e) {
-        console.warn('ensureAppMapSearchPriceCache', e);
-        return null;
-      }
-    })().finally(() => {
-      _appMapSearchPriceCachePromise = null;
-    });
-  }
-  return _appMapSearchPriceCachePromise;
-}
-
-window.ensureAppMapSearchPriceCache = ensureAppMapSearchPriceCache;
-window.getAppMapSearchSuggestionSlices = getAppMapSearchSuggestionSlices;
-window.renderAppMapSearchSuggestionPanel = renderAppMapSearchSuggestionPanel;
 window.dashboardCloseRegionSearchSheetIfOpen = hideDashboardSearchSuggestions;
 window.dashboardCloseFuelSheetIfOpen = dashboardCloseFuelSheetIfOpen;
 window.dashboardClosePeriodSheetIfOpen = dashboardClosePeriodSheetIfOpen;
@@ -6096,6 +5858,5 @@ async function loadAndRenderAppDashboard() {
 if (typeof document !== 'undefined') {
   try {
     startDashboardWarmFetch();
-    if (_appPathIsMapApp()) warmAppSelectedCountryData();
   } catch (_) {}
 }

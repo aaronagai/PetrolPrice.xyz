@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" /></noscript>
   <link rel="preload" href="/assets/shared.min.css?v=259" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=293" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=296" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -118,6 +118,22 @@
       width: var(--header-lockup-logo-height);
       height: var(--header-lockup-logo-height);
       flex-shrink: 0;
+    }
+    .app-dashboard-highlights-block {
+      margin: 12px 0 4px;
+    }
+    .app-dashboard-highlights-heading {
+      margin: 0 0 8px;
+      padding: 0 var(--ppx-dsh-page-inset);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      color: var(--ppx-fg, #0f0f0f);
+    }
+    .app-dashboard-highlights-block .app-dashboard-cards-carousel {
+      margin-top: 0;
+      margin-bottom: 0;
     }
     .app-dashboard-cards-carousel {
       display: flex;
@@ -364,8 +380,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=293" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=293" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=296" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=296" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -382,11 +398,16 @@
       </div>
     </header>
     <div class="app-dashboard-scroll">
-      <div
-        class="app-dashboard-cards-carousel"
-        id="app-dashboard-cards-carousel"
-        aria-label="Market highlights"
+      <section
+        class="app-dashboard-highlights-block"
+        aria-labelledby="app-dashboard-highlights-heading"
       >
+        <h2 class="app-dashboard-highlights-heading" id="app-dashboard-highlights-heading">Highlights</h2>
+        <div
+          class="app-dashboard-cards-carousel"
+          id="app-dashboard-cards-carousel"
+          aria-labelledby="app-dashboard-highlights-heading"
+        >
         <section
           id="app-dashboard-near-you"
           class="app-dashboard-near-you-card app-dashboard-cards-carousel-slide"
@@ -461,7 +482,8 @@
           </div>
           <div id="app-dashboard-card-gainers-list" class="app-dashboard-near-you-list" role="list"></div>
         </section>
-      </div>
+        </div>
+      </section>
       <section
         id="app-dashboard-near-table-section"
         class="app-dashboard-near-table-section"
@@ -986,7 +1008,7 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets16"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets17"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=234"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=235"></script>
   <script defer src="assets/app-settings.min.js?v=126"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {

@@ -1776,7 +1776,7 @@
       document.addEventListener('keydown', (e) => { if (open && e.key === 'Escape') closeMenu(); });
     })();
 
-    /** Search rows: `Country - Region` / provider / city / province / VN area / MM station (aligned with app.html; refetched when search opens). */
+    /** Search rows: `Country - Region` / provider / city / province / VN area / MM station (refetched when search opens). */
     async function buildTerminalSearchRegionsList() {
       const rows = [];
       const vnName = (COUNTRIES[704] && COUNTRIES[704].name) || 'Vietnam';

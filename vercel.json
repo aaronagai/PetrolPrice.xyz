@@ -8,10 +8,11 @@
     { "source": "/careers.html", "destination": "/careers", "permanent": true },
     { "source": "/faq.html", "destination": "/faq", "permanent": true },
     { "source": "/privacy.html", "destination": "/privacy", "permanent": true },
-    { "source": "/terms.html", "destination": "/terms", "permanent": true }
+    { "source": "/terms.html", "destination": "/terms", "permanent": true },
+    { "source": "/app", "destination": "/dashboard", "permanent": true },
+    { "source": "/app.html", "destination": "/dashboard", "permanent": true }
   ],
   "rewrites": [
-    { "source": "/app", "destination": "/app.html" },
     { "source": "/dashboard", "destination": "/dashboard.html" },
     { "source": "/terminal", "destination": "/terminal.html" },
     { "source": "/api", "destination": "/api.html" }
@@ -25,7 +26,7 @@
       ]
     },
     {
-      "source": "/(dashboard|terminal|app|home|api)",
+      "source": "/(dashboard|terminal|home|api)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
         { "key": "Vary", "value": "Accept-Encoding" }

@@ -113,7 +113,7 @@
       overflow: hidden;
     }
 
-    /* Map + dashboard: shared body hook (modifiers: .ppx-shell--map / .ppx-shell--dashboard). */
+    /* Dashboard shell: shared body hook (modifier: .ppx-shell--dashboard). */
     body.ppx-shell{
       min-height: 100dvh;
       min-height: -webkit-fill-available;
@@ -186,100 +186,6 @@
       --header-lockup-font-size-sm: 1.125rem;
       --header-lockup-logo-height: 1.5rem;
       --header-lockup-logo-height-sm: 1.375rem;
-    }
-    /* Map root (.app.app--map) and standalone dashboard (.app-dashboard--page): unified viewport chrome. */
-    .app.app--map,
-    .app-dashboard.app-dashboard--page{
-      overscroll-behavior: none;
-    }
-    .app.app--map{
-      position: relative;
-      height: 100dvh;
-      height: -webkit-fill-available;
-      min-height: 100dvh;
-      min-height: -webkit-fill-available;
-      width: 100%;
-    }
-
-    /* Map layer — full viewport behind UI */
-    .map{
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      background: transparent;
-      overflow: hidden;
-    }
-    /* OpenFreeMap (MapLibre) fills the map pane */
-    #map.app-map-openfreemap-root {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-    .map .maplibregl-map,
-    .map .maplibregl-canvas-container {
-      position: absolute !important;
-      inset: 0;
-    }
-
-    /* Pinch / wheel zoom on the globe — browser must not handle gestures here */
-    .map svg{ width: 100%; height: 100%; display:block; touch-action: none; }
-    .sphere { fill: var(--sphere); }
-    .graticule { fill: none; stroke: var(--graticule); stroke-width: 0.3; }
-    .country {
-      fill: none;
-      stroke: var(--map-country-outline);
-      stroke-width: 0.5;
-      vector-effect: non-scaling-stroke;
-      paint-order: stroke fill;
-    }
-    .country.live { fill: var(--land-live); stroke: none; }
-    .country.live.selected { fill: var(--land-live-selected); }
-    /* Singapore is not a separate polygon in countries-110m (merged into Malaysia); overlay + stroke vs MY */
-    .country.live.country-sg{
-      stroke: var(--sg-stroke);
-      stroke-width: 1.15px;
-      vector-effect: non-scaling-stroke;
-      paint-order: stroke fill;
-    }
-    .country.live.country-sg.selected{
-      stroke: var(--sg-stroke-selected);
-      stroke-width: 1.85px;
-    }
-    .border-mesh { fill:none; stroke: var(--border-mesh); stroke-width: 0.5; pointer-events:none; }
-    .border-live { fill:none; stroke: var(--border-live); stroke-width: 1; pointer-events:none; }
-    .border-live.selected { stroke: var(--border-live-selected); }
-
-    /* Top chrome — above country/region bottom sheets (.app-dashboard-bottom-sheet z-index: 200). */
-    .topbar{
-      position: absolute;
-      top: max(12px, env(safe-area-inset-top, 0px));
-      left: max(12px, env(safe-area-inset-left, 0px));
-      right: max(12px, env(safe-area-inset-right, 0px));
-      z-index: 220;
-      display:flex;
-      gap: 10px;
-      align-items: center;
-    }
-    .topbar.topbar--map-actions{
-      justify-content: flex-end;
-    }
-    /** Map page: same wordmark header as dashboard, overlaid on the map. */
-    .app--map > .app-map-top{
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
-      z-index: 220;
-      justify-content: space-between;
-    }
-    .app--map > .app-map-top .app-dashboard-top-brand-row{
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-    .app--map > .app-map-top .app-topbar-icon-btn{
-      flex-shrink: 0;
     }
     /* Combobox: dropdown anchors under the pill; stays above the sheet. */
     .search-field{
@@ -527,473 +433,13 @@
     .search-item-suggest .search-suggest-metric .app-dsh-pct{
       font-weight: 400;
     }
-    button.topbar-home{
-      appearance: none;
-      -webkit-appearance: none;
-      margin: 0;
-      padding: 0;
-      font: inherit;
-      color: inherit;
-      cursor: pointer;
-    }
-    a.topbar-home{
-      text-decoration: none;
-      color: inherit;
-      box-sizing: border-box;
-    }
-    .topbar-home{
-      position: relative;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      overflow: hidden;
-      isolation: isolate;
-      border: 1px solid var(--glass-stroke);
-      background:
-        linear-gradient(
-          145deg,
-          rgba(255, 255, 255, 0.52) 0%,
-          rgba(255, 255, 255, 0.14) 36%,
-          rgba(255, 255, 255, 0.05) 100%
-        ),
-        var(--glass-fill);
-      backdrop-filter: blur(40px) saturate(200%);
-      -webkit-backdrop-filter: blur(40px) saturate(200%);
-      box-shadow:
-        0 1px 0 var(--glass-inset) inset,
-        0 0 0 0.5px var(--glass-keyline),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-        0 8px 28px var(--glass-shadow-outer),
-        0 2px 8px var(--glass-shadow-outer);
-      -webkit-tap-highlight-color: transparent;
-    }
-    .topbar-home::after{
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      pointer-events: none;
-      background: linear-gradient(
-        165deg,
-        rgba(255, 255, 255, 0.45) 0%,
-        transparent 48%
-      );
-      opacity: 0.28;
-      z-index: 1;
-    }
-    .topbar-home__icon{
-      position: relative;
-      z-index: 2;
-      width: 22px;
-      height: 22px;
-      flex-shrink: 0;
-      display: block;
-      color: var(--icon-fg);
-      opacity: 0.92;
-    }
-    .topbar-home:focus-visible{
-      outline: 2px solid rgba(255, 106, 0, 0.45);
-      outline-offset: 2px;
-    }
-    @media (prefers-color-scheme: dark) {
-      .topbar-home{
-        background:
-          linear-gradient(
-            145deg,
-            rgba(255, 255, 255, 0.14) 0%,
-            rgba(255, 255, 255, 0.04) 40%,
-            transparent 100%
-          ),
-          var(--glass-fill);
-        box-shadow:
-          0 1px 0 var(--glass-inset) inset,
-          0 0 0 0.5px var(--glass-keyline),
-          inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-          0 8px 28px var(--glass-shadow-outer),
-          0 2px 8px var(--glass-shadow-outer);
-      }
-      .topbar-home::after{
-        opacity: 0.22;
-        background: linear-gradient(
-          165deg,
-          rgba(255, 255, 255, 0.22) 0%,
-          transparent 52%
-        );
-      }
-      .topbar-home__icon{
-        opacity: 0.96;
-      }
-    }
 
     /* Cross-document view transitions (Chrome 126+). */
     @view-transition {
       navigation: auto;
     }
 
-    .sheet{
-      /* Horizontal rhythm: sticky headline + .sheet-scroll + .card .pad must match (inherited by children). */
-      /* Extra empty band inside the card below the last card (scroll + margin below scroller). */
-      --sheet-bottom-extra-deadspace: 80px;
-      --sheet-gutter-x: 8px;
-      --sheet-scroll-pad-left: 12px;
-      --sheet-scroll-pad-right: 4px;
-      --sheet-card-pad-x: 14px;
-      --sheet-text-inset-left: calc(var(--sheet-gutter-x) + var(--sheet-scroll-pad-left) + var(--sheet-card-pad-x));
-      position: absolute;
-      left: 0;
-      right: 0;
-      width: 100%;
-      max-width: none;
-      margin-left: 0;
-      margin-right: 0;
-      bottom: 0;
-      z-index: 20;
-      height: var(--sheetH, 50vh);
-      max-height: calc(100dvh - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-      display: flex;
-      flex-direction: column;
-      border-radius: 26px 26px 36px 36px;
-      border: 1px solid var(--sheet-frost-stroke);
-      /* Frost tapers to transparent at the physical bottom so the map reads through the lower card. */
-      background: linear-gradient(
-        to bottom,
-        var(--sheet-frost-fill) 0%,
-        var(--sheet-frost-fill) 50%,
-        transparent 100%
-      );
-      backdrop-filter: blur(var(--sheet-frost-blur)) saturate(175%);
-      -webkit-backdrop-filter: blur(var(--sheet-frost-blur)) saturate(175%);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-    /* Quarter/half: drag anywhere resizes. Full (scrollable): whole sheet can resize; JS probes scroll vs resize on the scroller. */
-    .sheet:not(.sheet-scrollable){
-      touch-action: none;
-    }
-    .sheet.sheet-scrollable{
-      touch-action: none;
-    }
-    .grab{
-      position: relative;
-      z-index: 4;
-      flex-shrink: 0;
-      min-height: 36px;
-      padding: 5px 0 6px;
-      margin: 0;
-      background: transparent;
-      touch-action: none;
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      cursor: grab;
-    }
-    .grab:active{ cursor: grabbing; }
-    .grab::before{
-      content:'';
-      display:block;
-      width: 46px;
-      height: 5px;
-      border-radius: 999px;
-      background: var(--grab);
-      margin: 0 auto;
-    }
-    .sheet-scroll{
-      flex: 1;
-      min-height: 0;
-      overflow-y: hidden;
-      overscroll-behavior-y: none;
-      /* Inset from sheet edges so the scrollbar stops above the rounded bottom corners */
-      margin: 0 var(--sheet-gutter-x) calc(16px + var(--sheet-bottom-extra-deadspace) / 2) var(--sheet-gutter-x);
-      padding: 0 var(--sheet-scroll-pad-right) calc(16px + var(--sheet-bottom-extra-deadspace)) var(--sheet-scroll-pad-left);
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-      box-sizing: border-box;
-      border-radius: 0 0 24px 24px;
-      scrollbar-width: thin;
-      scrollbar-color: var(--scroll-thumb) transparent;
-      position: relative;
-      z-index: 1;
-    }
-    .sheet-scroll::-webkit-scrollbar{
-      width: 5px;
-    }
-    .sheet-scroll::-webkit-scrollbar-thumb{
-      background: var(--scroll-thumb);
-      border-radius: 999px;
-    }
-    .sheet-scroll::-webkit-scrollbar-track{
-      background: transparent;
-    }
-    .sheet-cards-stack{
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-      min-height: 0;
-    }
-    .sheet.sheet-scrollable .sheet-scroll{
-      overflow-y: auto;
-      /* Let highlights price/delta extend or scroll horizontally; hidden was clipping the right column. */
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
-      touch-action: pan-x pan-y;
-    }
-    .card{
-      border-radius: 0;
-      border: none;
-      overflow: visible;
-      background: transparent;
-    }
-    .card .pad{
-      padding: 14px var(--sheet-card-pad-x, 14px);
-    }
-    #card-highlights .pad{
-      padding-top: 2px;
-      padding-right: max(18px, env(safe-area-inset-right, 0px));
-      min-width: 0;
-    }
-    /* Region headline: direct flex child of .sheet (above sheet-scroll) so content never scrolls behind it */
-    .sheet-region-sticky{
-      flex-shrink: 0;
-      z-index: 6;
-      /* Same left inset as first line of text inside .sheet-scroll > .card .pad (fallback: export clone off-sheet) */
-      /* Top padding balances the horizontal insets so the headline sits evenly below the grab handle */
-      padding: 12px max(22px, env(safe-area-inset-right, 0px)) 8px var(--sheet-text-inset-left, 34px);
-      background: transparent;
-      box-shadow: none;
-      transition: box-shadow 0.2s ease;
-    }
-    .sheet-region-head{
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .sheet-region-head .title{
-      flex: 1;
-      min-width: 0;
-      margin: 0;
-      padding-top: 0;
-    }
-    .sheet-region-sticky.sheet-region-sticky--raised{
-      box-shadow: 0 6px 12px -8px var(--sticky-raised);
-    }
-    /* Highlights: section label above date line */
-    .hi-highlight-kicker{
-      display: block;
-      margin: 0 0 6px;
-      font-family: var(--font);
-      font-size: 0.72rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      opacity: 0.85;
-    }
-    .kicker{
-      font-family: var(--font);
-      font-size: 0.72rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      opacity: 0.85;
-    }
-    .title{
-      margin: 8px 0 0;
-      font-size: 1.9rem;
-      font-weight: 850;
-      letter-spacing: -0.02em;
-      line-height: 1.05;
-    }
-    /* Singapore: tap headline to change petrol provider */
-    #hi-title.switchable{
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      text-decoration-thickness: 1px;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .sg-provider-menu{
-      position: fixed;
-      z-index: 30;
-      min-width: 220px;
-      max-width: min(360px, calc(100vw - 24px));
-      max-height: min(280px, calc(100dvh - 120px));
-      overflow: auto;
-      padding: 6px;
-      border: 1px solid var(--glass-stroke);
-      background: var(--glass-fill-menu);
-      backdrop-filter: blur(28px) saturate(180%);
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
-      border-radius: 16px;
-      box-shadow:
-        0 1px 0 var(--glass-inset) inset,
-        0 12px 40px var(--menu-shadow),
-        0 2px 10px var(--glass-shadow-outer);
-      display: none;
-    }
-    .sg-provider-menu.open{
-      display: block;
-    }
-    .sg-provider-item{
-      padding: 11px 12px;
-      border-radius: 12px;
-      cursor: pointer;
-      user-select: none;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      color: var(--text);
-    }
-    .sg-provider-item:hover,
-    .sg-provider-item:focus-visible{
-      background: var(--menu-hover);
-      outline: none;
-    }
-    .sg-provider-item.active{
-      background: color-mix(in srgb, var(--orange) 16%, transparent);
-    }
-    .sub{
-      margin-top: 6px;
-      font-family: var(--font);
-      font-size: 0.8rem;
-      opacity: 0.85;
-    }
-    .lines{
-      margin-top: 12px;
-      display:grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px 12px;
-      font-family: var(--font);
-      font-size: 0.78rem;
-    }
-    /* Two columns: label | stacked price + delta (delta never competes for width with a third grid track). */
-    .lines.hi-lines{
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-      margin-top: 14px;
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      box-sizing: border-box;
-      overflow-x: auto;
-      overflow-y: visible;
-      scrollbar-width: thin;
-    }
-    .hi-row{
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) max-content;
-      column-gap: 12px;
-      align-items: center;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--hairline);
-      font-family: var(--font);
-      font-size: 0.84rem;
-      min-width: min-content;
-    }
-    .hi-row:last-child{ border-bottom: none; padding-bottom: 2px; }
-    .hi-k{
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: var(--hi-label);
-      min-width: 0;
-    }
-    .hi-price-block{
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 3px;
-      width: max-content;
-      min-width: max-content;
-      flex-shrink: 0;
-    }
-    .hi-v{
-      font-weight: 750;
-      font-variant-numeric: tabular-nums;
-      color: var(--hi-value);
-      text-align: right;
-      white-space: nowrap;
-    }
-    .hi-v--alone{
-      grid-column: 2;
-      text-align: right;
-      justify-self: end;
-      min-width: 0;
-      max-width: 100%;
-      white-space: normal;
-      overflow-wrap: break-word;
-    }
-    .hi-delta{
-      font-size: 0.78em;
-      font-weight: 400;
-      font-variant-numeric: tabular-nums;
-      color: var(--hi-delta, var(--muted));
-      white-space: nowrap;
-      text-align: right;
-      width: max-content;
-    }
-    .kv .k{ opacity: 0.82; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.62rem; }
-    .kv .v{ margin-top: 6px; font-weight: 850; font-family: var(--font); }
-    .chart-wrap{ height: 210px; padding: 12px; }
-    .chart-wrap canvas{ width:100% !important; height:100% !important; display:block; }
-    .sheet.sheet-scrollable .chart-wrap{
-      touch-action: pan-y;
-    }
-    .oil{ font-size: 0.95rem; line-height: 1.45; font-weight: 600; color: var(--oil); }
-    .overview-metrics{
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-      margin-top: 14px;
-    }
-    .overview-row{
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      border-top: 1px solid var(--hairline);
-      padding-top: 10px;
-      padding-bottom: 14px;
-    }
-    .overview-metric-empty{
-      min-width: 0;
-      pointer-events: none;
-    }
-    .overview-metrics .metric{
-      min-width: 0;
-    }
-    .overview-metrics .metric .k{
-      font-family: var(--font);
-      font-size: 0.66rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--metric-k);
-    }
-    .overview-metrics .metric .v{
-      margin-top: 6px;
-      font-family: var(--font);
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      font-variant-numeric: tabular-nums;
-      color: var(--metric-v);
-      line-height: 1.25;
-    }
-
-    @media (min-width: 900px){
-      /* Pull-up sheet stays full width; top bar only is phone-ish on desktop. */
-      .topbar{
-        left: max(16px, env(safe-area-inset-left, 0px));
-        right: max(16px, env(safe-area-inset-right, 0px));
-        max-width: 520px;
-        margin: 0 auto;
-      }
-    }
-
-    /* Full-screen prices dashboard — uses same tokens as map app (light / dark via prefers-color-scheme) */
+    /* Full-screen prices dashboard — uses same tokens as landing (light / dark via prefers-color-scheme) */
     .app-dashboard{
       --ppx-dsh-fs-table: 1rem;
       --ppx-dsh-fs-table-sm: 0.9375rem;
@@ -1093,6 +539,21 @@
       visibility: visible;
       pointer-events: auto;
     }
+    .app-dashboard.app-dashboard--page::-webkit-scrollbar{
+      width: 6px;
+    }
+    .app-dashboard.app-dashboard--page::-webkit-scrollbar-thumb{
+      background: var(--scroll-thumb);
+      border-radius: 999px;
+    }
+    .app-dashboard.app-dashboard--page::-webkit-scrollbar-track{
+      background: transparent;
+    }
+
+    /* Light mode: CoinGecko-style list — white canvas, slate chrome, cool gray controls */
+    @media (prefers-color-scheme: light) {
+      .app-dashboard{
+        --text: #0f172a;
     .app-dashboard.app-dashboard--page::-webkit-scrollbar{
       width: 6px;
     }
@@ -1435,6 +896,28 @@
     }
     .app-dashboard-search-suggest-value .app-dsh-pct{
       font-weight: 500;
+    }
+    .app-dashboard-highlights-block{
+      margin: 12px 0 4px;
+    }
+    .app-dashboard-highlights-heading{
+      margin: 0 0 8px;
+      padding: 0 var(--ppx-dsh-page-inset);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .app-dashboard-highlights-block:has(.app-dashboard-cards-carousel--empty) .app-dashboard-highlights-heading{
+      visibility: hidden;
+      height: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+    .app-dashboard-highlights-block .app-dashboard-cards-carousel{
+      margin-top: 0;
+      margin-bottom: 0;
     }
     .app-dashboard-cards-carousel{
       display: flex;
@@ -2375,12 +1858,12 @@
     .app-dashboard-detail-sheet .app-dashboard-bottom-sheet-panel{
       display: flex;
       flex-direction: column;
-      /* Same three stops as map `app.html` sheet: ~¼ / ~½ / expanded (`--dashboard-detail-sheet-h`). */
+      /* Three height stops: ~¼ / ~½ / expanded (`--dashboard-detail-sheet-h`). */
       min-height: 0;
       height: var(--dashboard-detail-sheet-h, 50vh);
       max-height: calc(100dvh - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       padding: 0;
-      /* Standalone dashboard has no liquid nav — safe-area only; map embeds keep nav clearance via app.html. */
+      /* Standalone dashboard: safe-area only at the bottom. */
       padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
       overflow: hidden;
       border-radius: 26px 26px 0 0;
@@ -2446,8 +1929,7 @@
       flex-direction: column;
       color-scheme: light dark;
     }
-    /* Map `.sheet` is position:absolute on the map overlay; inside the dashboard panel it must
-       stay in the flex column so scroll + chart get a real height and do not cover the ×. */
+    /* Detail body uses `.sheet` class for scroll layout inside the dashboard panel. */
     .app-dashboard-detail-sheet .app-dashboard-detail-body.sheet{
       position: relative;
       left: auto;

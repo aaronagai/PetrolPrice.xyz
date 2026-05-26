@@ -1,6 +1,6 @@
 /**
  * Shared Settings bottom-sheet controller.
- * Used by both map (`app.html`) and dashboard (`dashboard.html`).
+ * Used by dashboard (`dashboard.html`).
  *
  * Expects markup with these ids:
  *   #app-settings-sheet             — the pull-up sheet wrapper (uses [hidden])
