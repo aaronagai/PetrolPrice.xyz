@@ -1797,8 +1797,14 @@
       font-weight: 500;
     }
     .app-dashboard-inline-search{
-      margin: 8px var(--ppx-dsh-page-inset) 0;
+      margin: 12px var(--ppx-dsh-page-inset) 0;
       min-height: 44px;
+    }
+    .app-dashboard-inline-search::before{
+      content: '';
+      display: block;
+      margin: 0 0 10px;
+      border-top: 1px solid var(--hairline, rgba(0, 0, 0, 0.08));
     }
     .app-dashboard-inline-search-btn{
       display: block;
