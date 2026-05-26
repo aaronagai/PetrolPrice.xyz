@@ -2108,10 +2108,6 @@
       width: 16px;
       height: 16px;
     }
-    .app-dashboard-fuel-tabs-search-btn:focus-visible{
-      outline: 2px solid color-mix(in srgb, var(--orange) 55%, transparent);
-      outline-offset: 3px;
-    }
     .app-dashboard-country-trigger.app-dashboard-country-tabs-trigger{
       position: relative;
       flex: 0 0 auto;
