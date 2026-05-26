@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" /></noscript>
   <link rel="preload" href="/assets/shared.min.css?v=259" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=282" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=283" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -179,8 +179,22 @@
       margin: 12px var(--ppx-dsh-page-inset) 20px;
       min-height: 44px;
     }
+    .app-dashboard-toolbar--with-fuel-tabs {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      min-height: auto;
+    }
+    .app-dashboard-toolbar-fuel { width: 100%; min-width: 0; }
+    .app-dashboard-toolbar-filters {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
     .app-dashboard-toolbar-field { flex: 1 1 0; min-width: 0; }
-    .app-dashboard-fuel-trigger,
     .app-dashboard-country-trigger,
     .app-dashboard-sort-trigger {
       width: 100%;
@@ -198,8 +212,7 @@
       text-overflow: ellipsis;
     }
     .app-dashboard-sort-trigger-label,
-    .app-dashboard-country-trigger-label,
-    .app-dashboard-fuel-trigger-label {
+    .app-dashboard-country-trigger-label {
       display: inline-block;
       min-height: 1.25em;
       max-width: 100%;
@@ -378,8 +391,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=282" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=282" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=283" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=283" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -519,22 +532,35 @@
           </span>
         </button>
       </div>
-      <div class="app-dashboard-toolbar">
-        <div class="app-dashboard-toolbar-field">
+      <div class="app-dashboard-toolbar app-dashboard-toolbar--with-fuel-tabs">
+        <div class="app-dashboard-toolbar-fuel">
           <div class="app-dashboard-fuel-dropdown" id="app-dashboard-fuel" data-fuel="mid" data-fuels="mid">
-            <button
-              type="button"
-              id="app-dashboard-fuel-trigger"
-              class="app-dashboard-fuel-trigger"
-              aria-haspopup="dialog"
-              aria-controls="app-dashboard-fuel-sheet"
-              aria-expanded="false"
-              aria-label="Petrol type"
-            >
-              <span class="app-dashboard-fuel-trigger-label">Regular (93-95)</span>
-            </button>
+            <nav class="app-dashboard-fuel-tabs" aria-label="Petrol type">
+              <div class="app-dashboard-fuel-tabs-scroll" role="presentation">
+                <button type="button" role="tab" class="app-dashboard-fuel-tab" data-fuel="all" aria-selected="false">All</button>
+                <button type="button" role="tab" class="app-dashboard-fuel-tab" data-fuel="entry" aria-selected="false">Entry</button>
+                <button type="button" role="tab" class="app-dashboard-fuel-tab app-dashboard-fuel-tab--active" data-fuel="mid" aria-selected="true">Regular</button>
+                <button type="button" role="tab" class="app-dashboard-fuel-tab" data-fuel="premium" aria-selected="false">Premium</button>
+                <button type="button" role="tab" class="app-dashboard-fuel-tab" data-fuel="diesel" aria-selected="false">Diesel</button>
+                <span class="app-dashboard-fuel-tabs-indicator" aria-hidden="true"></span>
+              </div>
+              <button
+                type="button"
+                id="app-dashboard-fuel-advanced"
+                class="app-dashboard-fuel-advanced"
+                aria-haspopup="dialog"
+                aria-controls="app-dashboard-fuel-sheet"
+                aria-expanded="false"
+                aria-label="Advanced petrol type filters"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            </nav>
           </div>
         </div>
+        <div class="app-dashboard-toolbar-filters">
         <div class="app-dashboard-toolbar-field">
           <div class="app-dashboard-country-dropdown" id="app-dashboard-country" data-country="" data-countries="">
             <button
@@ -578,6 +604,7 @@
               </span>
             </button>
           </div>
+        </div>
         </div>
       </div>
       <div class="app-dashboard-table-outer">
@@ -1062,7 +1089,7 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets16"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets17"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=230"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=231"></script>
   <script defer src="assets/app-settings.min.js?v=126"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {

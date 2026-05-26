@@ -1521,7 +1521,6 @@
         background: #f1f5f9;
       }
       .app-dashboard .app-dashboard-country-trigger,
-      .app-dashboard .app-dashboard-fuel-trigger,
       .app-dashboard .app-dashboard-sort-trigger{
         border: none;
         background: #f8fafc;
@@ -2009,7 +2008,25 @@
       padding-bottom: 2px;
       box-sizing: border-box;
     }
-    /** One row: three equal flex slots so controls stay on a single line on narrow viewports. */
+    .app-dashboard-toolbar--with-fuel-tabs{
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      min-height: auto;
+    }
+    .app-dashboard-toolbar-fuel{
+      width: 100%;
+      min-width: 0;
+    }
+    .app-dashboard-toolbar-filters{
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px 8px;
+      width: 100%;
+      min-width: 0;
+    }
+    /** Country + sort: two equal flex slots on the row below fuel tabs. */
     .app-dashboard-toolbar-field{
       display: flex;
       flex-wrap: nowrap;
@@ -2029,8 +2046,7 @@
       box-sizing: border-box;
     }
     .app-dashboard-sort-trigger,
-    .app-dashboard-country-trigger,
-    .app-dashboard-fuel-trigger{
+    .app-dashboard-country-trigger{
       margin: 0;
       width: 100%;
       min-height: 34px;
@@ -2049,6 +2065,122 @@
       align-items: center;
       justify-content: flex-start;
       text-align: left;
+    }
+    /* Carousell-style fuel tier tabs: text-only, scrollable, animated underline. */
+    .app-dashboard-fuel-tabs{
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .app-dashboard-fuel-tabs-scroll{
+      position: relative;
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      gap: clamp(14px, 4vw, 22px);
+      min-width: 0;
+      padding: 2px 2px 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+    .app-dashboard-fuel-tabs-scroll::-webkit-scrollbar{
+      display: none;
+    }
+    .app-dashboard-fuel-tab{
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+      margin: 0;
+      padding: 6px 0 8px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.2s ease;
+    }
+    .app-dashboard-fuel-tab:hover{
+      color: color-mix(in srgb, var(--text) 72%, var(--muted));
+    }
+    .app-dashboard-fuel-tab--active,
+    .app-dashboard-fuel-tab[aria-selected='true']{
+      color: var(--text);
+      font-weight: 600;
+    }
+    .app-dashboard-fuel-tabs-indicator{
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--text) 88%, transparent);
+      pointer-events: none;
+      transform: translateX(0);
+      transition:
+        transform 0.28s cubic-bezier(0.33, 1, 0.68, 1),
+        width 0.28s cubic-bezier(0.33, 1, 0.68, 1),
+        opacity 0.18s ease;
+      will-change: transform, width;
+    }
+    .app-dashboard-fuel-tabs-indicator[hidden]{
+      opacity: 0;
+    }
+    .app-dashboard-fuel-advanced{
+      position: relative;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: center;
+      width: 32px;
+      height: 32px;
+      margin: 0 0 0 2px;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+    .app-dashboard-fuel-advanced:hover{
+      color: var(--text);
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+    }
+    .app-dashboard-fuel-advanced--multi{
+      color: var(--text);
+    }
+    .app-dashboard-fuel-advanced--multi::after{
+      content: '';
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--orange);
+    }
+    .app-dashboard-fuel-advanced svg{
+      display: block;
+    }
+    .app-dashboard-fuel-advanced:focus-visible,
+    .app-dashboard-fuel-tab:focus-visible{
+      outline: 2px solid color-mix(in srgb, var(--orange) 55%, transparent);
+      outline-offset: 3px;
     }
     .app-dashboard-sort-trigger-row{
       display: inline-flex;
@@ -2097,8 +2229,7 @@
       display: none;
     }
     .app-dashboard-sort-trigger-label,
-    .app-dashboard-country-trigger-label,
-    .app-dashboard-fuel-trigger-label{
+    .app-dashboard-country-trigger-label{
       flex: 1 1 auto;
       min-width: 0;
       min-height: 1.25em;
@@ -2107,8 +2238,7 @@
       white-space: nowrap;
     }
     .app-dashboard-sort-trigger::after,
-    .app-dashboard-country-trigger::after,
-    .app-dashboard-fuel-trigger::after{
+    .app-dashboard-country-trigger::after{
       content: '▾';
       flex-shrink: 0;
       margin-left: 4px;
@@ -2437,7 +2567,6 @@
     .app-dashboard-country-sheet-section-label.is-filtered-out{
       display: none;
     }
-    .app-dashboard-fuel-trigger:focus-visible,
     .app-dashboard-country-trigger:focus-visible,
     .app-dashboard-sort-trigger:focus-visible{
       outline: 2px solid rgba(255, 106, 0, 0.45);
@@ -3155,10 +3284,13 @@
         gap: 8px;
       }
       .app-dashboard-sort-trigger,
-      .app-dashboard-country-trigger,
-      .app-dashboard-fuel-trigger{
+      .app-dashboard-country-trigger{
         min-height: 44px;
         padding: 8px 10px;
+      }
+      .app-dashboard-fuel-tab{
+        padding: 8px 0 10px;
+        font-size: 1rem;
       }
       .app-dashboard-period-btn{
         min-height: 36px;

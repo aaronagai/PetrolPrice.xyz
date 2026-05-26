@@ -1012,7 +1012,7 @@ function dashboardCloseSortSheetIfOpen() {
 
 function dashboardCloseFuelSheetIfOpen() {
   const fuelS = document.getElementById('app-dashboard-fuel-sheet');
-  const fuelT = document.getElementById('app-dashboard-fuel-trigger');
+  const fuelT = document.getElementById('app-dashboard-fuel-advanced');
   if (fuelS && !fuelS.hidden) {
     fuelS.hidden = true;
     fuelS.setAttribute('aria-hidden', 'true');
@@ -2616,13 +2616,14 @@ function getDashboardFuelPreset() {
 
 function wireAppDashboardFuelSelect() {
   const wrap = getDashboardFuelSelectEl();
-  const trigger = document.getElementById('app-dashboard-fuel-trigger');
+  const advanced = document.getElementById('app-dashboard-fuel-advanced');
   const sheet = document.getElementById('app-dashboard-fuel-sheet');
   const backdrop = document.getElementById('app-dashboard-fuel-backdrop');
   const handle = document.getElementById('app-dashboard-fuel-sheet-handle');
   const menu = document.getElementById('app-dashboard-fuel-menu');
-  const labelEl = wrap && wrap.querySelector('.app-dashboard-fuel-trigger-label');
-  if (!wrap || !trigger || !sheet || !backdrop || !menu || !labelEl || _dashboardFuelBound) return;
+  const tabScroll = wrap && wrap.querySelector('.app-dashboard-fuel-tabs-scroll');
+  const tabs = wrap ? wrap.querySelectorAll('.app-dashboard-fuel-tab') : [];
+  if (!wrap || !advanced || !sheet || !backdrop || !menu || !tabScroll || !tabs.length || _dashboardFuelBound) return;
   _dashboardFuelBound = true;
   dashboardDecorateFuelFilterOptions(menu);
 
@@ -2633,7 +2634,7 @@ function wireAppDashboardFuelSelect() {
     if (uniq.includes('all')) uniq = ['all'];
     if (!uniq.length) uniq = [...DASHBOARD_DEFAULT_FUEL_PRESETS];
     wrap.setAttribute('data-fuels', uniq.join(','));
-    dashboardSyncFuelTriggerDisplay(trigger, uniq);
+    dashboardSyncFuelTabsUi(uniq);
     persistDashboardFuelPresets(uniq);
     try {
       localStorage.removeItem('app_dashboard_fuel');
@@ -2649,14 +2650,14 @@ function wireAppDashboardFuelSelect() {
     closeAllDashboardBottomSheets('app-dashboard-fuel-sheet');
     sheet.hidden = false;
     sheet.setAttribute('aria-hidden', 'false');
-    trigger.setAttribute('aria-expanded', 'true');
+    advanced.setAttribute('aria-expanded', 'true');
     dashboardSheetsSyncBodyScroll();
   }
 
   function closeMenu() {
     sheet.hidden = true;
     sheet.setAttribute('aria-hidden', 'true');
-    trigger.setAttribute('aria-expanded', 'false');
+    advanced.setAttribute('aria-expanded', 'false');
     dashboardSheetsSyncBodyScroll();
   }
 
@@ -2667,9 +2668,21 @@ function wireAppDashboardFuelSelect() {
 
   syncFromStorage();
 
-  trigger.addEventListener('click', function (e) {
+  advanced.addEventListener('click', function (e) {
     e.stopPropagation();
     toggleMenu();
+  });
+
+  tabScroll.addEventListener('click', function (e) {
+    const btn = e.target && e.target.closest && e.target.closest('.app-dashboard-fuel-tab');
+    if (!btn) return;
+    e.stopPropagation();
+    const raw = btn.getAttribute('data-fuel');
+    const v = raw != null ? String(raw).trim() : '';
+    if (!DASHBOARD_FUEL_KEYS.has(v)) return;
+    applyFuels([v]);
+    syncSelectionUi();
+    closeMenu();
   });
 
   backdrop.addEventListener('click', function () {
@@ -2691,6 +2704,7 @@ function wireAppDashboardFuelSelect() {
       const sel = v === 'all' ? set.has('all') : set.has(v);
       btn.setAttribute('aria-selected', sel ? 'true' : 'false');
     });
+    dashboardSyncFuelTabsUi(selected);
   }
 
   syncSelectionUi();
@@ -2716,11 +2730,18 @@ function wireAppDashboardFuelSelect() {
     syncSelectionUi();
   });
 
+  tabScroll.addEventListener('scroll', function () {
+    dashboardPositionFuelTabIndicator(tabScroll);
+  });
+  window.addEventListener('resize', function () {
+    dashboardPositionFuelTabIndicator(tabScroll);
+  });
+
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && !sheet.hidden) {
       closeMenu();
       try {
-        trigger.focus();
+        advanced.focus();
       } catch (_) {}
     }
   });
@@ -4534,13 +4555,12 @@ function dashboardResetToDefaults() {
   }
 
   const fuelWrap = getDashboardFuelSelectEl();
-  const fuelTrigger = document.getElementById('app-dashboard-fuel-trigger');
   const fuelMenu = document.getElementById('app-dashboard-fuel-menu');
   const fuelPresets = [...DASHBOARD_DEFAULT_FUEL_PRESETS];
   if (fuelMenu) dashboardDecorateFuelFilterOptions(fuelMenu);
-  if (fuelWrap && fuelTrigger) {
+  if (fuelWrap) {
     fuelWrap.setAttribute('data-fuels', fuelPresets.join(','));
-    dashboardSyncFuelTriggerDisplay(fuelTrigger, fuelPresets);
+    dashboardSyncFuelTabsUi(fuelPresets);
     persistDashboardFuelPresets(fuelPresets);
   }
   if (fuelMenu) {
@@ -5553,23 +5573,53 @@ function dashboardDecorateFuelFilterOptions(menu) {
   });
 }
 
-function dashboardSyncFuelTriggerDisplay(trigger, presets) {
-  const labelEl =
-    trigger && trigger.querySelector && trigger.querySelector('.app-dashboard-fuel-trigger-label');
-  if (!trigger || !labelEl) return;
-  const existing = trigger.querySelector('.app-dashboard-fuel-trigger-checkmark');
-  if (existing) existing.remove();
-  const arr = Array.isArray(presets) ? presets : [];
-  if (arr.length === 1) {
-    labelEl.textContent = DASHBOARD_FUEL_DISPLAY_LABELS[arr[0]] || arr[0];
-  } else {
-    labelEl.textContent = `${arr.length} types`;
+function dashboardPositionFuelTabIndicator(scrollEl) {
+  if (!scrollEl) return;
+  const indicator = scrollEl.querySelector('.app-dashboard-fuel-tabs-indicator');
+  if (!indicator) return;
+  const active = scrollEl.querySelector('.app-dashboard-fuel-tab[aria-selected="true"]');
+  if (!active) {
+    indicator.hidden = true;
+    return;
   }
-  if (arr.length === 1 && arr[0] !== 'all') {
-    const ck = dashboardCreateFuelCheckmarkEl(arr[0], 18);
-    if (ck) {
-      ck.classList.add('app-dashboard-fuel-trigger-checkmark');
-      trigger.insertBefore(ck, labelEl);
+  indicator.hidden = false;
+  indicator.style.width = active.offsetWidth + 'px';
+  indicator.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+}
+
+/** Toolbar fuel tabs: single-preset highlight; multi-select leaves tabs inactive. */
+function dashboardSyncFuelTabsUi(presets) {
+  const wrap = getDashboardFuelSelectEl();
+  if (!wrap) return;
+  const scrollEl = wrap.querySelector('.app-dashboard-fuel-tabs-scroll');
+  const tabs = wrap.querySelectorAll('.app-dashboard-fuel-tab');
+  const advanced = document.getElementById('app-dashboard-fuel-advanced');
+  const arr = Array.isArray(presets) ? presets : [];
+  const singleKey = arr.length === 1 ? arr[0] : null;
+  tabs.forEach(function (btn) {
+    const raw = btn.getAttribute('data-fuel');
+    const v = raw != null ? String(raw).trim() : '';
+    const on = singleKey != null && v === singleKey;
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    btn.classList.toggle('app-dashboard-fuel-tab--active', on);
+  });
+  if (advanced) {
+    const multi = arr.length > 1;
+    advanced.classList.toggle('app-dashboard-fuel-advanced--multi', multi);
+    advanced.setAttribute(
+      'aria-label',
+      multi
+        ? arr.length + ' petrol types selected, advanced filters'
+        : 'Advanced petrol type filters',
+    );
+  }
+  dashboardPositionFuelTabIndicator(scrollEl);
+  if (singleKey && scrollEl) {
+    const activeTab = scrollEl.querySelector('.app-dashboard-fuel-tab[aria-selected="true"]');
+    if (activeTab && typeof activeTab.scrollIntoView === 'function') {
+      try {
+        activeTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      } catch (_) {}
     }
   }
 }
