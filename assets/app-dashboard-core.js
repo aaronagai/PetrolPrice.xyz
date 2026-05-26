@@ -5510,8 +5510,8 @@ function dashboardBuildRegionLabelEl(country, region, preset) {
     ck.className = 'app-dashboard-fuel-checkmark';
     ck.src = ckSrc;
     ck.alt = dashboardFuelCheckmarkAlt(preset);
-    ck.width = 18;
-    ck.height = 18;
+    ck.width = 20;
+    ck.height = 20;
     ck.decoding = 'async';
     ck.loading = 'lazy';
     placeRow.appendChild(ck);
