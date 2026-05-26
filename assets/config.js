@@ -158,6 +158,57 @@ const CURRENCY_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/g
 const OVERVIEW_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Overviews`;
 
 /**
+ * Primary Google Sheet (or null for Malaysia API) per ISO numeric id — used to warm
+ * `ensureSheetRows` on app.html before the user opens the highlights panel.
+ */
+const APP_SHEET_URL_FOR_COUNTRY_ID = Object.freeze({
+  702: SG_SHEET_URL,
+  156: CN_SHEET_URL,
+  158: TW_SHEET_URL,
+  392: JP_SHEET_URL,
+  410: KR_SHEET_URL,
+  356: IN_SHEET_URL,
+  840: US_SHEET_URL,
+  124: CA_SHEET_URL,
+  484: MX_SHEET_URL,
+  496: MN_SHEET_URL,
+  586: PK_SHEET_URL,
+  50: BD_SHEET_URL,
+  144: LK_SHEET_URL,
+  524: NP_SHEET_URL,
+  64: BT_SHEET_URL,
+  462: MV_SHEET_URL,
+  4: AF_SHEET_URL,
+  398: KZ_SHEET_URL,
+  860: UZ_SHEET_URL,
+  417: KG_SHEET_URL,
+  762: TJ_SHEET_URL,
+  795: TM_SHEET_URL,
+  784: AE_SHEET_URL,
+  682: SA_SHEET_URL,
+  634: QA_SHEET_URL,
+  414: KW_SHEET_URL,
+  48: BH_SHEET_URL,
+  512: OM_SHEET_URL,
+  626: TL_SHEET_URL,
+  376: IL_SHEET_URL,
+  400: JO_SHEET_URL,
+  422: LB_SHEET_URL,
+  368: IQ_SHEET_URL,
+  364: IR_SHEET_URL,
+  887: YE_SHEET_URL,
+  344: HK_SHEET_URL,
+  96: BN_SHEET_URL,
+  764: TH_SHEET_URL,
+  608: PH_SHEET_URL,
+  360: ID_SHEET_URL,
+  116: KH_SHEET_URL,
+  104: MM_SHEET_URL,
+  704: VN_SHEET_URL,
+  418: LA_SHEET_URL,
+});
+
+/**
  * Shown when the Overviews sheet fails to load, has no row for this country, or the row has no usable cells.
  */
 const COUNTRY_OVERVIEW_UNAVAILABLE = Object.freeze({

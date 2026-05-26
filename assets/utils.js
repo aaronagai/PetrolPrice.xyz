@@ -1150,6 +1150,31 @@ function formatPriceChartYTick(tickValue, opts) {
 // ── Data fetching ────────────────────────────────────────────────────────────
 
 let _myRows = null;
+const MY_ROWS_SESSION_KEY = 'ppx_my_fuel_rows_v1';
+const MY_ROWS_SESSION_TTL_MS = 5 * 60 * 1000;
+
+function tryLoadMyRowsFromSession() {
+  try {
+    if (typeof sessionStorage === 'undefined') return null;
+    const raw = sessionStorage.getItem(MY_ROWS_SESSION_KEY);
+    if (!raw) return null;
+    const cached = JSON.parse(raw);
+    if (!cached || typeof cached.t !== 'number') return null;
+    if (Date.now() - cached.t > MY_ROWS_SESSION_TTL_MS) return null;
+    const rows = cached.rows;
+    if (!Array.isArray(rows) || !rows.length) return null;
+    return rows;
+  } catch (_) {
+    return null;
+  }
+}
+
+function saveMyRowsToSession(rows) {
+  try {
+    if (typeof sessionStorage === 'undefined' || !Array.isArray(rows) || !rows.length) return;
+    sessionStorage.setItem(MY_ROWS_SESSION_KEY, JSON.stringify({ t: Date.now(), rows }));
+  } catch (_) {}
+}
 
 /**
  * Fetch Malaysia fuel price rows from data.gov.my (`series_type` === level).
@@ -1176,6 +1201,11 @@ function preloadMyFuelJson(text) {
 
 async function ensureMalaysiaRows() {
   if (_myRows && _myRows.length) return _myRows;
+  const sessionRows = tryLoadMyRowsFromSession();
+  if (sessionRows && sessionRows.length) {
+    _myRows = sessionRows;
+    return sessionRows;
+  }
   let json = null;
   /* Bundle preload path: dashboard-bundle already fetched data.gov.my for us. */
   if (_myJsonPreload) {
@@ -1217,7 +1247,10 @@ async function ensureMalaysiaRows() {
   const rows = rowsWithinSheetPublishWindow(
     raw.filter((r) => r && String(r.series_type || '').toLowerCase() === 'level'),
   );
-  if (rows.length) _myRows = rows;
+  if (rows.length) {
+    _myRows = rows;
+    saveMyRowsToSession(rows);
+  }
   return rows;
 }
 

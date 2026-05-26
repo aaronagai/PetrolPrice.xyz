@@ -1975,6 +1975,12 @@
       width: 100%;
       min-width: 0;
     }
+    .app-dashboard-toolbar-fuel::before{
+      content: '';
+      display: block;
+      margin: 0 0 10px;
+      border-top: 1px solid var(--hairline, rgba(0, 0, 0, 0.08));
+    }
     /** Country filter slot on the row below fuel tabs. */
     .app-dashboard-toolbar-field{
       display: flex;
@@ -2411,8 +2417,8 @@
     }
     .app-dashboard-fuel-option-checkmark,
     .app-dashboard-fuel-trigger-checkmark{
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       flex: 0 0 auto;
     }
     .app-dashboard-fuel-trigger-checkmark{
@@ -3189,8 +3195,8 @@
       min-width: 0;
     }
     .app-dashboard-fuel-checkmark{
-      width: 20px;
-      height: 20px;
+      width: 24px;
+      height: 24px;
       flex: 0 0 auto;
       display: block;
       margin: 0;

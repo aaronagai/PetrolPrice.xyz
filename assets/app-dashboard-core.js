@@ -188,16 +188,83 @@ function fetchDashboardBundle() {
   return _dashboardBundlePromise;
 }
 
+function _appPathIsMapApp() {
+  try {
+    const p = String(window.location.pathname || '').replace(/\/+$/, '');
+    return p === '/app' || p.endsWith('/app.html');
+  } catch (_) {
+    return false;
+  }
+}
+
+/** Same default as app.html boot — query `country`, then one-shot `app_selected_country`. */
+function _appReadWarmInitialCid() {
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    const raw = sp.get('country');
+    if (raw != null && raw !== '') {
+      const id = +raw;
+      if (
+        Number.isFinite(id) &&
+        typeof COUNTRIES !== 'undefined' &&
+        COUNTRIES[id] &&
+        !COUNTRIES[id].searchGroupOnly
+      ) {
+        return id;
+      }
+    }
+  } catch (_) {}
+  try {
+    const stored = localStorage.getItem('app_selected_country');
+    if (stored != null && stored !== '') {
+      const id = +stored;
+      if (
+        Number.isFinite(id) &&
+        typeof COUNTRIES !== 'undefined' &&
+        COUNTRIES[id] &&
+        !COUNTRIES[id].searchGroupOnly
+      ) {
+        return id;
+      }
+    }
+  } catch (_) {}
+  return 458;
+}
+
+/** Eager-fetch the sheet/API for the country the map app will show first. */
+function warmAppSelectedCountryData() {
+  if (!_appPathIsMapApp()) return;
+  const cid = _appReadWarmInitialCid();
+  if (cid === 458) {
+    if (typeof ensureMalaysiaRows === 'function') void ensureMalaysiaRows();
+    return;
+  }
+  if (cid === 802 && typeof ensureVicServoSnapshot === 'function') {
+    void ensureVicServoSnapshot();
+    return;
+  }
+  const map =
+    typeof APP_SHEET_URL_FOR_COUNTRY_ID !== 'undefined' && APP_SHEET_URL_FOR_COUNTRY_ID
+      ? APP_SHEET_URL_FOR_COUNTRY_ID
+      : null;
+  const url = map && map[cid];
+  if (url && typeof ensureSheetRows === 'function') void ensureSheetRows(url);
+}
+
 /** Start sheet + currency fetches as soon as dashboard-core parses (before DOMContentLoaded boot). */
 function startDashboardWarmFetch() {
   if (!_dashboardWarmPromise) {
     /* Hot-start from localStorage so 2nd+ visits paint in <100 ms.
        Cold visits fall through to the network bundle below. */
     try { dashboardTryHotStartFromLocalStorage(); } catch (_) {}
+    try { warmAppSelectedCountryData(); } catch (_) {}
     /* Kick off the bundle fetch immediately. `preloadDashboardCaches` awaits
        it so the per-sheet ensureSheetRows calls hit the populated preload
        cache instead of doing 45 round-trips. */
     const bundle = fetchDashboardBundle();
+    void bundle.then(function () {
+      try { warmAppSelectedCountryData(); } catch (_) {}
+    });
     _dashboardWarmPromise = Promise.all([
       /* Currency tab is included in the bundle, so wait for the bundle to
          hydrate the preload cache before calling loadAppCurrencyRates;
@@ -5455,11 +5522,11 @@ function dashboardFuelCheckmarkAlt(preset) {
   return DASHBOARD_FUEL_DISPLAY_LABELS[preset] || DASHBOARD_FUEL_STATUS_LABELS[preset] || String(preset);
 }
 
-/** Coloured tier icon from `/assets/checkmarks/` (filter rows ~18px, region labels 20px). */
+/** Coloured tier icon from `/assets/checkmarks/` (filter rows ~20px, region labels 24px). */
 function dashboardCreateFuelCheckmarkEl(preset, sizePx) {
   const ckSrc = dashboardFuelCheckmarkSrc(preset);
   if (!ckSrc) return null;
-  const size = sizePx == null || !Number.isFinite(Number(sizePx)) ? 20 : Number(sizePx);
+  const size = sizePx == null || !Number.isFinite(Number(sizePx)) ? 24 : Number(sizePx);
   const ck = document.createElement('img');
   ck.className = 'app-dashboard-fuel-checkmark';
   ck.src = ckSrc;
@@ -5484,7 +5551,7 @@ function dashboardDecorateFuelFilterOptions(menu) {
     const label = document.createElement('span');
     label.className = 'app-dashboard-fuel-option-label';
     label.textContent = labelText;
-    const ck = dashboardCreateFuelCheckmarkEl(v, 18);
+    const ck = dashboardCreateFuelCheckmarkEl(v, 20);
     if (ck) {
       ck.classList.add('app-dashboard-fuel-option-checkmark');
       btn.appendChild(ck);
@@ -5557,7 +5624,7 @@ function dashboardBuildRegionLabelEl(country, region, preset) {
   regionEl.className = 'app-dashboard-region-place';
   regionEl.textContent = region || '';
   placeRow.appendChild(regionEl);
-  const ck = dashboardCreateFuelCheckmarkEl(preset, 20);
+  const ck = dashboardCreateFuelCheckmarkEl(preset, 24);
   if (ck) placeRow.appendChild(ck);
   wrap.appendChild(countryEl);
   wrap.appendChild(placeRow);
@@ -6032,5 +6099,6 @@ async function loadAndRenderAppDashboard() {
 if (typeof document !== 'undefined') {
   try {
     startDashboardWarmFetch();
+    if (_appPathIsMapApp()) warmAppSelectedCountryData();
   } catch (_) {}
 }

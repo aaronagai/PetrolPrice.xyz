@@ -14,8 +14,11 @@
   <link rel="icon" type="image/png" href="/assets/appicon.png?v=4" />
   <title>PetrolPrice — App</title>
   <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="/" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preload" href="/api/dashboard-bundle" as="fetch" type="application/json" crossorigin fetchpriority="high" />
+  <link rel="preload" href="/api/my-fuel" as="fetch" type="application/json" crossorigin />
   <link rel="preload" href="./assets/countries-110m.json" as="fetch" crossorigin />
   <link rel="preload" href="./assets/singapore-geo.json" as="fetch" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -226,8 +229,8 @@
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="assets/config.js?v=sheet-1lMorb5F-markets11"></script>
-  <script src="assets/utils.js?v=sheet-1lMorb5F-markets14"></script>
-  <script src="assets/app-dashboard-core.js?v=199"></script>
+  <script src="assets/utils.js?v=sheet-1lMorb5F-markets15"></script>
+  <script src="assets/app-dashboard-core.js?v=200"></script>
   <script src="assets/app-map-openfreemap.js"></script>
   <script src="assets/app-settings.js?v=124"></script>
   <script>
@@ -3444,6 +3447,54 @@
       return null;
     }
 
+    function __appResolveInitialCid() {
+      const fromQuery = __appReadInitialCidFromQuery();
+      if (fromQuery != null) return fromQuery;
+      try {
+        const stored = localStorage.getItem('app_selected_country');
+        if (stored != null && stored !== '') {
+          const id = +stored;
+          if (
+            Number.isFinite(id) &&
+            typeof COUNTRIES !== 'undefined' &&
+            COUNTRIES[id] &&
+            !COUNTRIES[id].searchGroupOnly
+          ) {
+            return id;
+          }
+        }
+        localStorage.removeItem('app_selected_country');
+      } catch (_) {}
+      return 458;
+    }
+
+    function __appBootData() {
+      const initialCid = __appResolveInitialCid();
+      setSelected(initialCid, { syncSearchBar: false });
+      void loadAppCurrencyRates()
+        .catch(() => {})
+        .then(() => {
+          if (typeof appHighlightUsdOn === 'function' && appHighlightUsdOn()) {
+            refreshHighlights(selected).catch(() => {});
+          }
+          const warmSearch = function () {
+            if (typeof window.ensureAppMapSearchPriceCache === 'function') {
+              void window.ensureAppMapSearchPriceCache().catch(() => {});
+            }
+          };
+          if (typeof requestIdleCallback === 'function') {
+            requestIdleCallback(warmSearch, { timeout: 4000 });
+          } else {
+            setTimeout(warmSearch, 120);
+          }
+        });
+    }
+
+    function __appBootUi() {
+      initChart();
+      if (!__APP_CARDS_ONLY) initMap();
+    }
+
     /** Cards-only iframe: set headline from `?country=` before `load` / currency fetch
        so we never show empty or Malaysia placeholder while waiting for `setSelected`. */
     function syncCardsOnlyPlaceholderHeadingsFromQuery() {
@@ -3462,39 +3513,19 @@
     }
     syncCardsOnlyPlaceholderHeadingsFromQuery();
 
-    window.addEventListener('load', () => {
-      initChart();
-      if (!__APP_CARDS_ONLY) initMap();
-      void loadAppCurrencyRates()
-        .catch(() => {})
-        .then(() => {
-          if (typeof window.ensureAppMapSearchPriceCache === 'function') {
-            void window.ensureAppMapSearchPriceCache().catch(() => {});
-          }
-          let initialCid = 458;
-          const fromQuery = __appReadInitialCidFromQuery();
-          if (fromQuery != null) {
-            initialCid = fromQuery;
-          } else {
-            try {
-              const stored = localStorage.getItem('app_selected_country');
-              if (stored != null && stored !== '') {
-                const id = +stored;
-                if (
-                  Number.isFinite(id) &&
-                  typeof COUNTRIES !== 'undefined' &&
-                  COUNTRIES[id] &&
-                  !COUNTRIES[id].searchGroupOnly
-                ) {
-                  initialCid = id;
-                }
-              }
-              localStorage.removeItem('app_selected_country');
-            } catch (_) {}
-          }
-          setSelected(initialCid, { syncSearchBar: false });
-        });
-    });
+    if (document.readyState === 'loading') {
+      document.addEventListener(
+        'DOMContentLoaded',
+        () => {
+          __appBootUi();
+          __appBootData();
+        },
+        { once: true },
+      );
+    } else {
+      __appBootUi();
+      __appBootData();
+    }
   </script>
   <script>
     (function () {
