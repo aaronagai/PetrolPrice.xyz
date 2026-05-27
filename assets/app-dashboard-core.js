@@ -119,6 +119,9 @@ var DASHBOARD_BUNDLE_LS_TTL_MS = 30 * 60 * 1000;
 
 function dashboardApplyBundleJson(json) {
   if (!json || typeof json !== 'object') return false;
+  if (typeof isDashboardBundleServeable === 'function' && !isDashboardBundleServeable(json)) {
+    return false;
+  }
   try {
     if (typeof json.my === 'string' && json.my && typeof preloadMyFuelJson === 'function') {
       preloadMyFuelJson(json.my);
@@ -152,6 +155,12 @@ function dashboardTryHotStartFromLocalStorage() {
     const cached = JSON.parse(raw);
     if (!cached || typeof cached.t !== 'number') return false;
     if (Date.now() - cached.t > DASHBOARD_BUNDLE_LS_TTL_MS) return false;
+    if (typeof isDashboardBundleServeable === 'function' && !isDashboardBundleServeable(cached)) {
+      try {
+        localStorage.removeItem(DASHBOARD_BUNDLE_LS_KEY);
+      } catch (_) {}
+      return false;
+    }
     return dashboardApplyBundleJson(cached);
   } catch (_) {
     return false;
@@ -177,7 +186,11 @@ function fetchDashboardBundle() {
         json = await res.json();
       }
       const ok = dashboardApplyBundleJson(json);
-      if (ok) {
+      if (
+        ok &&
+        typeof isDashboardBundleServeable === 'function' &&
+        isDashboardBundleServeable(json)
+      ) {
         try {
           if (typeof localStorage !== 'undefined') {
             localStorage.setItem(
@@ -207,16 +220,11 @@ function startDashboardWarmFetch() {
         ? loadAppCurrencyRates().catch(function () {})
         : Promise.resolve();
     });
-    const phase1Caches = bundle.then(function () {
-      return preloadDashboardCachesPhase(1);
+    const allCaches = bundle.then(function () {
+      return preloadDashboardCaches();
     });
-    _dashboardWarmPromise = Promise.all([currencyAfterBundle, phase1Caches]);
-    _dashboardWarmFullPromise = Promise.all([
-      currencyAfterBundle,
-      phase1Caches.then(function (partial) {
-        return preloadDashboardCachesPhase(2, partial);
-      }),
-    ]);
+    _dashboardWarmPromise = Promise.all([currencyAfterBundle, allCaches]);
+    _dashboardWarmFullPromise = _dashboardWarmPromise;
   }
   return _dashboardWarmPromise;
 }

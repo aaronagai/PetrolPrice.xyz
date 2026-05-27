@@ -1188,14 +1188,40 @@ function saveMyRowsToSession(rows) {
 const _sheetTextPreload = new Map();
 let _myJsonPreload = null;
 
+/** Mirrors api/_lib/bundle-quality.js — reject empty KV/bundle placeholders. */
+function isUsableSheetCsvText(text) {
+  if (typeof text !== 'string') return false;
+  const t = text.trim();
+  if (t.length < 40) return false;
+  if (!t.includes(',')) return false;
+  const lines = t.split(/\r?\n/).filter((ln) => ln.trim().length > 0);
+  return lines.length >= 2;
+}
+
+/** True when a dashboard-bundle JSON is safe to preload / persist locally. */
+function isDashboardBundleServeable(json) {
+  if (!json || typeof json !== 'object') return false;
+  if (typeof json.my !== 'string' || json.my.trim().length <= 20) return false;
+  const sheets = json.sheets || {};
+  if (!isUsableSheetCsvText(sheets.Currency)) return false;
+  const tabs = Object.keys(sheets);
+  if (!tabs.length) return false;
+  let filled = 0;
+  for (let i = 0; i < tabs.length; i++) {
+    if (isUsableSheetCsvText(sheets[tabs[i]])) filled += 1;
+  }
+  return filled / tabs.length >= 0.85;
+}
+
 function preloadSheetText(url, text) {
   if (typeof url !== 'string' || !url) return;
   if (typeof text !== 'string') return;
+  if (!isUsableSheetCsvText(text)) return;
   _sheetTextPreload.set(url, text);
 }
 
 function preloadMyFuelJson(text) {
-  if (typeof text !== 'string' || !text) return;
+  if (typeof text !== 'string' || text.trim().length <= 20) return;
   _myJsonPreload = text;
 }
 
@@ -1916,9 +1942,12 @@ async function ensureSheetRows(url) {
   let text;
   const preloaded = _sheetTextPreload.get(url);
   if (preloaded != null) {
-    text = preloaded;
     _sheetTextPreload.delete(url);
-  } else {
+    if (isUsableSheetCsvText(preloaded)) {
+      text = preloaded;
+    }
+  }
+  if (text === undefined) {
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), 15_000);
     let res;

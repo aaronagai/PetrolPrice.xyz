@@ -1,4 +1,5 @@
 import { kvGet, kvSet } from './_lib/kv-rest.js';
+import { isUsableSheetCsv } from './_lib/bundle-quality.js';
 
 /**
  * Generic Google Sheets CSV proxy for petrolprice.xyz.
@@ -177,7 +178,12 @@ export default async function handler(req) {
   if (kvKey) {
     try {
       const cached = await kvGet(kvKey);
-      if (cached && cached.source === 'sheet' && typeof cached.csv === 'string') {
+      if (
+        cached &&
+        cached.source === 'sheet' &&
+        typeof cached.csv === 'string' &&
+        isUsableSheetCsv(cached.csv)
+      ) {
         return new Response(req.method === 'HEAD' ? null : cached.csv, {
           status: 200,
           headers: {
@@ -210,7 +216,12 @@ export default async function handler(req) {
     if (kvKey) {
       try {
         const last = await kvGet(`${kvKey}:last`);
-        if (last && last.source === 'sheet' && typeof last.csv === 'string') {
+        if (
+          last &&
+          last.source === 'sheet' &&
+          typeof last.csv === 'string' &&
+          isUsableSheetCsv(last.csv)
+        ) {
           return new Response(req.method === 'HEAD' ? null : last.csv, {
             status: 200,
             headers: {
@@ -236,7 +247,7 @@ export default async function handler(req) {
   const body = req.method === 'HEAD' ? null : await ures.text();
 
   // Warm KV with fresh copy for this country where mapping exists.
-  if (kvKey && ures.ok && typeof body === 'string') {
+  if (kvKey && ures.ok && typeof body === 'string' && isUsableSheetCsv(body)) {
     const payload = { countryId, source: 'sheet', csv: body };
     try {
       await kvSet(kvKey, payload, { ex: 20 * 60 });
