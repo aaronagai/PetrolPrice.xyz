@@ -2133,7 +2133,7 @@
     }
     .app-dashboard-table-outer{
       margin: 0 var(--ppx-dsh-page-inset);
-      min-height: var(--ppx-dsh-table-outer-min-h);
+      min-height: 0;
       /* `overflow: hidden` breaks `position: sticky` on thead in many browsers */
       overflow: visible;
       max-width: 100%;
@@ -2142,6 +2142,10 @@
       background: transparent;
       box-shadow: none;
       box-sizing: border-box;
+    }
+    /* CLS reserve while skeleton rows paint; shrink to content once data rows replace them. */
+    .app-dashboard-table-outer:has(.app-dashboard-row--skeleton){
+      min-height: var(--ppx-dsh-table-outer-min-h);
     }
     /* "Near You" mini-table sits between the highlight carousel and the search bar.
        Reuses .app-dashboard-table cell rules; this just scopes the heading + spacing
@@ -2184,17 +2188,14 @@
       flex: 1 1 auto;
       min-width: 0;
     }
-    .app-dashboard-near-table-text .app-dashboard-region-country,
-    .app-dashboard-near-table-text .app-dashboard-region-place{
+    /* Match main table: bold country, muted region (do not bold both lines). */
+    .app-dashboard-near-table-text .app-dashboard-region-country{
       font-size: inherit;
       line-height: 1.2;
-      color: var(--text);
-    }
-    .app-dashboard-near-table-text .app-dashboard-region-country{
-      font-weight: 600;
     }
     .app-dashboard-near-table-text .app-dashboard-region-place{
-      font-weight: 600;
+      font-size: 0.875em;
+      line-height: 1.2;
     }
     .app-dashboard-near-table-text .app-dashboard-search-suggest-sub{
       display: none;
@@ -2248,7 +2249,7 @@
       padding-right: 2px;
     }
     .app-dashboard-th--name{
-      width: 38%;
+      width: 40%;
     }
     .app-dashboard-th--sortable{
       padding: 4px 3px;
@@ -2295,7 +2296,7 @@
     .app-dashboard-th--chg{
       text-align: right;
       min-width: 0;
-      width: 32%;
+      width: 30%;
       padding-right: 6px;
     }
     .app-dashboard-th--chg.app-dashboard-th--period .app-dashboard-period-head{
@@ -2484,8 +2485,8 @@
       overflow: visible;
       white-space: normal;
       word-break: normal;
-      overflow-wrap: break-word;
-      hyphens: manual;
+      overflow-wrap: normal;
+      hyphens: none;
     }
     .app-dashboard-region-country{
       font-weight: 600;
@@ -2499,12 +2500,30 @@
       gap: 2px;
       max-width: 100%;
       min-width: 0;
+      flex-wrap: nowrap;
+      align-self: flex-start;
     }
     .app-dashboard-region-place{
       font-weight: 400;
       font-size: 0.875em;
       line-height: 1.2;
       color: var(--muted);
+      min-width: 0;
+      flex: 0 1 auto;
+    }
+    /* Table + near-table: allow wrapping between words, but avoid mid-word splitting. */
+    .app-dashboard-region-cell .app-dashboard-region-country{
+      white-space: normal;
+      word-break: normal;
+      overflow-wrap: normal;
+    }
+    .app-dashboard-region-cell .app-dashboard-region-place{
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      overflow-wrap: normal;
+      word-break: normal;
+      flex-shrink: 1;
       min-width: 0;
     }
     .app-dashboard-fuel-checkmark{
@@ -2514,6 +2533,9 @@
       display: block;
       margin: 0;
       object-fit: contain;
+    }
+    .app-dashboard-region-place-row .app-dashboard-fuel-checkmark{
+      flex: 0 0 auto;
     }
     .app-dashboard-search-suggest-text .app-dashboard-region-label{
       gap: 1px;
@@ -2642,9 +2664,13 @@
       .app-dashboard-region-place{
         font-size: 0.8125rem;
       }
-      .app-dashboard-near-table-text .app-dashboard-region-country,
+      /* Keep Near You table typography consistent with the main MARKET table. */
+      .app-dashboard-near-table-text .app-dashboard-region-country{
+        font-size: 0.875rem;
+        line-height: 1.25;
+      }
       .app-dashboard-near-table-text .app-dashboard-region-place{
-        font-size: inherit;
+        font-size: 0.8125rem;
         line-height: 1.2;
       }
     }

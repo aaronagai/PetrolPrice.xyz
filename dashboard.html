@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" /></noscript>
   <link rel="preload" href="/assets/shared.min.css?v=259" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=300" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=316" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -226,6 +226,9 @@
     }
     .app-dashboard-table-outer {
       margin: 0 var(--ppx-dsh-page-inset);
+      min-height: 0;
+    }
+    .app-dashboard-table-outer:has(.app-dashboard-row--skeleton) {
       min-height: var(--ppx-dsh-table-outer-min-h);
     }
     .app-dashboard-table {
@@ -394,8 +397,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=300" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=300" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=316" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=316" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -1022,9 +1025,9 @@
       }
     })();
   </script>
-  <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets16"></script>
+  <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets17"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets17"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=245"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=248"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
       void (async function () {

@@ -868,7 +868,7 @@ function formatUsdDeltaDisplay(curPerLiter, prevPerLiter, countryId, minDec = 2,
 // ── Geography helpers ────────────────────────────────────────────────────────
 
 /**
- * Returns 'Semenanjung' or 'SabahSarawak' based on click coordinates.
+ * Returns MY region key 'Semenanjung' (West Malaysia) or 'SabahSarawak' (East Malaysia) from click coordinates.
  * Uses rough bounding boxes; good enough for map-click UX.
  */
 function malaysiaRegionFromLngLat(lon, lat) {

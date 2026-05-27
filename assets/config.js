@@ -457,7 +457,7 @@ const VIC_FUELS = [
 
 /** Malaysia pricing regions. */
 const MY_REGIONS = [
-  { key: 'Semenanjung', label: 'Semenanjung' },
+  { key: 'Semenanjung', label: 'West Malaysia' },
   { key: 'SabahSarawak', label: 'East Malaysia' },
 ];
 

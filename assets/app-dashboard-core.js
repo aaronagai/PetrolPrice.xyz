@@ -1176,7 +1176,7 @@ function dashboardDetailHighlightSpec(row) {
     const dieselKey = isEast ? 'diesel_eastmsia' : 'diesel';
     const dieselLabel = dashboardDetailFuelLabel('diesel');
     return {
-      title: isEast ? 'East Malaysia' : 'Semenanjung',
+      title: isEast ? 'East Malaysia' : 'West Malaysia',
       countryName: cname,
       fuels: [
         { label: dashboardDetailFuelLabel('my_budi95'), key: 'ron95_budi95', sym: 'MYR', dec: 2 },
@@ -3562,7 +3562,7 @@ function buildDashboardNearYouRowsFromBase(getBaseRows, limit) {
     });
 
     /* Pad from neighbors when local sub-markets don't fill the cap (e.g.
-       Malaysia diesel: Semenanjung + East MY only ⇒ add Singapore). */
+       Malaysia diesel: West Malaysia + East MY only ⇒ add Singapore). */
     if (out.length < cap) {
       const present = new Set(out.map(dashboardEnrichedRowKey));
       const neighborAllow = new Set(countryIds.map(function (id) { return +id; }));
