@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" /></noscript>
   <link rel="preload" href="/assets/shared.min.css?v=259" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=299" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=300" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -394,8 +394,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=299" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=299" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=300" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=300" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -501,7 +501,9 @@
       <section
         id="app-dashboard-near-table-section"
         class="app-dashboard-near-table-section"
-        aria-label="Your country markets"
+        hidden
+        aria-hidden="true"
+        aria-label="Markets in your country"
       >
         <h2 class="app-dashboard-near-table-title">…</h2>
         <div class="app-dashboard-near-table-outer app-dashboard-table-outer">
@@ -1022,7 +1024,7 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets16"></script>
   <script defer src="assets/utils.min.js?v=sheet-1lMorb5F-markets17"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=240"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=245"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
       void (async function () {

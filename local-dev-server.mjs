@@ -43,20 +43,50 @@ function serveFile(res, filePath) {
 }
 
 function tryServeStatic(req, res, pathname) {
-  const safePath = decodeURIComponent(pathname);
+  let safePath = decodeURIComponent(pathname);
 
-  // Default: map "/" -> "/index.html"
-  const rel = safePath === '/' ? '/index.html' : safePath;
-  const fsPath = path.join(ROOT, rel);
+  // Normalize trailing slashes (except for `/`).
+  if (safePath.length > 1 && safePath.endsWith('/')) safePath = safePath.slice(0, -1);
 
-  // If a directory is requested, try index.html inside.
+  // Mimic Vercel `cleanUrls` + redirects for the main entry routes.
+  const routeToDashboard = new Set(['/', '/dashboard', '/app', '/home', '/terminal', '/app.html', '/home.html', '/terminal.html']);
+  if (routeToDashboard.has(safePath)) {
+    return serveFile(res, path.join(ROOT, '/dashboard.html'));
+  }
+  if (safePath === '/api') {
+    return serveFile(res, path.join(ROOT, '/api.html'));
+  }
+
+  const fsPath = path.join(ROOT, safePath);
+
+  // Serve exact file if it exists and is not a directory.
+  if (serveFile(res, fsPath)) return true;
+
+  // If a directory is requested, try `index.html` inside.
   if (fs.existsSync(fsPath) && fs.statSync(fsPath).isDirectory()) {
     const indexPath = path.join(fsPath, 'index.html');
     if (fs.existsSync(indexPath)) return serveFile(res, indexPath);
     return false;
   }
 
-  return serveFile(res, fsPath);
+  // Clean URL fallback: `/foo` -> `/foo.html` (only when the request didn't specify an extension).
+  const hasDot = safePath.includes('.');
+  if (!hasDot) {
+    const htmlPath = path.join(ROOT, `${safePath}.html`);
+    if (serveFile(res, htmlPath)) return true;
+  }
+
+  // Compatibility: if someone requests `/about.html` but we only have `/about/index.html`.
+  if (safePath.endsWith('.html') && safePath.length > '.html'.length) {
+    const alt = safePath.slice(0, -5); // drop `.html`
+    const altPath = path.join(ROOT, alt);
+    if (fs.existsSync(altPath) && fs.statSync(altPath).isDirectory()) {
+      const indexPath = path.join(altPath, 'index.html');
+      if (fs.existsSync(indexPath)) return serveFile(res, indexPath);
+    }
+  }
+
+  return false;
 }
 
 async function proxyApi(req, res, pathname, fullUrl) {

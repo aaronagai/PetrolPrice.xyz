@@ -446,6 +446,11 @@
           <td class="api-cell-path">/api/v1/countries</td>
           <td>Registry of every supported country with its name, ISO 2 code, and ISO 4217 currency.</td>
         </tr>
+        <tr>
+          <td><span class="api-method">GET</span></td>
+          <td class="api-cell-path">/api/v1/geo</td>
+          <td>ISO 3166-1 alpha-2 country for the caller IP (from edge headers on Vercel; <span class="api-cell-mono">country_code</span> may be <span class="api-cell-mono">null</span> locally).</td>
+        </tr>
       </tbody>
     </table>
 
@@ -517,6 +522,23 @@
       }
     }
   ]
+}</code></pre>
+    </section>
+
+    <h2 class="api-section">GET /api/v1/geo</h2>
+    <section class="api-endpoint" aria-labelledby="ep-geo">
+      <div class="api-endpoint-head">
+        <span class="api-method">GET</span>
+        <span class="api-endpoint-path" id="ep-geo">/api/v1/geo</span>
+      </div>
+      <p class="api-endpoint-desc">Returns the request country as ISO 3166-1 alpha-2. On Vercel this uses the platform IP country header; responses are not cached. The dashboard uses this to suggest a default country filter.</p>
+
+      <span class="api-code-block-label">Example request</span>
+      <pre class="api-code"><code>curl https://petrolprice.xyz/api/v1/geo</code></pre>
+
+      <span class="api-code-block-label">Example response (200)</span>
+      <pre class="api-code"><code>{
+  "country_code": "MY"
 }</code></pre>
     </section>
 
