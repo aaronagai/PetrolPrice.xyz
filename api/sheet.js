@@ -21,8 +21,8 @@ import { kv } from '@vercel/kv';
  *   2) adding the tab name to `ALLOWED_SHEETS` below.
  */
 export const config = {
-  runtime: 'edge',
-  // Match Vercel's global edge by default; can be narrowed later if needed.
+  // @vercel/kv → @upstash/redis uses uncrypto, which Edge does not support.
+  runtime: 'nodejs',
 };
 
 const DEFAULT_SHEET_ID = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0';

@@ -20,7 +20,8 @@ import { kv } from '@vercel/kv';
  * that as an empty result for that country.
  */
 export const config = {
-  runtime: 'edge',
+  // @vercel/kv → @upstash/redis uses uncrypto, which Edge does not support.
+  runtime: 'nodejs',
 };
 
 const SHEET_ID = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0';
