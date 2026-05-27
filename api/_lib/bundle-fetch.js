@@ -1,8 +1,13 @@
 /**
  * Fan-out fetch for dashboard bundle (Sheets + Malaysia API).
+ * Batched requests + retry reduce Google gviz rate-limit empty responses.
  */
 
+import { isUsableSheetCsv } from './bundle-quality.js';
+
 const DEFAULT_SHEET_ID = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0';
+const SHEET_FETCH_BATCH = 10;
+const SHEET_RETRY_DELAY_MS = 350;
 const DEFAULT_MY_API_URL =
   'https://api.data.gov.my/data-catalogue/?id=fuelprice&sort=-date&limit=120';
 
@@ -23,6 +28,33 @@ export async function fetchText(url, init) {
   }
 }
 
+async function fetchSheetTabsBatched(sheetTabs, sheetId, fetchInit) {
+  const sheets = {};
+  for (let i = 0; i < sheetTabs.length; i += SHEET_FETCH_BATCH) {
+    const chunk = sheetTabs.slice(i, i + SHEET_FETCH_BATCH);
+    const texts = await Promise.all(
+      chunk.map((tab) => fetchText(gvizUrl(tab, sheetId), fetchInit)),
+    );
+    for (let j = 0; j < chunk.length; j++) {
+      sheets[chunk[j]] = texts[j] || '';
+    }
+  }
+
+  const emptyTabs = sheetTabs.filter((tab) => !isUsableSheetCsv(sheets[tab]));
+  if (emptyTabs.length) {
+    await new Promise((r) => setTimeout(r, SHEET_RETRY_DELAY_MS));
+    const retried = await Promise.all(
+      emptyTabs.map((tab) => fetchText(gvizUrl(tab, sheetId), fetchInit)),
+    );
+    for (let i = 0; i < emptyTabs.length; i++) {
+      const text = retried[i] || '';
+      if (isUsableSheetCsv(text)) sheets[emptyTabs[i]] = text;
+    }
+  }
+
+  return sheets;
+}
+
 /**
  * @param {string[]} sheetTabs
  * @param {{ sheetId?: string, myApiUrl?: string }} [opts]
@@ -37,14 +69,10 @@ export async function fetchDashboardBundlePayload(sheetTabs, opts = {}) {
     },
   };
 
-  const myPromise = fetchText(myApiUrl, fetchInit);
-  const sheetPromises = sheetTabs.map((tab) => fetchText(gvizUrl(tab, sheetId), fetchInit));
-  const [myText, ...csvTexts] = await Promise.all([myPromise, ...sheetPromises]);
-
-  const sheets = {};
-  for (let i = 0; i < sheetTabs.length; i++) {
-    sheets[sheetTabs[i]] = csvTexts[i] || '';
-  }
+  const [myText, sheets] = await Promise.all([
+    fetchText(myApiUrl, fetchInit),
+    fetchSheetTabsBatched(sheetTabs, sheetId, fetchInit),
+  ]);
 
   return {
     v: 1,

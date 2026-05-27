@@ -1,6 +1,6 @@
 import { kvGet, kvSet } from './_lib/kv-rest.js';
 import { fetchDashboardBundlePayload } from './_lib/bundle-fetch.js';
-import { bundleSheetQuality, isBundleServeable } from './_lib/bundle-quality.js';
+import { bundleSheetQuality, isBundleServeable, isUsableSheetCsv } from './_lib/bundle-quality.js';
 
 /**
  * Aggregated dashboard data bundle: one edge function that fans out to all
@@ -110,6 +110,16 @@ export default async function handler(req) {
     if (fromLast) return fromLast;
 
     const q = bundleSheetQuality(bundle, SHEETS);
+    const currencyOk = isUsableSheetCsv(bundle.sheets && bundle.sheets.Currency);
+    const myOk = typeof bundle.my === 'string' && bundle.my.trim().length > 20;
+    /* Prefer a partial bundle over 502 so the client preloads filled tabs and avoids 45 cold fetches. */
+    if (currencyOk && myOk && q.filled >= 20) {
+      return jsonBundleResponse(bundle, {
+        'X-PetrolPrice-Bundle-Partial': '1',
+        'X-PetrolPrice-Bundle-Filled': `${q.filled}/${q.total}`,
+      });
+    }
+
     return new Response(
       JSON.stringify({
         error: 'Incomplete bundle from upstream',

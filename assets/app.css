@@ -2031,13 +2031,51 @@
       box-shadow: 0 6px 12px -8px var(--sticky-raised);
     }
     .app-dashboard-detail-sheet .hi-highlight-kicker{
-      display: block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
       margin: 0 0 6px;
       font-family: var(--font);
       font-size: 0.72rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
+    }
+    .app-dashboard-detail-sheet .hi-highlight-label{
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+    .app-dashboard-detail-sheet .hi-highlight-link{
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      margin: 0 0 0 -2px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-dashboard-detail-sheet .hi-highlight-link-icon{
+      display: block;
+      width: 16px;
+      height: 16px;
+    }
+    .app-dashboard-detail-sheet .hi-highlight-link:hover,
+    .app-dashboard-detail-sheet .hi-highlight-link:focus-visible{
+      color: var(--text);
+      background: var(--menu-hover);
+    }
+    .app-dashboard-detail-sheet .hi-highlight-link:focus-visible{
+      outline: 2px solid rgba(255, 106, 0, 0.45);
+      outline-offset: 2px;
     }
     .app-dashboard-detail-sheet .kicker{
       font-family: var(--font);

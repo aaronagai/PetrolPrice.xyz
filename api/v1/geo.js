@@ -1,11 +1,12 @@
 /**
  * GET /api/v1/geo — ISO 3166-1 alpha-2 country for the requesting client IP.
  *
- * On Vercel, uses the platform `x-vercel-ip-country` header (no third-party call).
- * Local/preview without that header returns `country_code: null`; the dashboard
- * falls back to a client-side geo provider.
+ * Uses Vercel geo headers (and Cloudflare `cf-ipcountry` when present), with
+ * corrections for Malaysia/Singapore mislabels. Local dev without headers
+ * returns `country_code: null`; the dashboard may fall back to ipapi.co.
  */
 import { jsonResponse, preflightResponse } from '../_lib/v1-common.js';
+import { resolveCountryCodeFromRequest } from '../_lib/ip-geo.js';
 
 export const config = { runtime: 'edge' };
 
@@ -17,20 +18,15 @@ export default async function handler(req) {
     return jsonResponse(405, { error: 'method not allowed' }, { 'Cache-Control': CACHE });
   }
 
-  const raw = String(
-    req.headers.get('x-vercel-ip-country') || req.headers.get('cf-ipcountry') || ''
-  )
-    .trim()
-    .toUpperCase();
-  const country_code = /^[A-Z]{2}$/.test(raw) ? raw : null;
+  const country_code = resolveCountryCodeFromRequest(req);
 
   return jsonResponse(
     200,
     { country_code },
     {
       'Cache-Control': CACHE,
-      Vary: 'X-Vercel-IP-Country, CF-IPCountry',
+      Vary: 'X-Vercel-IP-Country, CF-IPCountry, X-Vercel-IP-Latitude, X-Vercel-IP-Longitude, X-Vercel-IP-City',
       'X-PetrolPrice-Api': 'v1',
-    }
+    },
   );
 }

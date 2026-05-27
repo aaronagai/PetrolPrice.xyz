@@ -119,9 +119,7 @@ var DASHBOARD_BUNDLE_LS_TTL_MS = 30 * 60 * 1000;
 
 function dashboardApplyBundleJson(json) {
   if (!json || typeof json !== 'object') return false;
-  if (typeof isDashboardBundleServeable === 'function' && !isDashboardBundleServeable(json)) {
-    return false;
-  }
+  var preloadedTabs = 0;
   try {
     if (typeof json.my === 'string' && json.my && typeof preloadMyFuelJson === 'function') {
       preloadMyFuelJson(json.my);
@@ -137,10 +135,17 @@ function dashboardApplyBundleJson(json) {
             `https://docs.google.com/spreadsheets/d/${SHEET_ID_LOCAL}` +
             `/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
           preloadSheetText(url, text);
+          if (typeof isUsableSheetCsvText === 'function' && isUsableSheetCsvText(text)) {
+            preloadedTabs += 1;
+          }
         });
       }
     }
-    return true;
+    if (typeof isDashboardBundleServeable === 'function' && isDashboardBundleServeable(json)) {
+      return true;
+    }
+    /* Partial bundle (e.g. after rate limits): still skip 45 cold sheet fetches for filled tabs. */
+    return preloadedTabs >= 12;
   } catch (_) {
     return false;
   }
@@ -182,8 +187,15 @@ function fetchDashboardBundle() {
       }
       if (!json) {
         const res = await fetch('/api/dashboard-bundle', { cache: 'default' });
-        if (!res.ok) return false;
+        if (!res.ok) {
+          kickDashboardPhase1SheetPrefetches();
+          return false;
+        }
         json = await res.json();
+      }
+      if (json && json.error) {
+        kickDashboardPhase1SheetPrefetches();
+        return false;
       }
       const ok = dashboardApplyBundleJson(json);
       if (
@@ -220,11 +232,16 @@ function startDashboardWarmFetch() {
         ? loadAppCurrencyRates().catch(function () {})
         : Promise.resolve();
     });
-    const allCaches = bundle.then(function () {
-      return preloadDashboardCaches();
+    const phase1Caches = bundle.then(function () {
+      return preloadDashboardCachesPhase(1);
     });
-    _dashboardWarmPromise = Promise.all([currencyAfterBundle, allCaches]);
-    _dashboardWarmFullPromise = _dashboardWarmPromise;
+    _dashboardWarmPromise = Promise.all([currencyAfterBundle, phase1Caches]);
+    _dashboardWarmFullPromise = Promise.all([
+      currencyAfterBundle,
+      phase1Caches.then(function (partial) {
+        return preloadDashboardCachesPhase(2, partial);
+      }),
+    ]);
   }
   return _dashboardWarmPromise;
 }
@@ -1623,6 +1640,9 @@ function wireAppDashboardDetailSheet() {
   const backdrop = document.getElementById('app-dashboard-detail-backdrop');
   const handle = document.getElementById('app-dashboard-detail-sheet-handle');
   const closeBtn = document.getElementById('app-dashboard-detail-sheet-close');
+  const hiLink = document.getElementById('app-dashboard-detail-hi-link');
+  const scrollEl = document.getElementById('app-dashboard-detail-scroll');
+  const chartCard = document.getElementById('app-dashboard-detail-chart-card');
   const panel = sheet.querySelector('.app-dashboard-detail-sheet-panel');
   if (backdrop) {
     backdrop.addEventListener('click', function (ev) {
@@ -1634,6 +1654,17 @@ function wireAppDashboardDetailSheet() {
     closeBtn.addEventListener('click', function (ev) {
       ev.stopPropagation();
       dashboardCloseDetailSheetIfOpen();
+    });
+  }
+  if (hiLink && scrollEl && chartCard) {
+    hiLink.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      try {
+        chartCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (_) {
+        chartCard.scrollIntoView();
+      }
     });
   }
   document.addEventListener('keydown', function (ev) {
@@ -2259,14 +2290,8 @@ async function fetchDashboardGeoIso2FromApi() {
   return null;
 }
 
-async function detectDashboardUserCountryIso2() {
+async function fetchDashboardGeoIso2FromIpapi() {
   try {
-    if (window.__ppxDashboardGeoIso2) return window.__ppxDashboardGeoIso2;
-    const fromApi = await fetchDashboardGeoIso2FromApi();
-    if (fromApi) {
-      window.__ppxDashboardGeoIso2 = fromApi;
-      return fromApi;
-    }
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const t = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 3500) : null;
     const res = await fetch('https://ipapi.co/json/', {
@@ -2279,9 +2304,33 @@ async function detectDashboardUserCountryIso2() {
     const iso2 = String(data.country_code || data.country || '')
       .trim()
       .toUpperCase();
-    if (iso2.length === 2) {
-      window.__ppxDashboardGeoIso2 = iso2;
-      return iso2;
+    if (iso2.length === 2) return iso2;
+  } catch (_) {}
+  return null;
+}
+
+async function detectDashboardUserCountryIso2() {
+  try {
+    if (window.__ppxDashboardGeoIso2) return window.__ppxDashboardGeoIso2;
+    const fromApi = await fetchDashboardGeoIso2FromApi();
+    if (fromApi) {
+      /* Vercel often labels Malaysian IPs as SG; second opinion before locking filter. */
+      if (fromApi === 'SG') {
+        const fromIpapi = await fetchDashboardGeoIso2FromIpapi();
+        if (fromIpapi === 'MY') {
+          window.__ppxDashboardGeoIso2 = fromIpapi;
+          return fromIpapi;
+        }
+      }
+      window.__ppxDashboardGeoIso2 = fromApi;
+      return fromApi;
+    }
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 3500) : null;
+    const fromIpapi = await fetchDashboardGeoIso2FromIpapi();
+    if (fromIpapi) {
+      window.__ppxDashboardGeoIso2 = fromIpapi;
+      return fromIpapi;
     }
   } catch (_) {}
   return null;
@@ -5972,6 +6021,41 @@ async function preloadDashboardCachesPhase(phase, partial) {
 async function preloadDashboardCaches() {
   const partial = await preloadDashboardCachesPhase(1);
   return preloadDashboardCachesPhase(2, partial);
+}
+
+/** When the bundle API fails, still warm CDN/KV for priority markets. */
+function kickDashboardPhase1SheetPrefetches() {
+  if (typeof SHEET_ID !== 'string' || !SHEET_ID) return;
+  const tabs = [
+    'Currency',
+    'Singapore',
+    'China',
+    'Taiwan',
+    'Japan',
+    'South Korea',
+    'Hong Kong',
+    'Brunei',
+    'Thailand',
+    'Philippines',
+    'Cambodia',
+    'Laos',
+    'Myanmar',
+    'Vietnam',
+    'Indonesia',
+    'India',
+    'UAE',
+    'USA',
+    'Canada',
+  ];
+  tabs.forEach(function (tab) {
+    try {
+      const u = `/api/sheet?sheet=${encodeURIComponent(tab)}`;
+      void fetch(u, { cache: 'default', credentials: 'same-origin' });
+    } catch (_) {}
+  });
+  try {
+    void fetch('/api/my-fuel', { cache: 'default', credentials: 'same-origin' });
+  } catch (_) {}
 }
 
 window.dashboardCloseRegionSearchSheetIfOpen = hideDashboardSearchSuggestions;

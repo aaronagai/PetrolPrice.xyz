@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" /></noscript>
   <link rel="preload" href="/assets/shared.min.css?v=259" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=316" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=318" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -397,8 +397,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=316" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=316" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=318" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=318" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -921,7 +921,32 @@
           <div class="sheet-cards-stack">
             <div class="card" id="app-dashboard-detail-hi-card">
               <div class="pad">
-                <div class="hi-highlight-kicker">Highlight</div>
+                <div class="hi-highlight-kicker">
+                  <span class="hi-highlight-label">Highlight</span>
+                  <button
+                    type="button"
+                    class="hi-highlight-link"
+                    id="app-dashboard-detail-hi-link"
+                    aria-label="Jump to price chart"
+                  >
+                    <svg
+                      class="hi-highlight-link-icon"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                    </svg>
+                  </button>
+                </div>
                 <div class="sub" id="app-dashboard-detail-hi-sub">—</div>
                 <div class="lines hi-lines" id="app-dashboard-detail-hi-lines"></div>
               </div>
@@ -1027,7 +1052,7 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets19"></script>
   <script defer src="assets/utils.min.js?v=bundle-quality-252"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=252"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=256"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
       void (async function () {
