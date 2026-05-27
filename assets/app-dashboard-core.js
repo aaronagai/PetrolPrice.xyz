@@ -227,6 +227,20 @@ function startDashboardWarmFetchFull() {
   return _dashboardWarmFullPromise;
 }
 
+/** Clear in-flight warm promises so pull-to-refresh fetches fresh bundle + sheets. */
+function invalidateDashboardWarmFetch() {
+  _dashboardWarmPromise = null;
+  _dashboardWarmFullPromise = null;
+  _dashboardBundlePromise = null;
+  if (typeof window !== 'undefined') {
+    try {
+      delete window.__ppxDashboardBundleFetch;
+    } catch (_) {
+      window.__ppxDashboardBundleFetch = undefined;
+    }
+  }
+}
+
 /**
  * Pull down on the handle, search chrome, or (when scrolled to top) the list to close a search sheet.
  * @param {HTMLElement} panel
@@ -726,6 +740,22 @@ function applySheetDerivedSearchRegions(rows, caches) {
     else out.splice(ins, 0, entry);
   }
   return out;
+}
+
+/** Rebuild region rows from the latest full sheet caches (after phase-2 warm). */
+function scheduleDashboardListEnrich() {
+  if (!_dashboardDataCache || !_dashboardDataCache.caches) return;
+  const enrichToken = ++_dashboardListEnrichToken;
+  const caches = _dashboardDataCache.caches;
+  void buildSearchRegionsList(caches).then(async function (list) {
+    if (enrichToken !== _dashboardListEnrichToken || !_dashboardDataCache) return;
+    _dashboardDataCache.list = list;
+    bumpDashboardDataVersion();
+    await ppxYieldToMain();
+    if (enrichToken !== _dashboardListEnrichToken || !_dashboardDataCache) return;
+    void renderAppDashboardTbody();
+    scheduleDashboardCarouselRender();
+  });
 }
 
 async function buildSearchRegionsList(caches) {
@@ -1479,7 +1509,7 @@ async function dashboardDetailPaintWhenReady(item, epoch) {
   try {
     let caches = _dashboardDataCache && _dashboardDataCache.caches;
     if (!caches) {
-      const warm = startDashboardWarmFetch();
+      const warm = startDashboardWarmFetchFull();
       const pair = await warm;
       caches = pair[1];
     }
@@ -4611,6 +4641,7 @@ function wireAppDashboardPullToRefresh() {
       ) {
         _dashboardPullToRefreshPulled = false;
         try {
+          invalidateDashboardWarmFetch();
           void loadAndRenderAppDashboard();
         } catch (_) {}
       }
@@ -5980,17 +6011,36 @@ async function loadAndRenderAppDashboard() {
     bumpDashboardDataVersion();
     void renderAppDashboardTbody();
     scheduleDashboardCarouselRender();
+    await ppxYieldToMain();
 
-    void startDashboardWarmFetchFull().then(async function (fullWarm) {
+    try {
+      const fullWarm = await startDashboardWarmFetchFull();
       const fullCaches = fullWarm && fullWarm[1];
-      if (!fullCaches || !_dashboardDataCache) return;
-      _dashboardDataCache.caches = fullCaches;
-      bumpDashboardDataVersion();
-      await ppxYieldToMain();
-      if (!_dashboardDataCache) return;
-      void renderAppDashboardTbody();
-      scheduleDashboardCarouselRender();
-    });
+      if (fullCaches && _dashboardDataCache) {
+        _dashboardDataCache.caches = fullCaches;
+        bumpDashboardDataVersion();
+        await ppxYieldToMain();
+        if (_dashboardDataCache) {
+          void renderAppDashboardTbody();
+          scheduleDashboardCarouselRender();
+          scheduleDashboardListEnrich();
+        }
+      }
+    } catch (fullErr) {
+      console.warn('Dashboard phase-2 cache warm failed; retrying full preload', fullErr);
+      try {
+        const fullCaches = await preloadDashboardCaches();
+        if (fullCaches && _dashboardDataCache) {
+          _dashboardDataCache.caches = fullCaches;
+          bumpDashboardDataVersion();
+          void renderAppDashboardTbody();
+          scheduleDashboardCarouselRender();
+          scheduleDashboardListEnrich();
+        }
+      } catch (retryErr) {
+        console.warn('Dashboard full preload retry failed', retryErr);
+      }
+    }
 
     /* Defer country menu population until after the table paints — keeps it
        off the LCP critical path. The sheet is event-delegated and starts
@@ -6004,26 +6054,6 @@ async function loadAndRenderAppDashboard() {
       setTimeout(function () {
         try { populateAppDashboardCountryMenu(); } catch (_) {}
       }, 60);
-    }
-
-    const enrichToken = ++_dashboardListEnrichToken;
-    const runListEnrich = function () {
-      void buildSearchRegionsList(caches).then(async function (list) {
-        if (enrichToken !== _dashboardListEnrichToken || !_dashboardDataCache) return;
-        _dashboardDataCache.list = list;
-        bumpDashboardDataVersion();
-        /* Yield once before the second table re-render so the carousel paint
-           and any pending input run before we rebuild ~150 rows. */
-        await ppxYieldToMain();
-        if (enrichToken !== _dashboardListEnrichToken || !_dashboardDataCache) return;
-        void renderAppDashboardTbody();
-        scheduleDashboardCarouselRender();
-      });
-    };
-    if (typeof requestIdleCallback === 'function') {
-      requestIdleCallback(runListEnrich, { timeout: 1200 });
-    } else {
-      setTimeout(runListEnrich, 48);
     }
 
     try {

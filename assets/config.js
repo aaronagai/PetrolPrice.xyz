@@ -174,6 +174,22 @@ const SHEET_CSV_HEADER_ROW_INDEX = null;
 /** ISO numeric IDs of Southeast Asian countries shown on the map. */
 const SEA = new Set([96, 104, 116, 360, 418, 458, 608, 626, 702, 704, 764]);
 
+/**
+ * Per-country refresh cadence in minutes for the backend KV pipeline.
+ * This does not directly drive expiry in the browser, but documents and
+ * mirrors the server-side config in `api/cron/refresh-prices.js`.
+ *
+ * Default: 60 minutes unless overridden.
+ * High-frequency feeds:
+ * - Malaysia (458) — 15 minutes
+ * - Singapore (702) — 15 minutes
+ */
+const COUNTRY_REFRESH_MINUTES = Object.freeze({
+  default: 60,
+  458: 15,
+  702: 15,
+});
+
 /** Live countries — sheet- or API-backed price feeds. */
 const COUNTRIES = {
   /** Search / UI parent only: Victoria (802) shows under this group; not a map or data target. */

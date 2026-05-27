@@ -1,3 +1,5 @@
+import { kv } from '@vercel/kv';
+
 /**
  * Generic Google Sheets CSV proxy for petrolprice.xyz.
  *
@@ -74,6 +76,55 @@ const ALLOWED_SHEETS = new Set([
   'Overviews',
 ]);
 
+// Map Google Sheet tab name → numeric ISO country id where applicable.
+// Used to share the same KV keys as the cron pipeline.
+const SHEET_TO_COUNTRY_ID = {
+  Singapore: 702,
+  China: 156,
+  Taiwan: 158,
+  Japan: 392,
+  'South Korea': 410,
+  'Hong Kong': 344,
+  Brunei: 96,
+  Indonesia: 360,
+  Thailand: 764,
+  Philippines: 608,
+  Cambodia: 116,
+  Laos: 418,
+  Myanmar: 104,
+  Vietnam: 704,
+  India: 356,
+  Mongolia: 496,
+  Pakistan: 586,
+  Bangladesh: 50,
+  'Sri Lanka': 144,
+  Nepal: 524,
+  Bhutan: 64,
+  Maldives: 462,
+  Afghanistan: 4,
+  Kazakhstan: 398,
+  Uzbekistan: 860,
+  Kyrgyzstan: 417,
+  Tajikistan: 762,
+  Turkmenistan: 795,
+  UAE: 784,
+  'Saudi Arabia': 682,
+  Qatar: 634,
+  Kuwait: 414,
+  Bahrain: 48,
+  Oman: 512,
+  'Timor-Leste': 626,
+  Israel: 376,
+  Jordan: 400,
+  Lebanon: 422,
+  Iraq: 368,
+  Iran: 364,
+  Yemen: 887,
+  USA: 840,
+  Canada: 124,
+  Mexico: 484,
+};
+
 const SHEET_ID_RE = /^[A-Za-z0-9_-]{20,80}$/;
 
 function corsHeaders() {
@@ -120,6 +171,30 @@ export default async function handler(req) {
     `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}` +
     `/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheet)}`;
 
+  const countryId = SHEET_TO_COUNTRY_ID[sheet] || null;
+  const kvKey = countryId ? `prices:${countryId}` : null;
+
+  // Fast path: attempt to serve from KV if we have a per-country entry.
+  if (kvKey) {
+    try {
+      const cached = await kv.get(kvKey);
+      if (cached && cached.source === 'sheet' && typeof cached.csv === 'string') {
+        return new Response(req.method === 'HEAD' ? null : cached.csv, {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/csv; charset=utf-8',
+            'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900',
+            'Vary': 'Accept-Encoding',
+            'X-PetrolPrice-Proxy': 'sheet-kv',
+            ...corsHeaders(),
+          },
+        });
+      }
+    } catch (_) {
+      // KV failure should not break Sheets proxy; fall through.
+    }
+  }
+
   let ures;
   try {
     ures = await fetch(upstream, {
@@ -132,6 +207,25 @@ export default async function handler(req) {
       cache: 'no-store',
     });
   } catch (e) {
+    // Live Sheets fetch failed; try to fall back to last-known KV snapshot.
+    if (kvKey) {
+      try {
+        const last = await kv.get(`${kvKey}:last`);
+        if (last && last.source === 'sheet' && typeof last.csv === 'string') {
+          return new Response(req.method === 'HEAD' ? null : last.csv, {
+            status: 200,
+            headers: {
+              'Content-Type': 'text/csv; charset=utf-8',
+              'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=900',
+              'Vary': 'Accept-Encoding',
+              'X-PetrolPrice-Proxy': 'sheet-kv-last',
+              ...corsHeaders(),
+            },
+          });
+        }
+      } catch (_) {}
+    }
+
     return jsonError(502, {
       error: 'Upstream Google Sheets fetch failed',
       detail: e && e.message ? String(e.message) : String(e),
@@ -142,10 +236,19 @@ export default async function handler(req) {
   const upstreamCT = ures.headers.get('content-type') || 'text/csv; charset=utf-8';
   const body = req.method === 'HEAD' ? null : await ures.text();
 
+  // Warm KV with fresh copy for this country where mapping exists.
+  if (kvKey && ures.ok && typeof body === 'string') {
+    const payload = { countryId, source: 'sheet', csv: body };
+    try {
+      await kv.set(kvKey, payload, { ex: 20 * 60 });
+      await kv.set(`${kvKey}:last`, payload);
+    } catch (_) {}
+  }
+
   // Cache only successful responses on shared caches. Errors get short edge cache.
   const cacheControl =
     ures.ok
-      ? 'public, s-maxage=300, stale-while-revalidate=600'
+      ? 'public, s-maxage=300, stale-while-revalidate=900'
       : 'public, max-age=0, s-maxage=30, must-revalidate';
 
   return new Response(body, {
