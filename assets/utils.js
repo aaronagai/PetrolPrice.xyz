@@ -1190,7 +1190,7 @@ let _myJsonPreload = null;
 
 function preloadSheetText(url, text) {
   if (typeof url !== 'string' || !url) return;
-  if (typeof text !== 'string' || !text) return;
+  if (typeof text !== 'string') return;
   _sheetTextPreload.set(url, text);
 }
 

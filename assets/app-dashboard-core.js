@@ -129,7 +129,7 @@ function dashboardApplyBundleJson(json) {
       if (SHEET_ID_LOCAL) {
         Object.keys(sheets).forEach(function (tab) {
           const text = sheets[tab];
-          if (!text || typeof text !== 'string') return;
+          if (typeof text !== 'string') return;
           const url =
             `https://docs.google.com/spreadsheets/d/${SHEET_ID_LOCAL}` +
             `/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
@@ -3167,6 +3167,9 @@ function dashboardNearTableRowSortCompare(a, b) {
   return a.originalIndex - b.originalIndex;
 }
 
+var _countryAllFuelRowsMemos = Object.create(null);
+var _countryAllFuelRowsMemoVersion = -1;
+
 /**
  * Every fuel grade for one country (Near You table). Ignores toolbar country/fuel filters.
  * @param {number} countryId
@@ -3175,6 +3178,12 @@ function buildDashboardCountryAllFuelEnrichedRows(countryId) {
   if (!_dashboardDataCache) return [];
   const cid = +countryId;
   if (!Number.isFinite(cid)) return [];
+  if (_countryAllFuelRowsMemoVersion !== _dashboardDataVersion) {
+    _countryAllFuelRowsMemos = Object.create(null);
+    _countryAllFuelRowsMemoVersion = _dashboardDataVersion;
+  }
+  const memoKey = String(cid);
+  if (_countryAllFuelRowsMemos[memoKey]) return _countryAllFuelRowsMemos[memoKey];
   const { list: fullList, caches } = _dashboardDataCache;
   const list = fullList.filter((r) => +r.countryId === cid);
   const rowJobs = list.flatMap((row) => {
@@ -3216,6 +3225,7 @@ function buildDashboardCountryAllFuelEnrichedRows(countryId) {
     return true;
   });
   enriched.sort(dashboardNearTableRowSortCompare);
+  _countryAllFuelRowsMemos[memoKey] = enriched;
   return enriched;
 }
 
