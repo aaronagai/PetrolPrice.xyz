@@ -20,13 +20,6 @@
     { "source": "/dashboard", "destination": "/dashboard.html" },
     { "source": "/api", "destination": "/api.html" }
   ],
-  "env": {
-    "KV_URL": "@kv-url",
-    "KV_REST_API_URL": "@kv-rest-api-url",
-    "KV_REST_API_TOKEN": "@kv-rest-api-token",
-    "KV_REST_API_READ_ONLY_TOKEN": "@kv-rest-api-read-only-token",
-    "CRON_SECRET": "@cron-secret"
-  },
   "headers": [
     {
       "source": "/(.*\\.html)",
@@ -85,7 +78,7 @@
   "crons": [
     {
       "path": "/api/cron/refresh-prices",
-      "schedule": "*/15 * * * *"
+      "schedule": "0 6 * * *"
     }
   ]
 }
