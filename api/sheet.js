@@ -1,4 +1,4 @@
-import { kv } from '@vercel/kv';
+import { kvGet, kvSet } from './_lib/kv-rest.js';
 
 /**
  * Generic Google Sheets CSV proxy for petrolprice.xyz.
@@ -21,8 +21,7 @@ import { kv } from '@vercel/kv';
  *   2) adding the tab name to `ALLOWED_SHEETS` below.
  */
 export const config = {
-  // @vercel/kv → @upstash/redis uses uncrypto, which Edge does not support.
-  runtime: 'nodejs',
+  runtime: 'edge',
 };
 
 const DEFAULT_SHEET_ID = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0';
@@ -177,7 +176,7 @@ export default async function handler(req) {
   // Fast path: attempt to serve from KV if we have a per-country entry.
   if (kvKey) {
     try {
-      const cached = await kv.get(kvKey);
+      const cached = await kvGet(kvKey);
       if (cached && cached.source === 'sheet' && typeof cached.csv === 'string') {
         return new Response(req.method === 'HEAD' ? null : cached.csv, {
           status: 200,
@@ -210,7 +209,7 @@ export default async function handler(req) {
     // Live Sheets fetch failed; try to fall back to last-known KV snapshot.
     if (kvKey) {
       try {
-        const last = await kv.get(`${kvKey}:last`);
+        const last = await kvGet(`${kvKey}:last`);
         if (last && last.source === 'sheet' && typeof last.csv === 'string') {
           return new Response(req.method === 'HEAD' ? null : last.csv, {
             status: 200,
@@ -240,8 +239,8 @@ export default async function handler(req) {
   if (kvKey && ures.ok && typeof body === 'string') {
     const payload = { countryId, source: 'sheet', csv: body };
     try {
-      await kv.set(kvKey, payload, { ex: 20 * 60 });
-      await kv.set(`${kvKey}:last`, payload);
+      await kvSet(kvKey, payload, { ex: 20 * 60 });
+      await kvSet(`${kvKey}:last`, payload);
     } catch (_) {}
   }
 

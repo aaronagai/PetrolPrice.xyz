@@ -1,4 +1,4 @@
-import { kv } from '@vercel/kv';
+import { kvGet, kvSet } from './_lib/kv-rest.js';
 
 /**
  * Aggregated dashboard data bundle: one edge function that fans out to all
@@ -20,8 +20,7 @@ import { kv } from '@vercel/kv';
  * that as an empty result for that country.
  */
 export const config = {
-  // @vercel/kv → @upstash/redis uses uncrypto, which Edge does not support.
-  runtime: 'nodejs',
+  runtime: 'edge',
 };
 
 const SHEET_ID = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0';
@@ -79,7 +78,7 @@ export default async function handler(req) {
 
   // Fast path: Vercel KV cache populated by cron or first-request warm.
   try {
-    const cached = await kv.get('prices:all');
+    const cached = await kvGet('prices:all');
     if (cached && req.method !== 'HEAD') {
       return new Response(JSON.stringify(cached), {
         status: 200,
@@ -131,13 +130,13 @@ export default async function handler(req) {
 
     // Warm KV for subsequent requests and KV-first consumers.
     try {
-      await kv.set('prices:all', bundle, { ex: 20 * 60 });
-      await kv.set('prices:all:last', bundle);
+      await kvSet('prices:all', bundle, { ex: 20 * 60 });
+      await kvSet('prices:all:last', bundle);
     } catch (_) {}
   } catch (liveErr) {
     // Live fetch failed — serve last known good snapshot from KV if present.
     try {
-      const last = await kv.get('prices:all:last');
+      const last = await kvGet('prices:all:last');
       if (last && req.method !== 'HEAD') {
         return new Response(JSON.stringify(last), {
           status: 200,

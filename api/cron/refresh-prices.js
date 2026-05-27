@@ -1,4 +1,4 @@
-import { kv } from '@vercel/kv';
+import { kvSet } from '../_lib/kv-rest.js';
 
 export const config = {
   runtime: 'nodejs',
@@ -162,8 +162,8 @@ export default async function handler(req) {
     const ttlSecondsDefault = 20 * 60;
 
     // Store aggregated bundle.
-    await kv.set('prices:all', bundle, { ex: ttlSecondsDefault });
-    await kv.set('prices:all:last', bundle);
+    await kvSet('prices:all', bundle, { ex: ttlSecondsDefault });
+    await kvSet('prices:all:last', bundle);
 
     // Store per-country blobs keyed by numeric id with TTL derived from config.
     const perCountry = [];
@@ -180,8 +180,8 @@ export default async function handler(req) {
           : { countryId, source: 'sheet', sheet: tab, csv };
       perCountry.push(
         (async () => {
-          await kv.set(key, payload, { ex: ttlSeconds });
-          await kv.set(`${key}:last`, payload);
+          await kvSet(key, payload, { ex: ttlSeconds });
+          await kvSet(`${key}:last`, payload);
         })(),
       );
     }

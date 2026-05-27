@@ -26,7 +26,6 @@
   },
   "homepage": "https://github.com/aaronagai/PetrolPrice.xyz#readme",
   "dependencies": {
-    "flag-icons": "^7.5.0",
-    "@vercel/kv": "^3.0.0"
+    "flag-icons": "^7.5.0"
   }
 }
