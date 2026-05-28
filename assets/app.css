@@ -2724,15 +2724,24 @@
         padding: 8px 10px;
       }
       .app-dashboard-fuel-tab{
+        min-height: 44px;
         padding: 10px 0 12px;
         font-size: 1.125rem;
       }
+      .app-dashboard-fuel-tabs-search-btn{
+        width: 44px;
+        height: 44px;
+      }
+      .app-dashboard-country-trigger.app-dashboard-country-tabs-trigger{
+        min-height: 44px;
+        height: 44px;
+      }
       .app-dashboard-period-btn{
-        min-height: 36px;
+        min-height: 44px;
         padding: 4px 6px;
       }
       .app-dashboard-col-head-btn{
-        min-height: 40px;
+        min-height: 44px;
         padding: 6px 2px;
       }
       .app-dashboard-table-outer{
