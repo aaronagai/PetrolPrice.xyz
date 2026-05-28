@@ -2309,6 +2309,7 @@
       max-width: 100%;
       table-layout: fixed;
       min-width: 0;
+      font-family: var(--font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
       /* `collapse` breaks sticky header backgrounds in WebKit/Blink — rows bleed through. */
       border-collapse: separate;
       border-spacing: 0;
@@ -2820,11 +2821,19 @@
         font-size: var(--ppx-dsh-fs-th-sm);
         padding: 5px 2px;
       }
+      .app-dashboard-th--rank,
+      .app-dashboard-td--rank{
+        display: none;
+      }
       .app-dashboard-th--name{
-        width: 34%;
+        width: 42%;
       }
       .app-dashboard-th--price{
-        width: 26%;
+        width: 28%;
+      }
+      .app-dashboard-th--chg{
+        width: auto;
+        padding-right: 4px;
       }
       .app-dashboard-td{
         padding: 9px 3px;
