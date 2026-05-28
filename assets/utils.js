@@ -461,6 +461,10 @@ function normalizeNationalFuelGradeAliases(rows) {
   if (!rows || !rows.length) return rows;
   return rows.map((r) => {
     if (!r || typeof r !== 'object') return r;
+    /* Singapore / Hong Kong brand rows: each provider sells different grades; never invent ron92/ron98 from other columns. */
+    if (normalizeSheetString(r.provider)) {
+      return { ...r };
+    }
     const out = { ...r };
     mirrorNationalFuelGradeAliasesOnRow(out);
     return out;

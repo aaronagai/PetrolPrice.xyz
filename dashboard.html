@@ -45,8 +45,8 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" /></noscript>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" /></noscript>
-  <link rel="preload" href="/assets/shared.min.css?v=261" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=328" as="style" />
+  <link rel="preload" href="/assets/shared.min.css?v=266" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=349" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -390,8 +390,8 @@
       body { font-size: 14px; }
     }
   </style>
-  <link rel="stylesheet" href="assets/shared.min.css?v=261" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/shared.min.css?v=261" /></noscript>
+  <link rel="stylesheet" href="assets/shared.min.css?v=266" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/shared.min.css?v=266" /></noscript>
   <link
     rel="stylesheet"
     href="assets/vendor/flag-icons/css/flag-icons.min.css"
@@ -399,8 +399,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=328" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=328" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=349" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=349" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -945,6 +945,9 @@
       <div
         class="app-dashboard-detail-sheet-handle app-dashboard-bottom-sheet-handle"
         id="app-dashboard-detail-sheet-handle"
+        role="button"
+        tabindex="0"
+        aria-label="Drag down to close"
       >
         <span class="app-dashboard-bottom-sheet-handle-bar" aria-hidden="true"></span>
       </div>
@@ -956,22 +959,42 @@
       >×</button>
       <h2 id="app-dashboard-detail-sheet-title" class="app-dashboard-detail-sheet-sr-title" hidden>Market details</h2>
       <div class="app-dashboard-detail-body sheet" id="app-dashboard-detail-body" aria-label="Market details">
-        <div class="sheet-region-sticky" id="app-dashboard-detail-region-sticky">
-          <div class="sheet-region-head">
-            <div class="title" id="app-dashboard-detail-hi-title"></div>
-          </div>
-        </div>
         <div class="sheet-scroll app-dashboard-detail-scroll" id="app-dashboard-detail-scroll">
           <div class="sheet-cards-stack">
+            <div class="card" id="app-dashboard-detail-chart-card">
+              <div class="app-dashboard-detail-chart-head">
+                <div class="app-dashboard-detail-chart-title-row">
+                  <span class="app-dashboard-flag app-dashboard-flag--placeholder" id="app-dashboard-detail-chart-flag" aria-hidden="true"></span>
+                  <div class="app-dashboard-detail-chart-title-stack">
+                    <div class="app-dashboard-detail-chart-title" id="app-dashboard-detail-chart-title">—</div>
+                    <div class="app-dashboard-detail-chart-sub" id="app-dashboard-detail-chart-sub">—</div>
+                  </div>
+                </div>
+                <div class="app-dashboard-detail-chart-metric">
+                  <div class="app-dashboard-detail-chart-price" id="app-dashboard-detail-chart-price">—</div>
+                  <div class="app-dashboard-detail-chart-delta" id="app-dashboard-detail-chart-delta">—</div>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="app-dashboard-detail-chart" aria-label="Price history chart"></canvas>
+              </div>
+              <div class="app-dashboard-detail-chart-footer">
+                <div class="app-dashboard-detail-chart-tabs" role="tablist" aria-label="Chart timeframe">
+                  <button type="button" class="app-dashboard-detail-chart-tab is-active" data-range="1w" role="tab" aria-selected="true">1W</button>
+                  <button type="button" class="app-dashboard-detail-chart-tab" data-range="1m" role="tab" aria-selected="false">1M</button>
+                  <button type="button" class="app-dashboard-detail-chart-tab" data-range="1y" role="tab" aria-selected="false">1Y</button>
+                </div>
+              </div>
+            </div>
             <div class="card" id="app-dashboard-detail-hi-card">
               <div class="pad">
                 <div class="hi-highlight-kicker">
-                  <span class="hi-highlight-label">Highlight</span>
+                  <span class="hi-highlight-label">Overview</span>
                   <button
                     type="button"
                     class="hi-highlight-link"
                     id="app-dashboard-detail-hi-link"
-                    aria-label="Jump to price chart"
+                    aria-label="Back to price chart"
                   >
                     <svg
                       class="hi-highlight-link-icon"
@@ -993,14 +1016,6 @@
                 </div>
                 <div class="sub" id="app-dashboard-detail-hi-sub">—</div>
                 <div class="lines hi-lines" id="app-dashboard-detail-hi-lines"></div>
-              </div>
-            </div>
-            <div class="card" id="app-dashboard-detail-chart-card">
-              <div class="pad">
-                <div class="kicker" id="app-dashboard-detail-chart-kicker"></div>
-              </div>
-              <div class="chart-wrap">
-                <canvas id="app-dashboard-detail-chart" aria-label="Price history chart"></canvas>
               </div>
             </div>
           </div>
@@ -1095,8 +1110,8 @@
     })();
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets19"></script>
-  <script defer src="assets/utils.min.js?v=bundle-quality-252"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=262"></script>
+  <script defer src="assets/utils.min.js?v=bundle-quality-253"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=279"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
       void (async function () {

@@ -807,6 +807,19 @@
       outline: 2px solid rgba(255, 106, 0, 0.45);
       outline-offset: 2px;
     }
+    @media (prefers-color-scheme: dark) {
+      .app-dashboard-scroll-top{
+        /* Dark mode: avoid translucent `color-mix()` with RGBA tokens. */
+        background: #242424;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: rgba(255, 255, 255, 0.86);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+      }
+      .app-dashboard-scroll-top:hover{
+        background: #303030;
+        color: rgba(255, 255, 255, 0.96);
+      }
+    }
     @media (max-width: 639px) {
       .app-dashboard-scroll-top{
         /* Mobile: pull it inward from the corner. */
@@ -1904,17 +1917,6 @@
     .app-dashboard-detail-sheet{
       z-index: 130;
     }
-    /* Quarter/half card: sheet + backdrop ignore pointers so the list behind can scroll.
-       Full-height card removes this class — backdrop behaves like a normal modal scrim again. */
-    .app-dashboard-detail-sheet.app-dashboard-detail-sheet--peek{
-      pointer-events: none;
-    }
-    .app-dashboard-detail-sheet.app-dashboard-detail-sheet--peek .app-dashboard-detail-sheet-backdrop{
-      pointer-events: none;
-    }
-    .app-dashboard-detail-sheet.app-dashboard-detail-sheet--peek .app-dashboard-detail-sheet-panel{
-      pointer-events: auto;
-    }
     /* Drop the dark scrim so the dashboard table behind the panel is what gets
        blurred — that's what makes the frost effect visible. A tap anywhere on the
        (now invisible) backdrop still closes the sheet. */
@@ -1929,7 +1931,7 @@
     .app-dashboard-detail-sheet .app-dashboard-bottom-sheet-panel{
       display: flex;
       flex-direction: column;
-      /* Three height stops: ~¼ / ~½ / expanded (`--dashboard-detail-sheet-h`). */
+      /* Single height: expanded (`--dashboard-detail-sheet-h`). */
       min-height: 0;
       height: var(--dashboard-detail-sheet-h, 50vh);
       max-height: calc(100dvh - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
@@ -1952,16 +1954,21 @@
       box-shadow: var(--shadow);
     }
     .app-dashboard-detail-sheet .app-dashboard-bottom-sheet-handle{
-      /* Drag-down-to-dismiss is bound to the handle; let the browser yield vertical
-         gestures to our pointer handlers instead of treating them as page scroll. */
       position: relative;
       z-index: 11;
-      touch-action: none;
       padding: 12px 16px 8px;
+      touch-action: none;
       cursor: grab;
+      pointer-events: auto;
     }
     .app-dashboard-detail-sheet .app-dashboard-bottom-sheet-handle:active{
       cursor: grabbing;
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-head{
+      touch-action: none;
+    }
+    .app-dashboard-detail-sheet-panel.is-sheet-dragging{
+      animation: none !important;
     }
     .app-dashboard-detail-sheet .app-dashboard-bottom-sheet-handle-bar{
       background: var(--grab, var(--line));
@@ -2067,6 +2074,9 @@
     .app-dashboard-detail-sheet .card .pad{
       padding: 14px var(--sheet-card-pad-x, 14px);
     }
+    .app-dashboard-detail-sheet #app-dashboard-detail-region-sticky{
+      display: none;
+    }
     .app-dashboard-detail-sheet .sheet-region-sticky{
       flex-shrink: 0;
       z-index: 6;
@@ -2087,10 +2097,10 @@
       min-width: 0;
       margin: 0;
       padding-top: 0;
-      font-size: 1.9rem;
-      font-weight: 850;
-      letter-spacing: -0.02em;
-      line-height: 1.05;
+      font-size: 1.125rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
       color: var(--text);
     }
     .app-dashboard-detail-sheet .sheet-region-sticky.sheet-region-sticky--raised{
@@ -2117,10 +2127,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 22px;
-      height: 22px;
-      margin: 0 0 0 -2px;
-      margin: 0;
+      width: 44px;
+      height: 44px;
+      margin: -10px -8px -10px -4px;
       padding: 0;
       border: none;
       border-radius: 6px;
@@ -2225,15 +2234,154 @@
       text-align: right;
       width: max-content;
     }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-head{
+      padding: 8px var(--sheet-card-pad-x, 14px) 4px;
+      --ppx-dsh-flag-size: 28px;
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-title-row{
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-title-stack{
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      padding-top: 0;
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-title{
+      font-size: 0.875rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text);
+      min-width: 0;
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-sub{
+      margin-top: 0;
+      padding-left: 0;
+      font-size: 0.6875rem;
+      font-weight: 450;
+      letter-spacing: 0.07em;
+      line-height: 1.3;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0.78;
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-metric{
+      margin-top: 10px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-price{
+      font-size: 2rem;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-delta{
+      font-size: 0.75rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-delta.is-up{
+      color: color-mix(in srgb, #16a34a 92%, var(--text));
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-delta.is-down{
+      color: color-mix(in srgb, #dc2626 88%, var(--text));
+    }
+    @media (prefers-color-scheme: dark) {
+      .app-dashboard-detail-sheet .app-dashboard-detail-chart-delta.is-up{ color: #4ade80; }
+      .app-dashboard-detail-sheet .app-dashboard-detail-chart-delta.is-down{ color: #f87171; }
+    }
     .app-dashboard-detail-sheet .chart-wrap{
-      height: 210px;
-      padding: 12px;
+      height: 300px;
+      padding: 4px 0 0;
       touch-action: pan-y;
     }
     .app-dashboard-detail-sheet .chart-wrap canvas{
       width: 100% !important;
       height: 100% !important;
       display: block;
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-footer{
+      padding: 10px var(--sheet-card-pad-x, 14px) 2px;
+      display: flex;
+      justify-content: center;
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-tabs{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      overflow: visible;
+      max-width: 100%;
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-tab{
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 8px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1;
+      transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-tab:hover{
+      color: color-mix(in srgb, var(--text) 78%, var(--muted));
+      background: color-mix(in srgb, var(--line) 34%, transparent);
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-tab.is-active,
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-tab[aria-selected='true']{
+      color: var(--text);
+      background: color-mix(in srgb, var(--line) 55%, var(--surface));
+      transform: translateY(-1px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .app-dashboard-detail-sheet .app-dashboard-detail-chart-tab{
+        transition: background-color 0ms, color 0ms;
+      }
+      .app-dashboard-detail-sheet .app-dashboard-detail-chart-tab.is-active,
+      .app-dashboard-detail-sheet .app-dashboard-detail-chart-tab[aria-selected='true']{
+        transform: none;
+      }
+    }
+    @media (max-width: 639px) {
+      .app-dashboard-detail-sheet .app-dashboard-detail-chart-tab{
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-tab:focus-visible{
+      outline: 2px solid color-mix(in srgb, var(--orange) 55%, transparent);
+      outline-offset: 2px;
     }
     .app-dashboard-table-outer{
       margin: 0 var(--ppx-dsh-page-inset);
