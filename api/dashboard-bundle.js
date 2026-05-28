@@ -106,25 +106,20 @@ export default async function handler(req) {
   }
 
   if (!isBundleServeable(bundle, SHEETS)) {
+    // Never make clients fall back to 45 per-sheet requests when we have a last-known-good snapshot.
     const fromLast = await tryServeKvBundle(req, 'prices:all:last', 'dashboard-bundle-kv-last');
     if (fromLast) return fromLast;
 
     const q = bundleSheetQuality(bundle, SHEETS);
     const currencyOk = isUsableSheetCsv(bundle.sheets && bundle.sheets.Currency);
     const myOk = typeof bundle.my === 'string' && bundle.my.trim().length > 20;
-    /* Prefer a partial bundle over 502 so the client preloads filled tabs and avoids 45 cold fetches. */
-    if (currencyOk && myOk && q.filled >= 20) {
-      return jsonBundleResponse(bundle, {
-        'X-PetrolPrice-Bundle-Partial': '1',
-        'X-PetrolPrice-Bundle-Filled': `${q.filled}/${q.total}`,
-      });
-    }
-
     return new Response(
       JSON.stringify({
         error: 'Incomplete bundle from upstream',
         filled: q.filled,
         total: q.total,
+        currencyOk,
+        myOk,
         emptyTabs: q.emptyTabs.slice(0, 12),
       }),
       {

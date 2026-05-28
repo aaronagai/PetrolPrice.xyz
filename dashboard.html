@@ -43,8 +43,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" /></noscript>
-  <link rel="preload" href="/assets/shared.min.css?v=259" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=318" as="style" />
+  <link rel="preload" href="/assets/shared.min.css?v=260" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=326" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -388,8 +388,8 @@
       body { font-size: 14px; }
     }
   </style>
-  <link rel="stylesheet" href="assets/shared.min.css?v=259" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/shared.min.css?v=259" /></noscript>
+  <link rel="stylesheet" href="assets/shared.min.css?v=260" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/shared.min.css?v=260" /></noscript>
   <link
     rel="stylesheet"
     href="assets/vendor/flag-icons/css/flag-icons.min.css"
@@ -397,8 +397,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=318" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=318" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=326" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=326" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -498,6 +498,19 @@
             </div>
           </div>
           <div id="app-dashboard-card-gainers-list" class="app-dashboard-near-you-list" role="list"></div>
+        </section>
+        <section
+          id="app-dashboard-card-droppers"
+          class="app-dashboard-near-you-card app-dashboard-cards-carousel-slide"
+          hidden
+          aria-label="Biggest droppers, one month percent change"
+        >
+          <div class="app-dashboard-near-you-head">
+            <div class="app-dashboard-near-you-title-wrap">
+              <h2 class="app-dashboard-near-you-title">Biggest Droppers(1M)</h2>
+            </div>
+          </div>
+          <div id="app-dashboard-card-droppers-list" class="app-dashboard-near-you-list" role="list"></div>
         </section>
         </div>
       </section>
@@ -731,6 +744,12 @@
                 </div>
                 <div class="app-dashboard-search-suggest-list" role="list"></div>
               </section>
+              <section class="app-dashboard-search-suggest-section" data-suggest-section="month_down" aria-label="Biggest droppers, one month percent change">
+                <div class="app-dashboard-search-suggest-head">
+                  <span class="app-dashboard-search-suggest-title">Biggest Droppers(1M)</span>
+                </div>
+                <div class="app-dashboard-search-suggest-list" role="list"></div>
+              </section>
             </div>
           </div>
           <div id="app-dashboard-search-filtered-wrap" class="app-dashboard-search-filtered-wrap" hidden>
@@ -877,6 +896,29 @@
         </div>
       </div>
     </div>
+    <button
+      type="button"
+      class="app-dashboard-scroll-top"
+      id="app-dashboard-scroll-top"
+      aria-label="Scroll to top"
+      hidden
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 19V5" />
+        <path d="m5 12 7-7 7 7" />
+      </svg>
+    </button>
   </div>
 
   <div
@@ -1052,7 +1094,7 @@
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets19"></script>
   <script defer src="assets/utils.min.js?v=bundle-quality-252"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=256"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=262"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
       void (async function () {

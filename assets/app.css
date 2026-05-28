@@ -770,6 +770,63 @@
     body.ppx-shell--dashboard .app-dashboard-scroll{
       background: var(--ppx-dashboard-canvas, var(--bg, #ffffff));
     }
+    .app-dashboard-scroll-top{
+      position: fixed;
+      right: max(12px, env(safe-area-inset-right, 0px));
+      /* Sit higher than OS chrome for thumb reach. */
+      bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 36px);
+      z-index: 80;
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--line) 92%, var(--surface));
+      color: var(--icon-fg);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 160ms ease, transform 160ms ease, background-color 160ms ease;
+      pointer-events: none;
+    }
+    .app-dashboard-scroll-top.is-visible{
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .app-dashboard-scroll-top:hover{
+      background: color-mix(in srgb, var(--line) 80%, var(--surface));
+      color: var(--text);
+    }
+    .app-dashboard-scroll-top:focus-visible{
+      outline: 2px solid rgba(255, 106, 0, 0.45);
+      outline-offset: 2px;
+    }
+    @media (max-width: 639px) {
+      .app-dashboard-scroll-top{
+        /* Mobile: pull it inward from the corner. */
+        right: max(20px, env(safe-area-inset-right, 0px));
+        bottom: calc(max(20px, env(safe-area-inset-bottom, 0px)) + 52px);
+      }
+    }
+    @media (min-width: 900px) {
+      .app-dashboard-scroll-top{
+        /* Desktop: bigger + aligned with table inset (less "edge of screen"). */
+        width: 52px;
+        height: 52px;
+        right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
+        bottom: 56px;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.14);
+      }
+      .app-dashboard-scroll-top svg{
+        width: 20px;
+        height: 20px;
+      }
+    }
     .app-dashboard .site-footer--dashboard{
       flex-shrink: 0;
       margin-top: 8px;
@@ -909,9 +966,9 @@
       margin: 0 0 10px;
       padding: 0 var(--ppx-dsh-page-inset);
       font-size: var(--ppx-dsh-fs-highlights, 1.375rem);
-      font-weight: 800;
+      font-weight: 700;
       line-height: 1.15;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
       color: var(--text);
     }
     .app-dashboard-highlights-block:has(.app-dashboard-cards-carousel--empty) .app-dashboard-highlights-heading{
@@ -1175,7 +1232,8 @@
     .app-dashboard-fuel-tabs-scroll{
       position: relative;
       display: flex;
-      flex: 1 1 auto;
+      /* Shrink to content when tabs fit so there isn't a big dead zone before actions. */
+      flex: 0 1 auto;
       align-items: center;
       gap: clamp(12px, 3vw, 18px);
       min-width: 0;
@@ -1225,12 +1283,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       margin: 0;
       padding: 0;
       border: none;
-      border-radius: 8px;
+      border-radius: 999px;
       background: transparent;
       color: var(--muted);
       cursor: pointer;
@@ -1251,17 +1309,24 @@
       align-self: center;
       width: auto;
       min-width: 0;
-      min-height: 32px;
-      height: 32px;
+      min-height: 36px;
+      height: 36px;
       margin: 0 0 0 2px;
-      padding: 0 6px;
-      gap: 2px;
-      border-radius: 8px;
+      padding: 0 10px;
+      gap: 6px;
+      border-radius: 999px;
       background: transparent;
       justify-content: center;
     }
     .app-dashboard-country-tabs-trigger:hover{
       background: color-mix(in srgb, var(--text) 6%, transparent);
+    }
+    .app-dashboard-country-tabs-trigger--filtered{
+      background: color-mix(in srgb, var(--orange) 14%, transparent);
+      color: var(--text);
+    }
+    .app-dashboard-country-tabs-trigger--filtered:hover{
+      background: color-mix(in srgb, var(--orange) 18%, transparent);
     }
     .app-dashboard-country-tabs-trigger::after{
       display: none;
@@ -1298,8 +1363,8 @@
     .app-dashboard-country-tabs-trigger--filtered::before{
       content: '';
       position: absolute;
-      top: 6px;
-      right: 4px;
+      top: 7px;
+      right: 8px;
       width: 5px;
       height: 5px;
       border-radius: 50%;
@@ -2203,9 +2268,9 @@
     .app-dashboard-near-table-title{
       margin: 0 var(--ppx-dsh-page-inset) 8px;
       font-size: var(--ppx-dsh-fs-country, 1.25rem);
-      font-weight: 800;
+      font-weight: 700;
       line-height: 1.15;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
       color: var(--text);
     }
     .app-dashboard-near-table-outer{
@@ -2253,7 +2318,16 @@
       top: 0;
       z-index: 4;
       background: var(--bg);
-      box-shadow: 0 1px 0 var(--hairline);
+      box-shadow:
+        0 1px 0 color-mix(in srgb, var(--hairline) 90%, transparent),
+        0 12px 22px -22px var(--sticky-raised, rgba(0, 0, 0, 0.12));
+    }
+    @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+      .app-dashboard-table thead th{
+        background: color-mix(in srgb, var(--bg) 72%, transparent);
+        -webkit-backdrop-filter: blur(10px) saturate(160%);
+        backdrop-filter: blur(10px) saturate(160%);
+      }
     }
     .app-dashboard-table thead th::after{
       content: '';
@@ -2285,6 +2359,7 @@
       font-size: var(--ppx-dsh-fs-th-rank);
       padding-left: 2px;
       padding-right: 2px;
+      font-variant-numeric: tabular-nums;
     }
     .app-dashboard-th--name{
       width: 40%;
@@ -2330,12 +2405,14 @@
     .app-dashboard-th--price{
       text-align: right;
       width: 24%;
+      font-variant-numeric: tabular-nums;
     }
     .app-dashboard-th--chg{
       text-align: right;
       min-width: 0;
       width: 30%;
       padding-right: 6px;
+      font-variant-numeric: tabular-nums;
     }
     .app-dashboard-th--chg.app-dashboard-th--period .app-dashboard-period-head{
       width: 100%;
@@ -2375,6 +2452,16 @@
     .app-dashboard-table tbody tr.app-dashboard-row:hover,
     .app-dashboard-table tbody tr.app-dashboard-row:focus-visible{
       background: var(--menu-hover, rgba(0, 0, 0, 0.04));
+    }
+    .app-dashboard-table tbody tr.app-dashboard-row.ppx-press{
+      transform: scale(0.995);
+      background: color-mix(in srgb, var(--text) 4%, transparent);
+    }
+    .app-dashboard-table tbody tr.app-dashboard-row.app-dashboard-row--active{
+      background: transparent;
+    }
+    .app-dashboard-table tbody tr.app-dashboard-row.app-dashboard-row--active .app-dashboard-td:first-child{
+      box-shadow: none;
     }
     .app-dashboard-table tbody tr.app-dashboard-row:focus-visible{
       outline: 2px solid var(--metric-k, currentColor);
@@ -2462,6 +2549,7 @@
       vertical-align: middle;
       border-bottom: 1px solid var(--hairline);
       color: var(--text);
+      font-variant-numeric: tabular-nums;
     }
     .app-dashboard-td--rank{
       text-align: left;

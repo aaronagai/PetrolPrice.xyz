@@ -232,16 +232,11 @@ function startDashboardWarmFetch() {
         ? loadAppCurrencyRates().catch(function () {})
         : Promise.resolve();
     });
-    const phase1Caches = bundle.then(function () {
-      return preloadDashboardCachesPhase(1);
+    const allCaches = bundle.then(function () {
+      return preloadDashboardCaches();
     });
-    _dashboardWarmPromise = Promise.all([currencyAfterBundle, phase1Caches]);
-    _dashboardWarmFullPromise = Promise.all([
-      currencyAfterBundle,
-      phase1Caches.then(function (partial) {
-        return preloadDashboardCachesPhase(2, partial);
-      }),
-    ]);
+    _dashboardWarmPromise = Promise.all([currencyAfterBundle, allCaches]);
+    _dashboardWarmFullPromise = _dashboardWarmPromise;
   }
   return _dashboardWarmPromise;
 }
@@ -1132,6 +1127,21 @@ function dashboardCloseDetailSheetIfOpen() {
     if (body) body.classList.remove('sheet-scrollable');
     dashboardSheetsSyncBodyScroll();
   }
+
+  try {
+    window.__ppxDashboardActiveRowKey = null;
+    dashboardSyncActiveRowHighlight();
+  } catch (_) {}
+}
+
+function dashboardSyncActiveRowHighlight() {
+  const activeKey = window.__ppxDashboardActiveRowKey;
+  document.querySelectorAll('tr.app-dashboard-row.app-dashboard-row--active').forEach(function (tr) {
+    tr.classList.remove('app-dashboard-row--active');
+  });
+  if (!activeKey) return;
+  const tr = document.querySelector(`tr.app-dashboard-row[data-dashboard-row-key="${CSS.escape(String(activeKey))}"]`);
+  if (tr) tr.classList.add('app-dashboard-row--active');
 }
 
 let _dashboardDetailBound = false;
@@ -1790,6 +1800,11 @@ function dashboardOpenDetailSheet(item) {
   if (!sheet) return;
   wireAppDashboardDetailSheet();
   closeAllDashboardBottomSheets('app-dashboard-detail-sheet');
+
+  try {
+    window.__ppxDashboardActiveRowKey = item.row ? dashboardEnrichedRowKey({ row: item.row, priceKey: item.priceKey }) : null;
+    dashboardSyncActiveRowHighlight();
+  } catch (_) {}
 
   const row = item.row;
   try { dashboardPersistRowSelectionForApp(row); } catch (_) {}
@@ -3755,6 +3770,7 @@ function dashboardNearYouPickRow(rowKey) {
   const labelText = String(hit.displayLabel || '').trim();
   const ariaLabel = country && region ? `${country}, ${region}` : labelText || '';
   try {
+    dashboardMaybeHaptic();
     dashboardOpenDetailSheet({
       row: hit.row,
       st: hit.st,
@@ -3795,6 +3811,7 @@ function dashboardBuildNearYouCardRow(e) {
   btn.type = 'button';
   btn.className = 'app-dashboard-search-suggest-item';
   btn.setAttribute('data-dashboard-row-key', rowKey);
+  dashboardWirePressFeedback(btn);
   const ariaParts = [country, region, fuel].filter(Boolean);
   btn.setAttribute('aria-label', `Open details for ${ariaParts.join(', ')}`);
 
@@ -3830,6 +3847,32 @@ function dashboardBuildNearYouCardRow(e) {
   return btn;
 }
 
+function dashboardWirePressFeedback(el) {
+  if (!el || !el.addEventListener) return;
+  if (el.dataset && el.dataset.ppxPressWired === '1') return;
+  try {
+    if (el.dataset) el.dataset.ppxPressWired = '1';
+  } catch (_) {}
+  el.addEventListener('pointerdown', function () {
+    try { el.classList.add('ppx-press'); } catch (_) {}
+  });
+  const clear = function () {
+    try { el.classList.remove('ppx-press'); } catch (_) {}
+  };
+  el.addEventListener('pointerup', clear);
+  el.addEventListener('pointercancel', clear);
+  el.addEventListener('pointerleave', clear);
+}
+
+function dashboardMaybeHaptic() {
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  } catch (_) {}
+  try {
+    if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(10);
+  } catch (_) {}
+}
+
 function dashboardAppendNearYouCardRow(listEl, e) {
   const btn = dashboardBuildNearYouCardRow(e);
   if (listEl && btn) listEl.appendChild(btn);
@@ -3859,6 +3902,15 @@ function buildDashboardBiggestGainersCarouselRows() {
   return [...base]
     .filter((e) => e.st && e.st.m != null && Number.isFinite(e.st.m) && e.st.m > 0.0001)
     .sort((a, b) => b.st.m - a.st.m || tie(a, b))
+    .slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
+}
+
+function buildDashboardBiggestDroppersCarouselRows() {
+  const base = buildAppMapSearchSuggestionEnrichedRows('');
+  const tie = (a, b) => a.originalIndex - b.originalIndex;
+  return [...base]
+    .filter((e) => e.st && e.st.m != null && Number.isFinite(e.st.m) && e.st.m < -0.0001)
+    .sort((a, b) => a.st.m - b.st.m || tie(a, b))
     .slice(0, DASHBOARD_NEAR_YOU_ROW_COUNT);
 }
 
@@ -4095,6 +4147,35 @@ function renderDashboardGainersSlide() {
   );
 }
 
+function renderDashboardDroppersSlide() {
+  const card = document.getElementById('app-dashboard-card-droppers');
+  const listEl = document.getElementById('app-dashboard-card-droppers-list');
+  if (!card || !listEl) return;
+
+  if (!_dashboardDataCache) {
+    card.hidden = false;
+    card.classList.add('app-dashboard-near-you-card--loading');
+    dashboardFillNearYouCardSkeleton(listEl, DASHBOARD_NEAR_YOU_ROW_COUNT);
+    return;
+  }
+
+  const rows = buildDashboardBiggestDroppersCarouselRows();
+  card.classList.remove('app-dashboard-near-you-card--loading');
+  if (!rows.length) {
+    card.hidden = true;
+    dashboardReplaceNearYouList(listEl, []);
+    return;
+  }
+
+  card.hidden = false;
+  dashboardReplaceNearYouList(
+    listEl,
+    rows.map(function (e) {
+      return dashboardBuildNearYouCardRow(e);
+    }),
+  );
+}
+
 /* Each slide synchronously walks the full enriched-rows list and stamps DOM.
    With memoization in place the per-slide cost dropped, but on Moto G the
    five slides + visibility sync still combine into one ~30–60 ms task. Yield
@@ -4112,6 +4193,8 @@ async function renderDashboardNearYouCard() {
   try { renderDashboardMostExpensiveSlide(); } catch (_) {}
   await ppxYieldToMain();
   try { renderDashboardGainersSlide(); } catch (_) {}
+  await ppxYieldToMain();
+  try { renderDashboardDroppersSlide(); } catch (_) {}
   try { syncDashboardCardsCarouselVisibility(); } catch (_) {}
 }
 
@@ -4355,6 +4438,11 @@ function renderDashboardSearchSuggestions() {
     .sort((a, b) => b.st.m - a.st.m || tie(a, b))
     .slice(0, n);
 
+  const topMonthDown = [...base]
+    .filter((e) => e.st && e.st.m != null && Number.isFinite(e.st.m) && e.st.m < -0.0001)
+    .sort((a, b) => a.st.m - b.st.m || tie(a, b))
+    .slice(0, n);
+
   function fillSection(sectionEl, rows, valueKind) {
     if (!sectionEl) return;
     const listEl = sectionEl.querySelector('.app-dashboard-search-suggest-list');
@@ -4411,6 +4499,7 @@ function renderDashboardSearchSuggestions() {
   fillSection(panel.querySelector('[data-suggest-section="cheapest"]'), cheapest, 'spot');
   fillSection(panel.querySelector('[data-suggest-section="priciest"]'), priciest, 'spot');
   fillSection(panel.querySelector('[data-suggest-section="month_up"]'), topMonthUp, 'pct');
+  fillSection(panel.querySelector('[data-suggest-section="month_down"]'), topMonthDown, 'pct');
 }
 
 function dashboardScrollToRowKey(rowKey) {
@@ -4456,6 +4545,7 @@ function wireAppDashboardRegionSearch() {
     const key = btn.getAttribute('data-dashboard-row-key');
     if (!key) return;
     hideDashboardSearchSuggestions();
+    dashboardMaybeHaptic();
     dashboardNearYouPickRow(key);
     try {
       if (input) input.blur();
@@ -4621,6 +4711,54 @@ function wireAppDashboardLogoReset() {
   });
 }
 
+let _dashboardScrollTopBound = false;
+function wireAppDashboardScrollTopBtn() {
+  if (_dashboardScrollTopBound) return;
+  const btn = document.getElementById('app-dashboard-scroll-top');
+  const dash = document.getElementById('app-dashboard');
+  const doc = document.scrollingElement || document.documentElement;
+  if (!btn || (!dash && !doc)) return;
+  _dashboardScrollTopBound = true;
+
+  function isScrollable(el) {
+    try {
+      if (!el) return false;
+      return el.scrollHeight > el.clientHeight + 2;
+    } catch (_) {
+      return false;
+    }
+  }
+  function resolveScroller() {
+    if (isScrollable(dash)) return dash;
+    if (isScrollable(doc)) return doc;
+    return dash || doc;
+  }
+
+  function sync() {
+    const scroller = resolveScroller();
+    const y = (scroller && scroller.scrollTop) || 0;
+    const show = y > 120;
+    btn.classList.toggle('is-visible', show);
+    btn.hidden = !show;
+  }
+
+  if (dash) dash.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync, { passive: true });
+  sync();
+
+  btn.addEventListener('click', function (ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const scroller = resolveScroller();
+    try {
+      scroller.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (_) {
+      scroller.scrollTop = 0;
+    }
+  });
+}
+
 /** Mobile: deliberate pull-down at scroll top reloads dashboard data (not a full navigation). */
 function wireAppDashboardPullToRefresh() {
   const scroller = document.getElementById('app-dashboard') || document.querySelector('.app-dashboard.app-dashboard--page');
@@ -4763,6 +4901,7 @@ async function renderAppDashboardTbody() {
     const detailItem = { row, st, displayLabel: ariaLabel, priceKey: item.priceKey };
     const activate = function () {
       try {
+        dashboardMaybeHaptic();
         dashboardOpenDetailSheet(detailItem);
       } catch (_) {}
     };
@@ -4773,6 +4912,7 @@ async function renderAppDashboardTbody() {
         activate();
       }
     });
+    dashboardWirePressFeedback(tr);
     const tdRank = document.createElement('td');
     tdRank.className = 'app-dashboard-td app-dashboard-td--rank';
     tdRank.textContent = String(displayIdx + 1);
@@ -4844,8 +4984,8 @@ async function renderAppDashboardTbody() {
   if (statusEl) {
     const shown = enriched.length;
     const searchFrag = regionSearchText ? ` · matching "${regionSearchText}"` : '';
-    const unitNote = ' · prices USD';
-    statusEl.textContent = `${shown} markets · ${countryStatus} · ${fuelLabel} · sort: ${sortLabel}${searchFrag}${unitNote} · sheet/API columns vary by market`;
+    const unitMode = (typeof appHighlightUsdOn === 'function' && appHighlightUsdOn()) ? 'USD' : 'local';
+    statusEl.textContent = `${shown} markets · ${countryStatus} · ${fuelLabel}${searchFrag} · ${sortLabel} · ${unitMode}`;
   }
   if (_dashboardSearchSuggestionsOpen) {
     try {
@@ -6079,6 +6219,7 @@ async function loadAndRenderAppDashboard() {
   wireAppDashboardColumnHeaders();
   wireAppDashboardRegionSearch();
   wireAppDashboardLogoReset();
+  wireAppDashboardScrollTopBtn();
   wireAppDashboardPullToRefresh();
   wireAppDashboardNearYouCard();
   /* Country menu has ~45 buttons. The country sheet is hidden initially and
