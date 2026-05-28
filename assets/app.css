@@ -480,6 +480,7 @@
       --ppx-dsh-table-outer-min-h: calc(
         var(--ppx-dsh-table-thead-h) + var(--ppx-dsh-visible-rows) * var(--ppx-dsh-row-min-h)
       );
+      font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       position: fixed;
       inset: 0;
       z-index: 120;
@@ -966,7 +967,7 @@
       margin: 0 0 10px;
       padding: 0 var(--ppx-dsh-page-inset);
       font-size: var(--ppx-dsh-fs-highlights, 1.375rem);
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.15;
       letter-spacing: -0.01em;
       color: var(--text);
