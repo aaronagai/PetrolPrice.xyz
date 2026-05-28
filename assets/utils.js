@@ -207,6 +207,36 @@ function normalizeSheetString(s) {
 }
 
 /**
+ * Singapore / Hong Kong tabs use `entry`, `regular`, `premium`, `diesel`.
+ * {@link canonicalFuelHeader} maps bare `regular` → `ron92` (USA/Iraq); remap to dashboard keys here.
+ * Legacy tabs with direct `ron92` / `ron95` / `ron98` columns are unchanged when `entry` is absent.
+ */
+function remapSingaporeHongKongFuelGrades(row) {
+  if (!row || typeof row !== 'object') return row;
+  if (row.entry === undefined) return row;
+
+  const entryVal = asNumSheetCell(row.entry);
+  const midVal = asNumSheetCell(row.regular) ?? asNumSheetCell(row.ron92);
+  const premVal = asNumSheetCell(row.premium) ?? asNumSheetCell(row.ron98);
+  const out = { ...row };
+
+  delete out.entry;
+  delete out.regular;
+  delete out.premium;
+
+  if (entryVal != null) out.ron92 = entryVal;
+  else delete out.ron92;
+
+  if (midVal != null) out.ron95 = midVal;
+  else delete out.ron95;
+
+  if (premVal != null) out.ron98 = premVal;
+  else delete out.ron98;
+
+  return out;
+}
+
+/**
  * Singapore sheet: one date row then provider rows with blank date (and sometimes blank provider).
  * Forward-fill date and provider so each row is keyed for filtering by provider.
  */
@@ -231,7 +261,9 @@ function normalizeSingaporeSheetRows(rows) {
     if (p) curProvider = p;
     return { ...r, date: curDate, provider: curProvider };
   });
-  return filled.filter((r) => normalizeSheetString(r.date) && normalizeSheetString(r.provider));
+  return filled
+    .filter((r) => normalizeSheetString(r.date) && normalizeSheetString(r.provider))
+    .map((r) => remapSingaporeHongKongFuelGrades(r));
 }
 
 /**

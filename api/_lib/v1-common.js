@@ -366,6 +366,66 @@ function asNumCell(v) {
   return Number.isFinite(n) ? n : null;
 }
 
+function normalizeSheetString(s) {
+  return String(s == null ? '' : s)
+    .replace(/^\ufeff/g, '')
+    .replace(/\u00a0/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Singapore / Hong Kong tabs use `entry`, `regular`, `premium`, `diesel` (see `assets/utils.js`).
+ * v1 `canonHeader` keeps `regular` as `regular`; remap to `ron92` / `ron95` / `ron98` for `country.map`.
+ */
+function remapSingaporeHongKongFuelGrades(row) {
+  if (!row || typeof row !== 'object') return row;
+  if (row.entry === undefined) return row;
+
+  const entryVal = asNumCell(row.entry);
+  const midVal = asNumCell(row.regular) ?? asNumCell(row.ron92);
+  const premVal = asNumCell(row.premium) ?? asNumCell(row.ron98);
+  const out = { ...row };
+
+  delete out.entry;
+  delete out.regular;
+  delete out.premium;
+
+  if (entryVal != null) out.ron92 = entryVal;
+  else delete out.ron92;
+
+  if (midVal != null) out.ron95 = midVal;
+  else delete out.ron95;
+
+  if (premVal != null) out.ron98 = premVal;
+  else delete out.ron98;
+
+  return out;
+}
+
+/** Forward-fill date + provider; remap entry/regular/premium → ron92/ron95/ron98. */
+function normalizeSingaporeHongKongProviderRows(rows) {
+  if (!rows || !rows.length) return rows;
+  let curDate = '';
+  let curProvider = '';
+  const filled = rows.map((r) => {
+    const rawDate =
+      r.date != null
+        ? r.date
+        : r.col_0 != null
+          ? r.col_0
+          : '';
+    const d = rawDate != null ? String(rawDate).trim() : '';
+    if (d) curDate = d;
+    const p = r.provider != null ? String(r.provider).trim() : '';
+    if (p) curProvider = p;
+    return { ...r, date: curDate, provider: curProvider };
+  });
+  return filled
+    .filter((r) => normalizeSheetString(r.date) && normalizeSheetString(r.provider))
+    .map((r) => remapSingaporeHongKongFuelGrades(r));
+}
+
 function avg(nums) {
   const xs = nums.filter((n) => Number.isFinite(n));
   if (!xs.length) return null;
@@ -454,7 +514,10 @@ async function fetchCountrySnapshot(country, originUrl) {
       const res = await fetch(url, { headers: { accept: 'text/csv' } });
       if (!res.ok) return null;
       const text = await res.text();
-      const rows = parseSheetCsv(text);
+      let rows = parseSheetCsv(text);
+      if (country.iso2 === 'SG' || country.iso2 === 'HK') {
+        rows = normalizeSingaporeHongKongProviderRows(rows);
+      }
       return aggregateCountryRows(country, rows);
     }
   } catch (_) {
