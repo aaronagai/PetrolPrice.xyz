@@ -6444,6 +6444,15 @@ function dashboardSheetRowsCatch(url) {
   });
 }
 
+/** Resolve a sheet URL when config.js may be an older cached build (missing new *_SHEET_URL globals). */
+function dashboardResolvedSheetUrl(preferred, tabName) {
+  if (typeof preferred === 'string' && preferred.trim()) return preferred;
+  if (typeof SHEET_ID === 'string' && SHEET_ID && tabName) {
+    return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
+  }
+  return '';
+}
+
 function dashboardEmptyCaches() {
   return {
     myRows: [],
@@ -6556,9 +6565,30 @@ function getDashboardCacheLoaders() {
     { key: 'usRows', load: function () { return dashboardSheetRowsCatch(US_SHEET_URL); } },
     { key: 'caRows', load: function () { return dashboardSheetRowsCatch(CA_SHEET_URL); } },
     { key: 'mxRows', load: function () { return dashboardSheetRowsCatch(MX_SHEET_URL); } },
-    { key: 'gtRows', load: function () { return dashboardSheetRowsCatch(GT_SHEET_URL); } },
-    { key: 'crRows', load: function () { return dashboardSheetRowsCatch(CR_SHEET_URL); } },
-    { key: 'paRows', load: function () { return dashboardSheetRowsCatch(PA_SHEET_URL); } },
+    {
+      key: 'gtRows',
+      load: function () {
+        var url = '';
+        try { url = GT_SHEET_URL; } catch (_) {}
+        return dashboardSheetRowsCatch(dashboardResolvedSheetUrl(url, 'Guatemala'));
+      },
+    },
+    {
+      key: 'crRows',
+      load: function () {
+        var url = '';
+        try { url = CR_SHEET_URL; } catch (_) {}
+        return dashboardSheetRowsCatch(dashboardResolvedSheetUrl(url, 'Costa Rica'));
+      },
+    },
+    {
+      key: 'paRows',
+      load: function () {
+        var url = '';
+        try { url = PA_SHEET_URL; } catch (_) {}
+        return dashboardSheetRowsCatch(dashboardResolvedSheetUrl(url, 'Panama'));
+      },
+    },
     {
       key: 'vicSnapshot',
       load: function () {
@@ -6577,7 +6607,14 @@ function getDashboardCacheLoaders() {
 async function preloadDashboardCaches() {
   const loaders = getDashboardCacheLoaders();
   const results = await Promise.all(loaders.map(function (loader) {
-    return loader.load();
+    return Promise.resolve()
+      .then(function () {
+        return loader.load();
+      })
+      .catch(function (e) {
+        console.warn('Dashboard cache loader failed:', loader.key, e);
+        return loader.key === 'vicSnapshot' ? null : [];
+      });
   }));
   const out = dashboardEmptyCaches();
   for (let i = 0; i < loaders.length; i++) {
