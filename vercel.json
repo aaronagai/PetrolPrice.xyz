@@ -78,7 +78,7 @@
   "crons": [
     {
       "path": "/api/cron/refresh-prices",
-      "schedule": "*/15 * * * *"
+      "schedule": "0 6 * * *"
     }
   ]
 }
