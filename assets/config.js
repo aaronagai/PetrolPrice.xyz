@@ -123,6 +123,12 @@ const US_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
 const CA_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Canada`;
 /** Mexico — tab `Mexico` (`date`, `state`, `regular`, `premium`, `diesel`; MXN/L). ISO 484. */
 const MX_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Mexico`;
+/** Guatemala — tab `Guatemala` (`date`, `entry`, `premium`, `diesel`; GTQ/L). ISO 320. */
+const GT_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Guatemala`;
+/** Costa Rica — tab `Costa Rica` (`date`, `entry`, `premium`, `diesel`; CRC/L). ISO 188. */
+const CR_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Costa Rica')}`;
+/** Panama — tab `Panama` (`date`, `entry`, `premium`, `diesel`; PAB/L). ISO 591. */
+const PA_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Panama`;
 /** US retail sheet prices are per gallon; divide by this to store USD/L for the app. */
 const US_GALLON_LITERS = 3.785411784;
 /** Google Sheet tab name is `Hong Kong` (per-row `date` + `provider` + price columns; same provider pattern as Singapore). */
@@ -231,6 +237,12 @@ const COUNTRIES = {
   124: { name: 'Canada' },
   /** Mexico — tab `Mexico` (MXN/L, per state). ISO numeric 484. */
   484: { name: 'Mexico' },
+  /** Guatemala — tab `Guatemala` (GTQ/L, national rows). ISO numeric 320. */
+  320: { name: 'Guatemala' },
+  /** Costa Rica — tab `Costa Rica` (CRC/L, national rows). ISO numeric 188. */
+  188: { name: 'Costa Rica' },
+  /** Panama — tab `Panama` (PAB/L, national rows). ISO numeric 591. */
+  591: { name: 'Panama' },
   116: { name: 'Cambodia' },
   418: { name: 'Laos' },
   104: { name: 'Myanmar' },
@@ -303,9 +315,12 @@ const DASHBOARD_COUNTRY_NEIGHBORS = Object.freeze({
   368: [376, 400, 422, 682, 784, 634, 364, 887],
   364: [368, 422, 376, 400, 586, 4, 356],
   887: [368, 364, 682, 784],
-  840: [124, 484, 392, 410],
+  840: [124, 484, 320, 392, 410],
   124: [840, 484],
-  484: [840, 124],
+  484: [840, 124, 320, 188, 591],
+  320: [484, 188, 591],
+  188: [320, 591, 484],
+  591: [188, 320, 484],
   116: [764, 704, 418, 104, 360, 608, 458],
   418: [764, 704, 116, 104, 360, 458, 608],
   104: [764, 704, 116, 418, 360, 458, 356],
@@ -384,6 +399,9 @@ const USD_RATES = {
   USD: 1,
   CAD: 0.73,
   MXN: 0.051,
+  GTQ: 0.128,
+  CRC: 0.00196,
+  PAB: 1,
   ILS: 0.3422138,
   JOD: 0.70896,
   LBP: 0.000011166946,
@@ -395,13 +413,13 @@ const USD_RATES = {
 
 const CHART_COLORS = ['#ff6a00', '#2563eb', '#16a34a', '#a855f7', '#ef4444', '#0ea5e9'];
 
-/** Indonesia sheet column titles may include grades (e.g. `Pertalite 90`); `canonicalFuelHeader` maps them to these keys. */
+/** Indonesia — standardized sheet columns (`entry`, `regular`, `premium`, `diesel`, `diesel_plus`). */
 const ID_FUELS = [
-  { key: 'pertalite',      label: 'Pertalite 90' },
-  { key: 'pertamax',       label: 'Pertamax 92' },
-  { key: 'pertamax_turbo', label: 'Pertamax Turbo 98' },
-  { key: 'dexlite',        label: 'Dexlite' },
-  { key: 'pertamina_dex',  label: 'Pertamina Dex' },
+  { key: 'ron92', label: 'Entry' },
+  { key: 'ron95', label: 'Regular' },
+  { key: 'ron98', label: 'Premium' },
+  { key: 'diesel', label: 'Diesel' },
+  { key: 'premium_diesel', label: 'Diesel Plus' },
 ];
 
 /** Thailand retail fuels — keys match the `Thailand` sheet tab columns. */
@@ -609,26 +627,13 @@ const COUNTRY_OVERVIEW_FALLBACK = {
  * Shared by dashboard.html and terminal.html.
  */
 const ID_CITY_LONLAT = {
-  'Jakarta Pusat':    [106.8456, -6.2088],
-  'Jakarta Selatan':  [106.81,   -6.26],
-  'Jakarta Barat':    [106.74,   -6.15],
-  'Jakarta Timur':    [106.9,    -6.22],
-  'Jakarta Utara':    [106.88,   -6.13],
-  Bekasi:             [106.99,   -6.24],
-  Bogor:              [106.8,    -6.6],
-  Depok:              [106.82,   -6.4],
-  Tangerang:          [106.63,   -6.18],
-  'Tangerang Selatan':[106.71,   -6.29],
-  Bandung:            [107.62,   -6.92],
-  Semarang:           [110.42,   -6.99],
-  Surabaya:           [112.75,   -7.26],
-  Surakarta:          [110.82,   -7.57],
-  Yogyakarta:         [110.36,   -7.8],
-  Medan:              [98.67,     3.59],
-  Palembang:          [104.75,   -2.98],
-  Pekanbaru:          [101.45,    0.51],
-  Denpasar:           [115.22,   -8.65],
-  Makassar:           [119.43,   -5.15],
+  Jakarta:   [106.8456, -6.2088],
+  Surabaya:  [112.75,   -7.26],
+  Denpasar:  [115.22,   -8.65],
+  Medan:     [98.67,     3.59],
+  Makassar:  [119.43,   -5.15],
+  Palembang: [104.75,   -2.98],
+  Pekanbaru: [101.45,    0.51],
 };
 
 /**

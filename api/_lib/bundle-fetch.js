@@ -6,8 +6,8 @@
 import { isUsableSheetCsv } from './bundle-quality.js';
 
 const DEFAULT_SHEET_ID = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0';
-const SHEET_FETCH_BATCH = 10;
-const SHEET_RETRY_DELAY_MS = 350;
+const SHEET_FETCH_CONCURRENCY = 18;
+const SHEET_RETRY_DELAY_MS = 200;
 const DEFAULT_MY_API_URL =
   'https://api.data.gov.my/data-catalogue/?id=fuelprice&sort=-date&limit=120';
 
@@ -30,8 +30,8 @@ export async function fetchText(url, init) {
 
 async function fetchSheetTabsBatched(sheetTabs, sheetId, fetchInit) {
   const sheets = {};
-  for (let i = 0; i < sheetTabs.length; i += SHEET_FETCH_BATCH) {
-    const chunk = sheetTabs.slice(i, i + SHEET_FETCH_BATCH);
+  for (let i = 0; i < sheetTabs.length; i += SHEET_FETCH_CONCURRENCY) {
+    const chunk = sheetTabs.slice(i, i + SHEET_FETCH_CONCURRENCY);
     const texts = await Promise.all(
       chunk.map((tab) => fetchText(gvizUrl(tab, sheetId), fetchInit)),
     );

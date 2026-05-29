@@ -25,6 +25,8 @@
  *      consistent across the API).
  */
 
+import { applySheetFuelColumnRemap } from './fuel-column-remap.js';
+
 const PER_REGION_KEY_BY_COUNTRY = {
   // ISO2 → region column name in the sheet (after canonicalization).
   US: 'state',
@@ -65,19 +67,19 @@ const COUNTRIES = [
   { iso2: 'SG', name: 'Singapore',         currency: 'SGD', source: 'sheet', sheet: 'Singapore',
     map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
   { iso2: 'BN', name: 'Brunei',            currency: 'BND', source: 'sheet', sheet: 'Brunei',
-    map: { RON95: ['gasoline', 'ron92'], RON97: ['premium', 'gasoline_premium'], diesel: ['diesel'] } },
+    map: { RON95: ['gasoline'], RON97: ['gasoline_premium', 'vpower_gasoline'], diesel: ['diesel', 'vpower_diesel'] } },
   { iso2: 'ID', name: 'Indonesia',         currency: 'IDR', source: 'sheet', sheet: 'Indonesia',
-    map: { RON95: ['pertamax'], RON97: ['pertamax_turbo'], diesel: ['dexlite', 'pertamina_dex'] } },
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel', 'premium_diesel'] } },
   { iso2: 'TH', name: 'Thailand',          currency: 'THB', source: 'sheet', sheet: 'Thailand',
-    map: { RON95: ['gasohol_95'], RON97: ['e20'], diesel: ['diesel'] } },
+    map: { RON95: ['gasohol_95'], RON97: ['e85'], diesel: ['diesel'] } },
   { iso2: 'PH', name: 'Philippines',       currency: 'PHP', source: 'sheet', sheet: 'Philippines',
     map: { RON95: ['ron95'], diesel: ['diesel'] } },
   { iso2: 'VN', name: 'Vietnam',           currency: 'VND', source: 'sheet', sheet: 'Vietnam',
-    map: { RON95: ['ron95_iii'], RON97: ['ron95_v'], diesel: ['diesel_euro5', 'diesel_euro2'] } },
+    map: { RON95: ['ron95_v'], RON97: ['ron95_iii'], diesel: ['diesel_euro5', 'diesel_euro2'] } },
   { iso2: 'KH', name: 'Cambodia',          currency: 'KHR', source: 'sheet', sheet: 'Cambodia',
     map: { RON95: ['ron92'], diesel: ['diesel'] } },
   { iso2: 'LA', name: 'Laos',              currency: 'LAK', source: 'sheet', sheet: 'Laos',
-    map: { RON95: ['gasoline_95', 'gasoline'], diesel: ['diesel'] } },
+    map: { RON95: ['gasoline_95'], RON97: ['gasoline_98'], diesel: ['diesel'] } },
   { iso2: 'MM', name: 'Myanmar',           currency: 'MMK', source: 'sheet', sheet: 'Myanmar',
     map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
   { iso2: 'TL', name: 'Timor-Leste',       currency: 'USD', source: 'sheet', sheet: 'Timor-Leste',
@@ -87,9 +89,9 @@ const COUNTRIES = [
   { iso2: 'TW', name: 'Taiwan',            currency: 'TWD', source: 'sheet', sheet: 'Taiwan',
     map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
   { iso2: 'JP', name: 'Japan',             currency: 'JPY', source: 'sheet', sheet: 'Japan',
-    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+    map: { RON95: ['ron90'], RON97: ['ron96'], diesel: ['diesel'] } },
   { iso2: 'KR', name: 'South Korea',       currency: 'KRW', source: 'sheet', sheet: 'South Korea',
-    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+    map: { RON95: ['ron92'], diesel: ['diesel'] } },
   { iso2: 'HK', name: 'Hong Kong',         currency: 'HKD', source: 'sheet', sheet: 'Hong Kong',
     map: { RON95: ['standard_petrol'], RON97: ['premium_petrol'], diesel: ['diesel'] } },
   { iso2: 'IN', name: 'India',             currency: 'INR', source: 'sheet', sheet: 'India',
@@ -99,7 +101,7 @@ const COUNTRIES = [
   { iso2: 'PK', name: 'Pakistan',          currency: 'PKR', source: 'sheet', sheet: 'Pakistan',
     map: { RON95: ['ron92'], diesel: ['diesel'] } },
   { iso2: 'BD', name: 'Bangladesh',        currency: 'BDT', source: 'sheet', sheet: 'Bangladesh',
-    map: { RON95: ['ron92'], diesel: ['diesel'] } },
+    map: { RON95: ['ron95'], diesel: ['diesel'] } },
   { iso2: 'LK', name: 'Sri Lanka',         currency: 'LKR', source: 'sheet', sheet: 'Sri Lanka',
     map: { RON95: ['ron92'], diesel: ['diesel'] } },
   { iso2: 'NP', name: 'Nepal',             currency: 'NPR', source: 'sheet', sheet: 'Nepal',
@@ -145,11 +147,17 @@ const COUNTRIES = [
   { iso2: 'YE', name: 'Yemen',             currency: 'YER', source: 'sheet', sheet: 'Yemen',
     map: { RON95: ['ron92'], diesel: ['diesel'] } },
   { iso2: 'US', name: 'United States',     currency: 'USD', source: 'sheet', sheet: 'USA', unit: 'gal',
-    map: { RON95: ['regular', 'ron92'], RON97: ['premium'], diesel: ['diesel'] } },
+    map: { RON95: ['midgrade', 'ron92'], RON97: ['premium'], diesel: ['diesel'] } },
   { iso2: 'CA', name: 'Canada',            currency: 'CAD', source: 'sheet', sheet: 'Canada',
-    map: { RON95: ['regular', 'ron92'], RON97: ['premium'], diesel: ['diesel'] } },
+    map: { RON95: ['ron92'], RON97: ['premium'], diesel: ['diesel'] } },
   { iso2: 'MX', name: 'Mexico',            currency: 'MXN', source: 'sheet', sheet: 'Mexico',
     map: { RON95: ['regular', 'ron92'], RON97: ['premium'], diesel: ['diesel'] } },
+  { iso2: 'GT', name: 'Guatemala',         currency: 'GTQ', source: 'sheet', sheet: 'Guatemala',
+    map: { RON95: ['ron92'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'CR', name: 'Costa Rica',        currency: 'CRC', source: 'sheet', sheet: 'Costa Rica',
+    map: { RON95: ['ron92'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'PA', name: 'Panama',            currency: 'PAB', source: 'sheet', sheet: 'Panama',
+    map: { RON95: ['ron92'], RON97: ['ron98'], diesel: ['diesel'] } },
 ];
 
 const COUNTRIES_BY_ISO2 = Object.freeze(
@@ -229,9 +237,16 @@ function canonHeader(h) {
   if (/^gasoline_90$/i.test(low)) return 'ron90';
   if (/^gasoline_95$/i.test(low)) return 'ron95';
   if (/^gasoline_98$/i.test(low)) return 'ron98';
-  // Iraq.
+  /* Standardized national tabs: Entry / Regular / Premium / Diesel (remapped after parse). */
+  if (/^entry$/i.test(low)) return 'entry';
   if (/^regular$/i.test(low)) return 'regular';
-  if (/^premium$/i.test(low) && !/petrol/.test(low)) return 'premium';
+  if (/^premium$/i.test(low) && !/\bpetrol\b/i.test(raw) && !/\bdiesel\b/i.test(low)) return 'premium';
+  if (/^premium_plus$/i.test(low)) return 'premium_plus';
+  if (/^diesel_plus$/i.test(low)) return 'diesel_plus';
+  /* Iraq legacy tab (`regular`, `premium_95`, `super_98` without an `entry` column). */
+  if (/^premium_95$/i.test(low)) return 'ron95';
+  if (/^super_98$/i.test(low)) return 'ron98';
+  // Jordan / Lebanon (legacy gasoline_* before generic petrol rule).
   if (/^midgrade$/i.test(low)) return 'midgrade';
   // Iran tiered pricing.
   if (/^gasoline_tier1$/i.test(low)) return 'ron92';
@@ -254,6 +269,7 @@ function canonHeader(h) {
   if (/^ron95_v$/i.test(low)) return 'ron95_v';
   if (/^ron95_iii$/i.test(low)) return 'ron95_iii';
   if (/^ron92_ii$/i.test(low)) return 'ron92_ii';
+  if (/^ron96$/i.test(low)) return 'ron96';
   if (/^diesel_euro5$/i.test(low)) return 'diesel_euro5';
   if (/^diesel_euro2$/i.test(low)) return 'diesel_euro2';
   if (/^premium_diesel$/i.test(low) || /^diesel_premium$/i.test(low)) return 'premium_diesel';
@@ -263,6 +279,9 @@ function canonHeader(h) {
   // Brunei standalone "gasoline" column.
   if (/^gasoline$/i.test(low)) return 'gasoline';
   if (/^gasoline_premium$/i.test(low)) return 'gasoline_premium';
+  if (/^vpower_gasoline$/i.test(low)) return 'vpower_gasoline';
+  if (/^vpower_diesel$/i.test(low)) return 'vpower_diesel';
+  if (/^magna$/i.test(low)) return 'ron92';
   if (/\bdiesel\b/i.test(low)) return 'diesel';
   if (/\bpetrol\b/i.test(low) || /\bgasoline\b/i.test(low)) return 'ron92';
   // Generic RON columns.
@@ -276,12 +295,14 @@ function canonHeader(h) {
 
 /** Keys that hold numeric fuel values (used by header-row auto-detection). */
 const FUEL_KEYS_SET = new Set([
-  'ron91', 'ron92', 'ron95', 'ron97', 'ron98', 'diesel', 'gasoline', 'gasoline_premium',
+  'entry', 'regular', 'premium', 'premium_plus', 'diesel_plus',
+  'ron91', 'ron90', 'ron92', 'ron95', 'ron96', 'ron97', 'ron98', 'diesel', 'gasoline', 'gasoline_premium',
+  'vpower_gasoline', 'vpower_diesel',
   'pertalite', 'pertamax', 'pertamax_turbo', 'dexlite', 'pertamina_dex',
   'gasohol_91', 'gasohol_95', 'e20', 'e85', 'premium_diesel',
   'ron95_v', 'ron95_iii', 'ron92_ii', 'diesel_euro5', 'diesel_euro2',
   'standard_petrol', 'premium_petrol',
-  'regular', 'midgrade', 'premium', 'ron90',
+  'midgrade', 'ron90',
 ]);
 
 function detectHeaderRowIndex(lineArrays) {
@@ -375,35 +396,38 @@ function normalizeSheetString(s) {
 }
 
 /**
- * Singapore / Hong Kong tabs use `entry`, `regular`, `premium`, `diesel` (see `assets/utils.js`).
- * v1 `canonHeader` keeps `regular` as `regular`; remap to `ron92` / `ron95` / `ron98` for `country.map`.
+ * USA tab: standardized `entry` / `regular` / `premium` → internal keys before gal→L conversion.
  */
-function remapSingaporeHongKongFuelGrades(row) {
-  if (!row || typeof row !== 'object') return row;
-  if (row.entry === undefined) return row;
-
-  const entryVal = asNumCell(row.entry);
-  const midVal = asNumCell(row.regular) ?? asNumCell(row.ron92);
-  const premVal = asNumCell(row.premium) ?? asNumCell(row.ron98);
-  const out = { ...row };
-
-  delete out.entry;
-  delete out.regular;
-  delete out.premium;
-
-  if (entryVal != null) out.ron92 = entryVal;
-  else delete out.ron92;
-
-  if (midVal != null) out.ron95 = midVal;
-  else delete out.ron95;
-
-  if (premVal != null) out.ron98 = premVal;
-  else delete out.ron98;
-
-  return out;
+function normalizeUsaV1Rows(rows) {
+  return (rows || []).map((r) => {
+    if (!r || typeof r !== 'object') return r;
+    const out = { ...r };
+    const entry = asNumCell(out.entry);
+    const regular = asNumCell(out.regular);
+    const prem = asNumCell(out.premium);
+    if (entry != null) out.ron92 = entry;
+    if (regular != null) out.midgrade = regular;
+    if (prem != null) out.premium = prem;
+    delete out.entry;
+    delete out.regular;
+    return out;
+  });
 }
 
-/** Forward-fill date + provider; remap entry/regular/premium → ron92/ron95/ron98. */
+/** Canada tab: `entry` (or legacy `regular`) → `ron92`. */
+function normalizeCanadaV1Rows(rows) {
+  return (rows || []).map((r) => {
+    if (!r || typeof r !== 'object') return r;
+    const out = { ...r };
+    const r92 = asNumCell(out.ron92 ?? out.entry ?? out.regular);
+    if (r92 != null) out.ron92 = r92;
+    delete out.entry;
+    delete out.regular;
+    return out;
+  });
+}
+
+/** Forward-fill date + provider on SG/HK provider sheets. Fuel remap runs separately. */
 function normalizeSingaporeHongKongProviderRows(rows) {
   if (!rows || !rows.length) return rows;
   let curDate = '';
@@ -421,9 +445,7 @@ function normalizeSingaporeHongKongProviderRows(rows) {
     if (p) curProvider = p;
     return { ...r, date: curDate, provider: curProvider };
   });
-  return filled
-    .filter((r) => normalizeSheetString(r.date) && normalizeSheetString(r.provider))
-    .map((r) => remapSingaporeHongKongFuelGrades(r));
+  return filled.filter((r) => normalizeSheetString(r.date) && normalizeSheetString(r.provider));
 }
 
 function avg(nums) {
@@ -514,9 +536,17 @@ async function fetchCountrySnapshot(country, originUrl) {
       const res = await fetch(url, { headers: { accept: 'text/csv' } });
       if (!res.ok) return null;
       const text = await res.text();
+      const sheetGvizUrl = `https://docs.google.com/spreadsheets/gviz/tq?sheet=${encodeURIComponent(country.sheet)}`;
       let rows = parseSheetCsv(text);
       if (country.iso2 === 'SG' || country.iso2 === 'HK') {
         rows = normalizeSingaporeHongKongProviderRows(rows);
+      }
+      rows = applySheetFuelColumnRemap(rows, sheetGvizUrl, asNumCell);
+      if (country.iso2 === 'US') {
+        rows = normalizeUsaV1Rows(rows);
+      }
+      if (country.iso2 === 'CA') {
+        rows = normalizeCanadaV1Rows(rows);
       }
       return aggregateCountryRows(country, rows);
     }

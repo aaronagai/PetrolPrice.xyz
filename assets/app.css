@@ -1208,6 +1208,11 @@
       gap: 0;
       align-self: center;
     }
+    @media (min-width: 640px) {
+      .app-dashboard-fuel-tabs .app-dashboard-fuel-tabs-actions{
+        margin-left: auto;
+      }
+    }
     .app-dashboard-fuel-tabs .app-dashboard-country-dropdown{
       flex: 0 0 auto;
       width: auto;

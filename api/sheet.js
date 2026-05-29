@@ -72,6 +72,9 @@ const ALLOWED_SHEETS = new Set([
   'USA',
   'Canada',
   'Mexico',
+  'Guatemala',
+  'Costa Rica',
+  'Panama',
   'Currency',
   'Overviews',
 ]);
@@ -123,6 +126,9 @@ const SHEET_TO_COUNTRY_ID = {
   USA: 840,
   Canada: 124,
   Mexico: 484,
+  Guatemala: 320,
+  'Costa Rica': 188,
+  Panama: 591,
 };
 
 const SHEET_ID_RE = /^[A-Za-z0-9_-]{20,80}$/;

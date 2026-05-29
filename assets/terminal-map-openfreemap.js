@@ -258,9 +258,9 @@
           const dur = animate ? 480 : 0;
           const f = byNid[id];
           if (id === 360) {
-            let city = 'Jakarta Pusat';
+            let city = 'Jakarta';
             try {
-              city = localStorage.getItem('terminal_id_city') || 'Jakarta Pusat';
+              city = localStorage.getItem('terminal_id_city') || 'Jakarta';
             } catch (_) {}
             const ll = o.ID_CITY_LONLAT[city];
             const c = ll && Number.isFinite(ll[0]) ? [ll[0], ll[1]] : [118, -2.5];

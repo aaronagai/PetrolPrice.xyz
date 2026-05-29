@@ -21,6 +21,7 @@ const SHEETS = [
   'UAE', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Bahrain', 'Oman',
   'Timor-Leste', 'Israel', 'Jordan', 'Lebanon', 'Iraq', 'Iran', 'Yemen',
   'USA', 'Canada', 'Mexico',
+  'Guatemala', 'Costa Rica', 'Panama',
   'Currency',
 ];
 
@@ -47,19 +48,46 @@ function jsonBundleResponse(bundle, extraHeaders) {
   });
 }
 
-async function tryServeKvBundle(req, key, proxyTag) {
+async function loadServeableKvBundle(key) {
   try {
     const cached = await kvGet(key);
-    if (!cached || req.method === 'HEAD') return null;
-    if (!isBundleServeable(cached, SHEETS)) return null;
-    const q = bundleSheetQuality(cached, SHEETS);
-    return jsonBundleResponse(cached, {
-      'X-PetrolPrice-Proxy': proxyTag,
-      'X-PetrolPrice-Bundle-Filled': `${q.filled}/${q.total}`,
-    });
+    if (!cached || !isBundleServeable(cached, SHEETS)) return null;
+    return cached;
   } catch (_) {
     return null;
   }
+}
+
+function serveKvBundle(req, bundle, proxyTag) {
+  if (req.method === 'HEAD') {
+    const q = bundleSheetQuality(bundle, SHEETS);
+    return new Response(null, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900',
+        'Vary': 'Accept-Encoding',
+        'X-PetrolPrice-Bundle-Filled': `${q.filled}/${q.total}`,
+        ...corsHeaders(),
+      },
+    });
+  }
+  const q = bundleSheetQuality(bundle, SHEETS);
+  return jsonBundleResponse(bundle, {
+    'X-PetrolPrice-Proxy': proxyTag,
+    'X-PetrolPrice-Bundle-Filled': `${q.filled}/${q.total}`,
+  });
+}
+
+/** Prefer fresh KV; fall back to last-known-good without a second round-trip. */
+async function tryServeKvBundle(req) {
+  const [fresh, last] = await Promise.all([
+    loadServeableKvBundle('prices:all'),
+    loadServeableKvBundle('prices:all:last'),
+  ]);
+  const bundle = fresh || last;
+  if (!bundle) return null;
+  return serveKvBundle(req, bundle, fresh ? 'dashboard-bundle-kv' : 'dashboard-bundle-kv-last');
 }
 
 async function storeBundleIfServeable(bundle) {
@@ -84,7 +112,7 @@ export default async function handler(req) {
     });
   }
 
-  const fromKv = await tryServeKvBundle(req, 'prices:all', 'dashboard-bundle-kv');
+  const fromKv = await tryServeKvBundle(req);
   if (fromKv) return fromKv;
 
   let bundle;
@@ -92,7 +120,7 @@ export default async function handler(req) {
     bundle = await fetchDashboardBundlePayload(SHEETS);
     await storeBundleIfServeable(bundle);
   } catch (_) {
-    const fromLast = await tryServeKvBundle(req, 'prices:all:last', 'dashboard-bundle-kv-last');
+    const fromLast = await tryServeKvBundle(req);
     if (fromLast) return fromLast;
 
     return new Response(JSON.stringify({ error: 'Upstream bundle fetch failed' }), {
@@ -106,8 +134,7 @@ export default async function handler(req) {
   }
 
   if (!isBundleServeable(bundle, SHEETS)) {
-    // Never make clients fall back to 45 per-sheet requests when we have a last-known-good snapshot.
-    const fromLast = await tryServeKvBundle(req, 'prices:all:last', 'dashboard-bundle-kv-last');
+    const fromLast = await tryServeKvBundle(req);
     if (fromLast) return fromLast;
 
     const q = bundleSheetQuality(bundle, SHEETS);

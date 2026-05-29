@@ -16,6 +16,7 @@ const SHEETS = [
   'UAE', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Bahrain', 'Oman',
   'Timor-Leste', 'Israel', 'Jordan', 'Lebanon', 'Iraq', 'Iran', 'Yemen',
   'USA', 'Canada', 'Mexico',
+  'Guatemala', 'Costa Rica', 'Panama',
   'Currency',
 ];
 
@@ -47,6 +48,9 @@ const COUNTRY_SHEET_TAB = {
   840: 'USA',
   124: 'Canada',
   484: 'Mexico',
+  320: 'Guatemala',
+  188: 'Costa Rica',
+  591: 'Panama',
   116: 'Cambodia',
   418: 'Laos',
   104: 'Myanmar',

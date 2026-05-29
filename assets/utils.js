@@ -113,8 +113,13 @@ function canonicalFuelHeader(h) {
   if (/^gasoline_90$/i.test(low)) return 'ron90';
   if (/^gasoline_95$/i.test(low)) return 'ron95';
   if (/^gasoline_98$/i.test(low)) return 'ron98';
-  /* Iraq national tab. */
-  if (/^regular$/i.test(low)) return 'ron92';
+  /* Standardized national tabs: Entry / Regular / Premium / Diesel (remapped below). */
+  if (/^entry$/i.test(low)) return 'entry';
+  if (/^regular$/i.test(low)) return 'regular';
+  if (/^premium$/i.test(low) && !/\bpetrol\b/i.test(raw) && !/\bdiesel\b/i.test(low)) return 'premium';
+  if (/^premium_plus$/i.test(low)) return 'premium_plus';
+  if (/^diesel_plus$/i.test(low)) return 'diesel_plus';
+  /* Iraq legacy tab (`regular`, `premium_95`, `super_98` without an `entry` column). */
   if (/^premium_95$/i.test(low)) return 'ron95';
   if (/^super_98$/i.test(low)) return 'ron98';
   /* Iran tiered pricing tab. */
@@ -141,13 +146,16 @@ function canonicalFuelHeader(h) {
 
 /** Canonical column keys that hold numeric fuel prices (not date/city/provider). */
 const FUEL_PRICE_HEADER_KEYS = new Set([
-  'ron91', 'ron92', 'ron95', 'ron98', 'diesel', 'gasoline', 'premium', 'gasoline_premium',
+  'entry', 'regular',
+  'ron91', 'ron90', 'ron92', 'ron95', 'ron96', 'ron97', 'ron98', 'diesel', 'gasoline', 'premium', 'gasoline_premium',
+  'premium_plus', 'diesel_plus',
+  'standard_petrol', 'premium_petrol',
   'vpower_gasoline', 'vpower_diesel',
   'pertalite', 'pertamax', 'pertamax_turbo', 'dexlite', 'pertamina_dex',
   'gasohol_91', 'gasohol_95', 'e20', 'e85',
   'kerosene',
   'gasoline_91', 'gasoline_95', 'gasoline_98', 'gasoline_90',
-  'ron91', 'ron90', 'midgrade', 'premium',
+  'midgrade',
   'ron95_v', 'ron95_iii', 'ron92_ii', 'diesel_euro5', 'diesel_euro2', 'premium_diesel',
 ]);
 
@@ -207,33 +215,182 @@ function normalizeSheetString(s) {
 }
 
 /**
- * Singapore / Hong Kong tabs use `entry`, `regular`, `premium`, `diesel`.
- * {@link canonicalFuelHeader} maps bare `regular` → `ron92` (USA/Iraq); remap to dashboard keys here.
- * Legacy tabs with direct `ron92` / `ron95` / `ron98` columns are unchanged when `entry` is absent.
+ * Copy standardized sheet columns (`entry` / `regular` / `premium` / extras) into the
+ * row keys the dashboard and API expect. `_remove` lists source columns to drop after copy.
+ * @param {Record<string, unknown>} row
+ * @param {Record<string, string|string[]>} map
  */
-function remapSingaporeHongKongFuelGrades(row) {
-  if (!row || typeof row !== 'object') return row;
-  if (row.entry === undefined) return row;
-
-  const entryVal = asNumSheetCell(row.entry);
-  const midVal = asNumSheetCell(row.regular) ?? asNumSheetCell(row.ron92);
-  const premVal = asNumSheetCell(row.premium) ?? asNumSheetCell(row.ron98);
+function remapFuelColumns(row, map) {
+  if (!row || typeof row !== 'object' || !map) return row;
   const out = { ...row };
-
-  delete out.entry;
-  delete out.regular;
-  delete out.premium;
-
-  if (entryVal != null) out.ron92 = entryVal;
-  else delete out.ron92;
-
-  if (midVal != null) out.ron95 = midVal;
-  else delete out.ron95;
-
-  if (premVal != null) out.ron98 = premVal;
-  else delete out.ron98;
-
+  for (const [from, to] of Object.entries(map)) {
+    if (from === '_remove') continue;
+    if (!to) continue;
+    const targets = Array.isArray(to) ? to : [to];
+    const raw = out[from];
+    const num = asNumSheetCell(raw);
+    if (num == null && (raw == null || String(raw).trim() === '')) continue;
+    for (const t of targets) {
+      out[t] = num != null ? num : raw;
+    }
+  }
+  const remove = map._remove;
+  if (Array.isArray(remove)) {
+    for (const k of remove) delete out[k];
+  }
   return out;
+}
+
+/** Default Entry → RON92-class, Regular → RON95-class, Premium → RON98-class. */
+const STANDARD_FUEL_COLUMN_MAP = Object.freeze({
+  entry: 'ron92',
+  regular: 'ron95',
+  premium: 'ron98',
+  _remove: ['entry', 'regular', 'premium'],
+});
+
+/** Gulf tabs: entry band maps to RON91, not RON92. */
+const GULF_FUEL_COLUMN_MAP = Object.freeze({
+  entry: 'ron91',
+  regular: 'ron95',
+  premium: 'ron98',
+  _remove: ['entry', 'regular', 'premium'],
+});
+
+/**
+ * Per-tab mapping from standardized Google Sheet headings to internal price keys.
+ * @param {string} url
+ * @returns {Record<string, string|string[]>|null}
+ */
+function fuelColumnMapForSheetUrl(url) {
+  if (!url || url.includes('sheet=Currency')) return null;
+  if (url.includes('sheet=USA') || url.includes('sheet=Canada') || url.includes('sheet=Mexico')) {
+    return null;
+  }
+  if (url.includes('Hong%20Kong') || url.includes('sheet=Hong%20Kong') || url.includes('sheet=Hong Kong')) {
+    return {
+      regular: 'standard_petrol',
+      premium: 'premium_petrol',
+      _remove: ['regular', 'premium'],
+    };
+  }
+  if (url.includes('sheet=Japan')) {
+    return { entry: 'ron90', premium: 'ron96', _remove: ['entry', 'premium'] };
+  }
+  if (url.includes('sheet=South%20Korea')) {
+    return { entry: 'ron92', _remove: ['entry'] };
+  }
+  if (url.includes('sheet=Indonesia')) {
+    return {
+      entry: 'ron92',
+      regular: 'ron95',
+      premium: 'ron98',
+      diesel_plus: 'premium_diesel',
+      _remove: ['entry', 'regular', 'premium', 'diesel_plus'],
+    };
+  }
+  if (url.includes('sheet=Thailand')) {
+    return {
+      entry: 'gasohol_91',
+      regular: 'gasohol_95',
+      premium: 'e85',
+      _remove: ['entry', 'regular', 'premium'],
+    };
+  }
+  if (url.includes('sheet=Vietnam')) {
+    return {
+      entry: 'ron92_ii',
+      regular: 'ron95_v',
+      premium: 'ron95_iii',
+      diesel: 'diesel_euro5',
+      diesel_plus: 'diesel_euro2',
+      _remove: ['entry', 'regular', 'premium'],
+    };
+  }
+  if (url.includes('sheet=Brunei')) {
+    return {
+      regular: 'gasoline',
+      premium: 'gasoline_premium',
+      premium_plus: 'vpower_gasoline',
+      diesel: 'diesel',
+      diesel_plus: 'vpower_diesel',
+      _remove: ['regular', 'premium', 'premium_plus'],
+    };
+  }
+  if (url.includes('sheet=Philippines')) {
+    return { entry: 'ron91', regular: 'ron95', _remove: ['entry', 'regular'] };
+  }
+  if (url.includes('sheet=Laos')) {
+    return { entry: 'gasoline_91', regular: 'gasoline_95', _remove: ['entry', 'regular'] };
+  }
+  if (url.includes('sheet=Myanmar')) {
+    return {
+      entry: 'ron92',
+      regular: 'ron95',
+      diesel_plus: 'premium_diesel',
+      _remove: ['entry', 'regular'],
+    };
+  }
+  if (url.includes('sheet=Israel')) {
+    return { regular: 'ron95', _remove: ['regular'] };
+  }
+  if (url.includes('sheet=Lebanon')) {
+    return { regular: 'ron95', premium: 'ron98', _remove: ['regular', 'premium'] };
+  }
+  if (url.includes('sheet=Bangladesh')) {
+    return { regular: 'ron95', _remove: ['regular'] };
+  }
+  if (
+    url.includes('sheet=UAE') ||
+    url.includes('sheet=Saudi%20Arabia') ||
+    url.includes('sheet=Kuwait') ||
+    url.includes('sheet=Bahrain') ||
+    url.includes('sheet=Oman') ||
+    url.includes('sheet=Qatar')
+  ) {
+    return GULF_FUEL_COLUMN_MAP;
+  }
+  if (
+    url.includes('sheet=Pakistan') ||
+    url.includes('sheet=Sri%20Lanka') ||
+    url.includes('sheet=Nepal') ||
+    url.includes('sheet=Timor-Leste') ||
+    url.includes('sheet=Bhutan') ||
+    url.includes('sheet=Maldives') ||
+    url.includes('sheet=Afghanistan') ||
+    url.includes('sheet=Kazakhstan') ||
+    url.includes('sheet=Uzbekistan') ||
+    url.includes('sheet=Kyrgyzstan') ||
+    url.includes('sheet=Tajikistan') ||
+    url.includes('sheet=Yemen') ||
+    url.includes('sheet=Cambodia')
+  ) {
+    return { entry: 'ron92', _remove: ['entry'] };
+  }
+  return STANDARD_FUEL_COLUMN_MAP;
+}
+
+function applySheetFuelColumnRemap(rows, url) {
+  if (!rows || !rows.length) return rows;
+  if (url && url.includes('sheet=Iraq')) {
+    const hasEntry = rows.some((r) => r && r.entry !== undefined);
+    const iraqMap = hasEntry
+      ? STANDARD_FUEL_COLUMN_MAP
+      : { regular: 'ron92', _remove: ['regular'] };
+    return rows.map((r) => remapFuelColumns(r, iraqMap));
+  }
+  const map = fuelColumnMapForSheetUrl(url);
+  if (!map) return rows;
+  if (map === STANDARD_FUEL_COLUMN_MAP) {
+    const hasEntry = rows.some((r) => r && r.entry !== undefined);
+    if (!hasEntry) return rows;
+  }
+  return rows.map((r) => remapFuelColumns(r, map));
+}
+
+/** @deprecated Use {@link applySheetFuelColumnRemap}; kept as alias for tests. */
+function remapSingaporeHongKongFuelGrades(row) {
+  return remapFuelColumns(row, STANDARD_FUEL_COLUMN_MAP);
 }
 
 /**
@@ -286,7 +443,7 @@ function normalizeCanadaSheetRows(rows) {
     const d = normalizeSheetString(r.date);
     const prov = normalizeSheetString(r.province);
     if (!d || !prov) continue;
-    const reg = asNumSheetCell(r.regular);
+    const reg = asNumSheetCell(r.entry ?? r.regular);
     const prem = asNumSheetCell(r.premium);
     const die = asNumSheetCell(r.diesel);
     if (reg == null && prem == null && die == null) continue;
@@ -337,13 +494,19 @@ function normalizeUsaSheetRows(rows) {
     const d = normalizeSheetString(r.date);
     const st = normalizeSheetString(r.state);
     if (!d || !st) continue;
+    const mapped = remapFuelColumns(r, {
+      entry: 'ron92',
+      regular: 'midgrade',
+      premium: 'premium',
+      _remove: ['entry', 'regular'],
+    });
     /** @type {Record<string, unknown>} */
-    const row = { ...r, date: d, state: st };
+    const row = { ...mapped, date: d, state: st };
     let hasPrice = false;
     for (const k of keys) {
-      const galVal = asNumSheetCell(r[k]);
-      if (galVal == null) continue;
-      row[k] = galVal / gal;
+      const rawVal = asNumSheetCell(row[k]);
+      if (rawVal == null) continue;
+      row[k] = rawVal / gal;
       hasPrice = true;
     }
     if (hasPrice) out.push(row);
@@ -404,7 +567,7 @@ function normalizeIndiaSheetRows(rows) {
       const d = normalizeSheetString(r.date);
       if (!d) continue;
       const reg = indiaSheetRegionName(r);
-      const ron92 = asNumSheetCell(r.ron92);
+      const ron92 = asNumSheetCell(r.ron92 ?? r.entry);
       const diesel = asNumSheetCell(r.diesel);
       const ron = ron92 != null && Number.isFinite(ron92) ? ron92 : null;
       const die = diesel != null && Number.isFinite(diesel) ? diesel : null;
@@ -920,11 +1083,11 @@ function malaysiaRegionFromLngLat(lon, lat) {
 
 /**
  * Returns the nearest Indonesian city name to given coordinates.
- * Falls back to 'Jakarta Pusat'. Requires ID_CITY_LONLAT from config.js.
+ * Falls back to 'Jakarta'. Requires ID_CITY_LONLAT from config.js.
  */
 function indonesiaCityFromLngLat(lon, lat) {
-  if (!Number.isFinite(lon) || !Number.isFinite(lat)) return 'Jakarta Pusat';
-  let best = 'Jakarta Pusat';
+  if (!Number.isFinite(lon) || !Number.isFinite(lat)) return 'Jakarta';
+  let best = 'Jakarta';
   let bestD = Infinity;
   for (const [city, ll] of Object.entries(ID_CITY_LONLAT)) {
     const dx = lon - ll[0];
@@ -2029,6 +2192,15 @@ async function ensureSheetRows(url) {
       }
     } else {
       rows = parseCSV(text, { headerRowIndex: headerIdx });
+    }
+
+    if (
+      !url.includes('sheet=Currency') &&
+      !url.includes('sheet=USA') &&
+      !url.includes('sheet=Canada') &&
+      !url.includes('sheet=Mexico')
+    ) {
+      rows = applySheetFuelColumnRemap(rows, url);
     }
 
     if (url.includes('sheet=Singapore') || url.includes('Hong%20Kong')) {
