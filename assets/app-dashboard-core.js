@@ -5737,21 +5737,22 @@ function dashboardFuelMetaForRow(row, preset) {
     if (p === 'diesel') return { key: 'diesel', sym: 'GTQ', dec: 2 };
     if (p === 'premium') return { key: 'ron98', sym: 'GTQ', dec: 2 };
     if (p === 'entry') return { key: 'ron92', sym: 'GTQ', dec: 2 };
-    if (p === 'mid') return { key: '__none__', sym: 'GTQ', dec: 2 };
+    /* Regular tab: entry column only (no separate mid tier). */
+    if (p === 'mid') return { key: 'ron92', sym: 'GTQ', dec: 2 };
     return { key: 'ron92', sym: 'GTQ', dec: 2 };
   }
   if (cid === 188) {
     if (p === 'diesel') return { key: 'diesel', sym: 'CRC', dec: 0 };
     if (p === 'premium') return { key: 'ron98', sym: 'CRC', dec: 0 };
     if (p === 'entry') return { key: 'ron92', sym: 'CRC', dec: 0 };
-    if (p === 'mid') return { key: '__none__', sym: 'CRC', dec: 0 };
+    if (p === 'mid') return { key: 'ron92', sym: 'CRC', dec: 0 };
     return { key: 'ron92', sym: 'CRC', dec: 0 };
   }
   if (cid === 591) {
     if (p === 'diesel') return { key: 'diesel', sym: 'PAB', dec: 2 };
     if (p === 'premium') return { key: 'ron98', sym: 'PAB', dec: 2 };
     if (p === 'entry') return { key: 'ron92', sym: 'PAB', dec: 2 };
-    if (p === 'mid') return { key: '__none__', sym: 'PAB', dec: 2 };
+    if (p === 'mid') return { key: 'ron92', sym: 'PAB', dec: 2 };
     return { key: 'ron92', sym: 'PAB', dec: 2 };
   }
   if (cid === 344) {
