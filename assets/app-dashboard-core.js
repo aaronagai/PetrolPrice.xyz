@@ -100,11 +100,14 @@ window.__ppxWireSearchPullSheetInsetLayout = ppxWireSearchPullSheetInsetLayout;
    utils.js implementation. */
 
 var _dashboardTbodyRenderGen = 0;
-/** First N rows painted synchronously to satisfy LCP. Lowered from 12 → 8:
-    the LCP element is only the first row's text, and 8 still keeps the table
-    visibly populated above-the-fold while shaving ~30 ms of sync DOM build
-    on Moto G-class hardware. */
-var DASHBOARD_LCP_FIRST_ROWS = 8;
+/** First N rows painted synchronously to satisfy LCP — match `--ppx-dsh-visible-rows`
+    (10 mobile / 15 desktop) so replacing skeleton rows does not collapse table height. */
+function dashboardLcpFirstRows() {
+  try {
+    if (window.matchMedia('(min-width: 640px)').matches) return 15;
+  } catch (_) {}
+  return 10;
+}
 var DASHBOARD_TBODY_ROW_CHUNK = 24;
 var _dashboardWarmPromise = null;
 var _dashboardWarmFullPromise = null;
@@ -1202,6 +1205,14 @@ function dashboardDetailHeights() {
   return { quarter, half, expanded };
 }
 
+/** Country filter sheet uses the same expanded height as the row-detail “country card”. */
+function dashboardCountrySheetSyncHeight() {
+  const sheet = document.getElementById('app-dashboard-country-sheet');
+  if (!sheet || sheet.hidden) return;
+  const { expanded } = dashboardDetailHeights();
+  sheet.style.setProperty('--dashboard-country-sheet-h', `${expanded}px`);
+}
+
 let _dashboardDetailChart = null;
 let _dashboardDetailChartJsPromise = null;
 let _dashboardDetailRenderEpoch = 0;
@@ -2095,6 +2106,7 @@ function dashboardDetailSetSnap(i, panel, sheet, opts) {
 }
 
 function dashboardDetailOnViewportResize() {
+  dashboardCountrySheetSyncHeight();
   const sheet = document.getElementById('app-dashboard-detail-sheet');
   if (!sheet || sheet.hidden) return;
   const panel = sheet.querySelector('.app-dashboard-detail-sheet-panel');
@@ -2992,6 +3004,7 @@ function wireAppDashboardCountryFilter() {
     sheet.hidden = false;
     sheet.setAttribute('aria-hidden', 'false');
     trigger.setAttribute('aria-expanded', 'true');
+    dashboardCountrySheetSyncHeight();
     syncDashboardCountrySheetSearchFilter();
     dashboardSheetsSyncBodyScroll();
     if (searchInput) {
@@ -3040,6 +3053,9 @@ function wireAppDashboardCountryFilter() {
       closeMenu();
     });
   }
+
+  window.addEventListener('resize', dashboardCountrySheetSyncHeight);
+  window.visualViewport?.addEventListener('resize', dashboardCountrySheetSyncHeight);
 
   if (searchInput) {
     searchInput.addEventListener('input', function () {
@@ -4325,10 +4341,7 @@ function syncDashboardCardsCarouselVisibility() {
 var _dashboardCarouselRenderQueued = false;
 
 /** Defer highlight carousel updates until after the prices table has painted (LCP priority).
-    Increased timeout 1200 → 2500 ms: the carousel is below the inline search
-    + toolbar and rarely visible above-the-fold on mobile, so giving the main
-    thread more headroom keeps it out of the TBT measurement window when the
-    browser is otherwise idle. */
+    Idle timeout 4000 ms keeps carousel work out of the TBT window on mobile. */
 function scheduleDashboardCarouselRender() {
   if (_dashboardCarouselRenderQueued) return;
   _dashboardCarouselRenderQueued = true;
@@ -4339,7 +4352,7 @@ function scheduleDashboardCarouselRender() {
     } catch (_) {}
   };
   if (typeof window.requestIdleCallback === 'function') {
-    window.requestIdleCallback(run, { timeout: 2500 });
+    window.requestIdleCallback(run, { timeout: 4000 });
   } else {
     requestAnimationFrame(function () {
       requestAnimationFrame(run);
@@ -5329,7 +5342,7 @@ async function renderAppDashboardTbody() {
     return tr;
   }
 
-  const lcpEnd = Math.min(enriched.length, DASHBOARD_LCP_FIRST_ROWS);
+  const lcpEnd = Math.min(enriched.length, dashboardLcpFirstRows());
   const fragLcp = document.createDocumentFragment();
   for (let displayIdx = 0; displayIdx < lcpEnd; displayIdx++) {
     if (renderGen !== _dashboardTbodyRenderGen) return;

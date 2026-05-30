@@ -39,18 +39,14 @@
     })();
   </script>
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" /></noscript>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" /></noscript>
-  <link rel="preload" href="/assets/shared.min.css?v=266" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=350" as="style" />
+  <link rel="preload" href="/assets/shared.min.css?v=267" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=351" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
       color-scheme: light dark;
+      --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-wordmark: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       --ppx-bg: #f1f1f0;
       --ppx-fg: #0f0f0f;
       --ppx-muted: rgba(0, 0, 0, 0.55);
@@ -104,6 +100,14 @@
         --ppx-dsh-carousel-reserved-h: 176px;
         --ppx-dsh-row-min-h: 50px;
       }
+      .app-dashboard {
+        --ppx-dsh-fs-table: 0.8125rem;
+        --ppx-dsh-fs-th: 0.6875rem;
+        --ppx-dsh-fs-rank: 0.6875rem;
+        --ppx-dsh-fs-period: 0.75rem;
+        --ppx-dsh-fs-toolbar: 0.875rem;
+        --ppx-dsh-fs-fuel-tab: 1rem;
+      }
     }
     html, body {
       margin: 0;
@@ -114,6 +118,14 @@
       -webkit-font-smoothing: antialiased;
     }
     body.ppx-shell--dashboard { background: var(--ppx-dashboard-canvas); }
+    .app-dashboard {
+      --ppx-dsh-fs-table: 1rem;
+      --ppx-dsh-fs-th: 0.8125rem;
+      --ppx-dsh-fs-rank: 0.875rem;
+      --ppx-dsh-fs-period: 0.875rem;
+      --ppx-dsh-fs-toolbar: 1rem;
+      --ppx-dsh-fs-fuel-tab: 1.0625rem;
+    }
     .ppx-shell { min-height: 100dvh; }
     .app-dashboard-top {
       padding: var(--ppx-header-top-pad) var(--ppx-dsh-page-inset) 16px;
@@ -128,7 +140,7 @@
       font-size: var(--header-lockup-font-size);
       font-weight: 600;
       line-height: 1;
-      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
+      font-family: var(--font-wordmark, system-ui, sans-serif);
     }
     .app-dashboard-brand .site-wordmark-logo {
       width: var(--header-lockup-logo-height);
@@ -228,9 +240,6 @@
     }
     .app-dashboard-table-outer {
       margin: 0 var(--ppx-dsh-page-inset);
-      min-height: 0;
-    }
-    .app-dashboard-table-outer:has(.app-dashboard-row--skeleton) {
       min-height: var(--ppx-dsh-table-outer-min-h);
     }
     .app-dashboard-table {
@@ -238,7 +247,8 @@
       table-layout: fixed;
       border-collapse: separate;
       border-spacing: 0;
-      font-size: 1rem;
+      font-size: var(--ppx-dsh-fs-table, 1rem);
+      font-family: var(--font);
     }
     .app-dashboard-th {
       padding: 6px 3px;
@@ -390,8 +400,8 @@
       body { font-size: 14px; }
     }
   </style>
-  <link rel="stylesheet" href="assets/shared.min.css?v=266" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/shared.min.css?v=266" /></noscript>
+  <link rel="stylesheet" href="assets/shared.min.css?v=267" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/shared.min.css?v=267" /></noscript>
   <link
     rel="stylesheet"
     href="assets/vendor/flag-icons/css/flag-icons.min.css"
@@ -399,12 +409,17 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=350" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=350" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=351" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=351" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.addEventListener('load', function () {
+      var s = document.createElement('script');
+      s.src = '/_vercel/insights/script.js';
+      s.defer = true;
+      document.head.appendChild(s);
+    }, { once: true });
   </script>
-  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="ppx-shell ppx-shell--dashboard">
   <div class="app-dashboard app-dashboard--page" id="app-dashboard" aria-hidden="false">
@@ -657,11 +672,6 @@
             <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:46%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
             <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:52%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
             <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:68%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
-            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:44%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
-            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:57%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
-            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:61%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
-            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:49%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
-            <tr class="app-dashboard-row app-dashboard-row--skeleton" aria-hidden="true"><td class="app-dashboard-td app-dashboard-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-dashboard-td app-dashboard-td--name"><div class="app-dashboard-region-cell"><span class="app-dashboard-flag app-dashboard-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:66%"></span></div></td><td class="app-dashboard-td app-dashboard-td--price"><span class="ppx-skel-bar"></span></td><td class="app-dashboard-td app-dashboard-td--chg"><span class="ppx-skel-bar"></span></td></tr>
           </tbody>
         </table>
       </div>
@@ -1110,8 +1120,8 @@
     })();
   </script>
   <script defer src="assets/config.min.js?v=sheet-1lMorb5F-markets22-ca"></script>
-  <script defer src="assets/utils.min.js?v=285"></script>
-  <script defer src="assets/app-dashboard-core.min.js?v=286"></script>
+  <script defer src="assets/utils.min.js?v=286"></script>
+  <script defer src="assets/app-dashboard-core.min.js?v=country-sheet-h-288"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
       void (async function () {

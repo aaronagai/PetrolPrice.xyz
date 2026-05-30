@@ -1600,6 +1600,14 @@
     .app-dashboard-country-sheet-list{
       padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     }
+    /* Match row-detail country card height (expanded pull-up, not the short 72vh cap). */
+    .app-dashboard-country-sheet .app-dashboard-country-sheet-panel.app-dashboard-bottom-sheet-panel{
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: var(--dashboard-country-sheet-h, min(72vh, 560px));
+      max-height: calc(100dvh - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    }
     .app-dashboard-fuel-option{
       display: flex;
       align-items: center;
@@ -2390,7 +2398,7 @@
     }
     .app-dashboard-table-outer{
       margin: 0 var(--ppx-dsh-page-inset);
-      min-height: 0;
+      min-height: var(--ppx-dsh-table-outer-min-h);
       /* `overflow: hidden` breaks `position: sticky` on thead in many browsers */
       overflow: visible;
       max-width: 100%;
@@ -2399,10 +2407,6 @@
       background: transparent;
       box-shadow: none;
       box-sizing: border-box;
-    }
-    /* CLS reserve while skeleton rows paint; shrink to content once data rows replace them. */
-    .app-dashboard-table-outer:has(.app-dashboard-row--skeleton){
-      min-height: var(--ppx-dsh-table-outer-min-h);
     }
     /* "Near You" mini-table sits between the highlight carousel and the search bar.
        Reuses .app-dashboard-table cell rules; this just scopes the heading + spacing
