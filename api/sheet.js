@@ -75,6 +75,7 @@ const ALLOWED_SHEETS = new Set([
   'Guatemala',
   'Costa Rica',
   'Panama',
+  'Australia',
   'Currency',
   'Overviews',
 ]);
@@ -129,6 +130,7 @@ const SHEET_TO_COUNTRY_ID = {
   Guatemala: 320,
   'Costa Rica': 188,
   Panama: 591,
+  Australia: 801,
 };
 
 const SHEET_ID_RE = /^[A-Za-z0-9_-]{20,80}$/;

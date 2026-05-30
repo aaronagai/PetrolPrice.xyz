@@ -604,6 +604,14 @@ function buildDashboardStaticRegionsList() {
       label: `Australia - ${COUNTRIES[802].name}`,
     });
   }
+  if (COUNTRIES[801]) {
+    rows.push({
+      countryId: 801,
+      searchGroupId: 36,
+      label: `${COUNTRIES[801].name} - National`,
+      auState: '',
+    });
+  }
   rows.push({ countryId: 704, label: `${vnName} - National`, vnArea: '' });
   rows.push({ countryId: 116, label: `${COUNTRIES[116].name} - National` });
   rows.push({ countryId: 104, label: `${COUNTRIES[104].name} - National`, mmRegion: '' });
@@ -648,7 +656,7 @@ function buildDashboardStaticRegionsList() {
 /** Replace national fallbacks with sheet-derived sub-regions when cache rows are available. */
 function applySheetDerivedSearchRegions(rows, caches) {
   const vnName = (COUNTRIES[704] && COUNTRIES[704].name) || 'Vietnam';
-  const dynamicIds = new Set([704, 104, 702, 344, 356, 840, 124, 484, 360]);
+  const dynamicIds = new Set([704, 104, 702, 344, 356, 840, 124, 484, 360, 801]);
   const kept = rows.filter((r) => !dynamicIds.has(+r.countryId));
   const dynamic = [];
   const vnRows = caches && caches.vnRows ? caches.vnRows : [];
@@ -660,6 +668,7 @@ function applySheetDerivedSearchRegions(rows, caches) {
   const usRows = caches && caches.usRows ? caches.usRows : [];
   const caRows = caches && caches.caRows ? caches.caRows : [];
   const mxRows = caches && caches.mxRows ? caches.mxRows : [];
+  const auRows = caches && caches.auRows ? caches.auRows : [];
 
   const vnAreas = [...new Set(vnRows.map((r) => canonVietnamAreaKey(r.area)).filter(Boolean))].sort((a, b) =>
     a.localeCompare(b),
@@ -754,6 +763,29 @@ function applySheetDerivedSearchRegions(rows, caches) {
       });
     } else {
       dynamic.push({ countryId: 484, label: `${COUNTRIES[484].name} - National`, mxState: '' });
+    }
+  }
+
+  if (COUNTRIES[801]) {
+    const auStates = [...new Set(auRows.map((r) => normalizeSheetString(r.auState)).filter(Boolean))].sort(
+      (a, b) => a.localeCompare(b),
+    );
+    if (auStates.length) {
+      auStates.forEach((st) => {
+        dynamic.push({
+          countryId: 801,
+          searchGroupId: 36,
+          label: `${COUNTRIES[801].name} - ${st}`,
+          auState: st,
+        });
+      });
+    } else {
+      dynamic.push({
+        countryId: 801,
+        searchGroupId: 36,
+        label: `${COUNTRIES[801].name} - National`,
+        auState: '',
+      });
     }
   }
 
@@ -1525,7 +1557,7 @@ const DASHBOARD_DETAIL_CHART_CCY = {
   104: 'MMK', 704: 'VND', 418: 'LAK', 344: 'HKD', 156: 'CNY', 158: 'TWD', 392: 'JPY',
   410: 'KRW', 356: 'INR', 496: 'MNT', 586: 'PKR', 50: 'BDT', 144: 'LKR', 524: 'NPR',
   64: 'BTN', 462: 'MVR', 4: 'AFN', 398: 'KZT', 860: 'UZS', 762: 'TJS', 795: 'TMT',
-  784: 'AED', 682: 'SAR', 634: 'QAR', 414: 'KWD', 48: 'BHD', 512: 'OMR', 802: 'AUD',
+  784: 'AED', 682: 'SAR', 634: 'QAR', 414: 'KWD', 48: 'BHD', 512: 'OMR', 801: 'AUD', 802: 'AUD',
   626: 'USD', 376: 'ILS', 400: 'JOD', 422: 'LBP', 368: 'IQD', 364: 'IRR', 887: 'YER',
   840: 'USD', 124: 'CAD', 484: 'MXN', 320: 'GTQ', 188: 'CRC', 591: 'PAB',
 };
@@ -2266,6 +2298,7 @@ const DASHBOARD_COUNTRY_FLAG_ISO2 = {
   116: 'kh',
   418: 'la',
   104: 'mm',
+  801: 'au',
   802: 'au',
   344: 'hk',
   356: 'in',
@@ -2496,14 +2529,14 @@ function wireAppDashboardColumnHeaders() {
  * Selecting a group id should match any row whose `countryId` is in the associated list.
  * 36 (Australia) groups Victoria (802).
  */
-const DASHBOARD_COUNTRY_GROUPS = Object.freeze({ 36: Object.freeze([802]) });
+const DASHBOARD_COUNTRY_GROUPS = Object.freeze({ 36: Object.freeze([801, 802]) });
 
 /**
  * Country ids that exist in data/config but should NOT appear as standalone options in
  * the dashboard country filter (they're surfaced through a group entry instead).
  * 802 (Victoria) rolls up under 36 (Australia).
  */
-const DASHBOARD_COUNTRY_HIDDEN_FROM_FILTER = Object.freeze(new Set([802]));
+const DASHBOARD_COUNTRY_HIDDEN_FROM_FILTER = Object.freeze(new Set([801, 802]));
 
 function isDashboardSelectableCountryId(id) {
   if (!Number.isFinite(id)) return false;
@@ -3442,6 +3475,10 @@ function dashboardPersistRowSelectionForApp(row) {
       if (row.mxState) localStorage.setItem('terminal_mx_state', String(row.mxState));
       else localStorage.removeItem('terminal_mx_state');
     }
+    if (cid === 801) {
+      if (row.auState) localStorage.setItem('terminal_au_state', String(row.auState));
+      else localStorage.removeItem('terminal_au_state');
+    }
   } catch (_) {}
 }
 
@@ -3539,6 +3576,7 @@ function dashboardRowRegionTag(row) {
     row.usState ||
     row.caProvince ||
     row.mxState ||
+    row.auState ||
     ''
   );
 }
@@ -3633,6 +3671,7 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
         r.usState ||
         r.caProvince ||
         r.mxState ||
+        r.auState ||
         '';
       const key = `${r.countryId}|${regionTag}|${e.priceKey}`;
       if (seen.has(key)) return false;
@@ -3651,24 +3690,9 @@ function buildDashboardEnrichedVisibleRows(searchNorm) {
   return enriched;
 }
 
-/** Sort Near You country table: region name, then fuel tier (BUDI95 → Entry → Regular → …). */
-const DASHBOARD_NEAR_TABLE_PRESET_ORDER = Object.freeze({
-  my_budi95: 0,
-  entry: 1,
-  mid: 2,
-  premium: 3,
-  diesel: 4,
-  premium_diesel: 5,
-});
-
+/** Sort single-country market lists: cheapest → most expensive (USD spot). */
 function dashboardNearTableRowSortCompare(a, b) {
-  const ra = String(a.displayRegion || '');
-  const rb = String(b.displayRegion || '');
-  if (ra !== rb) return ra.localeCompare(rb);
-  const pa = DASHBOARD_NEAR_TABLE_PRESET_ORDER[a.preset] ?? 99;
-  const pb = DASHBOARD_NEAR_TABLE_PRESET_ORDER[b.preset] ?? 99;
-  if (pa !== pb) return pa - pb;
-  return a.originalIndex - b.originalIndex;
+  return compareDashboardSortRows(a, b, 'price_low');
 }
 
 var _countryAllFuelRowsMemos = Object.create(null);
@@ -5269,17 +5293,19 @@ async function renderAppDashboardTbody() {
       ? (DASHBOARD_FUEL_STATUS_LABELS[fuelPresets[0]] || DASHBOARD_FUEL_DISPLAY_LABELS[fuelPresets[0]] || '')
       : `${fuelPresets.length} types`;
   const sortMode = getDashboardSortMode();
-  const sortLabel = DASHBOARD_SORT_STATUS_LABELS[sortMode] || '';
   const countryStatus =
     countryFilterIds == null || !countryFilterIds.length
       ? 'all countries'
       : countryFilterIds.length === 1
         ? `${dashboardCountryName(countryFilterIds[0])} only`
         : `${countryFilterIds.length} countries`;
+  const effectiveSortMode =
+    countryFilterIds != null && countryFilterIds.length === 1 ? 'price_low' : sortMode;
+  const sortLabel = DASHBOARD_SORT_STATUS_LABELS[effectiveSortMode] || '';
 
   const period = getDashboardPeriodKey();
   let enriched = buildDashboardEnrichedVisibleRows(regionSearchNorm);
-  enriched.sort((a, b) => compareDashboardSortRows(a, b, sortMode));
+  enriched.sort((a, b) => compareDashboardSortRows(a, b, effectiveSortMode));
 
   function appendDashboardTbodyRow(frag, item, displayIdx) {
     const { row, st, displayCountry, displayRegion, displayLabel } = item;
@@ -5464,6 +5490,7 @@ function dashboardPriceMetaForRow(row) {
   if (cid === 840) return { key: 'midgrade', sym: 'USD', dec: 3 };
   if (cid === 124) return { key: 'ron92', sym: 'CAD', dec: 2 };
   if (cid === 484) return { key: 'ron92', sym: 'MXN', dec: 2 };
+  if (cid === 801) return { key: 'ron95', sym: 'AUD', dec: 2 };
   if (cid === 320) return { key: 'ron92', sym: 'GTQ', dec: 2 };
   if (cid === 188) return { key: 'ron92', sym: 'CRC', dec: 0 };
   if (cid === 591) return { key: 'ron92', sym: 'PAB', dec: 2 };
@@ -5746,6 +5773,13 @@ function dashboardFuelMetaForRow(row, preset) {
     if (p === 'mid') return { key: '__none__', sym: 'MXN', dec: 2 };
     return { key: 'ron92', sym: 'MXN', dec: 2 };
   }
+  if (cid === 801) {
+    if (p === 'diesel') return { key: 'diesel', sym: 'AUD', dec: 2 };
+    if (p === 'premium') return { key: 'ron98', sym: 'AUD', dec: 2 };
+    if (p === 'entry') return { key: '__none__', sym: 'AUD', dec: 2 };
+    if (p === 'mid') return { key: 'ron95', sym: 'AUD', dec: 2 };
+    return { key: 'ron95', sym: 'AUD', dec: 2 };
+  }
   if (cid === 320) {
     if (p === 'diesel') return { key: 'diesel', sym: 'GTQ', dec: 2 };
     if (p === 'premium') return { key: 'ron98', sym: 'GTQ', dec: 2 };
@@ -6006,6 +6040,14 @@ function dashboardFuelTypeShortLabel(priceKey, countryId) {
     };
     if (Object.prototype.hasOwnProperty.call(mx, k)) return mx[k];
   }
+  if (cid === 801) {
+    const au = {
+      ron95: 'Regular',
+      ron98: 'Premium',
+      diesel: 'Diesel',
+    };
+    if (Object.prototype.hasOwnProperty.call(au, k)) return au[k];
+  }
   if (cid === 320 || cid === 188 || cid === 591) {
     const ca = {
       ron92: 'Entry',
@@ -6024,7 +6066,7 @@ function dashboardFuelTypeShortLabel(priceKey, countryId) {
     };
     if (Object.prototype.hasOwnProperty.call(id, k)) return id[k];
   }
-  if ((cid === 801 || cid === 802) && typeof VIC_FUELS !== 'undefined') {
+  if (cid === 802 && typeof VIC_FUELS !== 'undefined') {
     for (let i = 0; i < VIC_FUELS.length; i++) {
       const f = VIC_FUELS[i];
       if (f && f.key === k) return f.label;
@@ -6083,6 +6125,10 @@ function dashboardRegionOrProviderPart(row) {
   }
   if (cid === 484) {
     const s = row.mxState != null && String(row.mxState).trim();
+    return s || 'National';
+  }
+  if (cid === 801) {
+    const s = row.auState != null && String(row.auState).trim();
     return s || 'National';
   }
   if (cid === 704) {
@@ -6355,6 +6401,12 @@ function dashboardFilterSeries(row, c) {
     if (want) r = r.filter((x) => normalizeSheetString(x.mxState) === want);
     return sortRowsByDate(r);
   }
+  if (cid === 801) {
+    let r = c.auRows || [];
+    const want = normalizeSheetString(row.auState || '');
+    if (want) r = r.filter((x) => normalizeSheetString(x.auState) === want);
+    return sortRowsByDate(r);
+  }
   if (cid === 320) return sortRowsByDate(c.gtRows || []);
   if (cid === 188) return sortRowsByDate(c.crRows || []);
   if (cid === 591) return sortRowsByDate(c.paRows || []);
@@ -6514,6 +6566,7 @@ function dashboardEmptyCaches() {
     usRows: [],
     caRows: [],
     mxRows: [],
+    auRows: [],
     gtRows: [],
     crRows: [],
     paRows: [],
@@ -6579,6 +6632,7 @@ function getDashboardCacheLoaders() {
     { key: 'usRows', load: function () { return dashboardSheetRowsCatch(US_SHEET_URL); } },
     { key: 'caRows', load: function () { return dashboardSheetRowsCatch(CA_SHEET_URL); } },
     { key: 'mxRows', load: function () { return dashboardSheetRowsCatch(MX_SHEET_URL); } },
+    { key: 'auRows', load: function () { return dashboardSheetRowsCatch(AU_SHEET_URL); } },
     {
       key: 'gtRows',
       load: function () {
@@ -6660,6 +6714,7 @@ function kickDashboardPhase1SheetPrefetches() {
     'UAE',
     'USA',
     'Canada',
+    'Australia',
   ];
   tabs.forEach(function (tab) {
     try {

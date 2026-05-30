@@ -17,6 +17,7 @@ const SHEETS = [
   'Timor-Leste', 'Israel', 'Jordan', 'Lebanon', 'Iraq', 'Iran', 'Yemen',
   'USA', 'Canada', 'Mexico',
   'Guatemala', 'Costa Rica', 'Panama',
+  'Australia',
   'Currency',
 ];
 
@@ -51,6 +52,7 @@ const COUNTRY_SHEET_TAB = {
   320: 'Guatemala',
   188: 'Costa Rica',
   591: 'Panama',
+  801: 'Australia',
   116: 'Cambodia',
   418: 'Laos',
   104: 'Myanmar',

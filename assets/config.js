@@ -129,6 +129,8 @@ const GT_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
 const CR_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Costa Rica')}`;
 /** Panama — tab `Panama` (`date`, `entry`, `premium`, `diesel`; PAB/L). ISO 591. */
 const PA_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Panama`;
+/** Australia — tab `Australia` (`date`, `state`, `regular`, `premium`, `diesel`; AUD/L). ISO 801. */
+const AU_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Australia`;
 /** US retail sheet prices are per gallon; divide by this to store USD/L for the app. */
 const US_GALLON_LITERS = 3.785411784;
 /** Google Sheet tab name is `Hong Kong` (per-row `date` + `provider` + price columns; same provider pattern as Singapore). */
@@ -243,6 +245,8 @@ const COUNTRIES = {
   188: { name: 'Costa Rica' },
   /** Panama — tab `Panama` (PAB/L, national rows). ISO numeric 591. */
   591: { name: 'Panama' },
+  /** Australia — tab `Australia` (AUD/L, per state). ISO numeric 801. Victoria (802) is Servo Saver. */
+  801: { name: 'Australia' },
   116: { name: 'Cambodia' },
   418: { name: 'Laos' },
   104: { name: 'Myanmar' },

@@ -32,6 +32,7 @@ const PER_REGION_KEY_BY_COUNTRY = {
   US: 'state',
   CA: 'province',
   MX: 'state',
+  AU: 'state',
   MY: null,   // MY uses the my-fuel API, not a sheet.
   ID: 'city',
   VN: 'area',
@@ -158,6 +159,8 @@ const COUNTRIES = [
     map: { RON95: ['ron92'], RON97: ['ron98'], diesel: ['diesel'] } },
   { iso2: 'PA', name: 'Panama',            currency: 'PAB', source: 'sheet', sheet: 'Panama',
     map: { RON95: ['ron92'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'AU', name: 'Australia',         currency: 'AUD', source: 'sheet', sheet: 'Australia',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
 ];
 
 const COUNTRIES_BY_ISO2 = Object.freeze(
@@ -427,6 +430,21 @@ function normalizeCanadaV1Rows(rows) {
   });
 }
 
+/** Australia tab: `regular` → `ron95`, `premium` → `ron98` (AUD/L, per state). */
+function normalizeAustraliaV1Rows(rows) {
+  return (rows || []).map((r) => {
+    if (!r || typeof r !== 'object') return r;
+    const out = { ...r };
+    const r95 = asNumCell(out.ron95 ?? out.regular);
+    const r98 = asNumCell(out.ron98 ?? out.premium);
+    if (r95 != null) out.ron95 = r95;
+    if (r98 != null) out.ron98 = r98;
+    delete out.regular;
+    delete out.premium;
+    return out;
+  });
+}
+
 /** Forward-fill date + provider on SG/HK provider sheets. Fuel remap runs separately. */
 function normalizeSingaporeHongKongProviderRows(rows) {
   if (!rows || !rows.length) return rows;
@@ -547,6 +565,9 @@ async function fetchCountrySnapshot(country, originUrl) {
       }
       if (country.iso2 === 'CA') {
         rows = normalizeCanadaV1Rows(rows);
+      }
+      if (country.iso2 === 'AU') {
+        rows = normalizeAustraliaV1Rows(rows);
       }
       return aggregateCountryRows(country, rows);
     }

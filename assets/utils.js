@@ -264,7 +264,12 @@ const GULF_FUEL_COLUMN_MAP = Object.freeze({
  */
 function fuelColumnMapForSheetUrl(url) {
   if (!url || url.includes('sheet=Currency')) return null;
-  if (url.includes('sheet=USA') || url.includes('sheet=Canada') || url.includes('sheet=Mexico')) {
+  if (
+    url.includes('sheet=USA') ||
+    url.includes('sheet=Canada') ||
+    url.includes('sheet=Mexico') ||
+    url.includes('sheet=Australia')
+  ) {
     return null;
   }
   if (url.includes('Hong%20Kong') || url.includes('sheet=Hong%20Kong') || url.includes('sheet=Hong Kong')) {
@@ -477,6 +482,32 @@ function normalizeMexicoSheetRows(rows) {
     const row = { ...r, date: d, mxState: st };
     if (reg != null) row.ron92 = reg;
     if (prem != null) row.premium = prem;
+    if (die != null) row.diesel = die;
+    out.push(row);
+  }
+  return out.length ? out : rows;
+}
+
+/**
+ * Australia tab: `date`, `state`, `regular`, `premium`, `diesel` (AUD/L).
+ * `regular` → `ron95`; `premium` → `ron98`; `auState` mirrors `caProvince` wiring.
+ */
+function normalizeAustraliaSheetRows(rows) {
+  if (!rows || !rows.length) return [];
+  const out = [];
+  for (const r of rows) {
+    if (!r || typeof r !== 'object') continue;
+    const d = normalizeSheetString(r.date);
+    const st = normalizeSheetString(r.state);
+    if (!d || !st) continue;
+    const reg = asNumSheetCell(r.regular);
+    const prem = asNumSheetCell(r.premium);
+    const die = asNumSheetCell(r.diesel);
+    if (reg == null && prem == null && die == null) continue;
+    /** @type {Record<string, unknown>} */
+    const row = { ...r, date: d, auState: st };
+    if (reg != null) row.ron95 = reg;
+    if (prem != null) row.ron98 = prem;
     if (die != null) row.diesel = die;
     out.push(row);
   }
@@ -1333,7 +1364,7 @@ function formatPriceChartYTick(tickValue, opts) {
     return iso ? `${iso} ${core}` : core;
   }
 
-  if (countryId === 344 || countryId === 802) {
+  if (countryId === 344 || countryId === 801 || countryId === 802) {
     const core = formatNumberCommas(parseFloat(n.toFixed(2)), 2, 2);
     return iso ? `${iso} ${core}` : core;
   }
@@ -2198,7 +2229,8 @@ async function ensureSheetRows(url) {
       !url.includes('sheet=Currency') &&
       !url.includes('sheet=USA') &&
       !url.includes('sheet=Canada') &&
-      !url.includes('sheet=Mexico')
+      !url.includes('sheet=Mexico') &&
+      !url.includes('sheet=Australia')
     ) {
       rows = applySheetFuelColumnRemap(rows, url);
     }
@@ -2215,6 +2247,9 @@ async function ensureSheetRows(url) {
     }
     if (url.includes('sheet=Mexico')) {
       rows = normalizeMexicoSheetRows(rows);
+    }
+    if (url.includes('sheet=Australia')) {
+      rows = normalizeAustraliaSheetRows(rows);
     }
     if (url.includes('sheet=Myanmar')) {
       rows = normalizeMyanmarSheetRows(rows);

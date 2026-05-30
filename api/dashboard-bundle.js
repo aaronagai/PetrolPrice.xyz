@@ -22,6 +22,7 @@ const SHEETS = [
   'Timor-Leste', 'Israel', 'Jordan', 'Lebanon', 'Iraq', 'Iran', 'Yemen',
   'USA', 'Canada', 'Mexico',
   'Guatemala', 'Costa Rica', 'Panama',
+  'Australia',
   'Currency',
 ];
 

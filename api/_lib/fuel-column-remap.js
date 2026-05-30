@@ -49,7 +49,12 @@ export const GULF_FUEL_COLUMN_MAP = Object.freeze({
 
 export function fuelColumnMapForSheetUrl(url) {
   if (!url || url.includes('sheet=Currency')) return null;
-  if (url.includes('sheet=USA') || url.includes('sheet=Canada') || url.includes('sheet=Mexico')) {
+  if (
+    url.includes('sheet=USA') ||
+    url.includes('sheet=Canada') ||
+    url.includes('sheet=Mexico') ||
+    url.includes('sheet=Australia')
+  ) {
     return null;
   }
   if (
