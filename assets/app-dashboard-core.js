@@ -112,6 +112,7 @@ var DASHBOARD_TBODY_ROW_CHUNK = 24;
 var _dashboardWarmPromise = null;
 var _dashboardWarmFullPromise = null;
 var _dashboardBundlePromise = null;
+var _dashboardVicWarmPromise = null;
 
 /**
  * localStorage hot-start key. Serves a single user's cached bundle as the
@@ -237,12 +238,14 @@ function startDashboardWarmFetch() {
         : Promise.resolve();
     /* Repeat visits: parse preloaded CSV from localStorage while bundle revalidates in background. */
     const cachesPromise = hot
-      ? preloadDashboardCaches()
+      ? preloadDashboardCaches({ deferVic: true })
       : bundle.then(function () {
-        return preloadDashboardCaches();
+        return preloadDashboardCaches({ deferVic: true });
       });
     _dashboardWarmPromise = Promise.all([currencyPromise, cachesPromise]);
-    _dashboardWarmFullPromise = _dashboardWarmPromise;
+    _dashboardWarmFullPromise = _dashboardWarmPromise.then(function () {
+      return warmDashboardVicSnapshot();
+    });
   }
   return _dashboardWarmPromise;
 }
@@ -258,6 +261,7 @@ function invalidateDashboardWarmFetch() {
   _dashboardWarmPromise = null;
   _dashboardWarmFullPromise = null;
   _dashboardBundlePromise = null;
+  _dashboardVicWarmPromise = null;
   if (typeof window !== 'undefined') {
     try {
       delete window.__ppxDashboardBundleFetch;
@@ -6660,20 +6664,45 @@ function getDashboardCacheLoaders() {
     {
       key: 'vicSnapshot',
       load: function () {
-        return typeof ensureVicServoSnapshot === 'function'
-          ? ensureVicServoSnapshot().catch(function (err) {
-            console.warn('Dashboard Victoria (Fair Fuel) snapshot:', err);
-            return null;
-          })
-          : Promise.resolve(null);
+        return warmDashboardVicSnapshot();
       },
     },
   ];
   return _dashboardCacheLoaders;
 }
 
-async function preloadDashboardCaches() {
-  const loaders = getDashboardCacheLoaders();
+/**
+ * Victoria Servo Saver (~2MB JSON) is slow; load after first paint so boot
+ * is not blocked on `/api/servo-saver`. Detail view uses `startDashboardWarmFetchFull`.
+ */
+function warmDashboardVicSnapshot() {
+  if (_dashboardVicWarmPromise) return _dashboardVicWarmPromise;
+  if (typeof ensureVicServoSnapshot !== 'function') {
+    _dashboardVicWarmPromise = Promise.resolve(null);
+    return _dashboardVicWarmPromise;
+  }
+  _dashboardVicWarmPromise = ensureVicServoSnapshot()
+    .then(function (snap) {
+      if (_dashboardDataCache && _dashboardDataCache.caches) {
+        _dashboardDataCache.caches.vicSnapshot = snap;
+        bumpDashboardDataVersion();
+        scheduleDashboardListEnrich();
+        scheduleDashboardCarouselRender();
+      }
+      return snap;
+    })
+    .catch(function (err) {
+      console.warn('Dashboard Victoria (Fair Fuel) snapshot:', err);
+      return null;
+    });
+  return _dashboardVicWarmPromise;
+}
+
+async function preloadDashboardCaches(opts) {
+  const deferVic = !opts || opts.deferVic !== false;
+  const loaders = getDashboardCacheLoaders().filter(function (loader) {
+    return deferVic ? loader.key !== 'vicSnapshot' : true;
+  });
   const results = await Promise.all(loaders.map(function (loader) {
     return Promise.resolve()
       .then(function () {
@@ -6774,6 +6803,7 @@ async function loadAndRenderAppDashboard() {
     void renderAppDashboardTbody();
     scheduleDashboardCarouselRender();
     scheduleDashboardListEnrich();
+    void warmDashboardVicSnapshot();
     await ppxYieldToMain();
 
     /* Defer country menu population until after the table paints — keeps it
