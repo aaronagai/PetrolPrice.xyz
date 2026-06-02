@@ -112,7 +112,6 @@ var DASHBOARD_TBODY_ROW_CHUNK = 24;
 var _dashboardWarmPromise = null;
 var _dashboardWarmFullPromise = null;
 var _dashboardBundlePromise = null;
-var _dashboardVicWarmPromise = null;
 
 /**
  * localStorage hot-start key. Serves a single user's cached bundle as the
@@ -238,14 +237,12 @@ function startDashboardWarmFetch() {
         : Promise.resolve();
     /* Repeat visits: parse preloaded CSV from localStorage while bundle revalidates in background. */
     const cachesPromise = hot
-      ? preloadDashboardCaches({ deferVic: true })
+      ? preloadDashboardCaches()
       : bundle.then(function () {
-        return preloadDashboardCaches({ deferVic: true });
+        return preloadDashboardCaches();
       });
     _dashboardWarmPromise = Promise.all([currencyPromise, cachesPromise]);
-    _dashboardWarmFullPromise = _dashboardWarmPromise.then(function () {
-      return warmDashboardVicSnapshot();
-    });
+    _dashboardWarmFullPromise = _dashboardWarmPromise;
   }
   return _dashboardWarmPromise;
 }
@@ -261,7 +258,6 @@ function invalidateDashboardWarmFetch() {
   _dashboardWarmPromise = null;
   _dashboardWarmFullPromise = null;
   _dashboardBundlePromise = null;
-  _dashboardVicWarmPromise = null;
   if (typeof window !== 'undefined') {
     try {
       delete window.__ppxDashboardBundleFetch;
@@ -600,13 +596,6 @@ function buildDashboardStaticRegionsList() {
   }
   if (COUNTRIES[887]) {
     rows.push({ countryId: 887, label: `${COUNTRIES[887].name} - National` });
-  }
-  if (COUNTRIES[802]) {
-    rows.push({
-      countryId: 802,
-      searchGroupId: 36,
-      label: `Australia - ${COUNTRIES[802].name}`,
-    });
   }
   if (COUNTRIES[801]) {
     rows.push({
@@ -1185,27 +1174,67 @@ function dashboardOpenCountrySheet() {
 function dashboardCloseDetailSheetIfOpen() {
   const sheet = document.getElementById('app-dashboard-detail-sheet');
   if (sheet && !sheet.hidden) {
-    sheet.hidden = true;
-    sheet.setAttribute('aria-hidden', 'true');
-    sheet.classList.remove('app-dashboard-detail-sheet--peek');
-    sheet.style.removeProperty('--dashboard-detail-sheet-h');
+    // If already closing, don't re-enter.
+    if (sheet.classList.contains('is-closing')) return;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const panel = sheet.querySelector('.app-dashboard-detail-sheet-panel');
-    if (panel) {
-      panel.classList.remove('is-sheet-dragging');
-      panel.style.transition = '';
-      panel.style.transform = '';
-      panel.style.animation = '';
+
+    const finalize = function () {
+      try {
+        sheet.classList.remove('is-closing');
+        sheet.hidden = true;
+        sheet.setAttribute('aria-hidden', 'true');
+        sheet.classList.remove('app-dashboard-detail-sheet--peek');
+        sheet.style.removeProperty('--dashboard-detail-sheet-h');
+        if (panel) {
+          panel.classList.remove('is-sheet-dragging');
+          panel.style.transition = '';
+          panel.style.transform = '';
+          panel.style.animation = '';
+        }
+        _dashboardDetailSnapIndex = 0;
+        _dashboardDetailRenderEpoch += 1;
+        dashboardDetailDestroyChart();
+        dashboardDetailResetDeltaAnimState();
+        _dashboardDetailSelectedPriceKey = null;
+        _dashboardDetailActiveRow = null;
+        _dashboardDetailActiveSeriesAsc = null;
+        const body = document.getElementById('app-dashboard-detail-body');
+        if (body) body.classList.remove('sheet-scrollable');
+        dashboardSheetsSyncBodyScroll();
+      } catch (_) {}
+    };
+
+    // Reduced motion: close immediately (no animation).
+    if (prefersReducedMotion || !panel) {
+      finalize();
+    } else {
+      // Start closing animation (CSS handles transform+opacity).
+      sheet.classList.add('is-closing');
+      sheet.setAttribute('aria-hidden', 'true');
+      dashboardSheetsSyncBodyScroll();
+
+      let done = false;
+      const cleanup = function () {
+        if (done) return;
+        done = true;
+        panel.removeEventListener('transitionend', onEnd);
+        finalize();
+      };
+      const onEnd = function (ev) {
+        // Only treat panel transform/opacity as the end signal.
+        if (!ev || ev.target !== panel) return;
+        if (ev.propertyName && ev.propertyName !== 'transform' && ev.propertyName !== 'opacity') return;
+        cleanup();
+      };
+      panel.addEventListener('transitionend', onEnd);
+      setTimeout(cleanup, 420);
     }
-    _dashboardDetailSnapIndex = 0;
-    _dashboardDetailRenderEpoch += 1;
-    dashboardDetailDestroyChart();
-    dashboardDetailResetDeltaAnimState();
-    _dashboardDetailSelectedPriceKey = null;
-    _dashboardDetailActiveRow = null;
-    _dashboardDetailActiveSeriesAsc = null;
-    const body = document.getElementById('app-dashboard-detail-body');
-    if (body) body.classList.remove('sheet-scrollable');
-    dashboardSheetsSyncBodyScroll();
   }
 
   try {
@@ -1415,6 +1444,152 @@ function dashboardDetailFmtBigPrice(sym, n, decimals, usdInfo) {
   return `${tag}${formatNumberCommas(x, dec, dec)}`;
 }
 
+// Big price count-up animation (detail sheet header price).
+var _dashboardDetailPriceAnimRaf = 0;
+var _dashboardDetailPriceAnimEl = null;
+var _dashboardDetailPriceAnimCur = NaN;
+var _dashboardDetailPriceAnimTo = NaN;
+var _dashboardDetailPriceAnimStartMs = 0;
+var _dashboardDetailPriceAnimDurMs = 320;
+var _dashboardDetailPriceAnimSym = '';
+var _dashboardDetailPriceAnimDec = 2;
+var _dashboardDetailPriceAnimUsdInfo = null;
+
+function dashboardDetailPrefersReducedMotion() {
+  try {
+    return (
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)') &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  } catch (_) {
+    return false;
+  }
+}
+
+function dashboardDetailCancelPriceAnim() {
+  if (_dashboardDetailPriceAnimRaf) {
+    cancelAnimationFrame(_dashboardDetailPriceAnimRaf);
+    _dashboardDetailPriceAnimRaf = 0;
+  }
+}
+
+function dashboardDetailResetPriceAnimState(el) {
+  dashboardDetailCancelPriceAnim();
+  _dashboardDetailPriceAnimEl = null;
+  _dashboardDetailPriceAnimCur = NaN;
+  _dashboardDetailPriceAnimTo = NaN;
+  _dashboardDetailPriceAnimStartMs = 0;
+  _dashboardDetailPriceAnimDurMs = 320;
+  _dashboardDetailPriceAnimSym = '';
+  _dashboardDetailPriceAnimDec = 2;
+  _dashboardDetailPriceAnimUsdInfo = null;
+  if (el) {
+    try { delete el.dataset.ppxPriceInit; } catch (_) {}
+    try { delete el.dataset.ppxPriceLast; } catch (_) {}
+  }
+}
+
+function dashboardDetailEaseOutCubic(t) {
+  // t in [0,1]
+  var x = 1 - t;
+  return 1 - x * x * x;
+}
+
+function dashboardDetailApplyBigPrice(el, sym, raw, decimals, usdInfo, opts) {
+  if (!el) return;
+
+  var x = parseFloat(String(raw == null ? '' : raw).replace(/,/g, '').trim());
+  if (!Number.isFinite(x)) {
+    dashboardDetailResetPriceAnimState(el);
+    el.textContent = '—';
+    return;
+  }
+
+  var reduced = dashboardDetailPrefersReducedMotion();
+  var dec = Number.isFinite(decimals) && decimals >= 0 ? Math.min(20, Math.floor(decimals)) : 2;
+  var initOn = el.dataset && el.dataset.ppxPriceInit === '1';
+  var last = parseFloat(String(el.dataset && el.dataset.ppxPriceLast ? el.dataset.ppxPriceLast : '').trim());
+  var hasLast = Number.isFinite(last);
+
+  // Always format via existing helper to preserve currency/decimals/usd-mode.
+  var targetText = dashboardDetailFmtBigPrice(sym, x, dec, usdInfo);
+
+  // Initial paint should never animate.
+  if (!initOn || reduced || (opts && opts.animate === false) || !hasLast) {
+    dashboardDetailCancelPriceAnim();
+    el.textContent = targetText;
+    try { el.dataset.ppxPriceInit = '1'; } catch (_) {}
+    try { el.dataset.ppxPriceLast = String(x); } catch (_) {}
+    _dashboardDetailPriceAnimEl = null;
+    _dashboardDetailPriceAnimCur = x;
+    _dashboardDetailPriceAnimTo = x;
+    return;
+  }
+
+  // Only animate when numeric value changes (with a tiny epsilon).
+  if (Math.abs(x - last) < 1e-9) {
+    // Keep text stable and ensure metadata updated (no animation).
+    el.textContent = targetText;
+    try { el.dataset.ppxPriceLast = String(x); } catch (_) {}
+    _dashboardDetailPriceAnimCur = x;
+    _dashboardDetailPriceAnimTo = x;
+    return;
+  }
+
+  // Retarget gracefully: animate from current displayed number if we have it,
+  // otherwise from the previous target/last value.
+  var from =
+    _dashboardDetailPriceAnimEl === el && Number.isFinite(_dashboardDetailPriceAnimCur)
+      ? _dashboardDetailPriceAnimCur
+      : last;
+
+  dashboardDetailCancelPriceAnim();
+  _dashboardDetailPriceAnimEl = el;
+  _dashboardDetailPriceAnimCur = from;
+  _dashboardDetailPriceAnimTo = x;
+  _dashboardDetailPriceAnimStartMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  _dashboardDetailPriceAnimDurMs =
+    opts && Number.isFinite(opts.durationMs)
+      ? Math.max(120, Math.min(900, Math.floor(opts.durationMs)))
+      : 320;
+  _dashboardDetailPriceAnimSym = sym || '';
+  _dashboardDetailPriceAnimDec = dec;
+  _dashboardDetailPriceAnimUsdInfo = usdInfo || null;
+
+  // Ensure init stays on even if subsequent updates arrive rapidly.
+  try { el.dataset.ppxPriceInit = '1'; } catch (_) {}
+  try { el.dataset.ppxPriceLast = String(x); } catch (_) {}
+
+  _dashboardDetailPriceAnimRaf = requestAnimationFrame(function step() {
+    if (!_dashboardDetailPriceAnimEl) return;
+    var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    var t = (now - _dashboardDetailPriceAnimStartMs) / _dashboardDetailPriceAnimDurMs;
+    if (!Number.isFinite(t)) t = 1;
+    var p = t >= 1 ? 1 : t <= 0 ? 0 : dashboardDetailEaseOutCubic(t);
+    var v = _dashboardDetailPriceAnimCur + (_dashboardDetailPriceAnimTo - _dashboardDetailPriceAnimCur) * p;
+    // Update displayed text without parsing/reading layout.
+    _dashboardDetailPriceAnimEl.textContent = dashboardDetailFmtBigPrice(
+      _dashboardDetailPriceAnimSym,
+      v,
+      _dashboardDetailPriceAnimDec,
+      _dashboardDetailPriceAnimUsdInfo
+    );
+    if (t >= 1) {
+      _dashboardDetailPriceAnimEl.textContent = dashboardDetailFmtBigPrice(
+        _dashboardDetailPriceAnimSym,
+        _dashboardDetailPriceAnimTo,
+        _dashboardDetailPriceAnimDec,
+        _dashboardDetailPriceAnimUsdInfo
+      );
+      _dashboardDetailPriceAnimCur = _dashboardDetailPriceAnimTo;
+      _dashboardDetailPriceAnimRaf = 0;
+      return;
+    }
+    _dashboardDetailPriceAnimRaf = requestAnimationFrame(step);
+  });
+}
+
 function dashboardDetailFmtDeltaLine(sym, curVal, prevVal, decimals, usdInfo) {
   const cur = parseFloat(String(curVal == null ? '' : curVal).replace(/,/g, '').trim());
   const prev = parseFloat(String(prevVal == null ? '' : prevVal).replace(/,/g, '').trim());
@@ -1561,7 +1736,7 @@ const DASHBOARD_DETAIL_CHART_CCY = {
   104: 'MMK', 704: 'VND', 418: 'LAK', 344: 'HKD', 156: 'CNY', 158: 'TWD', 392: 'JPY',
   410: 'KRW', 356: 'INR', 496: 'MNT', 586: 'PKR', 50: 'BDT', 144: 'LKR', 524: 'NPR',
   64: 'BTN', 462: 'MVR', 4: 'AFN', 398: 'KZT', 860: 'UZS', 762: 'TJS', 795: 'TMT',
-  784: 'AED', 682: 'SAR', 634: 'QAR', 414: 'KWD', 48: 'BHD', 512: 'OMR', 801: 'AUD', 802: 'AUD',
+  784: 'AED', 682: 'SAR', 634: 'QAR', 414: 'KWD', 48: 'BHD', 512: 'OMR', 801: 'AUD',
   626: 'USD', 376: 'ILS', 400: 'JOD', 422: 'LBP', 368: 'IQD', 364: 'IRR', 887: 'YER',
   840: 'USD', 124: 'CAD', 484: 'MXN', 320: 'GTQ', 188: 'CRC', 591: 'PAB',
 };
@@ -1727,6 +1902,516 @@ function dashboardDetailDestroyChart() {
   }
 }
 
+var _ppxDetailCrosshairPlugin = {
+  id: 'ppxDetailCrosshair',
+  // Single-canvas "two layer" render:
+  // - base pass (inactive): faded + slightly desaturated, softer fill
+  // - active pass: clipped to hover X with feather, vivid + subtle glow
+  //
+  // No extra Chart instances; we mutate dataset styles for the base pass,
+  // then redraw the active pass using the dataset controller inside a clip.
+  _wm: typeof WeakMap !== 'undefined' ? new WeakMap() : null,
+  _getState: function (chart) {
+    try {
+      if (this._wm) {
+        var s = this._wm.get(chart);
+        if (!s) {
+          s = { orig: null, animUntil: 0, raf: 0, lastIndex: null, lastIndexAt: 0 };
+          this._wm.set(chart, s);
+        }
+        return s;
+      }
+    } catch (_) {}
+    // Fallback: stash on chart instance (rare path; WeakMap should exist).
+    chart.__ppxDetailCrosshairState = chart.__ppxDetailCrosshairState || { orig: null, animUntil: 0, raf: 0, lastIndex: null, lastIndexAt: 0 };
+    return chart.__ppxDetailCrosshairState;
+  },
+  _hasActive: function (chart) {
+    try {
+      var actives = typeof chart.getActiveElements === 'function' ? chart.getActiveElements() : [];
+      return !!(actives && actives.length && actives[0] && actives[0].element);
+    } catch (_) {
+      return false;
+    }
+  },
+  _activeEl: function (chart) {
+    try {
+      var actives = typeof chart.getActiveElements === 'function' ? chart.getActiveElements() : [];
+      if (!actives || !actives.length) return null;
+      return actives[0] || null;
+    } catch (_) {
+      return null;
+    }
+  },
+  _mkFill: function (ctx, top, bottom, stroke, alphaTop, alphaBottom) {
+    try {
+      var t = Number(top);
+      var b = Number(bottom);
+      if (!Number.isFinite(t) || !Number.isFinite(b) || b <= t) return withAlpha(stroke, alphaTop || 0.12);
+      var g = ctx.createLinearGradient(0, t, 0, b);
+      g.addColorStop(0, withAlpha(stroke, alphaTop));
+      g.addColorStop(1, withAlpha(stroke, alphaBottom));
+      return g;
+    } catch (_) {
+      return withAlpha(stroke, alphaTop || 0.12);
+    }
+  },
+  _captureOrig: function (chart, ds) {
+    return {
+      borderColor: ds.borderColor,
+      backgroundColor: ds.backgroundColor,
+      borderWidth: ds.borderWidth,
+      pointRadius: ds.pointRadius,
+      pointBackgroundColor: ds.pointBackgroundColor,
+      pointBorderColor: ds.pointBorderColor,
+      pointBorderWidth: ds.pointBorderWidth,
+      tension: ds.tension,
+      fill: ds.fill,
+      showLine: ds.showLine,
+    };
+  },
+  _restore: function (ds, orig) {
+    if (!orig) return;
+    for (var k in orig) {
+      try { ds[k] = orig[k]; } catch (_) {}
+    }
+  },
+  beforeDatasetsDraw: function (chart) {
+    try {
+      if (!chart) return;
+      var area = chart.chartArea;
+      if (!area) return;
+      if (!this._hasActive(chart)) return;
+      var ds = chart.data && chart.data.datasets && chart.data.datasets[0] ? chart.data.datasets[0] : null;
+      if (!ds) return;
+
+      var st = this._getState(chart);
+      if (!st.orig) st.orig = this._captureOrig(chart, ds);
+
+      // Inactive (base) style pass.
+      var inactiveAlpha = parseFloat(cssVar('--chart-inactive-alpha', '0.75'));
+      if (!Number.isFinite(inactiveAlpha)) inactiveAlpha = 0.32;
+      // Target: readable inactive pass; active side stays full vivid.
+      inactiveAlpha = Math.max(0.65, Math.min(0.80, inactiveAlpha));
+
+      var inactiveSat = parseFloat(cssVar('--chart-inactive-saturate', '0.90'));
+      if (!Number.isFinite(inactiveSat)) inactiveSat = 0.88;
+      inactiveSat = Math.max(0.85, Math.min(1, inactiveSat));
+
+      var stroke = String(st.orig.borderColor || ds.borderColor || '#16a34a');
+      ds.borderColor = withAlpha(stroke, inactiveAlpha);
+      ds.borderWidth = Math.max(1.5, (st.orig.borderWidth || 2) * 0.9);
+      ds.pointRadius = 0;
+      ds.pointBorderWidth = 0;
+
+      // Softer fill on inactive pass (always keep some gradient).
+      var fillTop = parseFloat(cssVar('--chart-inactive-fill-top', '0.10'));
+      var fillBottom = parseFloat(cssVar('--chart-inactive-fill-bottom', '0.0'));
+      if (!Number.isFinite(fillTop)) fillTop = 0.10;
+      if (!Number.isFinite(fillBottom)) fillBottom = 0.0;
+      // Keep the base fill present, but avoid compounding alpha too aggressively.
+      ds.backgroundColor = this._mkFill(chart.ctx, area.top, area.bottom, stroke, fillTop * inactiveAlpha, fillBottom);
+      ds.fill = true;
+
+      // Canvas-level slight desat for base pass.
+      // Chart.js doesn't reset filter between dataset draws, so we restore in afterDatasetsDraw.
+      try {
+        if (chart.ctx && 'filter' in chart.ctx) chart.ctx.filter = 'saturate(' + inactiveSat + ')';
+      } catch (_) {}
+    } catch (_) {}
+  },
+  afterDatasetsDraw: function (chart) {
+    try {
+      if (!chart) return;
+      var area = chart.chartArea;
+      if (!area) return;
+      var ctx = chart.ctx;
+      if (!ctx) return;
+
+      // Always reset any base-pass filter.
+      try { if ('filter' in ctx) ctx.filter = 'none'; } catch (_) {}
+
+      if (!this._hasActive(chart)) return;
+
+      var st = this._getState(chart);
+      var ds = chart.data && chart.data.datasets && chart.data.datasets[0] ? chart.data.datasets[0] : null;
+      if (!ds) return;
+
+      // Restore vivid dataset options for the active redraw pass.
+      this._restore(ds, st.orig);
+
+      var a = this._activeEl(chart);
+      if (!a || !a.element) return;
+      var el = a.element;
+      var x = el.x;
+      var y = el.y;
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+
+      var xClamped = Math.max(area.left, Math.min(area.right, x));
+      var h = area.bottom - area.top;
+      if (!Number.isFinite(h) || h <= 0) return;
+
+      // Active enhancement knobs.
+      var featherPx = parseFloat(cssVar('--chart-hover-feather', '18'));
+      if (!Number.isFinite(featherPx)) featherPx = 18;
+      featherPx = Math.max(8, Math.min(34, featherPx));
+
+      var glowBlur = parseFloat(cssVar('--chart-active-glow-blur', '10'));
+      if (!Number.isFinite(glowBlur)) glowBlur = 10;
+      glowBlur = Math.max(0, Math.min(22, glowBlur));
+
+      var glowAlpha = parseFloat(cssVar('--chart-active-glow-alpha', '0.22'));
+      if (!Number.isFinite(glowAlpha)) glowAlpha = 0.22;
+      glowAlpha = Math.max(0, Math.min(0.6, glowAlpha));
+
+      var activeStroke = String((st.orig && st.orig.borderColor) || ds.borderColor || '#16a34a');
+      var activeFillTop = parseFloat(cssVar('--chart-active-fill-top', '0.18'));
+      var activeFillBottom = parseFloat(cssVar('--chart-active-fill-bottom', '0.0'));
+      if (!Number.isFinite(activeFillTop)) activeFillTop = 0.18;
+      if (!Number.isFinite(activeFillBottom)) activeFillBottom = 0.0;
+      ds.backgroundColor = this._mkFill(ctx, area.top, area.bottom, activeStroke, activeFillTop, activeFillBottom);
+      ds.borderWidth = Math.max(2, (st.orig && st.orig.borderWidth) ? st.orig.borderWidth : 2);
+      ds.borderColor = activeStroke;
+
+      // Redraw the dataset as a highlighted "top layer" that is:
+      // - fully visible on the LEFT of the cursor
+      // - feathered (alpha ramp) across ~[x - feather, x + feather]
+      // - fully faded on the RIGHT of the feather zone
+      var meta = typeof chart.getDatasetMeta === 'function' ? chart.getDatasetMeta(0) : null;
+      var controller = meta && meta.controller ? meta.controller : null;
+      if (!controller || typeof controller.draw !== 'function') return;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.beginPath();
+      ctx.rect(area.left, area.top, area.right - area.left, h);
+      ctx.clip();
+
+      // Slight glow on active line (subtle, premium).
+      if (glowBlur > 0) {
+        try {
+          ctx.shadowBlur = glowBlur;
+          ctx.shadowColor = withAlpha(activeStroke, glowAlpha);
+        } catch (_) {}
+      }
+
+      // Avoid destination-in masks (can leave visible seams). Instead, draw the active pass
+      // as a continuous chart with a clip+alpha ramp near the cursor.
+      var leftSolid = Math.max(area.left, Math.min(area.right, xClamped - featherPx));
+      var rampStart = Math.max(area.left, Math.min(area.right, xClamped - featherPx));
+      var rampEnd = Math.max(area.left, Math.min(area.right, xClamped + featherPx));
+
+      // 1) Full strength on the left.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(area.left, area.top, Math.max(0, leftSolid - area.left), h);
+      ctx.clip();
+      ctx.globalAlpha = 1;
+      controller.draw();
+      ctx.restore();
+
+      // 2) Feather zone: slice-based alpha ramp (avoids composite darkening).
+      if (rampEnd > rampStart + 0.5) {
+        var rampW = rampEnd - rampStart;
+        var slices = 12;
+        var sliceW = rampW / slices;
+        for (var i = 0; i < slices; i++) {
+          var x0 = rampStart + i * sliceW;
+          var x1 = rampStart + (i + 1) * sliceW;
+          var mid = (x0 + x1) * 0.5;
+          var tRamp = (mid - rampStart) / rampW; // 0..1 left->right
+          var aRamp = 1 - tRamp;
+          if (aRamp <= 0.001) continue;
+          ctx.save();
+          ctx.beginPath();
+          // Slight overlap to avoid hairline seams between slices.
+          ctx.rect(x0 - 0.75, area.top, (x1 - x0) + 1.5, h);
+          ctx.clip();
+          ctx.globalAlpha = Math.max(0, Math.min(1, aRamp));
+          controller.draw();
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+
+      // Hover line (thin + subtle).
+      ctx.save();
+      ctx.beginPath();
+      ctx.strokeStyle = cssVar('--chart-hover-line', cssVar('--chart-crosshair', 'rgba(0,0,0,0.14)'));
+      var lineW = parseFloat(cssVar('--chart-hover-line-width', '0.75'));
+      if (!Number.isFinite(lineW)) lineW = 0.75;
+      ctx.lineWidth = Math.max(0.5, Math.min(1.25, lineW));
+      var lineA = parseFloat(cssVar('--chart-hover-line-alpha', '0.08'));
+      if (!Number.isFinite(lineA)) lineA = 0.08;
+      ctx.globalAlpha = Math.min(1, Math.max(0.04, lineA));
+      ctx.moveTo(xClamped, area.top);
+      ctx.lineTo(xClamped, area.bottom);
+      ctx.stroke();
+      ctx.restore();
+
+      // Glow dot (smooth pulse when index changes).
+      var idx = Number.isFinite(a.index) ? a.index : null;
+      var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      if (idx != null && st.lastIndex !== idx) {
+        st.lastIndex = idx;
+        st.lastIndexAt = now;
+        st.animUntil = now + 260;
+      }
+      var t = 0;
+      if (st.lastIndexAt) t = Math.max(0, Math.min(1, (now - st.lastIndexAt) / 240));
+      // Ease out + settle.
+      var ease = 1 - Math.pow(1 - t, 3);
+      var r = 2.8 + 1.0 * (1 - ease);
+
+      ctx.save();
+      try {
+        // Keep the dot glow subtle; active line glow carries the "vivid" feel.
+        ctx.shadowBlur = Math.max(2, glowBlur * 0.7);
+        ctx.shadowColor = withAlpha(activeStroke, 0.12);
+      } catch (_) {}
+      ctx.beginPath();
+      ctx.fillStyle = activeStroke;
+      ctx.arc(xClamped, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Dot ring: keep extremely subtle (glow carries the focus).
+      ctx.save();
+      ctx.beginPath();
+      ctx.strokeStyle = cssVar('--chart-hover-dot-stroke', cssVar('--chart-crosshair-dot-stroke', 'rgba(255,255,255,0.9)'));
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.28;
+      ctx.arc(xClamped, y, r + 0.6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Keep animating the pulse for a short window without calling chart.update().
+      if (st.animUntil && now < st.animUntil) {
+        if (!st.raf) {
+          st.raf = requestAnimationFrame(function () {
+            try { st.raf = 0; chart.draw(); } catch (_) { st.raf = 0; }
+          });
+        }
+      }
+    } catch (_) {}
+  },
+  afterDraw: function (chart) {
+    try {
+      // Ensure dataset options are always restored after the base (inactive) pass.
+      if (!chart) return;
+      if (!this._hasActive(chart)) return;
+      var st = this._getState(chart);
+      var ds = chart.data && chart.data.datasets && chart.data.datasets[0] ? chart.data.datasets[0] : null;
+      if (!ds) return;
+      this._restore(ds, st.orig);
+      st.orig = null;
+    } catch (_) {}
+  },
+};
+
+var _dashboardDetailScrubActive = false;
+var _dashboardDetailScrubPointerId = null;
+var _dashboardDetailScrubPointerType = null;
+var _dashboardDetailScrubRaf = 0;
+var _dashboardDetailScrubCtx = null;
+var _dashboardDetailScrubLastIndex = null;
+var _dashboardDetailScrubLastHapticAt = 0;
+
+function dashboardDetailScrubMaybeHapticTick() {
+  if (!_dashboardDetailScrubActive) return;
+  if (_dashboardDetailScrubPointerType === 'mouse') return;
+  try {
+    var vib = navigator && navigator.vibrate;
+    if (typeof vib !== 'function') return;
+  } catch (_) {
+    return;
+  }
+  try {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    }
+  } catch (_) {}
+  var now = Date.now();
+  if (now - (_dashboardDetailScrubLastHapticAt || 0) < 90) return;
+  _dashboardDetailScrubLastHapticAt = now;
+  try {
+    navigator.vibrate(8);
+  } catch (_) {}
+}
+
+function dashboardDetailSetXFollowLabel(xPx, text) {
+  var ctx = _dashboardDetailScrubCtx;
+  if (!ctx || !ctx.xFollowEl || !ctx.chart) return;
+  var el = ctx.xFollowEl;
+  if (!text) {
+    el.textContent = '';
+    el.classList.remove('is-on');
+    return;
+  }
+  el.textContent = String(text);
+  el.classList.add('is-on');
+  // Position: follow crosshair X, clamped to chart area.
+  try {
+    var area = ctx.chart.chartArea;
+    if (!area) return;
+    var x = Number(xPx);
+    if (!Number.isFinite(x)) return;
+    var pad = 10;
+    var minX = area.left + pad;
+    var maxX = area.right - pad;
+    var xc = Math.max(minX, Math.min(maxX, x));
+    el.style.left = xc + 'px';
+    el.style.transform = 'translateX(-50%)';
+  } catch (_) {}
+}
+
+function dashboardDetailHasFiniteRowValue(row, key) {
+  if (!row || !key) return false;
+  try {
+    var v = typeof asNum === 'function' ? asNum(row[key]) : parseFloat(String(row[key]).replace(/,/g, ''));
+    return Number.isFinite(v);
+  } catch (_) {
+    return false;
+  }
+}
+
+function dashboardDetailFirstFiniteRow(rows, key) {
+  var src = rows || [];
+  for (var i = 0; i < src.length; i++) {
+    if (dashboardDetailHasFiniteRowValue(src[i], key)) return src[i];
+  }
+  return null;
+}
+
+function dashboardDetailApplyChartHeaderFromRow(pointRow, opts) {
+  var ctx = _dashboardDetailScrubCtx;
+  if (!ctx || !ctx.selectedSpec || !ctx.selectedKey) return;
+  var selectedSpec = ctx.selectedSpec;
+  var key = ctx.selectedKey;
+  if (!pointRow || !dashboardDetailHasFiniteRowValue(pointRow, key)) return;
+  var baseRow = ctx.baseRow;
+  var chartSubEl = ctx.chartSubEl;
+  var chartPriceEl = ctx.chartPriceEl;
+  var chartDeltaEl = ctx.chartDeltaEl;
+  var usdInfo = ctx.usdInfo;
+  var regionLabel = ctx.regionLabel;
+  var fuelLabel = ctx.fuelLabel;
+  var ccyLabel = ctx.ccyLabel;
+  if (chartSubEl) {
+    var d = typeof fmtDateFromRow === 'function' ? fmtDateFromRow(pointRow) : String(pointRow.date || '');
+    var chunks = (opts && opts.includeDate)
+      ? [d, regionLabel, fuelLabel, ccyLabel].filter(Boolean)
+      : [regionLabel, fuelLabel, ccyLabel].filter(Boolean);
+    chartSubEl.textContent = chunks.join(' · ');
+  }
+  if (chartPriceEl) {
+    var dur = _dashboardDetailScrubActive ? 240 : 340;
+    dashboardDetailApplyBigPrice(chartPriceEl, selectedSpec.sym, pointRow[key], selectedSpec.dec, usdInfo, { durationMs: dur });
+  }
+  if (chartDeltaEl) {
+    var delta = dashboardDetailFmtDeltaLine(
+      selectedSpec.sym,
+      pointRow[key],
+      baseRow ? baseRow[key] : null,
+      selectedSpec.dec,
+      usdInfo
+    );
+    dashboardDetailApplyChartDelta(chartDeltaEl, delta, { animate: false, animKey: '' });
+  }
+}
+
+function dashboardDetailScrubSetActiveIndex(idx) {
+  var ctx = _dashboardDetailScrubCtx;
+  if (!ctx || !ctx.chart || !ctx.sliceRows || !ctx.sliceRows.length) return;
+  var chart = ctx.chart;
+  var rows = ctx.sliceRows;
+  var i = Math.max(0, Math.min(rows.length - 1, idx));
+
+  // Walk outward to nearest finite value for selected key.
+  var key = ctx.selectedKey;
+  if (key) {
+    if (!dashboardDetailHasFiniteRowValue(rows[i], key)) {
+      var left = i - 1;
+      var right = i + 1;
+      var found = null;
+      while (left >= 0 || right < rows.length) {
+        if (left >= 0 && dashboardDetailHasFiniteRowValue(rows[left], key)) { found = left; break; }
+        if (right < rows.length && dashboardDetailHasFiniteRowValue(rows[right], key)) { found = right; break; }
+        left -= 1;
+        right += 1;
+      }
+      if (found != null) i = found;
+    }
+  }
+
+  if (_dashboardDetailScrubLastIndex === i) return;
+  _dashboardDetailScrubLastIndex = i;
+  dashboardDetailScrubMaybeHapticTick();
+  try {
+    if (typeof chart.setActiveElements === 'function') {
+      chart.setActiveElements([{ datasetIndex: 0, index: i }]);
+    }
+    chart.update('none');
+  } catch (_) {}
+  // Keep scrubbed date on the x-axis label only (not in the subtitle line).
+  dashboardDetailApplyChartHeaderFromRow(rows[i], { includeDate: false });
+  try {
+    var actives = typeof chart.getActiveElements === 'function' ? chart.getActiveElements() : [];
+    var el = actives && actives[0] && actives[0].element ? actives[0].element : null;
+    if (el && Number.isFinite(el.x)) {
+      var d = typeof fmtDateFromRow === 'function' ? fmtDateFromRow(rows[i]) : String(rows[i].date || '');
+      dashboardDetailSetXFollowLabel(el.x, d);
+    }
+  } catch (_) {}
+}
+
+function dashboardDetailScrubUpdateFromEvent(ev) {
+  var ctx = _dashboardDetailScrubCtx;
+  if (!ctx || !ctx.chart || !ev) return;
+  var chart = ctx.chart;
+  var idx = null;
+  try {
+    var els =
+      typeof chart.getElementsAtEventForMode === 'function'
+        ? chart.getElementsAtEventForMode(ev, 'index', { intersect: false }, false)
+        : [];
+    if (els && els.length && els[0] && Number.isFinite(els[0].index)) idx = els[0].index;
+  } catch (_) {}
+  if (idx == null) return;
+  dashboardDetailScrubSetActiveIndex(idx);
+}
+
+function dashboardDetailScrubEnd() {
+  _dashboardDetailScrubActive = false;
+  _dashboardDetailScrubPointerId = null;
+  _dashboardDetailScrubPointerType = null;
+  _dashboardDetailScrubLastIndex = null;
+  if (_dashboardDetailScrubRaf) {
+    cancelAnimationFrame(_dashboardDetailScrubRaf);
+    _dashboardDetailScrubRaf = 0;
+  }
+  var ctx = _dashboardDetailScrubCtx;
+  if (ctx && ctx.chart) {
+    try {
+      if (typeof ctx.chart.setActiveElements === 'function') ctx.chart.setActiveElements([]);
+      ctx.chart.update('none');
+    } catch (_) {}
+  }
+  // Restore idle header (latest + window delta) from the last paint.
+  if (ctx && ctx.idleRow) {
+    dashboardDetailApplyChartHeaderFromRow(ctx.idleRow, { includeDate: false });
+    if (ctx.chartSubEl) ctx.chartSubEl.textContent = ctx.idleSubText || ctx.chartSubEl.textContent;
+    if (ctx.xFollowEl) {
+      ctx.xFollowEl.textContent = '';
+      ctx.xFollowEl.classList.remove('is-on');
+    }
+    if (ctx.chartDeltaEl && ctx.idleDelta) {
+      dashboardDetailApplyChartDelta(ctx.chartDeltaEl, ctx.idleDelta, { animate: true, animKey: ctx.idleAnimKey || '' });
+    }
+  }
+}
+
 function dashboardDetailEmptyChart() {
   dashboardDetailDestroyChart();
   const cv = document.getElementById('app-dashboard-detail-chart');
@@ -1811,6 +2496,9 @@ function dashboardDetailUpdateChart(payload) {
         ? undefined
         : { active: { animation: anim }, resize: { animation: false } };
       _dashboardDetailChart.options.layout = { padding: { top: 14, bottom: 6, left: 0, right: 0 } };
+      _dashboardDetailChart.options.interaction = { mode: 'index', intersect: false, axis: 'x' };
+      _dashboardDetailChart.options.plugins = _dashboardDetailChart.options.plugins || {};
+      _dashboardDetailChart.options.plugins.tooltip = { enabled: false };
       _dashboardDetailChart.options.scales = _dashboardDetailChart.options.scales || {};
       _dashboardDetailChart.options.scales.x = Object.assign({}, _dashboardDetailChart.options.scales.x, {
         border: { display: false },
@@ -1849,6 +2537,7 @@ function dashboardDetailUpdateChart(payload) {
       });
       _dashboardDetailChart.data.labels = payload.labels || [];
       _dashboardDetailChart.data.datasets = nextDs;
+      _dashboardDetailChart.config.plugins = [_ppxDetailCrosshairPlugin];
       _dashboardDetailChart.update();
       dashboardDetailScheduleChartResize();
       return;
@@ -1859,13 +2548,13 @@ function dashboardDetailUpdateChart(payload) {
   _dashboardDetailChart = new Chart(ctx, {
     type: 'line',
     data: { labels: payload.labels || [], datasets: nextDs },
+    plugins: [_ppxDetailCrosshairPlugin],
     options: {
       responsive: true,
       maintainAspectRatio: false,
       animation: anim,
-      events: [],
       layout: { padding: { top: 14, bottom: 6, left: 0, right: 0 } },
-      interaction: { mode: 'nearest', intersect: false },
+      interaction: { mode: 'index', intersect: false, axis: 'x' },
       plugins: {
         legend: { display: false },
         tooltip: { enabled: false },
@@ -1926,7 +2615,10 @@ function dashboardDetailShowShell(row) {
   if (subEl) subEl.textContent = '—';
   if (chartTitleEl) chartTitleEl.textContent = parts.country || spec.countryName || '—';
   if (chartSubEl) chartSubEl.textContent = '—';
-  if (chartPriceEl) chartPriceEl.textContent = '—';
+  if (chartPriceEl) {
+    dashboardDetailResetPriceAnimState(chartPriceEl);
+    chartPriceEl.textContent = '—';
+  }
   if (chartDeltaEl) {
     dashboardDetailApplyChartDelta(chartDeltaEl, { text: '—', dir: 'flat' }, { animate: false });
   }
@@ -1950,10 +2642,40 @@ function dashboardDetailSyncChartFlag(countryId) {
   }
 }
 
+function dashboardDetailTitleCaseSubtitleRegion(text) {
+  const s = String(text == null ? '' : text).trim();
+  if (!s) return '';
+  // Region strings often come in ALL_CAPS (e.g. "WEST MALAYSIA"); make them human-readable.
+  return s.split(/\s+/).map(function (w) {
+    if (!w) return w;
+    // Only apply the transform when the token is already “all caps / no lowercase”.
+    // This keeps special casing when the string is already reasonably formatted.
+    if (!/[a-z]/.test(w) && /^[A-Za-z0-9-]+$/.test(w)) {
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    }
+    return w;
+  }).join(' ');
+}
+
+function dashboardDetailTitleCaseSubtitleFuel(text) {
+  const s = String(text == null ? '' : text).trim();
+  if (!s) return '';
+  // Fuel-grade strings sometimes come in ALL_CAPS (e.g. "BUDI95") or mixed-case (e.g. "BUDi95");
+  // normalize to capitalized words (e.g. "Budi95").
+  return s.split(/\s+/).map(function (w) {
+    if (!w) return w;
+    if (/^[A-Za-z0-9-]+$/.test(w)) {
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    }
+    return w;
+  }).join(' ');
+}
+
 function dashboardDetailPaintFromSeries(row, seriesAsc, epoch) {
   if (epoch != null && epoch !== _dashboardDetailRenderEpoch) return;
   _dashboardDetailActiveRow = row || null;
   _dashboardDetailActiveSeriesAsc = seriesAsc || null;
+  dashboardDetailScrubEnd();
   if (!seriesAsc || !seriesAsc.length) {
     dashboardDetailRenderHiRows([['Prices', 'Unavailable']]);
     dashboardDetailEmptyChart();
@@ -1974,30 +2696,47 @@ function dashboardDetailPaintFromSeries(row, seriesAsc, epoch) {
   const selectedSpec = selectedKey ? (spec.fuels || []).find(function (f) { return f.key === selectedKey; }) : null;
   const selectedChartKey = selectedKey ? (spec.chartKeys || []).find(function (k) { return k.key === selectedKey; }) : null;
   const parts = dashboardRowDisplayParts(row);
-  const label = selectedChartKey && selectedChartKey.label ? selectedChartKey.label : '';
+  const fuelLabelRaw = selectedChartKey && selectedChartKey.label ? selectedChartKey.label : '';
+  const fuelLabel = dashboardDetailTitleCaseSubtitleFuel(fuelLabelRaw);
   const usdInfo = dashboardDetailUsdInfo(+row.countryId, selectedSpec ? selectedSpec.sym : null);
   const wDelta = selectedSpec ? dashboardDetailWindowDeltaSpec(seriesAsc, selectedSpec.key) : { curRow: null, prevRow: null, dir: 'flat', pct: null };
   const wCur = wDelta && wDelta.curRow ? wDelta.curRow : rSel;
   const wPrev = wDelta && wDelta.prevRow ? wDelta.prevRow : rPrev;
-  const regionLabel = String(spec.title || parts.region || 'National').trim();
+  const regionLabel = dashboardDetailTitleCaseSubtitleRegion(String(spec.title || parts.region || 'National').trim());
   const ccyLabel = usdInfo && usdInfo.usdMode ? 'USD' : (selectedSpec && selectedSpec.sym ? selectedSpec.sym : (usdInfo && usdInfo.ccy ? usdInfo.ccy : ''));
   if (chartTitleEl) chartTitleEl.textContent = parts.country || spec.countryName || '—';
   if (chartSubEl) {
-    const chunks = [regionLabel, label ? label : null, ccyLabel ? ccyLabel : null].filter(Boolean);
+    const chunks = [regionLabel, fuelLabel ? fuelLabel : null, ccyLabel ? ccyLabel : null].filter(Boolean);
     chartSubEl.textContent = chunks.join(' · ');
   }
-  if (chartPriceEl) chartPriceEl.textContent = selectedSpec ? dashboardDetailFmtBigPrice(selectedSpec.sym, wCur ? wCur[selectedSpec.key] : null, selectedSpec.dec, usdInfo) : '—';
+  if (chartPriceEl) {
+    if (!selectedSpec) {
+      dashboardDetailResetPriceAnimState(chartPriceEl);
+      chartPriceEl.textContent = '—';
+    } else {
+      dashboardDetailApplyBigPrice(
+        chartPriceEl,
+        selectedSpec.sym,
+        wCur ? wCur[selectedSpec.key] : null,
+        selectedSpec.dec,
+        usdInfo,
+        null
+      );
+    }
+  }
+  const idleAnimKey = dashboardDetailDeltaAnimContextKey(row, selectedKey);
+  let idleDelta = selectedSpec
+    ? dashboardDetailFmtDeltaLine(
+        selectedSpec.sym,
+        wCur ? wCur[selectedSpec.key] : null,
+        wPrev ? wPrev[selectedSpec.key] : null,
+        selectedSpec.dec,
+        usdInfo
+      )
+    : { text: '—', dir: 'flat' };
   if (chartDeltaEl) {
-    const delta = selectedSpec
-      ? dashboardDetailFmtDeltaLine(
-          selectedSpec.sym,
-          wCur ? wCur[selectedSpec.key] : null,
-          wPrev ? wPrev[selectedSpec.key] : null,
-          selectedSpec.dec,
-          usdInfo
-        )
-      : { text: '—', dir: 'flat' };
-    const animKey = dashboardDetailDeltaAnimContextKey(row, selectedKey);
+    const delta = idleDelta;
+    const animKey = idleAnimKey;
     const from =
       _dashboardDetailLastDeltaNums && animKey === _dashboardDetailDeltaAnimKey
         ? _dashboardDetailLastDeltaNums
@@ -2029,12 +2768,36 @@ function dashboardDetailPaintFromSeries(row, seriesAsc, epoch) {
           : wDelta && wDelta.dir === 'up'
             ? DASHBOARD_DETAIL_DELTA_POS_COLOR
             : DASHBOARD_DETAIL_DELTA_NEUTRAL_COLOR;
-      const oneKey = selectedKey ? [{ key: selectedKey, label: label || '', color: signedColor }] : [];
+      const oneKey = selectedKey
+        ? [{ key: selectedKey, label: fuelLabelRaw || '', color: signedColor }]
+        : [];
       dashboardDetailUpdateChart({
         labels: labels,
         datasets: buildChartSeries(sliceRows, oneKey, labels),
         countryId: +row.countryId,
       });
+      _dashboardDetailScrubCtx = {
+        chart: _dashboardDetailChart,
+        sliceRows: sliceRows,
+        selectedKey: selectedKey,
+        selectedSpec: selectedSpec,
+        usdInfo: usdInfo,
+        baseRow: selectedSpec ? dashboardDetailFirstFiniteRow(sliceRows, selectedSpec.key) : null,
+        idleRow: wCur || rSel || null,
+        idleDelta: idleDelta,
+        idleAnimKey: idleAnimKey,
+        idleSubText: (function () {
+          const chunks = [regionLabel, fuelLabel ? fuelLabel : null, ccyLabel ? ccyLabel : null].filter(Boolean);
+          return chunks.join(' · ');
+        })(),
+        xFollowEl: document.getElementById('app-dashboard-detail-chart-xfollow'),
+        chartSubEl: chartSubEl,
+        chartPriceEl: chartPriceEl,
+        chartDeltaEl: chartDeltaEl,
+        regionLabel: regionLabel,
+        fuelLabel: fuelLabel,
+        ccyLabel: ccyLabel,
+      };
     } else dashboardDetailEmptyChart();
   }).catch(function () {});
 }
@@ -2169,6 +2932,7 @@ function wireAppDashboardDetailSheet() {
   const hiLink = document.getElementById('app-dashboard-detail-hi-link');
   const scrollEl = document.getElementById('app-dashboard-detail-scroll');
   const chartCard = document.getElementById('app-dashboard-detail-chart-card');
+  const chartCanvas = document.getElementById('app-dashboard-detail-chart');
   const panel = sheet.querySelector('.app-dashboard-detail-sheet-panel');
   if (backdrop) {
     backdrop.addEventListener('click', function (ev) {
@@ -2221,6 +2985,56 @@ function wireAppDashboardDetailSheet() {
     });
     window.addEventListener('resize', dashboardDetailOnViewportResize);
     window.visualViewport?.addEventListener('resize', dashboardDetailOnViewportResize);
+  }
+
+  if (chartCanvas && chartCanvas.dataset.ppxScrubWired !== '1') {
+    chartCanvas.dataset.ppxScrubWired = '1';
+
+    chartCanvas.addEventListener('pointerdown', function (ev) {
+      if (!ev || ev.button != null && ev.button !== 0) return;
+      if (!_dashboardDetailScrubCtx || !_dashboardDetailScrubCtx.chart) return;
+      _dashboardDetailScrubActive = true;
+      _dashboardDetailScrubPointerId = ev.pointerId;
+      _dashboardDetailScrubPointerType = ev.pointerType || null;
+      try { chartCanvas.setPointerCapture(ev.pointerId); } catch (_) {}
+      dashboardDetailScrubUpdateFromEvent(ev);
+    });
+
+    chartCanvas.addEventListener('pointermove', function (ev) {
+      if (!_dashboardDetailScrubCtx || !_dashboardDetailScrubCtx.chart) return;
+      // Desktop: hover previews values without click/drag.
+      if (!_dashboardDetailScrubActive) {
+        if (ev && ev.pointerType === 'mouse') {
+          if (_dashboardDetailScrubRaf) return;
+          _dashboardDetailScrubRaf = requestAnimationFrame(function () {
+            _dashboardDetailScrubRaf = 0;
+            dashboardDetailScrubUpdateFromEvent(ev);
+          });
+        }
+        return;
+      }
+      if (_dashboardDetailScrubPointerId != null && ev.pointerId !== _dashboardDetailScrubPointerId) return;
+      if (_dashboardDetailScrubRaf) return;
+      _dashboardDetailScrubRaf = requestAnimationFrame(function () {
+        _dashboardDetailScrubRaf = 0;
+        dashboardDetailScrubUpdateFromEvent(ev);
+      });
+    });
+
+    function end(ev) {
+      if (!_dashboardDetailScrubActive) return;
+      if (_dashboardDetailScrubPointerId != null && ev && ev.pointerId !== _dashboardDetailScrubPointerId) return;
+      try { if (ev) chartCanvas.releasePointerCapture(ev.pointerId); } catch (_) {}
+      dashboardDetailScrubEnd();
+    }
+
+    chartCanvas.addEventListener('pointerup', end);
+    chartCanvas.addEventListener('pointercancel', end);
+    chartCanvas.addEventListener('pointerleave', function (ev) {
+      // If the user is dragging, end scrub; otherwise (mouse hover), snap back to idle.
+      if (_dashboardDetailScrubActive) dashboardDetailScrubEnd();
+      else if (ev && ev.pointerType === 'mouse') dashboardDetailScrubEnd();
+    });
   }
 }
 
@@ -2303,7 +3117,6 @@ const DASHBOARD_COUNTRY_FLAG_ISO2 = {
   418: 'la',
   104: 'mm',
   801: 'au',
-  802: 'au',
   344: 'hk',
   356: 'in',
   496: 'mn',
@@ -2531,16 +3344,16 @@ function wireAppDashboardColumnHeaders() {
 /**
  * Country ids that act as UI groups in the dashboard filter (not real data rows).
  * Selecting a group id should match any row whose `countryId` is in the associated list.
- * 36 (Australia) groups Victoria (802).
+ * 36 (Australia) groups national AU sheet rows (801).
  */
-const DASHBOARD_COUNTRY_GROUPS = Object.freeze({ 36: Object.freeze([801, 802]) });
+const DASHBOARD_COUNTRY_GROUPS = Object.freeze({ 36: Object.freeze([801]) });
 
 /**
  * Country ids that exist in data/config but should NOT appear as standalone options in
  * the dashboard country filter (they're surfaced through a group entry instead).
- * 802 (Victoria) rolls up under 36 (Australia).
+ * 801 rolls up under 36 (Australia).
  */
-const DASHBOARD_COUNTRY_HIDDEN_FROM_FILTER = Object.freeze(new Set([801, 802]));
+const DASHBOARD_COUNTRY_HIDDEN_FROM_FILTER = Object.freeze(new Set([801]));
 
 function isDashboardSelectableCountryId(id) {
   if (!Number.isFinite(id)) return false;
@@ -5381,6 +6194,17 @@ async function renderAppDashboardTbody() {
   if (renderGen !== _dashboardTbodyRenderGen) return;
   tbody.replaceChildren(fragLcp);
 
+  // Update the status label immediately after the first visible rows are swapped.
+  // Tail rendering can get aborted when a newer render starts; without this,
+  // the rows may update but the status text can remain stale.
+  if (statusEl) {
+    const shown = enriched.length;
+    const searchFrag = regionSearchText ? ` · matching "${regionSearchText}"` : '';
+    const unitMode =
+      typeof appHighlightUsdOn === 'function' && appHighlightUsdOn() ? 'USD' : 'local';
+    statusEl.textContent = `${shown} markets · ${countryStatus} · ${fuelLabel}${searchFrag} · ${sortLabel} · ${unitMode}`;
+  }
+
   if (enriched.length > lcpEnd) {
     /* Yield BEFORE starting the tail so the LCP paint commits and the browser
        can flush input/render. Without this, the first 24-row tail chunk
@@ -5407,12 +6231,6 @@ async function renderAppDashboardTbody() {
     while (fragTail.firstChild) tbody.appendChild(fragTail.firstChild);
   }
   syncDashboardPriceColumnHeader(countryFilterIds, enriched);
-  if (statusEl) {
-    const shown = enriched.length;
-    const searchFrag = regionSearchText ? ` · matching "${regionSearchText}"` : '';
-    const unitMode = (typeof appHighlightUsdOn === 'function' && appHighlightUsdOn()) ? 'USD' : 'local';
-    statusEl.textContent = `${shown} markets · ${countryStatus} · ${fuelLabel}${searchFrag} · ${sortLabel} · ${unitMode}`;
-  }
   if (_dashboardSearchSuggestionsOpen) {
     try {
       syncDashboardRegionSearchSheetBody();
@@ -5507,7 +6325,6 @@ function dashboardPriceMetaForRow(row) {
   if (cid === 104) return { key: 'ron92', sym: 'MMK', dec: 0 };
   if (cid === 704) return { key: 'ron95_v', sym: 'VND', dec: 0 };
   if (cid === 418) return { key: 'gasoline_95', sym: 'LAK', dec: 0 };
-  if (cid === 802) return { key: 'p95', sym: 'AUD', dec: 2 };
   return { key: 'ron95', sym: 'MYR', dec: 2 };
 }
 
@@ -5530,7 +6347,6 @@ function dashboardFuelMetaForRow(row, preset) {
     if (cid === 96) return { key: 'vpower_diesel', sym: 'BND', dec: 2 };
     if (cid === 360) return { key: 'premium_diesel', sym: 'IDR', dec: 0 };
     if (cid === 104) return { key: 'premium_diesel', sym: 'MMK', dec: 0 };
-    if (cid === 802) return { key: 'diesel_premium', sym: 'AUD', dec: 2 };
     if (cid === 344) return { key: 'diesel', sym: 'HKD', dec: 2 };
     return { key: '__none__', sym: 'USD', dec: 2 };
   }
@@ -5868,13 +6684,6 @@ function dashboardFuelMetaForRow(row, preset) {
     if (p === 'premium') return { key: 'gasoline_98', sym: 'LAK', dec: 0 };
     return { key: 'gasoline_95', sym: 'LAK', dec: 0 };
   }
-  if (cid === 802) {
-    if (p === 'diesel') return { key: 'diesel', sym: 'AUD', dec: 2 };
-    if (p === 'entry') return { key: 'ulp', sym: 'AUD', dec: 2 };
-    if (p === 'mid') return { key: 'p95', sym: 'AUD', dec: 2 };
-    if (p === 'premium') return { key: 'p98', sym: 'AUD', dec: 2 };
-    return { key: 'p95', sym: 'AUD', dec: 2 };
-  }
   return { key: 'ron95', sym: 'MYR', dec: 2 };
 }
 
@@ -6070,12 +6879,6 @@ function dashboardFuelTypeShortLabel(priceKey, countryId) {
     };
     if (Object.prototype.hasOwnProperty.call(id, k)) return id[k];
   }
-  if (cid === 802 && typeof VIC_FUELS !== 'undefined') {
-    for (let i = 0; i < VIC_FUELS.length; i++) {
-      const f = VIC_FUELS[i];
-      if (f && f.key === k) return f.label;
-    }
-  }
   if (cid === 344 && typeof HK_FUELS !== 'undefined') {
     for (let i = 0; i < HK_FUELS.length; i++) {
       const f = HK_FUELS[i];
@@ -6146,8 +6949,6 @@ function dashboardRegionOrProviderPart(row) {
     const p = row.laProvince != null && String(row.laProvince).trim();
     return p || 'National';
   }
-  /* Victoria: single-state live feed; not a “national” sub-region. */
-  if (cid === 802) return '';
   if (cid === 96 || cid === 764 || cid === 608 || cid === 116) return 'National';
   return 'National';
 }
@@ -6155,9 +6956,6 @@ function dashboardRegionOrProviderPart(row) {
 /** Country + sub-region lines for the Region column (fuel tier is in the toolbar). */
 function dashboardRowDisplayParts(row) {
   const cid = +row.countryId;
-  if (cid === 802) {
-    return { country: 'Australia', region: dashboardCountryName(cid) };
-  }
   return {
     country: dashboardCountryName(cid),
     region: dashboardRegionOrProviderPart(row),
@@ -6453,17 +7251,6 @@ function dashboardFilterSeries(row, c) {
     const r = (c.laRows || []).filter((x) => normalizeSheetString(x.province) === pn);
     return sortRowsByDate(r);
   }
-  if (cid === 802) {
-    const snap = c.vicSnapshot;
-    if (!snap || !snap.mins) return [];
-    const t = snap.fetchedAt != null ? +snap.fetchedAt : Date.now();
-    const dateStr = new Date(t).toISOString().slice(0, 10);
-    const row = { date: dateStr };
-    for (const k of Object.keys(snap.mins)) {
-      if (Object.prototype.hasOwnProperty.call(snap.mins, k)) row[k] = snap.mins[k];
-    }
-    return sortRowsByDate([row]);
-  }
   return [];
 }
 
@@ -6574,7 +7361,6 @@ function dashboardEmptyCaches() {
     gtRows: [],
     crRows: [],
     paRows: [],
-    vicSnapshot: null,
   };
 }
 
@@ -6661,48 +7447,12 @@ function getDashboardCacheLoaders() {
         return dashboardSheetRowsCatch(dashboardResolvedSheetUrl(url, 'Panama'));
       },
     },
-    {
-      key: 'vicSnapshot',
-      load: function () {
-        return warmDashboardVicSnapshot();
-      },
-    },
   ];
   return _dashboardCacheLoaders;
 }
 
-/**
- * Victoria Servo Saver (~2MB JSON) is slow; load after first paint so boot
- * is not blocked on `/api/servo-saver`. Detail view uses `startDashboardWarmFetchFull`.
- */
-function warmDashboardVicSnapshot() {
-  if (_dashboardVicWarmPromise) return _dashboardVicWarmPromise;
-  if (typeof ensureVicServoSnapshot !== 'function') {
-    _dashboardVicWarmPromise = Promise.resolve(null);
-    return _dashboardVicWarmPromise;
-  }
-  _dashboardVicWarmPromise = ensureVicServoSnapshot()
-    .then(function (snap) {
-      if (_dashboardDataCache && _dashboardDataCache.caches) {
-        _dashboardDataCache.caches.vicSnapshot = snap;
-        bumpDashboardDataVersion();
-        scheduleDashboardListEnrich();
-        scheduleDashboardCarouselRender();
-      }
-      return snap;
-    })
-    .catch(function (err) {
-      console.warn('Dashboard Victoria (Fair Fuel) snapshot:', err);
-      return null;
-    });
-  return _dashboardVicWarmPromise;
-}
-
 async function preloadDashboardCaches(opts) {
-  const deferVic = !opts || opts.deferVic !== false;
-  const loaders = getDashboardCacheLoaders().filter(function (loader) {
-    return deferVic ? loader.key !== 'vicSnapshot' : true;
-  });
+  const loaders = getDashboardCacheLoaders();
   const results = await Promise.all(loaders.map(function (loader) {
     return Promise.resolve()
       .then(function () {
@@ -6710,7 +7460,7 @@ async function preloadDashboardCaches(opts) {
       })
       .catch(function (e) {
         console.warn('Dashboard cache loader failed:', loader.key, e);
-        return loader.key === 'vicSnapshot' ? null : [];
+        return [];
       });
   }));
   const out = dashboardEmptyCaches();
@@ -6803,7 +7553,6 @@ async function loadAndRenderAppDashboard() {
     void renderAppDashboardTbody();
     scheduleDashboardCarouselRender();
     scheduleDashboardListEnrich();
-    void warmDashboardVicSnapshot();
     await ppxYieldToMain();
 
     /* Defer country menu population until after the table paints — keeps it

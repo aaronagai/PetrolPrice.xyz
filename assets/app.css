@@ -36,6 +36,23 @@
       --chart-legend: rgba(0, 0, 0, 0.48);
       --chart-tick: rgba(0, 0, 0, 0.45);
       --chart-grid: rgba(0, 0, 0, 0.06);
+      --chart-crosshair: rgba(0, 0, 0, 0.14);
+      --chart-crosshair-fill-strong: rgba(0, 0, 0, 0.18);
+      --chart-crosshair-fill-weak: rgba(0, 0, 0, 0.06);
+      /* Premium split-highlight (detail chart hover) */
+      --chart-inactive-alpha: 0.70;
+      --chart-inactive-saturate: 0.90;
+      --chart-inactive-fill-top: 0.10;
+      --chart-inactive-fill-bottom: 0.0;
+      --chart-active-fill-top: 0.26;
+      --chart-active-fill-bottom: 0.02;
+      --chart-hover-feather: 28;
+      --chart-hover-line: rgba(0, 0, 0, 1);
+      --chart-hover-line-width: 0.85;
+      --chart-hover-line-alpha: 0.16;
+      --chart-hover-dot-stroke: rgba(255, 255, 255, 0.72);
+      --chart-active-glow-blur: 9;
+      --chart-active-glow-alpha: 0.26;
       --chart-line-muted: #111827;
       --chart-empty: #d4d4d4;
       --sphere: #e7eef7;
@@ -87,6 +104,22 @@
         --chart-legend: rgba(255, 255, 255, 0.5);
         --chart-tick: rgba(255, 255, 255, 0.45);
         --chart-grid: rgba(255, 255, 255, 0.08);
+        --chart-crosshair: rgba(255, 255, 255, 0.24);
+        --chart-crosshair-fill-strong: rgba(255, 255, 255, 0.30);
+        --chart-crosshair-fill-weak: rgba(255, 255, 255, 0.10);
+        /* Premium split-highlight (detail chart hover) */
+        --chart-inactive-alpha: 0.72;
+        --chart-inactive-saturate: 0.88;
+        --chart-inactive-fill-top: 0.12;
+        --chart-inactive-fill-bottom: 0.0;
+        --chart-active-fill-top: 0.32;
+        --chart-active-fill-bottom: 0.03;
+        --chart-hover-line: rgba(255, 255, 255, 1);
+        --chart-hover-line-width: 0.85;
+        --chart-hover-line-alpha: 0.14;
+        --chart-hover-dot-stroke: rgba(12, 12, 12, 0.58);
+        --chart-active-glow-blur: 9;
+        --chart-active-glow-alpha: 0.28;
         --chart-line-muted: #8c8c8c;
         --chart-empty: #666666;
         --sphere: #262626;
@@ -1930,16 +1963,27 @@
     .app-dashboard-detail-sheet{
       z-index: 130;
     }
-    /* Drop the dark scrim so the dashboard table behind the panel is what gets
-       blurred — that's what makes the frost effect visible. A tap anywhere on the
-       (now invisible) backdrop still closes the sheet. */
+    /* Dashboard typography: data/UI uses Inter (var(--font)). */
+    .app-dashboard-detail-sheet{
+      font-family: var(--font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    }
     .app-dashboard-detail-sheet .app-dashboard-bottom-sheet-backdrop{
-      background: transparent;
+      background: rgba(0, 0, 0, 0.4);
+      opacity: 1;
+      animation: app-dashboard-detail-backdrop-in 240ms ease;
+      transition: opacity 180ms ease;
     }
     @media (prefers-color-scheme: dark){
       .app-dashboard-detail-sheet .app-dashboard-bottom-sheet-backdrop{
-        background: transparent;
+        background: rgba(0, 0, 0, 0.6);
       }
+    }
+    .app-dashboard-detail-sheet.is-closing .app-dashboard-bottom-sheet-backdrop{
+      opacity: 0;
+    }
+    @keyframes app-dashboard-detail-backdrop-in{
+      from{ opacity: 0; }
+      to{ opacity: 1; }
     }
     .app-dashboard-detail-sheet .app-dashboard-bottom-sheet-panel{
       display: flex;
@@ -1955,6 +1999,9 @@
       border-radius: 26px 26px 0 0;
       border: 1px solid var(--sheet-frost-stroke);
       border-bottom: none;
+      opacity: 1;
+      transform: translateY(0);
+      will-change: transform, opacity;
       /* Frost tapers toward the bottom so the dashboard table reads through softly. */
       background: linear-gradient(
         to bottom,
@@ -1965,6 +2012,33 @@
       backdrop-filter: blur(var(--sheet-frost-blur)) saturate(175%);
       -webkit-backdrop-filter: blur(var(--sheet-frost-blur)) saturate(175%);
       box-shadow: var(--shadow);
+    }
+
+    /* Detail sheet exit: slide down + fade (open animation unchanged). */
+    .app-dashboard-detail-sheet .app-dashboard-detail-sheet-panel:not(.is-sheet-dragging){
+      transition:
+        transform 240ms cubic-bezier(0.32, 0.72, 0, 1),
+        opacity 180ms ease;
+    }
+    .app-dashboard-detail-sheet.is-closing{
+      pointer-events: none;
+    }
+    .app-dashboard-detail-sheet.is-closing .app-dashboard-detail-sheet-panel{
+      transform: translateY(24px);
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: reduce){
+      .app-dashboard-detail-sheet .app-dashboard-bottom-sheet-backdrop{
+        animation: none;
+        transition: none;
+      }
+      .app-dashboard-detail-sheet .app-dashboard-detail-sheet-panel:not(.is-sheet-dragging){
+        transition: none;
+      }
+      .app-dashboard-detail-sheet.is-closing .app-dashboard-detail-sheet-panel{
+        transform: none;
+        opacity: 1;
+      }
     }
     .app-dashboard-detail-sheet .app-dashboard-bottom-sheet-handle{
       position: relative;
@@ -2086,6 +2160,7 @@
     }
     .app-dashboard-detail-sheet .card .pad{
       padding: 14px var(--sheet-card-pad-x, 14px);
+      font-family: var(--font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
     }
     .app-dashboard-detail-sheet #app-dashboard-detail-region-sticky{
       display: none;
@@ -2125,7 +2200,8 @@
       justify-content: flex-start;
       gap: 4px;
       margin: 0 0 6px;
-      font-family: var(--font);
+      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
+      font-weight: 600;
       font-size: 0.72rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -2260,13 +2336,14 @@
     .app-dashboard-detail-sheet .app-dashboard-detail-chart-title-stack{
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 1px;
       min-width: 0;
       padding-top: 0;
     }
     .app-dashboard-detail-sheet .app-dashboard-detail-chart-title{
+      font-family: var(--font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
       font-size: 0.875rem;
-      font-weight: 800;
+      font-weight: 600;
       letter-spacing: -0.02em;
       line-height: 1.2;
       color: var(--text);
@@ -2277,11 +2354,11 @@
       padding-left: 0;
       font-size: 0.6875rem;
       font-weight: 450;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.05em;
       line-height: 1.3;
       text-transform: uppercase;
       color: var(--muted);
-      opacity: 0.78;
+      opacity: 0.82;
     }
     .app-dashboard-detail-sheet .app-dashboard-detail-chart-metric{
       margin-top: 10px;
@@ -2292,8 +2369,9 @@
       min-width: 0;
     }
     .app-dashboard-detail-sheet .app-dashboard-detail-chart-price{
+      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
       font-size: 2rem;
-      font-weight: 850;
+      font-weight: 800;
       letter-spacing: -0.03em;
       line-height: 1.02;
       font-variant-numeric: tabular-nums;
@@ -2303,8 +2381,9 @@
       text-overflow: ellipsis;
     }
     .app-dashboard-detail-sheet .app-dashboard-detail-chart-delta{
+      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
       font-size: 0.75rem;
-      font-weight: 650;
+      font-weight: 600;
       letter-spacing: -0.01em;
       font-variant-numeric: tabular-nums;
       color: var(--muted);
@@ -2323,7 +2402,10 @@
     .app-dashboard-detail-sheet .chart-wrap{
       height: 300px;
       padding: 4px 0 0;
+      position: relative;
       touch-action: pan-y;
+      /* Reserve a little space so the floating x-axis date can sit lower. */
+      padding-bottom: 18px;
     }
     .app-dashboard-detail-sheet .chart-wrap canvas{
       width: 100% !important;
@@ -2331,9 +2413,41 @@
       display: block;
     }
     .app-dashboard-detail-sheet .app-dashboard-detail-chart-footer{
+      font-family: var(--font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
       padding: 10px var(--sheet-card-pad-x, 14px) 2px;
       display: flex;
       justify-content: center;
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-xfollow{
+      position: absolute;
+      left: 50%;
+      bottom: 2px;
+      transform: translateX(-50%);
+      min-height: 1.1em;
+      padding: 0;
+      border-radius: 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      user-select: none;
+      pointer-events: none;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 120ms ease;
+    }
+    @media (prefers-color-scheme: dark) {
+      .app-dashboard-detail-sheet .app-dashboard-detail-chart-xfollow{
+        color: #fff;
+      }
+    }
+    .app-dashboard-detail-sheet .app-dashboard-detail-chart-xfollow.is-on{
+      opacity: 1;
     }
     .app-dashboard-detail-sheet .app-dashboard-detail-chart-tabs{
       display: inline-flex;
