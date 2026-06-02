@@ -33,6 +33,7 @@ const PER_REGION_KEY_BY_COUNTRY = {
   CA: 'province',
   MX: 'state',
   AU: 'state',
+  NZ: 'region',
   MY: null,   // MY uses the my-fuel API, not a sheet.
   ID: 'city',
   VN: 'area',
@@ -160,6 +161,50 @@ const COUNTRIES = [
   { iso2: 'PA', name: 'Panama',            currency: 'PAB', source: 'sheet', sheet: 'Panama',
     map: { RON95: ['ron92'], RON97: ['ron98'], diesel: ['diesel'] } },
   { iso2: 'AU', name: 'Australia',         currency: 'AUD', source: 'sheet', sheet: 'Australia',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'GB', name: 'United Kingdom',    currency: 'GBP', source: 'sheet', sheet: 'UK',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'IE', name: 'Ireland',           currency: 'EUR', source: 'sheet', sheet: 'Ireland',
+    map: { RON95: ['ron95'], diesel: ['diesel'] } },
+  { iso2: 'FR', name: 'France',            currency: 'EUR', source: 'sheet', sheet: 'France',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'DE', name: 'Germany',           currency: 'EUR', source: 'sheet', sheet: 'Germany',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'NL', name: 'Netherlands',       currency: 'EUR', source: 'sheet', sheet: 'Netherlands',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'BE', name: 'Belgium',           currency: 'EUR', source: 'sheet', sheet: 'Belgium',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'CH', name: 'Switzerland',       currency: 'CHF', source: 'sheet', sheet: 'Switzerland',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'AT', name: 'Austria',           currency: 'EUR', source: 'sheet', sheet: 'Austria',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'IT', name: 'Italy',             currency: 'EUR', source: 'sheet', sheet: 'Italy',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'ES', name: 'Spain',             currency: 'EUR', source: 'sheet', sheet: 'Spain',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'PT', name: 'Portugal',          currency: 'EUR', source: 'sheet', sheet: 'Portugal',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'NZ', name: 'New Zealand',       currency: 'NZD', source: 'sheet', sheet: 'New Zealand',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'FJ', name: 'Fiji',              currency: 'FJD', source: 'sheet', sheet: 'Fiji',
+    map: { RON95: ['ron95'], diesel: ['diesel'] } },
+  { iso2: 'WS', name: 'Samoa',             currency: 'WST', source: 'sheet', sheet: 'Samoa',
+    map: { RON95: ['ron95'], diesel: ['diesel'] } },
+  { iso2: 'TO', name: 'Tonga',             currency: 'TOP', source: 'sheet', sheet: 'Tonga',
+    map: { RON95: ['ron95'], diesel: ['diesel'] } },
+  { iso2: 'DK', name: 'Denmark',           currency: 'EUR', source: 'sheet', sheet: 'Denmark',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'NO', name: 'Norway',            currency: 'NOK', source: 'sheet', sheet: 'Norway',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'SE', name: 'Sweden',            currency: 'EUR', source: 'sheet', sheet: 'Sweden',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'FI', name: 'Finland',           currency: 'EUR', source: 'sheet', sheet: 'Finland',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'PL', name: 'Poland',            currency: 'EUR', source: 'sheet', sheet: 'Poland',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'CZ', name: 'Czechia',           currency: 'EUR', source: 'sheet', sheet: 'Czechia',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'HU', name: 'Hungary',           currency: 'EUR', source: 'sheet', sheet: 'Hungary',
     map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
 ];
 
@@ -445,6 +490,11 @@ function normalizeAustraliaV1Rows(rows) {
   });
 }
 
+/** New Zealand tab: `regular` → `ron95`, `premium` → `ron98` (NZD/L, per region). */
+function normalizeNewZealandV1Rows(rows) {
+  return normalizeAustraliaV1Rows(rows);
+}
+
 /** Forward-fill date + provider on SG/HK provider sheets. Fuel remap runs separately. */
 function normalizeSingaporeHongKongProviderRows(rows) {
   if (!rows || !rows.length) return rows;
@@ -568,6 +618,9 @@ async function fetchCountrySnapshot(country, originUrl) {
       }
       if (country.iso2 === 'AU') {
         rows = normalizeAustraliaV1Rows(rows);
+      }
+      if (country.iso2 === 'NZ') {
+        rows = normalizeNewZealandV1Rows(rows);
       }
       return aggregateCountryRows(country, rows);
     }

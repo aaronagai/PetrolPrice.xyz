@@ -43,17 +43,7 @@ python3 -m http.server 8080
 
 ## Deployment
 
-The public site is deployed on **Vercel** (API routes under `api/` are serverless functions). A plain static host (e.g. **GitHub Pages**) will not run those proxies, so **Victoria (Fair Fuel)** needs Vercel or a similar host.
-
-### Vercel environment variables (no secrets in the repo)
-
-| Variable | Used for |
-|----------|----------|
-| `SERVO_SAVER_CONSUMER_ID` | Victoria Fair Fuel API (`api/servo-saver.js`) — consumer id header `x-consumer-id` |
-
-Optional: `SERVO_SAVER_PATH` (default is set in `api/servo-saver.js`).
-
-To deploy a fork on **GitHub Pages** (static only), omit or stub the Victoria live feed, or use your own backend that mirrors this proxy.
+The public site is deployed on **Vercel** (API routes under `api/` are serverless functions). A plain static host (e.g. **GitHub Pages**) will not run those proxies — use Vercel or a similar host for `/api/dashboard-bundle`, sheet proxies, and cron refresh.
 
 ## Project Structure
 

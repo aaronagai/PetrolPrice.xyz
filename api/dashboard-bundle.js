@@ -23,6 +23,10 @@ const SHEETS = [
   'USA', 'Canada', 'Mexico',
   'Guatemala', 'Costa Rica', 'Panama',
   'Australia',
+  'UK', 'Ireland', 'France', 'Germany', 'Netherlands', 'Belgium', 'Switzerland',
+  'Austria', 'Italy', 'Spain', 'Portugal',
+  'New Zealand', 'Fiji', 'Samoa', 'Tonga',
+  'Denmark', 'Norway', 'Sweden', 'Finland', 'Poland', 'Czechia', 'Hungary',
   'Currency',
 ];
 

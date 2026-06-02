@@ -47,13 +47,28 @@ export const GULF_FUEL_COLUMN_MAP = Object.freeze({
   _remove: ['entry', 'regular', 'premium'],
 });
 
+/** Europe tabs: `regular`/`premium`/`diesel` without an `entry` column. */
+export const EU_REGULAR_PREMIUM_DIESEL_MAP = Object.freeze({
+  regular: 'ron95',
+  premium: 'ron98',
+  _remove: ['regular', 'premium'],
+});
+
+/** Ireland / Pacific tabs: `regular` + `diesel` only. */
+export const REGULAR_DIESEL_ONLY_MAP = Object.freeze({
+  regular: 'ron95',
+  _remove: ['regular'],
+});
+
 export function fuelColumnMapForSheetUrl(url) {
   if (!url || url.includes('sheet=Currency')) return null;
   if (
     url.includes('sheet=USA') ||
     url.includes('sheet=Canada') ||
     url.includes('sheet=Mexico') ||
-    url.includes('sheet=Australia')
+    url.includes('sheet=Australia') ||
+    url.includes('sheet=New%20Zealand') ||
+    url.includes('sheet=New Zealand')
   ) {
     return null;
   }
@@ -133,6 +148,35 @@ export function fuelColumnMapForSheetUrl(url) {
   }
   if (url.includes('sheet=Bangladesh')) {
     return { regular: 'ron95', _remove: ['regular'] };
+  }
+  if (
+    url.includes('sheet=UK') ||
+    url.includes('sheet=France') ||
+    url.includes('sheet=Germany') ||
+    url.includes('sheet=Netherlands') ||
+    url.includes('sheet=Belgium') ||
+    url.includes('sheet=Switzerland') ||
+    url.includes('sheet=Austria') ||
+    url.includes('sheet=Italy') ||
+    url.includes('sheet=Spain') ||
+    url.includes('sheet=Portugal') ||
+    url.includes('sheet=Denmark') ||
+    url.includes('sheet=Norway') ||
+    url.includes('sheet=Sweden') ||
+    url.includes('sheet=Finland') ||
+    url.includes('sheet=Poland') ||
+    url.includes('sheet=Czechia') ||
+    url.includes('sheet=Hungary')
+  ) {
+    return EU_REGULAR_PREMIUM_DIESEL_MAP;
+  }
+  if (
+    url.includes('sheet=Ireland') ||
+    url.includes('sheet=Fiji') ||
+    url.includes('sheet=Samoa') ||
+    url.includes('sheet=Tonga')
+  ) {
+    return REGULAR_DIESEL_ONLY_MAP;
   }
   if (
     url.includes('sheet=UAE') ||

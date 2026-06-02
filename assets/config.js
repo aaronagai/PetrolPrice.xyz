@@ -131,6 +131,50 @@ const CR_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
 const PA_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Panama`;
 /** Australia — tab `Australia` (`date`, `state`, `regular`, `premium`, `diesel`; AUD/L). ISO 801. */
 const AU_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Australia`;
+/** United Kingdom — tab `UK` (`date`, `regular`, `premium`, `diesel`; GBP/L). ISO 826. */
+const GB_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=UK`;
+/** Ireland — tab `Ireland` (`date`, `regular`, `diesel`; EUR/L). ISO 372. */
+const IE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Ireland`;
+/** France — tab `France` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 250. */
+const FR_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=France`;
+/** Germany — tab `Germany` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 276. */
+const DE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Germany`;
+/** Netherlands — tab `Netherlands` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 528. */
+const NL_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Netherlands`;
+/** Belgium — tab `Belgium` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 56. */
+const BE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Belgium`;
+/** Switzerland — tab `Switzerland` (`date`, `regular`, `premium`, `diesel`; CHF/L). ISO 756. */
+const CH_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Switzerland`;
+/** Austria — tab `Austria` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 40. */
+const AT_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Austria`;
+/** Italy — tab `Italy` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 380. */
+const IT_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Italy`;
+/** Spain — tab `Spain` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 724. */
+const ES_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Spain`;
+/** Portugal — tab `Portugal` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 620. */
+const PT_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Portugal`;
+/** New Zealand — tab `New Zealand` (`date`, `region`, `regular`, `premium`, `diesel`; NZD/L). ISO 554. */
+const NZ_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('New Zealand')}`;
+/** Fiji — tab `Fiji` (`date`, `regular`, `diesel`; FJD/L). ISO 242. */
+const FJ_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Fiji`;
+/** Samoa — tab `Samoa` (`date`, `regular`, `diesel`; WST/L). ISO 882. */
+const WS_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Samoa`;
+/** Tonga — tab `Tonga` (`date`, `regular`, `diesel`; TOP/L). ISO 776. */
+const TO_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Tonga`;
+/** Denmark — tab `Denmark` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 208. */
+const DK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Denmark`;
+/** Norway — tab `Norway` (`date`, `regular`, `premium`, `diesel`; NOK/L). ISO 578. */
+const NO_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Norway`;
+/** Sweden — tab `Sweden` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 752. */
+const SE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Sweden`;
+/** Finland — tab `Finland` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 246. */
+const FI_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Finland`;
+/** Poland — tab `Poland` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 616. */
+const PL_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Poland`;
+/** Czechia — tab `Czechia` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 203. */
+const CZ_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Czechia`;
+/** Hungary — tab `Hungary` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 348. */
+const HU_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Hungary`;
 /** US retail sheet prices are per gallon; divide by this to store USD/L for the app. */
 const US_GALLON_LITERS = 3.785411784;
 /** Google Sheet tab name is `Hong Kong` (per-row `date` + `provider` + price columns; same provider pattern as Singapore). */
@@ -200,7 +244,7 @@ const COUNTRY_REFRESH_MINUTES = Object.freeze({
 
 /** Live countries — sheet- or API-backed price feeds. */
 const COUNTRIES = {
-  /** Search / UI parent only: Victoria (802) shows under this group; not a map or data target. */
+  /** Search / UI parent only: Australia group id for the country filter; not a map or data target. */
   36: { name: 'Australia', searchGroupOnly: true },
   458: { name: 'Malaysia' },
   702: { name: 'Singapore' },
@@ -245,8 +289,52 @@ const COUNTRIES = {
   188: { name: 'Costa Rica' },
   /** Panama — tab `Panama` (PAB/L, national rows). ISO numeric 591. */
   591: { name: 'Panama' },
-  /** Australia — tab `Australia` (AUD/L, per state). ISO numeric 801. Victoria (802) is Servo Saver. */
+  /** Australia — tab `Australia` (AUD/L, per state). ISO numeric 801. */
   801: { name: 'Australia' },
+  /** United Kingdom — tab `UK` (GBP/L). ISO numeric 826. */
+  826: { name: 'United Kingdom' },
+  /** Ireland — tab `Ireland` (EUR/L). ISO numeric 372. */
+  372: { name: 'Ireland' },
+  /** France — tab `France` (EUR/L). ISO numeric 250. */
+  250: { name: 'France' },
+  /** Germany — tab `Germany` (EUR/L). ISO numeric 276. */
+  276: { name: 'Germany' },
+  /** Netherlands — tab `Netherlands` (EUR/L). ISO numeric 528. */
+  528: { name: 'Netherlands' },
+  /** Belgium — tab `Belgium` (EUR/L). ISO numeric 56. */
+  56: { name: 'Belgium' },
+  /** Switzerland — tab `Switzerland` (CHF/L). ISO numeric 756. */
+  756: { name: 'Switzerland' },
+  /** Austria — tab `Austria` (EUR/L). ISO numeric 40. */
+  40: { name: 'Austria' },
+  /** Italy — tab `Italy` (EUR/L). ISO numeric 380. */
+  380: { name: 'Italy' },
+  /** Spain — tab `Spain` (EUR/L). ISO numeric 724. */
+  724: { name: 'Spain' },
+  /** Portugal — tab `Portugal` (EUR/L). ISO numeric 620. */
+  620: { name: 'Portugal' },
+  /** New Zealand — tab `New Zealand` (NZD/L, per region). ISO numeric 554. */
+  554: { name: 'New Zealand' },
+  /** Fiji — tab `Fiji` (FJD/L). ISO numeric 242. */
+  242: { name: 'Fiji' },
+  /** Samoa — tab `Samoa` (WST/L). ISO numeric 882. */
+  882: { name: 'Samoa' },
+  /** Tonga — tab `Tonga` (TOP/L). ISO numeric 776. */
+  776: { name: 'Tonga' },
+  /** Denmark — tab `Denmark` (EUR/L). ISO numeric 208. */
+  208: { name: 'Denmark' },
+  /** Norway — tab `Norway` (NOK/L). ISO numeric 578. */
+  578: { name: 'Norway' },
+  /** Sweden — tab `Sweden` (EUR/L). ISO numeric 752. */
+  752: { name: 'Sweden' },
+  /** Finland — tab `Finland` (EUR/L). ISO numeric 246. */
+  246: { name: 'Finland' },
+  /** Poland — tab `Poland` (EUR/L). ISO numeric 616. */
+  616: { name: 'Poland' },
+  /** Czechia — tab `Czechia` (EUR/L). ISO numeric 203. */
+  203: { name: 'Czechia' },
+  /** Hungary — tab `Hungary` (EUR/L). ISO numeric 348. */
+  348: { name: 'Hungary' },
   116: { name: 'Cambodia' },
   418: { name: 'Laos' },
   104: { name: 'Myanmar' },
@@ -290,8 +378,6 @@ const COUNTRIES = {
   48: { name: 'Bahrain' },
   /** Oman — tab `Oman` (OMR/L, national rows). ISO numeric 512. */
   512: { name: 'Oman' },
-  /** Victoria (AU) — live station feed via Service Victoria Servo Saver Open API (proxied; see `api/servo-saver.js`). */
-  802: { name: 'Victoria' },
 };
 
 /**
@@ -348,14 +434,37 @@ const DASHBOARD_COUNTRY_NEIGHBORS = Object.freeze({
   414: [784, 682, 634, 48, 512, 376, 400],
   48: [784, 682, 634, 414, 512, 376, 400],
   512: [784, 682, 634, 414, 48, 376, 400],
+  801: [554, 392, 410, 702, 36],
+  826: [372, 250, 276, 528, 56, 756, 40],
+  372: [826, 250, 276],
+  250: [826, 56, 276, 756, 724, 380, 620, 40],
+  276: [250, 528, 56, 40, 756, 826, 380, 620],
+  528: [56, 276, 250, 826],
+  56: [528, 250, 276, 826],
+  756: [250, 276, 40, 724, 620, 380],
+  40: [276, 756, 380, 250, 528, 56],
+  380: [250, 756, 40, 724, 620],
+  724: [250, 756, 620, 380, 826],
+  620: [724, 756, 250, 380],
+  208: [826, 752, 246, 276, 528, 56],
+  578: [208, 752, 246, 826],
+  752: [208, 578, 246, 276, 528, 56],
+  246: [208, 578, 752, 276, 528, 56],
+  616: [276, 203, 348, 528, 56, 826],
+  203: [276, 616, 348, 528, 56, 40],
+  348: [276, 616, 203, 528, 56, 40],
+  554: [801, 36, 392, 410, 242, 882, 776],
+  242: [554, 882, 776, 801],
+  882: [242, 776, 554],
+  776: [882, 242, 554],
 });
 
 /**
  * USD conversion: multiply local price/L by this for USD/L.
  * Overwritten at runtime from the **Currency** sheet (`country_name` + `fx_rate`; see `mergeCurrencySheetRowsIntoUsdRates`).
  * Sheet `country_name` slugs → ISO: malaysia MYR, singapore SGD, brunei BND, indonesia IDR, thailand THB,
- * philippines PHP, vietnam VND, myanmar MMK, cambodia KHR, laos LAK, victoria / australia AUD.
- * App uses those codes per country: 458 MYR, 702 SGD, 344 HKD, 96 BND, 360 IDR, 764 THB, 608 PHP, 116 KHR, 104 MMK, 704 VND, 418 LAK, 356 INR, 496 MNT, 586 PKR, 124 CAD, 484 MXN, 801 AUD, 802 AUD.
+ * philippines PHP, vietnam VND, myanmar MMK, cambodia KHR, laos LAK, australia AUD.
+ * App uses those codes per country: 458 MYR, 702 SGD, 344 HKD, 96 BND, 360 IDR, 764 THB, 608 PHP, 116 KHR, 104 MMK, 704 VND, 418 LAK, 356 INR, 496 MNT, 586 PKR, 124 CAD, 484 MXN, 801 AUD.
  *
  * **Spreadsheet format:** Put **plain numbers** in `fx_rate` (optional `RM` / `$` prefix is stripped).
  * The value must be **USD per 1 unit of local currency** (e.g. ~0.25 for MYR, ~0.00006 for IDR). If you paste
@@ -413,6 +522,19 @@ const USD_RATES = {
   IRR: 0.000000757031,
   YER: 0.004190243,
   AUD: 0.64,
+  GBP: 0.743,
+  EUR: 0.86,
+  CHF: 0.787,
+  NZD: 0.59,
+  FJD: 0.46,
+  WST: 0.37,
+  TOP: 0.42,
+  DKK: 0.155632,
+  NOK: 0.107643,
+  SEK: 0.1073195,
+  PLN: 0.2745761,
+  CZK: 0.0480554368,
+  HUF: 0.003274953,
 };
 
 const CHART_COLORS = ['#ff6a00', '#2563eb', '#16a34a', '#a855f7', '#ef4444', '#0ea5e9'];
@@ -479,18 +601,6 @@ const HK_FUELS = [
   { key: 'standard_petrol', label: 'Standard petrol' },
   { key: 'premium_petrol', label: 'Premium petrol' },
   { key: 'diesel', label: 'Diesel' },
-];
-
-const VIC_FUELS = [
-  { key: 'ulp', label: 'Regular Unleaded 91' },
-  { key: 'e10', label: 'Regular E10' },
-  { key: 'p95', label: 'Premium Unleaded 95' },
-  { key: 'p98', label: 'Premium Unleaded 98' },
-  { key: 'diesel', label: 'Diesel' },
-  { key: 'diesel_premium', label: 'Premium Diesel' },
-  { key: 'e85', label: 'E85' },
-  { key: 'lpg', label: 'LPG (Autogas)' },
-  { key: 'adblue', label: 'AdBlue' },
 ];
 
 /** Malaysia pricing regions. */
@@ -612,16 +722,6 @@ const COUNTRY_OVERVIEW_FALLBACK = {
       [['Refinery Intake', '-'], null],
       [['Export Value', '-'], ['Import Value', '-']],
       [['Status', 'Net Importer'], null],
-    ],
-  },
-  802: {
-    oilContext:
-      "Australia's most populous state, with a large on-road economy; domestic crude is modest, so the state is integrated into the Asia-Pacific import market for transport fuels, while pump prices are visible through Victoria's retail reporting scheme.",
-    metricRows: [
-      [['BOPD', '-'], ['1P Reserves', '-']],
-      [['Refining', 'SE trade hub'], null],
-      [['Data', 'Servo Saver (VIC)'], null],
-      [['Status', 'Price transparency'], null],
     ],
   },
 };
