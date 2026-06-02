@@ -283,6 +283,7 @@ function wirePullDownDismissSearchSheet(panel, options) {
     (options && options.handleSelector) || '.app-search-sheet-drag-handle';
   const chromeSelector =
     (options && options.chromeSelector) || '.app-search-sheet-drag-chrome';
+  const blockDragSelector = (options && options.blockDragSelector) || '';
 
   const DISMISS_PX = 72;
   const DISMISS_FRAC = 0.12;
@@ -377,6 +378,7 @@ function wirePullDownDismissSearchSheet(panel, options) {
     if (sheet && sheet.hidden) return;
     const target = ev.target;
     if (target && target.closest && target.closest(BLOCK_DRAG_SEL)) return;
+    if (blockDragSelector && target && target.closest && target.closest(blockDragSelector)) return;
 
     const onHandle = !!(target && target.closest && target.closest(handleSelector));
     const onChrome = !!(target && target.closest && target.closest(chromeSelector));
@@ -404,6 +406,16 @@ function wirePullDownDismissSearchSheet(panel, options) {
   };
 
   const onPointerMove = function (ev) {
+    if (_dashboardDetailScrubActive) {
+      if (pendingScroll) pendingScroll = null;
+      if (dragging) {
+        dragging = false;
+        unbindWindowDrag();
+        clearTransform(false);
+        if (scrollEl) scrollEl.style.touchAction = '';
+      }
+      return;
+    }
     if (pendingScroll && !dragging) {
       if (pendingScroll.pointerId != null && ev.pointerId !== pendingScroll.pointerId) return;
       const dy = ev.clientY - pendingScroll.startY;
@@ -1261,12 +1273,15 @@ function dashboardDetailViewportH() {
   return window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
 }
 
+/** Visible map strip above detail/country pull-ups — keep in sync with app.css `--dashboard-sheet-top-chrome`. */
+const DASHBOARD_SHEET_TOP_CHROME_PX = 48;
+
 function dashboardDetailHeights() {
   const vh = dashboardDetailViewportH();
+  const top = DASHBOARD_SHEET_TOP_CHROME_PX;
   const quarter = Math.round(vh * 0.25);
   const half = Math.round(vh * 0.5);
-  const expandedTop = Math.round(Math.min(vh - 72, vh * 0.94));
-  const expanded = Math.max(half + 100, expandedTop);
+  const expanded = Math.round(Math.min(vh - top, vh * 0.97));
   return { quarter, half, expanded };
 }
 
@@ -1293,6 +1308,7 @@ const DASHBOARD_DETAIL_DELTA_NEUTRAL_COLOR = '#9ca3af';
 let _dashboardDetailDeltaAnimRaf = 0;
 let _dashboardDetailDeltaAnimKey = '';
 let _dashboardDetailLastDeltaNums = null;
+let _dashboardDetailNumAnimEpoch = -1;
 
 function dashboardDetailSetTimelineRange(range) {
   const r = String(range || '').toLowerCase();
@@ -1327,27 +1343,15 @@ function dashboardDetailHasFinitePrice(row, priceKey) {
 }
 
 /**
- * Detail chart + delta window. Uses the timeline lookback, but when a feed updates
- * infrequently (e.g. Indonesia cities ~monthly) the strict 7-day slice can hold only
- * one row — not enough to draw a line. Pad with earlier observations (same full series).
+ * Detail chart rows for the active 1W / 1M / 1Y tab (rolling lookback from latest row).
+ * Same window as delta — do not pad with older history or the chart mislabels the period.
  */
 function dashboardDetailSeriesSlice(seriesAsc, priceKey) {
-  const windowRows = dashboardDetailWindowSlice(seriesAsc || []);
-  const k = priceKey != null ? String(priceKey).trim() : '';
-  if (!k) return windowRows;
-  const windowFinite = windowRows.filter(function (r) {
-    return dashboardDetailHasFinitePrice(r, k);
-  });
-  if (windowFinite.length >= 2) return windowRows;
-  const all = rowsWithinSheetPublishWindow(seriesAsc || []);
-  const allFinite = all.filter(function (r) {
-    return dashboardDetailHasFinitePrice(r, k);
-  });
-  if (allFinite.length >= 2) return allFinite.slice(-Math.max(2, windowFinite.length));
-  return allFinite.length ? allFinite : windowRows;
+  void priceKey;
+  return dashboardDetailWindowSlice(seriesAsc || []);
 }
 
-function dashboardDetailChartPointStyle(data) {
+function dashboardDetailFinitePointCount(data) {
   let n = 0;
   for (let i = 0; i < (data || []).length; i++) {
     const v = data[i];
@@ -1355,7 +1359,45 @@ function dashboardDetailChartPointStyle(data) {
     const x = typeof v === 'number' ? v : parseFloat(String(v).replace(/,/g, ''));
     if (Number.isFinite(x)) n++;
   }
-  if (n <= 1) return { pointRadius: 5, showLine: false, fill: false };
+  return n;
+}
+
+/** Read chart y value; null when missing/non-finite. */
+function dashboardDetailChartNum(v) {
+  if (v == null || v === '') return null;
+  const x = typeof v === 'number' ? v : parseFloat(String(v).replace(/,/g, ''));
+  return Number.isFinite(x) ? x : null;
+}
+
+/**
+ * One finite point cannot draw line/fill on a category axis; pad so the crosshair plugin
+ * can paint gradient fill + flat segment (Lebanon and other sparse sheet markets).
+ */
+function dashboardDetailPadSinglePointChart(labels, data) {
+  const lbs = Array.isArray(labels) ? labels.slice() : [];
+  const vals = Array.isArray(data) ? data.slice() : [];
+  const finiteIdx = [];
+  for (let i = 0; i < vals.length; i++) {
+    if (dashboardDetailChartNum(vals[i]) != null) finiteIdx.push(i);
+  }
+  const n = finiteIdx.length;
+  if (n !== 1) return { labels: lbs, data: vals, finite: n };
+  const idx = finiteIdx[0];
+  const v = dashboardDetailChartNum(vals[idx]);
+  if (lbs.length >= 2) {
+    const out = vals.slice();
+    const j = idx > 0 ? idx - 1 : idx + 1 < out.length ? idx + 1 : -1;
+    if (j >= 0 && dashboardDetailChartNum(out[j]) == null) out[j] = v;
+    return { labels: lbs, data: out, finite: dashboardDetailFinitePointCount(out) };
+  }
+  const lab = lbs[idx] != null ? lbs[idx] : '—';
+  return { labels: [lab, lab], data: [v, v], finite: 2 };
+}
+
+function dashboardDetailChartPointStyle(data) {
+  const n = dashboardDetailFinitePointCount(data);
+  if (n === 0) return { pointRadius: 0, showLine: false, fill: false };
+  if (n === 1) return { pointRadius: 5, showLine: true, fill: true };
   if (n === 2) return { pointRadius: 3, showLine: true, fill: true };
   return { pointRadius: 0, showLine: true, fill: true };
 }
@@ -1363,7 +1405,7 @@ function dashboardDetailChartPointStyle(data) {
 function dashboardDetailWindowDeltaSpec(seriesAsc, key) {
   const k = String(key || '').trim();
   if (!k) return { curRow: null, prevRow: null, dir: 'flat', pct: null };
-  const rows = dashboardDetailSeriesSlice(seriesAsc || [], k);
+  const rows = dashboardDetailWindowSlice(seriesAsc || []);
   if (!rows || !rows.length) return { curRow: null, prevRow: null, dir: 'flat', pct: null };
 
   const readNum = function (v) {
@@ -1465,6 +1507,104 @@ function dashboardDetailPrefersReducedMotion() {
   } catch (_) {
     return false;
   }
+}
+
+function dashboardDetailResetHiRowNumAnim(container) {
+  if (!container || !container.querySelectorAll) return;
+  container.querySelectorAll('.hi-v, .hi-delta').forEach(function (node) {
+    dashboardDetailCancelElNumAnim(node);
+    try { delete node.dataset.ppxNumInit; } catch (_) {}
+    try { delete node.dataset.ppxNumLast; } catch (_) {}
+  });
+}
+
+/** Reset price/delta/hi init flags when a new detail open epoch starts (no count-up on first paint). */
+function dashboardDetailSyncNumAnimEpoch(epoch, chartPriceEl, chartDeltaEl) {
+  if (epoch == null || !Number.isFinite(epoch)) return;
+  if (epoch === _dashboardDetailNumAnimEpoch) return;
+  _dashboardDetailNumAnimEpoch = epoch;
+  if (chartPriceEl) dashboardDetailResetPriceAnimState(chartPriceEl);
+  dashboardDetailResetDeltaAnimState();
+  const hiEl = document.getElementById('app-dashboard-detail-hi-lines');
+  if (hiEl) {
+    dashboardDetailResetHiRowNumAnim(hiEl);
+    try { delete hiEl.dataset.ppxHiStruct; } catch (_) {}
+    try { delete hiEl.dataset.ppxHiInit; } catch (_) {}
+  }
+}
+
+function dashboardDetailDeltaScrubAnimKey(idleAnimKey) {
+  const base = idleAnimKey != null ? String(idleAnimKey) : '';
+  return base ? `scrub|${base}` : 'scrub';
+}
+
+function dashboardDetailCancelElNumAnim(el) {
+  if (!el) return;
+  const raf = el._ppxNumAnimRaf;
+  if (raf) {
+    cancelAnimationFrame(raf);
+    el._ppxNumAnimRaf = 0;
+  }
+  el._ppxNumAnimTo = NaN;
+}
+
+/**
+ * Generic count-up/down for any numeric detail value (hi-card prices, etc.).
+ * formatFn(v) returns display text; opts.animate === false skips tween.
+ */
+function dashboardDetailAnimateNumber(el, num, formatFn, opts) {
+  if (!el || typeof formatFn !== 'function') return;
+  const x = parseFloat(String(num == null ? '' : num).replace(/,/g, '').trim());
+  if (!Number.isFinite(x)) {
+    dashboardDetailCancelElNumAnim(el);
+    el.textContent = (opts && opts.fallback) || '—';
+    try { delete el.dataset.ppxNumInit; } catch (_) {}
+    try { delete el.dataset.ppxNumLast; } catch (_) {}
+    return;
+  }
+  const reduced = dashboardDetailPrefersReducedMotion();
+  const initOn = el.dataset && el.dataset.ppxNumInit === '1';
+  const last = parseFloat(String(el.dataset && el.dataset.ppxNumLast ? el.dataset.ppxNumLast : '').trim());
+  const hasLast = Number.isFinite(last);
+  const targetText = formatFn(x);
+  if (!initOn || reduced || (opts && opts.animate === false) || !hasLast) {
+    dashboardDetailCancelElNumAnim(el);
+    el.textContent = targetText;
+    try { el.dataset.ppxNumInit = '1'; } catch (_) {}
+    try { el.dataset.ppxNumLast = String(x); } catch (_) {}
+    return;
+  }
+  if (Math.abs(x - last) < 1e-9) {
+    el.textContent = targetText;
+    try { el.dataset.ppxNumLast = String(x); } catch (_) {}
+    return;
+  }
+  const from = Number.isFinite(el._ppxNumAnimCur) ? el._ppxNumAnimCur : last;
+  const dur =
+    opts && Number.isFinite(opts.durationMs)
+      ? Math.max(120, Math.min(900, Math.floor(opts.durationMs)))
+      : 320;
+  dashboardDetailCancelElNumAnim(el);
+  el._ppxNumAnimCur = from;
+  el._ppxNumAnimTo = x;
+  const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  try { el.dataset.ppxNumInit = '1'; } catch (_) {}
+  try { el.dataset.ppxNumLast = String(x); } catch (_) {}
+  const step = function (now) {
+    if (!Number.isFinite(el._ppxNumAnimTo)) return;
+    const t = Math.min(1, (now - t0) / dur);
+    const p = t >= 1 ? 1 : t <= 0 ? 0 : dashboardDetailEaseOutCubic(t);
+    const v = el._ppxNumAnimCur + (el._ppxNumAnimTo - el._ppxNumAnimCur) * p;
+    el.textContent = formatFn(v);
+    if (t >= 1) {
+      el.textContent = formatFn(el._ppxNumAnimTo);
+      el._ppxNumAnimCur = el._ppxNumAnimTo;
+      el._ppxNumAnimRaf = 0;
+      return;
+    }
+    el._ppxNumAnimRaf = requestAnimationFrame(step);
+  };
+  el._ppxNumAnimRaf = requestAnimationFrame(step);
 }
 
 function dashboardDetailCancelPriceAnim() {
@@ -1656,9 +1796,7 @@ function dashboardDetailApplyChartDelta(el, delta, opts) {
   }
 
   const animate = !(opts && opts.animate === false);
-  const prefersReducedMotion =
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReducedMotion = dashboardDetailPrefersReducedMotion();
   const animKey = (opts && opts.animKey) || '';
   const from = opts && opts.from;
   const sameContext = animKey && animKey === _dashboardDetailDeltaAnimKey && from;
@@ -1689,7 +1827,10 @@ function dashboardDetailApplyChartDelta(el, delta, opts) {
   const startPct = from.pctMag;
   const endAbs = delta.absMag;
   const endPct = delta.pctMag;
-  const duration = 420;
+  const duration =
+    opts && Number.isFinite(opts.durationMs)
+      ? Math.max(120, Math.min(900, Math.floor(opts.durationMs)))
+      : 420;
   const t0 = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
 
   const tick = function (now) {
@@ -1772,18 +1913,126 @@ function dashboardFmtDeltaPerL(sym, currentVal, prevVal, decimals) {
   return diff > 0 ? `+${sym} ${mag}` : `-${sym} ${mag}`;
 }
 
-function dashboardDetailRenderHiRows(pairs) {
+function dashboardDetailHiFmtPrice(sym, n, dec) {
+  const s = dashboardFmtHiPerL(sym, n, dec);
+  return s === 'Unavailable' ? '—' : s;
+}
+
+function dashboardDetailHiDeltaDiffNum(sym, curVal, prevVal) {
+  const cur = parseFloat(String(curVal == null ? '' : curVal).replace(/,/g, '').trim());
+  const prev = parseFloat(String(prevVal == null ? '' : prevVal).replace(/,/g, '').trim());
+  if (!Number.isFinite(cur) || !Number.isFinite(prev)) return NaN;
+  if (appHighlightUsdOn()) {
+    const mult = getAppUsdMultiplier(sym);
+    if (mult == null) return NaN;
+    return cur * mult - prev * mult;
+  }
+  return cur - prev;
+}
+
+function dashboardDetailRenderHiRows(rows) {
   const el = document.getElementById('app-dashboard-detail-hi-lines');
   if (!el) return;
-  el.innerHTML = (pairs || []).map(function (row) {
-    const k = row[0];
-    const v = row[1];
-    const d = row[2];
-    if (d != null && d !== '') {
-      return `<div class="hi-row"><span class="hi-k">${k}</span><div class="hi-price-block"><span class="hi-v">${v}</span><span class="hi-delta" aria-label="Change vs previous update">${d}</span></div></div>`;
+  const list = rows || [];
+  if (!list.length) {
+    el.innerHTML = '';
+    return;
+  }
+
+  // Status rows (loading / unavailable).
+  if (list.length === 1 && list[0] && list[0].status != null) {
+    try { delete el.dataset.ppxHiStruct; } catch (_) {}
+    try { delete el.dataset.ppxHiInit; } catch (_) {}
+    const msg = String(list[0].status);
+    el.innerHTML =
+      `<div class="hi-row"><span class="hi-k">${list[0].label || 'Prices'}</span><span class="hi-v hi-v--alone">${msg}</span></div>`;
+    return;
+  }
+
+  const structKey = list
+    .map(function (r) {
+      return r && r.label != null ? String(r.label) : '';
+    })
+    .join('\0');
+  const sameStruct = el.dataset.ppxHiStruct === structKey;
+  if (!sameStruct) {
+    el.dataset.ppxHiStruct = structKey;
+    try { delete el.dataset.ppxHiInit; } catch (_) {}
+    dashboardDetailResetHiRowNumAnim(el);
+    el.innerHTML = list
+      .map(function (r, i) {
+        const k = r.label || '—';
+        const hasDelta = r.prevRaw != null && String(r.prevRaw).trim() !== '';
+        if (hasDelta) {
+          return (
+            `<div class="hi-row" data-hi-idx="${i}">` +
+            `<span class="hi-k">${k}</span>` +
+            `<div class="hi-price-block">` +
+            `<span class="hi-v"></span>` +
+            `<span class="hi-delta" aria-label="Change vs previous update"></span>` +
+            `</div></div>`
+          );
+        }
+        return (
+          `<div class="hi-row" data-hi-idx="${i}">` +
+          `<span class="hi-k">${k}</span>` +
+          `<span class="hi-v hi-v--alone"></span>` +
+          `</div>`
+        );
+      })
+      .join('');
+  }
+
+  const hiInit = el.dataset.ppxHiInit === '1';
+  const animateHi = hiInit && !dashboardDetailPrefersReducedMotion();
+
+  list.forEach(function (r, i) {
+    const rowEl = el.querySelector(`.hi-row[data-hi-idx="${i}"]`);
+    if (!rowEl) return;
+    const priceEl = rowEl.querySelector('.hi-v');
+    const deltaEl = rowEl.querySelector('.hi-delta');
+    const sym = r.sym;
+    const dec = r.dec;
+    if (priceEl) {
+      dashboardDetailAnimateNumber(
+        priceEl,
+        r.priceRaw,
+        function (v) {
+          return dashboardDetailHiFmtPrice(sym, v, dec);
+        },
+        { animate: animateHi, durationMs: 300, fallback: '—' }
+      );
     }
-    return `<div class="hi-row"><span class="hi-k">${k}</span><span class="hi-v hi-v--alone">${v}</span></div>`;
-  }).join('');
+    if (deltaEl && r.prevRaw != null && String(r.prevRaw).trim() !== '') {
+      const diffFmt = function (diff) {
+        const cur = parseFloat(String(r.priceRaw == null ? '' : r.priceRaw).replace(/,/g, '').trim());
+        const prev = parseFloat(String(r.prevRaw == null ? '' : r.prevRaw).replace(/,/g, '').trim());
+        if (!Number.isFinite(cur) || !Number.isFinite(prev)) return '—';
+        if (appHighlightUsdOn()) {
+          const mult = getAppUsdMultiplier(sym);
+          if (mult == null) return '—';
+          const prevUsd = prev * mult;
+          const curUsd = cur * mult;
+          if (Math.abs(curUsd - prevUsd) < 1e-9) return '—';
+          const mag = formatNumberCommas(Math.abs(diff), 2, 2);
+          return diff > 0 ? `+$${mag}` : `-$${mag}`;
+        }
+        const d = Number.isFinite(dec) && dec >= 0 ? Math.min(20, Math.floor(dec)) : 2;
+        if (cur.toFixed(d) === prev.toFixed(d)) return '—';
+        const mag = formatNumberCommas(Math.abs(diff), d, d);
+        return diff > 0 ? `+${sym} ${mag}` : `-${sym} ${mag}`;
+      };
+      const endDiff = dashboardDetailHiDeltaDiffNum(sym, r.priceRaw, r.prevRaw);
+      dashboardDetailAnimateNumber(
+        deltaEl,
+        endDiff,
+        diffFmt,
+        { animate: animateHi && Number.isFinite(endDiff), durationMs: 300, fallback: '—' }
+      );
+    }
+  });
+
+  try { el.dataset.ppxHiInit = '1'; } catch (_) {}
 }
 
 function dashboardRowUsesPerProviderFuelTiers(row) {
@@ -1902,28 +2151,46 @@ function dashboardDetailDestroyChart() {
   }
 }
 
+function dashboardDetailScrubEventCanvasX(ev, chart) {
+  if (!ev || !chart) return null;
+  try {
+    var ChartLib = typeof Chart !== 'undefined' ? Chart : typeof window !== 'undefined' ? window.Chart : null;
+    if (ChartLib && ChartLib.helpers && typeof ChartLib.helpers.getRelativePosition === 'function') {
+      var pos = ChartLib.helpers.getRelativePosition(ev, chart);
+      if (pos && Number.isFinite(pos.x)) return pos.x;
+    }
+  } catch (_) {}
+  try {
+    var canvas = chart.canvas;
+    var area = chart.chartArea;
+    if (!canvas || !area) return null;
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width) return null;
+    var rx = (ev.clientX - rect.left) / rect.width;
+    return area.left + rx * (area.right - area.left);
+  } catch (_) {
+    return null;
+  }
+}
+
 var _ppxDetailCrosshairPlugin = {
   id: 'ppxDetailCrosshair',
-  // Single-canvas "two layer" render:
-  // - base pass (inactive): faded + slightly desaturated, softer fill
-  // - active pass: clipped to hover X with feather, vivid + subtle glow
-  //
-  // No extra Chart instances; we mutate dataset styles for the base pass,
-  // then redraw the active pass using the dataset controller inside a clip.
+  // Split-opacity hover: manual fill + line per clip segment.
+  // beforeDatasetDraw cancels default draw; afterDatasetsDraw paints inactive right then active left.
   _wm: typeof WeakMap !== 'undefined' ? new WeakMap() : null,
   _getState: function (chart) {
     try {
       if (this._wm) {
         var s = this._wm.get(chart);
         if (!s) {
-          s = { orig: null, animUntil: 0, raf: 0, lastIndex: null, lastIndexAt: 0 };
+          s = { orig: null, animUntil: 0, raf: 0, lastIndex: null, lastIndexAt: 0, inactiveCtxSave: false };
           this._wm.set(chart, s);
         }
         return s;
       }
     } catch (_) {}
     // Fallback: stash on chart instance (rare path; WeakMap should exist).
-    chart.__ppxDetailCrosshairState = chart.__ppxDetailCrosshairState || { orig: null, animUntil: 0, raf: 0, lastIndex: null, lastIndexAt: 0 };
+    chart.__ppxDetailCrosshairState = chart.__ppxDetailCrosshairState || { orig: null, animUntil: 0, raf: 0, lastIndex: null, lastIndexAt: 0, inactiveCtxSave: false };
     return chart.__ppxDetailCrosshairState;
   },
   _hasActive: function (chart) {
@@ -1943,6 +2210,12 @@ var _ppxDetailCrosshairPlugin = {
       return null;
     }
   },
+  _splitX: function (chart, area, snappedX) {
+    var raw = chart && chart.$ppxScrubCursorX;
+    var x = Number.isFinite(raw) ? raw : snappedX;
+    if (!Number.isFinite(x)) return null;
+    return Math.max(area.left, Math.min(area.right, x));
+  },
   _mkFill: function (ctx, top, bottom, stroke, alphaTop, alphaBottom) {
     try {
       var t = Number(top);
@@ -1950,11 +2223,143 @@ var _ppxDetailCrosshairPlugin = {
       if (!Number.isFinite(t) || !Number.isFinite(b) || b <= t) return withAlpha(stroke, alphaTop || 0.12);
       var g = ctx.createLinearGradient(0, t, 0, b);
       g.addColorStop(0, withAlpha(stroke, alphaTop));
-      g.addColorStop(1, withAlpha(stroke, alphaBottom));
+      g.addColorStop(1, withAlpha(stroke, alphaBottom != null ? alphaBottom : 0));
       return g;
     } catch (_) {
       return withAlpha(stroke, alphaTop || 0.12);
     }
+  },
+  _strokeColor: function (ds, orig) {
+    return String((orig && orig.borderColor) || (ds && ds.borderColor) || '#16a34a');
+  },
+  _prefersDarkScheme: function () {
+    try {
+      return typeof window !== 'undefined' && window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+    } catch (_) {
+      return false;
+    }
+  },
+  _parseRgbTriplet: function (color) {
+    if (!color) return null;
+    var s = String(color).trim();
+    var m = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i.exec(s);
+    if (m) return [+m[1], +m[2], +m[3]];
+    if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(s)) {
+      var hex = s.slice(1);
+      var full = hex.length === 3
+        ? hex.split('').map(function (ch) { return ch + ch; }).join('')
+        : hex;
+      return [
+        parseInt(full.slice(0, 2), 16),
+        parseInt(full.slice(2, 4), 16),
+        parseInt(full.slice(4, 6), 16),
+      ];
+    }
+    return null;
+  },
+  _mixStrokeTowardsGrey: function (color, dark, amount) {
+    var rgb = this._parseRgbTriplet(color);
+    if (!rgb) return color;
+    var t = amount == null ? 0.4 : Number(amount);
+    if (!Number.isFinite(t)) t = 0.4;
+    t = Math.max(0, Math.min(1, t));
+    var g = dark ? 100 : 180;
+    var r = Math.round(rgb[0] + (g - rgb[0]) * t);
+    var gr = Math.round(rgb[1] + (g - rgb[1]) * t);
+    var b = Math.round(rgb[2] + (g - rgb[2]) * t);
+    return 'rgb(' + r + ', ' + gr + ', ' + b + ')';
+  },
+  _inactiveStrokeColor: function (stroke) {
+    return this._mixStrokeTowardsGrey(stroke, this._prefersDarkScheme(), 0.6);
+  },
+  _drawLineStroke: function (chart, meta, controller) {
+    var ctx = chart && chart.ctx;
+    var ds = chart && chart.data && chart.data.datasets && meta && meta.index != null
+      ? chart.data.datasets[meta.index]
+      : null;
+    if (!ctx || !controller || !ds || typeof controller.draw !== 'function') return;
+    var savedFill = ds.fill;
+    var savedBg = ds.backgroundColor;
+    try {
+      ds.fill = false;
+      ds.backgroundColor = 'transparent';
+      this._applyRoundLineStyle(ctx, ds);
+      controller.draw();
+    } finally {
+      ds.fill = savedFill;
+      ds.backgroundColor = savedBg;
+    }
+  },
+  _drawFillThenLine: function (chart, meta, controller, stroke, fillKind, lineAlpha) {
+    var ctx = chart && chart.ctx;
+    var ds = chart && chart.data && chart.data.datasets && meta && meta.index != null
+      ? chart.data.datasets[meta.index]
+      : null;
+    if (!ctx || !controller || !ds) return;
+    if (Number.isFinite(lineAlpha)) {
+      try { ctx.globalAlpha = lineAlpha; } catch (_) {}
+    }
+    this._applyRoundLineStyle(ctx, ds);
+    if (fillKind) this._applyAreaFill(chart, ds, stroke, fillKind);
+    this._syncLineFill(meta, ds);
+    this._drawDatasetFill(chart, meta);
+    this._drawLineStroke(chart, meta, controller);
+    try { ctx.globalAlpha = 1; } catch (_) {}
+  },
+  beforeDatasetDraw: function (chart, args) {
+    try {
+      if (!chart || !args || args.index !== 0) return;
+      var ds = chart.data && chart.data.datasets && chart.data.datasets[0];
+      if (!ds || !ds.showLine) return;
+      args.cancel = true;
+    } catch (_) {}
+  },
+  _applyRoundLineStyle: function (ctx, ds) {
+    if (ds) {
+      ds.borderCapStyle = 'round';
+      ds.borderJoinStyle = 'round';
+    }
+    if (ctx) {
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+    }
+  },
+  _fillStops: function (kind) {
+    var isInactive = kind === 'inactive';
+    var topKey = isInactive ? '--chart-inactive-fill-top' : '--chart-active-fill-top';
+    var bottomKey = isInactive ? '--chart-inactive-fill-bottom' : '--chart-active-fill-bottom';
+    var topDefault = isInactive ? '0.10' : '0.35';
+    var bottomDefault = '0.0';
+    var top = parseFloat(cssVar(topKey, topDefault));
+    var bottom = parseFloat(cssVar(bottomKey, bottomDefault));
+    if (!Number.isFinite(top)) top = parseFloat(topDefault);
+    if (!Number.isFinite(bottom)) bottom = 0;
+    return { top: top, bottom: bottom };
+  },
+  _applyAreaFill: function (chart, ds, stroke, kind) {
+    if (!chart || !ds || ds.fill === false) return;
+    var area = chart.chartArea;
+    var ctx = chart.ctx;
+    if (!area || !ctx) return;
+    var stops = this._fillStops(kind);
+    ds.backgroundColor = this._mkFill(ctx, area.top, area.bottom, stroke, stops.top, stops.bottom);
+  },
+  _syncLineFill: function (meta, ds) {
+    try {
+      var line = meta && meta.dataset;
+      if (line && line.options && ds) line.options.backgroundColor = ds.backgroundColor;
+    } catch (_) {}
+  },
+  _drawDatasetFill: function (chart, meta) {
+    if (!chart || !meta || typeof chart.notifyPlugins !== 'function') return;
+    try {
+      chart.notifyPlugins('beforeDatasetDraw', {
+        meta: meta,
+        index: meta.index != null ? meta.index : 0,
+        cancelable: true,
+      });
+    } catch (_) {}
   },
   _captureOrig: function (chart, ds) {
     return {
@@ -1966,6 +2371,10 @@ var _ppxDetailCrosshairPlugin = {
       pointBorderColor: ds.pointBorderColor,
       pointBorderWidth: ds.pointBorderWidth,
       tension: ds.tension,
+      stepped: ds.stepped,
+      cubicInterpolationMode: ds.cubicInterpolationMode,
+      borderCapStyle: ds.borderCapStyle,
+      borderJoinStyle: ds.borderJoinStyle,
       fill: ds.fill,
       showLine: ds.showLine,
     };
@@ -1981,43 +2390,47 @@ var _ppxDetailCrosshairPlugin = {
       if (!chart) return;
       var area = chart.chartArea;
       if (!area) return;
-      if (!this._hasActive(chart)) return;
       var ds = chart.data && chart.data.datasets && chart.data.datasets[0] ? chart.data.datasets[0] : null;
       if (!ds) return;
+      var ctx = chart.ctx;
+      if (!ctx) return;
+
+      // No scrub/hover: full-width gradient from chartArea top → bottom (rebuilt every frame for resize).
+      if (!this._hasActive(chart)) {
+        this._applyRoundLineStyle(ctx, ds);
+        this._applyAreaFill(chart, ds, this._strokeColor(ds, null), 'active');
+        return;
+      }
+
+      var a = this._activeEl(chart);
+      if (!a || !a.element) return;
+      var el = a.element;
+      if (!Number.isFinite(el.x)) return;
 
       var st = this._getState(chart);
       if (!st.orig) st.orig = this._captureOrig(chart, ds);
+      var h = area.bottom - area.top;
+      if (!Number.isFinite(h) || h <= 0) return;
 
-      // Inactive (base) style pass.
-      var inactiveAlpha = parseFloat(cssVar('--chart-inactive-alpha', '0.75'));
-      if (!Number.isFinite(inactiveAlpha)) inactiveAlpha = 0.32;
-      // Target: readable inactive pass; active side stays full vivid.
-      inactiveAlpha = Math.max(0.65, Math.min(0.80, inactiveAlpha));
+      var splitX = this._splitX(chart, area, el.x);
+      if (!Number.isFinite(splitX)) return;
 
-      var inactiveSat = parseFloat(cssVar('--chart-inactive-saturate', '0.90'));
-      if (!Number.isFinite(inactiveSat)) inactiveSat = 0.88;
-      inactiveSat = Math.max(0.85, Math.min(1, inactiveSat));
+      // Hover: capture orig + inactive fill stops for manual split draw in afterDatasetsDraw.
+      var inactiveAlpha = parseFloat(cssVar('--chart-inactive-alpha', '0.25'));
+      if (!Number.isFinite(inactiveAlpha)) inactiveAlpha = 0.25;
+      inactiveAlpha = Math.max(0.12, Math.min(0.45, inactiveAlpha));
 
       var stroke = String(st.orig.borderColor || ds.borderColor || '#16a34a');
-      ds.borderColor = withAlpha(stroke, inactiveAlpha);
-      ds.borderWidth = Math.max(1.5, (st.orig.borderWidth || 2) * 0.9);
+      var inactiveStroke = this._inactiveStrokeColor(stroke);
+      ds.borderColor = inactiveStroke;
+      ds.borderWidth = st.orig.borderWidth || 2;
       ds.pointRadius = 0;
       ds.pointBorderWidth = 0;
 
-      // Softer fill on inactive pass (always keep some gradient).
-      var fillTop = parseFloat(cssVar('--chart-inactive-fill-top', '0.10'));
-      var fillBottom = parseFloat(cssVar('--chart-inactive-fill-bottom', '0.0'));
-      if (!Number.isFinite(fillTop)) fillTop = 0.10;
-      if (!Number.isFinite(fillBottom)) fillBottom = 0.0;
-      // Keep the base fill present, but avoid compounding alpha too aggressively.
-      ds.backgroundColor = this._mkFill(chart.ctx, area.top, area.bottom, stroke, fillTop * inactiveAlpha, fillBottom);
-      ds.fill = true;
+      this._applyAreaFill(chart, ds, inactiveStroke, 'inactive');
+      ds.fill = st.orig.fill !== false;
 
-      // Canvas-level slight desat for base pass.
-      // Chart.js doesn't reset filter between dataset draws, so we restore in afterDatasetsDraw.
-      try {
-        if (chart.ctx && 'filter' in chart.ctx) chart.ctx.filter = 'saturate(' + inactiveSat + ')';
-      } catch (_) {}
+      this._applyRoundLineStyle(ctx, ds);
     } catch (_) {}
   },
   afterDatasetsDraw: function (chart) {
@@ -2028,114 +2441,76 @@ var _ppxDetailCrosshairPlugin = {
       var ctx = chart.ctx;
       if (!ctx) return;
 
-      // Always reset any base-pass filter.
-      try { if ('filter' in ctx) ctx.filter = 'none'; } catch (_) {}
+      var stEarly = this._getState(chart);
+      if (stEarly.inactiveCtxSave) {
+        try { ctx.restore(); } catch (_) {}
+        stEarly.inactiveCtxSave = false;
+      }
+      try { ctx.globalAlpha = 1; } catch (_) {}
 
-      if (!this._hasActive(chart)) return;
-
-      var st = this._getState(chart);
       var ds = chart.data && chart.data.datasets && chart.data.datasets[0] ? chart.data.datasets[0] : null;
       if (!ds) return;
+      var meta = typeof chart.getDatasetMeta === 'function' ? chart.getDatasetMeta(0) : null;
+      var controller = meta && meta.controller ? meta.controller : null;
+      if (!controller || typeof controller.draw !== 'function') return;
 
-      // Restore vivid dataset options for the active redraw pass.
+      var h = area.bottom - area.top;
+      if (!Number.isFinite(h) || h <= 0) return;
+
+      if (!this._hasActive(chart)) {
+        if (!ds.showLine) return;
+        var idleStroke = this._strokeColor(ds, null);
+        this._applyRoundLineStyle(ctx, ds);
+        this._drawFillThenLine(chart, meta, controller, idleStroke, 'active', 1);
+        return;
+      }
+
+      var st = this._getState(chart);
       this._restore(ds, st.orig);
 
       var a = this._activeEl(chart);
       if (!a || !a.element) return;
       var el = a.element;
-      var x = el.x;
+      var dotX = el.x;
       var y = el.y;
-      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      if (!Number.isFinite(dotX) || !Number.isFinite(y)) return;
 
-      var xClamped = Math.max(area.left, Math.min(area.right, x));
-      var h = area.bottom - area.top;
-      if (!Number.isFinite(h) || h <= 0) return;
+      var splitX = this._splitX(chart, area, dotX);
+      if (!Number.isFinite(splitX)) return;
 
-      // Active enhancement knobs.
-      var featherPx = parseFloat(cssVar('--chart-hover-feather', '18'));
-      if (!Number.isFinite(featherPx)) featherPx = 18;
-      featherPx = Math.max(8, Math.min(34, featherPx));
+      var inactiveAlpha = parseFloat(cssVar('--chart-inactive-alpha', '0.25'));
+      if (!Number.isFinite(inactiveAlpha)) inactiveAlpha = 0.25;
+      inactiveAlpha = Math.max(0.12, Math.min(0.45, inactiveAlpha));
 
-      var glowBlur = parseFloat(cssVar('--chart-active-glow-blur', '10'));
-      if (!Number.isFinite(glowBlur)) glowBlur = 10;
-      glowBlur = Math.max(0, Math.min(22, glowBlur));
+      var stroke = String(st.orig.borderColor || ds.borderColor || '#16a34a');
+      ds.borderColor = stroke;
+      ds.borderWidth = st.orig.borderWidth || 2;
+      ds.pointRadius = 0;
+      ds.pointBorderWidth = 0;
+      if (st.orig) ds.fill = st.orig.fill !== false ? st.orig.fill : true;
 
-      var glowAlpha = parseFloat(cssVar('--chart-active-glow-alpha', '0.22'));
-      if (!Number.isFinite(glowAlpha)) glowAlpha = 0.22;
-      glowAlpha = Math.max(0, Math.min(0.6, glowAlpha));
+      var activeStroke = stroke;
+      var inactiveStroke = this._inactiveStrokeColor(stroke);
 
-      var activeStroke = String((st.orig && st.orig.borderColor) || ds.borderColor || '#16a34a');
-      var activeFillTop = parseFloat(cssVar('--chart-active-fill-top', '0.18'));
-      var activeFillBottom = parseFloat(cssVar('--chart-active-fill-bottom', '0.0'));
-      if (!Number.isFinite(activeFillTop)) activeFillTop = 0.18;
-      if (!Number.isFinite(activeFillBottom)) activeFillBottom = 0.0;
-      ds.backgroundColor = this._mkFill(ctx, area.top, area.bottom, activeStroke, activeFillTop, activeFillBottom);
-      ds.borderWidth = Math.max(2, (st.orig && st.orig.borderWidth) ? st.orig.borderWidth : 2);
+      // Inactive pass — right of pointer.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(splitX, area.top, Math.max(0, area.right - splitX), h);
+      ctx.clip();
+      ds.borderColor = inactiveStroke;
+      this._drawFillThenLine(chart, meta, controller, inactiveStroke, 'inactive', inactiveAlpha);
+      ctx.restore();
+
+      // Active pass — left of pointer.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(area.left, area.top, Math.max(0, splitX - area.left), h);
+      ctx.clip();
       ds.borderColor = activeStroke;
-
-      // Redraw the dataset as a highlighted "top layer" that is:
-      // - fully visible on the LEFT of the cursor
-      // - feathered (alpha ramp) across ~[x - feather, x + feather]
-      // - fully faded on the RIGHT of the feather zone
-      var meta = typeof chart.getDatasetMeta === 'function' ? chart.getDatasetMeta(0) : null;
-      var controller = meta && meta.controller ? meta.controller : null;
-      if (!controller || typeof controller.draw !== 'function') return;
-
-      ctx.save();
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.beginPath();
-      ctx.rect(area.left, area.top, area.right - area.left, h);
-      ctx.clip();
-
-      // Slight glow on active line (subtle, premium).
-      if (glowBlur > 0) {
-        try {
-          ctx.shadowBlur = glowBlur;
-          ctx.shadowColor = withAlpha(activeStroke, glowAlpha);
-        } catch (_) {}
-      }
-
-      // Avoid destination-in masks (can leave visible seams). Instead, draw the active pass
-      // as a continuous chart with a clip+alpha ramp near the cursor.
-      var leftSolid = Math.max(area.left, Math.min(area.right, xClamped - featherPx));
-      var rampStart = Math.max(area.left, Math.min(area.right, xClamped - featherPx));
-      var rampEnd = Math.max(area.left, Math.min(area.right, xClamped + featherPx));
-
-      // 1) Full strength on the left.
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(area.left, area.top, Math.max(0, leftSolid - area.left), h);
-      ctx.clip();
-      ctx.globalAlpha = 1;
-      controller.draw();
+      this._drawFillThenLine(chart, meta, controller, activeStroke, 'active', 1);
       ctx.restore();
 
-      // 2) Feather zone: slice-based alpha ramp (avoids composite darkening).
-      if (rampEnd > rampStart + 0.5) {
-        var rampW = rampEnd - rampStart;
-        var slices = 12;
-        var sliceW = rampW / slices;
-        for (var i = 0; i < slices; i++) {
-          var x0 = rampStart + i * sliceW;
-          var x1 = rampStart + (i + 1) * sliceW;
-          var mid = (x0 + x1) * 0.5;
-          var tRamp = (mid - rampStart) / rampW; // 0..1 left->right
-          var aRamp = 1 - tRamp;
-          if (aRamp <= 0.001) continue;
-          ctx.save();
-          ctx.beginPath();
-          // Slight overlap to avoid hairline seams between slices.
-          ctx.rect(x0 - 0.75, area.top, (x1 - x0) + 1.5, h);
-          ctx.clip();
-          ctx.globalAlpha = Math.max(0, Math.min(1, aRamp));
-          controller.draw();
-          ctx.restore();
-        }
-      }
-
-      ctx.restore();
-
-      // Hover line (thin + subtle).
+      // Crosshair at pointer X (not snapped point X).
       ctx.save();
       ctx.beginPath();
       ctx.strokeStyle = cssVar('--chart-hover-line', cssVar('--chart-crosshair', 'rgba(0,0,0,0.14)'));
@@ -2145,12 +2520,12 @@ var _ppxDetailCrosshairPlugin = {
       var lineA = parseFloat(cssVar('--chart-hover-line-alpha', '0.08'));
       if (!Number.isFinite(lineA)) lineA = 0.08;
       ctx.globalAlpha = Math.min(1, Math.max(0.04, lineA));
-      ctx.moveTo(xClamped, area.top);
-      ctx.lineTo(xClamped, area.bottom);
+      ctx.moveTo(splitX, area.top);
+      ctx.lineTo(splitX, area.bottom);
       ctx.stroke();
       ctx.restore();
 
-      // Glow dot (smooth pulse when index changes).
+      // Dot on nearest data point (snapped x/y).
       var idx = Number.isFinite(a.index) ? a.index : null;
       var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
       if (idx != null && st.lastIndex !== idx) {
@@ -2160,29 +2535,23 @@ var _ppxDetailCrosshairPlugin = {
       }
       var t = 0;
       if (st.lastIndexAt) t = Math.max(0, Math.min(1, (now - st.lastIndexAt) / 240));
-      // Ease out + settle.
       var ease = 1 - Math.pow(1 - t, 3);
-      var r = 2.8 + 1.0 * (1 - ease);
+      var r = 3.2 + 0.8 * (1 - ease);
 
       ctx.save();
-      try {
-        // Keep the dot glow subtle; active line glow carries the "vivid" feel.
-        ctx.shadowBlur = Math.max(2, glowBlur * 0.7);
-        ctx.shadowColor = withAlpha(activeStroke, 0.12);
-      } catch (_) {}
       ctx.beginPath();
       ctx.fillStyle = activeStroke;
-      ctx.arc(xClamped, y, r, 0, Math.PI * 2);
+      ctx.globalAlpha = 1;
+      ctx.arc(dotX, y, r, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Dot ring: keep extremely subtle (glow carries the focus).
       ctx.save();
       ctx.beginPath();
       ctx.strokeStyle = cssVar('--chart-hover-dot-stroke', cssVar('--chart-crosshair-dot-stroke', 'rgba(255,255,255,0.9)'));
       ctx.lineWidth = 1;
       ctx.globalAlpha = 0.28;
-      ctx.arc(xClamped, y, r + 0.6, 0, Math.PI * 2);
+      ctx.arc(dotX, y, r + 0.6, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
@@ -2198,10 +2567,14 @@ var _ppxDetailCrosshairPlugin = {
   },
   afterDraw: function (chart) {
     try {
-      // Ensure dataset options are always restored after the base (inactive) pass.
       if (!chart) return;
-      if (!this._hasActive(chart)) return;
       var st = this._getState(chart);
+      if (st.inactiveCtxSave && chart.ctx) {
+        try { chart.ctx.restore(); } catch (_) {}
+        st.inactiveCtxSave = false;
+        try { if ('filter' in chart.ctx) chart.ctx.filter = 'none'; } catch (_) {}
+      }
+      if (!this._hasActive(chart)) return;
       var ds = chart.data && chart.data.datasets && chart.data.datasets[0] ? chart.data.datasets[0] : null;
       if (!ds) return;
       this._restore(ds, st.orig);
@@ -2317,11 +2690,22 @@ function dashboardDetailApplyChartHeaderFromRow(pointRow, opts) {
       selectedSpec.dec,
       usdInfo
     );
-    dashboardDetailApplyChartDelta(chartDeltaEl, delta, { animate: false, animKey: '' });
+    var scrubKey = dashboardDetailDeltaScrubAnimKey(ctx.idleAnimKey);
+    var scrubFrom =
+      _dashboardDetailLastDeltaNums && _dashboardDetailDeltaAnimKey === scrubKey
+        ? _dashboardDetailLastDeltaNums
+        : null;
+    var scrubDur = _dashboardDetailScrubActive ? 220 : 300;
+    dashboardDetailApplyChartDelta(chartDeltaEl, delta, {
+      animate: true,
+      animKey: scrubKey,
+      from: scrubFrom,
+      durationMs: scrubDur,
+    });
   }
 }
 
-function dashboardDetailScrubSetActiveIndex(idx) {
+function dashboardDetailScrubSetActiveIndex(idx, opts) {
   var ctx = _dashboardDetailScrubCtx;
   if (!ctx || !ctx.chart || !ctx.sliceRows || !ctx.sliceRows.length) return;
   var chart = ctx.chart;
@@ -2345,9 +2729,17 @@ function dashboardDetailScrubSetActiveIndex(idx) {
     }
   }
 
-  if (_dashboardDetailScrubLastIndex === i) return;
+  var cursorX = opts && Number.isFinite(opts.cursorX) ? opts.cursorX : null;
+  if (cursorX != null) {
+    ctx.cursorCanvasX = cursorX;
+    chart.$ppxScrubCursorX = cursorX;
+  }
+  var indexChanged = _dashboardDetailScrubLastIndex !== i;
+  var cursorChanged = cursorX != null && ctx._lastSplitCursorX !== cursorX;
+  if (!indexChanged && !cursorChanged) return;
+  ctx._lastSplitCursorX = cursorX;
   _dashboardDetailScrubLastIndex = i;
-  dashboardDetailScrubMaybeHapticTick();
+  if (indexChanged) dashboardDetailScrubMaybeHapticTick();
   try {
     if (typeof chart.setActiveElements === 'function') {
       chart.setActiveElements([{ datasetIndex: 0, index: i }]);
@@ -2359,9 +2751,10 @@ function dashboardDetailScrubSetActiveIndex(idx) {
   try {
     var actives = typeof chart.getActiveElements === 'function' ? chart.getActiveElements() : [];
     var el = actives && actives[0] && actives[0].element ? actives[0].element : null;
-    if (el && Number.isFinite(el.x)) {
+    var labelX = cursorX != null ? cursorX : el && Number.isFinite(el.x) ? el.x : null;
+    if (labelX != null && Number.isFinite(labelX)) {
       var d = typeof fmtDateFromRow === 'function' ? fmtDateFromRow(rows[i]) : String(rows[i].date || '');
-      dashboardDetailSetXFollowLabel(el.x, d);
+      dashboardDetailSetXFollowLabel(labelX, d);
     }
   } catch (_) {}
 }
@@ -2379,7 +2772,8 @@ function dashboardDetailScrubUpdateFromEvent(ev) {
     if (els && els.length && els[0] && Number.isFinite(els[0].index)) idx = els[0].index;
   } catch (_) {}
   if (idx == null) return;
-  dashboardDetailScrubSetActiveIndex(idx);
+  var cursorX = dashboardDetailScrubEventCanvasX(ev, chart);
+  dashboardDetailScrubSetActiveIndex(idx, { cursorX: cursorX });
 }
 
 function dashboardDetailScrubEnd() {
@@ -2391,12 +2785,22 @@ function dashboardDetailScrubEnd() {
     cancelAnimationFrame(_dashboardDetailScrubRaf);
     _dashboardDetailScrubRaf = 0;
   }
+  try {
+    var cv = document.getElementById('app-dashboard-detail-chart');
+    var wrap = cv && cv.closest ? cv.closest('.chart-wrap') : null;
+    if (wrap) wrap.classList.remove('is-chart-scrubbing');
+  } catch (_) {}
   var ctx = _dashboardDetailScrubCtx;
   if (ctx && ctx.chart) {
     try {
+      ctx.chart.$ppxScrubCursorX = null;
       if (typeof ctx.chart.setActiveElements === 'function') ctx.chart.setActiveElements([]);
       ctx.chart.update('none');
     } catch (_) {}
+  }
+  if (ctx) {
+    ctx.cursorCanvasX = null;
+    ctx._lastSplitCursorX = null;
   }
   // Restore idle header (latest + window delta) from the last paint.
   if (ctx && ctx.idleRow) {
@@ -2412,15 +2816,38 @@ function dashboardDetailScrubEnd() {
   }
 }
 
-function dashboardDetailEmptyChart() {
+var _ppxDetailEmptyChartPlugin = {
+  id: 'ppxDetailEmptyChartMsg',
+  afterDraw: function (chart) {
+    try {
+      var msg = chart && chart.$ppxEmptyMessage;
+      if (!msg) return;
+      var c = chart.ctx;
+      var area = chart.chartArea;
+      if (!c || !area) return;
+      c.save();
+      c.fillStyle = cssVar('--chart-tick-muted', 'rgba(0,0,0,0.45)');
+      c.font = '12px system-ui, -apple-system, Segoe UI, sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(String(msg), (area.left + area.right) / 2, (area.top + area.bottom) / 2);
+      c.restore();
+    } catch (_) {}
+  },
+};
+
+function dashboardDetailEmptyChart(message) {
   dashboardDetailDestroyChart();
   const cv = document.getElementById('app-dashboard-detail-chart');
   if (!cv || typeof window.Chart === 'undefined') return;
   const ctx = cv.getContext('2d');
   if (!ctx) return;
+  const msg =
+    String(message || '').trim() || 'No price history for this period';
   _dashboardDetailChart = new Chart(ctx, {
     type: 'line',
-    data: { labels: ['—'], datasets: [{ label: 'No data', data: [null], borderColor: cssVar('--chart-empty', '#d4d4d4') }] },
+    data: { labels: ['—'], datasets: [{ label: 'No data', data: [null], borderColor: cssVar('--chart-empty', '#d4d4d4'), showLine: false }] },
+    plugins: [_ppxDetailEmptyChartPlugin],
     options: {
       responsive: true,
       maintainAspectRatio: false,
@@ -2428,6 +2855,9 @@ function dashboardDetailEmptyChart() {
       plugins: { legend: { display: false } },
     },
   });
+  try {
+    _dashboardDetailChart.$ppxEmptyMessage = msg;
+  } catch (_) {}
   dashboardDetailScheduleChartResize();
 }
 
@@ -2458,18 +2888,23 @@ function dashboardDetailUpdateChart(payload) {
   const countryId = payload.countryId;
   const usdInfo = dashboardDetailUsdInfo(countryId, countryId != null ? DASHBOARD_DETAIL_CHART_CCY[countryId] : null);
   const mkFill = function (stroke) {
-    const grad = ctx.createLinearGradient(0, 0, 0, cv.height || 210);
-    grad.addColorStop(0, withAlpha(stroke, 0.16));
-    grad.addColorStop(1, withAlpha(stroke, 0));
-    return grad;
+    /* Placeholder; ppxDetailCrosshair plugin rebuilds from chartArea each frame. */
+    return withAlpha(stroke, 0.35);
   };
+  let chartLabels = payload.labels || [];
+  let chartFinite = 0;
   const nextDs = (payload.datasets || []).map(function (ds) {
-    const data = (ds.data || []).map(function (v) {
+    let data = (ds.data || []).map(function (v) {
       if (v == null || v === '') return v;
       const x = typeof v === 'number' ? v : parseFloat(String(v).replace(/,/g, ''));
       return Number.isFinite(x) && usdInfo.usdMode ? x * usdInfo.usdMult : Number.isFinite(x) ? x : v;
     });
+    const padded = dashboardDetailPadSinglePointChart(chartLabels, data);
+    chartLabels = padded.labels;
+    data = padded.data;
+    chartFinite = padded.finite;
     const pt = dashboardDetailChartPointStyle(data);
+    const smoothLine = !!pt.showLine;
     return {
       label: ds.label,
       data: data,
@@ -2480,11 +2915,19 @@ function dashboardDetailUpdateChart(payload) {
       pointBackgroundColor: ds.color,
       pointBorderColor: ds.color,
       showLine: pt.showLine,
-      tension: 0.35,
+      stepped: false,
+      borderCapStyle: smoothLine ? 'round' : 'butt',
+      borderJoinStyle: smoothLine ? 'round' : 'miter',
+      tension: smoothLine ? 0.4 : 0,
+      cubicInterpolationMode: smoothLine ? 'monotone' : undefined,
       fill: pt.fill,
       spanGaps: true,
     };
   });
+  if (!chartFinite) {
+    dashboardDetailEmptyChart();
+    return;
+  }
   const tickColor = cssVar('--chart-tick', 'rgba(0,0,0,0.45)');
   const gridColor = cssVar('--chart-grid', 'rgba(0,0,0,0.06)');
   const yTickColor = cssVar('--chart-tick-muted', 'rgba(0,0,0,0.32)');
@@ -2535,8 +2978,11 @@ function dashboardDetailUpdateChart(payload) {
           },
         },
       });
-      _dashboardDetailChart.data.labels = payload.labels || [];
+      _dashboardDetailChart.data.labels = chartLabels;
       _dashboardDetailChart.data.datasets = nextDs;
+      try {
+        delete _dashboardDetailChart.$ppxEmptyMessage;
+      } catch (_) {}
       _dashboardDetailChart.config.plugins = [_ppxDetailCrosshairPlugin];
       _dashboardDetailChart.update();
       dashboardDetailScheduleChartResize();
@@ -2547,7 +2993,7 @@ function dashboardDetailUpdateChart(payload) {
   }
   _dashboardDetailChart = new Chart(ctx, {
     type: 'line',
-    data: { labels: payload.labels || [], datasets: nextDs },
+    data: { labels: chartLabels, datasets: nextDs },
     plugins: [_ppxDetailCrosshairPlugin],
     options: {
       responsive: true,
@@ -2620,9 +3066,10 @@ function dashboardDetailShowShell(row) {
     chartPriceEl.textContent = '—';
   }
   if (chartDeltaEl) {
+    dashboardDetailResetDeltaAnimState();
     dashboardDetailApplyChartDelta(chartDeltaEl, { text: '—', dir: 'flat' }, { animate: false });
   }
-  dashboardDetailRenderHiRows([['Prices', 'Loading…']]);
+  dashboardDetailRenderHiRows([{ label: 'Prices', status: 'Loading…' }]);
 }
 
 function dashboardDetailSyncChartFlag(countryId) {
@@ -2676,8 +3123,11 @@ function dashboardDetailPaintFromSeries(row, seriesAsc, epoch) {
   _dashboardDetailActiveRow = row || null;
   _dashboardDetailActiveSeriesAsc = seriesAsc || null;
   dashboardDetailScrubEnd();
+  const chartPriceElEarly = document.getElementById('app-dashboard-detail-chart-price');
+  const chartDeltaElEarly = document.getElementById('app-dashboard-detail-chart-delta');
+  dashboardDetailSyncNumAnimEpoch(epoch, chartPriceElEarly, chartDeltaElEarly);
   if (!seriesAsc || !seriesAsc.length) {
-    dashboardDetailRenderHiRows([['Prices', 'Unavailable']]);
+    dashboardDetailRenderHiRows([{ label: 'Prices', status: 'Unavailable' }]);
     dashboardDetailEmptyChart();
     return;
   }
@@ -2701,7 +3151,7 @@ function dashboardDetailPaintFromSeries(row, seriesAsc, epoch) {
   const usdInfo = dashboardDetailUsdInfo(+row.countryId, selectedSpec ? selectedSpec.sym : null);
   const wDelta = selectedSpec ? dashboardDetailWindowDeltaSpec(seriesAsc, selectedSpec.key) : { curRow: null, prevRow: null, dir: 'flat', pct: null };
   const wCur = wDelta && wDelta.curRow ? wDelta.curRow : rSel;
-  const wPrev = wDelta && wDelta.prevRow ? wDelta.prevRow : rPrev;
+  const wPrev = wDelta && wDelta.prevRow ? wDelta.prevRow : null;
   const regionLabel = dashboardDetailTitleCaseSubtitleRegion(String(spec.title || parts.region || 'National').trim());
   const ccyLabel = usdInfo && usdInfo.usdMode ? 'USD' : (selectedSpec && selectedSpec.sym ? selectedSpec.sym : (usdInfo && usdInfo.ccy ? usdInfo.ccy : ''));
   if (chartTitleEl) chartTitleEl.textContent = parts.country || spec.countryName || '—';
@@ -2744,14 +3194,16 @@ function dashboardDetailPaintFromSeries(row, seriesAsc, epoch) {
     dashboardDetailApplyChartDelta(chartDeltaEl, delta, { animate: true, animKey: animKey, from: from });
   }
   dashboardDetailSyncTimelineTabsUi();
-  const pairs = spec.fuels.map(function (f) {
-    return [
-      f.label,
-      dashboardFmtHiPerL(f.sym, rSel[f.key], f.dec),
-      dashboardFmtDeltaPerL(f.sym, rSel[f.key], rPrev ? rPrev[f.key] : null, f.dec),
-    ];
+  const hiRows = spec.fuels.map(function (f) {
+    return {
+      label: f.label,
+      sym: f.sym,
+      dec: f.dec,
+      priceRaw: rSel[f.key],
+      prevRaw: rPrev ? rPrev[f.key] : null,
+    };
   });
-  dashboardDetailRenderHiRows(pairs);
+  dashboardDetailRenderHiRows(hiRows);
   void dashboardEnsureChartJs().then(function () {
     if (epoch != null && epoch !== _dashboardDetailRenderEpoch) return;
     const sliceBase = selectedKey
@@ -2761,19 +3213,23 @@ function dashboardDetailPaintFromSeries(row, seriesAsc, epoch) {
       return Object.assign({}, r, { __label: r.date });
     });
     const labels = sliceRows.map(function (r) { return r.__label; });
-    if (labels.length) {
-      const signedColor =
-        wDelta && wDelta.dir === 'down'
-          ? DASHBOARD_DETAIL_DELTA_NEG_COLOR
-          : wDelta && wDelta.dir === 'up'
-            ? DASHBOARD_DETAIL_DELTA_POS_COLOR
-            : DASHBOARD_DETAIL_DELTA_NEUTRAL_COLOR;
-      const oneKey = selectedKey
-        ? [{ key: selectedKey, label: fuelLabelRaw || '', color: signedColor }]
-        : [];
+    const oneKey = selectedKey
+      ? [{ key: selectedKey, label: fuelLabelRaw || '', color: null }]
+      : [];
+    const signedColor =
+      wDelta && wDelta.dir === 'down'
+        ? DASHBOARD_DETAIL_DELTA_NEG_COLOR
+        : wDelta && wDelta.dir === 'up'
+          ? DASHBOARD_DETAIL_DELTA_POS_COLOR
+          : DASHBOARD_DETAIL_DELTA_NEUTRAL_COLOR;
+    if (oneKey.length) oneKey[0].color = signedColor;
+    const builtDs = labels.length ? buildChartSeries(sliceRows, oneKey, labels) : [];
+    const firstData = builtDs[0] && builtDs[0].data ? builtDs[0].data : [];
+    const finiteInWindow = dashboardDetailFinitePointCount(firstData);
+    if (labels.length && finiteInWindow > 0) {
       dashboardDetailUpdateChart({
         labels: labels,
-        datasets: buildChartSeries(sliceRows, oneKey, labels),
+        datasets: builtDs,
         countryId: +row.countryId,
       });
       _dashboardDetailScrubCtx = {
@@ -2798,7 +3254,13 @@ function dashboardDetailPaintFromSeries(row, seriesAsc, epoch) {
         fuelLabel: fuelLabel,
         ccyLabel: ccyLabel,
       };
-    } else dashboardDetailEmptyChart();
+    } else {
+      dashboardDetailEmptyChart(
+        labels.length && !finiteInWindow
+          ? 'No price history for this period'
+          : undefined
+      );
+    }
   }).catch(function () {});
 }
 
@@ -2842,7 +3304,7 @@ async function dashboardDetailPaintWhenReady(item, epoch) {
     if (!seriesAsc.length) seriesAsc = await dashboardDetailFetchSeriesFallback(item.row);
     dashboardDetailPaintFromSeries(item.row, seriesAsc, epoch);
   } catch (_) {
-    if (epoch === _dashboardDetailRenderEpoch) dashboardDetailRenderHiRows([['Prices', 'Unavailable']]);
+    if (epoch === _dashboardDetailRenderEpoch) dashboardDetailRenderHiRows([{ label: 'Prices', status: 'Unavailable' }]);
   }
 }
 
@@ -2982,6 +3444,7 @@ function wireAppDashboardDetailSheet() {
       scrollEl: scrollEl,
       handleSelector: '.app-dashboard-detail-sheet-handle',
       chromeSelector: '.app-dashboard-detail-chart-head',
+      blockDragSelector: '.chart-wrap, #app-dashboard-detail-chart',
     });
     window.addEventListener('resize', dashboardDetailOnViewportResize);
     window.visualViewport?.addEventListener('resize', dashboardDetailOnViewportResize);
@@ -2993,9 +3456,13 @@ function wireAppDashboardDetailSheet() {
     chartCanvas.addEventListener('pointerdown', function (ev) {
       if (!ev || ev.button != null && ev.button !== 0) return;
       if (!_dashboardDetailScrubCtx || !_dashboardDetailScrubCtx.chart) return;
+      ev.stopPropagation();
+      if (ev.cancelable) ev.preventDefault();
       _dashboardDetailScrubActive = true;
       _dashboardDetailScrubPointerId = ev.pointerId;
       _dashboardDetailScrubPointerType = ev.pointerType || null;
+      var chartWrap = chartCanvas.closest('.chart-wrap');
+      if (chartWrap) chartWrap.classList.add('is-chart-scrubbing');
       try { chartCanvas.setPointerCapture(ev.pointerId); } catch (_) {}
       dashboardDetailScrubUpdateFromEvent(ev);
     });
@@ -3057,6 +3524,7 @@ function dashboardOpenDetailSheet(item) {
   const row = item.row;
   _dashboardDetailSelectedPriceKey = item.priceKey != null && String(item.priceKey).trim() !== '' ? String(item.priceKey).trim() : null;
   try { dashboardPersistRowSelectionForApp(row); } catch (_) {}
+  dashboardDetailSetTimelineRange('1w');
 
   const epoch = ++_dashboardDetailRenderEpoch;
   const caches = _dashboardDataCache && _dashboardDataCache.caches;
@@ -4776,30 +5244,49 @@ function wireDashboardRegionSearchSheetUiOnce() {
 function hideDashboardSearchSuggestions() {
   const sheet = document.getElementById('app-dashboard-region-search-sheet');
   const panel = sheet && sheet.querySelector('.app-dashboard-region-search-sheet-panel');
-  if (panel) {
-    try {
-      delete panel.dataset.ppxPullInsetSessionMaxH;
-    } catch (_) {}
-    panel.classList.remove('is-sheet-dragging');
-    panel.style.transform = '';
-    panel.style.transition = '';
-    panel.style.animation = '';
+
+  const finalize = function () {
+    if (panel) {
+      try {
+        delete panel.dataset.ppxPullInsetSessionMaxH;
+      } catch (_) {}
+      panel.classList.remove('is-sheet-dragging');
+      panel.style.transform = '';
+      panel.style.transition = '';
+      panel.style.animation = '';
+    }
+    if (sheet) {
+      sheet.classList.remove('is-closing');
+      sheet.hidden = true;
+      sheet.setAttribute('aria-hidden', 'true');
+    }
+    const searchOpenBtn = document.getElementById('app-dashboard-region-search-trigger');
+    if (searchOpenBtn) searchOpenBtn.setAttribute('aria-expanded', 'false');
+    const inp = document.getElementById('app-dashboard-region-search');
+    if (inp) {
+      try {
+        inp.blur();
+      } catch (_) {}
+    }
+    _dashboardRegionSearchSheetOpen = false;
+    _dashboardSearchSuggestionsOpen = false;
+    dashboardSheetsSyncBodyScroll();
+  };
+
+  if (sheet && !sheet.hidden && !sheet.classList.contains('is-closing')) {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedMotion) {
+      sheet.classList.add('is-closing');
+      sheet.setAttribute('aria-hidden', 'true');
+      dashboardSheetsSyncBodyScroll();
+      window.setTimeout(finalize, 200);
+      return;
+    }
   }
-  if (sheet) {
-    sheet.hidden = true;
-    sheet.setAttribute('aria-hidden', 'true');
-  }
-  const searchOpenBtn = document.getElementById('app-dashboard-region-search-trigger');
-  if (searchOpenBtn) searchOpenBtn.setAttribute('aria-expanded', 'false');
-  const inp = document.getElementById('app-dashboard-region-search');
-  if (inp) {
-    try {
-      inp.blur();
-    } catch (_) {}
-  }
-  _dashboardRegionSearchSheetOpen = false;
-  _dashboardSearchSuggestionsOpen = false;
-  dashboardSheetsSyncBodyScroll();
+  finalize();
 }
 
 function dashboardCloseSettingsSheetIfOpen() {

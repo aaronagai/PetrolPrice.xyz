@@ -40,19 +40,17 @@
       --chart-crosshair-fill-strong: rgba(0, 0, 0, 0.18);
       --chart-crosshair-fill-weak: rgba(0, 0, 0, 0.06);
       /* Premium split-highlight (detail chart hover) */
-      --chart-inactive-alpha: 0.70;
-      --chart-inactive-saturate: 0.90;
-      --chart-inactive-fill-top: 0.10;
+      --chart-inactive-alpha: 0.25;
+      --chart-inactive-saturate: 0.92;
+      --chart-inactive-fill-top: 0.04;
       --chart-inactive-fill-bottom: 0.0;
-      --chart-active-fill-top: 0.26;
-      --chart-active-fill-bottom: 0.02;
-      --chart-hover-feather: 28;
+      --chart-active-fill-top: 0.35;
+      --chart-active-fill-bottom: 0.0;
+      --chart-hover-feather: 24;
       --chart-hover-line: rgba(0, 0, 0, 1);
       --chart-hover-line-width: 0.85;
       --chart-hover-line-alpha: 0.16;
       --chart-hover-dot-stroke: rgba(255, 255, 255, 0.72);
-      --chart-active-glow-blur: 9;
-      --chart-active-glow-alpha: 0.26;
       --chart-line-muted: #111827;
       --chart-empty: #d4d4d4;
       --sphere: #e7eef7;
@@ -108,18 +106,16 @@
         --chart-crosshair-fill-strong: rgba(255, 255, 255, 0.30);
         --chart-crosshair-fill-weak: rgba(255, 255, 255, 0.10);
         /* Premium split-highlight (detail chart hover) */
-        --chart-inactive-alpha: 0.72;
-        --chart-inactive-saturate: 0.88;
-        --chart-inactive-fill-top: 0.12;
+        --chart-inactive-alpha: 0.25;
+        --chart-inactive-saturate: 0.90;
+        --chart-inactive-fill-top: 0.10;
         --chart-inactive-fill-bottom: 0.0;
-        --chart-active-fill-top: 0.32;
-        --chart-active-fill-bottom: 0.03;
+        --chart-active-fill-top: 0.35;
+        --chart-active-fill-bottom: 0.0;
         --chart-hover-line: rgba(255, 255, 255, 1);
         --chart-hover-line-width: 0.85;
         --chart-hover-line-alpha: 0.14;
         --chart-hover-dot-stroke: rgba(12, 12, 12, 0.58);
-        --chart-active-glow-blur: 9;
-        --chart-active-glow-alpha: 0.28;
         --chart-line-muted: #8c8c8c;
         --chart-empty: #666666;
         --sphere: #262626;
@@ -1634,12 +1630,18 @@
       padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     }
     /* Match row-detail country card height (expanded pull-up, not the short 72vh cap). */
+    .app-dashboard-country-sheet{
+      --dashboard-sheet-top-chrome: 48px;
+    }
     .app-dashboard-country-sheet .app-dashboard-country-sheet-panel.app-dashboard-bottom-sheet-panel{
       display: flex;
       flex-direction: column;
       min-height: 0;
-      height: var(--dashboard-country-sheet-h, min(72vh, 560px));
-      max-height: calc(100dvh - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      height: var(
+        --dashboard-country-sheet-h,
+        min(92dvh, calc(100dvh - var(--dashboard-sheet-top-chrome) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)))
+      );
+      max-height: calc(100dvh - var(--dashboard-sheet-top-chrome) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     }
     .app-dashboard-fuel-option{
       display: flex;
@@ -1807,13 +1809,29 @@
     .app-country-search-sheet{
       z-index: 200;
     }
-    /* Dashboard region search: no dimmed scrim — tap-through backdrop still closes the sheet. */
-    .app-dashboard-region-search-sheet .app-dashboard-bottom-sheet-backdrop{
-      background: transparent;
+    /* Search pull-ups: dimmed scrim like detail sheet (tap backdrop to close). */
+    .app-dashboard-region-search-sheet .app-dashboard-bottom-sheet-backdrop,
+    .app-country-search-sheet .app-dashboard-bottom-sheet-backdrop{
+      background: rgba(0, 0, 0, 0.4);
+      opacity: 1;
+      animation: app-dashboard-detail-backdrop-in 240ms ease;
+      transition: opacity 180ms ease;
     }
     @media (prefers-color-scheme: dark) {
-      .app-dashboard-region-search-sheet .app-dashboard-bottom-sheet-backdrop{
-        background: transparent;
+      .app-dashboard-region-search-sheet .app-dashboard-bottom-sheet-backdrop,
+      .app-country-search-sheet .app-dashboard-bottom-sheet-backdrop{
+        background: rgba(0, 0, 0, 0.6);
+      }
+    }
+    .app-dashboard-region-search-sheet.is-closing .app-dashboard-bottom-sheet-backdrop,
+    .app-country-search-sheet.is-closing .app-dashboard-bottom-sheet-backdrop{
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .app-dashboard-region-search-sheet .app-dashboard-bottom-sheet-backdrop,
+      .app-country-search-sheet .app-dashboard-bottom-sheet-backdrop{
+        animation: none;
+        transition: none;
       }
     }
     .app-dashboard-region-search-sheet-panel.app-dashboard-bottom-sheet-panel{
@@ -1962,6 +1980,7 @@
     /* Row-detail pull-up sheet — native in-page price cards. */
     .app-dashboard-detail-sheet{
       z-index: 130;
+      --dashboard-sheet-top-chrome: 48px;
     }
     /* Dashboard typography: data/UI uses Inter (var(--font)). */
     .app-dashboard-detail-sheet{
@@ -1990,8 +2009,11 @@
       flex-direction: column;
       /* Single height: expanded (`--dashboard-detail-sheet-h`). */
       min-height: 0;
-      height: var(--dashboard-detail-sheet-h, 50vh);
-      max-height: calc(100dvh - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      height: var(
+        --dashboard-detail-sheet-h,
+        min(92dvh, calc(100dvh - var(--dashboard-sheet-top-chrome) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)))
+      );
+      max-height: calc(100dvh - var(--dashboard-sheet-top-chrome) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       padding: 0;
       /* Standalone dashboard: safe-area only at the bottom. */
       padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
@@ -2012,6 +2034,14 @@
       backdrop-filter: blur(var(--sheet-frost-blur)) saturate(175%);
       -webkit-backdrop-filter: blur(var(--sheet-frost-blur)) saturate(175%);
       box-shadow: var(--shadow);
+    }
+    @media (prefers-color-scheme: light) {
+      .app-dashboard-detail-sheet .app-dashboard-bottom-sheet-panel{
+        background: var(--surface);
+        border-color: var(--line);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
     }
 
     /* Detail sheet exit: slide down + fade (open animation unchanged). */
@@ -2403,7 +2433,7 @@
       height: 300px;
       padding: 4px 0 0;
       position: relative;
-      touch-action: pan-y;
+      touch-action: none;
       /* Reserve a little space so the floating x-axis date can sit lower. */
       padding-bottom: 18px;
     }
@@ -2411,6 +2441,10 @@
       width: 100% !important;
       height: 100% !important;
       display: block;
+      touch-action: none;
+    }
+    .app-dashboard-detail-sheet .chart-wrap.is-chart-scrubbing{
+      touch-action: none;
     }
     .app-dashboard-detail-sheet .app-dashboard-detail-chart-footer{
       font-family: var(--font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
