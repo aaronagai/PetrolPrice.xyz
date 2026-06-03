@@ -1559,6 +1559,76 @@ function homeDetailResolveSelectedKey(row) {
   return meta && meta.key && meta.key !== '__none__' ? meta.key : null;
 }
 
+/** Resolve sym/dec/label for a sheet price key (detail header + delta). */
+function homeDetailResolveFuelSpec(row, spec, key) {
+  const k = key != null ? String(key).trim() : '';
+  if (!k) return null;
+  const fuels = spec && spec.fuels ? spec.fuels : [];
+  const hit = fuels.find(function (f) { return f && f.key === k; });
+  if (hit) return hit;
+  const presets = ['entry', 'mid', 'premium', 'diesel', 'premium_diesel', 'my_budi95'];
+  for (let i = 0; i < presets.length; i++) {
+    const meta = homeFuelMetaForRow(row, presets[i]);
+    if (!meta || meta.key !== k || meta.key === '__none__') continue;
+    return {
+      key: meta.key,
+      sym: meta.sym,
+      dec: meta.dec,
+      label:
+        presets[i] === 'premium_diesel'
+          ? homeFuelTypeShortLabel(meta.key, row.countryId)
+          : homeDetailFuelLabel(presets[i]),
+    };
+  }
+  const chartKeys = spec && spec.chartKeys ? spec.chartKeys : [];
+  const ck = chartKeys.find(function (c) { return c && c.key === k; });
+  if (ck) {
+    const fuel0 = fuels[0];
+    const cid = row && row.countryId != null ? +row.countryId : null;
+    const sym =
+      (fuel0 && fuel0.sym) ||
+      (cid != null && HOME_DETAIL_CHART_CCY[cid]) ||
+      '';
+    const dec = fuel0 && Number.isFinite(fuel0.dec) ? fuel0.dec : 2;
+    return { key: k, sym: sym, dec: dec, label: ck.label || k };
+  }
+  return null;
+}
+
+/** Clear crosshair plugin cached stroke when chart dataset color changes (1W/1M/1Y tabs). */
+function homeDetailResetCrosshairPluginState(chart) {
+  if (!chart) return;
+  try {
+    if (_ppxDetailCrosshairPlugin && _ppxDetailCrosshairPlugin._wm) {
+      const st = _ppxDetailCrosshairPlugin._wm.get(chart);
+      if (st) {
+        st.orig = null;
+        st.lastIndex = null;
+        st.lastIndexAt = 0;
+      }
+    }
+    if (chart.__ppxDetailCrosshairState) {
+      chart.__ppxDetailCrosshairState.orig = null;
+    }
+  } catch (_) {}
+}
+
+/** First vs last finite point in a chart window (for stroke color when delta spec is flat). */
+function homeDetailTrendDirFromValues(data) {
+  let first = null;
+  let last = null;
+  for (let i = 0; i < (data || []).length; i++) {
+    const n = homeDetailChartNum(data[i]);
+    if (n == null) continue;
+    if (first == null) first = n;
+    last = n;
+  }
+  if (first == null || last == null) return 'flat';
+  const d = last - first;
+  if (Math.abs(d) < 1e-12) return 'flat';
+  return d > 0 ? 'up' : 'down';
+}
+
 function homeDetailUsdInfo(countryId, isoCurrency) {
   const ccy = isoCurrency || (countryId != null ? HOME_DETAIL_CHART_CCY[countryId] : null);
   let usdMult = 1;
@@ -2223,7 +2293,9 @@ function homeDetailHighlightSpec(row, seriesAsc) {
     };
   }
 
-  const tiered = homeDetailFuelsFromSeries(row, seriesAsc, ['entry', 'mid', 'premium', 'diesel']);
+  const tiered = homeDetailFuelsFromSeries(row, seriesAsc, [
+    'entry', 'mid', 'premium', 'diesel', 'premium_diesel',
+  ]);
   const fuels = tiered.fuels;
   const chartKeys = tiered.chartKeys;
   const title = parts.region && parts.region !== 'National' ? parts.region : cname;
@@ -3035,6 +3107,7 @@ function homeDetailUpdateChart(payload) {
   const yGridColor = cssVar('--chart-grid-muted', 'rgba(0,0,0,0.035)');
   if (_homeDetailChart) {
     try {
+      homeDetailResetCrosshairPluginState(_homeDetailChart);
       _homeDetailChart.options.animation = anim;
       _homeDetailChart.options.transitions = prefersReducedMotion
         ? undefined
@@ -3244,47 +3317,84 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
   if (titleEl) titleEl.textContent = spec.title;
   if (subEl) subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${spec.countryName}`;
   const selectedKey = homeDetailResolveSelectedKey(row);
-  const selectedSpec = selectedKey ? (spec.fuels || []).find(function (f) { return f.key === selectedKey; }) : null;
+  const displaySpec = homeDetailResolveFuelSpec(row, spec, selectedKey);
   const selectedChartKey = selectedKey ? (spec.chartKeys || []).find(function (k) { return k.key === selectedKey; }) : null;
   const parts = homeRowDisplayParts(row);
-  const fuelLabelRaw = selectedChartKey && selectedChartKey.label ? selectedChartKey.label : '';
+  const fuelLabelRaw =
+    (selectedChartKey && selectedChartKey.label) ||
+    (displaySpec && displaySpec.label) ||
+    '';
   const fuelLabel = homeDetailTitleCaseSubtitleFuel(fuelLabelRaw);
-  const usdInfo = homeDetailUsdInfo(+row.countryId, selectedSpec ? selectedSpec.sym : null);
-  const wDelta = selectedSpec ? homeDetailWindowDeltaSpec(seriesAsc, selectedSpec.key) : { curRow: null, prevRow: null, dir: 'flat', pct: null };
+  const usdInfo = homeDetailUsdInfo(+row.countryId, displaySpec ? displaySpec.sym : null);
+  const deltaKey = (displaySpec && displaySpec.key) || selectedKey;
+  const wDelta = deltaKey
+    ? homeDetailWindowDeltaSpec(seriesAsc, deltaKey)
+    : { curRow: null, prevRow: null, dir: 'flat', pct: null };
   const wCur = wDelta && wDelta.curRow ? wDelta.curRow : rSel;
   const wPrev = wDelta && wDelta.prevRow ? wDelta.prevRow : null;
   const regionLabel = homeDetailTitleCaseSubtitleRegion(String(spec.title || parts.region || 'National').trim());
-  const ccyLabel = usdInfo && usdInfo.usdMode ? 'USD' : (selectedSpec && selectedSpec.sym ? selectedSpec.sym : (usdInfo && usdInfo.ccy ? usdInfo.ccy : ''));
+  const ccyLabel = usdInfo && usdInfo.usdMode ? 'USD' : (displaySpec && displaySpec.sym ? displaySpec.sym : (usdInfo && usdInfo.ccy ? usdInfo.ccy : ''));
   if (chartTitleEl) chartTitleEl.textContent = parts.country || spec.countryName || '—';
   if (chartSubEl) {
     const chunks = [regionLabel, fuelLabel ? fuelLabel : null, ccyLabel ? ccyLabel : null].filter(Boolean);
     chartSubEl.textContent = chunks.join(' · ');
   }
+  const sliceBaseEarly = selectedKey
+    ? homeDetailSeriesSlice(seriesAsc, selectedKey)
+    : homeDetailWindowSlice(seriesAsc);
+  const sliceRowsEarly = (sliceBaseEarly || []).map(function (r) {
+    return Object.assign({}, r, { __label: r.date });
+  });
+  const labelsEarly = sliceRowsEarly.map(function (r) { return r.__label; });
+  const oneKeyEarly = selectedKey
+    ? [{ key: selectedKey, label: fuelLabelRaw || '', color: null }]
+    : [];
+  const builtDsEarly = labelsEarly.length ? buildChartSeries(sliceRowsEarly, oneKeyEarly, labelsEarly) : [];
+  const firstDataEarly = builtDsEarly[0] && builtDsEarly[0].data ? builtDsEarly[0].data : [];
+  const chartTrendEarly = homeDetailTrendDirFromValues(firstDataEarly);
+  let trendDirEarly =
+    chartTrendEarly !== 'flat'
+      ? chartTrendEarly
+      : wDelta && wDelta.dir
+        ? wDelta.dir
+        : 'flat';
+
   if (chartPriceEl) {
-    if (!selectedSpec) {
+    if (!displaySpec) {
       homeDetailResetPriceAnimState(chartPriceEl);
       chartPriceEl.textContent = '—';
     } else {
       homeDetailApplyBigPrice(
         chartPriceEl,
-        selectedSpec.sym,
-        wCur ? wCur[selectedSpec.key] : null,
-        selectedSpec.dec,
+        displaySpec.sym,
+        wCur ? wCur[displaySpec.key] : null,
+        displaySpec.dec,
         usdInfo,
         null
       );
     }
   }
   const idleAnimKey = homeDetailDeltaAnimContextKey(row, selectedKey);
-  let idleDelta = selectedSpec
+  let idleDelta = displaySpec
     ? homeDetailFmtDeltaLine(
-        selectedSpec.sym,
-        wCur ? wCur[selectedSpec.key] : null,
-        wPrev ? wPrev[selectedSpec.key] : null,
-        selectedSpec.dec,
+        displaySpec.sym,
+        wCur ? wCur[displaySpec.key] : null,
+        wPrev ? wPrev[displaySpec.key] : null,
+        displaySpec.dec,
         usdInfo
       )
     : { text: '—', dir: 'flat' };
+  if (idleDelta.dir === 'flat' && trendDirEarly !== 'flat' && displaySpec && wDelta && wDelta.prevRow) {
+    const retry = homeDetailFmtDeltaLine(
+      displaySpec.sym,
+      wDelta.curRow ? wDelta.curRow[displaySpec.key] : null,
+      wDelta.prevRow[displaySpec.key],
+      displaySpec.dec,
+      usdInfo
+    );
+    if (retry.dir !== 'flat') idleDelta = retry;
+    else idleDelta = Object.assign({}, idleDelta, { dir: trendDirEarly });
+  }
   if (chartDeltaEl) {
     const delta = idleDelta;
     const animKey = idleAnimKey;
@@ -3307,25 +3417,18 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
   homeDetailRenderHiRows(hiRows);
   void homeEnsureChartJs().then(function () {
     if (epoch != null && epoch !== _homeDetailRenderEpoch) return;
-    const sliceBase = selectedKey
-      ? homeDetailSeriesSlice(seriesAsc, selectedKey)
-      : homeDetailWindowSlice(seriesAsc);
-    const sliceRows = (sliceBase || []).map(function (r) {
-      return Object.assign({}, r, { __label: r.date });
-    });
-    const labels = sliceRows.map(function (r) { return r.__label; });
-    const oneKey = selectedKey
-      ? [{ key: selectedKey, label: fuelLabelRaw || '', color: null }]
-      : [];
+    const sliceRows = sliceRowsEarly;
+    const labels = labelsEarly;
+    const builtDs = builtDsEarly;
+    const firstData = firstDataEarly;
+    const trendDir = trendDirEarly;
     const signedColor =
-      wDelta && wDelta.dir === 'down'
+      trendDir === 'down'
         ? HOME_DETAIL_DELTA_NEG_COLOR
-        : wDelta && wDelta.dir === 'up'
+        : trendDir === 'up'
           ? HOME_DETAIL_DELTA_POS_COLOR
           : HOME_DETAIL_DELTA_NEUTRAL_COLOR;
-    if (oneKey.length) oneKey[0].color = signedColor;
-    const builtDs = labels.length ? buildChartSeries(sliceRows, oneKey, labels) : [];
-    const firstData = builtDs[0] && builtDs[0].data ? builtDs[0].data : [];
+    if (builtDs[0]) builtDs[0].color = signedColor;
     const finiteInWindow = homeDetailFinitePointCount(firstData);
     if (labels.length && finiteInWindow > 0) {
       homeDetailUpdateChart({
@@ -3337,9 +3440,9 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
         chart: _homeDetailChart,
         sliceRows: sliceRows,
         selectedKey: selectedKey,
-        selectedSpec: selectedSpec,
+        selectedSpec: displaySpec,
         usdInfo: usdInfo,
-        baseRow: selectedSpec ? homeDetailFirstFiniteRow(sliceRows, selectedSpec.key) : null,
+        baseRow: displaySpec ? homeDetailFirstFiniteRow(sliceRows, displaySpec.key) : null,
         idleRow: wCur || rSel || null,
         idleDelta: idleDelta,
         idleAnimKey: idleAnimKey,
