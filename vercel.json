@@ -3,7 +3,6 @@
   "cleanUrls": true,
   "outputDirectory": ".",
   "redirects": [
-    { "source": "/", "destination": "/dashboard", "permanent": false },
     { "source": "/about.html", "destination": "/about", "permanent": true },
     { "source": "/careers.html", "destination": "/careers", "permanent": true },
     { "source": "/faq.html", "destination": "/faq", "permanent": true },
@@ -21,6 +20,13 @@
     { "source": "/api", "destination": "/api.html" }
   ],
   "headers": [
+    {
+      "source": "/",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
+        { "key": "Vary", "value": "Accept-Encoding" }
+      ]
+    },
     {
       "source": "/(.*\\.html)",
       "headers": [
