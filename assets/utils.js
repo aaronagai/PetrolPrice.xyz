@@ -2298,6 +2298,7 @@ async function ensureSheetRows(url) {
       text = preloaded;
     }
   }
+  const fromBundlePreload = text !== undefined;
   if (text === undefined) {
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), 15_000);
@@ -2310,11 +2311,12 @@ async function ensureSheetRows(url) {
     if (!res.ok) throw new Error(`Sheet fetch ${res.status}`);
     text = await res.text();
   }
-  /* Break the long-task chain: when ~45 sheet fetches resolve, all `.text()`
-     microtasks would otherwise run `parseCSV` back-to-back in one task and
-     spike TBT (~300–600 ms on Moto G). Yielding here makes each parse its
-     own macrotask, letting the browser paint/respond between sheets. */
-  await ppxYieldToMain();
+  /* Break the long-task chain when many network fetches resolve together.
+     Skip yield for bundle-preloaded CSV: no network wait, and ~70 sequential
+     yields added ~1s before first paint on cold visits. */
+  if (!fromBundlePreload) {
+    await ppxYieldToMain();
+  }
   const headerIdx =
     typeof SHEET_CSV_HEADER_ROW_INDEX === 'number' && SHEET_CSV_HEADER_ROW_INDEX >= 0
       ? SHEET_CSV_HEADER_ROW_INDEX

@@ -6,7 +6,8 @@
 import { isUsableSheetCsv } from './bundle-quality.js';
 
 const DEFAULT_SHEET_ID = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0';
-const SHEET_FETCH_CONCURRENCY = 18;
+const SHEET_FETCH_CONCURRENCY = 24;
+const SHEET_FETCH_TIMEOUT_MS = 12_000;
 const SHEET_RETRY_DELAY_MS = 200;
 const DEFAULT_MY_API_URL =
   'https://api.data.gov.my/data-catalogue/?id=fuelprice&sort=-date&limit=120';
@@ -20,7 +21,19 @@ export function gvizUrl(sheet, sheetId = DEFAULT_SHEET_ID) {
 
 export async function fetchText(url, init) {
   try {
-    const res = await fetch(url, Object.assign({ cache: 'no-store' }, init || {}));
+    const merged = Object.assign({ cache: 'no-store' }, init || {});
+    if (!merged.signal) {
+      if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+        merged.signal = AbortSignal.timeout(SHEET_FETCH_TIMEOUT_MS);
+      } else {
+        const ac = new AbortController();
+        setTimeout(function () {
+          ac.abort();
+        }, SHEET_FETCH_TIMEOUT_MS);
+        merged.signal = ac.signal;
+      }
+    }
+    const res = await fetch(url, merged);
     if (!res.ok) return '';
     return await res.text();
   } catch (_) {

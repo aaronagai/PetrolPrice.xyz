@@ -58,7 +58,7 @@
   </script>
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=268" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=388" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=391" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -434,8 +434,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=388" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=388" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=391" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=391" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.addEventListener('load', function () {
@@ -1147,26 +1147,23 @@
   </script>
   <script defer src="assets/config.min.js?v=markets-eu-nordic-ce-7"></script>
   <script defer src="assets/utils.min.js?v=markets-eu-nordic-ce-7"></script>
-  <script defer src="assets/app-home-core.min.js?v=near-you-neighbors-1"></script>
+  <script defer src="assets/app-home-core.min.js?v=home-fast-first-paint-1"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
-      void (async function () {
-        await loadAndRenderAppHome();
-        var s = document.createElement('script');
-        s.src = 'assets/app-settings.min.js?v=126';
-        s.onload = function () {
-          try {
-            initAppSettingsSheet({
-              onUsdToggle: function () {
-                try {
-                  if (typeof renderAppHomeTbody === 'function') void renderAppHomeTbody();
-                } catch (_) {}
-              },
-            });
-          } catch (_) {}
-        };
-        document.body.appendChild(s);
-      })();
+      var s = document.createElement('script');
+      s.src = 'assets/app-settings.min.js?v=126';
+      s.onload = function () {
+        try {
+          initAppSettingsSheet({
+            onUsdToggle: function () {
+              try {
+                if (typeof renderAppHomeTbody === 'function') void renderAppHomeTbody();
+              } catch (_) {}
+            },
+          });
+        } catch (_) {}
+      };
+      document.body.appendChild(s);
     });
   </script>
 </body>

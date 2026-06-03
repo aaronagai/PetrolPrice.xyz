@@ -4524,6 +4524,10 @@ function wireAppHomeCountryFilter() {
     const v = raw != null ? String(raw).trim() : '';
     if (v === '') {
       applyCountries([]);
+      closeMenu();
+      try {
+        trigger.focus();
+      } catch (_) {}
       return;
     }
     const id = +v;
@@ -4533,6 +4537,10 @@ function wireAppHomeCountryFilter() {
     if (set.has(id)) set.delete(id);
     else set.add(id);
     applyCountries(Array.from(set));
+    closeMenu();
+    try {
+      trigger.focus();
+    } catch (_) {}
   });
 
   document.addEventListener('keydown', function (ev) {
@@ -7664,6 +7672,9 @@ function homeRowDisplayLabel(row, _fuelPreset) {
   return `${country} ${region}`.trim();
 }
 
+/** Bump when `/assets/checkmarks/*.svg` artwork changes (same filenames, long CDN cache). */
+const HOME_FUEL_CHECKMARK_CACHE_V = 3;
+
 /** SVG filenames under `/assets/checkmarks/` keyed by dashboard fuel preset. */
 const HOME_FUEL_CHECKMARK_FILES = Object.freeze({
   entry: 'entry.svg',
@@ -7676,7 +7687,9 @@ const HOME_FUEL_CHECKMARK_FILES = Object.freeze({
 
 function homeFuelCheckmarkSrc(preset) {
   const file = preset != null ? HOME_FUEL_CHECKMARK_FILES[preset] : null;
-  return file ? `/assets/checkmarks/${file}` : null;
+  return file
+    ? `/assets/checkmarks/${file}?v=${HOME_FUEL_CHECKMARK_CACHE_V}`
+    : null;
 }
 
 function homeFuelCheckmarkAlt(preset) {
@@ -7684,11 +7697,11 @@ function homeFuelCheckmarkAlt(preset) {
   return HOME_FUEL_DISPLAY_LABELS[preset] || HOME_FUEL_STATUS_LABELS[preset] || String(preset);
 }
 
-/** Coloured tier icon from `/assets/checkmarks/` (filter rows ~20px, region labels 24px). */
+/** Coloured tier icon from `/assets/checkmarks/` (filter rows ~13px, region labels 15px). */
 function homeCreateFuelCheckmarkEl(preset, sizePx) {
   const ckSrc = homeFuelCheckmarkSrc(preset);
   if (!ckSrc) return null;
-  const size = sizePx == null || !Number.isFinite(Number(sizePx)) ? 24 : Number(sizePx);
+  const size = sizePx == null || !Number.isFinite(Number(sizePx)) ? 15 : Number(sizePx);
   const ck = document.createElement('img');
   ck.className = 'app-home-fuel-checkmark';
   ck.src = ckSrc;
@@ -7713,7 +7726,7 @@ function homeDecorateFuelFilterOptions(menu) {
     const label = document.createElement('span');
     label.className = 'app-home-fuel-option-label';
     label.textContent = labelText;
-    const ck = homeCreateFuelCheckmarkEl(v, 20);
+    const ck = homeCreateFuelCheckmarkEl(v, 13);
     if (ck) {
       ck.classList.add('app-home-fuel-option-checkmark');
       btn.appendChild(ck);
@@ -7786,7 +7799,7 @@ function homeBuildRegionLabelEl(country, region, preset) {
   regionEl.className = 'app-home-region-place';
   regionEl.textContent = region || '';
   placeRow.appendChild(regionEl);
-  const ck = homeCreateFuelCheckmarkEl(preset, 24);
+  const ck = homeCreateFuelCheckmarkEl(preset, 15);
   if (ck) placeRow.appendChild(ck);
   wrap.appendChild(countryEl);
   wrap.appendChild(placeRow);
@@ -8320,5 +8333,8 @@ async function loadAndRenderAppHome() {
 if (typeof document !== 'undefined') {
   try {
     startHomeWarmFetch();
+    /* Defer scripts run after the DOM is parsed (before DOMContentLoaded).
+       Boot immediately so we do not wait an extra task for the inline loader. */
+    void loadAndRenderAppHome();
   } catch (_) {}
 }

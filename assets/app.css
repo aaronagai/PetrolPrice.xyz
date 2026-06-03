@@ -1676,8 +1676,8 @@
     }
     .app-home-fuel-option-checkmark,
     .app-home-fuel-trigger-checkmark{
-      width: 20px;
-      height: 20px;
+      width: 13px;
+      height: 13px;
       flex: 0 0 auto;
     }
     .app-home-fuel-trigger-checkmark{
@@ -2970,11 +2970,11 @@
       min-width: 0;
     }
     .app-home-fuel-checkmark{
-      width: 24px;
-      height: 24px;
+      width: 15px;
+      height: 15px;
       flex: 0 0 auto;
       display: block;
-      margin: 0;
+      margin-left: 3px;
       object-fit: contain;
     }
     .app-home-region-place-row .app-home-fuel-checkmark{
