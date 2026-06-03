@@ -26,6 +26,17 @@
   <meta name="twitter:description" content="Compare live petrol and diesel prices across markets. Updated from official government and open data sources." />
   <meta name="twitter:image" content="https://www.petrolprice.xyz/assets/og-image.png?v=2" />
   <link rel="preconnect" href="/" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" />
+  </noscript>
   <!--
     Kick off the aggregated dashboard data fetch *before* any JS parses.
     `/api/dashboard-bundle` returns the same payloads as ~45 separate
@@ -45,14 +56,14 @@
     })();
   </script>
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
-  <link rel="preload" href="/assets/shared.min.css?v=267" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=386" as="style" />
+  <link rel="preload" href="/assets/shared.min.css?v=268" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=387" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
       color-scheme: light dark;
       --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      --font-wordmark: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-wordmark: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       --ppx-bg: #f1f1f0;
       --ppx-fg: #0f0f0f;
       --ppx-muted: rgba(0, 0, 0, 0.55);
@@ -159,11 +170,18 @@
     .app-dashboard-highlights-heading {
       margin: 0 0 10px;
       padding: 0 var(--ppx-dsh-page-inset);
-      font-size: var(--ppx-dsh-fs-country, 1.25rem);
+      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
+      font-size: var(--ppx-dsh-fs-highlights, 1.375rem);
       font-weight: 800;
       line-height: 1.15;
       letter-spacing: -0.02em;
       color: var(--ppx-fg, #0f0f0f);
+    }
+    .app-dashboard-near-table-title {
+      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
+    }
+    .site-footer--dashboard .footer-brand.site-wordmark {
+      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
     }
     .app-dashboard-highlights-block .app-dashboard-cards-carousel {
       margin-top: 0;
@@ -406,8 +424,8 @@
       body { font-size: 14px; }
     }
   </style>
-  <link rel="stylesheet" href="assets/shared.min.css?v=267" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/shared.min.css?v=267" /></noscript>
+  <link rel="stylesheet" href="assets/shared.min.css?v=268" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/shared.min.css?v=268" /></noscript>
   <link
     rel="stylesheet"
     href="assets/vendor/flag-icons/css/flag-icons.min.css"
@@ -415,8 +433,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=386" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=386" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=387" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=387" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.addEventListener('load', function () {
