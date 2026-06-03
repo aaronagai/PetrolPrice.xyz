@@ -181,31 +181,24 @@ const US_GALLON_LITERS = 3.785411784;
 const HK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Hong Kong')}`;
 
 /**
- * FX for app highlight USD mode. Tab **Currency**: row 1 = headers; one row per ISO code.
- * Columns: **`currency`** (or `code`) + **`to_usd`** (multiply local price/L → USD/L). Optional **`local_per_usd`**
- * (1 / value used as multiplier). Falls back to `USD_RATES` in this file if the tab is missing or a code is absent.
+ * Central registry tab (workbook tab name **`overview`**, aliases `Overviews` / `Currency` still work in gviz).
+ * One row per market: planning + FX for the app.
+ *
+ * **Current layout** — row 1 = headers, then one row per country/market:
+ * | `group` | `market` | `fx_rate` | `live` | `target` |
+ * - **`market`** — slug matching `COUNTRIES[].name` (case-insensitive), e.g. `malaysia`, `south korea`.
+ * - **`fx_rate`** — USD per 1 unit of local currency (multiply local price/L → USD/L); same semantics as the old Currency tab.
+ * - **`live`** — `Yes` / `No` (editorial planning flag).
+ * - **`target`** — next refresh target date (`YYYY-MM-DD`).
+ *
+ * **Legacy oil-metrics layout** (optional, same tab): `country_name`, `oil_context`, `bopd`, `1p_reserves`, … or `row1_left_k` pairs.
+ *
+ * Falls back to `USD_RATES` in this file when the tab is missing or a code is absent.
  */
-const CURRENCY_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Currency`;
-
-/**
- * Country overview copy + metrics (same workbook). Tab name must match `sheet=`.
- * Row 1 = headers only, then one data row per live country in `COUNTRIES`.
- *
- * **Recommended layout (8 columns)** — one row per country; headers use snake_case (or spaces → underscores in CSV):
- * | `country_name` | `oil_context` | `bopd` | `1p_reserves` | `ref_intake` | `export_value` | `import_value` | `status` |
- * - **`country_name`** — must match `COUNTRIES[].name` (case-insensitive), e.g. `Malaysia`, `Singapore`.
- * - **`oil_context`** — long overview paragraph only (not the country name; column A already identifies the country).
- *   Leave empty to keep the code fallback text for that country.
- * - **Metric cells** — plain values; fixed labels in the UI. Use `-` for no figure; if only one of BOPD / 1P is set, the other shows `-` when left blank.
- * - Optional aliases: `refinery_intake` or `refinery_capacity` instead of `ref_intake` (capacity uses label “Refinery Capacity”).
- * - **`country_id`** (optional) — numeric id instead of name if you prefer.
- *
- * **Legacy layout** — if none of `bopd`, `1p_reserves`, … are set, the parser still accepts `row1_left_k` / `row1_left_v` / … `row4_*`.
- *
- * If the sheet cannot be fetched, or a country has no in-code fallback and no usable sheet row, the UI uses
- * **`COUNTRY_OVERVIEW_UNAVAILABLE`**. When the sheet loads but a row is empty, the UI uses **`COUNTRY_OVERVIEW_FALLBACK`** for that country if defined.
- */
-const OVERVIEW_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Overviews`;
+const OVERVIEW_SHEET_TAB = 'overview';
+const OVERVIEW_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(OVERVIEW_SHEET_TAB)}`;
+/** Same tab as `OVERVIEW_SHEET_URL` — kept for older bundle keys and call sites. */
+const CURRENCY_SHEET_URL = OVERVIEW_SHEET_URL;
 
 /**
  * Shown when the Overviews sheet fails to load, has no row for this country, or the row has no usable cells.
@@ -461,7 +454,7 @@ const DASHBOARD_COUNTRY_NEIGHBORS = Object.freeze({
 
 /**
  * USD conversion: multiply local price/L by this for USD/L.
- * Overwritten at runtime from the **Currency** sheet (`country_name` + `fx_rate`; see `mergeCurrencySheetRowsIntoUsdRates`).
+ * Overwritten at runtime from the **overview** registry tab (`market` + `fx_rate`; see `mergeCurrencySheetRowsIntoUsdRates`).
  * Sheet `country_name` slugs → ISO: malaysia MYR, singapore SGD, brunei BND, indonesia IDR, thailand THB,
  * philippines PHP, vietnam VND, myanmar MMK, cambodia KHR, laos LAK, australia AUD.
  * App uses those codes per country: 458 MYR, 702 SGD, 344 HKD, 96 BND, 360 IDR, 764 THB, 608 PHP, 116 KHR, 104 MMK, 704 VND, 418 LAK, 356 INR, 496 MNT, 586 PKR, 124 CAD, 484 MXN, 801 AUD.
@@ -472,7 +465,7 @@ const DASHBOARD_COUNTRY_NEIGHBORS = Object.freeze({
  * Do not use **percent** or **whole cents** (e.g. “25” for 0.25) — use the decimal multiplier.
  * Fallback snapshot below when the sheet cannot load.
  */
-/** Snapshot from Currency tab when the sheet cannot load; refreshed at runtime via `mergeCurrencySheetRowsIntoUsdRates`. */
+/** Snapshot from overview tab when the sheet cannot load; refreshed at runtime via `mergeCurrencySheetRowsIntoUsdRates`. */
 const USD_RATES = {
   MYR: 0.2531967,
   SGD: 0.780822987,

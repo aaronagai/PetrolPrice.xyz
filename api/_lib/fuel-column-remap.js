@@ -61,7 +61,12 @@ export const REGULAR_DIESEL_ONLY_MAP = Object.freeze({
 });
 
 export function fuelColumnMapForSheetUrl(url) {
-  if (!url || url.includes('sheet=Currency')) return null;
+  if (
+    !url ||
+    /sheet=(?:Currency|Overviews?|overview|Planning)/i.test(String(url))
+  ) {
+    return null;
+  }
   if (
     url.includes('sheet=USA') ||
     url.includes('sheet=Canada') ||

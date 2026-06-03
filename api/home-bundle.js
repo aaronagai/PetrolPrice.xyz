@@ -1,6 +1,6 @@
 import { kvGet, kvSet } from './_lib/kv-rest.js';
 import { fetchDashboardBundlePayload } from './_lib/bundle-fetch.js';
-import { bundleSheetQuality, isBundleServeable, isUsableSheetCsv } from './_lib/bundle-quality.js';
+import { bundleSheetQuality, isBundleServeable, isRegistrySheetCsv, isUsableSheetCsv } from './_lib/bundle-quality.js';
 
 /**
  * Aggregated home data bundle: one edge function that fans out to all
@@ -28,8 +28,17 @@ const SHEETS = [
   'Austria', 'Italy', 'Spain', 'Portugal',
   'New Zealand', 'Fiji', 'Samoa', 'Tonga',
   'Denmark', 'Norway', 'Sweden', 'Finland', 'Poland', 'Czechia', 'Hungary',
-  'Currency',
+  'overview',
 ];
+
+/** Legacy bundle consumers still read `sheets.Currency`. */
+function bundleWithRegistryAliases(bundle) {
+  if (!bundle || !bundle.sheets) return bundle;
+  const reg = bundle.sheets.overview || bundle.sheets.Overview;
+  if (reg && !bundle.sheets.Currency) bundle.sheets.Currency = reg;
+  if (reg && !bundle.sheets.Overviews) bundle.sheets.Overviews = reg;
+  return bundle;
+}
 
 function corsHeaders() {
   return {
@@ -58,7 +67,7 @@ async function loadServeableKvBundle(key) {
   try {
     const cached = await kvGet(key);
     if (!cached || !isBundleServeable(cached, SHEETS)) return null;
-    return cached;
+    return bundleWithRegistryAliases(cached);
   } catch (_) {
     return null;
   }
@@ -97,10 +106,11 @@ async function tryServeKvBundle(req) {
 }
 
 async function storeBundleIfServeable(bundle) {
-  if (!isBundleServeable(bundle, SHEETS)) return false;
+  const normalized = bundleWithRegistryAliases(bundle);
+  if (!isBundleServeable(normalized, SHEETS)) return false;
   try {
-    await kvSet('prices:all', bundle, { ex: 20 * 60 });
-    await kvSet('prices:all:last', bundle);
+    await kvSet('prices:all', normalized, { ex: 20 * 60 });
+    await kvSet('prices:all:last', normalized);
     return true;
   } catch (_) {
     return false;
@@ -123,7 +133,7 @@ export default async function handler(req) {
 
   let bundle;
   try {
-    bundle = await fetchDashboardBundlePayload(SHEETS);
+    bundle = bundleWithRegistryAliases(await fetchDashboardBundlePayload(SHEETS));
     await storeBundleIfServeable(bundle);
   } catch (_) {
     const fromLast = await tryServeKvBundle(req);
@@ -144,7 +154,7 @@ export default async function handler(req) {
     if (fromLast) return fromLast;
 
     const q = bundleSheetQuality(bundle, SHEETS);
-    const currencyOk = isUsableSheetCsv(bundle.sheets && bundle.sheets.Currency);
+    const currencyOk = isRegistrySheetCsv(bundle.sheets);
     const myOk = typeof bundle.my === 'string' && bundle.my.trim().length > 20;
     return new Response(
       JSON.stringify({

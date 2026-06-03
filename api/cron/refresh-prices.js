@@ -22,7 +22,7 @@ const SHEETS = [
   'Austria', 'Italy', 'Spain', 'Portugal',
   'New Zealand', 'Fiji', 'Samoa', 'Tonga',
   'Denmark', 'Norway', 'Sweden', 'Finland', 'Poland', 'Czechia', 'Hungary',
-  'Currency',
+  'overview',
 ];
 
 const COUNTRY_REFRESH_MINUTES = {

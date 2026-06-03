@@ -36,15 +36,27 @@ export function bundleSheetQuality(bundle, sheetTabs) {
   };
 }
 
+/** CSV for central overview registry (FX + planning); accepts legacy bundle keys. */
+export function isRegistrySheetCsv(sheets) {
+  if (!sheets || typeof sheets !== 'object') return false;
+  const csv =
+    sheets.overview ||
+    sheets.Overview ||
+    sheets.Overviews ||
+    sheets.Currency ||
+    sheets.Planning;
+  return isUsableSheetCsv(csv);
+}
+
 /**
  * Whether a bundle is safe to serve from KV / localStorage / preload.
- * Requires Currency tab (USD rates) and most country tabs populated.
+ * Requires overview registry tab (USD rates) and most country tabs populated.
  */
 export function isBundleServeable(bundle, sheetTabs, opts = {}) {
   if (!bundle || typeof bundle !== 'object') return false;
   const minRatio = opts.minRatio ?? 0.85;
   const q = bundleSheetQuality(bundle, sheetTabs);
-  const currencyOk = isUsableSheetCsv(bundle.sheets && bundle.sheets.Currency);
+  const currencyOk = isRegistrySheetCsv(bundle.sheets);
   const myOk = typeof bundle.my === 'string' && bundle.my.trim().length > 20;
   if (!currencyOk) return false;
   if (!myOk) return false;

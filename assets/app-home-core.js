@@ -8321,7 +8321,7 @@ async function preloadHomeCaches(opts) {
 function kickHomePhase1SheetPrefetches() {
   if (typeof SHEET_ID !== 'string' || !SHEET_ID) return;
   const tabs = [
-    'Currency',
+    typeof OVERVIEW_SHEET_TAB === 'string' ? OVERVIEW_SHEET_TAB : 'overview',
     'Singapore',
     'China',
     'Taiwan',

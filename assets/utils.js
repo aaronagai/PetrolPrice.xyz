@@ -164,15 +164,23 @@ const FUEL_PRICE_HEADER_KEYS = new Set([
  * Indonesia tabs often omit the word "diesel" (Dexlite / Pertamina Dex only), so we
  * score rows by canonical fuel columns instead of requiring a diesel substring match.
  */
+/** Central registry tab (`overview` / legacy `Currency` / `Overviews`) — not a fuel price sheet. */
+function sheetUrlIsMetaRegistry(url) {
+  if (!url) return false;
+  return /sheet=(?:Currency|Overviews?|overview|Planning)/i.test(String(url));
+}
+
 /**
- * Currency tab may have a title row above the real header. Prefer a row that has `country_name` + `fx_rate`.
+ * Registry tab may have a title row above the real header. Prefer `market` + `fx_rate` or `country_name` + `fx_rate`.
  */
 function detectCurrencyHeaderRowIndex(lineArrays) {
   for (let i = 0; i < Math.min(20, lineArrays.length); i++) {
     const cells = lineArrays[i];
     if (!cells || cells.length < 2) continue;
     const canon = cells.map(canonicalFuelHeader);
-    const hasCountry = canon.some((k) => k === 'country_name' || k === 'country');
+    const hasCountry = canon.some(
+      (k) => k === 'market' || k === 'country_name' || k === 'country',
+    );
     const hasRate = canon.some(
       (k) =>
         k === 'fx_rate' ||
@@ -276,7 +284,7 @@ const REGULAR_DIESEL_ONLY_MAP = Object.freeze({
  * @returns {Record<string, string|string[]>|null}
  */
 function fuelColumnMapForSheetUrl(url) {
-  if (!url || url.includes('sheet=Currency')) return null;
+  if (sheetUrlIsMetaRegistry(url)) return null;
   if (
     url.includes('sheet=USA') ||
     url.includes('sheet=Canada') ||
@@ -1503,7 +1511,9 @@ function isHomeBundleServeable(json) {
   if (!json || typeof json !== 'object') return false;
   if (typeof json.my !== 'string' || json.my.trim().length <= 20) return false;
   const sheets = json.sheets || {};
-  if (!isUsableSheetCsvText(sheets.Currency)) return false;
+  const registryCsv =
+    sheets.overview || sheets.Overview || sheets.Overviews || sheets.Currency || sheets.Planning;
+  if (!isUsableSheetCsvText(registryCsv)) return false;
   const tabs = Object.keys(sheets);
   if (!tabs.length) return false;
   let filled = 0;
@@ -1629,8 +1639,12 @@ function overviewPairFromRow(row, kKey, vKey) {
   return [k || '—', v || '—'];
 }
 
+function normOverviewMarketSlug(s) {
+  return normalizeSheetString(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
 /**
- * Resolve numeric `COUNTRIES` id from an Overviews row: `country_id` if set, else match `country_name` / `country`.
+ * Resolve numeric `COUNTRIES` id from an overview registry row: `country_id`, else `market` / `country_name`.
  */
 function resolveOverviewCountryId(row) {
   const rawId = overviewCell(row, 'country_id') || overviewCell(row, 'id');
@@ -1639,15 +1653,17 @@ function resolveOverviewCountryId(row) {
     if (Number.isFinite(id) && id > 0 && typeof COUNTRIES !== 'undefined' && COUNTRIES[id]) return id;
   }
   const nameRaw =
+    overviewCell(row, 'market') ||
     overviewCell(row, 'country_name') ||
     overviewCell(row, 'country') ||
     overviewCell(row, 'name');
   if (!nameRaw || typeof COUNTRIES === 'undefined') return null;
-  const want = normalizeSheetString(nameRaw).toLowerCase();
+  const want = normOverviewMarketSlug(nameRaw);
+  if (!want) return null;
   for (const [idStr, meta] of Object.entries(COUNTRIES)) {
     const id = +idStr;
     if (!Number.isFinite(id) || !meta?.name || meta.searchGroupOnly) continue;
-    if (normalizeSheetString(meta.name).toLowerCase() === want) return id;
+    if (normOverviewMarketSlug(meta.name) === want) return id;
   }
   return null;
 }
@@ -1656,6 +1672,25 @@ function resolveOverviewCountryId(row) {
 function hasFlatOverviewShape(row) {
   const keys = ['bopd', '1p_reserves', 'ref_intake', 'export_value', 'import_value', 'status'];
   return keys.some((k) => !!overviewCell(row, k));
+}
+
+/** Central registry tab: `market` + planning/FX columns (no oil_context). */
+function hasRegistryOverviewShape(row) {
+  if (!overviewCell(row, 'market')) return false;
+  return ['fx_rate', 'live', 'target', 'group'].some((k) => !!overviewCell(row, k));
+}
+
+function metricRowsFromRegistryOverviewRow(row) {
+  const out = [];
+  const live = overviewCell(row, 'live');
+  if (live) out.push([['Live', live], null]);
+  const target = overviewCell(row, 'target');
+  if (target) out.push([['Target', target], null]);
+  const grp = overviewCell(row, 'group');
+  if (grp) out.push([['Group', grp], null]);
+  const fx = overviewCell(row, 'fx_rate');
+  if (fx) out.push([['FX rate', fx], null]);
+  return out;
 }
 
 /**
@@ -1716,6 +1751,8 @@ function parseCountryOverviewSheetRows(rows) {
     let metricRows;
     if (hasFlatOverviewShape(r)) {
       metricRows = metricRowsFromFlatOverviewRow(r);
+    } else if (hasRegistryOverviewShape(r)) {
+      metricRows = metricRowsFromRegistryOverviewRow(r);
     } else {
       metricRows = [];
       for (let i = 1; i <= 4; i++) {
@@ -2232,7 +2269,7 @@ function mergeCurrencySheetRowsIntoUsdRates(rows, usdRates) {
    */
   const byCcy = new Map();
   for (const r of rows || []) {
-    const nameRaw = r.country_name ?? r.country ?? r.name;
+    const nameRaw = r.market ?? r.country_name ?? r.country ?? r.name;
     const nk = normName(nameRaw);
     const ccy = resolveCcyFromCountryName(nk);
     if (!ccy) continue;
@@ -2286,7 +2323,7 @@ function mergeCurrencySheetRowsIntoUsdRates(rows, usdRates) {
 async function ensureSheetRows(url) {
   const now = Date.now();
   const hit = _sheetCache.get(url);
-  const ttl = url.includes('sheet=Currency') ? CURRENCY_SHEET_CACHE_TTL_MS : SHEET_CACHE_TTL_MS;
+  const ttl = sheetUrlIsMetaRegistry(url) ? CURRENCY_SHEET_CACHE_TTL_MS : SHEET_CACHE_TTL_MS;
   if (hit && now - hit.t < ttl) return hit.rows;
   /* Bundle preload path: the `/api/home-bundle` payload already shipped
      the CSV text for this tab, so skip the per-sheet fetch entirely. */
@@ -2325,7 +2362,7 @@ async function ensureSheetRows(url) {
   /** Vietnam tab: prefer CSV line 0 as header; if that yields no usable rows, fall back to auto-detect. */
   let rows = [];
   try {
-    if (url.includes('sheet=Currency')) {
+    if (sheetUrlIsMetaRegistry(url)) {
       const rawLines = text.trim().split(/\r?\n/).filter((ln) => ln.length > 0);
       const lineArrays = rawLines.map(splitCSVLine);
       const hi = detectCurrencyHeaderRowIndex(lineArrays);
@@ -2349,7 +2386,7 @@ async function ensureSheetRows(url) {
     }
 
     if (
-      !url.includes('sheet=Currency') &&
+      !sheetUrlIsMetaRegistry(url) &&
       !url.includes('sheet=USA') &&
       !url.includes('sheet=Canada') &&
       !url.includes('sheet=Mexico') &&
@@ -2434,7 +2471,7 @@ async function ensureSheetRows(url) {
     rows = [];
   }
 
-  if (!url.includes('sheet=Currency')) {
+  if (!sheetUrlIsMetaRegistry(url)) {
     rows = normalizeNationalFuelGradeAliases(rows);
     rows = rowsWithinSheetPublishWindow(rows);
   }

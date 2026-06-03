@@ -98,8 +98,11 @@ const ALLOWED_SHEETS = new Set([
   'Poland',
   'Czechia',
   'Hungary',
+  'overview',
+  'Overview',
   'Currency',
   'Overviews',
+  'Planning',
 ]);
 
 // Map Google Sheet tab name → numeric ISO country id where applicable.
