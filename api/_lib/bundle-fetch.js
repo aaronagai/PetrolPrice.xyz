@@ -1,5 +1,5 @@
 /**
- * Fan-out fetch for dashboard bundle (Sheets + Malaysia API).
+ * Fan-out fetch for home bundle (Sheets + Malaysia API).
  * Batched requests + retry reduce Google gviz rate-limit empty responses.
  */
 

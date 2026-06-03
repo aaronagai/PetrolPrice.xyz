@@ -1,6 +1,6 @@
 /**
  * Shared Settings bottom-sheet controller.
- * Used by dashboard (`dashboard.html`).
+ * Used by home app (`home.html`, `/home`).
  *
  * Expects markup with these ids:
  *   #app-settings-sheet             — the pull-up sheet wrapper (uses [hidden])
@@ -25,8 +25,8 @@ function initAppSettingsSheet(opts) {
 
   function syncBodyScroll() {
     try {
-      if (typeof window.dashboardSheetsSyncBodyScroll === 'function') {
-        window.dashboardSheetsSyncBodyScroll();
+      if (typeof window.homeSheetsSyncBodyScroll === 'function') {
+        window.homeSheetsSyncBodyScroll();
         return;
       }
       document.body.style.overflow = sheet.hidden ? '' : 'hidden';
@@ -43,8 +43,8 @@ function initAppSettingsSheet(opts) {
 
   function open() {
     try {
-      if (typeof window.closeAllDashboardBottomSheets === 'function') {
-        window.closeAllDashboardBottomSheets('app-settings-sheet');
+      if (typeof window.closeAllHomeBottomSheets === 'function') {
+        window.closeAllHomeBottomSheets('app-settings-sheet');
       }
     } catch (_) {}
     syncToggle();

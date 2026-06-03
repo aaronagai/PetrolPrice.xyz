@@ -24,7 +24,7 @@ A live fuel price tracker for Southeast Asia — real-time data sourced from off
 
 | Page | Description |
 |------|-------------|
-| `dashboard.html` | Primary app — global price comparison table, search, charts, PWA (`/` redirects here) |
+| `home.html` | Primary app — global price comparison table, search, charts, PWA (served at `/home`; `/` redirects here) |
 
 ## Running Locally
 
@@ -43,14 +43,14 @@ python3 -m http.server 8080
 
 ## Deployment
 
-The public site is deployed on **Vercel** (API routes under `api/` are serverless functions). A plain static host (e.g. **GitHub Pages**) will not run those proxies — use Vercel or a similar host for `/api/dashboard-bundle`, sheet proxies, and cron refresh.
+The public site is deployed on **Vercel** (API routes under `api/` are serverless functions). A plain static host (e.g. **GitHub Pages**) will not run those proxies — use Vercel or a similar host for `/api/home-bundle`, sheet proxies, and cron refresh. Legacy clients may still call `/api/dashboard-bundle` (same handler as `api/dashboard-bundle.js` re-exporting `home-bundle.js`).
 
 ## Project Structure
 
 ```
 PetrolPrice.xyz/
-├── dashboard.html          # Primary app — global comparison, dark/light mode
-├── vercel.json             # Redirects /, /app, /home, /terminal → dashboard
+├── home.html               # Primary app — global comparison, dark/light mode
+├── vercel.json             # `/home` → home.html; legacy `/dashboard`, `/app` → `/home`
 ├── logo.svg                # Site logo
 ├── manifest.webmanifest    # PWA manifest
 ├── assets/

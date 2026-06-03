@@ -49,9 +49,9 @@ function tryServeStatic(req, res, pathname) {
   if (safePath.length > 1 && safePath.endsWith('/')) safePath = safePath.slice(0, -1);
 
   // Mimic Vercel `cleanUrls` + redirects for the main entry routes.
-  const routeToDashboard = new Set(['/', '/dashboard', '/app', '/home', '/terminal', '/app.html', '/home.html', '/terminal.html']);
-  if (routeToDashboard.has(safePath)) {
-    return serveFile(res, path.join(ROOT, '/dashboard.html'));
+  const routeToHome = new Set(['/home', '/dashboard', '/app', '/app.html']);
+  if (routeToHome.has(safePath)) {
+    return serveFile(res, path.join(ROOT, '/home.html'));
   }
   if (safePath === '/api') {
     return serveFile(res, path.join(ROOT, '/api.html'));

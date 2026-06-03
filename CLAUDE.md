@@ -30,27 +30,27 @@ Permanent production monitoring. Live site: https://petrolprice.xyz (also serves
 
 ### After every deploy
 
-1. `curl -sfL https://petrolprice.xyz/dashboard` — must return 200
+1. `curl -sfL https://petrolprice.xyz/home` — must return 200
 2. `node scripts/sre-probe.mjs` — HTTP + feed freshness (exit 0 = pass)
-3. `/canary https://petrolprice.xyz --quick --pages /dashboard,/about,/api` — console errors, broken pages
+3. `/canary https://petrolprice.xyz --quick --pages /home,/about,/api` — console errors, broken pages
 4. Compare against `.gstack/benchmark-reports/baselines/baseline.json` if a perf regression is suspected
 
 ### Weekly (Fridays)
 
 - `/retro` — commits shipped, what broke, shipping streak
 - `/health` — weighted code quality score
-- `/benchmark https://petrolprice.xyz --pages /dashboard` — Core Web Vitals trend
+- `/benchmark https://petrolprice.xyz --pages /home` — Core Web Vitals trend
 
 ### Key signals
 
 | Signal | Check | Alert threshold |
 |--------|--------|-----------------|
-| Page up | `/dashboard` 200 | non-200 |
+| Page up | `/home` 200 | non-200 |
 | API latency | `/api/v1/prices` | >3s cold, >1.5s warm |
 | Feed freshness | `updated_at` per country in `/api/v1/prices` | >14 days stale; any `upstream unavailable` |
 | Silent country death | compare live map/API country count (45 markets) | missing prices or error field |
 | Mobile charts | dashboard country detail on 390px viewport | skeletons >10s or empty table |
-| Dashboard assets | minified JS/CSS + `/api/dashboard-bundle` | load >5s or console errors |
+| Home app assets | minified JS/CSS + `/api/home-bundle` | load >5s or console errors |
 
 ### Feed freshness bands
 
@@ -69,7 +69,7 @@ Some Gulf markets (e.g. SA, KW) may show very old sheet dates when sources publi
 |-----------|------------|
 | On `main` with changes | `git commit` → `git push origin main` |
 | On a feature branch | commit → push branch → **merge to `main` same session** (`gh pr merge --squash --delete-branch`) |
-| After push | `git log -1 origin/main`; `curl -sfL https://petrolprice.xyz/dashboard` |
+| After push | `git log -1 origin/main`; `curl -sfL https://petrolprice.xyz/home` |
 
 Do **not** end `/ship` with only a PR link unless the user asked for PR-only.
 
@@ -85,14 +85,14 @@ See also: `.cursor/rules/ship-to-github-main.mdc`
 - Deploy status command: HTTP health check
 - Merge method: squash
 - Project type: web app (static site + serverless functions under `api/`)
-- Post-deploy health check: https://petrolprice.xyz/dashboard
+- Post-deploy health check: https://petrolprice.xyz/home
 
 ### Custom deploy hooks
 
 - Pre-merge: `node scripts/minify-assets.js` (optional; run before shipping asset changes)
 - Deploy trigger: automatic on push to `main`
 - Deploy status: poll production URL until HTTP 200
-- Health check: `curl -sf https://petrolprice.xyz/dashboard`
+- Health check: `curl -sf https://petrolprice.xyz/home`
 
 ### Staging
 

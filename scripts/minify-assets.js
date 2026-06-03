@@ -1,5 +1,5 @@
 /**
- * Minify dashboard-critical JS and site CSS for production (run before deploy).
+ * Minify home-app-critical JS and site CSS for production (run before deploy).
  * Sources stay readable; HTML references *.min.js and cache-busted app.css.
  */
 const fs = require('fs');
@@ -11,7 +11,7 @@ const root = path.join(__dirname, '..');
 const assets = path.join(root, 'assets');
 
 const JS_PAIRS = [
-  ['app-dashboard-core.js', 'app-dashboard-core.min.js'],
+  ['app-home-core.js', 'app-home-core.min.js'],
   ['config.js', 'config.min.js'],
   ['utils.js', 'utils.min.js'],
   ['app-settings.js', 'app-settings.min.js'],

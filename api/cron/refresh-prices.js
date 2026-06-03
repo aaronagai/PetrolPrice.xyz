@@ -6,7 +6,7 @@ export const config = {
   runtime: 'nodejs',
 };
 
-// Mirrors SHEETS list in api/dashboard-bundle.js
+// Mirrors SHEETS list in api/home-bundle.js
 const SHEETS = [
   'Singapore', 'China', 'Taiwan', 'Japan', 'South Korea', 'Hong Kong',
   'Brunei', 'Thailand', 'Philippines', 'Cambodia', 'Laos', 'Myanmar',

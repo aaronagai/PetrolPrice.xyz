@@ -13,25 +13,27 @@ const jsonOut = process.argv.includes('--json');
 const STALE_DAYS = 14;
 const WARN_DAYS = 7;
 
-async function timed(url) {
+async function timed(url, init) {
   const t0 = performance.now();
-  const res = await fetch(url, { redirect: 'follow' });
+  const res = await fetch(url, Object.assign({ redirect: 'follow' }, init || {}));
   const ms = Math.round(performance.now() - t0);
   return { url, status: res.status, ms, ok: res.ok };
 }
 
 async function main() {
   const endpoints = [
-    `${base}/dashboard`,
-    `${base}/api/v1/countries`,
-    `${base}/api/v1/prices`,
-    `${base}/api/sheet?sheet=Singapore`,
+    { url: `${base}/home` },
+    { url: `${base}/api/home-bundle`, init: { method: 'HEAD' } },
+    { url: `${base}/api/dashboard-bundle`, init: { method: 'HEAD' } },
+    { url: `${base}/api/v1/countries` },
+    { url: `${base}/api/v1/prices` },
+    { url: `${base}/api/sheet?sheet=Singapore` },
   ];
 
   const http = [];
-  for (const url of endpoints) {
+  for (const { url, init } of endpoints) {
     try {
-      http.push(await timed(url));
+      http.push(await timed(url, init));
     } catch (e) {
       http.push({ url, status: 0, ms: 0, ok: false, error: String(e.message || e) });
     }

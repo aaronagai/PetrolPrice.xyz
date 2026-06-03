@@ -1,13 +1,13 @@
-/* Shared constants — loaded by index.html, terminal.html, dashboard.html */
+/* Shared constants — loaded by index.html, home.html */
 
 /**
- * Primary product UI is `dashboard.html` (`/dashboard`). `/app` redirects there for old bookmarks.
+ * Primary product UI is `home.html` (`/home`). `/dashboard` and `/app` redirect there for old bookmarks.
  */
 
 /**
  * Apple MapKit JS JWT (see https://developer.apple.com/documentation/mapkitjs/creating-a-maps-token).
  * Tokens expire (often ~30 minutes). For production, mint JWTs on your server and/or set
- * window.__MAPKIT_JWT at runtime. Leave empty to use OpenFreeMap (MapLibre) in terminal.html.
+ * window.__MAPKIT_JWT at runtime. Leave empty to use OpenFreeMap (MapLibre) on map surfaces that support MapKit.
  */
 const MAPKIT_JWT = '';
 
@@ -25,7 +25,7 @@ function getMapKitJwt() {
 const OPENFREEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 
 /**
- * Dark / night basemap when `prefers-color-scheme: dark` (terminal, app, index maps).
+ * Dark / night basemap when `prefers-color-scheme: dark` (app, index maps).
  * Fork of OpenFreeMap `dark` with dark water and lighter land (see assets/openfreemap-dark-landwater.json).
  */
 const OPENFREEMAP_STYLE_URL_DARK = 'assets/openfreemap-dark-landwater.json';
@@ -728,7 +728,7 @@ const COUNTRY_OVERVIEW_FALLBACK = {
 
 /**
  * [lon, lat] centroids for Indonesia cities (matched to `city` column in the Google Sheet).
- * Shared by dashboard.html and terminal.html.
+ * Shared by dashboard and index hero map.
  */
 const ID_CITY_LONLAT = {
   Jakarta:   [106.8456, -6.2088],
@@ -742,7 +742,7 @@ const ID_CITY_LONLAT = {
 
 /**
  * [lon, lat] centroids for Lao provinces (matched to `province` in the Google Sheet).
- * Shared by dashboard.html and terminal.html.
+ * Shared by dashboard and index hero map.
  */
 const LA_PROVINCE_LONLAT = {
   Attapeu: [107.2, 14.8],

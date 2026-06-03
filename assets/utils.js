@@ -1,4 +1,4 @@
-/* Shared utility functions — loaded by index.html, terminal.html, dashboard.html */
+/* Shared utility functions — loaded by index.html, home.html */
 
 /**
  * Yield to the main thread so the browser can paint, run input handlers, etc.
@@ -1481,7 +1481,7 @@ function saveMyRowsToSession(rows) {
  * Does not cache an empty array — `[]` is truthy in JS and would otherwise block retries forever.
  */
 /**
- * Pre-fetched payloads from `/api/dashboard-bundle` so the per-sheet ensure*
+ * Pre-fetched payloads from `/api/home-bundle` so the per-sheet ensure*
  * helpers can skip the network round-trip during dashboard cold start.
  * Populated once by `dashboardBundlePopulate*` below.
  */
@@ -1498,8 +1498,8 @@ function isUsableSheetCsvText(text) {
   return lines.length >= 2;
 }
 
-/** True when a dashboard-bundle JSON is safe to preload / persist locally. */
-function isDashboardBundleServeable(json) {
+/** True when a home-bundle JSON is safe to preload / persist locally. */
+function isHomeBundleServeable(json) {
   if (!json || typeof json !== 'object') return false;
   if (typeof json.my !== 'string' || json.my.trim().length <= 20) return false;
   const sheets = json.sheets || {};
@@ -1533,7 +1533,7 @@ async function ensureMalaysiaRows() {
     return sessionRows;
   }
   let json = null;
-  /* Bundle preload path: dashboard-bundle already fetched data.gov.my for us. */
+  /* Bundle preload path: home-bundle already fetched data.gov.my for us. */
   if (_myJsonPreload) {
     try {
       json = JSON.parse(_myJsonPreload);
@@ -2288,7 +2288,7 @@ async function ensureSheetRows(url) {
   const hit = _sheetCache.get(url);
   const ttl = url.includes('sheet=Currency') ? CURRENCY_SHEET_CACHE_TTL_MS : SHEET_CACHE_TTL_MS;
   if (hit && now - hit.t < ttl) return hit.rows;
-  /* Bundle preload path: the `/api/dashboard-bundle` payload already shipped
+  /* Bundle preload path: the `/api/home-bundle` payload already shipped
      the CSV text for this tab, so skip the per-sheet fetch entirely. */
   let text;
   const preloaded = _sheetTextPreload.get(url);
