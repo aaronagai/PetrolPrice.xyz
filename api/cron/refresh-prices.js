@@ -4,8 +4,8 @@ import { bundleSheetQuality, isBundleServeable, isUsableSheetCsv } from '../_lib
 
 export const config = {
   runtime: 'nodejs',
-  /** 192-sheet fan-out can take ~15–30s; default 10s cron budget is too tight. */
-  maxDuration: 300,
+  /** Hobby (non–Fluid compute): max 60s. Enable Fluid compute on Vercel for 300s. */
+  maxDuration: 60,
 };
 
 // Mirrors SHEETS list in api/home-bundle.js
