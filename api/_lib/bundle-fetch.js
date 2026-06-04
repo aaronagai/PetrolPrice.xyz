@@ -3,7 +3,11 @@
  * Batched requests + retry reduce Google gviz rate-limit empty responses.
  */
 
-import { isMarketFuelSheetCsv, sheetTabFetchCandidates } from './sheet-tab-resolve.js';
+import {
+  isMarketFuelSheetCsv,
+  isRegistryMarketCsv,
+  sheetTabFetchCandidates,
+} from './sheet-tab-resolve.js';
 
 const DEFAULT_SHEET_ID = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0';
 /** 192 tabs ≈ 6 waves @32 vs 8 @24; keeps cold fan-out under typical edge limits. */
@@ -42,7 +46,16 @@ export async function fetchText(url, init) {
   }
 }
 
+function isOverviewRegistryTab(tab) {
+  const t = String(tab || '').trim().toLowerCase();
+  return t === 'overview' || t === 'overviews' || t === 'currency' || t === 'planning';
+}
+
 async function fetchSheetTabWithFallback(tab, sheetId, fetchInit) {
+  if (isOverviewRegistryTab(tab)) {
+    const text = await fetchText(gvizUrl(tab, sheetId), fetchInit);
+    return isRegistryMarketCsv(text) ? text : '';
+  }
   const candidates = sheetTabFetchCandidates(tab);
   for (const name of candidates) {
     const text = await fetchText(gvizUrl(name, sheetId), fetchInit);

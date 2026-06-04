@@ -1763,6 +1763,16 @@ function normOverviewMarketSlug(s) {
   return normalizeSheetString(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+/** Overview `market` slugs that do not match `COUNTRIES[].name` after normOverviewMarketSlug. */
+const OVERVIEW_MARKET_SLUG_ALIASES = {
+  usa: 'unitedstates',
+  uk: 'unitedkingdom',
+  uae: 'unitedarabemirates',
+  hongkong: 'hongkong',
+  drc: 'democraticrepublicofthecongo',
+  ivorycoast: 'cotedivoire',
+};
+
 /**
  * Resolve numeric `COUNTRIES` id from an overview registry row: `country_id`, else `market` / `country_name`.
  */
@@ -1778,7 +1788,8 @@ function resolveOverviewCountryId(row) {
     overviewCell(row, 'country') ||
     overviewCell(row, 'name');
   if (!nameRaw || typeof COUNTRIES === 'undefined') return null;
-  const want = normOverviewMarketSlug(nameRaw);
+  let want = normOverviewMarketSlug(nameRaw);
+  if (OVERVIEW_MARKET_SLUG_ALIASES[want]) want = OVERVIEW_MARKET_SLUG_ALIASES[want];
   if (!want) return null;
   for (const [idStr, meta] of Object.entries(COUNTRIES)) {
     const id = +idStr;

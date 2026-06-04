@@ -36,9 +36,11 @@ export function underscoreSheetTabName(tab) {
 export function sheetTabFetchCandidates(tab) {
   const primary = String(tab || '').trim();
   const slug = underscoreSheetTabName(primary);
+  const legacyKey = primary.toLowerCase();
+  const legacyTab = LEGACY_DISPLAY_TAB[legacyKey];
   const out = [];
   const seen = new Set();
-  for (const c of [primary, slug]) {
+  for (const c of [legacyTab, primary, slug]) {
     if (c && !seen.has(c)) {
       seen.add(c);
       out.push(c);
@@ -50,6 +52,13 @@ export function sheetTabFetchCandidates(tab) {
 /** Overview `market` slug when the tab name is not `slug` with underscores only. */
 const OVERVIEW_SLUG_TAB = {
   hongkong: 'hong_kong',
+};
+
+/** Legacy `SHEETS` display names → workbook tab when underscore slug does not match. */
+const LEGACY_DISPLAY_TAB = {
+  "côte d'ivoire": 'ivory_coast',
+  'democratic republic of the congo': 'drc',
+  'republic of the congo': 'republic_of_congo',
 };
 
 /**

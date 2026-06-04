@@ -219,6 +219,7 @@ const COUNTRY_SHEET_TAB_BY_ID = Object.freeze({
   100: 'Bulgaria',
   854: 'Burkina Faso',
   108: 'Burundi',
+  132: 'cabo_verde',
   120: 'Cameroon',
   140: 'Central African Republic',
   148: 'Chad',
@@ -226,9 +227,11 @@ const COUNTRY_SHEET_TAB_BY_ID = Object.freeze({
   170: 'Colombia',
   174: 'Comoros',
   191: 'Croatia',
+  384: 'ivory_coast',
   192: 'Cuba',
   196: 'Cyprus',
   262: 'Djibouti',
+  180: 'drc',
   212: 'Dominica',
   214: 'Dominican Republic',
   218: 'Ecuador',
@@ -285,6 +288,7 @@ const COUNTRY_SHEET_TAB_BY_ID = Object.freeze({
   598: 'Papua New Guinea',
   600: 'Paraguay',
   604: 'Peru',
+  178: 'republic_of_congo',
   642: 'Romania',
   643: 'Russia',
   646: 'Rwanda',
@@ -344,6 +348,7 @@ const COUNTRY_ISO2_BY_ID = Object.freeze({
   100: 'bg',
   854: 'bf',
   108: 'bi',
+  132: 'cv',
   120: 'cm',
   140: 'cf',
   148: 'td',
@@ -351,9 +356,11 @@ const COUNTRY_ISO2_BY_ID = Object.freeze({
   170: 'co',
   174: 'km',
   191: 'hr',
+  384: 'ci',
   192: 'cu',
   196: 'cy',
   262: 'dj',
+  180: 'cd',
   212: 'dm',
   214: 'do',
   218: 'ec',
@@ -410,6 +417,7 @@ const COUNTRY_ISO2_BY_ID = Object.freeze({
   598: 'pg',
   600: 'py',
   604: 'pe',
+  178: 'cg',
   642: 'ro',
   643: 'ru',
   646: 'rw',
@@ -663,6 +671,8 @@ const COUNTRIES = {
   854: { name: 'Burkina Faso' },
   /** Burundi — tab `Burundi`. ISO 108. */
   108: { name: 'Burundi' },
+  /** Cabo Verde — tab `cabo_verde`. ISO 132. */
+  132: { name: 'Cabo Verde' },
   /** Cameroon — tab `Cameroon`. ISO 120. */
   120: { name: 'Cameroon' },
   /** Central African Republic — tab `Central African Republic`. ISO 140. */
@@ -677,12 +687,16 @@ const COUNTRIES = {
   174: { name: 'Comoros' },
   /** Croatia — tab `Croatia`. ISO 191. */
   191: { name: 'Croatia' },
+  /** Côte d'Ivoire — tab `ivory_coast`. ISO 384. */
+  384: { name: "Côte d'Ivoire" },
   /** Cuba — tab `Cuba`. ISO 192. */
   192: { name: 'Cuba' },
   /** Cyprus — tab `Cyprus`. ISO 196. */
   196: { name: 'Cyprus' },
   /** Djibouti — tab `Djibouti`. ISO 262. */
   262: { name: 'Djibouti' },
+  /** Democratic Republic of the Congo — tab `drc`. ISO 180. */
+  180: { name: 'Democratic Republic of the Congo' },
   /** Dominica — tab `Dominica`. ISO 212. */
   212: { name: 'Dominica' },
   /** Dominican Republic — tab `Dominican Republic`. ISO 214. */
@@ -795,6 +809,8 @@ const COUNTRIES = {
   600: { name: 'Paraguay' },
   /** Peru — tab `Peru`. ISO 604. */
   604: { name: 'Peru' },
+  /** Republic of the Congo — tab `republic_of_congo`. ISO 178. */
+  178: { name: 'Republic of the Congo' },
   /** Romania — tab `Romania`. ISO 642. */
   642: { name: 'Romania' },
   /** Russia — tab `Russia`. ISO 643. */

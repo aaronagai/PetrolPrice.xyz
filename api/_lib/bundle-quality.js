@@ -52,7 +52,7 @@ export function isRegistrySheetCsv(sheets) {
     sheets.Overviews ||
     sheets.Currency ||
     sheets.Planning;
-  return isUsableSheetCsv(csv);
+  return isRegistryMarketCsv(csv) || isUsableSheetCsv(csv);
 }
 
 /**
