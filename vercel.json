@@ -33,14 +33,7 @@
       ]
     },
     {
-      "source": "/home",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
-        { "key": "Vary", "value": "Accept-Encoding" }
-      ]
-    },
-    {
-      "source": "/api",
+      "source": "/(home|api)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
         { "key": "Vary", "value": "Accept-Encoding" }
@@ -61,33 +54,40 @@
       ]
     },
     {
-      "source": "/assets/:path*",
+      "source": "/assets/(.*\\.(?:js|css|woff2|woff|ttf))",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" },
         { "key": "Vary", "value": "Accept-Encoding" }
       ]
     },
     {
-      "source": "/apple-touch-icon.png",
+      "source": "/assets/(.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico))",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
     },
     {
-      "source": "/favicon.ico",
+      "source": "/assets/(.*\\.(?:json|topojson))",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" },
+        { "key": "Vary", "value": "Accept-Encoding" }
+      ]
+    },
+    {
+      "source": "/(apple-touch-icon\\.png|favicon\\.ico)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
     },
     {
-      "source": "/manifest.webmanifest",
+      "source": "/manifest\\.webmanifest",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" },
         { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" }
       ]
     },
     {
-      "source": "/api/:path*",
+      "source": "/api/(.*)",
       "headers": [
         { "key": "Vary", "value": "Accept-Encoding" }
       ]
