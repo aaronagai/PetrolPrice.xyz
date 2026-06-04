@@ -111,7 +111,49 @@ function homeLcpFirstRows() {
 var HOME_TBODY_ROW_CHUNK = 24;
 var _homeWarmPromise = null;
 var _homeWarmFullPromise = null;
+var _homeWarmPhase2Promise = null;
+var _homePhase2WarmStarted = false;
+var _homeBundleWarmOk = false;
 var _homeBundlePromise = null;
+/** Resolves when boot quick-parse tail (remaining bundle tabs) finishes. */
+var _homeWarmTailPromise = null;
+/** Parse this many sheet tabs before first table paint when bundle is in RAM. */
+var HOME_BOOT_QUICK_LOADER_COUNT = 40;
+
+/** Hard-coded xxRows loaders (pre–workbook-catalog markets). */
+var HOME_PHASE1_LEGACY_LOADER_KEYS = Object.freeze([
+  'myRows', 'sgRows', 'cnRows', 'twRows', 'jpRows', 'krRows', 'hkRows', 'bnRows', 'thRows',
+  'phRows', 'idRows', 'khRows', 'laRows', 'mmRows', 'vnRows', 'inRows', 'mnRows', 'pkRows',
+  'bdRows', 'lkRows', 'npRows', 'btRows', 'mvRows', 'afRows', 'kzRows', 'uzRows', 'kgRows',
+  'tjRows', 'tmRows', 'aeRows', 'saRows', 'qaRows', 'kwRows', 'bhRows', 'omRows', 'tlRows',
+  'ilRows', 'joRows', 'lbRows', 'iqRows', 'irRows', 'yeRows', 'usRows', 'caRows', 'mxRows',
+  'auRows', 'gtRows', 'crRows', 'paRows', 'gbRows', 'ieRows', 'frRows', 'deRows', 'nlRows',
+  'beRows', 'chRows', 'atRows', 'itRows', 'esRows', 'ptRows', 'dkRows', 'noRows', 'seRows',
+  'fiRows', 'plRows', 'czRows', 'huRows', 'nzRows', 'fjRows', 'wsRows', 'toRows',
+]);
+
+/**
+ * Catalog workbook tabs (sheet{id}Rows) warmed on first paint — large economies and common
+ * geo neighbors. Smaller / long-tail markets stay in phase 2.
+ */
+var HOME_PHASE1_EXTRA_COUNTRY_IDS = Object.freeze([
+  32, 76, 152, 170, 604, 858, 862,
+  100, 191, 196, 233, 268, 300, 428, 440, 642, 643, 688, 703, 705, 804, 792,
+  288, 404, 504, 566, 710, 818,
+  446,
+]);
+
+var _homePhase1LoaderKeySet = null;
+
+function homePhase1LoaderKeySet() {
+  if (_homePhase1LoaderKeySet) return _homePhase1LoaderKeySet;
+  const set = new Set(HOME_PHASE1_LEGACY_LOADER_KEYS);
+  HOME_PHASE1_EXTRA_COUNTRY_IDS.forEach(function (id) {
+    set.add(homeDynSheetCacheKey(id));
+  });
+  _homePhase1LoaderKeySet = set;
+  return set;
+}
 
 /**
  * localStorage hot-start key. Serves a single user's cached bundle as the
@@ -189,7 +231,14 @@ function fetchHomeBundle() {
     try {
       var json = null;
       if (typeof window !== 'undefined') {
-        if (window.__ppxHomeBundleFetch) json = await window.__ppxHomeBundleFetch;
+        if (window.__ppxHomeBundleJson) {
+          json = window.__ppxHomeBundleJson;
+          try {
+            delete window.__ppxHomeBundleJson;
+          } catch (_) {
+            window.__ppxHomeBundleJson = undefined;
+          }
+        } else if (window.__ppxHomeBundleFetch) json = await window.__ppxHomeBundleFetch;
         else if (window.__ppxDashboardBundleFetch) json = await window.__ppxDashboardBundleFetch;
       }
       if (!json) {
@@ -230,6 +279,20 @@ function fetchHomeBundle() {
   return _homeBundlePromise;
 }
 
+/** If the head inline fetch finished before this script, preload CSV into RAM immediately. */
+(function ppxEarlyApplyInlineHomeBundle() {
+  try {
+    if (typeof window === 'undefined' || !window.__ppxHomeBundleJson) return;
+    const raw = window.__ppxHomeBundleJson;
+    try {
+      delete window.__ppxHomeBundleJson;
+    } catch (_) {
+      window.__ppxHomeBundleJson = undefined;
+    }
+    if (homeApplyBundleJson(raw)) _homeBundleWarmOk = true;
+  } catch (_) {}
+})();
+
 /** Start sheet + currency fetches as soon as home-core parses (before DOMContentLoaded boot). */
 function startHomeWarmFetch() {
   if (!_homeWarmPromise) {
@@ -238,32 +301,54 @@ function startHomeWarmFetch() {
       hot = homeTryHotStartFromLocalStorage();
     } catch (_) {}
     const bundle = fetchHomeBundle();
-    const currencyPromise =
-      typeof loadAppCurrencyRates === 'function'
-        ? loadAppCurrencyRates().catch(function () {})
-        : Promise.resolve();
-    /* Repeat visits: parse preloaded CSV from localStorage while bundle revalidates in background. */
-    const cachesPromise = hot
-      ? preloadHomeCaches()
-      : bundle.then(function () {
-        return preloadHomeCaches();
+    if (typeof loadAppCurrencyRates === 'function') {
+      void loadAppCurrencyRates().catch(function () {});
+    }
+    /* Bundle/localStorage: quick parse → first paint, tail in background. No bundle: phase-1 then phase-2. */
+    function warmCachesFromBundleRam() {
+      return preloadHomeCachesForBoot({ bundlePreloaded: true }).then(function (boot) {
+        _homeWarmTailPromise = boot.finish();
+        return boot.caches;
       });
-    _homeWarmPromise = Promise.all([currencyPromise, cachesPromise]);
-    _homeWarmFullPromise = _homeWarmPromise;
+    }
+    const cachesPromise = hot
+      ? warmCachesFromBundleRam()
+      : bundle.then(function (bundleOk) {
+          _homeBundleWarmOk = !!bundleOk;
+          if (bundleOk) return warmCachesFromBundleRam();
+          return preloadHomeCachesPhase1({ bundlePreloaded: false });
+        });
+    if (hot) _homeBundleWarmOk = true;
+    _homeWarmPromise = cachesPromise;
+    _homeWarmFullPromise = cachesPromise.then(function (caches) {
+      if (!_homeBundleWarmOk) {
+        scheduleHomePhase2CacheWarm(caches, false);
+        return (_homeWarmPhase2Promise || Promise.resolve(caches)).then(function () {
+          return caches;
+        });
+      }
+      const tail = _homeWarmTailPromise;
+      return tail ? tail.then(function () { return caches; }) : caches;
+    });
   }
   return _homeWarmPromise;
 }
 
-/** Full ~45-market cache warm (phase 2 after first paint). */
+/** Await phase-1 + background phase-2 sheet parse (detail charts, refresh). */
 function startHomeWarmFetchFull() {
   startHomeWarmFetch();
-  return _homeWarmFullPromise;
+  return _homeWarmFullPromise || _homeWarmPromise;
 }
 
 /** Clear in-flight warm promises so pull-to-refresh fetches fresh bundle + sheets. */
 function invalidateHomeWarmFetch() {
   _homeWarmPromise = null;
   _homeWarmFullPromise = null;
+  _homeWarmPhase2Promise = null;
+  _homePhase2WarmStarted = false;
+  _homePhase1LoaderKeySet = null;
+  _homeBundleWarmOk = false;
+  _homeWarmTailPromise = null;
   _homeBundlePromise = null;
   if (typeof window !== 'undefined') {
     try {
@@ -526,7 +611,7 @@ function labelVietnamArea(areaKey) {
 }
 
 /** Search suggestions: MY regions, BN/TH/PH/KH national, VN areas + MM stations from sheets, SG providers, LA provinces, ID cities (list refetched when search opens). */
-function buildHomeStaticRegionsList() {
+function buildHomeStaticRegionsList(opts) {
   const rows = [];
   const vnName = (COUNTRIES[704] && COUNTRIES[704].name) || 'Vietnam';
   MY_REGIONS.forEach((r) => {
@@ -732,6 +817,9 @@ function buildHomeStaticRegionsList() {
     rows.push({ countryId: 348, label: `${COUNTRIES[348].name} - National` });
   }
   homeAppendCountriesFromConfig(rows);
+  if (opts && opts.bootOnly) {
+    return rows;
+  }
   Object.keys(LA_PROVINCE_LONLAT)
     .sort((a, b) => a.localeCompare(b))
     .forEach((prov) => {
@@ -743,6 +831,11 @@ function buildHomeStaticRegionsList() {
       rows.push({ countryId: 360, label: `${COUNTRIES[360].name} - ${city}`, idCity: city });
     });
   return rows;
+}
+
+/** Smaller row list for first paint (nationals + config; no LA/ID city expansion). */
+function buildHomeBootRegionsList() {
+  return buildHomeStaticRegionsList({ bootOnly: true });
 }
 
 /** Replace national fallbacks with sheet-derived sub-regions when cache rows are available. */
@@ -942,6 +1035,9 @@ function scheduleHomeListEnrich() {
     if (enrichToken !== _homeListEnrichToken || !_homeDataCache) return;
     void renderAppHomeTbody();
     scheduleHomeCarouselRender();
+    try {
+      populateAppHomeCountryMenu();
+    } catch (_) {}
   });
 }
 
@@ -3511,9 +3607,7 @@ async function homeDetailPaintWhenReady(item, epoch) {
   try {
     let caches = _homeDataCache && _homeDataCache.caches;
     if (!caches) {
-      const warm = startHomeWarmFetchFull();
-      const pair = await warm;
-      caches = pair[1];
+      caches = await startHomeWarmFetchFull();
     }
     if (epoch !== _homeDetailRenderEpoch) return;
     let seriesAsc = caches ? homeFilterSeries(item.row, caches) : [];
@@ -4076,6 +4170,38 @@ function isHomeSelectableCountryId(id) {
   return !COUNTRIES[id].searchGroupOnly;
 }
 
+/** Every market in `COUNTRIES` that can appear in the country filter sheet (A–Z). */
+function homeSelectableCountryIds() {
+  if (typeof COUNTRIES === 'undefined' || !COUNTRIES) return [];
+  return Object.keys(COUNTRIES)
+    .map(function (k) {
+      return +k;
+    })
+    .filter(function (id) {
+      return isHomeSelectableCountryId(id);
+    })
+    .sort(function (a, b) {
+      return String(COUNTRIES[a].name).localeCompare(String(COUNTRIES[b].name));
+    });
+}
+
+function homeCountryMenuListedCount() {
+  const menu = document.getElementById('app-home-country-menu');
+  if (!menu) return 0;
+  return menu.querySelectorAll(
+    '.app-home-country-option[data-country]:not([data-country=""])',
+  ).length;
+}
+
+/** Rebuild the sheet if it was never filled or only has a partial list (e.g. opened before idle populate). */
+function ensureAppHomeCountryMenuPopulated() {
+  const expected = homeSelectableCountryIds().length;
+  if (!expected) return;
+  const listed = homeCountryMenuListedCount();
+  if (listed >= expected - 2) return;
+  populateAppHomeCountryMenu();
+}
+
 /** Map a data row's countryId to the dashboard country-filter option id (handles group roll-ups). */
 function homeCountryFilterIdForRowCountryId(countryId) {
   const id = +countryId;
@@ -4448,10 +4574,9 @@ function populateAppHomeCountryMenu() {
     return;
   }
 
-  const ids = Object.keys(COUNTRIES)
-    .map((k) => +k)
-    .filter((id) => isHomeSelectableCountryId(id) && !suggestedSet.has(id))
-    .sort((a, b) => String(COUNTRIES[a].name).localeCompare(String(COUNTRIES[b].name)));
+  const ids = homeSelectableCountryIds().filter(function (id) {
+    return !suggestedSet.has(id);
+  });
 
   if (ids.length) {
     const head = document.createElement('div');
@@ -4566,6 +4691,7 @@ function wireAppHomeCountryFilter() {
   }
 
   function openMenu() {
+    ensureAppHomeCountryMenuPopulated();
     closeAllHomeBottomSheets('app-home-country-sheet');
     sheet.hidden = false;
     sheet.setAttribute('aria-hidden', 'false');
@@ -8353,11 +8479,29 @@ function appendDynamicSheetCacheLoaders(loaders) {
   });
 }
 
-async function preloadHomeCaches(opts) {
-  const loaders = getHomeCacheLoaders();
-  const out = homeEmptyCaches();
-  const chunkSize =
-    typeof HOME_CACHE_LOADER_CHUNK === 'number' && HOME_CACHE_LOADER_CHUNK > 0
+function homeCacheLoadersPhase1() {
+  const phase1 = homePhase1LoaderKeySet();
+  return getHomeCacheLoaders().filter(function (loader) {
+    return phase1.has(loader.key);
+  });
+}
+
+function homeCacheLoadersPhase2() {
+  const phase1 = homePhase1LoaderKeySet();
+  return getHomeCacheLoaders().filter(function (loader) {
+    return !phase1.has(loader.key);
+  });
+}
+
+function homeAllCacheLoadersOrdered() {
+  return homeCacheLoadersPhase1().concat(homeCacheLoadersPhase2());
+}
+
+async function runHomeCacheLoaders(loaders, out, opts) {
+  const bundlePreloaded = !!(opts && opts.bundlePreloaded);
+  const chunkSize = bundlePreloaded
+    ? loaders.length
+    : typeof HOME_CACHE_LOADER_CHUNK === 'number' && HOME_CACHE_LOADER_CHUNK > 0
       ? HOME_CACHE_LOADER_CHUNK
       : 24;
   for (let i = 0; i < loaders.length; i += chunkSize) {
@@ -8377,11 +8521,103 @@ async function preloadHomeCaches(opts) {
     for (let j = 0; j < chunk.length; j++) {
       out[chunk[j].key] = results[j];
     }
-    if (i + chunkSize < loaders.length) {
+    if (!bundlePreloaded && i + chunkSize < loaders.length) {
       await ppxYieldToMain();
     }
   }
   return out;
+}
+
+/** Parse priority tabs first; remaining tabs finish via `finish()` without blocking first paint. */
+async function preloadHomeCachesForBoot(opts) {
+  const out = homeEmptyCaches();
+  const loaders = homeAllCacheLoadersOrdered();
+  const n = Math.min(HOME_BOOT_QUICK_LOADER_COUNT, loaders.length);
+  await runHomeCacheLoaders(loaders.slice(0, n), out, opts);
+  const tailLoaders = loaders.slice(n);
+  return {
+    caches: out,
+    finish: function () {
+      if (!tailLoaders.length) return Promise.resolve(out);
+      return runHomeCacheLoaders(tailLoaders, out, opts).then(function () {
+        return out;
+      });
+    },
+  };
+}
+
+async function preloadHomeCachesPhase1(opts) {
+  const out = homeEmptyCaches();
+  await runHomeCacheLoaders(homeCacheLoadersPhase1(), out, opts);
+  return out;
+}
+
+async function preloadHomeCachesPhase2(phase1, opts) {
+  const out = phase1 || homeEmptyCaches();
+  await runHomeCacheLoaders(homeCacheLoadersPhase2(), out, opts);
+  return out;
+}
+
+async function preloadHomeCaches(opts) {
+  const out = homeEmptyCaches();
+  await runHomeCacheLoaders(homeAllCacheLoadersOrdered(), out, opts);
+  return out;
+}
+
+/** Bundle fallback only: parse long-tail tabs after phase-1 first paint. */
+function scheduleHomePhase2CacheWarm(phase1Caches, bundlePreloaded) {
+  if (_homePhase2WarmStarted) return _homeWarmPhase2Promise;
+  _homePhase2WarmStarted = true;
+  const base = phase1Caches || homeEmptyCaches();
+  _homeWarmPhase2Promise = preloadHomeCachesPhase2(base, { bundlePreloaded: !!bundlePreloaded })
+    .then(async function (full) {
+      if (!_homeDataCache) return full;
+      _homeDataCache.caches = full;
+      bumpHomeDataVersion();
+      await ppxYieldToMain();
+      void renderAppHomeTbody();
+      scheduleHomeCarouselRender();
+      scheduleHomeListEnrichIdle();
+      return full;
+    })
+    .catch(function (e) {
+      console.warn('Home phase-2 cache warm failed', e);
+      return base;
+    });
+  return _homeWarmPhase2Promise;
+}
+
+/** Defer sub-region list expansion until the main thread is idle (keeps boot snappy). */
+function scheduleHomeListEnrichIdle() {
+  const run = function () {
+    try {
+      scheduleHomeListEnrich();
+    } catch (_) {}
+  };
+  if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(run, { timeout: 6000 });
+  } else {
+    setTimeout(run, 1500);
+  }
+}
+
+function finishHomeWarmTailAfterBoot() {
+  const tail = _homeWarmTailPromise;
+  if (!tail) return;
+  _homeWarmTailPromise = null;
+  void tail
+    .then(async function () {
+      if (!_homeDataCache) return;
+      _homeDataCache.list = buildHomeStaticRegionsList();
+      bumpHomeDataVersion();
+      await ppxYieldToMain();
+      void renderAppHomeTbody();
+      scheduleHomeCarouselRender();
+      scheduleHomeListEnrichIdle();
+    })
+    .catch(function (e) {
+      console.warn('Home warm tail failed', e);
+    });
 }
 
 /** When the bundle API fails, still warm CDN/KV for priority markets. */
@@ -8444,44 +8680,31 @@ async function loadAndRenderAppHome() {
   wireAppHomeScrollTopBtn();
   wireAppHomePullToRefresh();
   wireAppHomeNearYouCard();
-  /* Country menu has ~45 buttons. The country sheet is hidden initially and
-     event-delegated, so we can build it after the LCP table has painted.
-     `startHomeGeoDetection().then(...)` below also calls
-     `populateAppHomeCountryMenu()`, so this idle call is opportunistic. */
   wireAppHomeCountryFilter();
+  try {
+    populateAppHomeCountryMenu();
+  } catch (_) {}
   hideHomeSearchSuggestions();
   syncHomeCardsCarouselVisibility();
 
   void startHomeGeoDetection();
 
   try {
-    /* Warm fetch may have started at parse time; inline skeleton <tbody> stays until first render. */
-    const warm = startHomeWarmFetch();
-    const [, caches] = await warm;
+    const list = buildHomeBootRegionsList();
+    /* Warm fetch may have started at parse time; quick bundle parse unblocks first paint. */
+    const caches = await startHomeWarmFetch();
 
-    _homeDataCache = {
-      list: buildHomeStaticRegionsList(),
-      caches,
-    };
+    _homeDataCache = { list: list, caches: caches };
     bumpHomeDataVersion();
     void renderAppHomeTbody();
     scheduleHomeCarouselRender();
-    scheduleHomeListEnrich();
+    finishHomeWarmTailAfterBoot();
+    scheduleHomeListEnrichIdle();
     await ppxYieldToMain();
 
-    /* Defer country menu population until after the table paints — keeps it
-       off the LCP critical path. The sheet is event-delegated and starts
-       hidden, so an empty menu is harmless if the user opens it within the
-       first frame. */
-    if (typeof requestIdleCallback === 'function') {
-      requestIdleCallback(function () {
-        try { populateAppHomeCountryMenu(); } catch (_) {}
-      }, { timeout: 1500 });
-    } else {
-      setTimeout(function () {
-        try { populateAppHomeCountryMenu(); } catch (_) {}
-      }, 60);
-    }
+    try {
+      populateAppHomeCountryMenu();
+    } catch (_) {}
 
     try {
       const inp = document.getElementById('app-home-region-search');

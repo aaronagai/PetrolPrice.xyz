@@ -1628,7 +1628,8 @@
       padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px));
     }
     .app-home-country-sheet-list{
-      padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+      /* Long market list (~195 countries): keep last rows above home indicator. */
+      padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px));
     }
     /* Match row-detail country card height (expanded pull-up, not the short 72vh cap). */
     .app-home-country-sheet{

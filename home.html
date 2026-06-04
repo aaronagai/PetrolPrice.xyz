@@ -50,12 +50,18 @@
       window.__ppxHomeBundleFetch = fetch('/api/home-bundle', {
         cache: 'default',
         credentials: 'same-origin',
+        priority: 'high',
       })
         .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (json) {
+          if (json && !json.error) window.__ppxHomeBundleJson = json;
+          return json;
+        })
         .catch(function () { return null; });
       window.__ppxDashboardBundleFetch = window.__ppxHomeBundleFetch;
     })();
   </script>
+  <link rel="preload" href="/assets/app-home-core.min.js?v=home-boot-fast-1" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=268" as="style" />
   <link rel="preload" href="/assets/app.min.css?v=391" as="style" />
@@ -1147,7 +1153,7 @@
   </script>
   <script defer src="assets/config.min.js?v=markets-eu-nordic-ce-7"></script>
   <script defer src="assets/utils.min.js?v=markets-eu-nordic-ce-7"></script>
-  <script defer src="assets/app-home-core.min.js?v=home-detail-chart-delta-2"></script>
+  <script defer src="assets/app-home-core.min.js?v=home-boot-fast-1"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
       var s = document.createElement('script');
