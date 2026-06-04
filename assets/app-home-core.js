@@ -1695,7 +1695,7 @@ function homeDetailResolveFuelSpec(row, spec, key) {
     const cid = row && row.countryId != null ? +row.countryId : null;
     const sym =
       (fuel0 && fuel0.sym) ||
-      (cid != null && HOME_DETAIL_CHART_CCY[cid]) ||
+      (cid != null && homeCurrencyForCountryId(cid)) ||
       '';
     const dec = fuel0 && Number.isFinite(fuel0.dec) ? fuel0.dec : 2;
     return { key: k, sym: sym, dec: dec, label: ck.label || k };
@@ -1738,11 +1738,13 @@ function homeDetailTrendDirFromValues(data) {
 }
 
 function homeDetailUsdInfo(countryId, isoCurrency) {
-  const ccy = isoCurrency || (countryId != null ? HOME_DETAIL_CHART_CCY[countryId] : null);
+  const ccy = isoCurrency || (countryId != null ? homeCurrencyForCountryId(countryId) : null);
+  const storageCcy =
+    countryId != null ? homeSheetStorageCurrency(countryId) : null;
   let usdMult = 1;
   let usdMode = false;
   if (ccy && appHighlightUsdOn()) {
-    const m = getAppUsdMultiplier(ccy);
+    const m = getAppUsdMultiplier(storageCcy || ccy);
     if (m != null && Number.isFinite(m) && m > 0) {
       usdMult = m;
       usdMode = true;
@@ -1752,10 +1754,11 @@ function homeDetailUsdInfo(countryId, isoCurrency) {
   return { ccy: ccy, usdMult: usdMult, usdMode: usdMode };
 }
 
-function homeDetailFmtBigPrice(sym, n, decimals, usdInfo) {
-  const x = parseFloat(String(n == null ? '' : n).replace(/,/g, '').trim());
+function homeDetailFmtBigPrice(sym, n, decimals, usdInfo, countryId) {
+  let x = parseFloat(String(n == null ? '' : n).replace(/,/g, '').trim());
   if (!Number.isFinite(x)) return '—';
   if (usdInfo && usdInfo.usdMode) return `$${formatNumberCommas(x * usdInfo.usdMult, 2, 2)}`;
+  if (countryId != null) x = homeConvertStoragePrice(x, countryId, sym);
   const dec = Number.isFinite(decimals) && decimals >= 0 ? Math.min(20, Math.floor(decimals)) : 2;
   const tag = sym ? `${sym} ` : '';
   return `${tag}${formatNumberCommas(x, dec, dec)}`;
@@ -1771,6 +1774,7 @@ var _homeDetailPriceAnimDurMs = 320;
 var _homeDetailPriceAnimSym = '';
 var _homeDetailPriceAnimDec = 2;
 var _homeDetailPriceAnimUsdInfo = null;
+var _homeDetailPriceAnimCountryId = null;
 
 function homeDetailPrefersReducedMotion() {
   try {
@@ -1927,8 +1931,10 @@ function homeDetailApplyBigPrice(el, sym, raw, decimals, usdInfo, opts) {
   var last = parseFloat(String(el.dataset && el.dataset.ppxPriceLast ? el.dataset.ppxPriceLast : '').trim());
   var hasLast = Number.isFinite(last);
 
+  var countryId = opts && opts.countryId != null ? opts.countryId : null;
+
   // Always format via existing helper to preserve currency/decimals/usd-mode.
-  var targetText = homeDetailFmtBigPrice(sym, x, dec, usdInfo);
+  var targetText = homeDetailFmtBigPrice(sym, x, dec, usdInfo, countryId);
 
   // Initial paint should never animate.
   if (!initOn || reduced || (opts && opts.animate === false) || !hasLast) {
@@ -1971,6 +1977,7 @@ function homeDetailApplyBigPrice(el, sym, raw, decimals, usdInfo, opts) {
   _homeDetailPriceAnimSym = sym || '';
   _homeDetailPriceAnimDec = dec;
   _homeDetailPriceAnimUsdInfo = usdInfo || null;
+  _homeDetailPriceAnimCountryId = countryId;
 
   // Ensure init stays on even if subsequent updates arrive rapidly.
   try { el.dataset.ppxPriceInit = '1'; } catch (_) {}
@@ -1988,14 +1995,16 @@ function homeDetailApplyBigPrice(el, sym, raw, decimals, usdInfo, opts) {
       _homeDetailPriceAnimSym,
       v,
       _homeDetailPriceAnimDec,
-      _homeDetailPriceAnimUsdInfo
+      _homeDetailPriceAnimUsdInfo,
+      _homeDetailPriceAnimCountryId
     );
     if (t >= 1) {
       _homeDetailPriceAnimEl.textContent = homeDetailFmtBigPrice(
         _homeDetailPriceAnimSym,
         _homeDetailPriceAnimTo,
         _homeDetailPriceAnimDec,
-        _homeDetailPriceAnimUsdInfo
+        _homeDetailPriceAnimUsdInfo,
+        _homeDetailPriceAnimCountryId
       );
       _homeDetailPriceAnimCur = _homeDetailPriceAnimTo;
       _homeDetailPriceAnimRaf = 0;
@@ -2005,13 +2014,21 @@ function homeDetailApplyBigPrice(el, sym, raw, decimals, usdInfo, opts) {
   });
 }
 
-function homeDetailFmtDeltaLine(sym, curVal, prevVal, decimals, usdInfo) {
-  const cur = parseFloat(String(curVal == null ? '' : curVal).replace(/,/g, '').trim());
-  const prev = parseFloat(String(prevVal == null ? '' : prevVal).replace(/,/g, '').trim());
+function homeDetailFmtDeltaLine(sym, curVal, prevVal, decimals, usdInfo, countryId) {
+  let cur = parseFloat(String(curVal == null ? '' : curVal).replace(/,/g, '').trim());
+  let prev = parseFloat(String(prevVal == null ? '' : prevVal).replace(/,/g, '').trim());
   if (!Number.isFinite(cur) || !Number.isFinite(prev) || Math.abs(prev) < 1e-12) return { text: '—', dir: 'flat' };
+  if (!(usdInfo && usdInfo.usdMode) && countryId != null) {
+    cur = homeConvertStoragePrice(cur, countryId, sym);
+    prev = homeConvertStoragePrice(prev, countryId, sym);
+  }
   const dRaw = cur - prev;
   if (Math.abs(dRaw) < 1e-12) return { text: '—', dir: 'flat' };
-  const d = usdInfo && usdInfo.usdMode ? dRaw * usdInfo.usdMult : dRaw;
+  const storageCcy = countryId != null ? homeSheetStorageCurrency(countryId) : sym;
+  const d =
+    usdInfo && usdInfo.usdMode
+      ? dRaw * (getAppUsdMultiplier(storageCcy || sym) || usdInfo.usdMult)
+      : dRaw;
   const pct = (dRaw / prev) * 100;
   const up = dRaw > 0;
   const dec = usdInfo && usdInfo.usdMode ? 2 : (Number.isFinite(decimals) && decimals >= 0 ? Math.min(20, Math.floor(decimals)) : 2);
@@ -2147,6 +2164,7 @@ function homeDetailScheduleChartResize() {
   }, 72);
 }
 
+/** @deprecated Prefer homeCurrencyForCountryId — kept for chart paths loaded before config map. */
 const HOME_DETAIL_CHART_CCY = {
   458: 'MYR', 702: 'SGD', 96: 'BND', 360: 'IDR', 764: 'THB', 608: 'PHP', 116: 'KHR',
   104: 'MMK', 704: 'VND', 418: 'LAK', 344: 'HKD', 156: 'CNY', 158: 'TWD', 392: 'JPY',
@@ -2157,9 +2175,46 @@ const HOME_DETAIL_CHART_CCY = {
   840: 'USD', 124: 'CAD', 484: 'MXN', 320: 'GTQ', 188: 'CRC', 591: 'PAB',
   826: 'GBP', 372: 'EUR', 250: 'EUR', 276: 'EUR', 528: 'EUR', 56: 'EUR', 756: 'CHF',
   40: 'EUR', 380: 'EUR', 724: 'EUR', 620: 'EUR',
-  208: 'EUR', 578: 'NOK', 752: 'EUR', 246: 'EUR', 616: 'EUR', 203: 'EUR', 348: 'EUR',
+  208: 'DKK', 578: 'NOK', 752: 'SEK', 246: 'EUR', 616: 'PLN', 203: 'CZK', 348: 'HUF',
   554: 'NZD', 242: 'FJD', 882: 'WST', 776: 'TOP',
 };
+
+/** ISO 4217 local unit for a market (from config COUNTRY_CURRENCY_BY_ID). */
+function homeCurrencyForCountryId(cid) {
+  const id = +cid;
+  if (!Number.isFinite(id)) return null;
+  if (typeof COUNTRY_CURRENCY_BY_ID !== 'undefined' && COUNTRY_CURRENCY_BY_ID[id]) {
+    return COUNTRY_CURRENCY_BY_ID[id];
+  }
+  return HOME_DETAIL_CHART_CCY[id] || null;
+}
+
+/** Currency stored in the sheet row (EUR/L tabs vs local/L). */
+function homeSheetStorageCurrency(cid) {
+  const id = +cid;
+  if (!Number.isFinite(id)) return null;
+  if (typeof COUNTRY_SHEET_PRICE_CCY !== 'undefined' && COUNTRY_SHEET_PRICE_CCY[id]) {
+    return COUNTRY_SHEET_PRICE_CCY[id];
+  }
+  return homeCurrencyForCountryId(id);
+}
+
+/** Convert a sheet price into display currency (no-op when storage matches display). */
+function homeConvertStoragePrice(value, countryId, targetSym) {
+  const x = parseFloat(String(value == null ? '' : value).replace(/,/g, '').trim());
+  if (!Number.isFinite(x)) return x;
+  const id = +countryId;
+  if (!Number.isFinite(id)) return x;
+  const storage = homeSheetStorageCurrency(id);
+  const target = targetSym || homeCurrencyForCountryId(id) || storage;
+  if (!storage || !target || storage === target) return x;
+  const mFrom = getAppUsdMultiplier(storage);
+  const mTo = getAppUsdMultiplier(target);
+  if (mFrom == null || mTo == null || !Number.isFinite(mFrom) || !Number.isFinite(mTo) || mTo <= 0) {
+    return x;
+  }
+  return (x * mFrom) / mTo;
+}
 
 function homeFmtHiPerL(sym, n, decimals) {
   if (appHighlightUsdOn()) {
@@ -2192,19 +2247,25 @@ function homeFmtDeltaPerL(sym, currentVal, prevVal, decimals) {
   return diff > 0 ? `+${sym} ${mag}` : `-${sym} ${mag}`;
 }
 
-function homeDetailHiFmtPrice(sym, n, dec) {
-  const s = homeFmtHiPerL(sym, n, dec);
+function homeDetailHiFmtPrice(sym, n, dec, countryId) {
+  const v = countryId != null ? homeConvertStoragePrice(n, countryId, sym) : n;
+  const s = homeFmtHiPerL(sym, v, dec);
   return s === 'Unavailable' ? '—' : s;
 }
 
-function homeDetailHiDeltaDiffNum(sym, curVal, prevVal) {
-  const cur = parseFloat(String(curVal == null ? '' : curVal).replace(/,/g, '').trim());
-  const prev = parseFloat(String(prevVal == null ? '' : prevVal).replace(/,/g, '').trim());
+function homeDetailHiDeltaDiffNum(sym, curVal, prevVal, countryId) {
+  let cur = parseFloat(String(curVal == null ? '' : curVal).replace(/,/g, '').trim());
+  let prev = parseFloat(String(prevVal == null ? '' : prevVal).replace(/,/g, '').trim());
   if (!Number.isFinite(cur) || !Number.isFinite(prev)) return NaN;
   if (appHighlightUsdOn()) {
-    const mult = getAppUsdMultiplier(sym);
+    const storage = countryId != null ? homeSheetStorageCurrency(countryId) : sym;
+    const mult = getAppUsdMultiplier(storage || sym);
     if (mult == null) return NaN;
     return cur * mult - prev * mult;
+  }
+  if (countryId != null) {
+    cur = homeConvertStoragePrice(cur, countryId, sym);
+    prev = homeConvertStoragePrice(prev, countryId, sym);
   }
   return cur - prev;
 }
@@ -2277,7 +2338,7 @@ function homeDetailRenderHiRows(rows) {
         priceEl,
         r.priceRaw,
         function (v) {
-          return homeDetailHiFmtPrice(sym, v, dec);
+          return homeDetailHiFmtPrice(sym, v, dec, r.countryId);
         },
         { animate: animateHi, durationMs: 300, fallback: '—' }
       );
@@ -2288,7 +2349,8 @@ function homeDetailRenderHiRows(rows) {
         const prev = parseFloat(String(r.prevRaw == null ? '' : r.prevRaw).replace(/,/g, '').trim());
         if (!Number.isFinite(cur) || !Number.isFinite(prev)) return '—';
         if (appHighlightUsdOn()) {
-          const mult = getAppUsdMultiplier(sym);
+          const storage = r.countryId != null ? homeSheetStorageCurrency(r.countryId) : sym;
+          const mult = getAppUsdMultiplier(storage || sym);
           if (mult == null) return '—';
           const prevUsd = prev * mult;
           const curUsd = cur * mult;
@@ -2296,12 +2358,17 @@ function homeDetailRenderHiRows(rows) {
           const mag = formatNumberCommas(Math.abs(diff), 2, 2);
           return diff > 0 ? `+$${mag}` : `-$${mag}`;
         }
+        const curD =
+          r.countryId != null ? homeConvertStoragePrice(cur, r.countryId, sym) : cur;
+        const prevD =
+          r.countryId != null ? homeConvertStoragePrice(prev, r.countryId, sym) : prev;
         const d = Number.isFinite(dec) && dec >= 0 ? Math.min(20, Math.floor(dec)) : 2;
-        if (cur.toFixed(d) === prev.toFixed(d)) return '—';
-        const mag = formatNumberCommas(Math.abs(diff), d, d);
-        return diff > 0 ? `+${sym} ${mag}` : `-${sym} ${mag}`;
+        if (curD.toFixed(d) === prevD.toFixed(d)) return '—';
+        const diffLocal = curD - prevD;
+        const mag = formatNumberCommas(Math.abs(diffLocal), d, d);
+        return diffLocal > 0 ? `+${sym} ${mag}` : `-${sym} ${mag}`;
       };
-      const endDiff = homeDetailHiDeltaDiffNum(sym, r.priceRaw, r.prevRaw);
+      const endDiff = homeDetailHiDeltaDiffNum(sym, r.priceRaw, r.prevRaw, r.countryId);
       homeDetailAnimateNumber(
         deltaEl,
         endDiff,
@@ -2961,7 +3028,10 @@ function homeDetailApplyChartHeaderFromRow(pointRow, opts) {
   }
   if (chartPriceEl) {
     var dur = _homeDetailScrubActive ? 240 : 340;
-    homeDetailApplyBigPrice(chartPriceEl, selectedSpec.sym, pointRow[key], selectedSpec.dec, usdInfo, { durationMs: dur });
+    homeDetailApplyBigPrice(chartPriceEl, selectedSpec.sym, pointRow[key], selectedSpec.dec, usdInfo, {
+      durationMs: dur,
+      countryId: baseRow && baseRow.countryId,
+    });
   }
   if (chartDeltaEl) {
     var delta = homeDetailFmtDeltaLine(
@@ -2969,7 +3039,8 @@ function homeDetailApplyChartHeaderFromRow(pointRow, opts) {
       pointRow[key],
       baseRow ? baseRow[key] : null,
       selectedSpec.dec,
-      usdInfo
+      usdInfo,
+      baseRow && baseRow.countryId
     );
     var scrubKey = homeDetailDeltaScrubAnimKey(ctx.idleAnimKey);
     var scrubFrom =
@@ -3167,7 +3238,7 @@ function homeDetailUpdateChart(payload) {
     ? false
     : { duration: 320, easing: 'easeOutQuart' };
   const countryId = payload.countryId;
-  const usdInfo = homeDetailUsdInfo(countryId, countryId != null ? HOME_DETAIL_CHART_CCY[countryId] : null);
+  const usdInfo = homeDetailUsdInfo(countryId, countryId != null ? homeCurrencyForCountryId(countryId) : null);
   const mkFill = function (stroke) {
     /* Placeholder; ppxDetailCrosshair plugin rebuilds from chartArea each frame. */
     return withAlpha(stroke, 0.35);
@@ -3450,8 +3521,17 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
   const sliceBaseEarly = selectedKey
     ? homeDetailSeriesSlice(seriesAsc, selectedKey)
     : homeDetailWindowSlice(seriesAsc);
+  const chartCid = row && row.countryId != null ? +row.countryId : null;
+  const chartDisplaySym = displaySpec && displaySpec.sym ? displaySpec.sym : null;
   const sliceRowsEarly = (sliceBaseEarly || []).map(function (r) {
-    return Object.assign({}, r, { __label: r.date });
+    const out = Object.assign({}, r, { __label: r.date });
+    if (selectedKey && chartCid != null && chartDisplaySym) {
+      const raw = asNum(r[selectedKey]);
+      if (raw != null && Number.isFinite(raw)) {
+        out[selectedKey] = homeConvertStoragePrice(raw, chartCid, chartDisplaySym);
+      }
+    }
+    return out;
   });
   const labelsEarly = sliceRowsEarly.map(function (r) { return r.__label; });
   const oneKeyEarly = selectedKey
@@ -3478,7 +3558,7 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
         wCur ? wCur[displaySpec.key] : null,
         displaySpec.dec,
         usdInfo,
-        null
+        { countryId: row.countryId }
       );
     }
   }
@@ -3489,7 +3569,8 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
         wCur ? wCur[displaySpec.key] : null,
         wPrev ? wPrev[displaySpec.key] : null,
         displaySpec.dec,
-        usdInfo
+        usdInfo,
+        row.countryId
       )
     : { text: '—', dir: 'flat' };
   if (idleDelta.dir === 'flat' && trendDirEarly !== 'flat' && displaySpec && wDelta && wDelta.prevRow) {
@@ -3498,7 +3579,8 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
       wDelta.curRow ? wDelta.curRow[displaySpec.key] : null,
       wDelta.prevRow[displaySpec.key],
       displaySpec.dec,
-      usdInfo
+      usdInfo,
+      row.countryId
     );
     if (retry.dir !== 'flat') idleDelta = retry;
     else idleDelta = Object.assign({}, idleDelta, { dir: trendDirEarly });
@@ -3518,6 +3600,7 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
       label: f.label,
       sym: f.sym,
       dec: f.dec,
+      countryId: row.countryId,
       priceRaw: rSel[f.key],
       prevRaw: rPrev ? rPrev[f.key] : null,
     };
@@ -5153,7 +5236,7 @@ function homePersistRowSelectionForApp(row) {
 }
 
 /** Latest spot in USD/L for sorting (matches dashboard spot column). */
-function homeLatestUsdForSort(seriesAsc, priceKey, sym) {
+function homeLatestUsdForSort(seriesAsc, priceKey, sym, countryId) {
   if (!seriesAsc || !seriesAsc.length) return null;
   let latestVal = null;
   for (let i = seriesAsc.length - 1; i >= 0; i--) {
@@ -5164,7 +5247,9 @@ function homeLatestUsdForSort(seriesAsc, priceKey, sym) {
     }
   }
   if (latestVal == null) return null;
-  const m = getAppUsdMultiplier(sym);
+  const storage =
+    countryId != null ? homeSheetStorageCurrency(countryId) : sym;
+  const m = getAppUsdMultiplier(storage || sym);
   if (m == null || !Number.isFinite(m)) return null;
   return latestVal * m;
 }
@@ -5307,7 +5392,7 @@ function buildHomeEnrichedVisibleRows(searchNorm) {
     const parts = homeRowDisplayParts(row);
     const displayLabel = `${parts.country} ${parts.region}`.trim();
     const st = homeRowStats(series, meta.key, meta.sym, meta.dec, row.countryId);
-    const usdSort = homeLatestUsdForSort(series, meta.key, meta.sym);
+    const usdSort = homeLatestUsdForSort(series, meta.key, meta.sym, row.countryId);
     const pctSort = homePctForPeriod(st, getHomePeriodKey());
     return {
       row,
@@ -5401,7 +5486,7 @@ function buildHomeCountryAllFuelEnrichedRows(countryId) {
     const parts = homeRowDisplayParts(row);
     const displayLabel = `${parts.country} ${parts.region}`.trim();
     const st = homeRowStats(series, meta.key, meta.sym, meta.dec, row.countryId);
-    const usdSort = homeLatestUsdForSort(series, meta.key, meta.sym);
+    const usdSort = homeLatestUsdForSort(series, meta.key, meta.sym, row.countryId);
     return {
       row,
       originalIndex,
@@ -5477,7 +5562,7 @@ function buildAppMapSearchSuggestionEnrichedRows(searchNorm, fuelPreset) {
       const parts = homeRowDisplayParts(row);
       const displayLabel = `${parts.country} ${parts.region}`.trim();
       const st = homeRowStats(series, meta.key, meta.sym, meta.dec, row.countryId);
-      const usdSort = homeLatestUsdForSort(series, meta.key, meta.sym);
+      const usdSort = homeLatestUsdForSort(series, meta.key, meta.sym, row.countryId);
       return {
         row,
         originalIndex,
@@ -7156,15 +7241,27 @@ const HOME_EU_REG_PREM_DIESEL = new Set([
 const HOME_REG_DIESEL_ONLY = new Set([372, 242, 882, 776]);
 
 function homeSymForEuropePacific(cid) {
-  if (cid === 826) return 'GBP';
-  if (cid === 756) return 'CHF';
-  if (cid === 578) return 'NOK';
-  if (cid === 554) return 'NZD';
-  if (cid === 242) return 'FJD';
-  if (cid === 882) return 'WST';
-  if (cid === 776) return 'TOP';
-  if (HOME_EU_REG_PREM_DIESEL.has(cid) || HOME_REG_DIESEL_ONLY.has(cid)) return 'EUR';
-  return 'EUR';
+  return homeCurrencyForCountryId(cid) || 'EUR';
+}
+
+/** Markets with a config currency but no explicit homePriceMetaForRow branch. */
+function homeGenericPriceMeta(cid) {
+  const sym = homeCurrencyForCountryId(cid);
+  if (!sym) return null;
+  return { key: 'ron95', sym, dec: 2 };
+}
+
+/** Same for fuel presets (regular/premium/diesel sheet shape). */
+function homeGenericFuelMeta(cid, preset) {
+  const sym = homeCurrencyForCountryId(cid);
+  if (!sym) return null;
+  const dec = 2;
+  const p = ['mid', 'premium', 'entry', 'diesel', 'premium_diesel'].includes(preset) ? preset : 'mid';
+  if (p === 'diesel' || p === 'premium_diesel') return { key: 'diesel', sym, dec };
+  if (p === 'mid') return { key: 'ron95', sym, dec };
+  if (p === 'premium') return { key: 'ron98', sym, dec };
+  if (p === 'entry') return { key: '__none__', sym, dec };
+  return { key: 'ron95', sym, dec };
 }
 
 function homePriceMetaForRow(row) {
@@ -7229,6 +7326,8 @@ function homePriceMetaForRow(row) {
   if (cid === 104) return { key: 'ron92', sym: 'MMK', dec: 0 };
   if (cid === 704) return { key: 'ron95_v', sym: 'VND', dec: 0 };
   if (cid === 418) return { key: 'gasoline_95', sym: 'LAK', dec: 0 };
+  const genericPrice = homeGenericPriceMeta(cid);
+  if (genericPrice) return genericPrice;
   return { key: 'ron95', sym: 'MYR', dec: 2 };
 }
 
@@ -7612,6 +7711,8 @@ function homeFuelMetaForRow(row, preset) {
     if (p === 'premium') return { key: 'gasoline_98', sym: 'LAK', dec: 0 };
     return { key: 'gasoline_95', sym: 'LAK', dec: 0 };
   }
+  const genericFuel = homeGenericFuelMeta(cid, p);
+  if (genericFuel) return genericFuel;
   return { key: 'ron95', sym: 'MYR', dec: 2 };
 }
 
@@ -8060,7 +8161,9 @@ function homeBuildRegionLabelEl(country, region, preset) {
 function homeFormatSpot(sym, value, decimals, countryId) {
   const x = parseFloat(String(value == null ? '' : value).replace(/,/g, '').trim());
   if (!Number.isFinite(x)) return '—';
-  const m = getAppUsdMultiplier(sym);
+  const storage =
+    countryId != null ? homeSheetStorageCurrency(countryId) : sym;
+  const m = getAppUsdMultiplier(storage || sym);
   if (m == null) return '—';
   if (typeof formatUsdSpotDisplay === 'function') {
     return formatUsdSpotDisplay(x * m, countryId, 2, 2);
