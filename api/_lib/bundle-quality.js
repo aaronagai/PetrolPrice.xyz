@@ -3,6 +3,8 @@
  * A bundle with mostly empty `sheets.*` CSV strings must never be served or preloaded.
  */
 
+import { isMarketFuelSheetCsv, isRegistryMarketCsv } from './sheet-tab-resolve.js';
+
 const MIN_CSV_CHARS = 40;
 
 /** True when text looks like a real gviz CSV export (header + at least one data row). */
@@ -24,7 +26,12 @@ export function bundleSheetQuality(bundle, sheetTabs) {
   let filled = 0;
   const emptyTabs = [];
   for (const tab of sheetTabs) {
-    if (isUsableSheetCsv(sheets[tab])) filled += 1;
+    const csv = sheets[tab];
+    const ok =
+      tab === 'overview' || tab === 'Overview'
+        ? isRegistryMarketCsv(csv) || isUsableSheetCsv(csv)
+        : isMarketFuelSheetCsv(csv);
+    if (ok) filled += 1;
     else emptyTabs.push(tab);
   }
   const total = sheetTabs.length;

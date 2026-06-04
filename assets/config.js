@@ -181,7 +181,9 @@ const US_GALLON_LITERS = 3.785411784;
 const HK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Hong Kong')}`;
 
 /**
- * Central registry tab (workbook tab name **`overview`**, aliases `Overviews` / `Currency` still work in gviz).
+ * Central registry tab (workbook tab name **`overview`**). Country fuel tabs use overview
+ * `market` slugs with underscores (e.g. `costa_rica`, `hong_kong`); the API resolves legacy
+ * Title Case names from config when fetching.
  * One row per market: planning + FX for the app.
  *
  * **Current layout** — row 1 = headers, then one row per country/market:
@@ -195,6 +197,256 @@ const HK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
  *
  * Falls back to `USD_RATES` in this file when the tab is missing or a code is absent.
  */
+/** Google Sheet tab name per ISO numeric country id (bundle + dynamic home loaders). */
+const COUNTRY_SHEET_TAB_BY_ID = Object.freeze({
+  8: 'Albania',
+  12: 'Algeria',
+  20: 'Andorra',
+  24: 'Angola',
+  28: 'Antigua and Barbuda',
+  32: 'Argentina',
+  51: 'Armenia',
+  31: 'Azerbaijan',
+  44: 'Bahamas',
+  52: 'Barbados',
+  112: 'Belarus',
+  84: 'Belize',
+  204: 'Benin',
+  68: 'Bolivia',
+  70: 'Bosnia and Herzegovina',
+  72: 'Botswana',
+  76: 'Brazil',
+  100: 'Bulgaria',
+  854: 'Burkina Faso',
+  108: 'Burundi',
+  120: 'Cameroon',
+  140: 'Central African Republic',
+  148: 'Chad',
+  152: 'Chile',
+  170: 'Colombia',
+  174: 'Comoros',
+  191: 'Croatia',
+  192: 'Cuba',
+  196: 'Cyprus',
+  262: 'Djibouti',
+  212: 'Dominica',
+  214: 'Dominican Republic',
+  218: 'Ecuador',
+  818: 'Egypt',
+  222: 'El Salvador',
+  226: 'Equatorial Guinea',
+  232: 'Eritrea',
+  233: 'Estonia',
+  748: 'Eswatini',
+  231: 'Ethiopia',
+  266: 'Gabon',
+  270: 'Gambia',
+  268: 'Georgia',
+  288: 'Ghana',
+  300: 'Greece',
+  308: 'Grenada',
+  324: 'Guinea',
+  624: 'Guinea-Bissau',
+  328: 'Guyana',
+  332: 'Haiti',
+  340: 'Honduras',
+  352: 'Iceland',
+  388: 'Jamaica',
+  404: 'Kenya',
+  296: 'Kiribati',
+  428: 'Latvia',
+  426: 'Lesotho',
+  430: 'Liberia',
+  434: 'Libya',
+  438: 'Liechtenstein',
+  440: 'Lithuania',
+  442: 'Luxembourg',
+  446: 'Macau',
+  450: 'Madagascar',
+  454: 'Malawi',
+  466: 'Mali',
+  470: 'Malta',
+  584: 'Marshall Islands',
+  478: 'Mauritania',
+  480: 'Mauritius',
+  583: 'Micronesia',
+  498: 'Moldova',
+  492: 'Monaco',
+  499: 'Montenegro',
+  504: 'Morocco',
+  508: 'Mozambique',
+  516: 'Namibia',
+  520: 'Nauru',
+  558: 'Nicaragua',
+  562: 'Niger',
+  566: 'Nigeria',
+  807: 'North Macedonia',
+  585: 'Palau',
+  598: 'Papua New Guinea',
+  600: 'Paraguay',
+  604: 'Peru',
+  642: 'Romania',
+  643: 'Russia',
+  646: 'Rwanda',
+  659: 'Saint Kitts and Nevis',
+  662: 'Saint Lucia',
+  670: 'Saint Vincent and the Grenadines',
+  674: 'San Marino',
+  678: 'Sao Tome and Principe',
+  686: 'Senegal',
+  688: 'Serbia',
+  690: 'Seychelles',
+  694: 'Sierra Leone',
+  703: 'Slovakia',
+  705: 'Slovenia',
+  90: 'Solomon Islands',
+  706: 'Somalia',
+  710: 'South Africa',
+  728: 'South Sudan',
+  729: 'Sudan',
+  740: 'Suriname',
+  760: 'Syria',
+  834: 'Tanzania',
+  768: 'Togo',
+  780: 'Trinidad and Tobago',
+  788: 'Tunisia',
+  792: 'Turkey',
+  798: 'Tuvalu',
+  800: 'Uganda',
+  804: 'Ukraine',
+  858: 'Uruguay',
+  548: 'Vanuatu',
+  336: 'Vatican',
+  862: 'Venezuela',
+  894: 'Zambia',
+  716: 'Zimbabwe',
+});
+
+/** ISO 3166-1 alpha-2 for flags (expanded markets). */
+const COUNTRY_ISO2_BY_ID = Object.freeze({
+  8: 'al',
+  12: 'dz',
+  20: 'ad',
+  24: 'ao',
+  28: 'ag',
+  32: 'ar',
+  51: 'am',
+  31: 'az',
+  44: 'bs',
+  52: 'bb',
+  112: 'by',
+  84: 'bz',
+  204: 'bj',
+  68: 'bo',
+  70: 'ba',
+  72: 'bw',
+  76: 'br',
+  100: 'bg',
+  854: 'bf',
+  108: 'bi',
+  120: 'cm',
+  140: 'cf',
+  148: 'td',
+  152: 'cl',
+  170: 'co',
+  174: 'km',
+  191: 'hr',
+  192: 'cu',
+  196: 'cy',
+  262: 'dj',
+  212: 'dm',
+  214: 'do',
+  218: 'ec',
+  818: 'eg',
+  222: 'sv',
+  226: 'gq',
+  232: 'er',
+  233: 'ee',
+  748: 'sz',
+  231: 'et',
+  266: 'ga',
+  270: 'gm',
+  268: 'ge',
+  288: 'gh',
+  300: 'gr',
+  308: 'gd',
+  324: 'gn',
+  624: 'gw',
+  328: 'gy',
+  332: 'ht',
+  340: 'hn',
+  352: 'is',
+  388: 'jm',
+  404: 'ke',
+  296: 'ki',
+  428: 'lv',
+  426: 'ls',
+  430: 'lr',
+  434: 'ly',
+  438: 'li',
+  440: 'lt',
+  442: 'lu',
+  446: 'mo',
+  450: 'mg',
+  454: 'mw',
+  466: 'ml',
+  470: 'mt',
+  584: 'mh',
+  478: 'mr',
+  480: 'mu',
+  583: 'fm',
+  498: 'md',
+  492: 'mc',
+  499: 'me',
+  504: 'ma',
+  508: 'mz',
+  516: 'na',
+  520: 'nr',
+  558: 'ni',
+  562: 'ne',
+  566: 'ng',
+  807: 'mk',
+  585: 'pw',
+  598: 'pg',
+  600: 'py',
+  604: 'pe',
+  642: 'ro',
+  643: 'ru',
+  646: 'rw',
+  659: 'kn',
+  662: 'lc',
+  670: 'vc',
+  674: 'sm',
+  678: 'st',
+  686: 'sn',
+  688: 'rs',
+  690: 'sc',
+  694: 'sl',
+  703: 'sk',
+  705: 'si',
+  90: 'sb',
+  706: 'so',
+  710: 'za',
+  728: 'ss',
+  729: 'sd',
+  740: 'sr',
+  760: 'sy',
+  834: 'tz',
+  768: 'tg',
+  780: 'tt',
+  788: 'tn',
+  792: 'tr',
+  798: 'tv',
+  800: 'ug',
+  804: 'ua',
+  858: 'uy',
+  548: 'vu',
+  336: 'va',
+  862: 've',
+  894: 'zm',
+  716: 'zw',
+});
+
 const OVERVIEW_SHEET_TAB = 'overview';
 const OVERVIEW_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(OVERVIEW_SHEET_TAB)}`;
 /** Same tab as `OVERVIEW_SHEET_URL` — kept for older bundle keys and call sites. */
@@ -371,6 +623,248 @@ const COUNTRIES = {
   48: { name: 'Bahrain' },
   /** Oman — tab `Oman` (OMR/L, national rows). ISO numeric 512. */
   512: { name: 'Oman' },
+  /** Albania — tab `Albania`. ISO 8. */
+  8: { name: 'Albania' },
+  /** Algeria — tab `Algeria`. ISO 12. */
+  12: { name: 'Algeria' },
+  /** Andorra — tab `Andorra`. ISO 20. */
+  20: { name: 'Andorra' },
+  /** Angola — tab `Angola`. ISO 24. */
+  24: { name: 'Angola' },
+  /** Antigua and Barbuda — tab `Antigua and Barbuda`. ISO 28. */
+  28: { name: 'Antigua and Barbuda' },
+  /** Argentina — tab `Argentina`. ISO 32. */
+  32: { name: 'Argentina' },
+  /** Armenia — tab `Armenia`. ISO 51. */
+  51: { name: 'Armenia' },
+  /** Azerbaijan — tab `Azerbaijan`. ISO 31. */
+  31: { name: 'Azerbaijan' },
+  /** Bahamas — tab `Bahamas`. ISO 44. */
+  44: { name: 'Bahamas' },
+  /** Barbados — tab `Barbados`. ISO 52. */
+  52: { name: 'Barbados' },
+  /** Belarus — tab `Belarus`. ISO 112. */
+  112: { name: 'Belarus' },
+  /** Belize — tab `Belize`. ISO 84. */
+  84: { name: 'Belize' },
+  /** Benin — tab `Benin`. ISO 204. */
+  204: { name: 'Benin' },
+  /** Bolivia — tab `Bolivia`. ISO 68. */
+  68: { name: 'Bolivia' },
+  /** Bosnia and Herzegovina — tab `Bosnia and Herzegovina`. ISO 70. */
+  70: { name: 'Bosnia and Herzegovina' },
+  /** Botswana — tab `Botswana`. ISO 72. */
+  72: { name: 'Botswana' },
+  /** Brazil — tab `Brazil`. ISO 76. */
+  76: { name: 'Brazil' },
+  /** Bulgaria — tab `Bulgaria`. ISO 100. */
+  100: { name: 'Bulgaria' },
+  /** Burkina Faso — tab `Burkina Faso`. ISO 854. */
+  854: { name: 'Burkina Faso' },
+  /** Burundi — tab `Burundi`. ISO 108. */
+  108: { name: 'Burundi' },
+  /** Cameroon — tab `Cameroon`. ISO 120. */
+  120: { name: 'Cameroon' },
+  /** Central African Republic — tab `Central African Republic`. ISO 140. */
+  140: { name: 'Central African Republic' },
+  /** Chad — tab `Chad`. ISO 148. */
+  148: { name: 'Chad' },
+  /** Chile — tab `Chile`. ISO 152. */
+  152: { name: 'Chile' },
+  /** Colombia — tab `Colombia`. ISO 170. */
+  170: { name: 'Colombia' },
+  /** Comoros — tab `Comoros`. ISO 174. */
+  174: { name: 'Comoros' },
+  /** Croatia — tab `Croatia`. ISO 191. */
+  191: { name: 'Croatia' },
+  /** Cuba — tab `Cuba`. ISO 192. */
+  192: { name: 'Cuba' },
+  /** Cyprus — tab `Cyprus`. ISO 196. */
+  196: { name: 'Cyprus' },
+  /** Djibouti — tab `Djibouti`. ISO 262. */
+  262: { name: 'Djibouti' },
+  /** Dominica — tab `Dominica`. ISO 212. */
+  212: { name: 'Dominica' },
+  /** Dominican Republic — tab `Dominican Republic`. ISO 214. */
+  214: { name: 'Dominican Republic' },
+  /** Ecuador — tab `Ecuador`. ISO 218. */
+  218: { name: 'Ecuador' },
+  /** Egypt — tab `Egypt`. ISO 818. */
+  818: { name: 'Egypt' },
+  /** El Salvador — tab `El Salvador`. ISO 222. */
+  222: { name: 'El Salvador' },
+  /** Equatorial Guinea — tab `Equatorial Guinea`. ISO 226. */
+  226: { name: 'Equatorial Guinea' },
+  /** Eritrea — tab `Eritrea`. ISO 232. */
+  232: { name: 'Eritrea' },
+  /** Estonia — tab `Estonia`. ISO 233. */
+  233: { name: 'Estonia' },
+  /** Eswatini — tab `Eswatini`. ISO 748. */
+  748: { name: 'Eswatini' },
+  /** Ethiopia — tab `Ethiopia`. ISO 231. */
+  231: { name: 'Ethiopia' },
+  /** Gabon — tab `Gabon`. ISO 266. */
+  266: { name: 'Gabon' },
+  /** Gambia — tab `Gambia`. ISO 270. */
+  270: { name: 'Gambia' },
+  /** Georgia — tab `Georgia`. ISO 268. */
+  268: { name: 'Georgia' },
+  /** Ghana — tab `Ghana`. ISO 288. */
+  288: { name: 'Ghana' },
+  /** Greece — tab `Greece`. ISO 300. */
+  300: { name: 'Greece' },
+  /** Grenada — tab `Grenada`. ISO 308. */
+  308: { name: 'Grenada' },
+  /** Guinea — tab `Guinea`. ISO 324. */
+  324: { name: 'Guinea' },
+  /** Guinea-Bissau — tab `Guinea-Bissau`. ISO 624. */
+  624: { name: 'Guinea-Bissau' },
+  /** Guyana — tab `Guyana`. ISO 328. */
+  328: { name: 'Guyana' },
+  /** Haiti — tab `Haiti`. ISO 332. */
+  332: { name: 'Haiti' },
+  /** Honduras — tab `Honduras`. ISO 340. */
+  340: { name: 'Honduras' },
+  /** Iceland — tab `Iceland`. ISO 352. */
+  352: { name: 'Iceland' },
+  /** Jamaica — tab `Jamaica`. ISO 388. */
+  388: { name: 'Jamaica' },
+  /** Kenya — tab `Kenya`. ISO 404. */
+  404: { name: 'Kenya' },
+  /** Kiribati — tab `Kiribati`. ISO 296. */
+  296: { name: 'Kiribati' },
+  /** Latvia — tab `Latvia`. ISO 428. */
+  428: { name: 'Latvia' },
+  /** Lesotho — tab `Lesotho`. ISO 426. */
+  426: { name: 'Lesotho' },
+  /** Liberia — tab `Liberia`. ISO 430. */
+  430: { name: 'Liberia' },
+  /** Libya — tab `Libya`. ISO 434. */
+  434: { name: 'Libya' },
+  /** Liechtenstein — tab `Liechtenstein`. ISO 438. */
+  438: { name: 'Liechtenstein' },
+  /** Lithuania — tab `Lithuania`. ISO 440. */
+  440: { name: 'Lithuania' },
+  /** Luxembourg — tab `Luxembourg`. ISO 442. */
+  442: { name: 'Luxembourg' },
+  /** Macau — tab `Macau`. ISO 446. */
+  446: { name: 'Macau' },
+  /** Madagascar — tab `Madagascar`. ISO 450. */
+  450: { name: 'Madagascar' },
+  /** Malawi — tab `Malawi`. ISO 454. */
+  454: { name: 'Malawi' },
+  /** Mali — tab `Mali`. ISO 466. */
+  466: { name: 'Mali' },
+  /** Malta — tab `Malta`. ISO 470. */
+  470: { name: 'Malta' },
+  /** Marshall Islands — tab `Marshall Islands`. ISO 584. */
+  584: { name: 'Marshall Islands' },
+  /** Mauritania — tab `Mauritania`. ISO 478. */
+  478: { name: 'Mauritania' },
+  /** Mauritius — tab `Mauritius`. ISO 480. */
+  480: { name: 'Mauritius' },
+  /** Micronesia — tab `Micronesia`. ISO 583. */
+  583: { name: 'Micronesia' },
+  /** Moldova — tab `Moldova`. ISO 498. */
+  498: { name: 'Moldova' },
+  /** Monaco — tab `Monaco`. ISO 492. */
+  492: { name: 'Monaco' },
+  /** Montenegro — tab `Montenegro`. ISO 499. */
+  499: { name: 'Montenegro' },
+  /** Morocco — tab `Morocco`. ISO 504. */
+  504: { name: 'Morocco' },
+  /** Mozambique — tab `Mozambique`. ISO 508. */
+  508: { name: 'Mozambique' },
+  /** Namibia — tab `Namibia`. ISO 516. */
+  516: { name: 'Namibia' },
+  /** Nauru — tab `Nauru`. ISO 520. */
+  520: { name: 'Nauru' },
+  /** Nicaragua — tab `Nicaragua`. ISO 558. */
+  558: { name: 'Nicaragua' },
+  /** Niger — tab `Niger`. ISO 562. */
+  562: { name: 'Niger' },
+  /** Nigeria — tab `Nigeria`. ISO 566. */
+  566: { name: 'Nigeria' },
+  /** North Macedonia — tab `North Macedonia`. ISO 807. */
+  807: { name: 'North Macedonia' },
+  /** Palau — tab `Palau`. ISO 585. */
+  585: { name: 'Palau' },
+  /** Papua New Guinea — tab `Papua New Guinea`. ISO 598. */
+  598: { name: 'Papua New Guinea' },
+  /** Paraguay — tab `Paraguay`. ISO 600. */
+  600: { name: 'Paraguay' },
+  /** Peru — tab `Peru`. ISO 604. */
+  604: { name: 'Peru' },
+  /** Romania — tab `Romania`. ISO 642. */
+  642: { name: 'Romania' },
+  /** Russia — tab `Russia`. ISO 643. */
+  643: { name: 'Russia' },
+  /** Rwanda — tab `Rwanda`. ISO 646. */
+  646: { name: 'Rwanda' },
+  /** Saint Kitts and Nevis — tab `Saint Kitts and Nevis`. ISO 659. */
+  659: { name: 'Saint Kitts and Nevis' },
+  /** Saint Lucia — tab `Saint Lucia`. ISO 662. */
+  662: { name: 'Saint Lucia' },
+  /** Saint Vincent and the Grenadines — tab `Saint Vincent and the Grenadines`. ISO 670. */
+  670: { name: 'Saint Vincent and the Grenadines' },
+  /** San Marino — tab `San Marino`. ISO 674. */
+  674: { name: 'San Marino' },
+  /** Sao Tome and Principe — tab `Sao Tome and Principe`. ISO 678. */
+  678: { name: 'Sao Tome and Principe' },
+  /** Senegal — tab `Senegal`. ISO 686. */
+  686: { name: 'Senegal' },
+  /** Serbia — tab `Serbia`. ISO 688. */
+  688: { name: 'Serbia' },
+  /** Seychelles — tab `Seychelles`. ISO 690. */
+  690: { name: 'Seychelles' },
+  /** Sierra Leone — tab `Sierra Leone`. ISO 694. */
+  694: { name: 'Sierra Leone' },
+  /** Slovakia — tab `Slovakia`. ISO 703. */
+  703: { name: 'Slovakia' },
+  /** Slovenia — tab `Slovenia`. ISO 705. */
+  705: { name: 'Slovenia' },
+  /** Solomon Islands — tab `Solomon Islands`. ISO 90. */
+  90: { name: 'Solomon Islands' },
+  /** Somalia — tab `Somalia`. ISO 706. */
+  706: { name: 'Somalia' },
+  /** South Africa — tab `South Africa`. ISO 710. */
+  710: { name: 'South Africa' },
+  /** South Sudan — tab `South Sudan`. ISO 728. */
+  728: { name: 'South Sudan' },
+  /** Sudan — tab `Sudan`. ISO 729. */
+  729: { name: 'Sudan' },
+  /** Suriname — tab `Suriname`. ISO 740. */
+  740: { name: 'Suriname' },
+  /** Syria — tab `Syria`. ISO 760. */
+  760: { name: 'Syria' },
+  /** Tanzania — tab `Tanzania`. ISO 834. */
+  834: { name: 'Tanzania' },
+  /** Togo — tab `Togo`. ISO 768. */
+  768: { name: 'Togo' },
+  /** Trinidad and Tobago — tab `Trinidad and Tobago`. ISO 780. */
+  780: { name: 'Trinidad and Tobago' },
+  /** Tunisia — tab `Tunisia`. ISO 788. */
+  788: { name: 'Tunisia' },
+  /** Turkey — tab `Turkey`. ISO 792. */
+  792: { name: 'Turkey' },
+  /** Tuvalu — tab `Tuvalu`. ISO 798. */
+  798: { name: 'Tuvalu' },
+  /** Uganda — tab `Uganda`. ISO 800. */
+  800: { name: 'Uganda' },
+  /** Ukraine — tab `Ukraine`. ISO 804. */
+  804: { name: 'Ukraine' },
+  /** Uruguay — tab `Uruguay`. ISO 858. */
+  858: { name: 'Uruguay' },
+  /** Vanuatu — tab `Vanuatu`. ISO 548. */
+  548: { name: 'Vanuatu' },
+  /** Vatican — tab `Vatican`. ISO 336. */
+  336: { name: 'Vatican' },
+  /** Venezuela — tab `Venezuela`. ISO 862. */
+  862: { name: 'Venezuela' },
+  /** Zambia — tab `Zambia`. ISO 894. */
+  894: { name: 'Zambia' },
+  /** Zimbabwe — tab `Zimbabwe`. ISO 716. */
+  716: { name: 'Zimbabwe' },
 };
 
 /**

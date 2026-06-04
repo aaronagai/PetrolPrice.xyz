@@ -39,7 +39,7 @@
   </noscript>
   <!--
     Kick off the aggregated home data fetch *before* any JS parses.
-    `/api/home-bundle` returns the same payloads as ~45 separate
+    `/api/home-bundle` returns the same payloads as ~190 separate
     `/api/sheet?sheet=...` calls so this single request replaces the cold-
     start fan-out and gets us to first paint several seconds sooner.
   -->

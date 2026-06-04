@@ -3,10 +3,11 @@
  * Batched requests + retry reduce Google gviz rate-limit empty responses.
  */
 
-import { isUsableSheetCsv } from './bundle-quality.js';
+import { isMarketFuelSheetCsv, sheetTabFetchCandidates } from './sheet-tab-resolve.js';
 
 const DEFAULT_SHEET_ID = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0';
-const SHEET_FETCH_CONCURRENCY = 24;
+/** 192 tabs ≈ 6 waves @32 vs 8 @24; keeps cold fan-out under typical edge limits. */
+const SHEET_FETCH_CONCURRENCY = 32;
 const SHEET_FETCH_TIMEOUT_MS = 12_000;
 const SHEET_RETRY_DELAY_MS = 200;
 const DEFAULT_MY_API_URL =
@@ -41,27 +42,36 @@ export async function fetchText(url, init) {
   }
 }
 
+async function fetchSheetTabWithFallback(tab, sheetId, fetchInit) {
+  const candidates = sheetTabFetchCandidates(tab);
+  for (const name of candidates) {
+    const text = await fetchText(gvizUrl(name, sheetId), fetchInit);
+    if (isMarketFuelSheetCsv(text)) return text;
+  }
+  return '';
+}
+
 async function fetchSheetTabsBatched(sheetTabs, sheetId, fetchInit) {
   const sheets = {};
   for (let i = 0; i < sheetTabs.length; i += SHEET_FETCH_CONCURRENCY) {
     const chunk = sheetTabs.slice(i, i + SHEET_FETCH_CONCURRENCY);
     const texts = await Promise.all(
-      chunk.map((tab) => fetchText(gvizUrl(tab, sheetId), fetchInit)),
+      chunk.map((tab) => fetchSheetTabWithFallback(tab, sheetId, fetchInit)),
     );
     for (let j = 0; j < chunk.length; j++) {
       sheets[chunk[j]] = texts[j] || '';
     }
   }
 
-  const emptyTabs = sheetTabs.filter((tab) => !isUsableSheetCsv(sheets[tab]));
+  const emptyTabs = sheetTabs.filter((tab) => !isMarketFuelSheetCsv(sheets[tab]));
   if (emptyTabs.length) {
     await new Promise((r) => setTimeout(r, SHEET_RETRY_DELAY_MS));
     const retried = await Promise.all(
-      emptyTabs.map((tab) => fetchText(gvizUrl(tab, sheetId), fetchInit)),
+      emptyTabs.map((tab) => fetchSheetTabWithFallback(tab, sheetId, fetchInit)),
     );
     for (let i = 0; i < emptyTabs.length; i++) {
       const text = retried[i] || '';
-      if (isUsableSheetCsv(text)) sheets[emptyTabs[i]] = text;
+      if (isMarketFuelSheetCsv(text)) sheets[emptyTabs[i]] = text;
     }
   }
 

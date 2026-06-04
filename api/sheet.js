@@ -1,5 +1,9 @@
 import { kvGet, kvSet } from './_lib/kv-rest.js';
 import { isUsableSheetCsv } from './_lib/bundle-quality.js';
+import {
+  isMarketFuelSheetCsv,
+  sheetTabFetchCandidates,
+} from './_lib/sheet-tab-resolve.js';
 
 /**
  * Generic Google Sheets CSV proxy for petrolprice.xyz.
@@ -102,6 +106,127 @@ const ALLOWED_SHEETS = new Set([
   'Overview',
   'Currency',
   'Overviews',
+  'Albania',
+  'Algeria',
+  'Andorra',
+  'Angola',
+  'Antigua and Barbuda',
+  'Argentina',
+  'Armenia',
+  'Azerbaijan',
+  'Bahamas',
+  'Barbados',
+  'Belarus',
+  'Belize',
+  'Benin',
+  'Bolivia',
+  'Bosnia and Herzegovina',
+  'Botswana',
+  'Brazil',
+  'Bulgaria',
+  'Burkina Faso',
+  'Burundi',
+  'Cameroon',
+  'Central African Republic',
+  'Chad',
+  'Chile',
+  'Colombia',
+  'Comoros',
+  'Croatia',
+  'Cuba',
+  'Cyprus',
+  'Djibouti',
+  'Dominica',
+  'Dominican Republic',
+  'Ecuador',
+  'Egypt',
+  'El Salvador',
+  'Equatorial Guinea',
+  'Eritrea',
+  'Estonia',
+  'Eswatini',
+  'Ethiopia',
+  'Gabon',
+  'Gambia',
+  'Georgia',
+  'Ghana',
+  'Greece',
+  'Grenada',
+  'Guinea',
+  'Guinea-Bissau',
+  'Guyana',
+  'Haiti',
+  'Honduras',
+  'Iceland',
+  'Jamaica',
+  'Kenya',
+  'Kiribati',
+  'Latvia',
+  'Lesotho',
+  'Liberia',
+  'Libya',
+  'Liechtenstein',
+  'Lithuania',
+  'Luxembourg',
+  'Macau',
+  'Madagascar',
+  'Malawi',
+  'Mali',
+  'Malta',
+  'Marshall Islands',
+  'Mauritania',
+  'Mauritius',
+  'Micronesia',
+  'Moldova',
+  'Monaco',
+  'Montenegro',
+  'Morocco',
+  'Mozambique',
+  'Namibia',
+  'Nauru',
+  'Nicaragua',
+  'Niger',
+  'Nigeria',
+  'North Macedonia',
+  'Palau',
+  'Papua New Guinea',
+  'Paraguay',
+  'Peru',
+  'Romania',
+  'Russia',
+  'Rwanda',
+  'Saint Kitts and Nevis',
+  'Saint Lucia',
+  'Saint Vincent and the Grenadines',
+  'San Marino',
+  'Sao Tome and Principe',
+  'Senegal',
+  'Serbia',
+  'Seychelles',
+  'Sierra Leone',
+  'Slovakia',
+  'Slovenia',
+  'Solomon Islands',
+  'Somalia',
+  'South Africa',
+  'South Sudan',
+  'Sudan',
+  'Suriname',
+  'Syria',
+  'Tanzania',
+  'Togo',
+  'Trinidad and Tobago',
+  'Tunisia',
+  'Turkey',
+  'Tuvalu',
+  'Uganda',
+  'Ukraine',
+  'Uruguay',
+  'Vanuatu',
+  'Vatican',
+  'Venezuela',
+  'Zambia',
+  'Zimbabwe',
   'Planning',
 ]);
 
@@ -178,6 +303,127 @@ const SHEET_TO_COUNTRY_ID = {
   Poland: 616,
   Czechia: 203,
   Hungary: 348,
+  'Albania': 8,
+  'Algeria': 12,
+  'Andorra': 20,
+  'Angola': 24,
+  'Antigua and Barbuda': 28,
+  'Argentina': 32,
+  'Armenia': 51,
+  'Azerbaijan': 31,
+  'Bahamas': 44,
+  'Barbados': 52,
+  'Belarus': 112,
+  'Belize': 84,
+  'Benin': 204,
+  'Bolivia': 68,
+  'Bosnia and Herzegovina': 70,
+  'Botswana': 72,
+  'Brazil': 76,
+  'Bulgaria': 100,
+  'Burkina Faso': 854,
+  'Burundi': 108,
+  'Cameroon': 120,
+  'Central African Republic': 140,
+  'Chad': 148,
+  'Chile': 152,
+  'Colombia': 170,
+  'Comoros': 174,
+  'Croatia': 191,
+  'Cuba': 192,
+  'Cyprus': 196,
+  'Djibouti': 262,
+  'Dominica': 212,
+  'Dominican Republic': 214,
+  'Ecuador': 218,
+  'Egypt': 818,
+  'El Salvador': 222,
+  'Equatorial Guinea': 226,
+  'Eritrea': 232,
+  'Estonia': 233,
+  'Eswatini': 748,
+  'Ethiopia': 231,
+  'Gabon': 266,
+  'Gambia': 270,
+  'Georgia': 268,
+  'Ghana': 288,
+  'Greece': 300,
+  'Grenada': 308,
+  'Guinea': 324,
+  'Guinea-Bissau': 624,
+  'Guyana': 328,
+  'Haiti': 332,
+  'Honduras': 340,
+  'Iceland': 352,
+  'Jamaica': 388,
+  'Kenya': 404,
+  'Kiribati': 296,
+  'Latvia': 428,
+  'Lesotho': 426,
+  'Liberia': 430,
+  'Libya': 434,
+  'Liechtenstein': 438,
+  'Lithuania': 440,
+  'Luxembourg': 442,
+  'Macau': 446,
+  'Madagascar': 450,
+  'Malawi': 454,
+  'Mali': 466,
+  'Malta': 470,
+  'Marshall Islands': 584,
+  'Mauritania': 478,
+  'Mauritius': 480,
+  'Micronesia': 583,
+  'Moldova': 498,
+  'Monaco': 492,
+  'Montenegro': 499,
+  'Morocco': 504,
+  'Mozambique': 508,
+  'Namibia': 516,
+  'Nauru': 520,
+  'Nicaragua': 558,
+  'Niger': 562,
+  'Nigeria': 566,
+  'North Macedonia': 807,
+  'Palau': 585,
+  'Papua New Guinea': 598,
+  'Paraguay': 600,
+  'Peru': 604,
+  'Romania': 642,
+  'Russia': 643,
+  'Rwanda': 646,
+  'Saint Kitts and Nevis': 659,
+  'Saint Lucia': 662,
+  'Saint Vincent and the Grenadines': 670,
+  'San Marino': 674,
+  'Sao Tome and Principe': 678,
+  'Senegal': 686,
+  'Serbia': 688,
+  'Seychelles': 690,
+  'Sierra Leone': 694,
+  'Slovakia': 703,
+  'Slovenia': 705,
+  'Solomon Islands': 90,
+  'Somalia': 706,
+  'South Africa': 710,
+  'South Sudan': 728,
+  'Sudan': 729,
+  'Suriname': 740,
+  'Syria': 760,
+  'Tanzania': 834,
+  'Togo': 768,
+  'Trinidad and Tobago': 780,
+  'Tunisia': 788,
+  'Turkey': 792,
+  'Tuvalu': 798,
+  'Uganda': 800,
+  'Ukraine': 804,
+  'Uruguay': 858,
+  'Vanuatu': 548,
+  'Vatican': 336,
+  'Venezuela': 862,
+  'Zambia': 894,
+  'Zimbabwe': 716,
 };
 
 const SHEET_ID_RE = /^[A-Za-z0-9_-]{20,80}$/;
@@ -222,10 +468,6 @@ export default async function handler(req) {
   const rawId = (url.searchParams.get('id') || '').trim();
   const sheetId = rawId && SHEET_ID_RE.test(rawId) ? rawId : DEFAULT_SHEET_ID;
 
-  const upstream =
-    `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}` +
-    `/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheet)}`;
-
   const countryId = SHEET_TO_COUNTRY_ID[sheet] || null;
   const kvKey = countryId ? `prices:${countryId}` : null;
 
@@ -255,17 +497,42 @@ export default async function handler(req) {
     }
   }
 
-  let ures;
+  const fetchInit = {
+    method: req.method,
+    headers: {
+      accept: 'text/csv, text/plain, */*;q=0.8',
+      'user-agent': 'petrolprice.xyz/1.0 (+https://petrolprice.xyz)',
+    },
+    cache: 'no-store',
+  };
+
+  let ures = null;
+  let body = req.method === 'HEAD' ? null : '';
   try {
-    ures = await fetch(upstream, {
-      method: req.method,
-      headers: {
-        accept: 'text/csv, text/plain, */*;q=0.8',
-        'user-agent': 'petrolprice.xyz/1.0 (+https://petrolprice.xyz)',
-      },
-      // Let Vercel/Cloudflare CDN do the caching via Cache-Control below.
-      cache: 'no-store',
-    });
+    for (const tabName of sheetTabFetchCandidates(sheet)) {
+      const upstream =
+        `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}` +
+        `/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
+      const attempt = await fetch(upstream, fetchInit);
+      if (!attempt.ok) {
+        ures = attempt;
+        continue;
+      }
+      if (req.method === 'HEAD') {
+        ures = attempt;
+        break;
+      }
+      const text = await attempt.text();
+      if (isMarketFuelSheetCsv(text)) {
+        ures = attempt;
+        body = text;
+        break;
+      }
+      ures = attempt;
+    }
+    if (!ures) {
+      throw new Error('No upstream response');
+    }
   } catch (e) {
     // Live Sheets fetch failed; try to fall back to last-known KV snapshot.
     if (kvKey) {
@@ -299,10 +566,9 @@ export default async function handler(req) {
 
   // gviz returns text/csv for CSV mode; if Google ever wraps in HTML (auth redirect), still pass through.
   const upstreamCT = ures.headers.get('content-type') || 'text/csv; charset=utf-8';
-  const body = req.method === 'HEAD' ? null : await ures.text();
 
   // Warm KV with fresh copy for this country where mapping exists.
-  if (kvKey && ures.ok && typeof body === 'string' && isUsableSheetCsv(body)) {
+  if (kvKey && ures.ok && typeof body === 'string' && isMarketFuelSheetCsv(body)) {
     const payload = { countryId, source: 'sheet', csv: body };
     try {
       await kvSet(kvKey, payload, { ex: 20 * 60 });

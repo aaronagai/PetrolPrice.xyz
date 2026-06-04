@@ -179,7 +179,7 @@ function homeTryHotStartFromLocalStorage() {
 }
 
 /**
- * Single-request bundle fetch. Replaces ~45 separate `/api/sheet?sheet=...`
+ * Single-request bundle fetch. Replaces ~190 separate `/api/sheet?sheet=...`
  * round-trips with one `/api/home-bundle` request that fans out at the
  * edge. Stores the result in localStorage so repeat visits paint instantly.
  */
@@ -507,6 +507,17 @@ function wirePullDownDismissSearchSheet(panel, options) {
 
 window.__ppxWirePullDownDismissSearchSheet = wirePullDownDismissSearchSheet;
 
+function homeAppendCountriesFromConfig(rows) {
+  if (typeof COUNTRIES === 'undefined') return;
+  const have = new Set(rows.map(function (r) { return +r.countryId; }));
+  Object.keys(COUNTRIES).forEach(function (idStr) {
+    const id = +idStr;
+    if (!Number.isFinite(id) || !COUNTRIES[id] || COUNTRIES[id].searchGroupOnly) return;
+    if (have.has(id)) return;
+    rows.push({ countryId: id, label: COUNTRIES[id].name + ' - National' });
+  });
+}
+
 function labelVietnamArea(areaKey) {
   const a = normalizeSheetString(areaKey).toLowerCase();
   const m = /^area[_-]?(\d+)$/.exec(a);
@@ -720,6 +731,7 @@ function buildHomeStaticRegionsList() {
   if (COUNTRIES[348]) {
     rows.push({ countryId: 348, label: `${COUNTRIES[348].name} - National` });
   }
+  homeAppendCountriesFromConfig(rows);
   Object.keys(LA_PROVINCE_LONLAT)
     .sort((a, b) => a.localeCompare(b))
     .forEach((prov) => {
@@ -3847,9 +3859,16 @@ const HOME_COUNTRY_FLAG_ISO2 = {
   348: 'hu',
 };
 
+function homeFlagIso2FromConfig(countryId) {
+  if (typeof COUNTRY_ISO2_BY_ID !== 'undefined' && COUNTRY_ISO2_BY_ID[countryId]) {
+    return COUNTRY_ISO2_BY_ID[countryId];
+  }
+  return null;
+}
+
 function homeFlagIso2ForCountryId(countryId) {
   const id = +countryId;
-  return HOME_COUNTRY_FLAG_ISO2[id] || null;
+  return homeFlagIso2FromConfig(id) || HOME_COUNTRY_FLAG_ISO2[id] || null;
 }
 
 function readStoredHomePeriod() {
@@ -7003,6 +7022,8 @@ function homePctCellHtml(p) {
 
 /** Europe + Pacific sheet markets sharing regular/premium/diesel column shapes. */
 const HOME_EU_REG_PREM_DIESEL = new Set([
+  /* AUTO: EU_REG_PREM_DIESEL expanded */
+  8, 12, 20, 24, 28, 32, 51, 31, 44, 52, 112, 84, 204, 68, 70, 72, 76, 100, 854, 108, 120, 140, 148, 152, 170, 174, 191, 192, 196, 262, 212, 214, 218, 818, 222, 226, 232, 233, 748, 231, 266, 270, 268, 288, 300, 308, 324, 624, 328, 332, 340, 352, 388, 404, 296, 428, 426, 430, 434, 438, 440, 442, 446, 450, 454, 466, 470, 584, 478, 480, 583, 498, 492, 499, 504, 508, 516, 520, 558, 562, 566, 807, 585, 598, 600, 604, 642, 643, 646, 659, 662, 670, 674, 678, 686, 688, 690, 694, 703, 705, 90, 706, 728, 729, 740, 760, 834, 768, 780, 788, 792, 798, 800, 804, 858, 548, 336, 862, 894, 716,
   826, 250, 276, 528, 56, 756, 40, 380, 724, 620,
   208, 578, 752, 246, 616, 203, 348,
 ]);
@@ -7928,8 +7949,16 @@ function syncHomePriceColumnHeader(_countryFilterIds, _enriched) {
   if (btn) btn.textContent = 'Price';
 }
 
+function homeDynSheetCacheKey(countryId) {
+  return 'sheet' + countryId + 'Rows';
+}
+
 function homeFilterSeries(row, c) {
   const cid = +row.countryId;
+  if (typeof COUNTRY_SHEET_TAB_BY_ID !== 'undefined' && COUNTRY_SHEET_TAB_BY_ID[cid]) {
+    const dk = homeDynSheetCacheKey(cid);
+    if (c[dk]) return sortRowsByDate(c[dk] || []);
+  }
   const nationalSheetKey = {
     826: 'gbRows', 372: 'ieRows', 250: 'frRows', 276: 'deRows', 528: 'nlRows', 56: 'beRows',
     756: 'chRows', 40: 'atRows', 380: 'itRows', 724: 'esRows', 620: 'ptRows',
@@ -8114,7 +8143,7 @@ function homeResolvedSheetUrl(preferred, tabName) {
 }
 
 function homeEmptyCaches() {
-  return {
+  const out = {
     myRows: [],
     sgRows: [],
     cnRows: [],
@@ -8187,6 +8216,12 @@ function homeEmptyCaches() {
     wsRows: [],
     toRows: [],
   };
+  if (typeof COUNTRY_SHEET_TAB_BY_ID !== 'undefined') {
+    Object.keys(COUNTRY_SHEET_TAB_BY_ID).forEach(function (idStr) {
+      out[homeDynSheetCacheKey(+idStr)] = [];
+    });
+  }
+  return out;
 }
 
 var _homeCacheLoaders = null;
@@ -8295,24 +8330,56 @@ function getHomeCacheLoaders() {
     { key: 'wsRows', load: function () { return homeSheetRowsCatch(WS_SHEET_URL); } },
     { key: 'toRows', load: function () { return homeSheetRowsCatch(TO_SHEET_URL); } },
   ];
+  appendDynamicSheetCacheLoaders(_homeCacheLoaders);
   return _homeCacheLoaders;
+}
+
+function appendDynamicSheetCacheLoaders(loaders) {
+  if (typeof COUNTRY_SHEET_TAB_BY_ID === 'undefined') return;
+  const seen = new Set(loaders.map(function (l) { return l.key; }));
+  Object.keys(COUNTRY_SHEET_TAB_BY_ID).forEach(function (idStr) {
+    const id = +idStr;
+    const tab = COUNTRY_SHEET_TAB_BY_ID[id];
+    if (!tab) return;
+    const key = homeDynSheetCacheKey(id);
+    if (seen.has(key)) return;
+    seen.add(key);
+    loaders.push({
+      key: key,
+      load: function () {
+        return homeSheetRowsCatch(homeResolvedSheetUrl(null, tab));
+      },
+    });
+  });
 }
 
 async function preloadHomeCaches(opts) {
   const loaders = getHomeCacheLoaders();
-  const results = await Promise.all(loaders.map(function (loader) {
-    return Promise.resolve()
-      .then(function () {
-        return loader.load();
-      })
-      .catch(function (e) {
-        console.warn('Home cache loader failed:', loader.key, e);
-        return [];
-      });
-  }));
   const out = homeEmptyCaches();
-  for (let i = 0; i < loaders.length; i++) {
-    out[loaders[i].key] = results[i];
+  const chunkSize =
+    typeof HOME_CACHE_LOADER_CHUNK === 'number' && HOME_CACHE_LOADER_CHUNK > 0
+      ? HOME_CACHE_LOADER_CHUNK
+      : 24;
+  for (let i = 0; i < loaders.length; i += chunkSize) {
+    const chunk = loaders.slice(i, i + chunkSize);
+    const results = await Promise.all(
+      chunk.map(function (loader) {
+        return Promise.resolve()
+          .then(function () {
+            return loader.load();
+          })
+          .catch(function (e) {
+            console.warn('Home cache loader failed:', loader.key, e);
+            return [];
+          });
+      }),
+    );
+    for (let j = 0; j < chunk.length; j++) {
+      out[chunk[j].key] = results[j];
+    }
+    if (i + chunkSize < loaders.length) {
+      await ppxYieldToMain();
+    }
   }
   return out;
 }

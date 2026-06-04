@@ -4,7 +4,7 @@ import { bundleSheetQuality, isBundleServeable, isRegistrySheetCsv, isUsableShee
 
 /**
  * Aggregated home data bundle: one edge function that fans out to all
- * ~45 Google Sheets tabs + the Malaysia data.gov.my API in parallel and
+ * ~190 Google Sheets tabs + the Malaysia data.gov.my API in parallel and
  * returns a single JSON blob. Served at `/api/home-bundle`; legacy
  * `/api/dashboard-bundle` re-exports this handler.
  */
@@ -28,6 +28,7 @@ const SHEETS = [
   'Austria', 'Italy', 'Spain', 'Portugal',
   'New Zealand', 'Fiji', 'Samoa', 'Tonga',
   'Denmark', 'Norway', 'Sweden', 'Finland', 'Poland', 'Czechia', 'Hungary',
+  'Albania', 'Algeria', 'Andorra', 'Angola', 'Antigua and Barbuda', 'Argentina', 'Armenia', 'Azerbaijan', 'Bahamas', 'Barbados', 'Belarus', 'Belize', 'Benin', 'Bolivia', 'Bosnia and Herzegovina', 'Botswana', 'Brazil', 'Bulgaria', 'Burkina Faso', 'Burundi', 'Cameroon', 'Central African Republic', 'Chad', 'Chile', 'Colombia', 'Comoros', 'Croatia', 'Cuba', 'Cyprus', 'Djibouti', 'Dominica', 'Dominican Republic', 'Ecuador', 'Egypt', 'El Salvador', 'Equatorial Guinea', 'Eritrea', 'Estonia', 'Eswatini', 'Ethiopia', 'Gabon', 'Gambia', 'Georgia', 'Ghana', 'Greece', 'Grenada', 'Guinea', 'Guinea-Bissau', 'Guyana', 'Haiti', 'Honduras', 'Iceland', 'Jamaica', 'Kenya', 'Kiribati', 'Latvia', 'Lesotho', 'Liberia', 'Libya', 'Liechtenstein', 'Lithuania', 'Luxembourg', 'Macau', 'Madagascar', 'Malawi', 'Mali', 'Malta', 'Marshall Islands', 'Mauritania', 'Mauritius', 'Micronesia', 'Moldova', 'Monaco', 'Montenegro', 'Morocco', 'Mozambique', 'Namibia', 'Nauru', 'Nicaragua', 'Niger', 'Nigeria', 'North Macedonia', 'Palau', 'Papua New Guinea', 'Paraguay', 'Peru', 'Romania', 'Russia', 'Rwanda', 'Saint Kitts and Nevis', 'Saint Lucia', 'Saint Vincent and the Grenadines', 'San Marino', 'Sao Tome and Principe', 'Senegal', 'Serbia', 'Seychelles', 'Sierra Leone', 'Slovakia', 'Slovenia', 'Solomon Islands', 'Somalia', 'South Africa', 'South Sudan', 'Sudan', 'Suriname', 'Syria', 'Tanzania', 'Togo', 'Trinidad and Tobago', 'Tunisia', 'Turkey', 'Tuvalu', 'Uganda', 'Ukraine', 'Uruguay', 'Vanuatu', 'Vatican', 'Venezuela', 'Zambia', 'Zimbabwe',
   'overview',
 ];
 
@@ -54,7 +55,7 @@ function jsonBundleResponse(bundle, extraHeaders) {
     status: 200,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900',
+      'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200',
       'Vary': 'Accept-Encoding',
       'X-PetrolPrice-Proxy': 'home-bundle',
       ...extraHeaders,
@@ -80,7 +81,7 @@ function serveKvBundle(req, bundle, proxyTag) {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900',
+        'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200',
         'Vary': 'Accept-Encoding',
         'X-PetrolPrice-Bundle-Filled': `${q.filled}/${q.total}`,
         ...corsHeaders(),
@@ -182,7 +183,7 @@ export default async function handler(req) {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900',
+        'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200',
         'Vary': 'Accept-Encoding',
         'X-PetrolPrice-Bundle-Filled': `${q.filled}/${q.total}`,
         ...corsHeaders(),
