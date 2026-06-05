@@ -118,7 +118,7 @@ var _homeBundlePromise = null;
 /** Last successful `/api/home-bundle` JSON (for worker handoff). */
 var _homeLastBundleJson = null;
 /** Web Worker that parses all bundle CSV tabs before first table paint. */
-var HOME_PARSE_WORKER_URL = 'assets/home-parse-worker.min.js?v=home-worker-1';
+var HOME_PARSE_WORKER_URL = 'assets/home-parse-worker.min.js?v=home-sort-1';
 var HOME_PARSE_WORKER_TIMEOUT_MS = 90000;
 
 var _homeParsedLoaderKeys = null;
@@ -1209,7 +1209,9 @@ var _homePeriodBound = false;
 var _homeFuelBound = false;
 var _homeCountryBound = false;
 var _homeSortBound = false;
-var _homeColumnHeadersBound = false;
+var _homeTableSortBound = false;
+/** Live column sort mode (synced with #app-home-sort + localStorage). */
+var homeSortState = { mode: 'price_low' };
 var _homeRegionSearchBound = false;
 var _homeLogoResetBound = false;
 var _homeRegionSearchDebounce = null;
@@ -4281,35 +4283,33 @@ function wireAppHomePeriodSelect() {
   });
 }
 
-function wireAppHomeColumnHeaders() {
-  const regionBtn = document.getElementById('app-home-th-region');
-  const priceBtn = document.getElementById('app-home-th-price');
-  const changeBtn = document.getElementById('app-home-th-change');
-  if (!regionBtn || !priceBtn || !changeBtn || _homeColumnHeadersBound) return;
-  _homeColumnHeadersBound = true;
+/** Delegate sort clicks on the main table thead (survives tbody re-renders). */
+function wireHomeTableSort() {
+  if (_homeTableSortBound) return;
+  const table = document.querySelector('.app-home-table[aria-label="All markets and prices"]');
+  const thead = table && table.querySelector('thead');
+  if (!thead) return;
+  _homeTableSortBound = true;
 
-  regionBtn.addEventListener('click', function (e) {
+  thead.addEventListener('click', function (e) {
+    const btn =
+      e.target && typeof e.target.closest === 'function'
+        ? e.target.closest('.app-home-col-head-btn')
+        : null;
+    if (!btn || !thead.contains(btn)) return;
+    e.preventDefault();
     e.stopPropagation();
     closeAllHomeBottomSheets();
     const cur = getHomeSortMode();
-    const next = cur === 'region_az' ? 'region_za' : 'region_az';
-    applyHomeSort(next);
-  });
-
-  priceBtn.addEventListener('click', function (e) {
-    e.stopPropagation();
-    closeAllHomeBottomSheets();
-    const cur = getHomeSortMode();
-    const next = cur === 'price_high' ? 'price_low' : 'price_high';
-    applyHomeSort(next);
-  });
-
-  changeBtn.addEventListener('click', function (e) {
-    e.stopPropagation();
-    closeAllHomeBottomSheets();
-    const cur = getHomeSortMode();
-    const next = cur === 'change_high' ? 'change_low' : 'change_high';
-    applyHomeSort(next);
+    let next = null;
+    if (btn.id === 'app-home-th-region') {
+      next = cur === 'region_az' ? 'region_za' : 'region_az';
+    } else if (btn.id === 'app-home-th-price') {
+      next = cur === 'price_high' ? 'price_low' : 'price_high';
+    } else if (btn.id === 'app-home-th-change') {
+      next = cur === 'change_high' ? 'change_low' : 'change_high';
+    }
+    if (next) applyHomeSort(next);
   });
 }
 
@@ -5255,6 +5255,7 @@ function applyHomeSort(mode) {
   if (!HOME_SORT_MODES.has(mode)) return;
   const wrap = getHomeSortSelectEl();
   if (!wrap) return;
+  homeSortState.mode = mode;
   wrap.setAttribute('data-sort', mode);
   persistHomeSort(mode);
   syncHomeColumnHeaderSortState(mode);
@@ -7160,13 +7161,11 @@ async function renderAppHomeTbody() {
     countryFilterIds == null || !countryFilterIds.length
       ? 'all countries'
       : `${homeCountryName(countryFilterIds[0])} only`;
-  const effectiveSortMode =
-    countryFilterIds != null && countryFilterIds.length === 1 ? 'price_low' : sortMode;
-  const sortLabel = HOME_SORT_STATUS_LABELS[effectiveSortMode] || '';
+  const sortLabel = HOME_SORT_STATUS_LABELS[sortMode] || '';
 
   const period = getHomePeriodKey();
   let enriched = buildHomeEnrichedVisibleRows(regionSearchNorm);
-  enriched.sort((a, b) => compareHomeSortRows(a, b, effectiveSortMode));
+  enriched.sort((a, b) => compareHomeSortRows(a, b, sortMode));
 
   function appendHomeTbodyRow(frag, item, displayIdx) {
     const { row, st, displayCountry, displayRegion, displayLabel } = item;
@@ -9200,7 +9199,7 @@ async function loadAndRenderAppHome() {
   wireAppHomeFuelSelect();
   wireAppHomePeriodSelect();
   wireAppHomeSortSelect();
-  wireAppHomeColumnHeaders();
+  wireHomeTableSort();
   wireAppHomeRegionSearch();
   wireAppHomeLogoReset();
   wireAppHomeScrollTopBtn();
