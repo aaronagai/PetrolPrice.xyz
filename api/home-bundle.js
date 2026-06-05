@@ -6,7 +6,7 @@ import { bundleSheetQuality, isBundleServeable, isRegistrySheetCsv, isUsableShee
  * Aggregated home data bundle: one edge function that fans out to all
  * ~190 Google Sheets tabs + the Malaysia data.gov.my API in parallel and
  * returns a single JSON blob. Served at `/api/home-bundle`; legacy
- * `/api/dashboard-bundle` re-exports this handler.
+ * `/api/dashboard-bundle` is rewritten to this route in vercel.json.
  */
 export const config = {
   runtime: 'edge',
