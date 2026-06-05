@@ -1695,6 +1695,25 @@ function preloadSheetText(url, text) {
   _sheetTextPreload.set(url, text);
 }
 
+/** Read preloaded CSV without consuming the entry (for worker handoff). */
+function peekSheetPreloadText(url) {
+  if (typeof url !== 'string' || !url) return '';
+  const t = _sheetTextPreload.get(url);
+  return typeof t === 'string' ? t : '';
+}
+
+/** Seed RAM sheet cache after worker parse so detail views reuse rows. */
+function seedSheetCacheEntry(url, rows) {
+  if (typeof url !== 'string' || !url || !Array.isArray(rows)) return;
+  _sheetCache.set(url, { rows: rows, t: Date.now() });
+}
+
+function seedMalaysiaRowsCache(rows) {
+  if (!Array.isArray(rows) || !rows.length) return;
+  _myRows = rows;
+  saveMyRowsToSession(rows);
+}
+
 function preloadMyFuelJson(text) {
   if (typeof text !== 'string' || text.trim().length <= 20) return;
   _myJsonPreload = text;
@@ -1779,6 +1798,16 @@ async function ensureMalaysiaRows() {
       }
     }
   }
+  const rows = parseMalaysiaFuelJsonToRows(json);
+  if (rows.length) {
+    _myRows = rows;
+    saveMyRowsToSession(rows);
+  }
+  return rows;
+}
+
+/** Parse data.gov.my fuel JSON (bundle or API) into Malaysia sheet rows. */
+function parseMalaysiaFuelJsonToRows(json) {
   const raw = Array.isArray(json)
     ? json
     : json && Array.isArray(json.data)
@@ -1786,14 +1815,9 @@ async function ensureMalaysiaRows() {
       : json && Array.isArray(json.results)
         ? json.results
         : [];
-  const rows = rowsWithinSheetPublishWindow(
+  return rowsWithinSheetPublishWindow(
     raw.filter((r) => r && String(r.series_type || '').toLowerCase() === 'level'),
   );
-  if (rows.length) {
-    _myRows = rows;
-    saveMyRowsToSession(rows);
-  }
-  return rows;
 }
 
 const _sheetCache = new Map();
@@ -2536,51 +2560,23 @@ function mergeCurrencySheetRowsIntoUsdRates(rows, usdRates) {
   return 0;
 }
 
-/** Fetch and cache a CSV Google Sheet by URL. */
-async function ensureSheetRows(url) {
-  const now = Date.now();
-  const hit = _sheetCache.get(url);
-  const ttl = sheetUrlIsMetaRegistry(url) ? CURRENCY_SHEET_CACHE_TTL_MS : SHEET_CACHE_TTL_MS;
-  if (hit && now - hit.t < ttl) return hit.rows;
-  /* Bundle preload path: the `/api/home-bundle` payload already shipped
-     the CSV text for this tab, so skip the per-sheet fetch entirely. */
-  let text;
-  const preloaded = _sheetTextPreload.get(url);
-  if (preloaded != null) {
-    _sheetTextPreload.delete(url);
-    if (isUsableSheetCsvText(preloaded)) {
-      text = preloaded;
-    }
-  }
-  const fromBundlePreload = text !== undefined;
-  if (text === undefined) {
-    const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 15_000);
-    let res;
-    try {
-      res = await fetch(googleSheetCsvFetchUrl(url), { signal: ac.signal });
-    } finally {
-      clearTimeout(timer);
-    }
-    if (!res.ok) throw new Error(`Sheet fetch ${res.status}`);
-    text = await res.text();
-  }
-  /* Break the long-task chain when many network fetches resolve together.
-     Skip yield for bundle-preloaded CSV: no network wait, and ~70 sequential
-     yields added ~1s before first paint on cold visits. */
-  if (!fromBundlePreload) {
-    await ppxYieldToMain();
-  }
+/**
+ * Parse one Google Sheet CSV string into normalized row objects (sync).
+ * Shared by ensureSheetRows and the home-parse Web Worker.
+ */
+function parseSheetCsvFromText(url, text) {
   const headerIdx =
     typeof SHEET_CSV_HEADER_ROW_INDEX === 'number' && SHEET_CSV_HEADER_ROW_INDEX >= 0
       ? SHEET_CSV_HEADER_ROW_INDEX
       : undefined;
 
-  /** Vietnam tab: prefer CSV line 0 as header; if that yields no usable rows, fall back to auto-detect. */
   let rows = [];
   try {
     if (sheetUrlIsMetaRegistry(url)) {
-      const rawLines = text.trim().split(/\r?\n/).filter((ln) => ln.length > 0);
+      const rawLines = String(text || '')
+        .trim()
+        .split(/\r?\n/)
+        .filter((ln) => ln.length > 0);
       const lineArrays = rawLines.map(splitCSVLine);
       const hi = detectCurrencyHeaderRowIndex(lineArrays);
       rows = parseCSV(text, { headerRowIndex: hi });
@@ -2687,7 +2683,9 @@ async function ensureSheetRows(url) {
       rows = normalizeDatedNationalFuelRows(rows);
     }
   } catch (err) {
-    console.error('ensureSheetRows parse failed', url, err);
+    if (typeof console !== 'undefined' && console.error) {
+      console.error('parseSheetCsvFromText failed', url, err);
+    }
     rows = [];
   }
 
@@ -2695,8 +2693,58 @@ async function ensureSheetRows(url) {
     rows = normalizeNationalFuelGradeAliases(rows);
     rows = rowsWithinSheetPublishWindow(rows);
   }
+  return rows;
+}
 
+/** Fetch and cache a CSV Google Sheet by URL. */
+async function ensureSheetRows(url) {
+  const now = Date.now();
+  const hit = _sheetCache.get(url);
+  const ttl = sheetUrlIsMetaRegistry(url) ? CURRENCY_SHEET_CACHE_TTL_MS : SHEET_CACHE_TTL_MS;
+  if (hit && now - hit.t < ttl) return hit.rows;
+  /* Bundle preload path: the `/api/home-bundle` payload already shipped
+     the CSV text for this tab, so skip the per-sheet fetch entirely. */
+  let text;
+  const preloaded = _sheetTextPreload.get(url);
+  if (preloaded != null) {
+    _sheetTextPreload.delete(url);
+    if (isUsableSheetCsvText(preloaded)) {
+      text = preloaded;
+    }
+  }
+  const fromBundlePreload = text !== undefined;
+  if (text === undefined) {
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 15_000);
+    let res;
+    try {
+      res = await fetch(googleSheetCsvFetchUrl(url), { signal: ac.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!res.ok) throw new Error(`Sheet fetch ${res.status}`);
+    text = await res.text();
+  }
+  if (!fromBundlePreload) {
+    await ppxYieldToMain();
+  }
+  const rows = parseSheetCsvFromText(url, text);
   _sheetCache.set(url, { rows, t: now });
   return rows;
 }
+
+/** Stable names for home-parse-worker (utils.min.js mangles function identifiers). */
+(function ppxExportHomeParseWorkerApi() {
+  var g =
+    typeof self !== 'undefined'
+      ? self
+      : typeof globalThis !== 'undefined'
+        ? globalThis
+        : null;
+  if (!g) return;
+  try {
+    g.__ppxParseSheetCsvFromText = parseSheetCsvFromText;
+    g.__ppxParseMalaysiaFuelJsonToRows = parseMalaysiaFuelJsonToRows;
+  } catch (_) {}
+})();
 

@@ -115,16 +115,11 @@ var _homeWarmPhase2Promise = null;
 var _homePhase2WarmStarted = false;
 var _homeBundleWarmOk = false;
 var _homeBundlePromise = null;
-/** Resolves when boot quick-parse tail (remaining bundle tabs) finishes. */
-var _homeWarmTailPromise = null;
-/** Parse this many loaders before first table paint (bundle RAM path). */
-var HOME_BOOT_PAINT_LOADER_COUNT = 24;
-/** After first paint, warm through this many loaders before long-tail tail. */
-var HOME_BOOT_QUICK_LOADER_COUNT = 40;
-/** Brief wait for IP geo before reordering the first paint parse queue (ms). */
-var HOME_GEO_BOOT_WAIT_MS = 400;
-/** Max countries (self + neighbors) to bump ahead in the parse queue. */
-var HOME_GEO_PRIORITY_COUNTRY_CAP = 10;
+/** Last successful `/api/home-bundle` JSON (for worker handoff). */
+var _homeLastBundleJson = null;
+/** Web Worker that parses all bundle CSV tabs before first table paint. */
+var HOME_PARSE_WORKER_URL = 'assets/home-parse-worker.min.js?v=home-worker-1';
+var HOME_PARSE_WORKER_TIMEOUT_MS = 90000;
 
 var _homeParsedLoaderKeys = null;
 var _homeGeoBoostPending = false;
@@ -223,6 +218,9 @@ function homeTryHotStartFromLocalStorage() {
       } catch (_) {}
       return false;
     }
+    if (cached && cached.sheets) {
+      _homeLastBundleJson = { my: cached.my, sheets: cached.sheets };
+    }
     return homeApplyBundleJson(cached);
   } catch (_) {
     return false;
@@ -261,6 +259,9 @@ function fetchHomeBundle() {
       if (json && json.error) {
         kickHomePhase1SheetPrefetches();
         return false;
+      }
+      if (json && json.sheets) {
+        _homeLastBundleJson = { my: json.my, sheets: json.sheets };
       }
       const ok = homeApplyBundleJson(json);
       if (
@@ -316,32 +317,14 @@ function startHomeWarmFetch() {
     if (typeof loadAppCurrencyRates === 'function') {
       void loadAppCurrencyRates().catch(function () {});
     }
-    /* Bundle/localStorage: quick parse → first paint, tail in background. No bundle: phase-1 then phase-2. */
-    function warmCachesFromBundleRam() {
-      return preloadHomeCachesForBoot({ bundlePreloaded: true }).then(function (boot) {
-        _homeWarmTailPromise = boot.finish();
-        return boot.caches;
-      });
-    }
-    const cachesPromise = hot
-      ? warmCachesFromBundleRam()
-      : bundle.then(function (bundleOk) {
-          _homeBundleWarmOk = !!bundleOk;
-          if (bundleOk) return warmCachesFromBundleRam();
-          return preloadHomeCachesPhase1({ bundlePreloaded: false });
-        });
     if (hot) _homeBundleWarmOk = true;
-    _homeWarmPromise = cachesPromise;
-    _homeWarmFullPromise = cachesPromise.then(function (caches) {
-      if (!_homeBundleWarmOk) {
-        scheduleHomePhase2CacheWarm(caches, false);
-        return (_homeWarmPhase2Promise || Promise.resolve(caches)).then(function () {
-          return caches;
-        });
-      }
-      const tail = _homeWarmTailPromise;
-      return tail ? tail.then(function () { return caches; }) : caches;
+    _homeWarmPromise = (hot ? Promise.resolve(true) : bundle.then(function (bundleOk) {
+      _homeBundleWarmOk = !!bundleOk;
+      return bundleOk;
+    })).then(function () {
+      return homeParseAllHomeCaches();
     });
+    _homeWarmFullPromise = _homeWarmPromise;
   }
   return _homeWarmPromise;
 }
@@ -360,8 +343,8 @@ function invalidateHomeWarmFetch() {
   _homePhase2WarmStarted = false;
   _homePhase1LoaderKeySet = null;
   _homeBundleWarmOk = false;
-  _homeWarmTailPromise = null;
   _homeBundlePromise = null;
+  _homeLastBundleJson = null;
   _homeParsedLoaderKeys = null;
   _homeGeoBoostPending = false;
   if (typeof window !== 'undefined') {
@@ -6558,6 +6541,13 @@ function homeBuildNearYouTableRow(e, displayIdx) {
   return tr;
 }
 
+function homeFillMainTableSkeleton(tbody, count) {
+  if (!tbody) return;
+  const n = typeof count === 'number' && count > 0 ? count : homeLcpFirstRows();
+  homeFillNearYouTableSkeleton(tbody, n);
+  tbody.setAttribute('aria-busy', 'true');
+}
+
 function homeFillNearYouTableSkeleton(tbody, count) {
   if (!tbody) return;
   const frag = document.createDocumentFragment();
@@ -8605,6 +8595,226 @@ function homeSheetRowsCatch(url) {
   });
 }
 
+function homeParseWorkerSupported() {
+  return typeof Worker !== 'undefined';
+}
+
+function homeCurrentBundlePayload() {
+  if (_homeLastBundleJson && _homeLastBundleJson.sheets) return _homeLastBundleJson;
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    var raw = localStorage.getItem(HOME_BUNDLE_LS_KEY);
+    if (!raw) raw = localStorage.getItem(LEGACY_BUNDLE_LS_KEY);
+    if (!raw) return null;
+    var cached = JSON.parse(raw);
+    if (!cached || !cached.sheets) return null;
+    return { my: cached.my, sheets: cached.sheets };
+  } catch (_) {
+    return null;
+  }
+}
+
+function homeLegacySheetUrlForLoaderKey(key) {
+  switch (key) {
+    case 'sgRows': return SG_SHEET_URL;
+    case 'cnRows': return CN_SHEET_URL;
+    case 'twRows': return TW_SHEET_URL;
+    case 'jpRows': return JP_SHEET_URL;
+    case 'krRows': return KR_SHEET_URL;
+    case 'hkRows': return HK_SHEET_URL;
+    case 'bnRows': return BN_SHEET_URL;
+    case 'thRows': return TH_SHEET_URL;
+    case 'phRows': return PH_SHEET_URL;
+    case 'idRows': return ID_SHEET_URL;
+    case 'khRows': return KH_SHEET_URL;
+    case 'laRows': return LA_SHEET_URL;
+    case 'mmRows': return MM_SHEET_URL;
+    case 'vnRows': return VN_SHEET_URL;
+    case 'inRows': return IN_SHEET_URL;
+    case 'mnRows': return MN_SHEET_URL;
+    case 'pkRows': return PK_SHEET_URL;
+    case 'bdRows': return BD_SHEET_URL;
+    case 'lkRows': return LK_SHEET_URL;
+    case 'npRows': return NP_SHEET_URL;
+    case 'btRows': return BT_SHEET_URL;
+    case 'mvRows': return MV_SHEET_URL;
+    case 'afRows': return AF_SHEET_URL;
+    case 'kzRows': return KZ_SHEET_URL;
+    case 'uzRows': return UZ_SHEET_URL;
+    case 'kgRows': return KG_SHEET_URL;
+    case 'tjRows': return TJ_SHEET_URL;
+    case 'tmRows': return TM_SHEET_URL;
+    case 'aeRows': return AE_SHEET_URL;
+    case 'saRows': return SA_SHEET_URL;
+    case 'qaRows': return QA_SHEET_URL;
+    case 'kwRows': return KW_SHEET_URL;
+    case 'bhRows': return BH_SHEET_URL;
+    case 'omRows': return OM_SHEET_URL;
+    case 'tlRows': return TL_SHEET_URL;
+    case 'ilRows': return IL_SHEET_URL;
+    case 'joRows': return JO_SHEET_URL;
+    case 'lbRows': return LB_SHEET_URL;
+    case 'iqRows': return IQ_SHEET_URL;
+    case 'irRows': return IR_SHEET_URL;
+    case 'yeRows': return YE_SHEET_URL;
+    case 'usRows': return US_SHEET_URL;
+    case 'caRows': return CA_SHEET_URL;
+    case 'mxRows': return MX_SHEET_URL;
+    case 'auRows': return AU_SHEET_URL;
+    case 'gtRows':
+      try { return GT_SHEET_URL; } catch (_) { return homeResolvedSheetUrl(null, 'Guatemala'); }
+    case 'crRows':
+      try { return CR_SHEET_URL; } catch (_) { return homeResolvedSheetUrl(null, 'Costa Rica'); }
+    case 'paRows':
+      try { return PA_SHEET_URL; } catch (_) { return homeResolvedSheetUrl(null, 'Panama'); }
+    case 'gbRows': return GB_SHEET_URL;
+    case 'ieRows': return IE_SHEET_URL;
+    case 'frRows': return FR_SHEET_URL;
+    case 'deRows': return DE_SHEET_URL;
+    case 'nlRows': return NL_SHEET_URL;
+    case 'beRows': return BE_SHEET_URL;
+    case 'chRows': return CH_SHEET_URL;
+    case 'atRows': return AT_SHEET_URL;
+    case 'itRows': return IT_SHEET_URL;
+    case 'esRows': return ES_SHEET_URL;
+    case 'ptRows': return PT_SHEET_URL;
+    case 'dkRows': return DK_SHEET_URL;
+    case 'noRows': return NO_SHEET_URL;
+    case 'seRows': return SE_SHEET_URL;
+    case 'fiRows': return FI_SHEET_URL;
+    case 'plRows': return PL_SHEET_URL;
+    case 'czRows': return CZ_SHEET_URL;
+    case 'huRows': return HU_SHEET_URL;
+    case 'nzRows': return NZ_SHEET_URL;
+    case 'fjRows': return FJ_SHEET_URL;
+    case 'wsRows': return WS_SHEET_URL;
+    case 'toRows': return TO_SHEET_URL;
+    default:
+      return null;
+  }
+}
+
+function homeAnnotateLoaderSheetUrl(loader) {
+  if (!loader || loader.sheetUrl) return;
+  if (loader.key === 'myRows') return;
+  const dyn = /^sheet(\d+)Rows$/.exec(loader.key);
+  if (dyn && typeof COUNTRY_SHEET_TAB_BY_ID !== 'undefined') {
+    const tab = COUNTRY_SHEET_TAB_BY_ID[+dyn[1]];
+    if (tab) loader.sheetUrl = homeResolvedSheetUrl(null, tab);
+    return;
+  }
+  loader.sheetUrl = homeLegacySheetUrlForLoaderKey(loader.key) || '';
+}
+
+function homeBuildWorkerParseJobs(loaders, bundlePayload) {
+  const sheets = bundlePayload && bundlePayload.sheets ? bundlePayload.sheets : null;
+  const jobs = [];
+  (loaders || []).forEach(function (loader) {
+    if (!loader || !loader.key) return;
+    homeAnnotateLoaderSheetUrl(loader);
+    if (loader.key === 'myRows') {
+      jobs.push({
+        key: 'myRows',
+        myText: bundlePayload && typeof bundlePayload.my === 'string' ? bundlePayload.my : '',
+      });
+      return;
+    }
+    const url = loader.sheetUrl || '';
+    if (!url) return;
+    let text = typeof peekSheetPreloadText === 'function' ? peekSheetPreloadText(url) : '';
+    if (!text && sheets) {
+      let tab = '';
+      try {
+        tab = new URL(url).searchParams.get('sheet') || '';
+      } catch (_) {}
+      if (tab && typeof sheets[tab] === 'string') text = sheets[tab];
+    }
+    jobs.push({ key: loader.key, url: url, text: text });
+  });
+  return jobs;
+}
+
+function homeMergeParsedIntoEmptyCaches(parsed, loaders) {
+  const out = homeEmptyCaches();
+  (loaders || []).forEach(function (loader) {
+    if (!loader || !loader.key) return;
+    if (Array.isArray(parsed[loader.key])) out[loader.key] = parsed[loader.key];
+  });
+  return out;
+}
+
+function homeSeedCachesAfterWorkerParse(caches, loaders) {
+  (loaders || []).forEach(function (loader) {
+    if (!loader || !loader.key) return;
+    homeAnnotateLoaderSheetUrl(loader);
+    if (loader.key === 'myRows') {
+      if (typeof seedMalaysiaRowsCache === 'function' && Array.isArray(caches.myRows)) {
+        seedMalaysiaRowsCache(caches.myRows);
+      }
+      return;
+    }
+    const url = loader.sheetUrl;
+    const rows = caches[loader.key];
+    if (url && typeof seedSheetCacheEntry === 'function' && Array.isArray(rows)) {
+      seedSheetCacheEntry(url, rows);
+    }
+  });
+}
+
+function homeParseCachesInWorker(loaders, bundlePayload) {
+  return new Promise(function (resolve, reject) {
+    var worker;
+    try {
+      worker = new Worker(HOME_PARSE_WORKER_URL);
+    } catch (err) {
+      reject(err);
+      return;
+    }
+    var reqId = String(Date.now()) + '-' + String(Math.random()).slice(2);
+    var jobs = homeBuildWorkerParseJobs(loaders, bundlePayload);
+    var timeout = setTimeout(function () {
+      try { worker.terminate(); } catch (_) {}
+      reject(new Error('home parse worker timeout'));
+    }, HOME_PARSE_WORKER_TIMEOUT_MS);
+    worker.onmessage = function (e) {
+      var data = e.data || {};
+      if (data.type !== 'done' || data.id !== reqId) return;
+      clearTimeout(timeout);
+      try { worker.terminate(); } catch (_) {}
+      resolve(data.caches || {});
+    };
+    worker.onerror = function (err) {
+      clearTimeout(timeout);
+      try { worker.terminate(); } catch (_) {}
+      reject(err);
+    };
+    worker.postMessage({ type: 'parse', id: reqId, jobs: jobs });
+  });
+}
+
+/** Parse every market tab before first table paint (worker when bundle RAM is warm). */
+async function homeParseAllHomeCaches() {
+  const loaders = homeAllCacheLoadersOrdered();
+  loaders.forEach(homeAnnotateLoaderSheetUrl);
+  const bundlePayload = homeCurrentBundlePayload();
+  if (_homeBundleWarmOk && bundlePayload && homeParseWorkerSupported()) {
+    try {
+      const parsed = await homeParseCachesInWorker(loaders, bundlePayload);
+      const out = homeMergeParsedIntoEmptyCaches(parsed, loaders);
+      homeSeedCachesAfterWorkerParse(out, loaders);
+      loaders.forEach(function (l) { homeMarkLoaderParsed(l.key); });
+      return out;
+    } catch (e) {
+      console.warn('Home worker parse failed, falling back to main thread', e);
+    }
+  }
+  if (_homeBundleWarmOk) {
+    return preloadHomeCaches({ bundlePreloaded: true });
+  }
+  const phase1 = await preloadHomeCachesPhase1({ bundlePreloaded: false });
+  return preloadHomeCachesPhase2(phase1, { bundlePreloaded: false });
+}
+
 /** Resolve a sheet URL when config.js may be an older cached build (missing new *_SHEET_URL globals). */
 function homeResolvedSheetUrl(preferred, tabName) {
   if (typeof preferred === 'string' && preferred.trim()) return preferred;
@@ -8803,6 +9013,7 @@ function getHomeCacheLoaders() {
     { key: 'toRows', load: function () { return homeSheetRowsCatch(TO_SHEET_URL); } },
   ];
   appendDynamicSheetCacheLoaders(_homeCacheLoaders);
+  _homeCacheLoaders.forEach(homeAnnotateLoaderSheetUrl);
   return _homeCacheLoaders;
 }
 
@@ -8875,47 +9086,9 @@ async function runHomeCacheLoaders(loaders, out, opts) {
   return out;
 }
 
-/** Parse priority tabs first; remaining tabs finish via `finish()` without blocking first paint. */
-async function preloadHomeCachesForBoot(opts) {
-  const out = homeEmptyCaches();
-  const geoId = await homeTryAwaitGeoForBoot();
-  let loaders = homeAllCacheLoadersOrdered();
-  if (geoId != null) {
-    loaders = homeReorderLoadersForGeo(loaders, homeGeoPriorityCountryIds(geoId));
-  }
-  const paintN = Math.min(HOME_BOOT_PAINT_LOADER_COUNT, loaders.length);
-  const quickN = Math.min(
-    Math.max(HOME_BOOT_QUICK_LOADER_COUNT, paintN),
-    loaders.length,
-  );
-  await runHomeCacheLoaders(loaders.slice(0, paintN), out, opts);
-  const midLoaders = loaders.slice(paintN, quickN);
-  const tailLoaders = loaders.slice(quickN);
-  return {
-    caches: out,
-    finish: function () {
-      const mid =
-        midLoaders.length > 0
-          ? runHomeCacheLoaders(midLoaders, out, opts)
-          : Promise.resolve();
-      return mid.then(function () {
-        if (!tailLoaders.length) return out;
-        return runHomeCacheLoaders(tailLoaders, out, opts).then(function () {
-          return out;
-        });
-      });
-    },
-  };
-}
-
 async function preloadHomeCachesPhase1(opts) {
   const out = homeEmptyCaches();
-  const geoId = await homeTryAwaitGeoForBoot();
-  let loaders = homeCacheLoadersPhase1();
-  if (geoId != null) {
-    loaders = homeReorderLoadersForGeo(loaders, homeGeoPriorityCountryIds(geoId));
-  }
-  await runHomeCacheLoaders(loaders, out, opts);
+  await runHomeCacheLoaders(homeCacheLoadersPhase1(), out, opts);
   return out;
 }
 
@@ -8966,25 +9139,6 @@ function scheduleHomeListEnrichIdle() {
   } else {
     setTimeout(run, 1500);
   }
-}
-
-function finishHomeWarmTailAfterBoot() {
-  const tail = _homeWarmTailPromise;
-  if (!tail) return;
-  _homeWarmTailPromise = null;
-  void tail
-    .then(async function () {
-      if (!_homeDataCache) return;
-      _homeDataCache.list = buildHomeStaticRegionsList();
-      bumpHomeDataVersion();
-      await ppxYieldToMain();
-      void renderAppHomeTbody();
-      scheduleHomeCarouselRender();
-      scheduleHomeListEnrichIdle();
-    })
-    .catch(function (e) {
-      console.warn('Home warm tail failed', e);
-    });
 }
 
 /** When the bundle API fails, still warm CDN/KV for priority markets. */
@@ -9061,20 +9215,20 @@ async function loadAndRenderAppHome() {
 
   void startHomeGeoDetection();
 
+  homeFillMainTableSkeleton(tbody);
+  if (statusEl) statusEl.textContent = 'Loading prices…';
+
   try {
     const list = buildHomeBootRegionsList();
-    /* Warm fetch may have started at parse time; quick bundle parse unblocks first paint. */
     const caches = await startHomeWarmFetch();
 
     _homeDataCache = { list: list, caches: caches };
     bumpHomeDataVersion();
+    tbody.removeAttribute('aria-busy');
+    if (statusEl) statusEl.textContent = '';
     void renderAppHomeTbody();
     scheduleHomeCarouselRender();
-    finishHomeWarmTailAfterBoot();
     scheduleHomeListEnrichIdle();
-    if (_homeGeoBoostPending || _homeGeoCountryId != null) {
-      void homeBoostGeoPriorityCachesIfNeeded();
-    }
     await ppxYieldToMain();
 
     try {
@@ -9092,6 +9246,7 @@ async function loadAndRenderAppHome() {
     _homeDataCache = null;
     bumpHomeDataVersion();
     hideHomeSearchSuggestions();
+    tbody.removeAttribute('aria-busy');
     tbody.innerHTML =
       '<tr><td colspan="4" class="app-home-td app-home-td--err">Could not load prices. Check connection and try again.</td></tr>';
     if (statusEl) statusEl.textContent = '';

@@ -14,6 +14,7 @@ const JS_PAIRS = [
   ['app-home-core.js', 'app-home-core.min.js'],
   ['config.js', 'config.min.js'],
   ['utils.js', 'utils.min.js'],
+  ['home-parse-worker.js', 'home-parse-worker.min.js'],
   ['app-settings.js', 'app-settings.min.js'],
 ];
 
