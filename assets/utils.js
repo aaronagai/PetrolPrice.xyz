@@ -1688,11 +1688,54 @@ function isHomeBundleServeable(json) {
   return filled / tabs.length >= 0.85;
 }
 
+/** Mirror `api/_lib/sheet-tab-resolve.js` for bundle tab alias preload keys. */
+var _PPX_LEGACY_DISPLAY_TAB = {
+  "côte d'ivoire": 'ivory_coast',
+  'democratic republic of the congo': 'drc',
+  'republic of the congo': 'republic_of_congo',
+};
+
+function ppxUnderscoreSheetTabName(tab) {
+  return String(tab || '')
+    .trim()
+    .toLowerCase()
+    .replace(/-/g, '_')
+    .replace(/\s+/g, '_');
+}
+
+function ppxSheetTabFetchCandidates(tab) {
+  const primary = String(tab || '').trim();
+  const slug = ppxUnderscoreSheetTabName(primary);
+  const legacyKey = primary.toLowerCase();
+  const legacyTab = _PPX_LEGACY_DISPLAY_TAB[legacyKey];
+  const out = [];
+  const seen = new Set();
+  for (const c of [legacyTab, primary, slug]) {
+    if (c && !seen.has(c)) {
+      seen.add(c);
+      out.push(c);
+    }
+  }
+  return out;
+}
+
 function preloadSheetText(url, text) {
   if (typeof url !== 'string' || !url) return;
   if (typeof text !== 'string') return;
   if (!isUsableSheetCsvText(text)) return;
   _sheetTextPreload.set(url, text);
+}
+
+function preloadSheetTextWithTabAliases(sheetId, tab, text) {
+  if (typeof sheetId !== 'string' || !sheetId || typeof tab !== 'string' || !tab) return;
+  ppxSheetTabFetchCandidates(tab).forEach(function (alias) {
+    const url =
+      'https://docs.google.com/spreadsheets/d/' +
+      sheetId +
+      '/gviz/tq?tqx=out:csv&sheet=' +
+      encodeURIComponent(alias);
+    preloadSheetText(url, text);
+  });
 }
 
 /** Read preloaded CSV without consuming the entry (for worker handoff). */
@@ -1735,12 +1778,7 @@ function ppxHydrateHomeBundleFromJson(json) {
       Object.keys(sheets).forEach(function (tab) {
         var text = sheets[tab];
         if (typeof text !== 'string') return;
-        var url =
-          'https://docs.google.com/spreadsheets/d/' +
-          sheetId +
-          '/gviz/tq?tqx=out:csv&sheet=' +
-          encodeURIComponent(tab);
-        preloadSheetText(url, text);
+        preloadSheetTextWithTabAliases(sheetId, tab, text);
         if (isUsableSheetCsvText(text)) preloadedTabs += 1;
       });
     }

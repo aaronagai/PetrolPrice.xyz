@@ -118,7 +118,7 @@ var _homeBundlePromise = null;
 /** Last successful `/api/home-bundle` JSON (for worker handoff). */
 var _homeLastBundleJson = null;
 /** Web Worker that parses all bundle CSV tabs before first table paint. */
-var HOME_PARSE_WORKER_URL = 'assets/home-parse-worker.min.js?v=home-sort-1';
+var HOME_PARSE_WORKER_URL = 'assets/home-parse-worker.min.js?v=home-sort-2';
 var HOME_PARSE_WORKER_TIMEOUT_MS = 90000;
 
 var _homeParsedLoaderKeys = null;
@@ -181,10 +181,14 @@ function homeApplyBundleJson(json) {
         Object.keys(sheets).forEach(function (tab) {
           const text = sheets[tab];
           if (typeof text !== 'string') return;
-          const url =
-            `https://docs.google.com/spreadsheets/d/${SHEET_ID_LOCAL}` +
-            `/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
-          preloadSheetText(url, text);
+          if (typeof preloadSheetTextWithTabAliases === 'function') {
+            preloadSheetTextWithTabAliases(SHEET_ID_LOCAL, tab, text);
+          } else {
+            const url =
+              `https://docs.google.com/spreadsheets/d/${SHEET_ID_LOCAL}` +
+              `/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
+            preloadSheetText(url, text);
+          }
           if (typeof isUsableSheetCsvText === 'function' && isUsableSheetCsvText(text)) {
             preloadedTabs += 1;
           }
@@ -299,7 +303,10 @@ function fetchHomeBundle() {
     } catch (_) {
       window.__ppxHomeBundleJson = undefined;
     }
-    if (homeApplyBundleJson(raw)) _homeBundleWarmOk = true;
+    if (homeApplyBundleJson(raw)) {
+      _homeBundleWarmOk = true;
+      if (raw.sheets) _homeLastBundleJson = { my: raw.my, sheets: raw.sheets };
+    }
   } catch (_) {}
 })();
 
@@ -8705,8 +8712,79 @@ function homeAnnotateLoaderSheetUrl(loader) {
   loader.sheetUrl = homeLegacySheetUrlForLoaderKey(loader.key) || '';
 }
 
-function homeBuildWorkerParseJobs(loaders, bundlePayload) {
+/** Mirror `api/_lib/sheet-tab-resolve.js` — bundle keys vs workbook slug tabs. */
+var HOME_LEGACY_DISPLAY_TAB = {
+  "côte d'ivoire": 'ivory_coast',
+  'democratic republic of the congo': 'drc',
+  'republic of the congo': 'republic_of_congo',
+};
+
+function homeUnderscoreSheetTabName(tab) {
+  return String(tab || '')
+    .trim()
+    .toLowerCase()
+    .replace(/-/g, '_')
+    .replace(/\s+/g, '_');
+}
+
+function homeSheetTabFetchCandidates(tab) {
+  const primary = String(tab || '').trim();
+  const slug = homeUnderscoreSheetTabName(primary);
+  const legacyKey = primary.toLowerCase();
+  const legacyTab = HOME_LEGACY_DISPLAY_TAB[legacyKey];
+  const out = [];
+  const seen = new Set();
+  for (const c of [legacyTab, primary, slug]) {
+    if (c && !seen.has(c)) {
+      seen.add(c);
+      out.push(c);
+    }
+  }
+  return out;
+}
+
+/** Resolve bundle CSV text when loader gviz tab differs from bundle object key. */
+function homeBundleKeysForGvizTab(gvizTab, sheets) {
+  const out = [];
+  const seen = new Set();
+  function add(k) {
+    if (k && !seen.has(k)) {
+      seen.add(k);
+      out.push(k);
+    }
+  }
+  homeSheetTabFetchCandidates(gvizTab).forEach(add);
+  if (sheets && typeof sheets === 'object') {
+    Object.keys(sheets).forEach(function (bk) {
+      if (homeSheetTabFetchCandidates(bk).indexOf(gvizTab) >= 0) add(bk);
+    });
+  }
+  return out;
+}
+
+function homeBundleCsvTextForLoader(loader, bundlePayload) {
   const sheets = bundlePayload && bundlePayload.sheets ? bundlePayload.sheets : null;
+  if (loader.key === 'myRows') {
+    return bundlePayload && typeof bundlePayload.my === 'string' ? bundlePayload.my : '';
+  }
+  const url = loader.sheetUrl || '';
+  if (!url) return '';
+  let text = typeof peekSheetPreloadText === 'function' ? peekSheetPreloadText(url) : '';
+  if (text) return text;
+  let gvizTab = '';
+  try {
+    gvizTab = new URL(url).searchParams.get('sheet') || '';
+  } catch (_) {}
+  if (!gvizTab || !sheets) return '';
+  const keys = homeBundleKeysForGvizTab(gvizTab, sheets);
+  for (let i = 0; i < keys.length; i++) {
+    const candidate = sheets[keys[i]];
+    if (typeof candidate === 'string' && candidate) return candidate;
+  }
+  return '';
+}
+
+function homeBuildWorkerParseJobs(loaders, bundlePayload) {
   const jobs = [];
   (loaders || []).forEach(function (loader) {
     if (!loader || !loader.key) return;
@@ -8720,14 +8798,7 @@ function homeBuildWorkerParseJobs(loaders, bundlePayload) {
     }
     const url = loader.sheetUrl || '';
     if (!url) return;
-    let text = typeof peekSheetPreloadText === 'function' ? peekSheetPreloadText(url) : '';
-    if (!text && sheets) {
-      let tab = '';
-      try {
-        tab = new URL(url).searchParams.get('sheet') || '';
-      } catch (_) {}
-      if (tab && typeof sheets[tab] === 'string') text = sheets[tab];
-    }
+    const text = homeBundleCsvTextForLoader(loader, bundlePayload);
     jobs.push({ key: loader.key, url: url, text: text });
   });
   return jobs;
