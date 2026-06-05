@@ -712,6 +712,40 @@ function normalizeNewZealandSheetRows(rows) {
   return out.length ? out : rows;
 }
 
+/** Poland tab still publishes EUR/L (~1.5); convert to PLN/L using config USD_RATES cross-rate. */
+function polandSheetEurToPlnMultiplier() {
+  const eur =
+    typeof USD_RATES !== 'undefined' && Number.isFinite(USD_RATES.EUR) && USD_RATES.EUR > 0
+      ? USD_RATES.EUR
+      : 0.86;
+  const pln =
+    typeof USD_RATES !== 'undefined' && Number.isFinite(USD_RATES.PLN) && USD_RATES.PLN > 0
+      ? USD_RATES.PLN
+      : 0.2745761;
+  return eur / pln;
+}
+
+function normalizePolandSheetRows(rows) {
+  if (!rows || !rows.length) return rows;
+  const mult = polandSheetEurToPlnMultiplier();
+  const keys = ['regular', 'premium', 'diesel', 'ron92', 'ron95', 'ron98', 'midgrade'];
+  const out = [];
+  for (const r of rows) {
+    if (!r || typeof r !== 'object') continue;
+    /** @type {Record<string, unknown>} */
+    const row = { ...r };
+    let hit = false;
+    for (const k of keys) {
+      const v = asNumSheetCell(row[k]);
+      if (v == null || !Number.isFinite(v)) continue;
+      row[k] = v * mult;
+      hit = true;
+    }
+    if (hit) out.push(row);
+  }
+  return out.length ? out : rows;
+}
+
 function normalizeUsaSheetRows(rows) {
   if (!rows || !rows.length) return [];
   const gal =
@@ -1492,6 +1526,17 @@ function normalizeCurrencySheetMultiplier(ccy, v) {
     'TJS',
     'TMT',
     'AUD',
+    /* Nordic / CEE: sheets often quote local currency per 1 USD (e.g. ~400 HUF/$, ~26 CZK/$). */
+    'DKK',
+    'SEK',
+    'NOK',
+    'CZK',
+    'HUF',
+    'PLN',
+    'RON',
+    'BGN',
+    'HRK',
+    'ISK',
   ]);
   if (!invertIfPerUsd.has(ccy)) return v;
   if (v >= 1) v = 1 / v;
@@ -1653,6 +1698,47 @@ function preloadSheetText(url, text) {
 function preloadMyFuelJson(text) {
   if (typeof text !== 'string' || text.trim().length <= 20) return;
   _myJsonPreload = text;
+}
+
+/**
+ * Hydrate RAM preload caches from a `/api/home-bundle` JSON payload.
+ * Called from the head inline fetch (as soon as utils.js loads) so CSV text is
+ * ready before app-home-core.min.js finishes downloading/parsing.
+ */
+function ppxHydrateHomeBundleFromJson(json) {
+  if (!json || typeof json !== 'object') return false;
+  var preloadedTabs = 0;
+  try {
+    if (typeof json.my === 'string' && json.my) preloadMyFuelJson(json.my);
+    var sheets = json.sheets || {};
+    var sheetId = typeof SHEET_ID === 'string' ? SHEET_ID : '';
+    if (sheetId) {
+      Object.keys(sheets).forEach(function (tab) {
+        var text = sheets[tab];
+        if (typeof text !== 'string') return;
+        var url =
+          'https://docs.google.com/spreadsheets/d/' +
+          sheetId +
+          '/gviz/tq?tqx=out:csv&sheet=' +
+          encodeURIComponent(tab);
+        preloadSheetText(url, text);
+        if (isUsableSheetCsvText(text)) preloadedTabs += 1;
+      });
+    }
+    if (typeof window !== 'undefined') {
+      window.__ppxHomeBundlePrehydrated = preloadedTabs >= 12;
+    }
+    return preloadedTabs >= 12;
+  } catch (_) {
+    return false;
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.ppxHydrateHomeBundleFromJson = ppxHydrateHomeBundleFromJson;
+  try {
+    if (window.__ppxHomeBundleJson) ppxHydrateHomeBundleFromJson(window.__ppxHomeBundleJson);
+  } catch (_) {}
 }
 
 async function ensureMalaysiaRows() {
@@ -2558,6 +2644,9 @@ async function ensureSheetRows(url) {
     }
     if (url.includes('sheet=Pakistan')) {
       rows = normalizePakistanSheetRows(rows);
+    }
+    if (url.includes('sheet=Poland')) {
+      rows = normalizePolandSheetRows(rows);
     }
     if (
       url.includes('sheet=Bangladesh') ||

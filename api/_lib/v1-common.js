@@ -738,6 +738,23 @@ function normalizeNewZealandV1Rows(rows) {
   return normalizeAustraliaV1Rows(rows);
 }
 
+/** Poland tab still EUR/L (~1.5); convert to PLN/L (matches client `normalizePolandSheetRows`). */
+function normalizePolandV1Rows(rows) {
+  const EUR_USD = 0.86;
+  const PLN_USD = 0.2745761;
+  const mult = EUR_USD / PLN_USD;
+  const keys = ['regular', 'premium', 'diesel', 'ron92', 'ron95', 'ron98', 'midgrade'];
+  return (rows || []).map((r) => {
+    if (!r || typeof r !== 'object') return r;
+    const out = { ...r };
+    for (const k of keys) {
+      const v = asNumCell(out[k]);
+      if (v != null && Number.isFinite(v)) out[k] = v * mult;
+    }
+    return out;
+  });
+}
+
 /** Forward-fill date + provider on SG/HK provider sheets. Fuel remap runs separately. */
 function normalizeSingaporeHongKongProviderRows(rows) {
   if (!rows || !rows.length) return rows;
@@ -853,6 +870,9 @@ async function fetchCountrySnapshot(country, originUrl) {
         rows = normalizeSingaporeHongKongProviderRows(rows);
       }
       rows = applySheetFuelColumnRemap(rows, sheetGvizUrl, asNumCell);
+      if (country.iso2 === 'PL') {
+        rows = normalizePolandV1Rows(rows);
+      }
       if (country.iso2 === 'US') {
         rows = normalizeUsaV1Rows(rows);
       }

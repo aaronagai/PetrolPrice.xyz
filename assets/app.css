@@ -1243,7 +1243,8 @@
         margin-left: auto;
       }
     }
-    .app-home-fuel-tabs .app-home-country-dropdown{
+    .app-home-fuel-tabs .app-home-country-dropdown,
+    .app-home-fuel-tabs .app-home-period-dropdown{
       flex: 0 0 auto;
       width: auto;
       max-width: none;
@@ -1404,6 +1405,56 @@
       color: var(--muted);
     }
     .app-home-country-tabs-trigger:hover .app-home-country-tabs-trigger-chevron{
+      color: var(--text);
+    }
+    .app-home-period-trigger.app-home-period-tabs-trigger{
+      position: relative;
+      flex: 0 0 auto;
+      align-self: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: auto;
+      min-width: 0;
+      min-height: 36px;
+      height: 36px;
+      margin: 0 0 0 2px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: var(--ppx-dsh-fs-toolbar);
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-home-period-tabs-trigger:hover{
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+      color: var(--text);
+    }
+    .app-home-period-tabs-trigger:focus-visible{
+      outline: 2px solid rgba(255, 106, 0, 0.45);
+      outline-offset: 2px;
+    }
+    .app-home-period-trigger-label{
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      color: var(--metric-k);
+      font-size: var(--ppx-dsh-fs-toolbar);
+      font-weight: 600;
+      line-height: 1;
+    }
+    .app-home-period-tabs-trigger-chevron{
+      display: block;
+      flex-shrink: 0;
+      color: var(--muted);
+    }
+    .app-home-period-tabs-trigger:hover .app-home-period-tabs-trigger-chevron{
       color: var(--text);
     }
     .app-home-country-tabs-trigger--filtered{
@@ -1644,6 +1695,41 @@
         min(92dvh, calc(100dvh - var(--home-sheet-top-chrome) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)))
       );
       max-height: calc(100dvh - var(--home-sheet-top-chrome) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    }
+    /* Country filter sheet exit: slide down + fade (matches detail sheet timing). */
+    .app-home-country-sheet .app-home-bottom-sheet-backdrop{
+      opacity: 1;
+      transition: opacity 180ms ease;
+    }
+    .app-home-country-sheet.is-closing .app-home-bottom-sheet-backdrop{
+      opacity: 0;
+    }
+    .app-home-country-sheet .app-home-country-sheet-panel.app-home-bottom-sheet-panel:not(.is-sheet-dragging){
+      transform: translateY(0);
+      opacity: 1;
+      will-change: transform, opacity;
+      transition:
+        transform 240ms cubic-bezier(0.32, 0.72, 0, 1),
+        opacity 180ms ease;
+    }
+    .app-home-country-sheet.is-closing{
+      pointer-events: none;
+    }
+    .app-home-country-sheet.is-closing .app-home-country-sheet-panel.app-home-bottom-sheet-panel{
+      transform: translateY(24px);
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: reduce){
+      .app-home-country-sheet .app-home-bottom-sheet-backdrop{
+        transition: none;
+      }
+      .app-home-country-sheet .app-home-country-sheet-panel.app-home-bottom-sheet-panel:not(.is-sheet-dragging){
+        transition: none;
+      }
+      .app-home-country-sheet.is-closing .app-home-country-sheet-panel.app-home-bottom-sheet-panel{
+        transform: none;
+        opacity: 1;
+      }
     }
     .app-home-fuel-option{
       display: flex;
@@ -2699,6 +2785,26 @@
     .app-home-th--sortable.app-home-th--price .app-home-col-head-btn{
       text-align: right;
     }
+    .app-home-th--sortable.app-home-th--chg .app-home-col-head-btn{
+      text-align: right;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px;
+    }
+    .app-home-th--sortable[aria-sort="ascending"] .app-home-col-head-btn::after,
+    .app-home-th--sortable[aria-sort="descending"] .app-home-col-head-btn::after{
+      font-size: 0.72em;
+      line-height: 1;
+      opacity: 0.72;
+      font-weight: 700;
+    }
+    .app-home-th--sortable[aria-sort="ascending"] .app-home-col-head-btn::after{
+      content: '↑';
+    }
+    .app-home-th--sortable[aria-sort="descending"] .app-home-col-head-btn::after{
+      content: '↓';
+    }
     .app-home-col-head-btn:hover{
       color: var(--text);
     }
@@ -3050,6 +3156,10 @@
         height: 44px;
       }
       .app-home-country-trigger.app-home-country-tabs-trigger{
+        min-height: 44px;
+        height: 44px;
+      }
+      .app-home-period-trigger.app-home-period-tabs-trigger{
         min-height: 44px;
         height: 44px;
       }

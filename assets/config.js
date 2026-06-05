@@ -161,19 +161,19 @@ const FJ_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq
 const WS_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Samoa`;
 /** Tonga — tab `Tonga` (`date`, `regular`, `diesel`; TOP/L). ISO 776. */
 const TO_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Tonga`;
-/** Denmark — tab `Denmark` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 208. */
+/** Denmark — tab `Denmark` (`date`, `regular`, `premium`, `diesel`; DKK/L). ISO 208. */
 const DK_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Denmark`;
 /** Norway — tab `Norway` (`date`, `regular`, `premium`, `diesel`; NOK/L). ISO 578. */
 const NO_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Norway`;
-/** Sweden — tab `Sweden` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 752. */
+/** Sweden — tab `Sweden` (`date`, `regular`, `premium`, `diesel`; SEK/L). ISO 752. */
 const SE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Sweden`;
 /** Finland — tab `Finland` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 246. */
 const FI_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Finland`;
-/** Poland — tab `Poland` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 616. */
+/** Poland — tab `Poland` (`date`, `regular`, `premium`, `diesel`; EUR/L in sheet → PLN/L in utils). ISO 616. */
 const PL_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Poland`;
-/** Czechia — tab `Czechia` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 203. */
+/** Czechia — tab `Czechia` (`date`, `regular`, `premium`, `diesel`; CZK/L). ISO 203. */
 const CZ_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Czechia`;
-/** Hungary — tab `Hungary` (`date`, `regular`, `premium`, `diesel`; EUR/L). ISO 348. */
+/** Hungary — tab `Hungary` (`date`, `regular`, `premium`, `diesel`; HUF/L). ISO 348. */
 const HU_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Hungary`;
 /** US retail sheet prices are per gallon; divide by this to store USD/L for the app. */
 const US_GALLON_LITERS = 3.785411784;
@@ -655,14 +655,8 @@ const COUNTRY_CURRENCY_BY_ID = Object.freeze({
   894: 'ZMW',
 });
 
-/** Sheet tab stores EUR/L; dashboard converts to local currency for display. */
-const COUNTRY_SHEET_PRICE_CCY = Object.freeze({
-  203: 'EUR',
-  208: 'EUR',
-  348: 'EUR',
-  616: 'EUR',
-  752: 'EUR',
-});
+/** Sheet tab unit when it differs from COUNTRY_CURRENCY_BY_ID (empty — Poland converted at parse). */
+const COUNTRY_SHEET_PRICE_CCY = Object.freeze({});
 
 const OVERVIEW_SHEET_TAB = 'overview';
 const OVERVIEW_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(OVERVIEW_SHEET_TAB)}`;
@@ -783,19 +777,19 @@ const COUNTRIES = {
   882: { name: 'Samoa' },
   /** Tonga — tab `Tonga` (TOP/L). ISO numeric 776. */
   776: { name: 'Tonga' },
-  /** Denmark — tab `Denmark` (EUR/L). ISO numeric 208. */
+  /** Denmark — tab `Denmark` (DKK/L). ISO numeric 208. */
   208: { name: 'Denmark' },
   /** Norway — tab `Norway` (NOK/L). ISO numeric 578. */
   578: { name: 'Norway' },
-  /** Sweden — tab `Sweden` (EUR/L). ISO numeric 752. */
+  /** Sweden — tab `Sweden` (SEK/L). ISO numeric 752. */
   752: { name: 'Sweden' },
   /** Finland — tab `Finland` (EUR/L). ISO numeric 246. */
   246: { name: 'Finland' },
-  /** Poland — tab `Poland` (EUR/L). ISO numeric 616. */
+  /** Poland — tab `Poland` (PLN/L after EUR→PLN normalize). ISO numeric 616. */
   616: { name: 'Poland' },
-  /** Czechia — tab `Czechia` (EUR/L). ISO numeric 203. */
+  /** Czechia — tab `Czechia` (CZK/L). ISO numeric 203. */
   203: { name: 'Czechia' },
-  /** Hungary — tab `Hungary` (EUR/L). ISO numeric 348. */
+  /** Hungary — tab `Hungary` (HUF/L). ISO numeric 348. */
   348: { name: 'Hungary' },
   116: { name: 'Cambodia' },
   418: { name: 'Laos' },

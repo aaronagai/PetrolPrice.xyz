@@ -54,17 +54,24 @@
       })
         .then(function (res) { return res.ok ? res.json() : null; })
         .then(function (json) {
-          if (json && !json.error) window.__ppxHomeBundleJson = json;
+          if (json && !json.error) {
+            window.__ppxHomeBundleJson = json;
+            if (typeof window.ppxHydrateHomeBundleFromJson === 'function') {
+              window.ppxHydrateHomeBundleFromJson(json);
+            }
+          }
           return json;
         })
         .catch(function () { return null; });
       window.__ppxDashboardBundleFetch = window.__ppxHomeBundleFetch;
     })();
   </script>
-  <link rel="preload" href="/assets/app-home-core.min.js?v=home-boot-fast-1" as="script" />
+  <link rel="preload" href="/assets/config.min.js?v=markets-eu-nordic-ce-7" as="script" />
+  <link rel="preload" href="/assets/utils.min.js?v=markets-eu-nordic-ce-7" as="script" />
+  <link rel="preload" href="/assets/app-home-core.min.js?v=home-period-pill-1" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=268" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=391" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=395" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -295,7 +302,7 @@
     .app-home-th--price { width: 24%; text-align: right; }
     .app-home-th--chg { width: 32%; text-align: right; padding-right: 6px; }
     .app-home-col-head-btn,
-    .app-home-period-btn {
+    .app-home-period-trigger {
       margin: 0;
       padding: 0;
       border: none;
@@ -304,7 +311,27 @@
       color: inherit;
       cursor: pointer;
     }
-    .app-home-period-btn { padding: 3px 6px; min-height: 28px; }
+    .app-home-period-trigger.app-home-period-tabs-trigger {
+      width: auto;
+      min-width: 0;
+      height: 36px;
+      min-height: 36px;
+      padding: 0 10px;
+      gap: 6px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .app-home-period-trigger-label {
+      display: inline-flex;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .app-home-period-tabs-trigger-chevron {
+      display: block;
+      flex-shrink: 0;
+      width: 14px;
+      height: 14px;
+    }
     .app-home-flag {
       flex-shrink: 0;
       width: var(--ppx-dsh-flag-size);
@@ -440,8 +467,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=391" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=391" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=395" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=395" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.addEventListener('load', function () {
@@ -632,6 +659,22 @@
                     </svg>
                   </button>
                 </div>
+                <div class="app-home-period-dropdown" id="app-home-period" data-period="m">
+                  <button
+                    type="button"
+                    id="app-home-period-trigger"
+                    class="app-home-period-trigger app-home-period-tabs-trigger"
+                    aria-haspopup="dialog"
+                    aria-controls="app-home-period-sheet"
+                    aria-expanded="false"
+                    aria-label="Change percent timeframe, currently 1 month"
+                  >
+                    <span class="app-home-period-trigger-label" aria-hidden="true">%</span>
+                    <svg class="app-home-period-tabs-trigger-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                </div>
               </div>
             </nav>
           </div>
@@ -669,25 +712,18 @@
                 </button>
               </th>
               <th
-                class="app-home-th app-home-th--chg app-home-th--period"
+                class="app-home-th app-home-th--chg app-home-th--sortable"
                 id="app-home-th-period-col"
                 scope="col"
               >
-                <div class="app-home-period-head">
-                  <div class="app-home-period-dropdown" id="app-home-period" data-period="m">
-                    <button
-                      type="button"
-                      id="app-home-period-trigger"
-                      class="app-home-period-btn"
-                      aria-haspopup="dialog"
-                      aria-controls="app-home-period-sheet"
-                      aria-expanded="false"
-                      aria-label="Timeframe for percent change"
-                    >
-                      1M %
-                    </button>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  class="app-home-col-head-btn"
+                  id="app-home-th-change"
+                  aria-label="Sort by percent change, high to low or low to high"
+                >
+                  <span id="app-home-th-change-label">1M %</span>
+                </button>
               </th>
             </tr>
           </thead>
@@ -1153,7 +1189,7 @@
   </script>
   <script defer src="assets/config.min.js?v=markets-eu-nordic-ce-7"></script>
   <script defer src="assets/utils.min.js?v=markets-eu-nordic-ce-7"></script>
-  <script defer src="assets/app-home-core.min.js?v=home-boot-fast-1"></script>
+  <script defer src="assets/app-home-core.min.js?v=home-period-pill-1"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
       var s = document.createElement('script');

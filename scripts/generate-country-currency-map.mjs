@@ -33,14 +33,8 @@ const DISPLAY_CCY_OVERRIDE_BY_ISO2 = {
   HU: 'HUF',
 };
 
-/** Google Sheet tabs store prices in EUR/L (numeric ids — not all are in COUNTRY_ISO2_BY_ID). */
-const SHEET_PRICE_STORED_AS_EUR_BY_ID = {
-  208: 'EUR', // Denmark
-  752: 'EUR', // Sweden
-  616: 'EUR', // Poland
-  203: 'EUR', // Czechia
-  348: 'EUR', // Hungary
-};
+/** Sheet tab unit when it differs from display (Poland EUR→PLN handled in utils.normalizePolandSheetRows). */
+const SHEET_PRICE_STORED_AS_EUR_BY_ID = {};
 
 /** Legacy display currencies for markets predating COUNTRY_ISO2_BY_ID (eurozone EUR kept). */
 const LEGACY_CURRENCY_BY_ID = {

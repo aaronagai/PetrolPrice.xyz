@@ -117,8 +117,17 @@ var _homeBundleWarmOk = false;
 var _homeBundlePromise = null;
 /** Resolves when boot quick-parse tail (remaining bundle tabs) finishes. */
 var _homeWarmTailPromise = null;
-/** Parse this many sheet tabs before first table paint when bundle is in RAM. */
+/** Parse this many loaders before first table paint (bundle RAM path). */
+var HOME_BOOT_PAINT_LOADER_COUNT = 24;
+/** After first paint, warm through this many loaders before long-tail tail. */
 var HOME_BOOT_QUICK_LOADER_COUNT = 40;
+/** Brief wait for IP geo before reordering the first paint parse queue (ms). */
+var HOME_GEO_BOOT_WAIT_MS = 400;
+/** Max countries (self + neighbors) to bump ahead in the parse queue. */
+var HOME_GEO_PRIORITY_COUNTRY_CAP = 10;
+
+var _homeParsedLoaderKeys = null;
+var _homeGeoBoostPending = false;
 
 /** Hard-coded xxRows loaders (pre–workbook-catalog markets). */
 var HOME_PHASE1_LEGACY_LOADER_KEYS = Object.freeze([
@@ -295,6 +304,9 @@ function fetchHomeBundle() {
 
 /** Start sheet + currency fetches as soon as home-core parses (before DOMContentLoaded boot). */
 function startHomeWarmFetch() {
+  try {
+    startHomeGeoDetection();
+  } catch (_) {}
   if (!_homeWarmPromise) {
     var hot = false;
     try {
@@ -350,6 +362,8 @@ function invalidateHomeWarmFetch() {
   _homeBundleWarmOk = false;
   _homeWarmTailPromise = null;
   _homeBundlePromise = null;
+  _homeParsedLoaderKeys = null;
+  _homeGeoBoostPending = false;
   if (typeof window !== 'undefined') {
     try {
       delete window.__ppxHomeBundleFetch;
@@ -1280,6 +1294,30 @@ const HOME_FUEL_KEYS = new Set(['all', 'entry', 'mid', 'premium', 'diesel']);
 const HOME_DEFAULT_FUEL_PRESETS = Object.freeze(['mid']);
 const HOME_DEFAULT_PERIOD_KEY = 'm';
 
+/** True when this document load is a browser reload (F5 / refresh), not first navigation. */
+function homePageLoadIsReload() {
+  try {
+    const nav = performance.getEntriesByType('navigation')[0];
+    if (nav && nav.type === 'reload') return true;
+  } catch (_) {}
+  try {
+    if (performance.navigation && performance.navigation.type === 1) return true;
+  } catch (_) {}
+  return false;
+}
+
+/** Drop persisted dashboard toolbar filters (country, fuel, period, sort). */
+function clearHomeStoredFilterPrefs() {
+  try {
+    localStorage.removeItem('app_home_countries');
+    localStorage.removeItem('app_home_country');
+    localStorage.removeItem('app_home_fuels');
+    localStorage.removeItem('app_home_fuel');
+    localStorage.removeItem('app_home_period');
+    localStorage.removeItem('app_home_sort');
+  } catch (_) {}
+}
+
 /** Sheet/API keys that are RON95-class (or HK “premium petrol” / AU P95) — not Entry (87–92) on the dashboard. */
 const HOME_ENTRY_EXCLUDED_PRICE_KEYS = new Set([
   'ron95',
@@ -1368,12 +1406,55 @@ function homeClosePeriodSheetIfOpen() {
 function homeCloseCountrySheetIfOpen() {
   const countryS = document.getElementById('app-home-country-sheet');
   const countryT = document.getElementById('app-home-country-trigger');
-  if (countryS && !countryS.hidden) {
-    countryS.hidden = true;
+  if (!countryS || countryS.hidden) return;
+  if (countryS.classList.contains('is-closing')) return;
+
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const panel = countryS.querySelector('.app-home-country-sheet-panel');
+
+  const finalize = function () {
+    try {
+      countryS.classList.remove('is-closing');
+      countryS.hidden = true;
+      countryS.setAttribute('aria-hidden', 'true');
+      if (countryT) countryT.setAttribute('aria-expanded', 'false');
+      if (panel) {
+        panel.classList.remove('is-sheet-dragging');
+        panel.style.transition = '';
+        panel.style.transform = '';
+        panel.style.animation = '';
+      }
+      resetHomeCountrySheetSearch();
+      homeSheetsSyncBodyScroll();
+    } catch (_) {}
+  };
+
+  if (prefersReducedMotion || !panel) {
+    finalize();
+  } else {
+    countryS.classList.add('is-closing');
     countryS.setAttribute('aria-hidden', 'true');
     if (countryT) countryT.setAttribute('aria-expanded', 'false');
-    resetHomeCountrySheetSearch();
     homeSheetsSyncBodyScroll();
+
+    let done = false;
+    const cleanup = function () {
+      if (done) return;
+      done = true;
+      panel.removeEventListener('transitionend', onEnd);
+      finalize();
+    };
+    const onEnd = function (ev) {
+      if (!ev || ev.target !== panel) return;
+      if (ev.propertyName && ev.propertyName !== 'transform' && ev.propertyName !== 'opacity') return;
+      cleanup();
+    };
+    panel.addEventListener('transitionend', onEnd);
+    setTimeout(cleanup, 420);
   }
 }
 
@@ -1382,6 +1463,7 @@ function homeOpenCountrySheet() {
   const trigger = document.getElementById('app-home-country-trigger');
   if (!sheet) return;
   closeAllHomeBottomSheets('app-home-country-sheet');
+  sheet.classList.remove('is-closing');
   sheet.hidden = false;
   sheet.setAttribute('aria-hidden', 'false');
   if (trigger) trigger.setAttribute('aria-expanded', 'true');
@@ -4076,6 +4158,23 @@ function homePeriodLabel(key) {
   return '1W %';
 }
 
+function homePeriodAriaLabel(key) {
+  if (key === 'm') return 'Change percent timeframe, currently 1 month';
+  if (key === '3m') return 'Change percent timeframe, currently 3 months';
+  if (key === 'ytd') return 'Change percent timeframe, currently year to date';
+  if (key === 'y') return 'Change percent timeframe, currently 1 year';
+  return 'Change percent timeframe, currently 1 week';
+}
+
+/** Toolbar pill stays "%" + chevron; aria-label + table header carry the active period. */
+function syncHomePeriodLabels(key) {
+  const label = homePeriodLabel(key);
+  const trigger = document.getElementById('app-home-period-trigger');
+  if (trigger) trigger.setAttribute('aria-label', homePeriodAriaLabel(key));
+  const thLabel = document.getElementById('app-home-th-change-label');
+  if (thLabel) thLabel.textContent = label;
+}
+
 /** Read period key from the dropdown root (avoid `data-value` + `dataset.value` — unreliable in some browsers). */
 function getHomePeriodFromDom(wrap) {
   if (!wrap) return null;
@@ -4122,29 +4221,20 @@ function wireAppHomePeriodSelect() {
   if (!wrap || !trigger || !menu || !sheet || !backdrop || _homePeriodBound) return;
   _homePeriodBound = true;
 
-  /**
-   * @param {string} k period key
-   * @param {boolean} [fromSheet] when true (user picked in the sheet), sort by change % for that period
-   */
-  function applyPeriod(k, fromSheet) {
+  /** @param {string} k period key */
+  function applyPeriod(k) {
     wrap.setAttribute('data-period', k);
     try {
       wrap.removeAttribute('data-value');
     } catch (_) {}
-    trigger.textContent = homePeriodLabel(k);
+    syncHomePeriodLabels(k);
     persistHomePeriod(k);
     syncHomePeriodSheetSelection(k);
-    if (fromSheet) {
-      const cur = getHomeSortMode();
-      const mode = cur === 'change_low' ? 'change_low' : 'change_high';
-      applyHomeSort(mode);
-    } else if (_homeDataCache) {
-      renderAppHomeTbody();
-    }
+    if (_homeDataCache) renderAppHomeTbody();
   }
 
   function syncFromStorage() {
-    applyPeriod(readStoredHomePeriod(), false);
+    applyPeriod(readStoredHomePeriod());
   }
 
   function openMenu() {
@@ -4190,7 +4280,7 @@ function wireAppHomePeriodSelect() {
       const raw = btn.getAttribute('data-period') || btn.getAttribute('data-value');
       const v = raw != null ? String(raw).trim() : '';
       if (v !== 'w' && v !== 'm' && v !== '3m' && v !== 'ytd' && v !== 'y') return;
-      applyPeriod(v, true);
+      applyPeriod(v);
       closeMenu();
       try {
         trigger.focus();
@@ -4211,7 +4301,8 @@ function wireAppHomePeriodSelect() {
 function wireAppHomeColumnHeaders() {
   const regionBtn = document.getElementById('app-home-th-region');
   const priceBtn = document.getElementById('app-home-th-price');
-  if (!regionBtn || !priceBtn || _homeColumnHeadersBound) return;
+  const changeBtn = document.getElementById('app-home-th-change');
+  if (!regionBtn || !priceBtn || !changeBtn || _homeColumnHeadersBound) return;
   _homeColumnHeadersBound = true;
 
   regionBtn.addEventListener('click', function (e) {
@@ -4227,6 +4318,14 @@ function wireAppHomeColumnHeaders() {
     closeAllHomeBottomSheets();
     const cur = getHomeSortMode();
     const next = cur === 'price_high' ? 'price_low' : 'price_high';
+    applyHomeSort(next);
+  });
+
+  changeBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    closeAllHomeBottomSheets();
+    const cur = getHomeSortMode();
+    const next = cur === 'change_high' ? 'change_low' : 'change_high';
     applyHomeSort(next);
   });
 }
@@ -4350,6 +4449,16 @@ function persistHomeCountryIds(ids) {
   } catch (_) {}
 }
 
+/** Dashboard country filter is single-select: [] = all, or one selectable id. */
+function normalizeHomeCountryFilterIds(ids) {
+  const arr = Array.isArray(ids) ? ids : [];
+  const cleaned = arr
+    .map((x) => +x)
+    .filter((id) => Number.isFinite(id) && isHomeSelectableCountryId(id));
+  const uniq = Array.from(new Set(cleaned));
+  return uniq.length ? [uniq[0]] : [];
+}
+
 function hasUserSetHomeCountryFilter() {
   try {
     if (localStorage.getItem('app_home_countries') != null) return true;
@@ -4367,11 +4476,7 @@ function applyHomeCountryFilterIds(ids, opts) {
   if (!wrap || !labelEl) return;
   const GLOBE_SVG =
     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
-  const arr = Array.isArray(ids) ? ids : [];
-  const cleaned = arr
-    .map((x) => +x)
-    .filter((id) => Number.isFinite(id) && isHomeSelectableCountryId(id));
-  const uniq = Array.from(new Set(cleaned));
+  const uniq = normalizeHomeCountryFilterIds(ids);
   if (!uniq.length) {
     wrap.setAttribute('data-countries', '');
     labelEl.textContent = 'All countries';
@@ -4386,18 +4491,18 @@ function applyHomeCountryFilterIds(ids, opts) {
     if (persist) persistHomeCountryIds([]);
     syncHomeCountrySheetSelection([]);
   } else {
-    wrap.setAttribute('data-countries', uniq.join(','));
+    wrap.setAttribute('data-countries', String(uniq[0]));
     const labelText =
-      uniq.length === 1 && typeof COUNTRIES !== 'undefined' && COUNTRIES[uniq[0]]
+      typeof COUNTRIES !== 'undefined' && COUNTRIES[uniq[0]]
         ? COUNTRIES[uniq[0]].name
-        : `${uniq.length} countries`;
+        : 'Country';
     labelEl.textContent = labelText;
     if (trigger) {
       trigger.classList.add('app-home-country-tabs-trigger--filtered');
       trigger.setAttribute('aria-label', 'Filter by country, ' + labelText);
     }
     if (iconEl) {
-      const iso2 = uniq.length === 1 ? homeFlagIso2ForCountryId(uniq[0]) : null;
+      const iso2 = homeFlagIso2ForCountryId(uniq[0]);
       if (iso2) {
         iconEl.innerHTML = '';
         iconEl.className = 'app-home-country-trigger-icon fi fi-' + iso2;
@@ -4424,11 +4529,11 @@ function getHomeCountryFilterIds() {
         .split(',')
         .map((s) => +String(s).trim())
         .filter((id) => Number.isFinite(id) && isHomeSelectableCountryId(id));
-      return Array.from(new Set(ids));
+      return normalizeHomeCountryFilterIds(ids);
     }
   }
   const stored = readStoredHomeCountryIds();
-  if (stored != null) return stored;
+  if (stored != null) return normalizeHomeCountryFilterIds(stored);
   /* Back-compat: migrate legacy single-country selection if present. */
   const legacy = readStoredHomeCountryId();
   if (legacy == null) return null;
@@ -4570,6 +4675,7 @@ function startHomeGeoDetection() {
       try {
         renderHomeNearYouCard();
         populateAppHomeCountryMenu();
+        void homeBoostGeoPriorityCachesIfNeeded();
       } catch (_) {}
     });
   }
@@ -4770,12 +4876,17 @@ function wireAppHomeCountryFilter() {
       applyHomeCountryFilterIds([], { persist: false });
       return;
     }
-    applyCountries(storedIds == null ? (legacyId != null ? [legacyId] : []) : storedIds);
+    applyCountries(
+      normalizeHomeCountryFilterIds(
+        storedIds == null ? (legacyId != null ? [legacyId] : []) : storedIds,
+      ),
+    );
   }
 
   function openMenu() {
     ensureAppHomeCountryMenuPopulated();
     closeAllHomeBottomSheets('app-home-country-sheet');
+    sheet.classList.remove('is-closing');
     sheet.hidden = false;
     sheet.setAttribute('aria-hidden', 'false');
     trigger.setAttribute('aria-expanded', 'true');
@@ -4794,11 +4905,7 @@ function wireAppHomeCountryFilter() {
   }
 
   function closeMenu() {
-    sheet.hidden = true;
-    sheet.setAttribute('aria-hidden', 'true');
-    trigger.setAttribute('aria-expanded', 'false');
-    resetHomeCountrySheetSearch();
-    homeSheetsSyncBodyScroll();
+    homeCloseCountrySheetIfOpen();
   }
 
   function toggleMenu() {
@@ -4863,11 +4970,7 @@ function wireAppHomeCountryFilter() {
     }
     const id = +v;
     if (!Number.isFinite(id) || !isHomeSelectableCountryId(id)) return;
-    const cur = getHomeCountryFilterIds() || [];
-    const set = new Set(cur.map((x) => +x));
-    if (set.has(id)) set.delete(id);
-    else set.add(id);
-    applyCountries(Array.from(set));
+    applyCountries([id]);
     closeMenu();
     try {
       trigger.focus();
@@ -5140,29 +5243,29 @@ function getHomeSortMode() {
 function syncHomeColumnHeaderSortState(mode) {
   const thRegion = document.getElementById('app-home-th-region-col');
   const thPrice = document.getElementById('app-home-th-price-col');
-  const thPeriod = document.getElementById('app-home-th-period-col');
+  const thChange = document.getElementById('app-home-th-period-col');
   const regionBtn = document.getElementById('app-home-th-region');
   const priceBtn = document.getElementById('app-home-th-price');
-  const periodTrigger = document.getElementById('app-home-period-trigger');
-  [thRegion, thPrice, thPeriod].forEach(function (th) {
+  const changeBtn = document.getElementById('app-home-th-change');
+  [thRegion, thPrice, thChange].forEach(function (th) {
     if (th) th.removeAttribute('aria-sort');
   });
   if (regionBtn) regionBtn.classList.remove('app-home-col-head-btn--active');
   if (priceBtn) priceBtn.classList.remove('app-home-col-head-btn--active');
-  if (periodTrigger) periodTrigger.classList.remove('app-home-period-btn--active');
+  if (changeBtn) changeBtn.classList.remove('app-home-col-head-btn--active');
   if (mode === 'region_az' || mode === 'region_za') {
     if (regionBtn) regionBtn.classList.add('app-home-col-head-btn--active');
   } else if (mode === 'price_low' || mode === 'price_high') {
     if (priceBtn) priceBtn.classList.add('app-home-col-head-btn--active');
   } else if (mode === 'change_high' || mode === 'change_low') {
-    if (periodTrigger) periodTrigger.classList.add('app-home-period-btn--active');
+    if (changeBtn) changeBtn.classList.add('app-home-col-head-btn--active');
   }
   if (mode === 'region_az' && thRegion) thRegion.setAttribute('aria-sort', 'ascending');
   else if (mode === 'region_za' && thRegion) thRegion.setAttribute('aria-sort', 'descending');
   else if (mode === 'price_low' && thPrice) thPrice.setAttribute('aria-sort', 'ascending');
   else if (mode === 'price_high' && thPrice) thPrice.setAttribute('aria-sort', 'descending');
-  else if (mode === 'change_low' && thPeriod) thPeriod.setAttribute('aria-sort', 'ascending');
-  else if (mode === 'change_high' && thPeriod) thPeriod.setAttribute('aria-sort', 'descending');
+  else if (mode === 'change_low' && thChange) thChange.setAttribute('aria-sort', 'ascending');
+  else if (mode === 'change_high' && thChange) thChange.setAttribute('aria-sort', 'descending');
 }
 
 function applyHomeSort(mode) {
@@ -6846,26 +6949,18 @@ function homeResetToDefaults() {
     } catch (_) {}
   }
 
-  try {
-    localStorage.removeItem('app_home_countries');
-    localStorage.removeItem('app_home_country');
-    localStorage.removeItem('app_home_fuels');
-    localStorage.removeItem('app_home_fuel');
-    localStorage.removeItem('app_home_period');
-    localStorage.removeItem('app_home_sort');
-  } catch (_) {}
+  clearHomeStoredFilterPrefs();
 
   applyHomeCountryFilterIds([], { persist: false });
   void restartHomeGeoCountryFilter();
 
   const periodWrap = getHomePeriodRootEl();
-  const periodTrigger = document.getElementById('app-home-period-trigger');
-  if (periodWrap && periodTrigger) {
+  if (periodWrap) {
     periodWrap.setAttribute('data-period', HOME_DEFAULT_PERIOD_KEY);
     try {
       periodWrap.removeAttribute('data-value');
     } catch (_) {}
-    periodTrigger.textContent = homePeriodLabel(HOME_DEFAULT_PERIOD_KEY);
+    syncHomePeriodLabels(HOME_DEFAULT_PERIOD_KEY);
     persistHomePeriod(HOME_DEFAULT_PERIOD_KEY);
     syncHomePeriodSheetSelection(HOME_DEFAULT_PERIOD_KEY);
   }
@@ -7074,9 +7169,7 @@ async function renderAppHomeTbody() {
   const countryStatus =
     countryFilterIds == null || !countryFilterIds.length
       ? 'all countries'
-      : countryFilterIds.length === 1
-        ? `${homeCountryName(countryFilterIds[0])} only`
-        : `${countryFilterIds.length} countries`;
+      : `${homeCountryName(countryFilterIds[0])} only`;
   const effectiveSortMode =
     countryFilterIds != null && countryFilterIds.length === 1 ? 'price_low' : sortMode;
   const sortLabel = HOME_SORT_STATUS_LABELS[effectiveSortMode] || '';
@@ -7161,9 +7254,7 @@ async function renderAppHomeTbody() {
   if (statusEl) {
     const shown = enriched.length;
     const searchFrag = regionSearchText ? ` · matching "${regionSearchText}"` : '';
-    const unitMode =
-      typeof appHighlightUsdOn === 'function' && appHighlightUsdOn() ? 'USD' : 'local';
-    statusEl.textContent = `${shown} markets · ${countryStatus} · ${fuelLabel}${searchFrag} · ${sortLabel} · ${unitMode}`;
+    statusEl.textContent = `${shown} markets · ${countryStatus} · ${fuelLabel}${searchFrag} · ${sortLabel} · USD`;
   }
 
   if (enriched.length > lcpEnd) {
@@ -8157,12 +8248,11 @@ function homeBuildRegionLabelEl(country, region, preset) {
   return wrap;
 }
 
-/** Home spot column: USD/L (USA rows → USD/gal). `decimals` unused but kept for callers. */
+/** Home spot column: always USD/L (sheet storage ccy → USD; USA rows → USD/gal). */
 function homeFormatSpot(sym, value, decimals, countryId) {
   const x = parseFloat(String(value == null ? '' : value).replace(/,/g, '').trim());
   if (!Number.isFinite(x)) return '—';
-  const storage =
-    countryId != null ? homeSheetStorageCurrency(countryId) : sym;
+  const storage = countryId != null ? homeSheetStorageCurrency(countryId) : sym;
   const m = getAppUsdMultiplier(storage || sym);
   if (m == null) return '—';
   if (typeof formatUsdSpotDisplay === 'function') {
@@ -8174,12 +8264,165 @@ function homeFormatSpot(sym, value, decimals, countryId) {
 function syncHomePriceColumnHeader(_countryFilterIds, _enriched) {
   const col = document.getElementById('app-home-th-price-col');
   const btn = document.getElementById('app-home-th-price');
-  if (col) col.title = 'Price';
+  if (col) col.title = 'Price in USD per litre (USA per gallon)';
   if (btn) btn.textContent = 'Price';
 }
 
 function homeDynSheetCacheKey(countryId) {
   return 'sheet' + countryId + 'Rows';
+}
+
+/** Legacy xxRows cache keys for countries not in `COUNTRY_SHEET_TAB_BY_ID`. */
+var HOME_LEGACY_LOADER_KEY_BY_COUNTRY_ID = Object.freeze({
+  4: 'afRows', 50: 'bdRows', 56: 'beRows', 64: 'btRows', 96: 'bnRows', 104: 'mmRows', 116: 'khRows',
+  144: 'lkRows', 156: 'cnRows', 158: 'twRows', 188: 'crRows', 203: 'czRows', 208: 'dkRows', 242: 'fjRows',
+  246: 'fiRows', 250: 'frRows', 320: 'gtRows', 348: 'huRows', 356: 'inRows', 360: 'idRows', 372: 'ieRows',
+  376: 'ilRows', 392: 'jpRows', 398: 'kzRows', 400: 'joRows', 410: 'krRows', 417: 'kgRows', 418: 'laRows',
+  422: 'lbRows', 458: 'myRows', 462: 'mvRows', 484: 'mxRows', 496: 'mnRows', 512: 'omRows', 524: 'npRows',
+  578: 'noRows', 586: 'pkRows', 591: 'paRows', 608: 'phRows', 616: 'plRows', 620: 'ptRows', 626: 'tlRows',
+  634: 'qaRows', 682: 'saRows', 702: 'sgRows', 704: 'vnRows', 724: 'esRows', 752: 'seRows', 756: 'chRows',
+  762: 'tjRows', 764: 'thRows', 776: 'toRows', 784: 'aeRows', 795: 'tmRows', 801: 'auRows', 826: 'gbRows',
+  840: 'usRows', 860: 'uzRows', 882: 'wsRows', 887: 'yeRows', 124: 'caRows', 344: 'hkRows', 364: 'irRows',
+  368: 'iqRows', 380: 'itRows', 414: 'kwRows', 48: 'bhRows', 528: 'nlRows', 276: 'deRows', 40: 'atRows',
+  554: 'nzRows',
+});
+
+function homeCacheLoaderKeyForCountryId(countryId) {
+  const cid = +countryId;
+  if (!Number.isFinite(cid)) return null;
+  if (typeof HOME_COUNTRY_GROUPS !== 'undefined' && HOME_COUNTRY_GROUPS[cid]) {
+    const children = HOME_COUNTRY_GROUPS[cid];
+    if (children && children.length) return homeCacheLoaderKeyForCountryId(children[0]);
+  }
+  if (typeof COUNTRY_SHEET_TAB_BY_ID !== 'undefined' && COUNTRY_SHEET_TAB_BY_ID[cid]) {
+    return homeDynSheetCacheKey(cid);
+  }
+  return HOME_LEGACY_LOADER_KEY_BY_COUNTRY_ID[cid] || null;
+}
+
+function homeGeoPriorityCountryIds(seedId) {
+  const id = +seedId;
+  if (!Number.isFinite(id)) return [];
+  const out = [];
+  const seen = new Set();
+  function add(x) {
+    const n = +x;
+    if (!Number.isFinite(n) || seen.has(n)) return;
+    if (typeof isHomeSelectableCountryId === 'function' && !isHomeSelectableCountryId(n)) return;
+    seen.add(n);
+    out.push(n);
+  }
+  add(id);
+  const neighborMap =
+    typeof DASHBOARD_COUNTRY_NEIGHBORS !== 'undefined' && DASHBOARD_COUNTRY_NEIGHBORS
+      ? DASHBOARD_COUNTRY_NEIGHBORS
+      : typeof HOME_COUNTRY_NEIGHBORS !== 'undefined' && HOME_COUNTRY_NEIGHBORS
+        ? HOME_COUNTRY_NEIGHBORS
+        : null;
+  const neighbors = neighborMap ? neighborMap[id] : null;
+  if (Array.isArray(neighbors)) neighbors.forEach(add);
+  return out.slice(0, HOME_GEO_PRIORITY_COUNTRY_CAP);
+}
+
+function homeReorderLoadersForGeo(loaders, countryIds) {
+  if (!loaders || !loaders.length || !countryIds || !countryIds.length) return loaders;
+  const byKey = new Map(loaders.map(function (l) { return [l.key, l]; }));
+  const priority = [];
+  const seen = new Set();
+  countryIds.forEach(function (cid) {
+    const key = homeCacheLoaderKeyForCountryId(cid);
+    if (!key || seen.has(key)) return;
+    const loader = byKey.get(key);
+    if (!loader) return;
+    seen.add(key);
+    priority.push(loader);
+  });
+  if (!priority.length) return loaders;
+  const rest = loaders.filter(function (l) { return !seen.has(l.key); });
+  return priority.concat(rest);
+}
+
+function homeMarkLoaderParsed(key) {
+  if (!key) return;
+  if (!_homeParsedLoaderKeys) _homeParsedLoaderKeys = new Set();
+  _homeParsedLoaderKeys.add(key);
+}
+
+function homeLoaderAlreadyParsed(key, caches) {
+  if (!key) return true;
+  if (_homeParsedLoaderKeys && _homeParsedLoaderKeys.has(key)) return true;
+  if (caches && Array.isArray(caches[key]) && caches[key].length > 0) return true;
+  return false;
+}
+
+/** Wait briefly for `/api/v1/geo` so the first paint parse queue can be reordered. */
+async function homeTryAwaitGeoForBoot() {
+  try {
+    startHomeGeoDetection();
+  } catch (_) {}
+  if (_homeGeoCountryId != null) return _homeGeoCountryId;
+  if (_homeGeoResolved) return null;
+  const maxMs =
+    typeof HOME_GEO_BOOT_WAIT_MS === 'number' && HOME_GEO_BOOT_WAIT_MS > 0
+      ? HOME_GEO_BOOT_WAIT_MS
+      : 0;
+  if (!maxMs || !_homeGeoFetchPromise) return null;
+  return new Promise(function (resolve) {
+    let done = false;
+    function finish(id) {
+      if (done) return;
+      done = true;
+      resolve(id != null ? id : _homeGeoCountryId);
+    }
+    const t = setTimeout(function () { finish(_homeGeoCountryId); }, maxMs);
+    _homeGeoFetchPromise
+      .then(function (id) {
+        clearTimeout(t);
+        finish(id);
+      })
+      .catch(function () {
+        clearTimeout(t);
+        finish(null);
+      });
+  });
+}
+
+/** Parse geo country + neighbors if they were not in the first boot batch. */
+async function homeBoostGeoPriorityCaches(caches, opts) {
+  if (_homeGeoCountryId == null || !caches) return caches;
+  const countryIds = homeGeoPriorityCountryIds(_homeGeoCountryId);
+  if (!countryIds.length) return caches;
+  const byKey = new Map(getHomeCacheLoaders().map(function (l) { return [l.key, l]; }));
+  const todo = [];
+  countryIds.forEach(function (cid) {
+    const key = homeCacheLoaderKeyForCountryId(cid);
+    if (!key || homeLoaderAlreadyParsed(key, caches)) return;
+    const loader = byKey.get(key);
+    if (loader) todo.push(loader);
+  });
+  if (!todo.length) return caches;
+  await runHomeCacheLoaders(todo, caches, opts || {});
+  if (_homeDataCache) {
+    bumpHomeDataVersion();
+    await ppxYieldToMain();
+    void renderAppHomeTbody();
+    scheduleHomeCarouselRender();
+    try {
+      renderHomeNearYouCard();
+    } catch (_) {}
+  }
+  return caches;
+}
+
+function homeBoostGeoPriorityCachesIfNeeded() {
+  if (_homeGeoCountryId == null) return Promise.resolve();
+  const caches = _homeDataCache && _homeDataCache.caches;
+  if (!caches) {
+    _homeGeoBoostPending = true;
+    return Promise.resolve();
+  }
+  _homeGeoBoostPending = false;
+  return homeBoostGeoPriorityCaches(caches, { bundlePreloaded: !!_homeBundleWarmOk });
 }
 
 function homeFilterSeries(row, c) {
@@ -8623,6 +8866,7 @@ async function runHomeCacheLoaders(loaders, out, opts) {
     );
     for (let j = 0; j < chunk.length; j++) {
       out[chunk[j].key] = results[j];
+      homeMarkLoaderParsed(chunk[j].key);
     }
     if (!bundlePreloaded && i + chunkSize < loaders.length) {
       await ppxYieldToMain();
@@ -8634,16 +8878,31 @@ async function runHomeCacheLoaders(loaders, out, opts) {
 /** Parse priority tabs first; remaining tabs finish via `finish()` without blocking first paint. */
 async function preloadHomeCachesForBoot(opts) {
   const out = homeEmptyCaches();
-  const loaders = homeAllCacheLoadersOrdered();
-  const n = Math.min(HOME_BOOT_QUICK_LOADER_COUNT, loaders.length);
-  await runHomeCacheLoaders(loaders.slice(0, n), out, opts);
-  const tailLoaders = loaders.slice(n);
+  const geoId = await homeTryAwaitGeoForBoot();
+  let loaders = homeAllCacheLoadersOrdered();
+  if (geoId != null) {
+    loaders = homeReorderLoadersForGeo(loaders, homeGeoPriorityCountryIds(geoId));
+  }
+  const paintN = Math.min(HOME_BOOT_PAINT_LOADER_COUNT, loaders.length);
+  const quickN = Math.min(
+    Math.max(HOME_BOOT_QUICK_LOADER_COUNT, paintN),
+    loaders.length,
+  );
+  await runHomeCacheLoaders(loaders.slice(0, paintN), out, opts);
+  const midLoaders = loaders.slice(paintN, quickN);
+  const tailLoaders = loaders.slice(quickN);
   return {
     caches: out,
     finish: function () {
-      if (!tailLoaders.length) return Promise.resolve(out);
-      return runHomeCacheLoaders(tailLoaders, out, opts).then(function () {
-        return out;
+      const mid =
+        midLoaders.length > 0
+          ? runHomeCacheLoaders(midLoaders, out, opts)
+          : Promise.resolve();
+      return mid.then(function () {
+        if (!tailLoaders.length) return out;
+        return runHomeCacheLoaders(tailLoaders, out, opts).then(function () {
+          return out;
+        });
       });
     },
   };
@@ -8651,7 +8910,12 @@ async function preloadHomeCachesForBoot(opts) {
 
 async function preloadHomeCachesPhase1(opts) {
   const out = homeEmptyCaches();
-  await runHomeCacheLoaders(homeCacheLoadersPhase1(), out, opts);
+  const geoId = await homeTryAwaitGeoForBoot();
+  let loaders = homeCacheLoadersPhase1();
+  if (geoId != null) {
+    loaders = homeReorderLoadersForGeo(loaders, homeGeoPriorityCountryIds(geoId));
+  }
+  await runHomeCacheLoaders(loaders, out, opts);
   return out;
 }
 
@@ -8774,6 +9038,11 @@ async function loadAndRenderAppHome() {
   const statusEl = document.getElementById('app-home-status');
   if (!tbody) return;
 
+  /* Full page reload should match logo reset: default fuel/period/sort/country, not last session. */
+  if (homePageLoadIsReload()) {
+    clearHomeStoredFilterPrefs();
+  }
+
   wireAppHomeFuelSelect();
   wireAppHomePeriodSelect();
   wireAppHomeSortSelect();
@@ -8803,6 +9072,9 @@ async function loadAndRenderAppHome() {
     scheduleHomeCarouselRender();
     finishHomeWarmTailAfterBoot();
     scheduleHomeListEnrichIdle();
+    if (_homeGeoBoostPending || _homeGeoCountryId != null) {
+      void homeBoostGeoPriorityCachesIfNeeded();
+    }
     await ppxYieldToMain();
 
     try {
