@@ -20,3 +20,7 @@ node_modules/
 *.numbers
 *.pages
 .vercel
+
+# Credentials — do not commit
+oauth_credentials.json
+token.pickle
