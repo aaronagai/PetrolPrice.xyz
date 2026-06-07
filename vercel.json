@@ -14,7 +14,7 @@
     { "source": "/app.html", "destination": "/home", "permanent": true }
   ],
   "rewrites": [
-    { "source": "/home", "destination": "/home.html" },
+    { "source": "/home", "destination": "/api/home-html" },
     { "source": "/api/dashboard-bundle", "destination": "/api/home-bundle" },
     { "source": "/api", "destination": "/api.html" }
   ],

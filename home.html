@@ -47,6 +47,17 @@
   <script>
     (function () {
       if (window.__ppxHomeBundleFetch) return;
+      // Bundle pre-injected by server — skip network fetch entirely
+      if (window.__ppxHomeBundleJson) {
+        window.__ppxHomeBundleFetch = Promise.resolve(window.__ppxHomeBundleJson);
+        window.__ppxDashboardBundleFetch = window.__ppxHomeBundleFetch;
+        window.__ppxHomeBundleFetch.then(function (json) {
+          if (json && typeof window.ppxHydrateHomeBundleFromJson === 'function') {
+            window.ppxHydrateHomeBundleFromJson(json);
+          }
+        });
+        return;
+      }
       window.__ppxHomeBundleFetch = fetch('/api/home-bundle', {
         cache: 'default',
         credentials: 'same-origin',
