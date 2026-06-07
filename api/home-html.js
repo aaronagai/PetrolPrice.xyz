@@ -7,6 +7,33 @@ export const config = {
 
 const PRELOAD_LINK = '<link rel="preload" href="/api/home-bundle" as="fetch" type="application/json" crossorigin fetchpriority="high" />';
 
+async function kvGet(key) {
+  const url = process.env.KV_REST_API_URL;
+  const token = process.env.KV_REST_API_TOKEN;
+  if (!url || !token) return { result: null, debug: 'no-env' };
+
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 2000);
+  try {
+    const res = await fetch(url.replace(/\/$/, ''), {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(['GET', key]),
+      signal: controller.signal,
+    });
+    clearTimeout(t);
+    if (!res.ok) return { result: null, debug: `kv-http-${res.status}` };
+    const data = await res.json();
+    const raw = data.result;
+    if (!raw) return { result: null, debug: 'kv-empty' };
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return { result: parsed, debug: 'kv-ok' };
+  } catch (e) {
+    clearTimeout(t);
+    return { result: null, debug: `kv-err:${e.message}` };
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.statusCode = 405;
@@ -23,38 +50,27 @@ export default async function handler(req, res) {
     return;
   }
 
-  // Fetch the bundle via HTTP — same path the browser uses, guaranteed to work.
-  // home-bundle is an edge function backed by KV so this is fast intra-datacenter.
   let bundle = null;
   let debugInfo = 'init';
   try {
-    const proto = (req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
-    const host = req.headers['x-forwarded-host'] || req.headers.host || 'www.petrolprice.xyz';
-    const bundleUrl = `${proto}://${host}/api/home-bundle`;
-    debugInfo = `fetching:${bundleUrl}`;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3000);
-    const bundleRes = await fetch(bundleUrl, { signal: controller.signal });
-    clearTimeout(timeout);
-    debugInfo = `status:${bundleRes.status}`;
-    if (bundleRes.ok) {
-      const json = await bundleRes.json();
-      debugInfo = `json:${json ? (json.error || 'ok') : 'null'}`;
-      if (json && !json.error) bundle = json;
+    let { result, debug } = await kvGet('prices:all');
+    debugInfo = debug;
+    if (!result) {
+      ({ result, debug } = await kvGet('prices:all:last'));
+      debugInfo += `+last:${debug}`;
     }
+    if (result && !result.error) bundle = result;
   } catch (e) {
-    debugInfo = `err:${e.message}`;
+    debugInfo = `outer-err:${e.message}`;
   }
 
   let output = html;
   if (bundle) {
-    // Escape </script> to prevent injected JSON from breaking the HTML parser
     const safe = JSON.stringify(bundle).replace(/<\/script>/gi, '<\\/script>');
     const injection =
       `<script>window.__ppxHomeBundleJson=${safe};` +
       `window.__ppxHomeBundleFetch=Promise.resolve(window.__ppxHomeBundleJson);` +
       `window.__ppxDashboardBundleFetch=window.__ppxHomeBundleFetch;</script>\n  `;
-    // Replace the preload link — bundle is now inline, no network fetch needed
     output = html.replace(PRELOAD_LINK, injection);
   }
 
