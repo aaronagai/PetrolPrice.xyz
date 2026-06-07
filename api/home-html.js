@@ -1,54 +1,61 @@
-import { kvGet } from './_lib/kv-rest.js';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 export const config = {
-  runtime: 'edge',
+  runtime: 'nodejs',
 };
 
 const PRELOAD_LINK = '<link rel="preload" href="/api/home-bundle" as="fetch" type="application/json" crossorigin fetchpriority="high" />';
 
-export default async function handler(req) {
+export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
-    return new Response(null, { status: 405 });
+    res.statusCode = 405;
+    res.end();
+    return;
   }
 
-  const origin = new URL(req.url).origin;
-
-  // Fetch the static HTML and KV bundle in parallel.
-  // Use /__ppx-home-src (rewritten to home.html in vercel.json) to avoid
-  // the cleanUrls redirect loop that /home.html → /home would cause.
-  const [htmlRes, bundle] = await Promise.all([
-    fetch(`${origin}/__ppx-home-src`),
-    (async () => {
-      try {
-        const b = (await kvGet('prices:all')) || (await kvGet('prices:all:last'));
-        return b && !b.error ? b : null;
-      } catch {
-        return null;
-      }
-    })(),
-  ]);
-
-  if (!htmlRes.ok) {
-    return new Response('Not found', { status: 404 });
+  let html;
+  try {
+    html = readFileSync(join(process.cwd(), 'home.html'), 'utf8');
+  } catch (_) {
+    res.statusCode = 500;
+    res.end('Could not read home.html');
+    return;
   }
 
-  let html = await htmlRes.text();
+  // Fetch the bundle via HTTP — same path the browser uses, guaranteed to work.
+  // home-bundle is an edge function backed by KV so this is fast intra-datacenter.
+  let bundle = null;
+  try {
+    const proto = (req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
+    const host = req.headers['x-forwarded-host'] || req.headers.host || 'www.petrolprice.xyz';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    const bundleRes = await fetch(`${proto}://${host}/api/home-bundle`, {
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    if (bundleRes.ok) {
+      const json = await bundleRes.json();
+      if (json && !json.error) bundle = json;
+    }
+  } catch (_) {}
 
+  let output = html;
   if (bundle) {
+    // Escape </script> to prevent injected JSON from breaking the HTML parser
     const safe = JSON.stringify(bundle).replace(/<\/script>/gi, '<\\/script>');
     const injection =
       `<script>window.__ppxHomeBundleJson=${safe};` +
       `window.__ppxHomeBundleFetch=Promise.resolve(window.__ppxHomeBundleJson);` +
       `window.__ppxDashboardBundleFetch=window.__ppxHomeBundleFetch;</script>\n  `;
-    html = html.replace(PRELOAD_LINK, injection);
+    // Replace the preload link — bundle is now inline, no network fetch needed
+    output = html.replace(PRELOAD_LINK, injection);
   }
 
-  return new Response(html, {
-    status: req.method === 'HEAD' ? 204 : 200,
-    headers: {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'public, max-age=0, must-revalidate',
-      'Vary': 'Accept-Encoding',
-    },
-  });
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.setHeader('Vary', 'Accept-Encoding');
+  if (req.method === 'HEAD') { res.end(); return; }
+  res.end(output);
 }

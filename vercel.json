@@ -15,7 +15,6 @@
   ],
   "rewrites": [
     { "source": "/home", "destination": "/api/home-html" },
-    { "source": "/__ppx-home-src", "destination": "/home.html" },
     { "source": "/api/dashboard-bundle", "destination": "/api/home-bundle" },
     { "source": "/api", "destination": "/api.html" }
   ],
