@@ -26,20 +26,25 @@ export default async function handler(req, res) {
   // Fetch the bundle via HTTP — same path the browser uses, guaranteed to work.
   // home-bundle is an edge function backed by KV so this is fast intra-datacenter.
   let bundle = null;
+  let debugInfo = 'init';
   try {
     const proto = (req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
     const host = req.headers['x-forwarded-host'] || req.headers.host || 'www.petrolprice.xyz';
+    const bundleUrl = `${proto}://${host}/api/home-bundle`;
+    debugInfo = `fetching:${bundleUrl}`;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 3000);
-    const bundleRes = await fetch(`${proto}://${host}/api/home-bundle`, {
-      signal: controller.signal,
-    });
+    const bundleRes = await fetch(bundleUrl, { signal: controller.signal });
     clearTimeout(timeout);
+    debugInfo = `status:${bundleRes.status}`;
     if (bundleRes.ok) {
       const json = await bundleRes.json();
+      debugInfo = `json:${json ? (json.error || 'ok') : 'null'}`;
       if (json && !json.error) bundle = json;
     }
-  } catch (_) {}
+  } catch (e) {
+    debugInfo = `err:${e.message}`;
+  }
 
   let output = html;
   if (bundle) {
@@ -56,6 +61,8 @@ export default async function handler(req, res) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   res.setHeader('Vary', 'Accept-Encoding');
+  res.setHeader('X-PPX-Bundle-Injected', bundle ? 'yes' : 'no');
+  res.setHeader('X-PPX-Debug', debugInfo);
   if (req.method === 'HEAD') { res.end(); return; }
   res.end(output);
 }
