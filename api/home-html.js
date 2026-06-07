@@ -16,10 +16,10 @@ export default async function handler(req, res) {
 
   let html;
   try {
-    html = readFileSync(join(process.cwd(), 'home.html'), 'utf8');
+    html = readFileSync(join(process.cwd(), 'home-src.html'), 'utf8');
   } catch (_) {
     res.statusCode = 500;
-    res.end('Could not read home.html');
+    res.end('Could not read home-src.html');
     return;
   }
 
