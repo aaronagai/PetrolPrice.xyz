@@ -110,7 +110,7 @@ async function storeBundleIfServeable(bundle) {
   const normalized = bundleWithRegistryAliases(bundle);
   if (!isBundleServeable(normalized, SHEETS)) return false;
   try {
-    await kvSet('prices:all', normalized, { ex: 20 * 60 });
+    await kvSet('prices:all', normalized, { ex: 25 * 60 * 60 });
     await kvSet('prices:all:last', normalized);
     return true;
   } catch (_) {

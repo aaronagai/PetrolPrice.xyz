@@ -280,7 +280,7 @@ export default async function handler(req) {
       });
     }
 
-    const ttlSecondsDefault = 20 * 60;
+    const ttlSecondsDefault = 25 * 60 * 60;
     await kvSet('prices:all', bundle, { ex: ttlSecondsDefault });
     await kvSet('prices:all:last', bundle);
 
