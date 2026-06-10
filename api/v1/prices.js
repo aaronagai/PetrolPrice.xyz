@@ -93,8 +93,13 @@ export default async function handler(req) {
     return record;
   });
 
+  // A degraded response (rate-limited fan-out etc.) must not occupy the CDN
+  // for 6h — cache it briefly so the next revalidation can heal it.
+  const errCount = items.filter((it) => it.error).length;
+  const degraded = errCount > Math.max(1, Math.floor(items.length / 10));
+
   const headers = {
-    'Cache-Control': SUCCESS_CACHE,
+    'Cache-Control': degraded ? 'public, s-maxage=300, stale-while-revalidate=600' : SUCCESS_CACHE,
     'Vary': 'Accept-Encoding',
     'X-PetrolPrice-Api': 'v1',
     'X-PetrolPrice-Source': bundle ? 'kv-bundle' : 'fan-out',
