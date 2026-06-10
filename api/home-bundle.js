@@ -1,4 +1,4 @@
-import { kvGet, kvSet } from './_lib/kv-rest.js';
+import { kvGetBundle, kvSetBundle } from './_lib/bundle-kv.js';
 import { fetchDashboardBundlePayload } from './_lib/bundle-fetch.js';
 import { bundleSheetQuality, isBundleServeable, isRegistrySheetCsv, isUsableSheetCsv } from './_lib/bundle-quality.js';
 
@@ -50,12 +50,15 @@ function corsHeaders() {
   };
 }
 
+/** Data refreshes ~daily via cron; long SWR lets every region serve instantly and revalidate in the background. */
+const SUCCESS_CACHE = 'public, s-maxage=21600, stale-while-revalidate=604800';
+
 function jsonBundleResponse(bundle, extraHeaders) {
   return new Response(JSON.stringify(bundle), {
     status: 200,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'Cache-Control': SUCCESS_CACHE,
       'Vary': 'Accept-Encoding',
       'X-PetrolPrice-Proxy': 'home-bundle',
       ...extraHeaders,
@@ -66,7 +69,7 @@ function jsonBundleResponse(bundle, extraHeaders) {
 
 async function loadServeableKvBundle(key) {
   try {
-    const cached = await kvGet(key);
+    const cached = await kvGetBundle(key);
     if (!cached || !isBundleServeable(cached, SHEETS)) return null;
     return bundleWithRegistryAliases(cached);
   } catch (_) {
@@ -81,7 +84,7 @@ function serveKvBundle(req, bundle, proxyTag) {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+        'Cache-Control': SUCCESS_CACHE,
         'Vary': 'Accept-Encoding',
         'X-PetrolPrice-Bundle-Filled': `${q.filled}/${q.total}`,
         ...corsHeaders(),
@@ -95,30 +98,37 @@ function serveKvBundle(req, bundle, proxyTag) {
   });
 }
 
-/** Prefer fresh KV; fall back to last-known-good without a second round-trip. */
+/** Prefer fresh KV; fall back to last-known-good (fresh exists whenever the cron is healthy). */
 async function tryServeKvBundle(req) {
-  const [fresh, last] = await Promise.all([
-    loadServeableKvBundle('prices:all'),
-    loadServeableKvBundle('prices:all:last'),
-  ]);
-  const bundle = fresh || last;
-  if (!bundle) return null;
-  return serveKvBundle(req, bundle, fresh ? 'home-bundle-kv' : 'home-bundle-kv-last');
+  const fresh = await loadServeableKvBundle('prices:all');
+  if (fresh) return serveKvBundle(req, fresh, 'home-bundle-kv');
+  const last = await loadServeableKvBundle('prices:all:last');
+  if (last) return serveKvBundle(req, last, 'home-bundle-kv-last');
+  return null;
 }
 
 async function storeBundleIfServeable(bundle) {
   const normalized = bundleWithRegistryAliases(bundle);
   if (!isBundleServeable(normalized, SHEETS)) return false;
   try {
-    await kvSet('prices:all', normalized, { ex: 25 * 60 * 60 });
-    await kvSet('prices:all:last', normalized);
+    await kvSetBundle('prices:all', normalized, { ex: 25 * 60 * 60 });
+    await kvSetBundle('prices:all:last', normalized);
     return true;
   } catch (_) {
     return false;
   }
 }
 
-export default async function handler(req) {
+async function refreshKvBundleInBackground() {
+  try {
+    const bundle = bundleWithRegistryAliases(await fetchDashboardBundlePayload(SHEETS));
+    await storeBundleIfServeable(bundle);
+  } catch (_) {
+    // Best-effort; the cron remains the primary refresher.
+  }
+}
+
+export default async function handler(req, ctx) {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: corsHeaders() });
   }
@@ -129,8 +139,17 @@ export default async function handler(req) {
     });
   }
 
-  const fromKv = await tryServeKvBundle(req);
-  if (fromKv) return fromKv;
+  const fresh = await loadServeableKvBundle('prices:all');
+  if (fresh) return serveKvBundle(req, fresh, 'home-bundle-kv');
+
+  // Fresh KV expired (cron missed a beat): serve last-known-good immediately
+  // and rebuild in the background instead of blocking the user ~20s.
+  const last = await loadServeableKvBundle('prices:all:last');
+  if (last) {
+    const refresh = refreshKvBundleInBackground();
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(refresh);
+    return serveKvBundle(req, last, 'home-bundle-kv-last');
+  }
 
   let bundle;
   try {
@@ -183,7 +202,7 @@ export default async function handler(req) {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+        'Cache-Control': SUCCESS_CACHE,
         'Vary': 'Accept-Encoding',
         'X-PetrolPrice-Bundle-Filled': `${q.filled}/${q.total}`,
         ...corsHeaders(),

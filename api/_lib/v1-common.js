@@ -831,6 +831,52 @@ function aggregateCountryRows(country, rows) {
   return { updated_at, prices: out };
 }
 
+/** Build a snapshot from already-fetched sheet CSV text (KV bundle or `/api/sheet` body). */
+function snapshotFromSheetCsv(country, text) {
+  const sheetGvizUrl = `https://docs.google.com/spreadsheets/gviz/tq?sheet=${encodeURIComponent(country.sheet)}`;
+  let rows = parseSheetCsv(text);
+  if (country.iso2 === 'SG' || country.iso2 === 'HK') {
+    rows = normalizeSingaporeHongKongProviderRows(rows);
+  }
+  rows = applySheetFuelColumnRemap(rows, sheetGvizUrl, asNumCell);
+  if (country.iso2 === 'PL') {
+    rows = normalizePolandV1Rows(rows);
+  }
+  if (country.iso2 === 'US') {
+    rows = normalizeUsaV1Rows(rows);
+  }
+  if (country.iso2 === 'CA') {
+    rows = normalizeCanadaV1Rows(rows);
+  }
+  if (country.iso2 === 'AU') {
+    rows = normalizeAustraliaV1Rows(rows);
+  }
+  if (country.iso2 === 'NZ') {
+    rows = normalizeNewZealandV1Rows(rows);
+  }
+  return aggregateCountryRows(country, rows);
+}
+
+/** Build the Malaysia snapshot from an already-parsed data.gov.my payload. */
+function snapshotFromMyJson(country, json) {
+  const raw = Array.isArray(json)
+    ? json
+    : json && Array.isArray(json.data)
+      ? json.data
+      : json && Array.isArray(json.results)
+        ? json.results
+        : [];
+  const rows = raw
+    .filter((r) => r && String(r.series_type || '').toLowerCase() === 'level')
+    .map((r) => ({
+      date: r.date,
+      ron95: r.ron95,
+      ron97: r.ron97,
+      diesel: r.diesel,
+    }));
+  return aggregateCountryRows(country, rows);
+}
+
 /**
  * Fetch one country's latest snapshot via the same-origin proxies (`/api/sheet`, `/api/my-fuel`).
  * Returns `null` (with `_error` set on the country object) if the upstream is unavailable.
@@ -842,50 +888,14 @@ async function fetchCountrySnapshot(country, originUrl) {
       const res = await fetch(url, { headers: { accept: 'application/json' } });
       if (!res.ok) return null;
       const json = await res.json();
-      const raw = Array.isArray(json)
-        ? json
-        : json && Array.isArray(json.data)
-          ? json.data
-          : json && Array.isArray(json.results)
-            ? json.results
-            : [];
-      const rows = raw
-        .filter((r) => r && String(r.series_type || '').toLowerCase() === 'level')
-        .map((r) => ({
-          date: r.date,
-          ron95: r.ron95,
-          ron97: r.ron97,
-          diesel: r.diesel,
-        }));
-      return aggregateCountryRows(country, rows);
+      return snapshotFromMyJson(country, json);
     }
     if (country.source === 'sheet') {
       const url = new URL(`/api/sheet?sheet=${encodeURIComponent(country.sheet)}`, originUrl).toString();
       const res = await fetch(url, { headers: { accept: 'text/csv' } });
       if (!res.ok) return null;
       const text = await res.text();
-      const sheetGvizUrl = `https://docs.google.com/spreadsheets/gviz/tq?sheet=${encodeURIComponent(country.sheet)}`;
-      let rows = parseSheetCsv(text);
-      if (country.iso2 === 'SG' || country.iso2 === 'HK') {
-        rows = normalizeSingaporeHongKongProviderRows(rows);
-      }
-      rows = applySheetFuelColumnRemap(rows, sheetGvizUrl, asNumCell);
-      if (country.iso2 === 'PL') {
-        rows = normalizePolandV1Rows(rows);
-      }
-      if (country.iso2 === 'US') {
-        rows = normalizeUsaV1Rows(rows);
-      }
-      if (country.iso2 === 'CA') {
-        rows = normalizeCanadaV1Rows(rows);
-      }
-      if (country.iso2 === 'AU') {
-        rows = normalizeAustraliaV1Rows(rows);
-      }
-      if (country.iso2 === 'NZ') {
-        rows = normalizeNewZealandV1Rows(rows);
-      }
-      return aggregateCountryRows(country, rows);
+      return snapshotFromSheetCsv(country, text);
     }
   } catch (_) {
     return null;
@@ -928,6 +938,8 @@ export {
   isRowDateWithinCutoff,
   aggregateCountryRows,
   fetchCountrySnapshot,
+  snapshotFromSheetCsv,
+  snapshotFromMyJson,
   publicCountryRecord,
   latestUpdatedAt,
 };

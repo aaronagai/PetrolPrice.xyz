@@ -2,15 +2,12 @@
  * GET /api/v1/prices            → snapshot for every supported country.
  * GET /api/v1/prices?country=XX → snapshot for one country (ISO 3166-1 alpha-2, case-insensitive).
  *
- * Edge runtime: fans out parallel `fetch()` calls to the same-origin `/api/sheet` and
- * `/api/my-fuel` proxies (both already keyed by the canonical `DEFAULT_SHEET_ID`) and
- * aggregates each country's latest publishable row(s) into the public `{ RON95, RON97, diesel }`
- * shape. See `api/_lib/v1-common.js` for the country registry, fuel-column mappings, and the
- * documented aggregation strategy.
- *
- * Response cache: `public, s-maxage=300, stale-while-revalidate=600` mirrors the upstream
- * proxy cache; the underlying `/api/sheet` fan-out is itself CDN-cached so warm callers see
- * near-zero origin work.
+ * Edge runtime. Fast path: read the cron-maintained KV bundle (`prices:all`, gzip-encoded —
+ * see `api/_lib/bundle-kv.js`) once and aggregate every country's snapshot locally, so a cold
+ * request costs one KV read instead of ~45 same-origin `/api/sheet` subrequests. Countries
+ * missing from the bundle (and the no-KV case) fall back to the original `/api/sheet` /
+ * `/api/my-fuel` fan-out. See `api/_lib/v1-common.js` for the country registry, fuel-column
+ * mappings, and the documented aggregation strategy.
  */
 import {
   COUNTRIES,
@@ -18,14 +15,46 @@ import {
   jsonResponse,
   preflightResponse,
   fetchCountrySnapshot,
+  snapshotFromSheetCsv,
+  snapshotFromMyJson,
   publicCountryRecord,
   latestUpdatedAt,
 } from '../_lib/v1-common.js';
+import { kvGetBundle } from '../_lib/bundle-kv.js';
+import { isUsableSheetCsv } from '../_lib/bundle-quality.js';
 
 export const config = { runtime: 'edge' };
 
-const SUCCESS_CACHE = 'public, s-maxage=300, stale-while-revalidate=600';
+/** Source data refreshes ~daily; long SWR keeps every region serving instantly. */
+const SUCCESS_CACHE = 'public, s-maxage=21600, stale-while-revalidate=604800';
 const ERROR_CACHE = 'public, max-age=0, must-revalidate';
+
+async function loadKvBundle() {
+  try {
+    const fresh = await kvGetBundle('prices:all');
+    if (fresh && fresh.sheets) return fresh;
+    const last = await kvGetBundle('prices:all:last');
+    if (last && last.sheets) return last;
+  } catch (_) {}
+  return null;
+}
+
+/** Snapshot from the KV bundle, or null when the country's data isn't in it. */
+function snapshotFromBundle(country, bundle) {
+  if (!bundle) return null;
+  try {
+    if (country.source === 'my-fuel') {
+      if (typeof bundle.my !== 'string' || bundle.my.trim().length < 20) return null;
+      return snapshotFromMyJson(country, JSON.parse(bundle.my));
+    }
+    if (country.source === 'sheet') {
+      const csv = bundle.sheets[country.sheet];
+      if (!isUsableSheetCsv(csv)) return null;
+      return snapshotFromSheetCsv(country, csv);
+    }
+  } catch (_) {}
+  return null;
+}
 
 export default async function handler(req) {
   if (req.method === 'OPTIONS') return preflightResponse();
@@ -48,8 +77,13 @@ export default async function handler(req) {
     targets = COUNTRIES;
   }
 
+  const bundle = await loadKvBundle();
   const snapshots = await Promise.all(
-    targets.map((c) => fetchCountrySnapshot(c, req.url).catch(() => null)),
+    targets.map((c) => {
+      const fromBundle = snapshotFromBundle(c, bundle);
+      if (fromBundle) return fromBundle;
+      return fetchCountrySnapshot(c, req.url).catch(() => null);
+    }),
   );
 
   const items = targets.map((c, i) => {
@@ -63,6 +97,7 @@ export default async function handler(req) {
     'Cache-Control': SUCCESS_CACHE,
     'Vary': 'Accept-Encoding',
     'X-PetrolPrice-Api': 'v1',
+    'X-PetrolPrice-Source': bundle ? 'kv-bundle' : 'fan-out',
   };
 
   if (filter) {

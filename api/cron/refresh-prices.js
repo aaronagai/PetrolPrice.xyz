@@ -1,9 +1,12 @@
 import { kvSet } from '../_lib/kv-rest.js';
+import { kvGetBundle, kvSetBundle } from '../_lib/bundle-kv.js';
 import { fetchDashboardBundlePayload } from '../_lib/bundle-fetch.js';
 import { bundleSheetQuality, isBundleServeable, isUsableSheetCsv } from '../_lib/bundle-quality.js';
 
 export const config = {
   runtime: 'nodejs',
+  // Full Sheets fan-out takes ~15-25s; the Hobby default duration would kill it mid-run.
+  maxDuration: 60,
 };
 
 // Mirrors SHEETS list in api/home-bundle.js
@@ -230,37 +233,26 @@ const COUNTRY_SHEET_TAB = {
   716: 'Zimbabwe',
 };
 
-function corsHeaders() {
-  return {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, CRON_SECRET',
-    'Access-Control-Max-Age': '86400',
-  };
-}
-
-function jsonResponse(status, payload) {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      ...corsHeaders(),
-    },
-  });
-}
-
-export default async function handler(req) {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: corsHeaders() });
-  }
+/**
+ * Node-style (req, res) handler: the previous web-style `handler(req)` crashed
+ * on this runtime (`req.headers.get` is not a function → FUNCTION_INVOCATION_FAILED),
+ * so the scheduled refresh never ran and KV stayed empty.
+ *
+ * Vercel cron invokes this with `Authorization: Bearer ${CRON_SECRET}`;
+ * `x-cron-secret` is kept for manual triggering.
+ */
+export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
-    return jsonResponse(405, { error: 'Method not allowed' });
+    res.status(405).json({ error: 'Method not allowed' });
+    return;
   }
 
-  const secretHeader = req.headers.get('CRON_SECRET') || req.headers.get('x-cron-secret');
   const expected = process.env.CRON_SECRET;
-  if (!expected || !secretHeader || secretHeader !== expected) {
-    return jsonResponse(401, { error: 'Unauthorized cron invocation' });
+  const bearer = req.headers['authorization'] || '';
+  const legacy = req.headers['x-cron-secret'] || req.headers['cron_secret'] || '';
+  if (!expected || (bearer !== `Bearer ${expected}` && legacy !== expected)) {
+    res.status(401).json({ error: 'Unauthorized cron invocation' });
+    return;
   }
 
   const startedAt = Date.now();
@@ -270,7 +262,7 @@ export default async function handler(req) {
 
     if (!isBundleServeable(bundle, SHEETS)) {
       const tookMs = Date.now() - startedAt;
-      return jsonResponse(502, {
+      res.status(502).json({
         ok: false,
         tookMs,
         error: 'Bundle quality check failed; KV not updated',
@@ -278,11 +270,13 @@ export default async function handler(req) {
         total: quality.total,
         emptyTabs: quality.emptyTabs,
       });
+      return;
     }
 
     const ttlSecondsDefault = 25 * 60 * 60;
-    await kvSet('prices:all', bundle, { ex: ttlSecondsDefault });
-    await kvSet('prices:all:last', bundle);
+    const storedBytes = await kvSetBundle('prices:all', bundle, { ex: ttlSecondsDefault });
+    await kvSetBundle('prices:all:last', bundle);
+    const kvVerified = Boolean(await kvGetBundle('prices:all'));
 
     const perCountry = [];
     for (const [idStr, tab] of Object.entries(COUNTRY_SHEET_TAB)) {
@@ -311,16 +305,19 @@ export default async function handler(req) {
     await Promise.all(perCountry);
 
     const tookMs = Date.now() - startedAt;
-    return jsonResponse(200, {
+    res.status(200).json({
       ok: true,
       tookMs,
       sheetsCount: SHEETS.length,
       filled: quality.filled,
       countriesCached: perCountry.length,
+      kvConfigured: Boolean(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN),
+      kvVerified,
+      storedBytes,
     });
   } catch (err) {
     const tookMs = Date.now() - startedAt;
-    return jsonResponse(500, {
+    res.status(500).json({
       ok: false,
       tookMs,
       error: err && err.message ? String(err.message) : String(err),
