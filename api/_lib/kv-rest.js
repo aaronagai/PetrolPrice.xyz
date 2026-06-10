@@ -3,7 +3,7 @@
  * No-ops when KV_REST_API_URL / KV_REST_API_TOKEN are unset.
  */
 
-function kvReady() {
+export function kvReady() {
   return Boolean(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN);
 }
 

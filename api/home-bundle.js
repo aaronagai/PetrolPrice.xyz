@@ -1,3 +1,4 @@
+import { kvReady } from './_lib/kv-rest.js';
 import { kvGetBundle, kvSetBundle } from './_lib/bundle-kv.js';
 import { fetchDashboardBundlePayload } from './_lib/bundle-fetch.js';
 import { bundleSheetQuality, isBundleServeable, isRegistrySheetCsv, isUsableSheetCsv } from './_lib/bundle-quality.js';
@@ -61,6 +62,7 @@ function jsonBundleResponse(bundle, extraHeaders) {
       'Cache-Control': SUCCESS_CACHE,
       'Vary': 'Accept-Encoding',
       'X-PetrolPrice-Proxy': 'home-bundle',
+      'X-PetrolPrice-KV': kvReady() ? 'configured' : 'unconfigured',
       ...extraHeaders,
       ...corsHeaders(),
     },
