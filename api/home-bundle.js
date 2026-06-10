@@ -55,7 +55,7 @@ function jsonBundleResponse(bundle, extraHeaders) {
     status: 200,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200',
+      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
       'Vary': 'Accept-Encoding',
       'X-PetrolPrice-Proxy': 'home-bundle',
       ...extraHeaders,
@@ -81,7 +81,7 @@ function serveKvBundle(req, bundle, proxyTag) {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200',
+        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
         'Vary': 'Accept-Encoding',
         'X-PetrolPrice-Bundle-Filled': `${q.filled}/${q.total}`,
         ...corsHeaders(),
@@ -183,7 +183,7 @@ export default async function handler(req) {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200',
+        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
         'Vary': 'Accept-Encoding',
         'X-PetrolPrice-Bundle-Filled': `${q.filled}/${q.total}`,
         ...corsHeaders(),
