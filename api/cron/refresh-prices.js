@@ -1,4 +1,4 @@
-import { kvSet } from '../_lib/kv-rest.js';
+import { kvReady, kvSet } from '../_lib/kv-rest.js';
 import { kvGetBundle, kvSetBundle } from '../_lib/bundle-kv.js';
 import { fetchDashboardBundlePayload } from '../_lib/bundle-fetch.js';
 import { bundleSheetQuality, isBundleServeable, isUsableSheetCsv } from '../_lib/bundle-quality.js';
@@ -311,7 +311,7 @@ export default async function handler(req, res) {
       sheetsCount: SHEETS.length,
       filled: quality.filled,
       countriesCached: perCountry.length,
-      kvConfigured: Boolean(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN),
+      kvConfigured: kvReady(),
       kvVerified,
       storedBytes,
     });

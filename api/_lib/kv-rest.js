@@ -1,18 +1,28 @@
 /**
  * Vercel KV / Upstash Redis over HTTP REST (no @vercel/kv — avoids uncrypto on Edge).
- * No-ops when KV_REST_API_URL / KV_REST_API_TOKEN are unset.
+ * Accepts either credential pair: KV_REST_API_* (legacy Vercel KV) or
+ * UPSTASH_REDIS_REST_* (Vercel Marketplace "Upstash for Redis" integration).
+ * No-ops when neither is set.
  */
 
+function kvEnvUrl() {
+  return process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
+}
+
+function kvEnvToken() {
+  return process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+}
+
 export function kvReady() {
-  return Boolean(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN);
+  return Boolean(kvEnvUrl() && kvEnvToken());
 }
 
 function kvAuth() {
-  return { Authorization: `Bearer ${process.env.KV_REST_API_TOKEN}` };
+  return { Authorization: `Bearer ${kvEnvToken()}` };
 }
 
 function kvUrl() {
-  return String(process.env.KV_REST_API_URL || '').replace(/\/$/, '');
+  return String(kvEnvUrl()).replace(/\/$/, '');
 }
 
 async function kvCommand(cmd) {
