@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0c0c" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/appicon.png?v=4" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>Live fuel prices — all markets | PetrolPrice</title>
+  <meta name="description" content="Compare live petrol and diesel prices across Southeast Asia and worldwide. Filter by country, fuel type, and sort by price or monthly change." />
+  <link rel="canonical" href="https://www.petrolprice.xyz/home" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.petrolprice.xyz/home" />
+  <meta property="og:title" content="Live fuel prices — PetrolPrice" />
+  <meta property="og:description" content="Compare live petrol and diesel prices across markets. Updated from official government and open data sources." />
+  <meta property="og:image" content="https://www.petrolprice.xyz/assets/og-image.png?v=2" />
+  <meta property="og:image:width" content="2880" />
+  <meta property="og:image:height" content="1620" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Live fuel prices — PetrolPrice" />
+  <meta name="twitter:description" content="Compare live petrol and diesel prices across markets. Updated from official government and open data sources." />
+  <meta name="twitter:image" content="https://www.petrolprice.xyz/assets/og-image.png?v=2" />
+  <link rel="preconnect" href="/" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" />
+  </noscript>
+  <!--
+    Kick off the aggregated home data fetch *before* any JS parses.
+    `/api/home-bundle` returns the same payloads as ~190 separate
+    `/api/sheet?sheet=...` calls so this single request replaces the cold-
+    start fan-out and gets us to first paint several seconds sooner.
+  -->
+  <link rel="preload" href="/api/home-bundle" as="fetch" type="application/json" crossorigin fetchpriority="high" />
+  <script>
+    (function () {
+      if (window.__ppxHomeBundleFetch) return;
+      // Bundle pre-injected by server — skip network fetch entirely
+      if (window.__ppxHomeBundleJson) {
+        window.__ppxHomeBundleFetch = Promise.resolve(window.__ppxHomeBundleJson);
+        window.__ppxDashboardBundleFetch = window.__ppxHomeBundleFetch;
+        window.__ppxHomeBundleFetch.then(function (json) {
+          if (json && typeof window.ppxHydrateHomeBundleFromJson === 'function') {
+            window.ppxHydrateHomeBundleFromJson(json);
+          }
+        });
+        return;
+      }
+      window.__ppxHomeBundleFetch = fetch('/api/home-bundle', {
+        cache: 'default',
+        credentials: 'same-origin',
+        priority: 'high',
+      })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (json) {
+          if (json && !json.error) {
+            window.__ppxHomeBundleJson = json;
+            if (typeof window.ppxHydrateHomeBundleFromJson === 'function') {
+              window.ppxHydrateHomeBundleFromJson(json);
+            }
+          }
+          return json;
+        })
+        .catch(function () { return null; });
+      window.__ppxDashboardBundleFetch = window.__ppxHomeBundleFetch;
+    })();
+  </script>
+  <link rel="preload" href="/assets/config.min.js?v=home-sort-2" as="script" />
+  <link rel="preload" href="/assets/utils.min.js?v=home-sort-2" as="script" />
+  <link rel="preload" href="/assets/app-home-core.min.js?v=home-sort-2" as="script" />
+  <link rel="preload" href="/assets/home-parse-worker.min.js?v=home-sort-2" as="script" />
+  <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
+  <link rel="preload" href="/assets/shared.min.css?v=268" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=395" as="style" />
+  <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
+  <style>
+    :root {
+      color-scheme: light dark;
+      --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-wordmark: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --ppx-bg: #f1f1f0;
+      --ppx-fg: #0f0f0f;
+      --ppx-muted: rgba(0, 0, 0, 0.55);
+      --ppx-line: rgba(0, 0, 0, 0.1);
+      --ppx-surface: #fff;
+      --ppx-home-canvas: #fff;
+      --ppx-dsh-page-inset: 20px;
+      --ppx-dsh-flag-size: 24px;
+      --ppx-header-top-pad: calc(env(safe-area-inset-top, 0px) + 24px);
+      --header-lockup-font-size: 1.25rem;
+      --header-lockup-logo-height: 1.5rem;
+      --ppx-dsh-carousel-reserved-h: 184px;
+      --ppx-dsh-row-min-h: 52px;
+      --ppx-dsh-near-you-item-h: 44px;
+      --ppx-dsh-near-you-list-h: calc(3 * var(--ppx-dsh-near-you-item-h) + 4px);
+      --ppx-dsh-fs-highlights: 1.375rem;
+      --ppx-dsh-fs-country: 1.25rem;
+      --ppx-dsh-fs-fuel-tab: 1.0625rem;
+      --ppx-top-chrome-block: calc(var(--ppx-header-top-pad) + 16px + var(--header-lockup-logo-height));
+      --ppx-dsh-carousel-block: calc(12px + var(--ppx-dsh-carousel-reserved-h) + 4px);
+      --ppx-dsh-toolbar-block: 66px;
+      --ppx-dsh-table-thead-h: 34px;
+      --ppx-dsh-visible-rows: 10;
+      --ppx-dsh-foot-reserved-h: calc(2 * 1.35em);
+      --ppx-dsh-table-outer-min-h: calc(
+        var(--ppx-dsh-table-thead-h) + var(--ppx-dsh-visible-rows) * var(--ppx-dsh-row-min-h)
+      );
+    }
+    @media (min-width: 640px) {
+      :root {
+        --ppx-dsh-page-inset: 48px;
+        --ppx-dsh-visible-rows: 15;
+      }
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ppx-bg: #0c0c0c;
+        --ppx-fg: #ececec;
+        --ppx-muted: rgba(255, 255, 255, 0.55);
+        --ppx-line: rgba(255, 255, 255, 0.1);
+        --ppx-surface: #161616;
+        --ppx-home-canvas: #0c0c0c;
+      }
+    }
+    @media (max-width: 639px) {
+      :root {
+        --ppx-dsh-flag-size: 22px;
+        --header-lockup-font-size: 0.875rem;
+        --header-lockup-logo-height: 1rem;
+        --ppx-top-chrome-block: calc(var(--ppx-header-top-pad) + 16px + var(--header-lockup-logo-height));
+        --ppx-dsh-carousel-reserved-h: 176px;
+        --ppx-dsh-row-min-h: 50px;
+      }
+      .app-home {
+        --ppx-dsh-fs-table: 0.8125rem;
+        --ppx-dsh-fs-th: 0.6875rem;
+        --ppx-dsh-fs-rank: 0.6875rem;
+        --ppx-dsh-fs-period: 0.75rem;
+        --ppx-dsh-fs-toolbar: 0.875rem;
+        --ppx-dsh-fs-fuel-tab: 1rem;
+      }
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--ppx-bg);
+      color: var(--ppx-fg);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.ppx-shell--home { background: var(--ppx-home-canvas); }
+    .app-home {
+      --ppx-dsh-fs-table: 1rem;
+      --ppx-dsh-fs-th: 0.8125rem;
+      --ppx-dsh-fs-rank: 0.875rem;
+      --ppx-dsh-fs-period: 0.875rem;
+      --ppx-dsh-fs-toolbar: 1rem;
+      --ppx-dsh-fs-fuel-tab: 1.0625rem;
+    }
+    .ppx-shell { min-height: 100dvh; }
+    .app-home-top {
+      padding: var(--ppx-header-top-pad) var(--ppx-dsh-page-inset) 16px;
+      min-height: calc(var(--ppx-header-top-pad) + 16px + var(--header-lockup-logo-height));
+      background: var(--ppx-home-canvas);
+    }
+    .app-home-brand.site-wordmark.site-wordmark-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+      font-size: var(--header-lockup-font-size);
+      font-weight: 600;
+      line-height: 1;
+      font-family: var(--font-wordmark, system-ui, sans-serif);
+    }
+    .app-home-brand .site-wordmark-logo {
+      width: var(--header-lockup-logo-height);
+      height: var(--header-lockup-logo-height);
+      flex-shrink: 0;
+    }
+    .app-home-highlights-block {
+      margin: 12px 0 4px;
+    }
+    .app-home-highlights-heading {
+      margin: 0 0 10px;
+      padding: 0 var(--ppx-dsh-page-inset);
+      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
+      font-size: var(--ppx-dsh-fs-highlights, 1.375rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ppx-fg, #0f0f0f);
+    }
+    .app-home-near-table-title {
+      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
+    }
+    .site-footer--home .footer-brand.site-wordmark {
+      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
+    }
+    .app-home-highlights-block .app-home-cards-carousel {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+    .app-home-cards-carousel {
+      display: flex;
+      flex-direction: row;
+      gap: 10px;
+      margin: 12px 0 4px;
+      padding: 0 var(--ppx-dsh-page-inset);
+      min-height: var(--ppx-dsh-carousel-reserved-h);
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .app-home-near-you-card {
+      margin: 0;
+      padding: 14px 14px 10px;
+      border: 1px solid color-mix(in srgb, var(--ppx-line) 72%, transparent);
+      border-radius: 12px;
+      background: var(--ppx-home-canvas);
+      min-height: calc(var(--ppx-dsh-carousel-reserved-h) - 16px);
+      box-sizing: border-box;
+    }
+    .app-home-near-you-head { margin-bottom: 6px; min-height: 22px; }
+    .app-home-near-you-title { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .app-home-near-you-list { display: flex; flex-direction: column; gap: 2px; min-height: var(--ppx-dsh-near-you-list-h); }
+    .app-home-near-you-skeleton {
+      height: var(--ppx-dsh-near-you-item-h);
+      margin: 2px 0;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.06);
+      box-sizing: border-box;
+    }
+    #app-home-card-cheapest,
+    #app-home-card-most-expensive {
+      min-height: calc(var(--ppx-dsh-carousel-reserved-h) - 16px);
+    }
+    @media (prefers-color-scheme: dark) {
+      .app-home-near-you-skeleton { background: rgba(255, 255, 255, 0.08); }
+    }
+    .app-home-toolbar {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 8px;
+      margin: 12px var(--ppx-dsh-page-inset) 20px;
+      min-height: 44px;
+    }
+    .app-home-toolbar--with-fuel-tabs {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      min-height: auto;
+    }
+    .app-home-toolbar-fuel { width: 100%; min-width: 0; }
+    .app-home-country-trigger {
+      width: 100%;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      background: var(--ppx-surface);
+      box-sizing: border-box;
+      font-size: 0.8125rem;
+      line-height: 1.25;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .app-home-country-trigger-label {
+      display: inline-block;
+      min-height: 1.25em;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: bottom;
+    }
+    .app-home-table-outer {
+      margin: 0 var(--ppx-dsh-page-inset);
+      min-height: var(--ppx-dsh-table-outer-min-h);
+    }
+    .app-home-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: var(--ppx-dsh-fs-table, 1rem);
+      font-family: var(--font);
+    }
+    .app-home-th {
+      padding: 6px 3px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-align: left;
+      border-bottom: 1px solid var(--ppx-line);
+      background: var(--ppx-home-canvas);
+      vertical-align: bottom;
+    }
+    .app-home-th--rank { width: 8%; }
+    .app-home-th--name { width: 36%; }
+    .app-home-th--price { width: 24%; text-align: right; }
+    .app-home-th--chg { width: 32%; text-align: right; padding-right: 6px; }
+    .app-home-col-head-btn,
+    .app-home-period-trigger {
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    .app-home-period-trigger.app-home-period-tabs-trigger {
+      width: auto;
+      min-width: 0;
+      height: 36px;
+      min-height: 36px;
+      padding: 0 10px;
+      gap: 6px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .app-home-period-trigger-label {
+      display: inline-flex;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .app-home-period-tabs-trigger-chevron {
+      display: block;
+      flex-shrink: 0;
+      width: 14px;
+      height: 14px;
+    }
+    .app-home-flag {
+      flex-shrink: 0;
+      width: var(--ppx-dsh-flag-size);
+      height: var(--ppx-dsh-flag-size);
+      min-width: var(--ppx-dsh-flag-size);
+      min-height: var(--ppx-dsh-flag-size);
+      border-radius: 50%;
+      box-sizing: border-box;
+    }
+    .app-home-table tbody tr.app-home-row {
+      min-height: var(--ppx-dsh-row-min-h);
+    }
+    .app-home-foot {
+      margin: 12px var(--ppx-dsh-page-inset) 0;
+      min-height: var(--ppx-dsh-foot-reserved-h);
+      font-size: 0.875rem;
+      line-height: 1.35;
+      color: var(--ppx-muted);
+    }
+    .site-footer.site-footer--home {
+      flex-shrink: 0;
+      box-sizing: border-box;
+      width: 100%;
+      margin-top: 8px;
+      padding: 32px var(--ppx-dsh-page-inset) max(24px, env(safe-area-inset-bottom, 0px));
+      background: var(--ppx-bg);
+    }
+    .site-footer--home .footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px 28px;
+    }
+    .site-footer--home .footer-brand {
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .site-footer--home .footer-nav-primary {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: clamp(16px, 3vw, 36px);
+    }
+    .site-footer--home .footer-nav-primary a {
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: var(--ppx-muted);
+      text-decoration: none;
+    }
+    .site-footer--home .footer-divider {
+      height: 1px;
+      margin: 28px 0 24px;
+      background: var(--ppx-line);
+    }
+    .site-footer--home .footer-copyright {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--ppx-muted);
+    }
+    .app-home-td {
+      padding: 9px 4px;
+      vertical-align: middle;
+      border-bottom: 1px solid color-mix(in srgb, var(--ppx-line) 55%, transparent);
+    }
+    .app-home-row--skeleton .app-home-td {
+      height: var(--ppx-dsh-row-min-h);
+      box-sizing: border-box;
+    }
+    .app-home-region-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .app-home-flag--skeleton {
+      flex-shrink: 0;
+      width: var(--ppx-dsh-flag-size);
+      height: var(--ppx-dsh-flag-size);
+      min-width: var(--ppx-dsh-flag-size);
+      min-height: var(--ppx-dsh-flag-size);
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      .app-home-flag--skeleton { background: rgba(255, 255, 255, 0.12); }
+    }
+    .app-home-td--price .ppx-skel-bar,
+    .app-home-td--chg .ppx-skel-bar {
+      width: 52px;
+      max-width: 100%;
+    }
+    .ppx-skel-bar {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+      height: 12px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.08);
+      vertical-align: middle;
+    }
+    .ppx-skel-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.1), transparent);
+      transform: translateX(-100%);
+      will-change: transform;
+      animation: ppx-skel-shine 1.4s ease-in-out infinite;
+    }
+    @media (prefers-color-scheme: dark) {
+      .ppx-skel-bar { background: rgba(255, 255, 255, 0.1); }
+      .ppx-skel-bar::after {
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+      }
+    }
+    @keyframes ppx-skel-shine {
+      100% { transform: translateX(100%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ppx-skel-bar::after { animation: none; opacity: 0.35; transform: none; }
+    }
+    @media (max-width: 360px) {
+      body { font-size: 14px; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/shared.min.css?v=268" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/shared.min.css?v=268" /></noscript>
+  <link
+    rel="stylesheet"
+    href="assets/vendor/flag-icons/css/flag-icons.min.css"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=395" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=395" /></noscript>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+    window.addEventListener('load', function () {
+      var s = document.createElement('script');
+      s.src = '/_vercel/insights/script.js';
+      s.defer = true;
+      document.head.appendChild(s);
+      var si = document.createElement('script');
+      si.src = '/_vercel/speed-insights/script.js';
+      si.defer = true;
+      document.head.appendChild(si);
+    }, { once: true });
+  </script>
+</head>
+<body class="ppx-shell ppx-shell--home">
+  <div class="app-home app-home--page" id="app-home" aria-hidden="false">
+    <header class="app-home-top" aria-label="Petrol prices">
+      <div class="app-home-top-brand-row">
+        <button type="button" class="app-home-brand site-wordmark site-wordmark-lockup" aria-label="Reset home">
+          <img src="assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" fetchpriority="high" />
+          <span>petrolprice.xyz</span>
+        </button>
+      </div>
+    </header>
+    <div class="app-home-scroll">
+      <section
+        class="app-home-highlights-block"
+        aria-labelledby="app-home-highlights-heading"
+      >
+        <h2 class="app-home-highlights-heading" id="app-home-highlights-heading">Highlights</h2>
+        <div
+          class="app-home-cards-carousel"
+          id="app-home-cards-carousel"
+          aria-labelledby="app-home-highlights-heading"
+        >
+        <section
+          id="app-home-near-you"
+          class="app-home-near-you-card app-home-cards-carousel-slide"
+          aria-label="Petrol near you"
+        >
+          <div class="app-home-near-you-head">
+            <div class="app-home-near-you-title-wrap">
+              <h2 class="app-home-near-you-title">Petrol Near You</h2>
+            </div>
+          </div>
+          <div id="app-home-near-you-list" class="app-home-near-you-list" role="list" aria-busy="true">
+            <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
+            <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
+            <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
+          </div>
+        </section>
+        <section
+          id="app-home-card-diesel-near-you"
+          class="app-home-near-you-card app-home-cards-carousel-slide"
+          hidden
+          aria-label="Cheapest diesel near you"
+        >
+          <div class="app-home-near-you-head">
+            <div class="app-home-near-you-title-wrap">
+              <h2 class="app-home-near-you-title">Diesel Near You</h2>
+            </div>
+          </div>
+          <div id="app-home-card-diesel-near-you-list" class="app-home-near-you-list" role="list"></div>
+        </section>
+        <section
+          id="app-home-card-cheapest"
+          class="app-home-near-you-card app-home-cards-carousel-slide"
+          aria-label="Cheapest markets globally"
+        >
+          <div class="app-home-near-you-head">
+            <div class="app-home-near-you-title-wrap">
+              <h2 class="app-home-near-you-title">Cheapest Globally</h2>
+            </div>
+          </div>
+          <div id="app-home-card-cheapest-list" class="app-home-near-you-list" role="list" aria-busy="true">
+            <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
+            <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
+            <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
+          </div>
+        </section>
+        <section
+          id="app-home-card-most-expensive"
+          class="app-home-near-you-card app-home-cards-carousel-slide"
+          aria-label="Most expensive markets globally"
+        >
+          <div class="app-home-near-you-head">
+            <div class="app-home-near-you-title-wrap">
+              <h2 class="app-home-near-you-title">Most Expensive Globally</h2>
+            </div>
+          </div>
+          <div id="app-home-card-most-expensive-list" class="app-home-near-you-list" role="list" aria-busy="true">
+            <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
+            <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
+            <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
+          </div>
+        </section>
+        <section
+          id="app-home-card-gainers"
+          class="app-home-near-you-card app-home-cards-carousel-slide"
+          hidden
+          aria-label="Biggest gainers, one month percent change"
+        >
+          <div class="app-home-near-you-head">
+            <div class="app-home-near-you-title-wrap">
+              <h2 class="app-home-near-you-title">Biggest Gainers(1M)</h2>
+            </div>
+          </div>
+          <div id="app-home-card-gainers-list" class="app-home-near-you-list" role="list"></div>
+        </section>
+        <section
+          id="app-home-card-droppers"
+          class="app-home-near-you-card app-home-cards-carousel-slide"
+          hidden
+          aria-label="Biggest droppers, one month percent change"
+        >
+          <div class="app-home-near-you-head">
+            <div class="app-home-near-you-title-wrap">
+              <h2 class="app-home-near-you-title">Biggest Droppers(1M)</h2>
+            </div>
+          </div>
+          <div id="app-home-card-droppers-list" class="app-home-near-you-list" role="list"></div>
+        </section>
+        </div>
+      </section>
+      <section
+        id="app-home-near-table-section"
+        class="app-home-near-table-section"
+        hidden
+        aria-hidden="true"
+        aria-label="Markets in your country"
+      >
+        <h2 class="app-home-near-table-title">…</h2>
+        <div class="app-home-near-table-outer app-home-table-outer">
+          <table class="app-home-table app-home-near-table" aria-label="Your country markets">
+            <thead>
+              <tr>
+                <th class="app-home-th app-home-th--rank" scope="col">#</th>
+                <th class="app-home-th app-home-th--name" scope="col">Market</th>
+                <th class="app-home-th app-home-th--price" scope="col">Price</th>
+                <th class="app-home-th app-home-th--chg" scope="col">1M %</th>
+              </tr>
+            </thead>
+            <tbody id="app-home-near-table-body">
+              <tr class="app-home-row app-home-row--skeleton" aria-hidden="true"><td class="app-home-td app-home-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-home-td app-home-td--name"><div class="app-home-region-cell"><span class="app-home-flag app-home-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:55%"></span></div></td><td class="app-home-td app-home-td--price"><span class="ppx-skel-bar"></span></td><td class="app-home-td app-home-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+              <tr class="app-home-row app-home-row--skeleton" aria-hidden="true"><td class="app-home-td app-home-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-home-td app-home-td--name"><div class="app-home-region-cell"><span class="app-home-flag app-home-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:48%"></span></div></td><td class="app-home-td app-home-td--price"><span class="ppx-skel-bar"></span></td><td class="app-home-td app-home-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+              <tr class="app-home-row app-home-row--skeleton" aria-hidden="true"><td class="app-home-td app-home-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-home-td app-home-td--name"><div class="app-home-region-cell"><span class="app-home-flag app-home-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:62%"></span></div></td><td class="app-home-td app-home-td--price"><span class="ppx-skel-bar"></span></td><td class="app-home-td app-home-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <div class="app-home-toolbar app-home-toolbar--with-fuel-tabs">
+        <div class="app-home-toolbar-fuel">
+          <div class="app-home-fuel-dropdown" id="app-home-fuel" data-fuel="mid" data-fuels="mid">
+            <nav class="app-home-fuel-tabs" aria-label="Petrol type">
+              <div class="app-home-fuel-tabs-scroll" role="presentation">
+                <button type="button" role="tab" class="app-home-fuel-tab" data-fuel="all" aria-selected="false">All</button>
+                <button type="button" role="tab" class="app-home-fuel-tab" data-fuel="entry" aria-selected="false">Entry</button>
+                <button type="button" role="tab" class="app-home-fuel-tab app-home-fuel-tab--active" data-fuel="mid" aria-selected="true">Regular</button>
+                <button type="button" role="tab" class="app-home-fuel-tab" data-fuel="premium" aria-selected="false">Premium</button>
+                <button type="button" role="tab" class="app-home-fuel-tab" data-fuel="diesel" aria-selected="false">Diesel</button>
+                <span class="app-home-fuel-tabs-indicator" aria-hidden="true"></span>
+              </div>
+              <div class="app-home-fuel-tabs-actions">
+                <button
+                  type="button"
+                  id="app-home-region-search-trigger"
+                  class="app-home-fuel-tabs-search-btn"
+                  aria-label="Search markets"
+                  aria-haspopup="dialog"
+                  aria-controls="app-home-region-search-sheet"
+                  aria-expanded="false"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                </button>
+                <div class="app-home-country-dropdown" id="app-home-country" data-country="" data-countries="">
+                  <button
+                    type="button"
+                    id="app-home-country-trigger"
+                    class="app-home-country-trigger app-home-country-tabs-trigger"
+                    aria-haspopup="dialog"
+                    aria-controls="app-home-country-sheet"
+                    aria-expanded="false"
+                    aria-label="Filter by country, all countries"
+                  >
+                    <span class="app-home-country-trigger-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
+                    <span class="app-home-country-trigger-label">All countries</span>
+                    <svg class="app-home-country-tabs-trigger-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="app-home-period-dropdown" id="app-home-period" data-period="m">
+                  <button
+                    type="button"
+                    id="app-home-period-trigger"
+                    class="app-home-period-trigger app-home-period-tabs-trigger"
+                    aria-haspopup="dialog"
+                    aria-controls="app-home-period-sheet"
+                    aria-expanded="false"
+                    aria-label="Change percent timeframe, currently 1 month"
+                  >
+                    <span class="app-home-period-trigger-label" aria-hidden="true">%</span>
+                    <svg class="app-home-period-tabs-trigger-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </nav>
+          </div>
+        </div>
+        <div id="app-home-sort" data-sort="price_low" hidden aria-hidden="true"></div>
+      </div>
+      <div class="app-home-table-outer">
+        <table class="app-home-table" aria-label="All markets and prices">
+          <thead>
+            <tr>
+              <th class="app-home-th app-home-th--rank">#</th>
+              <th class="app-home-th app-home-th--name app-home-th--sortable" id="app-home-th-region-col" scope="col">
+                <button
+                  type="button"
+                  class="app-home-col-head-btn"
+                  id="app-home-th-region"
+                  aria-label="Sort by market, A to Z or Z to A"
+                >
+                  Market
+                </button>
+              </th>
+              <th
+                class="app-home-th app-home-th--price app-home-th--sortable"
+                id="app-home-th-price-col"
+                scope="col"
+                title="Price"
+              >
+                <button
+                  type="button"
+                  class="app-home-col-head-btn"
+                  id="app-home-th-price"
+                  aria-label="Sort by price, high to low or low to high"
+                >
+                  Price
+                </button>
+              </th>
+              <th
+                class="app-home-th app-home-th--chg app-home-th--sortable"
+                id="app-home-th-period-col"
+                scope="col"
+              >
+                <button
+                  type="button"
+                  class="app-home-col-head-btn"
+                  id="app-home-th-change"
+                  aria-label="Sort by percent change, high to low or low to high"
+                >
+                  <span id="app-home-th-change-label">1M %</span>
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="app-home-tbody">
+            <!-- Inline skeleton rows: cleared by renderAppHomeTbody() once data is parsed. -->
+            <tr class="app-home-row app-home-row--skeleton" aria-hidden="true"><td class="app-home-td app-home-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-home-td app-home-td--name"><div class="app-home-region-cell"><span class="app-home-flag app-home-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:60%"></span></div></td><td class="app-home-td app-home-td--price"><span class="ppx-skel-bar"></span></td><td class="app-home-td app-home-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-home-row app-home-row--skeleton" aria-hidden="true"><td class="app-home-td app-home-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-home-td app-home-td--name"><div class="app-home-region-cell"><span class="app-home-flag app-home-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:48%"></span></div></td><td class="app-home-td app-home-td--price"><span class="ppx-skel-bar"></span></td><td class="app-home-td app-home-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-home-row app-home-row--skeleton" aria-hidden="true"><td class="app-home-td app-home-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-home-td app-home-td--name"><div class="app-home-region-cell"><span class="app-home-flag app-home-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:70%"></span></div></td><td class="app-home-td app-home-td--price"><span class="ppx-skel-bar"></span></td><td class="app-home-td app-home-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-home-row app-home-row--skeleton" aria-hidden="true"><td class="app-home-td app-home-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-home-td app-home-td--name"><div class="app-home-region-cell"><span class="app-home-flag app-home-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:42%"></span></div></td><td class="app-home-td app-home-td--price"><span class="ppx-skel-bar"></span></td><td class="app-home-td app-home-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-home-row app-home-row--skeleton" aria-hidden="true"><td class="app-home-td app-home-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-home-td app-home-td--name"><div class="app-home-region-cell"><span class="app-home-flag app-home-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:58%"></span></div></td><td class="app-home-td app-home-td--price"><span class="ppx-skel-bar"></span></td><td class="app-home-td app-home-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-home-row app-home-row--skeleton" aria-hidden="true"><td class="app-home-td app-home-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-home-td app-home-td--name"><div class="app-home-region-cell"><span class="app-home-flag app-home-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:55%"></span></div></td><td class="app-home-td app-home-td--price"><span class="ppx-skel-bar"></span></td><td class="app-home-td app-home-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-home-row app-home-row--skeleton" aria-hidden="true"><td class="app-home-td app-home-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-home-td app-home-td--name"><div class="app-home-region-cell"><span class="app-home-flag app-home-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:63%"></span></div></td><td class="app-home-td app-home-td--price"><span class="ppx-skel-bar"></span></td><td class="app-home-td app-home-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-home-row app-home-row--skeleton" aria-hidden="true"><td class="app-home-td app-home-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-home-td app-home-td--name"><div class="app-home-region-cell"><span class="app-home-flag app-home-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:46%"></span></div></td><td class="app-home-td app-home-td--price"><span class="ppx-skel-bar"></span></td><td class="app-home-td app-home-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-home-row app-home-row--skeleton" aria-hidden="true"><td class="app-home-td app-home-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-home-td app-home-td--name"><div class="app-home-region-cell"><span class="app-home-flag app-home-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:52%"></span></div></td><td class="app-home-td app-home-td--price"><span class="ppx-skel-bar"></span></td><td class="app-home-td app-home-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+            <tr class="app-home-row app-home-row--skeleton" aria-hidden="true"><td class="app-home-td app-home-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td><td class="app-home-td app-home-td--name"><div class="app-home-region-cell"><span class="app-home-flag app-home-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:68%"></span></div></td><td class="app-home-td app-home-td--price"><span class="ppx-skel-bar"></span></td><td class="app-home-td app-home-td--chg"><span class="ppx-skel-bar"></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="app-home-foot" id="app-home-status" aria-live="polite">Loading…</p>
+      <footer class="site-footer site-footer--home" aria-label="Site footer">
+        <div class="footer-row footer-row-top">
+          <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+          <nav class="footer-nav-primary" aria-label="Footer">
+            <a href="/about/">About</a>
+            <a href="/careers/">Careers</a>
+            <a href="/investors/">Investors</a>
+            <a href="/faq/">FAQ</a>
+            <a href="/api">API</a>
+          </nav>
+        </div>
+        <div class="footer-divider" aria-hidden="true"></div>
+        <div class="footer-row footer-row-bottom">
+          <div class="footer-legal">
+            <span class="footer-copyright">© 2026 petrolprice.xyz. All rights reserved.</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <div
+      id="app-home-region-search-sheet"
+      class="app-home-region-search-sheet app-home-bottom-sheet"
+      hidden
+      aria-hidden="true"
+    >
+      <button
+        type="button"
+        class="app-home-bottom-sheet-backdrop"
+        id="app-home-region-search-sheet-backdrop"
+        tabindex="-1"
+        aria-label="Close market search"
+      ></button>
+      <div
+        class="app-home-region-search-sheet-panel app-home-bottom-sheet-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Market search"
+      >
+        <div class="app-home-bottom-sheet-handle app-search-sheet-drag-handle" role="button" tabindex="0" aria-label="Drag down to close search">
+          <span class="app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
+        </div>
+        <div class="app-home-region-search-sheet-field app-search-sheet-drag-chrome search-field" role="search">
+          <div class="app-home-search search">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="app-home-region-search"
+              class="app-home-search-input"
+              type="search"
+              placeholder="Search markets…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search markets by name"
+            />
+          </div>
+        </div>
+        <div class="app-home-region-search-sheet-scroll">
+          <div id="app-home-region-search-sheet-buckets">
+            <div id="app-home-search-suggestions" class="app-home-search-suggestions" aria-label="Featured markets">
+              <section class="app-home-search-suggest-section" data-suggest-section="cheapest" aria-label="Cheapest spot prices globally">
+                <div class="app-home-search-suggest-head">
+                  <span class="app-home-search-suggest-title">Cheapest Globally</span>
+                </div>
+                <div class="app-home-search-suggest-list" role="list"></div>
+              </section>
+              <section class="app-home-search-suggest-section" data-suggest-section="priciest" aria-label="Most expensive spot prices">
+                <div class="app-home-search-suggest-head">
+                  <span class="app-home-search-suggest-title">Most Expensive Globally</span>
+                </div>
+                <div class="app-home-search-suggest-list" role="list"></div>
+              </section>
+              <section class="app-home-search-suggest-section" data-suggest-section="month_up" aria-label="Biggest gainers, one month percent change">
+                <div class="app-home-search-suggest-head">
+                  <span class="app-home-search-suggest-title">Biggest Gainers(1M)</span>
+                </div>
+                <div class="app-home-search-suggest-list" role="list"></div>
+              </section>
+              <section class="app-home-search-suggest-section" data-suggest-section="month_down" aria-label="Biggest droppers, one month percent change">
+                <div class="app-home-search-suggest-head">
+                  <span class="app-home-search-suggest-title">Biggest Droppers(1M)</span>
+                </div>
+                <div class="app-home-search-suggest-list" role="list"></div>
+              </section>
+            </div>
+          </div>
+          <div id="app-home-search-filtered-wrap" class="app-home-search-filtered-wrap" hidden>
+            <div class="app-home-search-suggest-head">
+              <span class="app-home-search-suggest-title">Matching markets</span>
+            </div>
+            <div id="app-home-search-filtered-list" class="app-home-search-suggest-list" role="list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="app-home-country-sheet"
+      class="app-home-country-sheet app-home-bottom-sheet"
+      hidden
+      aria-hidden="true"
+    >
+      <button
+        type="button"
+        class="app-home-country-sheet-backdrop app-home-bottom-sheet-backdrop"
+        id="app-home-country-backdrop"
+        tabindex="-1"
+        aria-label="Close country filter"
+      ></button>
+      <div
+        class="app-home-country-sheet-panel app-home-bottom-sheet-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="app-home-country-sheet-title"
+      >
+        <div
+          class="app-home-country-sheet-handle app-home-bottom-sheet-handle"
+          id="app-home-country-sheet-handle"
+          role="presentation"
+        >
+          <span class="app-home-country-sheet-handle-bar app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
+        </div>
+        <div class="app-home-country-sheet-header app-home-bottom-sheet-header">
+          <h2 id="app-home-country-sheet-title" class="app-home-country-sheet-title app-home-bottom-sheet-title">Country</h2>
+          <button type="button" class="app-home-bottom-sheet-close" id="app-home-country-sheet-close" aria-label="Close country filter">×</button>
+        </div>
+        <div class="app-home-country-sheet-search app-home-region-search-sheet-field search-field" role="search">
+          <div class="app-home-search search">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="app-home-country-search"
+              class="app-home-search-input"
+              type="search"
+              placeholder="Search countries…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search countries by name"
+              aria-controls="app-home-country-menu"
+            />
+          </div>
+        </div>
+        <div
+          id="app-home-country-menu"
+          class="app-home-country-sheet-list app-home-bottom-sheet-list"
+          role="listbox"
+          aria-labelledby="app-home-country-sheet-title"
+        ></div>
+      </div>
+    </div>
+
+    <div
+      id="app-home-fuel-sheet"
+      class="app-home-fuel-sheet app-home-bottom-sheet"
+      hidden
+      aria-hidden="true"
+    >
+      <button
+        type="button"
+        class="app-home-fuel-sheet-backdrop app-home-bottom-sheet-backdrop"
+        id="app-home-fuel-backdrop"
+        tabindex="-1"
+        aria-label="Close petrol type options"
+      ></button>
+      <div
+        class="app-home-fuel-sheet-panel app-home-bottom-sheet-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="app-home-fuel-sheet-title"
+      >
+        <div class="app-home-fuel-sheet-handle app-home-bottom-sheet-handle" id="app-home-fuel-sheet-handle" role="presentation">
+          <span class="app-home-fuel-sheet-handle-bar app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
+        </div>
+        <div class="app-home-fuel-sheet-header app-home-bottom-sheet-header">
+          <h2 id="app-home-fuel-sheet-title" class="app-home-fuel-sheet-title app-home-bottom-sheet-title">Petrol type</h2>
+          <p class="app-home-fuel-sheet-hint">Long-press a tab above for multi-select and octane bands.</p>
+        </div>
+        <div id="app-home-fuel-menu" class="app-home-fuel-sheet-list app-home-bottom-sheet-list" role="listbox" aria-labelledby="app-home-fuel-sheet-title">
+          <button type="button" role="option" class="app-home-fuel-option" data-fuel="all">All types</button>
+          <button type="button" role="option" class="app-home-fuel-option" data-fuel="entry">Entry (87-92)</button>
+          <button type="button" role="option" class="app-home-fuel-option" data-fuel="mid">Regular (93-95)</button>
+          <button type="button" role="option" class="app-home-fuel-option" data-fuel="premium">Premium (97+)</button>
+          <button type="button" role="option" class="app-home-fuel-option" data-fuel="diesel">Diesel</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="app-home-period-sheet"
+      class="app-home-period-sheet app-home-bottom-sheet"
+      hidden
+      aria-hidden="true"
+    >
+      <button
+        type="button"
+        class="app-home-period-sheet-backdrop app-home-bottom-sheet-backdrop"
+        id="app-home-period-backdrop"
+        tabindex="-1"
+        aria-label="Close timeframe options"
+      ></button>
+      <div
+        class="app-home-period-sheet-panel app-home-bottom-sheet-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="app-home-period-sheet-title"
+      >
+        <div
+          class="app-home-period-sheet-handle app-home-bottom-sheet-handle"
+          id="app-home-period-sheet-handle"
+          role="presentation"
+        >
+          <span class="app-home-period-sheet-handle-bar app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
+        </div>
+        <h2 id="app-home-period-sheet-title" class="app-home-period-sheet-title app-home-bottom-sheet-title">Timeframe</h2>
+        <div
+          id="app-home-period-menu"
+          class="app-home-period-sheet-list app-home-bottom-sheet-list"
+          role="listbox"
+          aria-labelledby="app-home-period-sheet-title"
+        >
+          <button type="button" role="option" class="app-home-period-option" data-period="w">1W %</button>
+          <button type="button" role="option" class="app-home-period-option" data-period="m" aria-selected="true">1M %</button>
+          <button type="button" role="option" class="app-home-period-option" data-period="3m">3M %</button>
+          <button type="button" role="option" class="app-home-period-option" data-period="y">1Y %</button>
+          <button type="button" role="option" class="app-home-period-option" data-period="ytd">YTD %</button>
+        </div>
+      </div>
+    </div>
+    <button
+      type="button"
+      class="app-home-scroll-top"
+      id="app-home-scroll-top"
+      aria-label="Scroll to top"
+      hidden
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 19V5" />
+        <path d="m5 12 7-7 7 7" />
+      </svg>
+    </button>
+  </div>
+
+  <div
+    id="app-home-detail-sheet"
+    class="app-home-detail-sheet app-home-bottom-sheet"
+    hidden
+    aria-hidden="true"
+  >
+    <button
+      type="button"
+      class="app-home-detail-sheet-backdrop app-home-bottom-sheet-backdrop"
+      id="app-home-detail-backdrop"
+      tabindex="-1"
+      aria-label="Close details"
+    ></button>
+    <div
+      class="app-home-detail-sheet-panel app-home-bottom-sheet-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="app-home-detail-sheet-title"
+    >
+      <div
+        class="app-home-detail-sheet-handle app-home-bottom-sheet-handle"
+        id="app-home-detail-sheet-handle"
+        role="button"
+        tabindex="0"
+        aria-label="Drag down to close"
+      >
+        <span class="app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
+      </div>
+      <button
+        type="button"
+        class="app-home-detail-sheet-close app-home-bottom-sheet-close"
+        id="app-home-detail-sheet-close"
+        aria-label="Close"
+      >×</button>
+      <h2 id="app-home-detail-sheet-title" class="app-home-detail-sheet-sr-title" hidden>Market details</h2>
+      <div class="app-home-detail-body sheet" id="app-home-detail-body" aria-label="Market details">
+        <div class="sheet-scroll app-home-detail-scroll" id="app-home-detail-scroll">
+          <div class="sheet-cards-stack">
+            <div class="card" id="app-home-detail-chart-card">
+              <div class="app-home-detail-chart-head">
+                <div class="app-home-detail-chart-title-row">
+                  <span class="app-home-flag app-home-flag--placeholder" id="app-home-detail-chart-flag" aria-hidden="true"></span>
+                  <div class="app-home-detail-chart-title-stack">
+                    <div class="app-home-detail-chart-title" id="app-home-detail-chart-title">—</div>
+                    <div class="app-home-detail-chart-sub" id="app-home-detail-chart-sub">—</div>
+                  </div>
+                </div>
+                <div class="app-home-detail-chart-metric">
+                  <div class="app-home-detail-chart-price" id="app-home-detail-chart-price">—</div>
+                  <div class="app-home-detail-chart-delta" id="app-home-detail-chart-delta">—</div>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="app-home-detail-chart" aria-label="Price history chart"></canvas>
+                <div class="app-home-detail-chart-xfollow" id="app-home-detail-chart-xfollow" aria-hidden="true"></div>
+              </div>
+              <div class="app-home-detail-chart-footer">
+                <div class="app-home-detail-chart-tabs" role="tablist" aria-label="Chart timeframe">
+                  <button type="button" class="app-home-detail-chart-tab is-active" data-range="1w" role="tab" aria-selected="true">1W</button>
+                  <button type="button" class="app-home-detail-chart-tab" data-range="1m" role="tab" aria-selected="false">1M</button>
+                  <button type="button" class="app-home-detail-chart-tab" data-range="1y" role="tab" aria-selected="false">1Y</button>
+                </div>
+              </div>
+            </div>
+            <div class="card" id="app-home-detail-hi-card">
+              <div class="pad">
+                <div class="hi-highlight-kicker">
+                  <span class="hi-highlight-label">Overview</span>
+                  <button
+                    type="button"
+                    class="hi-highlight-link"
+                    id="app-home-detail-hi-link"
+                    aria-label="Back to price chart"
+                  >
+                    <svg
+                      class="hi-highlight-link-icon"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="sub" id="app-home-detail-hi-sub">—</div>
+                <div class="lines hi-lines" id="app-home-detail-hi-lines"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    id="app-settings-sheet"
+    class="app-settings-sheet app-home-bottom-sheet"
+    hidden
+    aria-hidden="true"
+  >
+    <button
+      type="button"
+      class="app-settings-sheet-backdrop app-home-bottom-sheet-backdrop"
+      id="app-settings-backdrop"
+      tabindex="-1"
+      aria-label="Close settings"
+    ></button>
+    <div
+      class="app-settings-sheet-panel app-home-bottom-sheet-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="app-settings-sheet-title"
+    >
+      <div class="app-settings-sheet-handle app-home-bottom-sheet-handle" id="app-settings-sheet-handle" role="presentation">
+        <span class="app-settings-sheet-handle-bar app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
+      </div>
+      <div class="app-settings-sheet-header">
+        <h2 id="app-settings-sheet-title" class="app-settings-sheet-title app-home-bottom-sheet-title">Settings</h2>
+        <button type="button" class="app-settings-close" id="app-settings-close" aria-label="Close settings">×</button>
+      </div>
+      <div class="app-settings-sheet-body">
+        <div class="app-settings-sheet-row">
+          <div class="app-settings-sheet-copy">
+            <div class="app-settings-sheet-label">Highlight prices in USD</div>
+          </div>
+          <label class="app-settings-switch">
+            <input type="checkbox" id="app-settings-usd" />
+            <span class="app-settings-switch-ui" aria-hidden="true"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer>
+    /** Safari floating URL bar: --ppx-visible-vh / --ppx-safari-bottom-inset for sheets only. */
+    (function () {
+      var lvhProbe;
+      function readLvhPx() {
+        if (!lvhProbe) {
+          lvhProbe = document.createElement('div');
+          lvhProbe.setAttribute('aria-hidden', 'true');
+          lvhProbe.style.cssText =
+            'position:absolute;top:0;left:0;width:0;height:100lvh;pointer-events:none;visibility:hidden';
+          document.documentElement.appendChild(lvhProbe);
+        }
+        return lvhProbe.getBoundingClientRect().height;
+      }
+      function syncPpxSafariViewport() {
+        var root = document.documentElement;
+        var inner = window.innerHeight || 0;
+        var client = root.clientHeight || inner;
+        var layoutH = Math.max(inner, client);
+        if (inner > 0) root.style.setProperty('--ppx-visible-vh', inner + 'px');
+        var header = document.querySelector('.app-home-top');
+        if (header) {
+          var headerH = Math.ceil(header.getBoundingClientRect().height);
+          if (headerH > 0) root.style.setProperty('--ppx-top-chrome-block', headerH + 'px');
+        }
+        var inset = 0;
+        if (window.visualViewport) {
+          var vv = window.visualViewport;
+          var gap = layoutH - (vv.offsetTop + vv.height);
+          if (gap > 1) inset = gap;
+        }
+        var lvh = readLvhPx();
+        if (lvh > layoutH + 1) inset = Math.max(inset, lvh - layoutH);
+        root.style.setProperty('--ppx-safari-bottom-inset', Math.round(Math.max(0, inset)) + 'px');
+      }
+      window.__ppxSyncSafariViewport = syncPpxSafariViewport;
+      syncPpxSafariViewport();
+      document.addEventListener('DOMContentLoaded', syncPpxSafariViewport);
+      window.addEventListener('resize', syncPpxSafariViewport, { passive: true });
+      window.addEventListener('orientationchange', syncPpxSafariViewport, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncPpxSafariViewport, { passive: true });
+        window.visualViewport.addEventListener('scroll', syncPpxSafariViewport, { passive: true });
+      }
+    })();
+  </script>
+  <script defer src="assets/config.min.js?v=home-sort-2"></script>
+  <script defer src="assets/utils.min.js?v=home-sort-2"></script>
+  <script defer src="assets/app-home-core.min.js?v=home-sort-2"></script>
+  <script defer>
+    document.addEventListener('DOMContentLoaded', function () {
+      var s = document.createElement('script');
+      s.src = 'assets/app-settings.min.js?v=126';
+      s.onload = function () {
+        try {
+          initAppSettingsSheet({
+            onUsdToggle: function () {
+              try {
+                if (typeof renderAppHomeTbody === 'function') void renderAppHomeTbody();
+              } catch (_) {}
+            },
+          });
+        } catch (_) {}
+      };
+      document.body.appendChild(s);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#0c0c0c" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/appicon.png?v=4" />
+  <title>API | PetrolPrice.xyz</title>
+  <meta name="description" content="Free public REST API for live petrol and diesel prices across Asia-Pacific and beyond. JSON, CORS-enabled, edge-cached, no key required during beta." />
+  <link rel="canonical" href="https://petrolprice.xyz/api" />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://petrolprice.xyz/api" />
+  <meta property="og:title" content="PetrolPrice.xyz API — live fuel prices, free during beta" />
+  <meta property="og:description" content="Free public REST API for live petrol and diesel prices. JSON, CORS-enabled, edge-cached." />
+  <meta property="og:image" content="https://www.petrolprice.xyz/assets/og-image.png?v=2" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PetrolPrice.xyz API — live fuel prices" />
+  <meta name="twitter:description" content="Free public REST API. JSON, CORS-enabled, no key required during beta." />
+  <meta name="twitter:image" content="https://www.petrolprice.xyz/assets/og-image.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
+  </noscript>
+  <link rel="stylesheet" href="assets/shared.css?v=5" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --api-bg:        #0c0c0c;
+      --api-surface:   #131314;
+      --api-fg:        #ebebee;
+      --api-muted:     rgba(235, 235, 238, 0.62);
+      --api-faint:     rgba(235, 235, 238, 0.38);
+      --api-line:      rgba(255, 255, 255, 0.10);
+      --api-accent:    #ff6a00;
+      --api-method-bg: rgba(34, 197, 94, 0.12);
+      --api-method-fg: #4ade80;
+      --api-code-bg:   #08090a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--api-bg);
+      color: var(--api-fg);
+      font-family: var(--font, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+      font-size: 0.9375rem;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .api-page > header,
+    .api-page > .site-footer { flex-shrink: 0; }
+    .api-page > .site-footer { margin-top: auto; }
+
+    .api-page > header {
+      padding: 1.5rem max(var(--ppx-page-inset), env(safe-area-inset-right, 0px)) 1rem max(var(--ppx-page-inset), env(safe-area-inset-left, 0px));
+      border-bottom: 1px solid var(--api-line);
+      background: var(--api-bg);
+    }
+
+    .api-page > header .logo-block {
+      max-width: var(--ppx-content-max);
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .api-page > header .site-wordmark.site-wordmark-lockup {
+      color: var(--api-fg);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .api-page > header .site-wordmark-logo { width: 1.5rem; height: 1.5rem; }
+    .api-page > header .header-context-sep { color: var(--api-faint); margin: 0 0.5rem; }
+    .api-page > header .header-context-label { color: var(--api-muted); }
+
+    .api-main {
+      width: 100%;
+      box-sizing: border-box;
+      padding-top: 2.5rem;
+      padding-bottom: 4.5rem;
+      padding-left: max(var(--ppx-page-inset), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--ppx-page-inset), env(safe-area-inset-right, 0px));
+    }
+
+    .api-title {
+      margin: 0 0 0.5rem;
+      font-family: 'DM Sans', var(--font);
+      font-size: clamp(1.6rem, 4vw, 2.1rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .api-subtitle {
+      margin: 0 0 2rem;
+      color: var(--api-muted);
+      font-size: 0.9375rem;
+      letter-spacing: -0.005em;
+    }
+
+    .api-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0 0 2rem;
+    }
+
+    .api-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.55rem;
+      border: 1px solid var(--api-line);
+      border-radius: 999px;
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.72rem;
+      color: var(--api-muted);
+      background: var(--api-surface);
+      letter-spacing: 0.01em;
+    }
+
+    .api-badge--free { color: var(--api-method-fg); border-color: rgba(74, 222, 128, 0.32); }
+    .api-badge--beta { color: var(--api-accent); border-color: rgba(255, 106, 0, 0.42); }
+
+    h2.api-section {
+      margin: 2.5rem 0 0.9rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--api-faint);
+    }
+
+    h3.api-h3 {
+      margin: 1.75rem 0 0.6rem;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      font-family: 'DM Sans', var(--font);
+    }
+
+    .api-base-url {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--api-line);
+      border-radius: 8px;
+      background: var(--api-code-bg);
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.875rem;
+      overflow-x: auto;
+    }
+
+    .api-base-url-label {
+      flex-shrink: 0;
+      color: var(--api-faint);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .api-base-url-value { color: var(--api-fg); white-space: nowrap; }
+
+    .api-endpoint-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--api-line);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 0.875rem;
+    }
+
+    .api-endpoint-table th,
+    .api-endpoint-table td {
+      padding: 0.7rem 0.85rem;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--api-line);
+    }
+
+    .api-endpoint-table tr:last-child td { border-bottom: none; }
+
+    .api-endpoint-table th {
+      color: var(--api-faint);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 500;
+      background: var(--api-surface);
+    }
+
+    .api-endpoint-table td.api-cell-path {
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .api-method {
+      display: inline-block;
+      padding: 0.05rem 0.45rem;
+      border-radius: 4px;
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--api-method-fg);
+      background: var(--api-method-bg);
+      border: 1px solid rgba(74, 222, 128, 0.24);
+    }
+
+    .api-endpoint {
+      margin: 1.5rem 0 2.25rem;
+      padding: 1.1rem 1.15rem 1.25rem;
+      border: 1px solid var(--api-line);
+      border-radius: 8px;
+      background: var(--api-surface);
+    }
+
+    .api-endpoint-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .api-endpoint-path {
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.95rem;
+      color: var(--api-fg);
+    }
+
+    .api-endpoint-desc {
+      margin: 0 0 1rem;
+      color: var(--api-muted);
+      font-size: 0.875rem;
+    }
+
+    .api-code-block-label {
+      display: block;
+      margin: 0.6rem 0 0.35rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--api-faint);
+    }
+
+    pre.api-code {
+      margin: 0;
+      padding: 0.85rem 1rem;
+      background: var(--api-code-bg);
+      border: 1px solid var(--api-line);
+      border-radius: 6px;
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: var(--api-fg);
+      overflow-x: auto;
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    pre.api-code .api-code-comment { color: var(--api-faint); }
+
+    .api-fuel-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--api-line);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 0.84rem;
+    }
+
+    .api-fuel-table th,
+    .api-fuel-table td {
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--api-line);
+    }
+
+    .api-fuel-table tr:last-child td { border-bottom: none; }
+
+    .api-fuel-table th {
+      color: var(--api-faint);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 500;
+      background: var(--api-surface);
+    }
+
+    .api-fuel-table td.api-cell-mono {
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.78rem;
+      color: var(--api-muted);
+    }
+
+    .api-note {
+      margin: 1.5rem 0;
+      padding: 0.9rem 1rem;
+      border: 1px solid rgba(255, 106, 0, 0.28);
+      border-left: 3px solid var(--api-accent);
+      border-radius: 6px;
+      background: rgba(255, 106, 0, 0.06);
+      color: var(--api-fg);
+      font-size: 0.875rem;
+    }
+
+    .api-note strong { color: var(--api-accent); font-weight: 600; }
+
+    .api-rule {
+      margin: 2.5rem 0;
+      border: none;
+      border-top: 1px solid var(--api-line);
+    }
+
+    .api-intro p { margin: 0 0 1.1rem; color: var(--api-muted); }
+    .api-intro p:last-child { margin-bottom: 0; }
+    .api-intro a { color: var(--api-fg); text-decoration: underline; text-underline-offset: 0.18em; }
+
+    .api-footer-meta {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--api-line);
+      color: var(--api-faint);
+      font-size: 0.8125rem;
+    }
+    .api-footer-meta a { color: var(--api-muted); }
+
+    /* Override shared site-footer to match dark theme */
+    .api-page > .site-footer {
+      background: var(--api-bg);
+      border-top: 1px solid var(--api-line);
+      color: var(--api-muted);
+      padding: 1.5rem var(--ppx-page-inset);
+    }
+    .api-page > .site-footer .footer-row,
+    .api-page > .site-footer .footer-divider {
+      max-width: var(--ppx-content-max);
+      margin-left: auto;
+      margin-right: auto;
+      width: 100%;
+    }
+    .api-page > .site-footer .footer-divider {
+      height: 1px;
+      background: var(--api-line);
+      margin-top: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+    .api-page > .site-footer a { color: var(--api-muted); text-decoration: none; }
+    .api-page > .site-footer a:hover { color: var(--api-fg); }
+
+    @media (max-width: 639px) {
+      .api-endpoint-table { font-size: 0.78rem; }
+      .api-fuel-table { font-size: 0.78rem; }
+      pre.api-code { font-size: 0.74rem; }
+    }
+  </style>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</head>
+<body class="api-page">
+  <header>
+    <div class="logo-block">
+      <div class="logo-block-lockup-row">
+        <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
+          <img src="assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <span>petrolprice.xyz</span>
+        </a>
+        <span class="header-context-sep" aria-hidden="true">|</span>
+        <span class="header-context-label" aria-current="page">API</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="api-main">
+    <h1 class="api-title">PetrolPrice.xyz API</h1>
+    <p class="api-subtitle">Free during beta · Live petrol &amp; diesel prices · JSON · CORS-enabled · Edge-cached</p>
+
+    <div class="api-badges" aria-label="Status">
+      <span class="api-badge api-badge--free">FREE</span>
+      <span class="api-badge api-badge--beta">BETA · v1</span>
+      <span class="api-badge">JSON</span>
+      <span class="api-badge">CORS · GET</span>
+      <span class="api-badge">EDGE</span>
+    </div>
+
+    <div class="api-intro">
+      <p>The PetrolPrice.xyz API exposes the same normalized fuel-price snapshots that power our dashboards. Every endpoint is read-only JSON over HTTPS, served from the Vercel edge with a 5-minute shared cache and a 10-minute stale-while-revalidate window. No authentication is required during the beta.</p>
+    </div>
+
+    <h2 class="api-section">Base URL</h2>
+    <div class="api-base-url">
+      <span class="api-base-url-label">Base</span>
+      <span class="api-base-url-value">https://petrolprice.xyz/api/v1</span>
+    </div>
+
+    <h2 class="api-section">Endpoints</h2>
+    <table class="api-endpoint-table" aria-label="Endpoint reference">
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Path</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="api-method">GET</span></td>
+          <td class="api-cell-path">/api/v1/prices</td>
+          <td>Latest petrol &amp; diesel snapshot for every supported country.</td>
+        </tr>
+        <tr>
+          <td><span class="api-method">GET</span></td>
+          <td class="api-cell-path">/api/v1/prices?country=<em>XX</em></td>
+          <td>Same as above filtered to one country (ISO 3166-1 alpha-2, case-insensitive).</td>
+        </tr>
+        <tr>
+          <td><span class="api-method">GET</span></td>
+          <td class="api-cell-path">/api/v1/countries</td>
+          <td>Registry of every supported country with its name, ISO 2 code, and ISO 4217 currency.</td>
+        </tr>
+        <tr>
+          <td><span class="api-method">GET</span></td>
+          <td class="api-cell-path">/api/v1/geo</td>
+          <td>ISO 3166-1 alpha-2 country for the caller IP (from edge headers on Vercel; <span class="api-cell-mono">country_code</span> may be <span class="api-cell-mono">null</span> locally).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 class="api-section">GET /api/v1/prices</h2>
+    <section class="api-endpoint" aria-labelledby="ep-prices">
+      <div class="api-endpoint-head">
+        <span class="api-method">GET</span>
+        <span class="api-endpoint-path" id="ep-prices">/api/v1/prices</span>
+      </div>
+      <p class="api-endpoint-desc">Returns the latest publishable snapshot for every country we cover, aggregated to a single national-level price per fuel grade.</p>
+
+      <span class="api-code-block-label">Example request</span>
+      <pre class="api-code"><code>curl https://petrolprice.xyz/api/v1/prices</code></pre>
+
+      <span class="api-code-block-label">Example response (200 · truncated)</span>
+      <pre class="api-code"><code>{
+  "updated_at": "2026-05-21",
+  "data": [
+    {
+      "country": "Malaysia",
+      "country_code": "MY",
+      "currency": "MYR",
+      "updated_at": "2026-05-21",
+      "prices": {
+        "RON95": 4.07,
+        "RON97": 4.85,
+        "diesel": 4.97
+      }
+    },
+    {
+      "country": "Singapore",
+      "country_code": "SG",
+      "currency": "SGD",
+      "updated_at": "2026-05-20",
+      "prices": {
+        "RON95": 2.83,
+        "RON97": 3.41,
+        "diesel": 2.65
+      }
+    }
+  ]
+}</code></pre>
+    </section>
+
+    <h2 class="api-section">GET /api/v1/prices?country=XX</h2>
+    <section class="api-endpoint" aria-labelledby="ep-prices-country">
+      <div class="api-endpoint-head">
+        <span class="api-method">GET</span>
+        <span class="api-endpoint-path" id="ep-prices-country">/api/v1/prices?country=MY</span>
+      </div>
+      <p class="api-endpoint-desc">Filters the response to a single country by ISO 3166-1 alpha-2 code. The code is case-insensitive. Returns <span class="api-cell-mono">404</span> with <span class="api-cell-mono">{"error":"country not found"}</span> for unsupported codes.</p>
+
+      <span class="api-code-block-label">Example request</span>
+      <pre class="api-code"><code>curl https://petrolprice.xyz/api/v1/prices?country=MY</code></pre>
+
+      <span class="api-code-block-label">Example response (200)</span>
+      <pre class="api-code"><code>{
+  "updated_at": "2026-05-21",
+  "data": [
+    {
+      "country": "Malaysia",
+      "country_code": "MY",
+      "currency": "MYR",
+      "updated_at": "2026-05-21",
+      "prices": {
+        "RON95": 4.07,
+        "RON97": 4.85,
+        "diesel": 4.97
+      }
+    }
+  ]
+}</code></pre>
+    </section>
+
+    <h2 class="api-section">GET /api/v1/geo</h2>
+    <section class="api-endpoint" aria-labelledby="ep-geo">
+      <div class="api-endpoint-head">
+        <span class="api-method">GET</span>
+        <span class="api-endpoint-path" id="ep-geo">/api/v1/geo</span>
+      </div>
+      <p class="api-endpoint-desc">Returns the request country as ISO 3166-1 alpha-2. On Vercel this uses the platform IP country header; responses are not cached. The dashboard uses this to suggest a default country filter.</p>
+
+      <span class="api-code-block-label">Example request</span>
+      <pre class="api-code"><code>curl https://petrolprice.xyz/api/v1/geo</code></pre>
+
+      <span class="api-code-block-label">Example response (200)</span>
+      <pre class="api-code"><code>{
+  "country_code": "MY"
+}</code></pre>
+    </section>
+
+    <h2 class="api-section">GET /api/v1/countries</h2>
+    <section class="api-endpoint" aria-labelledby="ep-countries">
+      <div class="api-endpoint-head">
+        <span class="api-method">GET</span>
+        <span class="api-endpoint-path" id="ep-countries">/api/v1/countries</span>
+      </div>
+      <p class="api-endpoint-desc">Static registry of every country the API can serve. Useful for populating dropdowns or validating <span class="api-cell-mono">country_code</span> input before calling <span class="api-cell-mono">/api/v1/prices</span>.</p>
+
+      <span class="api-code-block-label">Example request</span>
+      <pre class="api-code"><code>curl https://petrolprice.xyz/api/v1/countries</code></pre>
+
+      <span class="api-code-block-label">Example response (200 · truncated)</span>
+      <pre class="api-code"><code>{
+  "data": [
+    { "country": "Malaysia",  "country_code": "MY", "currency": "MYR" },
+    { "country": "Singapore", "country_code": "SG", "currency": "SGD" },
+    { "country": "Brunei",    "country_code": "BN", "currency": "BND" }
+  ]
+}</code></pre>
+    </section>
+
+    <hr class="api-rule" aria-hidden="true" />
+
+    <h2 class="api-section">Conventions</h2>
+    <div class="api-intro">
+      <p><strong>Units.</strong> Prices are <em>per litre</em> in the country's local currency (no FX conversion). The US sheet is published in USD per gallon and is converted to USD per litre on output so the unit is consistent across the API.</p>
+      <p><strong>Aggregation.</strong> For countries with regional or per-station sheets (US states, Canadian provinces, Mexican states, Indonesian cities, Vietnamese areas, Lao provinces, Burmese regions, Indian regions, and the Singapore / Hong Kong per-provider feeds) we take the most recent publishable date and return the arithmetic mean across all rows on that date. National sheets are returned as-is from the latest row.</p>
+      <p><strong>Freshness.</strong> The <span class="api-cell-mono">updated_at</span> field on each country is the UTC date of its latest source row. The top-level <span class="api-cell-mono">updated_at</span> on <span class="api-cell-mono">/api/v1/prices</span> is the most recent date across all countries.</p>
+      <p><strong>Missing grades.</strong> If a country does not publish a particular fuel grade (e.g. Israel only publishes RON95), the corresponding key is <em>omitted</em> from the <span class="api-cell-mono">prices</span> object rather than set to <span class="api-cell-mono">null</span>.</p>
+    </div>
+
+    <h2 class="api-section">Fuel key mapping</h2>
+    <p class="api-endpoint-desc">The public <span class="api-cell-mono">RON95</span> / <span class="api-cell-mono">RON97</span> / <span class="api-cell-mono">diesel</span> keys are a stable contract. They alias the closest equivalent grade from each upstream feed:</p>
+    <table class="api-fuel-table" aria-label="Per-country fuel key mapping">
+      <thead>
+        <tr>
+          <th>ISO</th>
+          <th>RON95 ← source</th>
+          <th>RON97 ← source</th>
+          <th>diesel ← source</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>MY</td><td class="api-cell-mono">ron95</td><td class="api-cell-mono">ron97</td><td class="api-cell-mono">diesel (peninsular)</td></tr>
+        <tr><td>SG, BN, CN, TW, JP, KR, ID*, MM, AE, KW, BH, OM</td><td class="api-cell-mono">RON95</td><td class="api-cell-mono">RON98</td><td class="api-cell-mono">diesel</td></tr>
+        <tr><td>HK</td><td class="api-cell-mono">standard petrol</td><td class="api-cell-mono">premium petrol</td><td class="api-cell-mono">diesel</td></tr>
+        <tr><td>US, CA, MX</td><td class="api-cell-mono">regular</td><td class="api-cell-mono">premium</td><td class="api-cell-mono">diesel</td></tr>
+        <tr><td>TH</td><td class="api-cell-mono">gasohol 95</td><td class="api-cell-mono">E20</td><td class="api-cell-mono">diesel</td></tr>
+        <tr><td>VN</td><td class="api-cell-mono">RON 95 (III)</td><td class="api-cell-mono">RON 95 (V)</td><td class="api-cell-mono">diesel euro 5</td></tr>
+        <tr><td>PH, IL, JO, LB, IQ, IR, SA, QA, KW, BH, OM</td><td class="api-cell-mono">RON95 / gasoline 95 / super 95 / premium 95</td><td class="api-cell-mono">RON98 / gasoline 98 / super 98 / ultra 98 (when published)</td><td class="api-cell-mono">diesel (when published)</td></tr>
+        <tr><td>KH, MN, PK, BD, LK, NP, MV, AF, KZ, UZ, KG, TJ, TM, YE, TL</td><td class="api-cell-mono">RON92 / A92 / AI92 / petrol (only grade published)</td><td class="api-cell-mono">— (omitted)</td><td class="api-cell-mono">diesel</td></tr>
+        <tr><td>BT, IN</td><td class="api-cell-mono">RON91 (only grade published)</td><td class="api-cell-mono">— (omitted)</td><td class="api-cell-mono">diesel</td></tr>
+      </tbody>
+    </table>
+    <p class="api-endpoint-desc" style="margin-top:0.85rem">* For Indonesia, <span class="api-cell-mono">RON95</span> aliases <span class="api-cell-mono">Pertamax 92</span> (the most widely sold regular grade), <span class="api-cell-mono">RON97</span> aliases <span class="api-cell-mono">Pertamax Turbo 98</span>, and <span class="api-cell-mono">diesel</span> aliases <span class="api-cell-mono">Dexlite</span> (falling back to <span class="api-cell-mono">Pertamina Dex</span>).</p>
+
+    <h2 class="api-section">HTTP headers</h2>
+    <div class="api-intro">
+      <p>Successful responses include:</p>
+    </div>
+    <pre class="api-code"><code>Content-Type:  application/json; charset=utf-8
+Cache-Control: public, s-maxage=300, stale-while-revalidate=600
+Access-Control-Allow-Origin:  *
+Access-Control-Allow-Methods: GET, OPTIONS
+Access-Control-Allow-Headers: Content-Type
+X-PetrolPrice-Api: v1</code></pre>
+    <p class="api-endpoint-desc" style="margin-top:0.85rem">CORS pre-flight (<span class="api-cell-mono">OPTIONS</span>) is handled and returns <span class="api-cell-mono">204 No Content</span>.</p>
+
+    <h2 class="api-section">Errors</h2>
+    <pre class="api-code"><code><span class="api-code-comment"># Unknown country code</span>
+HTTP/1.1 404 Not Found
+{ "error": "country not found" }
+
+<span class="api-code-comment"># Wrong HTTP method</span>
+HTTP/1.1 405 Method Not Allowed
+{ "error": "method not allowed" }</code></pre>
+
+    <div class="api-note" role="note">
+      <strong>Auth:</strong> No API key is required during the beta. We expect to introduce authenticated tiers (with higher rate limits and historical endpoints) in a future major version. Existing v1 routes will keep working unchanged.
+    </div>
+
+    <h2 class="api-section">Feedback &amp; contact</h2>
+    <div class="api-intro">
+      <p>Found a bug, want a country added, or planning to ship something on top of the API? Drop us a line at <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>
+    </div>
+
+    <div class="api-footer-meta">
+      <p>Data is normalized from official government and open-data feeds. While we work hard to keep it accurate, the API is provided as-is without warranty of any kind. See <a href="/terms">Terms</a> and <a href="/privacy">Privacy</a> for details.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-row footer-row-top">
+      <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+      <nav class="footer-nav-primary" aria-label="Footer">
+        <a href="/about/">About</a>
+        <a href="/careers/">Careers</a>
+        <a href="/investors/">Investors</a>
+        <a href="/faq/">FAQ</a>
+        <a href="/api">API</a>
+      </nav>
+    </div>
+    <div class="footer-divider" aria-hidden="true"></div>
+    <div class="footer-row footer-row-bottom">
+      <div class="footer-legal">
+        <span class="footer-copyright">© 2026 petrolprice.xyz. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

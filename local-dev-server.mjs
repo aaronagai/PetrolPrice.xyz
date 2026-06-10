@@ -1,0 +1,156 @@
+import http from 'http';
+import fs from 'fs';
+import path from 'path';
+import { pathToFileURL } from 'url';
+
+const PORT = Number(process.env.PORT || 8080);
+const ROOT = process.cwd();
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.htm': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.csv': 'text/csv; charset=utf-8',
+  '.map': 'application/json; charset=utf-8',
+  '.ico': 'image/x-icon',
+};
+
+function getMimeType(filePath) {
+  const ext = path.extname(filePath).toLowerCase();
+  return MIME[ext] || 'application/octet-stream';
+}
+
+function serveFile(res, filePath) {
+  try {
+    if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) return false;
+    const contentType = getMimeType(filePath);
+    res.writeHead(200, { 'Content-Type': contentType });
+    fs.createReadStream(filePath).pipe(res);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function tryServeStatic(req, res, pathname) {
+  let safePath = decodeURIComponent(pathname);
+
+  // Normalize trailing slashes (except for `/`).
+  if (safePath.length > 1 && safePath.endsWith('/')) safePath = safePath.slice(0, -1);
+
+  // Mimic Vercel `cleanUrls` + redirects for the main entry routes.
+  const routeToHome = new Set(['/home', '/dashboard', '/app', '/app.html']);
+  if (routeToHome.has(safePath)) {
+    return serveFile(res, path.join(ROOT, '/home.html'));
+  }
+  if (safePath === '/api') {
+    return serveFile(res, path.join(ROOT, '/api.html'));
+  }
+
+  const fsPath = path.join(ROOT, safePath);
+
+  // Serve exact file if it exists and is not a directory.
+  if (serveFile(res, fsPath)) return true;
+
+  // If a directory is requested, try `index.html` inside.
+  if (fs.existsSync(fsPath) && fs.statSync(fsPath).isDirectory()) {
+    const indexPath = path.join(fsPath, 'index.html');
+    if (fs.existsSync(indexPath)) return serveFile(res, indexPath);
+    return false;
+  }
+
+  // Clean URL fallback: `/foo` -> `/foo.html` (only when the request didn't specify an extension).
+  const hasDot = safePath.includes('.');
+  if (!hasDot) {
+    const htmlPath = path.join(ROOT, `${safePath}.html`);
+    if (serveFile(res, htmlPath)) return true;
+  }
+
+  // Compatibility: if someone requests `/about.html` but we only have `/about/index.html`.
+  if (safePath.endsWith('.html') && safePath.length > '.html'.length) {
+    const alt = safePath.slice(0, -5); // drop `.html`
+    const altPath = path.join(ROOT, alt);
+    if (fs.existsSync(altPath) && fs.statSync(altPath).isDirectory()) {
+      const indexPath = path.join(altPath, 'index.html');
+      if (fs.existsSync(indexPath)) return serveFile(res, indexPath);
+    }
+  }
+
+  return false;
+}
+
+async function proxyApi(req, res, pathname, fullUrl) {
+  // Expected: /api/<handler>
+  const rest = pathname.replace(/^\/api\/?/, ''); // e.g. "sheet" or "v1/countries"
+  if (!rest) {
+    res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ error: 'Missing /api handler name.' }));
+    return;
+  }
+
+  const candidates = [
+    path.join(ROOT, 'api', `${rest}.js`),
+    path.join(ROOT, 'api', rest, 'index.js'),
+  ];
+  const handlerPath = candidates.find((p) => fs.existsSync(p));
+  if (!handlerPath) {
+    res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ error: `No local handler for /api/${rest}` }));
+    return;
+  }
+
+  // Force re-import freshness in case you edit handler files.
+  const mod = await import(pathToFileURL(handlerPath).href + `?t=${Date.now()}`);
+  const handler = mod?.default;
+
+  if (typeof handler !== 'function') {
+    res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ error: `Handler ${handlerPath} has no default export` }));
+    return;
+  }
+
+  const edgeReq = { method: req.method || 'GET', url: fullUrl };
+  const edgeRes = await handler(edgeReq);
+
+  // edgeRes is a WHATWG Response
+  res.writeHead(edgeRes.status, Object.fromEntries(edgeRes.headers.entries()));
+  const buf = Buffer.from(await edgeRes.arrayBuffer());
+  res.end(buf);
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url || '/', `http://localhost:${PORT}`);
+  const pathname = url.pathname;
+
+  try {
+    if (pathname.startsWith('/api')) {
+      await proxyApi(req, res, pathname, url.toString());
+      return;
+    }
+
+    const ok = tryServeStatic(req, res, pathname);
+    if (!ok) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not found');
+    }
+  } catch (e) {
+    res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ error: 'Local dev server error', detail: e?.message || String(e) }));
+  }
+});
+
+server.listen(PORT, '127.0.0.1', () => {
+  // eslint-disable-next-line no-console
+  console.log(`Local PetrolPrice dev server listening: http://localhost:${PORT}`);
+});
+

@@ -1,0 +1,268 @@
+    :root {
+      --bg:         #fafaf8;
+      --bg-card:    #ffffff;
+      --text:       #303030;
+      --text-muted: #6b6b6b;
+      --accent:     #fe5e0e;
+      --border:     #e2dedd;
+      --border-h:   #b8b3af;
+      --radius:     14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html { color-scheme: dark; }
+
+      :root {
+        --bg:         #131314;
+        --bg-card:    #1c1c20;
+        --text:       #ebebee;
+        --text-muted: rgba(235, 235, 238, 0.55);
+        --border:     rgba(255, 255, 255, 0.12);
+        --border-h:   rgba(255, 255, 255, 0.24);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      color-scheme: light;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      overflow-x: hidden;
+    }
+
+    .hero {
+      position: relative; z-index: 2;
+      height: 80vh;
+      height: 80svh;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* ── Map ──────────────────────────────────────���─────────── */
+    .map-wrap {
+      position: absolute; inset: 0; overflow: hidden;
+    }
+
+    .index-hero-map {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    /* Placeholder until MapLibre + tiles load (faster first paint / LCP on text). */
+    .index-hero-map.index-hero-map--loading {
+      background: linear-gradient(165deg, #edecea 0%, #e4e1de 45%, #dcd8d4 100%);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .index-hero-map.index-hero-map--loading {
+        background: linear-gradient(165deg, #1a1a1e 0%, #151517 50%, #121214 100%);
+      }
+    }
+
+    .map-wrap .maplibregl-map,
+    .map-wrap .maplibregl-canvas-container {
+      position: absolute !important;
+      inset: 0;
+    }
+
+    .map-wrap .maplibregl-canvas {
+      touch-action: none;
+    }
+
+    .map-wrap .maplibregl-ctrl-bottom-right {
+      margin-bottom: 8px;
+      margin-right: 8px;
+    }
+
+    /* HTML markers sit in the map container; keep them above the canvas for hover tooltips. */
+    .map-wrap .maplibregl-marker {
+      z-index: 6;
+    }
+
+    .index-map-sg-hit,
+    .index-map-vn-hit {
+      width: 56px;
+      height: 56px;
+      margin: -28px 0 0 -28px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      cursor: default;
+      background: transparent;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .map-wrap svg {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%; display: block;
+    }
+
+    /* Ocean */
+    .sphere { fill: #edecea; }
+
+    /* Grid lines */
+    .graticule { fill: none; stroke: rgba(48,48,48,0.05); stroke-width: 0.3; }
+
+    /* Non-live countries: outline only */
+    .country:not(.live) {
+      fill: none;
+      stroke: rgba(48, 48, 48, 0.2);
+      stroke-width: 0.5;
+      vector-effect: non-scaling-stroke;
+      paint-order: stroke fill;
+      cursor: default;
+      transition: stroke 0.12s ease;
+    }
+    .country:not(.live):hover { stroke: rgba(48, 48, 48, 0.32); }
+    .country.sea:not(.live) { cursor: pointer; }
+    .country.sea:not(.live):hover { stroke: rgba(48, 48, 48, 0.38); }
+
+    /* Live countries */
+    .country.live {
+      fill: rgba(254,94,14,0.18); stroke: none;
+      cursor: pointer;
+    }
+    .country.live:hover { fill: rgba(254,94,14,0.3); }
+
+    /* Border mesh */
+    .border-mesh {
+      fill: none; stroke: rgba(48,48,48,0.14); stroke-width: 0.5;
+      pointer-events: none;
+    }
+    /* Live country border overlay */
+    .border-live {
+      fill: none; stroke: rgba(254,94,14,0.7); stroke-width: 1;
+      pointer-events: none;
+    }
+
+    /* ── Hero overlay: no card — soft light halos so type stays legible on the map ── */
+    .hero-overlay {
+      position: absolute;
+      top: 32%; left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2; pointer-events: none;
+      text-align: center;
+      width: 90%; max-width: 620px;
+    }
+    .hero-headline {
+      font-size: 2.8rem; font-weight: 700;
+      letter-spacing: -0.03em; line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 14px;
+      text-shadow:
+        0 0 1px rgba(255, 255, 255, 0.95),
+        0 0 28px rgba(255, 255, 255, 0.45),
+        0 0 10px rgba(255, 255, 255, 0.35);
+    }
+
+    .hero-headline .hero-headline-light {
+      font-weight: 300;
+      letter-spacing: -0.02em;
+    }
+    .hero-subhead {
+      font-size: 0.875rem;
+      color: color-mix(in srgb, var(--text) 68%, var(--text-muted));
+      letter-spacing: 0.01em; line-height: 1.7;
+      max-width: 48ch;
+      margin-left: auto;
+      margin-right: auto;
+      text-shadow:
+        0 0 1px rgba(255, 255, 255, 0.92),
+        0 0 22px rgba(255, 255, 255, 0.42),
+        0 0 8px rgba(255, 255, 255, 0.32);
+    }
+
+    /* CTA under subtitle — `pointer-events: auto` so the link works inside `.hero-overlay` (which is `none`). */
+    .hero-cta {
+      margin-top: 22px;
+      pointer-events: auto;
+    }
+
+    @media (max-width: 639px) {
+      .hero-headline { font-size: 1.75rem; }
+      .hero-subhead  { font-size: 0.78rem; }
+    }
+
+    /* ── Tooltip ──────────────────────────────────────────────── */
+    #tooltip {
+      position: fixed; z-index: 500; pointer-events: none;
+      opacity: 0; transition: opacity 0.12s ease;
+      background: rgba(255,255,255,0.97);
+      border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 14px 8px;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      min-width: 148px;
+    }
+    #tooltip.show { opacity: 1; }
+
+    .tt-country {
+      display: block; font-size: 0.8rem; font-weight: 600;
+      color: var(--text); letter-spacing: 0.04em; margin-bottom: 3px;
+    }
+    .tt-status {
+      display: block; font-size: 0.7rem;
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .tt-status.live { color: var(--accent); }
+    .tt-status.soon { color: var(--text-muted); opacity: 0.65; }
+
+    /* ════════════════════���════════════════════════════════��═════
+       MOBILE  (< 640px)
+    ══════════════════════════════════════���════════════════════ */
+    @media (max-width: 639px) {
+      .hero-cta { margin-top: 18px; }
+      .hero-overlay {
+        width: min(92%, calc(100vw - 32px));
+        padding-left: max(0px, env(safe-area-inset-left, 0px));
+        padding-right: max(0px, env(safe-area-inset-right, 0px));
+      }
+    }
+
+    /* Dark system UI: tokens above switch :root; below tweaks map + chrome that sit on the dark basemap. */
+    @media (prefers-color-scheme: dark) {
+      #tooltip {
+        background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      }
+
+      .hero-headline {
+        text-shadow:
+          0 0 1px rgba(0, 0, 0, 0.55),
+          0 0 20px rgba(0, 0, 0, 0.35),
+          0 1px 3px rgba(0, 0, 0, 0.45);
+      }
+
+      .hero-subhead {
+        color: rgba(235, 235, 238, 0.78);
+        text-shadow:
+          0 0 1px rgba(0, 0, 0, 0.5),
+          0 0 16px rgba(0, 0, 0, 0.32),
+          0 1px 2px rgba(0, 0, 0, 0.4);
+      }
+
+      .map-wrap .maplibregl-ctrl-attrib {
+        background: color-mix(in srgb, var(--bg-card) 88%, transparent);
+        color: var(--text-muted);
+      }
+
+      .map-wrap .maplibregl-ctrl-attrib a {
+        color: var(--text-muted);
+      }
+    }

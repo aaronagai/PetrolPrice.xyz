@@ -1,0 +1,99 @@
+# PetrolPrice.xyz — agent notes
+
+## Skill routing
+
+When the user's request matches an available skill, invoke it via the Skill tool. When in doubt, invoke the skill.
+
+Key routing rules:
+
+- Product ideas/brainstorming → invoke /office-hours
+- Strategy/scope → invoke /plan-ceo-review
+- Architecture → invoke /plan-eng-review
+- Design system/plan review → invoke /design-consultation or /plan-design-review
+- Full review pipeline → invoke /autoplan
+- Bugs/errors → invoke /investigate
+- QA/testing site behavior → invoke /qa or /qa-only
+- Code review/diff check → invoke /review
+- Visual polish → invoke /design-review
+- **Ship live to GitHub** → follow **Ship policy** below (user may say `/ship`; must land on `origin/main`, not PR-only)
+- Extra production checks after ship → invoke /canary or post-deploy steps in **SRE watch**
+- Save progress → invoke /context-save
+- Resume context → invoke /context-restore
+- Post-deploy production watch → invoke /canary
+- Performance baselines / regressions → invoke /benchmark
+- Code quality scorecard → invoke /health
+- Weekly shipping retro (Fridays) → invoke /retro
+
+## SRE watch (petrolprice.xyz)
+
+Permanent production monitoring. Live site: https://petrolprice.xyz (also serves www).
+
+### After every deploy
+
+1. `curl -sfL https://petrolprice.xyz/home` — must return 200
+2. `node scripts/sre-probe.mjs` — HTTP + feed freshness (exit 0 = pass)
+3. `/canary https://petrolprice.xyz --quick --pages /home,/about,/api` — console errors, broken pages
+4. Compare against `.gstack/benchmark-reports/baselines/baseline.json` if a perf regression is suspected
+
+### Weekly (Fridays)
+
+- `/retro` — commits shipped, what broke, shipping streak
+- `/health` — weighted code quality score
+- `/benchmark https://petrolprice.xyz --pages /home` — Core Web Vitals trend
+
+### Key signals
+
+| Signal | Check | Alert threshold |
+|--------|--------|-----------------|
+| Page up | `/home` 200 | non-200 |
+| API latency | `/api/v1/prices` | >3s cold, >1.5s warm |
+| Feed freshness | `updated_at` per country in `/api/v1/prices` | >14 days stale; any `upstream unavailable` |
+| Silent country death | compare live map/API country count (45 markets) | missing prices or error field |
+| Mobile charts | dashboard country detail on 390px viewport | skeletons >10s or empty table |
+| Home app assets | minified JS/CSS + `/api/home-bundle` | load >5s or console errors |
+
+### Feed freshness bands
+
+- **Fresh**: ≤7 days since `updated_at`
+- **Warn**: 8–14 days
+- **Stale**: >14 days (data still served but misleading)
+- **Dead**: `error` field or missing `updated_at`
+
+Some Gulf markets (e.g. SA, KW) may show very old sheet dates when sources publish infrequently — track trend, not just absolute age.
+
+## Ship policy
+
+**`/ship` = ship live to the GitHub repo.** Finish with changes on **`origin/main`**. Vercel production deploys from `main` automatically.
+
+| Situation | What to do |
+|-----------|------------|
+| On `main` with changes | `git commit` → `git push origin main` |
+| On a feature branch | commit → push branch → **merge to `main` same session** (`gh pr merge --squash --delete-branch`) |
+| After push | `git log -1 origin/main`; `curl -sfL https://petrolprice.xyz/home` |
+
+Do **not** end `/ship` with only a PR link unless the user asked for PR-only.
+
+Asset changes: run `node scripts/minify-assets.js` before commit.
+
+See also: `.cursor/rules/ship-to-github-main.mdc`
+
+## Deploy Configuration (configured by /setup-deploy)
+
+- Platform: Vercel
+- Production URL: https://petrolprice.xyz
+- Deploy workflow: auto-deploy on push to `main` (Vercel GitHub integration)
+- Deploy status command: HTTP health check
+- Merge method: squash
+- Project type: web app (static site + serverless functions under `api/`)
+- Post-deploy health check: https://petrolprice.xyz/home
+
+### Custom deploy hooks
+
+- Pre-merge: `node scripts/minify-assets.js` (optional; run before shipping asset changes)
+- Deploy trigger: automatic on push to `main`
+- Deploy status: poll production URL until HTTP 200
+- Health check: `curl -sf https://petrolprice.xyz/home`
+
+### Staging
+
+- Preview deploys: Vercel preview URL on each open PR (see PR checks)
