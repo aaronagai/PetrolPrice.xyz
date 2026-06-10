@@ -1,0 +1,111 @@
+"""
+add_hongkong.py
+Reads the Hong Kong sheet from the local Excel file and writes it to the
+live Google Sheet.
+
+Hong Kong fuel prices are set by oil companies (Sinopec, PetroChina,
+Caltex, Esso, Shell). Pump prices are monitored daily by the Consumer
+Council's Oil Price Watch (oil-price.consumer.org.hk).
+
+Prices are in HKD per litre. There are two petrol grades (standard and
+premium — both 98 RON; the "premium" designation is set by each company)
+and diesel. Both petrol grades are 98 RON; the distinction is per-company.
+
+Data includes all 5 providers per date entry.
+
+DATA SOURCE: Dashboard/PetrolPrice.xyz Dashboard.xlsx (Hong Kong sheet)
+To update: add new rows to the TOP of the Hong Kong sheet in the Excel
+(newest date first, 5 rows per date — one per provider), then re-run.
+
+Sources: Consumer Council Oil Price Watch (oil-price.consumer.org.hk),
+         Shell HK, Caltex HK, Sinopec HK, PetroChina HK, Esso HK
+"""
+
+import os, pickle, time, datetime, re
+import openpyxl
+import gspread
+from google.auth.transport.requests import Request
+
+SPREADSHEET_ID   = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0'
+BASE_DIR         = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOKEN_FILE       = os.path.join(BASE_DIR, 'token.pickle')
+CREDENTIALS_FILE = os.path.join(BASE_DIR, 'oauth_credentials.json')
+EXCEL_PATH       = os.path.join(BASE_DIR, 'Dashboard', 'PetrolPrice.xyz Dashboard.xlsx')
+
+def get_client():
+    from google_auth_oauthlib.flow import InstalledAppFlow
+    SCOPES = ['https://www.googleapis.com/auth/spreadsheets',
+              'https://www.googleapis.com/auth/drive']
+    creds = None
+    if os.path.exists(TOKEN_FILE):
+        with open(TOKEN_FILE, 'rb') as f:
+            creds = pickle.load(f)
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        else:
+            flow = InstalledAppFlow.from_client_secrets_file(CREDENTIALS_FILE, SCOPES)
+            creds = flow.run_local_server(port=0)
+        with open(TOKEN_FILE, 'wb') as f:
+            pickle.dump(creds, f)
+    return gspread.authorize(creds)
+
+def fmt(val):
+    """Convert cell value to a Google Sheets-safe string/number."""
+    if isinstance(val, (datetime.datetime, datetime.date)):
+        return val.strftime('%Y-%m-%d')
+    if val is None:
+        return ''
+    # Convert text dates stored as DD/MM/YYYY → YYYY-MM-DD
+    if isinstance(val, str) and re.match(r'\d{2}/\d{2}/\d{4}', val):
+        d, m, y = val.split('/')
+        return f'{y}-{m}-{d}'
+    return val
+
+def read_excel_hongkong():
+    """Read all rows from the Hong Kong sheet in the Excel file."""
+    wb = openpyxl.load_workbook(EXCEL_PATH, data_only=True)
+    ws = wb['Hong Kong']
+    rows = []
+    for row in ws.iter_rows(values_only=True):
+        formatted = [fmt(cell) for cell in row]
+        trimmed = formatted[:5]  # A-E: date, provider, standard_petrol, premium_petrol, diesel
+        if any(v != '' for v in trimmed):
+            rows.append(trimmed)
+    return rows
+
+def main():
+    print(f"Loading Excel: {EXCEL_PATH}")
+    rows = read_excel_hongkong()
+    print(f"  Read {len(rows)} rows from Hong Kong sheet (incl. header)")
+
+    print("Connecting to Google Sheets...")
+    gc = get_client()
+    sh = gc.open_by_key(SPREADSHEET_ID)
+
+    try:
+        ws = sh.worksheet('Hong Kong')
+        print("Found existing Hong Kong sheet — clearing it.")
+        ws.clear()
+    except gspread.exceptions.WorksheetNotFound:
+        print("Creating new Hong Kong sheet...")
+        ws = sh.add_worksheet(title='Hong Kong', rows=max(len(rows)+50, 500), cols=8)
+
+    time.sleep(1)
+
+    batch_size = 500
+    for i in range(0, len(rows), batch_size):
+        batch = rows[i:i+batch_size]
+        start_row = i + 1
+        ws.update(f'A{start_row}', batch, value_input_option='USER_ENTERED')
+        time.sleep(1)
+
+    ws.format('A1:F1000', {'horizontalAlignment': 'LEFT', 'textFormat': {'bold': False}})
+    ws.format('B2:Z1000', {'numberFormat': {'type': 'NUMBER', 'pattern': '0.00'}})
+
+    print(f"\n✅ Hong Kong sheet written — {len(rows)-1} data rows + header.")
+    print("Prices: HKD/litre. 5 providers (Sinopec, PetroChina, Caltex, Esso, Shell).")
+    print("Sources: oil-price.consumer.org.hk, Shell HK, Caltex HK")
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,108 @@
+"""
+add_laos.py
+Reads the Laos sheet from the local Excel file and writes it to the
+live Google Sheet.
+
+Laos fuel prices are regulated by the Department of Energy Business
+(DEB) under the Ministry of Energy and Mines. Prices are set monthly
+and vary significantly by province due to transport costs.
+
+FUEL TYPES:
+  Gasoline 91  — regular unleaded (LAK/litre)
+  Gasoline 95  — premium unleaded (LAK/litre)
+  Diesel       — standard diesel (LAK/litre)
+
+Prices are per-province maximums. Data is multi-province (each date
+has one row per province).
+
+DATA SOURCE: Dashboard/PetrolPrice.xyz Dashboard.xlsx (Laos sheet)
+To update: add new rows to the Laos sheet in the Excel, then re-run.
+
+Sources: Ministry of Energy and Mines Laos (mem.gov.la),
+         GlobalPetrolPrices.com, Vientiane Times
+"""
+
+import os, pickle, time, datetime
+import openpyxl
+import gspread
+from google.auth.transport.requests import Request
+
+SPREADSHEET_ID   = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0'
+BASE_DIR         = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOKEN_FILE       = os.path.join(BASE_DIR, 'token.pickle')
+CREDENTIALS_FILE = os.path.join(BASE_DIR, 'oauth_credentials.json')
+EXCEL_PATH       = os.path.join(BASE_DIR, 'Dashboard', 'PetrolPrice.xyz Dashboard.xlsx')
+
+def get_client():
+    from google_auth_oauthlib.flow import InstalledAppFlow
+    SCOPES = ['https://www.googleapis.com/auth/spreadsheets',
+              'https://www.googleapis.com/auth/drive']
+    creds = None
+    if os.path.exists(TOKEN_FILE):
+        with open(TOKEN_FILE, 'rb') as f:
+            creds = pickle.load(f)
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        else:
+            flow = InstalledAppFlow.from_client_secrets_file(CREDENTIALS_FILE, SCOPES)
+            creds = flow.run_local_server(port=0)
+        with open(TOKEN_FILE, 'wb') as f:
+            pickle.dump(creds, f)
+    return gspread.authorize(creds)
+
+def fmt(val):
+    """Convert cell value to a Google Sheets-safe string/number."""
+    if isinstance(val, (datetime.datetime, datetime.date)):
+        return val.strftime('%Y-%m-%d')
+    if val is None:
+        return ''
+    return val
+
+def read_excel_laos():
+    """Read all rows from the Laos sheet in the Excel file."""
+    wb = openpyxl.load_workbook(EXCEL_PATH, data_only=True)
+    ws = wb['Laos']
+    rows = []
+    for row in ws.iter_rows(values_only=True):
+        formatted = [fmt(cell) for cell in row]
+        trimmed = formatted[:5]  # A-E: date, province, gasoline_91, gasoline_95, diesel
+        if any(v != '' for v in trimmed):
+            rows.append(trimmed)
+    return rows
+
+def main():
+    print(f"Loading Excel: {EXCEL_PATH}")
+    rows = read_excel_laos()
+    print(f"  Read {len(rows)} rows from Laos sheet (incl. header)")
+
+    print("Connecting to Google Sheets...")
+    gc = get_client()
+    sh = gc.open_by_key(SPREADSHEET_ID)
+
+    try:
+        ws = sh.worksheet('Laos')
+        print("Found existing Laos sheet — clearing it.")
+        ws.clear()
+    except gspread.exceptions.WorksheetNotFound:
+        print("Creating new Laos sheet...")
+        ws = sh.add_worksheet(title='Laos', rows=max(len(rows)+50, 200), cols=8)
+
+    time.sleep(1)
+
+    batch_size = 500
+    for i in range(0, len(rows), batch_size):
+        batch = rows[i:i+batch_size]
+        start_row = i + 1
+        ws.update(f'A{start_row}', batch, value_input_option='USER_ENTERED')
+        time.sleep(1)
+
+    ws.format('A1:F500', {'horizontalAlignment': 'LEFT', 'textFormat': {'bold': False}})
+    ws.format('B2:Z1000', {'numberFormat': {'type': 'NUMBER', 'pattern': '0.00'}})
+
+    print(f"\n✅ Laos sheet written — {len(rows)-1} data rows + header.")
+    print("Prices: LAK/litre. Province-level maximum retail prices.")
+    print("Sources: mem.gov.la, GlobalPetrolPrices.com, Vientiane Times")
+
+if __name__ == '__main__':
+    main()
