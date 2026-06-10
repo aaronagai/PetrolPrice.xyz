@@ -24,3 +24,6 @@ node_modules/
 # Credentials — do not commit
 oauth_credentials.json
 token.pickle
+
+# Local price-refresh run history (pp-refresh.py)
+refresh-log.txt

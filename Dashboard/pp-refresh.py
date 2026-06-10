@@ -13,8 +13,6 @@ import time
 import json
 import re
 import sys
-import smtplib
-from email.mime.text import MIMEText
 from datetime import datetime, timedelta
 from typing import Dict, List, Tuple, Optional
 import gspread
@@ -374,59 +372,30 @@ def find_sheet(sh, market_name: str):
 
     return None
 
-def send_email_notification(verified_count, updated_count, failed_count):
-    """Send email notification of refresh results."""
+def write_refresh_summary(verified_count, updated_count, failed_count):
+    """Print the refresh summary and append one line to refresh-log.txt."""
+    total = verified_count + updated_count + failed_count
+    ts = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+    summary = (
+        f"\n📊 REFRESH SUMMARY  ({ts})\n"
+        f"   ✅ Verified (current):  {verified_count}\n"
+        f"   🔄 Updated (new rows):  {updated_count}\n"
+        f"   ⚠️  Failed/No data:     {failed_count}\n"
+        f"   Total markets:          {total}"
+    )
+    print(summary)
+
+    log_path = os.path.join(BASE_DIR, 'refresh-log.txt')
     try:
-        # Use Gmail's SMTP server
-        smtp_server = "smtp.gmail.com"
-        smtp_port = 587
-
-        # Get Gmail credentials from saved token
-        creds = None
-        if os.path.exists(TOKEN_FILE):
-            with open(TOKEN_FILE, 'rb') as f:
-                creds = pickle.load(f)
-
-        if not creds or not creds.access_token:
-            return False
-
-        # Create email
-        sender = "st.aaronagai@gmail.com"
-        recipient = "gh@petrolprice.xyz"
-
-        subject = f"🔄 Price Refresh Report - {datetime.now().strftime('%Y-%m-%d')}"
-
-        body = f"""
-Price Refresh Completed Successfully!
-
-📊 SUMMARY:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-✅ Verified (current):     {verified_count} markets
-🔄 Updated (new rows):     {updated_count} markets
-⚠️  Failed/No data:        {failed_count} markets
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Total:                     {verified_count + updated_count + failed_count} markets
-
-Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
-
-Check your sheets for updates!
-"""
-
-        msg = MIMEText(body)
-        msg["Subject"] = subject
-        msg["From"] = sender
-        msg["To"] = recipient
-
-        # Send using Gmail SMTP with OAuth token
-        with smtplib.SMTP(smtp_server, smtp_port) as server:
-            server.starttls()
-            server.login(sender, creds.access_token)
-            server.send_message(msg)
-
-        return True
+        with open(log_path, 'a') as logf:
+            logf.write(
+                f"{ts}\tverified={verified_count}\t"
+                f"updated={updated_count}\tfailed={failed_count}\ttotal={total}\n"
+            )
+        print(f"📝 Logged to {log_path}")
     except Exception as e:
-        print(f"⚠️  Failed to send email: {str(e)[:100]}")
-        return False
+        print(f"⚠️  Could not write log file: {str(e)[:100]}")
 
 def main(batch_num=None):
     # Parse batch argument
@@ -545,12 +514,8 @@ def main(batch_num=None):
     print(f"Completed: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print('='*70)
 
-    # Send email notification
-    print("\n📧 Sending email notification...")
-    if send_email_notification(len(verified), len(updated), len(failed)):
-        print("✅ Email sent to gh@petrolprice.xyz")
-    else:
-        print("⚠️  Email notification skipped")
+    # Refresh summary (console + local log file)
+    write_refresh_summary(len(verified), len(updated), len(failed))
 
 if __name__ == '__main__':
     main()
