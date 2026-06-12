@@ -11,15 +11,17 @@ GlobalPetrolPrices (local currency) directly.
 
 | Market(s) | Source | Cadence | Notes |
 |-----------|--------|---------|-------|
-| 20 euro-area EU markets (AT BE HR CY EE FI FR DE EL IE IT LV LT LU MT NL PT SK SI ES) | EU Weekly Oil Bulletin (with taxes) | Weekly (Mon) | EUR/1000 l -> EUR/l; one download covers all |
+| 21 euro-area EU markets (AT BE BG HR CY EE FI FR DE EL IE IT LV LT LU MT NL PT SK SI ES) | EU Weekly Oil Bulletin (with taxes) | Weekly (Mon) | EUR/1000 l -> EUR/l; one download covers all |
+| 6 non-euro EU markets (CZ DK HU PL RO SE) | EU Weekly Oil Bulletin + ECB daily FX | Weekly (Mon) | Bulletin EUR converted to the sheet's national currency |
 | UK | gov.uk weekly road fuel prices CSV | Weekly | ULSP/ULSD pence/l -> GBP/l |
 | USA | AAA national average | Daily (1% min-change gate) | USD/gallon, sheet-native unit |
+| Canada | CAA national average | Daily (1% min-change gate) | cents/l -> CAD/l, regular only (diesel rides the gas ratio) |
 | Singapore | motorist.sg | On change | Per-provider 92/95/98/diesel; change date from chart |
 | Indonesia | Katadata | On change | Pertamina grades, Jakarta + derived provinces |
 
-Non-euro EU markets (czechia, poland, denmark, hungary, romania, sweden,
-bulgaria) stay on GPP because their sheets are in national currency and the
-bulletin reports EUR.
+Probed and rejected (2026-06-13): IOCL India (JS-rendered), fuelprices.ru and
+benzin-price.ru (dead), goodreturns.in (403), ANP Brazil (only raw semiannual
+station CSVs), MBIE NZ (no stable file link). Those markets stay on GPP.
 
 ---
 

@@ -363,10 +363,37 @@ def fetch_gpp(market_name: str) -> Optional[Dict]:
 EU_BULLETIN_PAGE = 'https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en'
 EU_BULLETIN_FALLBACK_URL = 'https://energy.ec.europa.eu/document/download/264c2d0f-f161-4ea3-a777-78faae59bea0_en'
 EU_BULLETIN_MARKETS = {
-    'austria', 'belgium', 'croatia', 'cyprus', 'estonia', 'finland', 'france',
-    'germany', 'greece', 'ireland', 'italy', 'latvia', 'lithuania', 'luxembourg',
-    'malta', 'netherlands', 'portugal', 'slovakia', 'slovenia', 'spain',
+    'austria', 'belgium', 'bulgaria', 'croatia', 'cyprus', 'estonia', 'finland',
+    'france', 'germany', 'greece', 'ireland', 'italy', 'latvia', 'lithuania',
+    'luxembourg', 'malta', 'netherlands', 'portugal', 'slovakia', 'slovenia', 'spain',
 }
+# Non-euro members: bulletin EUR values are converted to the sheet's national
+# currency with the ECB daily reference rate. (Bulgaria is euro since 2026 —
+# its sheet is EUR, so it lives in EU_BULLETIN_MARKETS above.)
+EU_BULLETIN_NONEURO = {
+    'czechia': 'CZK', 'denmark': 'DKK', 'hungary': 'HUF',
+    'poland': 'PLN', 'romania': 'RON', 'sweden': 'SEK',
+}
+
+ECB_FX_URL = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml'
+_ecb_memo = {'loaded': False, 'rates': {}}
+
+def fetch_ecb_rates() -> Dict[str, float]:
+    """ECB daily reference rates, EUR -> currency. BGN is pegged and no longer
+    quoted after Bulgaria's euro accession path; keep the fixed peg as backup."""
+    if _ecb_memo['loaded']:
+        return _ecb_memo['rates']
+    _ecb_memo['loaded'] = True
+    try:
+        resp = requests.get(ECB_FX_URL, headers=HEADERS, timeout=20)
+        rates = {c: float(r) for c, r in
+                 re.findall(r"currency='([A-Z]{3})'\s+rate='([\d.]+)'", resp.text)}
+        if rates:
+            rates.setdefault('BGN', 1.95583)
+            _ecb_memo['rates'] = rates
+    except Exception:
+        pass
+    return _ecb_memo['rates']
 
 _eu_bulletin_memo = {'loaded': False, 'data': {}}
 
@@ -404,7 +431,7 @@ def fetch_eu_oil_bulletin() -> Dict[str, Dict]:
                 data = {}
                 for r in rows:
                     name = str(r[0] or '').strip().lower()
-                    if name in EU_BULLETIN_MARKETS:
+                    if name in EU_BULLETIN_MARKETS or name in EU_BULLETIN_NONEURO:
                         try:
                             gas, diesel = float(r[1]) / 1000.0, float(r[2]) / 1000.0
                         except (TypeError, ValueError):
@@ -477,15 +504,59 @@ def fetch_usa_aaa() -> Optional[Dict]:
     except Exception:
         return None
 
+def fetch_eu_bulletin_market(market_lower: str) -> Optional[Dict]:
+    """Bulletin value for one market; non-euro members are converted from EUR
+    to the sheet's national currency at the ECB daily reference rate."""
+    src = fetch_eu_oil_bulletin().get(market_lower)
+    if not src:
+        return None
+    ccy = EU_BULLETIN_NONEURO.get(market_lower)
+    if ccy:
+        rate = fetch_ecb_rates().get(ccy)
+        if not rate:
+            return None
+        src = {'date': src['date'],
+               'gasoline': round(src['gasoline'] * rate, 3),
+               'diesel': round(src['diesel'] * rate, 3)}
+    return src
+
+def fetch_canada_caa() -> Optional[Dict]:
+    """CAA national average (regular grade), cents/litre -> CAD/litre. CAA
+    publishes no national diesel figure, so diesel rides the gasoline ratio.
+    'Yesterday (Avg.)' is the freshest closed figure -> dated yesterday, with
+    the same min_change gate as AAA so daily noise doesn't write 13-province
+    blocks every run."""
+    try:
+        resp = requests.get('https://www.caa.ca/gas-prices/', headers=HEADERS, timeout=20)
+        soup = BeautifulSoup(resp.text, 'html.parser')
+        for table in soup.find_all('table'):
+            for r in table.find_all('tr'):
+                cells = [c.get_text(strip=True) for c in r.find_all(['td', 'th'])]
+                if len(cells) >= 2 and cells[0].lower().startswith('yesterday'):
+                    m = re.match(r'([\d.]+)\s*/\s*l', cells[1].lower())
+                    if not m:
+                        continue
+                    cents = float(m.group(1))
+                    if not (80 <= cents <= 400):
+                        return None
+                    return {'date': (datetime.now() - timedelta(days=1)).strftime('%Y-%m-%d'),
+                            'gasoline': round(cents / 100.0, 3), 'diesel': None,
+                            'min_change': 0.01}
+        return None
+    except Exception:
+        return None
+
 def dedicated_source_for(market_lower: str):
     """(source_label, fetch_callable) for markets with a better-than-GPP
     national source; None means the market uses GPP directly."""
-    if market_lower in EU_BULLETIN_MARKETS:
-        return ('eu-oil-bulletin', lambda: fetch_eu_oil_bulletin().get(market_lower))
+    if market_lower in EU_BULLETIN_MARKETS or market_lower in EU_BULLETIN_NONEURO:
+        return ('eu-oil-bulletin', lambda: fetch_eu_bulletin_market(market_lower))
     if market_lower == 'uk':
         return ('gov.uk', fetch_uk_gov)
     if market_lower == 'usa':
         return ('aaa', fetch_usa_aaa)
+    if market_lower == 'canada':
+        return ('caa', fetch_canada_caa)
     return None
 
 # ════════════════════════════════════════════════════════════════════════════
