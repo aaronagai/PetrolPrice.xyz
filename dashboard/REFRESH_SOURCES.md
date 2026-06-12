@@ -1,10 +1,29 @@
 # Price Refresh Sources - Market Reference
 
-**Last Updated:** 2026-06-06
+**Last Updated:** 2026-06-13
 
 ---
 
-## Primary Sources by Market
+## Implemented in pp-refresh.py (dedicated sources, GPP fallback)
+
+These are wired into the pipeline today. Anything not listed uses
+GlobalPetrolPrices (local currency) directly.
+
+| Market(s) | Source | Cadence | Notes |
+|-----------|--------|---------|-------|
+| 20 euro-area EU markets (AT BE HR CY EE FI FR DE EL IE IT LV LT LU MT NL PT SK SI ES) | EU Weekly Oil Bulletin (with taxes) | Weekly (Mon) | EUR/1000 l -> EUR/l; one download covers all |
+| UK | gov.uk weekly road fuel prices CSV | Weekly | ULSP/ULSD pence/l -> GBP/l |
+| USA | AAA national average | Daily (1% min-change gate) | USD/gallon, sheet-native unit |
+| Singapore | motorist.sg | On change | Per-provider 92/95/98/diesel; change date from chart |
+| Indonesia | Katadata | On change | Pertamina grades, Jakarta + derived provinces |
+
+Non-euro EU markets (czechia, poland, denmark, hungary, romania, sweden,
+bulgaria) stay on GPP because their sheets are in national currency and the
+bulletin reports EUR.
+
+---
+
+## Candidate Sources by Market (not yet implemented)
 
 ### **Tier 1: Historical Data Available** (Daily/Weekly)
 

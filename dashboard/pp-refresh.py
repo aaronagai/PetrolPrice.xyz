@@ -349,6 +349,146 @@ def fetch_gpp(market_name: str) -> Optional[Dict]:
     return None
 
 # ════════════════════════════════════════════════════════════════════════════
+# DEDICATED NATIONAL SOURCES (preferred over GPP; GPP stays the fallback)
+# ════════════════════════════════════════════════════════════════════════════
+
+# ── EU Weekly Oil Bulletin ──
+# Official weekly pump prices ("prices with taxes": Euro-super 95 + automotive
+# gas oil, EUR per 1000 l, one row per member state). The download UUID is the
+# bulletin page's standing link, refreshed in place every week; the page is
+# scraped first in case the link ever moves. Euro-area markets only — the
+# bulletin reports EUR, and our non-euro sheets (czechia, poland, denmark,
+# hungary, romania, sweden, bulgaria) are kept in national currency, so those
+# stay on GPP.
+EU_BULLETIN_PAGE = 'https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en'
+EU_BULLETIN_FALLBACK_URL = 'https://energy.ec.europa.eu/document/download/264c2d0f-f161-4ea3-a777-78faae59bea0_en'
+EU_BULLETIN_MARKETS = {
+    'austria', 'belgium', 'croatia', 'cyprus', 'estonia', 'finland', 'france',
+    'germany', 'greece', 'ireland', 'italy', 'latvia', 'lithuania', 'luxembourg',
+    'malta', 'netherlands', 'portugal', 'slovakia', 'slovenia', 'spain',
+}
+
+_eu_bulletin_memo = {'loaded': False, 'data': {}}
+
+def fetch_eu_oil_bulletin() -> Dict[str, Dict]:
+    """One download serves every EU market in the run. Returns
+    {market_lower: {'date', 'gasoline', 'diesel'}} (EUR per litre).
+    openpyxl is optional — missing or any failure means {} -> GPP fallback."""
+    if _eu_bulletin_memo['loaded']:
+        return _eu_bulletin_memo['data']
+    _eu_bulletin_memo['loaded'] = True
+    try:
+        import openpyxl
+        from io import BytesIO
+
+        urls = []
+        try:
+            page = requests.get(EU_BULLETIN_PAGE, headers=HEADERS, timeout=20)
+            for m in re.finditer(r'href="(/document/download/[^"]+)"', page.text):
+                if 'with%20taxes' in m.group(1).lower():
+                    urls.append('https://energy.ec.europa.eu' + m.group(1))
+        except Exception:
+            pass
+        urls.append(EU_BULLETIN_FALLBACK_URL)
+
+        for url in urls:
+            try:
+                resp = requests.get(url, headers=HEADERS, timeout=30)
+                resp.raise_for_status()
+                ws = openpyxl.load_workbook(BytesIO(resp.content), read_only=True).worksheets[0]
+                rows = list(ws.iter_rows(values_only=True))
+                date = next((r[0].strftime('%Y-%m-%d') for r in rows[:3]
+                             if r and isinstance(r[0], datetime)), None)
+                if not date:
+                    continue
+                data = {}
+                for r in rows:
+                    name = str(r[0] or '').strip().lower()
+                    if name in EU_BULLETIN_MARKETS:
+                        try:
+                            gas, diesel = float(r[1]) / 1000.0, float(r[2]) / 1000.0
+                        except (TypeError, ValueError):
+                            continue
+                        data[name] = {'date': date, 'gasoline': round(gas, 3), 'diesel': round(diesel, 3)}
+                if data:
+                    _eu_bulletin_memo['data'] = data
+                    break
+            except Exception:
+                continue
+    except Exception:
+        pass
+    return _eu_bulletin_memo['data']
+
+def fetch_uk_gov() -> Optional[Dict]:
+    """UK weekly road fuel prices (gov.uk statistics): the stats page links a
+    dated CSV with ULSP/ULSD pump prices in pence per litre -> GBP per litre."""
+    try:
+        page = requests.get('https://www.gov.uk/government/statistics/weekly-road-fuel-prices',
+                            headers=HEADERS, timeout=20)
+        m = re.search(r'href="(https://assets\.publishing\.service\.gov\.uk/[^"]+\.csv)"', page.text)
+        if not m:
+            return None
+        csv_text = requests.get(m.group(1), headers=HEADERS, timeout=20).text
+        best = None
+        for line in csv_text.strip().splitlines()[1:]:
+            parts = line.split(',')
+            if len(parts) < 3:
+                continue
+            try:
+                d = datetime.strptime(parts[0].strip(), '%d/%m/%Y')
+                ulsp, ulsd = float(parts[1]), float(parts[2])
+            except ValueError:
+                continue
+            if best is None or d > best[0]:
+                best = (d, ulsp, ulsd)
+        if not best:
+            return None
+        d, ulsp, ulsd = best
+        return {'date': d.strftime('%Y-%m-%d'),
+                'gasoline': round(ulsp / 100.0, 4), 'diesel': round(ulsd / 100.0, 4)}
+    except Exception:
+        return None
+
+def fetch_usa_aaa() -> Optional[Dict]:
+    """AAA national average pump prices, USD per US gallon — the usa sheet's
+    native unit (GPP publishes USD/litre instead). AAA moves a little every
+    day, so updates carry min_change: the run only writes a new 51-state block
+    when the average has actually moved, not for daily penny noise."""
+    try:
+        resp = requests.get('https://gasprices.aaa.com/', headers=HEADERS, timeout=20)
+        soup = BeautifulSoup(resp.text, 'html.parser')
+        for table in soup.find_all('table'):
+            rows = table.find_all('tr')
+            if not rows:
+                continue
+            head = [c.get_text(strip=True).lower() for c in rows[0].find_all(['td', 'th'])]
+            if 'regular' not in head or 'diesel' not in head:
+                continue
+            ri, di = head.index('regular'), head.index('diesel')
+            for r in rows[1:]:
+                cells = [c.get_text(strip=True) for c in r.find_all(['td', 'th'])]
+                if cells and 'current' in cells[0].lower() and len(cells) > max(ri, di):
+                    gas = _to_float(cells[ri].replace('$', ''))
+                    diesel = _to_float(cells[di].replace('$', ''))
+                    if gas and 1.0 < gas < 10.0:
+                        return {'date': datetime.now().strftime('%Y-%m-%d'),
+                                'gasoline': gas, 'diesel': diesel, 'min_change': 0.01}
+        return None
+    except Exception:
+        return None
+
+def dedicated_source_for(market_lower: str):
+    """(source_label, fetch_callable) for markets with a better-than-GPP
+    national source; None means the market uses GPP directly."""
+    if market_lower in EU_BULLETIN_MARKETS:
+        return ('eu-oil-bulletin', lambda: fetch_eu_oil_bulletin().get(market_lower))
+    if market_lower == 'uk':
+        return ('gov.uk', fetch_uk_gov)
+    if market_lower == 'usa':
+        return ('aaa', fetch_usa_aaa)
+    return None
+
+# ════════════════════════════════════════════════════════════════════════════
 # SOURCE: motorist.sg (Singapore — per-provider pump prices)
 # ════════════════════════════════════════════════════════════════════════════
 # The price table is grades-as-rows x brands-as-columns; brands are identified
@@ -817,20 +957,34 @@ def main(batch_num=None):
                         results['verified'].append(market)
                 continue
 
-            # ── Everything else: GlobalPetrolPrices, local currency ──
-            try:
-                src = fetch_gpp(market_lower)
-            except GppBlocked:
-                print("⛔ (GPP blocked)")
-                results['blocked'].append(market)
-                continue
+            # ── Everything else: dedicated national source, GPP fallback ──
+            src = None
+            source_label = 'globalpetrolprices'
+            dedicated = dedicated_source_for(market_lower)
+            if dedicated:
+                label, fetcher = dedicated
+                try:
+                    src = fetcher()
+                except Exception:
+                    src = None
+                if src:
+                    source_label = label
+            if not src:
+                try:
+                    src = fetch_gpp(market_lower)
+                except GppBlocked:
+                    print("⛔ (GPP blocked)")
+                    results['blocked'].append(market)
+                    continue
 
             if not src:
                 print("⚠️  (no data)")
                 results['failed'].append((market, 'no_data'))
                 continue
 
-            mult = UNIT_MULT.get(market_lower, 1.0)
+            # Dedicated sources return sheet-native units; only GPP needs the
+            # per-market unit conversion (USD/litre -> usa's USD/gallon).
+            mult = UNIT_MULT.get(market_lower, 1.0) if source_label == 'globalpetrolprices' else 1.0
             gas = src['gasoline'] * mult
             diesel = src['diesel'] * mult if src.get('diesel') else None
             src_date = _parse_date(src['date'])
@@ -839,16 +993,24 @@ def main(batch_num=None):
                 results['failed'].append((market, f"bad_date:{src['date']}"))
                 continue
 
-            if src_date > model.latest_date:
+            # Daily-average sources (AAA) move a little every day; only write
+            # when the price has actually changed beyond the source's noise band.
+            update_needed = src_date > model.latest_date
+            if update_needed and src.get('min_change'):
+                old_gas = model.latest_gas()
+                if old_gas and abs(gas / old_gas - 1.0) < src['min_change']:
+                    update_needed = False
+
+            if update_needed:
                 block, err = model.build_scaled_block(src['date'], gas, diesel)
                 if block is None:
                     print(f"🚧 (anomaly: {err})")
                     results['anomaly'].append((market, err))
                 else:
-                    # USER_ENTERED: see write_indonesia_rows — RAW stores text.
+                    # USER_ENTERED: see write_named_rows — RAW stores text.
                     _retry_on_quota(ws.insert_rows, block, 2, value_input_option='USER_ENTERED')
-                    print(f"🔄 (gpp {src['date']}) +{len(block)} rows")
-                    results['updated'].append((market, 'globalpetrolprices', len(block)))
+                    print(f"🔄 ({source_label} {src['date']}) +{len(block)} rows")
+                    results['updated'].append((market, source_label, len(block)))
                     model.latest_date = src_date
             else:
                 # Source date already covered — verify the values instead of
@@ -860,7 +1022,7 @@ def main(batch_num=None):
                         print(f"✅ (verified, Δ{diff*100:.1f}%)")
                         results['verified'].append(market)
                     else:
-                        print(f"📐 (drift {diff*100:.0f}%: sheet {sheet_gas:.2f} vs gpp {gas:.2f})")
+                        print(f"📐 (drift {diff*100:.0f}%: sheet {sheet_gas:.2f} vs {source_label} {gas:.2f})")
                         results['drift'].append((market, sheet_gas, gas, src['date']))
                 else:
                     print("✅ (current)")
