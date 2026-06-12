@@ -968,10 +968,12 @@ function normalizePakistanSheetRows(rows) {
   return rows.map((r) => {
     if (!r || typeof r !== 'object') return r;
     const r92 = asNumSheetCell(r.ron92);
-    if (r92 == null) return r;
+    const r91 = asNumSheetCell(r.ron91);
+    const src = r92 != null ? r92 : r91;
+    if (src == null) return r;
     const out = { ...r };
-    if (asNumSheetCell(out.ron95) == null) out.ron95 = r92;
-    if (asNumSheetCell(out.ron98) == null) out.ron98 = r92;
+    if (asNumSheetCell(out.ron95) == null) out.ron95 = src;
+    if (asNumSheetCell(out.ron98) == null) out.ron98 = src;
     return out;
   });
 }

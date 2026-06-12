@@ -2792,12 +2792,19 @@
       justify-content: flex-end;
       gap: 2px;
     }
-    .app-home-th--sortable[aria-sort="ascending"] .app-home-col-head-btn::after,
-    .app-home-th--sortable[aria-sort="descending"] .app-home-col-head-btn::after{
+    .app-home-th--sortable .app-home-col-head-btn::after{
+      content: '↕';
       font-size: 0.72em;
       line-height: 1;
-      opacity: 0.72;
+      opacity: 0.34;
       font-weight: 700;
+    }
+    .app-home-th--sortable.app-home-th--name .app-home-col-head-btn::after{
+      margin-left: 3px;
+    }
+    .app-home-th--sortable[aria-sort="ascending"] .app-home-col-head-btn::after,
+    .app-home-th--sortable[aria-sort="descending"] .app-home-col-head-btn::after{
+      opacity: 0.88;
     }
     .app-home-th--sortable[aria-sort="ascending"] .app-home-col-head-btn::after{
       content: '↑';
@@ -2807,6 +2814,8 @@
     }
     .app-home-col-head-btn:hover{
       color: var(--text);
+      background: color-mix(in srgb, var(--text) 5%, transparent);
+      border-radius: 4px;
     }
     .app-home-th--sortable .app-home-col-head-btn--active,
     .app-home-th--sortable .app-home-col-head-btn--active:hover{

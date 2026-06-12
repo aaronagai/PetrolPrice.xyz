@@ -118,7 +118,7 @@ var _homeBundlePromise = null;
 /** Last successful `/api/home-bundle` JSON (for worker handoff). */
 var _homeLastBundleJson = null;
 /** Web Worker that parses all bundle CSV tabs before first table paint. */
-var HOME_PARSE_WORKER_URL = 'assets/home-parse-worker.min.js?v=home-sort-2';
+var HOME_PARSE_WORKER_URL = 'assets/home-parse-worker.min.js?v=home-sort-3';
 var HOME_PARSE_WORKER_TIMEOUT_MS = 90000;
 
 var _homeParsedLoaderKeys = null;
@@ -1577,7 +1577,8 @@ let _homeDetailChartJsPromise = null;
 let _homeDetailRenderEpoch = 0;
 let _homeDetailChartResizeT = 0;
 let _homeDetailSelectedPriceKey = null;
-let _homeDetailTimelineRange = '1w';
+const HOME_DETAIL_DEFAULT_TIMELINE_RANGE = '1y';
+let _homeDetailTimelineRange = HOME_DETAIL_DEFAULT_TIMELINE_RANGE;
 let _homeDetailActiveRow = null;
 let _homeDetailActiveSeriesAsc = null;
 
@@ -1592,7 +1593,7 @@ let _homeDetailNumAnimEpoch = -1;
 function homeDetailSetTimelineRange(range) {
   const r = String(range || '').toLowerCase();
   const ok = new Set(['1w', '1m', '1y']);
-  _homeDetailTimelineRange = ok.has(r) ? r : '1w';
+  _homeDetailTimelineRange = ok.has(r) ? r : HOME_DETAIL_DEFAULT_TIMELINE_RANGE;
 }
 
 function homeDetailLookbackDays() {
@@ -1600,7 +1601,7 @@ function homeDetailLookbackDays() {
     case '1w': return 7;
     case '1m': return 30;
     case '1y': return 365;
-    default: return 7;
+    default: return 365;
   }
 }
 
@@ -1681,6 +1682,19 @@ function homeDetailChartPointStyle(data) {
   return { pointRadius: 0, showLine: true, fill: true };
 }
 
+/** Reject 1Y baselines that look like unit mismatch or stale near-zero sheet cells. */
+function homeDetailDeltaBaselineOk(cur, prev) {
+  if (!Number.isFinite(cur) || !Number.isFinite(prev) || prev <= 0 || cur <= 0) return false;
+  const ratio = cur / prev;
+  if (ratio > 6 || ratio < 1 / 6) return false;
+  if (prev < cur * 0.5 && ratio > 2.5) return false;
+  return true;
+}
+
+/**
+ * Window delta for the detail header/chart tab: latest vs price at lookback start
+ * (same anchor as {@link homeRowStats} 1W/1M/1Y), not the first sparse row in slice.
+ */
 function homeDetailWindowDeltaSpec(seriesAsc, key) {
   const k = String(key || '').trim();
   if (!k) return { curRow: null, prevRow: null, dir: 'flat', pct: null };
@@ -1692,27 +1706,51 @@ function homeDetailWindowDeltaSpec(seriesAsc, key) {
     return typeof v === 'number' ? v : parseFloat(String(v).replace(/,/g, '').trim());
   };
 
-  let iStart = -1;
-  for (let i = 0; i < rows.length; i++) {
-    const n = readNum(rows[i] && rows[i][k]);
-    if (Number.isFinite(n)) { iStart = i; break; }
-  }
-
   let iEnd = -1;
   for (let i = rows.length - 1; i >= 0; i--) {
     const n = readNum(rows[i] && rows[i][k]);
     if (Number.isFinite(n)) { iEnd = i; break; }
   }
-  if (iStart < 0 || iEnd < 0) return { curRow: null, prevRow: null, dir: 'flat', pct: null };
+  if (iEnd < 0) return { curRow: null, prevRow: null, dir: 'flat', pct: null };
 
   const curRow = rows[iEnd] || null;
-  const prevRow = iStart !== iEnd ? (rows[iStart] || null) : null;
+  const cur = readNum(curRow && curRow[k]);
+  if (!Number.isFinite(cur)) return { curRow: null, prevRow: null, dir: 'flat', pct: null };
+
+  const endMs = parseRowDateMs(curRow.date);
+  const lbDays = homeDetailLookbackDays();
+  const anchorMs =
+    Number.isFinite(endMs) && lbDays != null && lbDays > 0
+      ? endMs - lbDays * 86400000
+      : NaN;
+
+  let prevRow = null;
+  if (Number.isFinite(anchorMs)) {
+    const full = seriesAsc || [];
+    for (let i = full.length - 1; i >= 0; i--) {
+      const t = parseRowDateMs(full[i].date);
+      if (!Number.isFinite(t) || t > anchorMs) continue;
+      const n = readNum(full[i] && full[i][k]);
+      if (Number.isFinite(n)) {
+        prevRow = full[i];
+        break;
+      }
+    }
+  }
+
+  if (!prevRow) {
+    let iStart = -1;
+    for (let i = 0; i < rows.length; i++) {
+      const n = readNum(rows[i] && rows[i][k]);
+      if (Number.isFinite(n)) { iStart = i; break; }
+    }
+    prevRow = iStart >= 0 && iStart !== iEnd ? (rows[iStart] || null) : null;
+  }
   if (!prevRow) return { curRow: curRow, prevRow: null, dir: 'flat', pct: null };
 
-  const cur = readNum(curRow && curRow[k]);
   const prev = readNum(prevRow && prevRow[k]);
-  if (!Number.isFinite(cur) || !Number.isFinite(prev) || Math.abs(prev) < 1e-12) {
-    return { curRow: curRow, prevRow: prevRow, dir: 'flat', pct: null };
+  if (!Number.isFinite(prev) || !homeDetailDeltaBaselineOk(cur, prev)) {
+    return { curRow: curRow, prevRow: null, dir: 'flat', pct: null };
   }
   const d = cur - prev;
   if (Math.abs(d) < 1e-12) return { curRow: curRow, prevRow: prevRow, dir: 'flat', pct: 0 };
@@ -3991,7 +4029,7 @@ function homeOpenDetailSheet(item) {
   const row = item.row;
   _homeDetailSelectedPriceKey = item.priceKey != null && String(item.priceKey).trim() !== '' ? String(item.priceKey).trim() : null;
   try { homePersistRowSelectionForApp(row); } catch (_) {}
-  homeDetailSetTimelineRange('1w');
+  homeDetailSetTimelineRange(HOME_DETAIL_DEFAULT_TIMELINE_RANGE);
 
   const epoch = ++_homeDetailRenderEpoch;
   const caches = _homeDataCache && _homeDataCache.caches;
@@ -4163,8 +4201,9 @@ function syncHomePeriodLabels(key) {
   const label = homePeriodLabel(key);
   const trigger = document.getElementById('app-home-period-trigger');
   if (trigger) trigger.setAttribute('aria-label', homePeriodAriaLabel(key));
-  const thLabel = document.getElementById('app-home-th-change-label');
-  if (thLabel) thLabel.textContent = label;
+  document.querySelectorAll('.app-home-th-change-label').forEach(function (el) {
+    el.textContent = label;
+  });
 }
 
 /** Read period key from the dropdown root (avoid `data-value` + `dataset.value` — unreliable in some browsers). */
@@ -4290,32 +4329,35 @@ function wireAppHomePeriodSelect() {
   });
 }
 
-/** Delegate sort clicks on the main table thead (survives tbody re-renders). */
+/** Toggle sort mode when a column header is clicked (main + Near You tables). */
+function homeSortModeAfterColumnClick(cur, col) {
+  if (col === 'region') return cur === 'region_az' ? 'region_za' : 'region_az';
+  if (col === 'price') return cur === 'price_high' ? 'price_low' : 'price_high';
+  if (col === 'change') return cur === 'change_high' ? 'change_low' : 'change_high';
+  return null;
+}
+
+/** Delegate sort clicks on any dashboard table thead (survives tbody re-renders). */
 function wireHomeTableSort() {
   if (_homeTableSortBound) return;
-  const table = document.querySelector('.app-home-table[aria-label="All markets and prices"]');
-  const thead = table && table.querySelector('thead');
-  if (!thead) return;
+  const root = document.getElementById('app-home');
+  if (!root) return;
   _homeTableSortBound = true;
 
-  thead.addEventListener('click', function (e) {
+  root.addEventListener('click', function (e) {
     const btn =
       e.target && typeof e.target.closest === 'function'
         ? e.target.closest('.app-home-col-head-btn')
         : null;
-    if (!btn || !thead.contains(btn)) return;
+    if (!btn || !root.contains(btn)) return;
+    const th = btn.closest('.app-home-th--sortable[data-home-sort-col]');
+    if (!th) return;
+    const col = th.getAttribute('data-home-sort-col');
+    if (!col) return;
     e.preventDefault();
     e.stopPropagation();
     closeAllHomeBottomSheets();
-    const cur = getHomeSortMode();
-    let next = null;
-    if (btn.id === 'app-home-th-region') {
-      next = cur === 'region_az' ? 'region_za' : 'region_az';
-    } else if (btn.id === 'app-home-th-price') {
-      next = cur === 'price_high' ? 'price_low' : 'price_high';
-    } else if (btn.id === 'app-home-th-change') {
-      next = cur === 'change_high' ? 'change_low' : 'change_high';
-    }
+    const next = homeSortModeAfterColumnClick(getHomeSortMode(), col);
     if (next) applyHomeSort(next);
   });
 }
@@ -5231,31 +5273,39 @@ function getHomeSortMode() {
 }
 
 function syncHomeColumnHeaderSortState(mode) {
-  const thRegion = document.getElementById('app-home-th-region-col');
-  const thPrice = document.getElementById('app-home-th-price-col');
-  const thChange = document.getElementById('app-home-th-period-col');
-  const regionBtn = document.getElementById('app-home-th-region');
-  const priceBtn = document.getElementById('app-home-th-price');
-  const changeBtn = document.getElementById('app-home-th-change');
-  [thRegion, thPrice, thChange].forEach(function (th) {
-    if (th) th.removeAttribute('aria-sort');
+  document.querySelectorAll('.app-home-th--sortable').forEach(function (th) {
+    th.removeAttribute('aria-sort');
   });
-  if (regionBtn) regionBtn.classList.remove('app-home-col-head-btn--active');
-  if (priceBtn) priceBtn.classList.remove('app-home-col-head-btn--active');
-  if (changeBtn) changeBtn.classList.remove('app-home-col-head-btn--active');
-  if (mode === 'region_az' || mode === 'region_za') {
-    if (regionBtn) regionBtn.classList.add('app-home-col-head-btn--active');
-  } else if (mode === 'price_low' || mode === 'price_high') {
-    if (priceBtn) priceBtn.classList.add('app-home-col-head-btn--active');
-  } else if (mode === 'change_high' || mode === 'change_low') {
-    if (changeBtn) changeBtn.classList.add('app-home-col-head-btn--active');
+  document.querySelectorAll('.app-home-col-head-btn').forEach(function (btn) {
+    btn.classList.remove('app-home-col-head-btn--active');
+  });
+  let col = null;
+  let ariaSort = null;
+  if (mode === 'region_az') {
+    col = 'region';
+    ariaSort = 'ascending';
+  } else if (mode === 'region_za') {
+    col = 'region';
+    ariaSort = 'descending';
+  } else if (mode === 'price_low') {
+    col = 'price';
+    ariaSort = 'ascending';
+  } else if (mode === 'price_high') {
+    col = 'price';
+    ariaSort = 'descending';
+  } else if (mode === 'change_low') {
+    col = 'change';
+    ariaSort = 'ascending';
+  } else if (mode === 'change_high') {
+    col = 'change';
+    ariaSort = 'descending';
   }
-  if (mode === 'region_az' && thRegion) thRegion.setAttribute('aria-sort', 'ascending');
-  else if (mode === 'region_za' && thRegion) thRegion.setAttribute('aria-sort', 'descending');
-  else if (mode === 'price_low' && thPrice) thPrice.setAttribute('aria-sort', 'ascending');
-  else if (mode === 'price_high' && thPrice) thPrice.setAttribute('aria-sort', 'descending');
-  else if (mode === 'change_low' && thChange) thChange.setAttribute('aria-sort', 'ascending');
-  else if (mode === 'change_high' && thChange) thChange.setAttribute('aria-sort', 'descending');
+  if (!col || !ariaSort) return;
+  document.querySelectorAll('.app-home-th--sortable[data-home-sort-col="' + col + '"]').forEach(function (th) {
+    th.setAttribute('aria-sort', ariaSort);
+    const btn = th.querySelector('.app-home-col-head-btn');
+    if (btn) btn.classList.add('app-home-col-head-btn--active');
+  });
 }
 
 function applyHomeSort(mode) {
@@ -5266,7 +5316,12 @@ function applyHomeSort(mode) {
   wrap.setAttribute('data-sort', mode);
   persistHomeSort(mode);
   syncHomeColumnHeaderSortState(mode);
-  if (_homeDataCache) renderAppHomeTbody();
+  if (_homeDataCache) {
+    renderAppHomeTbody();
+    try {
+      renderHomeNearYouTable();
+    } catch (_) {}
+  }
 }
 
 function wireAppHomeSortSelect() {
@@ -5581,11 +5636,13 @@ function buildHomeCountryAllFuelEnrichedRows(countryId) {
     const displayLabel = `${parts.country} ${parts.region}`.trim();
     const st = homeRowStats(series, meta.key, meta.sym, meta.dec, row.countryId);
     const usdSort = homeLatestUsdForSort(series, meta.key, meta.sym, row.countryId);
+    const pctSort = homePctForPeriod(st, getHomePeriodKey());
     return {
       row,
       originalIndex,
       st,
       usdSort,
+      pctSort,
       displayCountry: parts.country,
       displayRegion: parts.region,
       displayLabel,
@@ -6034,7 +6091,13 @@ function buildHomeNearYouTableRows() {
       ? +_homeGeoCountryId
       : null;
   if (userCid == null) return [];
-  return buildHomeCountryAllFuelEnrichedRows(userCid).slice(0, HOME_NEAR_YOU_TABLE_ROW_COUNT);
+  const sortMode = getHomeSortMode();
+  return buildHomeCountryAllFuelEnrichedRows(userCid)
+    .slice()
+    .sort(function (a, b) {
+      return compareHomeSortRows(a, b, sortMode);
+    })
+    .slice(0, HOME_NEAR_YOU_TABLE_ROW_COUNT);
 }
 
 function homeNearYouPickRow(rowKey) {
@@ -6540,7 +6603,7 @@ function homeBuildNearYouTableRow(e, displayIdx) {
 
   const tdChg = document.createElement('td');
   tdChg.className = 'app-home-td app-home-td--chg';
-  tdChg.innerHTML = homePctCellHtml(homePctForPeriod(e.st, 'm'));
+  tdChg.innerHTML = homePctCellHtml(homePctForPeriod(e.st, getHomePeriodKey()));
 
   tr.appendChild(tdRank);
   tr.appendChild(tdName);

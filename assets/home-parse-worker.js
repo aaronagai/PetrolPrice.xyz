@@ -3,8 +3,8 @@
  * Loaded via importScripts(config + utils) — same parse path as ensureSheetRows.
  */
 importScripts(
-  'config.min.js?v=home-sort-2',
-  'utils.min.js?v=home-sort-2',
+  'config.min.js?v=home-sort-3',
+  'utils.min.js?v=home-sort-3',
 );
 
 var parseSheet = self.__ppxParseSheetCsvFromText;
