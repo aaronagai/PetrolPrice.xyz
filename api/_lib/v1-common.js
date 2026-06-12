@@ -144,7 +144,9 @@ const COUNTRIES = [
   { iso2: 'LB', name: 'Lebanon',           currency: 'LBP', source: 'sheet', sheet: 'Lebanon',
     map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
   { iso2: 'IQ', name: 'Iraq',              currency: 'IQD', source: 'sheet', sheet: 'Iraq',
-    map: { RON95: ['ron95'], RON97: ['ron98'] } },
+    // Legacy Iraq tab exposed ron95/ron98 (premium_95/super_98); the tab is now a
+    // standardized [date, regular, premium, diesel] sheet whose remap yields ron92.
+    map: { RON95: ['ron95', 'ron92'], RON97: ['ron98', 'premium'], diesel: ['diesel'] } },
   { iso2: 'IR', name: 'Iran',              currency: 'IRR', source: 'sheet', sheet: 'Iran',
     map: { RON95: ['ron95'], RON97: ['ron98'] } },
   { iso2: 'YE', name: 'Yemen',             currency: 'YER', source: 'sheet', sheet: 'Yemen',
