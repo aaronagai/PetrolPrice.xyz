@@ -288,6 +288,59 @@ def fetch_globalpetrolprices(market_name: str) -> Dict[str, Dict[str, float]]:
         print(f"    ⚠️  GlobalPetrolPrices failed: {str(e)[:50]}")
         return {}
 
+# ── Katadata: Indonesia (DKI Jakarta Pertamina retail prices) ──
+# GlobalPetrolPrices and the old curated data tracked stale 2024/25 levels for
+# Indonesia (Pertamax ~12,300, diesel ~14,200); real June-2026 prices are much
+# higher (Pertamax 16,250, diesel 23,000). Katadata carries the official figures.
+KATADATA_INDONESIA_URL = 'https://katadata.co.id/lifestyle/varia/6a290cf1c8b0b/harga-bbm-terbaru-pertamina-bp-vivo-dan-shell'
+# Indonesia sheet schema is [date, city, entry, regular, premium, diesel, diesel_plus]
+# = Pertalite / Pertamax / Pertamax Green / Dexlite / Pertamina Dex.
+# Each grade: (anchor regex, value patterns tried in order, sane IDR range). The
+# "menjadi Rp X" pattern captures the post-change price; ranges reject stale data.
+_ID_GRADES = {
+    'entry':       (['Pertalite',           r'Rp\s*([\d.]{4,})'], (5000, 12000)),
+    'regular':     ([r'Pertamax \(RON ?92\)', r'menjadi Rp\s*([\d.]{4,})', r'Rp\s*([\d.]{4,})'], (14000, 21000)),
+    'premium':     ([r'Pertamax Green',      r'menjadi Rp\s*([\d.]{4,})', r'Rp\s*([\d.]{4,})'], (15000, 22000)),
+    'diesel':      (['Dexlite',              r'Rp\s*([\d.]{4,})'], (18000, 28000)),
+    'diesel_plus': (['Pertamina Dex',        r'Rp\s*([\d.]{4,})'], (18000, 30000)),
+}
+_ID_MONTHS = {'Januari': 1, 'Februari': 2, 'Maret': 3, 'April': 4, 'Mei': 5, 'Juni': 6,
+              'Juli': 7, 'Agustus': 8, 'September': 9, 'Oktober': 10, 'November': 11, 'Desember': 12}
+
+def fetch_katadata_indonesia() -> Dict[str, Dict[str, object]]:
+    """Indonesia from Katadata, keyed by change date -> {city + 5 grades}.
+
+    Returns {} on any parse/sanity failure so the caller logs 'no data' rather
+    than writing wrong prices into the sheet.
+    """
+    try:
+        resp = requests.get(KATADATA_INDONESIA_URL, headers=HEADERS, timeout=20)
+        resp.raise_for_status()
+        text = re.sub(r'<[^>]+>', ' ', resp.text).replace('\xa0', ' ')
+
+        info = {'city': 'Jakarta'}
+        for col, (patterns, (lo, hi)) in _ID_GRADES.items():
+            anchor = re.search(patterns[0], text)
+            if not anchor:
+                return {}
+            window = text[anchor.end():anchor.end() + 200]
+            val = next((float(m.group(1).replace('.', ''))
+                        for pat in patterns[1:]
+                        for m in [re.search(pat, window)] if m), None)
+            if val is None or not (lo <= val <= hi):
+                return {}
+            info[col] = val
+
+        dm = re.search(r'pada\s+(\d{1,2})\s+(' + '|'.join(_ID_MONTHS) + r')(?:\s+(20\d{2}))?', text)
+        if not dm:
+            return {}
+        year = dm.group(3) or str(datetime.now().year)
+        change_date = f"{int(year):04d}-{_ID_MONTHS[dm.group(2)]:02d}-{int(dm.group(1)):02d}"
+        return {change_date: info}
+    except Exception as e:
+        print(f"    ⚠️  Katadata failed: {str(e)[:50]}")
+        return {}
+
 def fetch_market_prices(market_name: str) -> Tuple[Dict[str, Dict[str, float]], str]:
     """Fetch prices for a market from best available source."""
     market_lower = market_name.lower().replace(' ', '')
@@ -297,6 +350,11 @@ def fetch_market_prices(market_name: str) -> Tuple[Dict[str, Dict[str, float]], 
         prices = fetch_motorist_sg()
         if prices:
             return prices, 'motorist.sg'
+
+    if market_lower == 'indonesia':
+        prices = fetch_katadata_indonesia()
+        if prices:
+            return prices, 'katadata'
 
     # Try GlobalPetrolPrices first
     prices = fetch_globalpetrolprices(market_name)
@@ -310,10 +368,27 @@ def fetch_market_prices(market_name: str) -> Tuple[Dict[str, Dict[str, float]], 
 
     return {}, 'failed'
 
+def _retry_on_quota(fn, *args, tries=5, base_delay=5, **kwargs):
+    """Run a gspread call, retrying on Google Sheets 429 quota errors.
+
+    The Sheets API allows ~60 read + 60 write requests/min/user. Bulk refreshes
+    blow past that, so quota errors are transient — back off and retry instead
+    of dropping the market as a permanent failure.
+    """
+    from gspread.exceptions import APIError
+    for attempt in range(tries):
+        try:
+            return fn(*args, **kwargs)
+        except APIError as e:
+            if '429' in str(e) and attempt < tries - 1:
+                time.sleep(base_delay * (attempt + 1))
+                continue
+            raise
+
 def get_sheet_dates(ws) -> List[str]:
     """Get all dates currently in sheet."""
     try:
-        data = ws.get_all_values()
+        data = _retry_on_quota(ws.get_all_values)
         dates = []
 
         for row in data[1:]:  # Skip header
@@ -338,21 +413,37 @@ def add_price_rows(ws, prices: Dict[str, Dict[str, float]], source: str) -> int:
         sheet_dates = get_sheet_dates(ws)
         rows_added = 0
 
+        # Header-aware path only for sheets with a dimension column (city/state),
+        # e.g. Indonesia [date, city, entry, regular, premium, diesel, diesel_plus].
+        # Plain markets keep the positional [date, regular, premium, diesel] write.
+        needs_schema = any(('city' in info or 'state' in info) for info in prices.values())
+        header = [h.strip().lower() for h in _retry_on_quota(ws.row_values, 1)] if needs_schema else None
+
         # Sort dates descending (newest first)
         sorted_dates = sorted(prices.keys(), reverse=True)
 
         for date in sorted_dates:
             if date not in sheet_dates:
                 price_info = prices[date]
-                new_row = [
-                    date,
-                    str(round(price_info.get('regular', 0), 2)),
-                    str(round(price_info.get('premium', 0), 2)),
-                    str(round(price_info.get('diesel', 0), 2))
-                ]
+                if header:
+                    # Place each value under its named column; blanks for the rest.
+                    new_row = [
+                        date if col == 'date'
+                        else (price_info[col] if isinstance(price_info.get(col), str)
+                              else str(round(price_info[col], 2))) if col in price_info
+                        else ''
+                        for col in header
+                    ]
+                else:
+                    new_row = [
+                        date,
+                        str(round(price_info.get('regular', 0), 2)),
+                        str(round(price_info.get('premium', 0), 2)),
+                        str(round(price_info.get('diesel', 0), 2))
+                    ]
 
                 # Append row to bottom
-                ws.append_row(new_row)
+                _retry_on_quota(ws.append_row, new_row)
                 rows_added += 1
                 time.sleep(0.05)
 
@@ -361,9 +452,14 @@ def add_price_rows(ws, prices: Dict[str, Dict[str, float]], source: str) -> int:
         print(f"    Error adding rows: {str(e)[:50]}")
         return 0
 
-def find_sheet(sh, market_name: str):
-    """Find sheet by market name (case-insensitive)."""
-    sheets = sh.worksheets()
+def find_sheet(sh, market_name: str, ws_cache=None):
+    """Find sheet by market name (case-insensitive).
+
+    Pass ws_cache (a list of worksheets fetched once) to avoid a Sheets API
+    read on every market — re-listing per market is the main cause of 429
+    quota errors during bulk refreshes.
+    """
+    sheets = ws_cache if ws_cache is not None else _retry_on_quota(sh.worksheets)
     market_lower = market_name.lower().strip()
 
     for ws in sheets:
@@ -436,7 +532,9 @@ def main(batch_num=None):
                 if market:
                     markets.append(market)
 
-    # Markets with custom schemas maintained by dedicated add_*.py scripts — skip in automated refresh
+    # Markets with custom schemas maintained by dedicated add_*.py scripts — skip in automated refresh.
+    # (Indonesia is handled in-pipeline: fetch_market_prices routes it to Katadata and add_price_rows
+    # writes its 7-column schema, so it no longer needs to be excluded.)
     MANUAL_MARKETS = {'singapore'}
     markets = [m for m in markets if m.lower() not in MANUAL_MARKETS]
 
@@ -448,6 +546,11 @@ def main(batch_num=None):
 
     print(f"📍 Found {len(markets)} markets to verify\n")
 
+    # Fetch the worksheet list once and reuse it for every market lookup.
+    # (Previously find_sheet re-listed all worksheets per market — ~195 extra
+    # Sheets reads that triggered 429 quota errors mid-run.)
+    ws_cache = _retry_on_quota(sh.worksheets)
+
     verified = []
     updated = []
     failed = []
@@ -458,7 +561,7 @@ def main(batch_num=None):
 
         try:
             # Find sheet
-            ws = find_sheet(sh, market)
+            ws = find_sheet(sh, market, ws_cache=ws_cache)
             if not ws:
                 print("❌ (sheet not found)")
                 failed.append((market, "sheet_not_found"))
