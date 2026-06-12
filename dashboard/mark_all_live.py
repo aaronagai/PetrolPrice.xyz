@@ -4,7 +4,7 @@ import gspread
 from google.auth.transport.requests import Request
 
 SPREADSHEET_ID = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0'
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TOKEN_FILE = os.path.join(BASE_DIR, 'token.pickle')
 CREDENTIALS_FILE = os.path.join(BASE_DIR, 'oauth_credentials.json')
 

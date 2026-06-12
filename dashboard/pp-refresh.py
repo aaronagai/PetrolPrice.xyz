@@ -23,7 +23,7 @@ import requests
 from bs4 import BeautifulSoup
 
 SPREADSHEET_ID = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0'
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TOKEN_FILE = os.path.join(BASE_DIR, 'token.pickle')
 CREDENTIALS_FILE = os.path.join(BASE_DIR, 'oauth_credentials.json')
 
@@ -307,11 +307,28 @@ _ID_GRADES = {
 _ID_MONTHS = {'Januari': 1, 'Februari': 2, 'Maret': 3, 'April': 4, 'Mei': 5, 'Juni': 6,
               'Juli': 7, 'Agustus': 8, 'September': 9, 'Oktober': 10, 'November': 11, 'Desember': 12}
 
-def fetch_katadata_indonesia() -> Dict[str, Dict[str, object]]:
-    """Indonesia from Katadata, keyed by change date -> {city + 5 grades}.
+# Pertamina pump prices vary by province (regional fuel tax / PBBKB). Katadata
+# only publishes the DKI Jakarta figures, so the other six provinces in the sheet
+# are derived from Jakarta using the fixed per-grade offsets Pertamina has applied
+# consistently since early 2026 — the same model the original seeder hardcoded.
+# entry (Pertalite) is a flat national subsidy: 10,000 in Jakarta, 7,650 elsewhere.
+# Offsets are added to Jakarta's (regular, premium, diesel, diesel_plus).
+_ID_REGIONS = [
+    ('Jakarta',   10000, (0,   0,   0,   0)),
+    ('Surabaya',   7650, (0,   0,   0,   0)),
+    ('Denpasar',   7650, (0,   0,   0,   0)),
+    ('Medan',      7650, (300, 250, 300, 300)),
+    ('Pekanbaru',  7650, (600, 550, 600, 600)),
+    ('Makassar',   7650, (300, 250, 300, 300)),
+    ('Palembang',  7650, (300, 250, 300, 300)),
+]
 
-    Returns {} on any parse/sanity failure so the caller logs 'no data' rather
-    than writing wrong prices into the sheet.
+def fetch_katadata_indonesia() -> Dict[str, List[Dict[str, object]]]:
+    """Indonesia from Katadata, keyed by change date -> list of 7 city rows.
+
+    Katadata only carries DKI Jakarta; the other provinces are expanded from the
+    Jakarta base via _ID_REGIONS (see note above). Returns {} on any parse/sanity
+    failure so the caller logs 'no data' rather than writing wrong prices.
     """
     try:
         resp = requests.get(KATADATA_INDONESIA_URL, headers=HEADERS, timeout=20)
@@ -336,7 +353,21 @@ def fetch_katadata_indonesia() -> Dict[str, Dict[str, object]]:
             return {}
         year = dm.group(3) or str(datetime.now().year)
         change_date = f"{int(year):04d}-{_ID_MONTHS[dm.group(2)]:02d}-{int(dm.group(1)):02d}"
-        return {change_date: info}
+
+        # Expand the Jakarta base into all seven provinces using the fixed
+        # regional offsets. Jakarta keeps its own parsed grades; the rest are
+        # derived so the whole change date lands as one block.
+        rows = [info]
+        for city, entry_price, (dr, dp, dd, ddp) in _ID_REGIONS[1:]:
+            rows.append({
+                'city': city,
+                'entry': float(entry_price),
+                'regular': info['regular'] + dr,
+                'premium': info['premium'] + dp,
+                'diesel': info['diesel'] + dd,
+                'diesel_plus': info['diesel_plus'] + ddp,
+            })
+        return {change_date: rows}
     except Exception as e:
         print(f"    ⚠️  Katadata failed: {str(e)[:50]}")
         return {}
@@ -404,50 +435,68 @@ def get_sheet_dates(ws) -> List[str]:
     except:
         return []
 
-def add_price_rows(ws, prices: Dict[str, Dict[str, float]], source: str) -> int:
-    """Add new price rows to sheet. Returns number of rows added."""
+def add_price_rows(ws, prices, source: str) -> int:
+    """Add new price rows to sheet. Returns number of rows added.
+
+    A date maps to a single dict (positional markets) or a list of dicts
+    (schema markets like Indonesia, one row per city). Both are handled.
+    """
     if not prices:
         return 0
 
     try:
         sheet_dates = get_sheet_dates(ws)
-        rows_added = 0
+
+        # One date can carry several rows (e.g. Indonesia's 7 provinces).
+        def _entries(value):
+            return value if isinstance(value, list) else [value]
 
         # Header-aware path only for sheets with a dimension column (city/state),
         # e.g. Indonesia [date, city, entry, regular, premium, diesel, diesel_plus].
         # Plain markets keep the positional [date, regular, premium, diesel] write.
-        needs_schema = any(('city' in info or 'state' in info) for info in prices.values())
+        needs_schema = any(('city' in e or 'state' in e)
+                           for value in prices.values() for e in _entries(value))
         header = [h.strip().lower() for h in _retry_on_quota(ws.row_values, 1)] if needs_schema else None
 
-        # Sort dates descending (newest first)
-        sorted_dates = sorted(prices.keys(), reverse=True)
+        def _build(date, price_info):
+            if header:
+                # Place each value under its named column; blanks for the rest.
+                return [
+                    date if col == 'date'
+                    else (price_info[col] if isinstance(price_info.get(col), str)
+                          else str(round(price_info[col], 2))) if col in price_info
+                    else ''
+                    for col in header
+                ]
+            return [
+                date,
+                str(round(price_info.get('regular', 0), 2)),
+                str(round(price_info.get('premium', 0), 2)),
+                str(round(price_info.get('diesel', 0), 2))
+            ]
 
-        for date in sorted_dates:
-            if date not in sheet_dates:
-                price_info = prices[date]
-                if header:
-                    # Place each value under its named column; blanks for the rest.
-                    new_row = [
-                        date if col == 'date'
-                        else (price_info[col] if isinstance(price_info.get(col), str)
-                              else str(round(price_info[col], 2))) if col in price_info
-                        else ''
-                        for col in header
-                    ]
-                else:
-                    new_row = [
-                        date,
-                        str(round(price_info.get('regular', 0), 2)),
-                        str(round(price_info.get('premium', 0), 2)),
-                        str(round(price_info.get('diesel', 0), 2))
-                    ]
+        # Build the new rows newest-date-first; within a date keep source order
+        # (Jakarta … Palembang for Indonesia).
+        new_block = []
+        for date in sorted(prices.keys(), reverse=True):
+            if date in sheet_dates:
+                continue
+            for price_info in _entries(prices[date]):
+                new_block.append(_build(date, price_info))
 
-                # Append row to bottom
-                _retry_on_quota(ws.append_row, new_row)
-                rows_added += 1
+        if not new_block:
+            return 0
+
+        if header:
+            # Schema sheets (Indonesia) are maintained newest-first — insert the
+            # new block just under the header row instead of appending at the bottom.
+            _retry_on_quota(ws.insert_rows, new_block, 2)
+        else:
+            for row in new_block:
+                _retry_on_quota(ws.append_row, row)
                 time.sleep(0.05)
 
-        return rows_added
+        return len(new_block)
     except Exception as e:
         print(f"    Error adding rows: {str(e)[:50]}")
         return 0

@@ -145,7 +145,7 @@ def main():
     batch_size = 500
     for i in range(0, len(all_rows), batch_size):
         batch = all_rows[i:i+batch_size]
-        ws.update(f'A{i+1}', batch, value_input_option='USER_ENTERED')
+        ws.update(batch, f'A{i+1}', value_input_option='USER_ENTERED')
         time.sleep(1)
 
     ws.format('A1:Z500', {'horizontalAlignment': 'LEFT', 'textFormat': {'bold': False}})
