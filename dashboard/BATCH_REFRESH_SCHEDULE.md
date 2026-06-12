@@ -1,73 +1,29 @@
-# PetrolPrice Batch Refresh Schedule
+# PetrolPrice Refresh Schedule
 
-## Automated Refreshes
+**Batches retired 2026-06-13** — every market is refreshed in one daily full run.
 
-### 🔴 **BATCH 1: AD-HOC/VOLATILE**
-- **Schedule**: Mon/Wed/Fri at 6:00 AM SGT
-- **Countries**: Singapore, Thailand, South Korea (3)
-- **Agent**: `com.petrolprice.batch1`
-- **Log**: `/Users/aaronnagai/Library/Logs/petrolprice-batch1.log`
-- **Why**: Free-market pricing, multiple times weekly changes
+## Automated Refresh
 
-### 🟠 **BATCH 2: WEEKLY OFFICIAL**
-- **Schedule**: Tuesday at 3:00 AM SGT
-- **Countries**: Philippines, Taiwan, Hong Kong, USA, Canada, Brazil, Australia, UK, Germany, New Zealand, + 50+ EU/GlobalPetrolPrices sources (70+)
-- **Agent**: `com.petrolprice.batch2`
-- **Log**: `/Users/aaronnagai/Library/Logs/petrolprice-batch2.log`
-- **Why**: Official weekly releases (EC Oil Bulletin Tuesdays, EIA Tuesdays)
+### 🌍 DAILY FULL RUN
+- **Schedule**: every day at 10:00 SGT
+- **Countries**: all `live: Yes` markets in the Overview tab (~194; malaysia excluded — my-fuel API)
+- **Agent**: `com.petrolprice.sync` (`~/Library/LaunchAgents/com.petrolprice.sync.plist`)
+- **Script**: `run_sync.sh` → `pp-refresh.py` (no argument = all markets)
+- **Log**: `/Users/aaronnagai/Library/Logs/petrolprice-sync.log` (+ one summary line per run in `refresh-log.txt`)
 
-### 🟡 **BATCH 3: BI-WEEKLY**
-- **Schedule**: 1st & 16th of month at 6:00 AM SGT
-- **Countries**: Pakistan (1)
-- **Agent**: `com.petrolprice.batch3`
-- **Log**: `/Users/aaronnagai/Library/Logs/petrolprice-batch3.log`
-- **Why**: OGRA fixed update dates (1st & 16th)
+Dedicated sources (EU Oil Bulletin, gov.uk, AAA, CAA, motorist.sg, Katadata) are
+checked first; GlobalPetrolPrices is the fallback for everything else. Sources
+that publish weekly/monthly simply verify as "current" on the days in between —
+a daily run does not create extra rows (date-gated, plus a min-change gate on
+the daily AAA/CAA averages).
 
-### 🟢 **BATCH 4: MONTHLY**
-- **Schedule**: 1st of month at 6:00 AM SGT
-- **Countries**: Indonesia, China, Russia, India, Mexico, Saudi Arabia, UAE, + African/island nations (100+)
-- **Agent**: `com.petrolprice.batch4`
-- **Log**: `/Users/aaronnagai/Library/Logs/petrolprice-batch4.log`
-- **Why**: Monthly price updates, government-fixed markets
+### ☁️ SITE BUNDLE REFRESH
+- **Schedule**: daily 06:00 UTC (14:00 SGT), Vercel cron `/api/cron/refresh-prices`
+- Rebuilds the KV bundle the site serves, picking up the morning's sheet updates.
 
-## Manual Refresh
-
-To manually refresh a specific batch:
-```bash
-/Users/aaronnagai/Library/Mobile\ Documents/com~apple~CloudDocs/PetrolPrice/Dashboard/run_sync.sh [1-4]
-```
-
-Or to refresh all markets:
-```bash
-/Users/aaronnagai/Library/Mobile\ Documents/com~apple~CloudDocs/PetrolPrice/Dashboard/run_sync.sh
-```
-
-## Monitor Logs
+## Manual runs
 
 ```bash
-# Watch Batch 1 in real-time
-tail -f /Users/aaronnagai/Library/Logs/petrolprice-batch1.log
-
-# Check all batch logs
-ls -lh /Users/aaronnagai/Library/Logs/petrolprice-*.log
+python3 "~/Library/Application Support/PetrolPrice/dashboard/pp-refresh.py"      # all markets
+python3 ".../pp-refresh.py" 1   # legacy batch arg still works for targeted runs
 ```
-
-## Agent Management
-
-```bash
-# Check if agents are loaded
-launchctl list | grep com.petrolprice.batch
-
-# Unload all batch agents
-launchctl unload ~/Library/LaunchAgents/com.petrolprice.batch*.plist
-
-# Load all batch agents
-launchctl load ~/Library/LaunchAgents/com.petrolprice.batch*.plist
-```
-
----
-
-**Created**: 2026-06-07
-**Refresh Strategy**: Market-based (actual price change frequency, not data source update frequency)
-**Total Markets**: 196+
-**Refresh Scripts**: `pp-refresh.py` (live data fetching)
