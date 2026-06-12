@@ -1,7 +1,19 @@
 #!/usr/bin/env python3
 """
-pp-refresh.py - Automated Price Refresh with Historical Data
-Fetches price history for all 196 markets, updates sheets with all new dates found.
+pp-refresh.py - Daily price verification & refresh for all sheet markets.
+
+For every "live: Yes" market in the Overview tab:
+  1. Read the market's sheet (newest-first, header row 1) and find its latest
+     price block (one row, or one row per state/city/zone/provider).
+  2. Fetch the market's current price from its source (GlobalPetrolPrices in
+     local currency; Katadata for Indonesia).
+  3. If the source has a NEWER date: insert a new block at the top, scaling
+     every fuel column of the latest block by the observed price ratio so
+     regional spreads and grade gaps are preserved. Writes are header-aware —
+     values land under named columns, never positionally.
+  4. If the source date is already covered: compare values and report drift
+     instead of silently calling it "current".
+
 Usage: python3 pp-refresh.py [batch_num]
   batch_num: 1=ad-hoc/volatile, 2=weekly, 3=bi-weekly, 4=monthly
   (no arg = run all)
@@ -13,6 +25,7 @@ import time
 import json
 import re
 import sys
+import random
 from datetime import datetime, timedelta
 from typing import Dict, List, Tuple, Optional
 import gspread
@@ -23,25 +36,23 @@ import requests
 from bs4 import BeautifulSoup
 
 SPREADSHEET_ID = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0'
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+def _resolve_base_dir() -> str:
+    """token.pickle lives one level up in the launchd deployment
+    (~/Library/Application Support/PetrolPrice) and next to the script in some
+    checkouts. Prefer the parent so refresh-log.txt keeps appending where the
+    historical log lives; fall back to the script dir."""
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    parent = os.path.dirname(script_dir)
+    for d in (parent, script_dir):
+        if os.path.exists(os.path.join(d, 'token.pickle')):
+            return d
+    return parent
+
+BASE_DIR = _resolve_base_dir()
 TOKEN_FILE = os.path.join(BASE_DIR, 'token.pickle')
 CREDENTIALS_FILE = os.path.join(BASE_DIR, 'oauth_credentials.json')
-
-SOURCES = {
-    'singapore': 'motorist.sg',
-    'australia': 'accc',
-    'brazil': 'anp',
-    'uk': 'rac',
-    'usa': 'eia',
-    'southafrica': 'nersa',
-    'canada': 'statistics_canada',
-    'newzealand': 'fuel_tracking',
-    'india': 'iocl',
-    'philippines': 'doe',
-    'germany': 'fuel-prices.eu',
-    'russia': 'fuelprices.ru',
-    'indonesia': 'pertamina',
-}
+GPP_CACHE_FILE = os.path.join(BASE_DIR, 'gpp-cache.json')
 
 # ── BATCH DEFINITIONS ──
 BATCHES = {
@@ -52,8 +63,30 @@ BATCHES = {
 }
 
 HEADERS = {
-    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
+    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.9',
 }
+
+# Markets handled outside this pipeline:
+#   malaysia — served by the my-fuel API, has no sheet at all
+MANUAL_MARKETS = {'malaysia'}
+
+# Sheet column names that identify a per-region/per-provider dimension.
+DIM_COLS = {'city', 'state', 'zone', 'province', 'provider', 'region', 'area', 'state_region'}
+# Columns scaled by the diesel ratio instead of the gasoline ratio.
+DIESEL_COLS = {'diesel', 'diesel_plus', 'kerosene'}
+# Where the fetched gasoline price maps to, first present wins.
+GAS_COLS = ['regular', 'entry']
+
+# GPP publishes USD/litre for the USA; the usa sheet is USD/gallon.
+UNIT_MULT = {'usa': 3.785411784}
+
+# A scaled update outside these bounds is treated as an anomaly (likely a
+# currency/unit mismatch or garbage in the sheet) and skipped with a flag.
+RATIO_MIN, RATIO_MAX = 0.5, 2.0
+# Source value within this fraction of the sheet's latest value counts as verified.
+DRIFT_TOLERANCE = 0.05
 
 def get_sheets_client():
     """Authenticate with Google Sheets."""
@@ -117,70 +150,9 @@ def get_sheets_client():
 
     return gspread.authorize(creds)
 
-def fetch_motorist_sg() -> Dict[str, Dict[str, float]]:
-    """Fetch Singapore prices from motorist.sg with historical data."""
-    try:
-        url = 'https://www.motorist.sg/petrol-prices'
-        response = requests.get(url, headers=HEADERS, timeout=15)
-
-        # Extract chart data from page
-        match = re.search(r'new Chartkick\["LineChart"\]\("chart-1",\s*(\[.*?\])\s*,\s*\{', response.text, re.DOTALL)
-        if not match:
-            return {}
-
-        chart_data_str = match.group(1)
-        chart_data = json.loads(chart_data_str)
-
-        # Get the most recent data (using first brand's data)
-        result = {}
-        if chart_data and len(chart_data) > 0:
-            first_brand = chart_data[0]
-            prices_data = first_brand.get('data', [])
-
-            for date_str, price in prices_data[-10:]:  # Last 10 entries
-                try:
-                    date_obj = datetime.strptime(date_str, '%d %b %y')
-                    result[date_obj.strftime('%Y-%m-%d')] = {
-                        'regular': price,
-                        'premium': price * 1.09,
-                        'diesel': price * 0.88
-                    }
-                except:
-                    pass
-
-        return result
-    except Exception as e:
-        print(f"    ⚠️  motorist.sg failed: {str(e)[:50]}")
-        return {}
-
-def fetch_autotraveler(market_name: str) -> Dict[str, Dict[str, float]]:
-    """Try autotraveler.ru as fallback with better parsing."""
-    try:
-        formatted = market_name.lower().replace('_', '-')
-        url = f'https://autotraveler.ru/en/{formatted}/fuel-prices'
-
-        response = requests.get(url, headers=HEADERS, timeout=10)
-        soup = BeautifulSoup(response.content, 'html.parser')
-
-        # Try to find price table or any price data
-        text = soup.get_text()
-        numbers = re.findall(r'\b(\d+\.?\d{0,2})\b', text)
-
-        if numbers:
-            # Get the first few numbers that look like prices
-            prices = [float(n) for n in numbers if 0.5 < float(n) < 50]
-            if prices:
-                today = datetime.now().strftime('%Y-%m-%d')
-                return {
-                    today: {
-                        'regular': prices[0],
-                        'premium': prices[0] * 1.10 if len(prices) < 2 else prices[1],
-                        'diesel': prices[0] * 0.90 if len(prices) < 3 else prices[2]
-                    }
-                }
-        return {}
-    except:
-        return {}
+# ════════════════════════════════════════════════════════════════════════════
+# SOURCE: GlobalPetrolPrices (default for all markets, local currency)
+# ════════════════════════════════════════════════════════════════════════════
 
 GPP_NAME_MAP = {
     'north_macedonia': 'Macedonia',
@@ -212,83 +184,256 @@ GPP_NAME_MAP = {
     'uae': 'United-Arab-Emirates',
     'uk': 'United-Kingdom',
     'usa': 'USA',
-    'drc': None,  # not on GPP
+    'czechia': 'Czech-Republic',
+    'republic_of_congo': 'Congo',
     'antigua_and_barbuda': 'Antigua-and-Barbuda',
-    'saint_kitts_and_nevis': 'Saint-Kitts-and-Nevis',
+    # Not on GPP at all (404 or shell page, probed 2026-06-12) — fail fast
+    # instead of burning 3 throttled requests per run on each.
+    'drc': None,
+    'myanmar': None,
+    'macau': None,
+    'vatican': None,
+    'monaco': None,
+    'san_marino': None,
+    'marshall_islands': None,
+    'micronesia': None,
+    'kiribati': None,
+    'palau': None,
+    'nauru': None,
+    'tuvalu': None,
 }
 
-def fetch_globalpetrolprices(market_name: str) -> Dict[str, Dict[str, float]]:
-    """Fetch from GlobalPetrolPrices main country page — local currency, structured table."""
+class GppBlocked(Exception):
+    pass
+
+_GPP_SESSION = requests.Session()
+_GPP_SESSION.headers.update(HEADERS)
+_gpp_state = {'blocked': False, 'consecutive_empty': 0, 'backoff_used': False}
+
+def _load_gpp_cache() -> dict:
+    """Same-day response cache so a re-run (or a run resumed after a block)
+    doesn't re-hit GPP for markets already fetched today."""
     try:
-        # Check explicit mapping first
-        if market_name in GPP_NAME_MAP:
-            mapped = GPP_NAME_MAP[market_name]
-            if mapped is None:
-                return {}
-            name_variants = [mapped]
-        else:
-            # GPP uses Title-Case-With-Hyphens for multi-word countries
-            name_variants = [
-                market_name.replace('_', '-').title(),  # South-Africa
-                market_name.replace('_', ' ').title(),  # South Africa (some redirects work)
-                market_name.title(),                     # Southafrica (single word)
-            ]
+        with open(GPP_CACHE_FILE) as f:
+            cache = json.load(f)
+        if cache.get('_day') == datetime.now().strftime('%Y-%m-%d'):
+            return cache
+    except Exception:
+        pass
+    return {'_day': datetime.now().strftime('%Y-%m-%d')}
 
-        for name in name_variants:
-            url = f'https://www.globalpetrolprices.com/{name}/'
-            try:
-                response = requests.get(url, headers=HEADERS, timeout=10)
-                if response.status_code != 200:
-                    continue
+_gpp_cache = _load_gpp_cache()
 
-                soup = BeautifulSoup(response.content, 'html.parser')
+def _save_gpp_cache():
+    try:
+        with open(GPP_CACHE_FILE, 'w') as f:
+            json.dump(_gpp_cache, f)
+    except Exception:
+        pass
 
-                # The fuels table has header "Fuels, price per liter | Date | LOCAL_CCY | USD"
-                gasoline = diesel = date_str = None
-                for table in soup.find_all('table'):
-                    rows = table.find_all('tr')
-                    if not rows:
-                        continue
-                    if 'price per liter' not in rows[0].get_text(strip=True).lower():
-                        continue
-
-                    for row in rows[1:]:
-                        cells = row.find_all(['td', 'th'])
-                        if len(cells) < 3:
-                            continue
-                        label = cells[0].get_text(strip=True).lower()
-                        raw_date = cells[1].get_text(strip=True)
-                        raw_price = cells[2].get_text(strip=True).replace(',', '')
-                        try:
-                            price = float(raw_price)
-                        except ValueError:
-                            continue
-                        # Parse DD.MM.YYYY date
-                        if len(raw_date) == 10 and raw_date[2] == '.' and raw_date[5] == '.':
-                            d, m, y = raw_date.split('.')
-                            date_str = f'{y}-{m}-{d}'
-                        if 'gasoline' in label:
-                            gasoline = price
-                        elif 'diesel' in label:
-                            diesel = price
-
-                    if gasoline and date_str:
-                        return {
-                            date_str: {
-                                'regular': round(gasoline, 3),
-                                'premium': round(gasoline * 1.10, 3),
-                                'diesel': round(diesel, 3) if diesel else round(gasoline * 0.90, 3),
-                            }
-                        }
-            except Exception:
+def _gpp_parse(html: str) -> Optional[Dict]:
+    """Parse the 'Fuels, price per liter | Date | LOCAL | USD' table."""
+    soup = BeautifulSoup(html, 'html.parser')
+    gasoline = diesel = date_str = None
+    for table in soup.find_all('table'):
+        rows = table.find_all('tr')
+        if not rows or 'price per liter' not in rows[0].get_text(strip=True).lower():
+            continue
+        for row in rows[1:]:
+            cells = row.find_all(['td', 'th'])
+            if len(cells) < 3:
                 continue
+            label = cells[0].get_text(strip=True).lower()
+            raw_date = cells[1].get_text(strip=True)
+            raw_price = cells[2].get_text(strip=True).replace(',', '')
+            try:
+                price = float(raw_price)
+            except ValueError:
+                continue
+            if len(raw_date) == 10 and raw_date[2] == '.' and raw_date[5] == '.':
+                d, m, y = raw_date.split('.')
+                date_str = f'{y}-{m}-{d}'
+            if 'gasoline' in label:
+                gasoline = price
+            elif 'diesel' in label:
+                diesel = price
+        if gasoline and date_str:
+            return {'date': date_str, 'gasoline': gasoline, 'diesel': diesel}
+    return None
 
-        return {}
+def fetch_gpp(market_name: str) -> Optional[Dict]:
+    """Fetch {date, gasoline, diesel} from GlobalPetrolPrices in local currency.
+
+    Throttled (2-3.5s between requests) because GPP starts serving blocked or
+    empty responses after a few dozen rapid hits — that is what turned whole
+    runs into 165x 'no data'. On a detected block: back off 90s once, then give
+    up on GPP for the rest of the run (GppBlocked) so the remaining markets
+    report 'blocked' instead of being mistaken for missing data.
+    """
+    if _gpp_state['blocked']:
+        raise GppBlocked()
+
+    if market_name in _gpp_cache:
+        return _gpp_cache[market_name]
+
+    if market_name in GPP_NAME_MAP:
+        mapped = GPP_NAME_MAP[market_name]
+        if mapped is None:
+            _gpp_cache[market_name] = None
+            _save_gpp_cache()
+            return None
+        variants = [mapped]
+    else:
+        # GPP uses Title-Case-With-Hyphens for multi-word countries.
+        variants = [
+            market_name.replace('_', '-').title(),
+            market_name.replace('_', ' ').title(),
+            market_name.title(),
+        ]
+
+    not_found = 0
+    shell_page = False
+    for name in variants:
+        url = f'https://www.globalpetrolprices.com/{name}/'
+        time.sleep(random.uniform(2.0, 3.5))
+        try:
+            resp = _GPP_SESSION.get(url, timeout=15)
+        except Exception:
+            continue
+
+        if resp.status_code in (403, 429):
+            if not _gpp_state['backoff_used']:
+                _gpp_state['backoff_used'] = True
+                print("⏸ GPP block — 90s backoff...", end=' ', flush=True)
+                time.sleep(90)
+                try:
+                    resp = _GPP_SESSION.get(url, timeout=15)
+                except Exception:
+                    continue
+                if resp.status_code in (403, 429):
+                    _gpp_state['blocked'] = True
+                    raise GppBlocked()
+            else:
+                _gpp_state['blocked'] = True
+                raise GppBlocked()
+
+        if resp.status_code != 200:
+            not_found += 1
+            continue
+
+        parsed = _gpp_parse(resp.text)
+        if parsed:
+            _gpp_state['consecutive_empty'] = 0
+            _gpp_cache[market_name] = parsed
+            _save_gpp_cache()
+            return parsed
+
+        # A full GPP page (nav, country heading) without a fuels table means
+        # GPP has no current data for this market — a genuine miss, e.g. Brunei
+        # or the Pacific micro-states.
+        if len(resp.text) > 30000 and 'gasoline prices' in resp.text.lower():
+            shell_page = True
+
+    # 404s on every variant or a data-less shell page: the market genuinely
+    # isn't covered — cache the miss for the day. Anything else that no longer
+    # parses, across several markets in a row, means GPP is serving a
+    # stub/captcha page (soft block) — stop hammering it.
+    if not_found == len(variants) or shell_page:
+        _gpp_cache[market_name] = None
+        _save_gpp_cache()
+        return None
+    _gpp_state['consecutive_empty'] += 1
+    if _gpp_state['consecutive_empty'] >= 8:
+        _gpp_state['blocked'] = True
+        raise GppBlocked()
+    return None
+
+# ════════════════════════════════════════════════════════════════════════════
+# SOURCE: motorist.sg (Singapore — per-provider pump prices)
+# ════════════════════════════════════════════════════════════════════════════
+# The price table is grades-as-rows x brands-as-columns; brands are identified
+# by their logo filename (essologo-*.svg etc.). Sheet schema is
+# [date, provider, entry, regular, premium, diesel] = 92 / 95 / 98 / diesel;
+# the table's "Premium" tier row (V-Power etc.) has no sheet column — skipped.
+_SG_PROVIDERS = {'esso': 'Esso', 'shell': 'Shell', 'spc': 'SPC', 'caltex': 'Caltex', 'sinopec': 'Sinopec'}
+_SG_GRADE_COLS = {'92': 'entry', '95': 'regular', '98': 'premium', 'diesel': 'diesel'}
+
+def fetch_motorist_singapore() -> Dict[str, List[Dict[str, object]]]:
+    """Singapore from motorist.sg, keyed by change date -> one row per provider.
+
+    The current-price table carries the values; the price-history chart carries
+    the date of the latest change. Returns {} on any parse failure so the
+    caller logs 'no data' rather than writing wrong prices.
+    """
+    try:
+        resp = requests.get('https://www.motorist.sg/petrol-prices', headers=HEADERS, timeout=20)
+        resp.raise_for_status()
+        soup = BeautifulSoup(resp.text, 'html.parser')
+
+        table = next((t for t in soup.find_all('table')
+                      if any('logo' in (img.get('src') or '') for img in t.find_all('img'))), None)
+        if table is None:
+            return {}
+        rows = table.find_all('tr')
+
+        # Brand column order from the logo filenames in the header row.
+        brands = []
+        for r in rows:
+            imgs = r.find_all('img')
+            if len(imgs) >= 3:
+                for img in imgs:
+                    m = re.search(r'(esso|shell|spc|caltex|sinopec)logo', img.get('src') or '', re.I)
+                    brands.append(_SG_PROVIDERS[m.group(1).lower()] if m else None)
+                break
+        if sum(1 for b in brands if b) < 3:
+            return {}
+
+        providers = {b: {'provider': b} for b in brands if b}
+        for r in rows:
+            cells = [c.get_text(strip=True) for c in r.find_all(['td', 'th'])]
+            if not cells:
+                continue
+            col = _SG_GRADE_COLS.get(cells[0].lower())
+            if not col:
+                continue
+            for b, v in zip(brands, cells[1:1 + len(brands)]):
+                if b is None:
+                    continue
+                v = v.replace('$', '').strip()
+                if v != '-':
+                    price = _to_float(v)
+                    if price is None or not (1.0 <= price <= 10.0):
+                        return {}
+                providers[b][col] = v   # keep '-' for grades a brand doesn't sell
+        plist = [p for p in providers.values() if 'regular' in p and 'diesel' in p]
+        if len(plist) < 3:
+            return {}
+
+        # Change date = newest point across the price-history chart series.
+        date_str = None
+        m = re.search(r'Chartkick\["LineChart"\]\("chart-1",\s*(\[.*?\])\s*,\s*\{', resp.text, re.DOTALL)
+        if m:
+            try:
+                latest = None
+                for series in json.loads(m.group(1)):
+                    for d, _v in series.get('data', []):
+                        dt = datetime.strptime(d, '%d %b %y')
+                        if latest is None or dt > latest:
+                            latest = dt
+                if latest:
+                    date_str = latest.strftime('%Y-%m-%d')
+            except Exception:
+                pass
+        if not date_str:
+            date_str = datetime.now().strftime('%Y-%m-%d')
+        return {date_str: plist}
     except Exception as e:
-        print(f"    ⚠️  GlobalPetrolPrices failed: {str(e)[:50]}")
+        print(f"    ⚠️  motorist.sg failed: {str(e)[:50]}")
         return {}
 
-# ── Katadata: Indonesia (DKI Jakarta Pertamina retail prices) ──
+# ════════════════════════════════════════════════════════════════════════════
+# SOURCE: Katadata (Indonesia — DKI Jakarta Pertamina retail prices)
+# ════════════════════════════════════════════════════════════════════════════
 # GlobalPetrolPrices and the old curated data tracked stale 2024/25 levels for
 # Indonesia (Pertamax ~12,300, diesel ~14,200); real June-2026 prices are much
 # higher (Pertamax 16,250, diesel 23,000). Katadata carries the official figures.
@@ -372,32 +517,9 @@ def fetch_katadata_indonesia() -> Dict[str, List[Dict[str, object]]]:
         print(f"    ⚠️  Katadata failed: {str(e)[:50]}")
         return {}
 
-def fetch_market_prices(market_name: str) -> Tuple[Dict[str, Dict[str, float]], str]:
-    """Fetch prices for a market from best available source."""
-    market_lower = market_name.lower().replace(' ', '')
-
-    # Special handling for markets with known sources
-    if market_lower == 'singapore':
-        prices = fetch_motorist_sg()
-        if prices:
-            return prices, 'motorist.sg'
-
-    if market_lower == 'indonesia':
-        prices = fetch_katadata_indonesia()
-        if prices:
-            return prices, 'katadata'
-
-    # Try GlobalPetrolPrices first
-    prices = fetch_globalpetrolprices(market_name)
-    if prices:
-        return prices, 'globalpetrolprices'
-
-    # Fallback: Try autotraveler.ru
-    prices = fetch_autotraveler(market_name)
-    if prices:
-        return prices, 'autotraveler.ru'
-
-    return {}, 'failed'
+# ════════════════════════════════════════════════════════════════════════════
+# SHEET MODEL
+# ════════════════════════════════════════════════════════════════════════════
 
 def _retry_on_quota(fn, *args, tries=5, base_delay=5, **kwargs):
     """Run a gspread call, retrying on Google Sheets 429 quota errors.
@@ -416,90 +538,144 @@ def _retry_on_quota(fn, *args, tries=5, base_delay=5, **kwargs):
                 continue
             raise
 
-def get_sheet_dates(ws) -> List[str]:
-    """Get all dates currently in sheet."""
+def _parse_date(s: str) -> Optional[datetime]:
     try:
-        data = _retry_on_quota(ws.get_all_values)
-        dates = []
+        return datetime.strptime(str(s).strip(), '%Y-%m-%d')
+    except Exception:
+        return None
 
-        for row in data[1:]:  # Skip header
-            if row and len(row) > 0:
-                try:
-                    # Try to parse date
-                    datetime.strptime(row[0], '%Y-%m-%d')
-                    dates.append(row[0])
-                except:
-                    pass
-
-        return dates
-    except:
-        return []
-
-def add_price_rows(ws, prices, source: str) -> int:
-    """Add new price rows to sheet. Returns number of rows added.
-
-    A date maps to a single dict (positional markets) or a list of dicts
-    (schema markets like Indonesia, one row per city). Both are handled.
-    """
-    if not prices:
-        return 0
-
+def _to_float(s) -> Optional[float]:
     try:
-        sheet_dates = get_sheet_dates(ws)
+        return float(str(s).replace(',', '').strip())
+    except Exception:
+        return None
 
-        # One date can carry several rows (e.g. Indonesia's 7 provinces).
-        def _entries(value):
-            return value if isinstance(value, list) else [value]
+def _fmt_like(value: float, like: str) -> str:
+    """Format value with the same number of decimals as the old cell."""
+    m = re.search(r'\.(\d+)$', str(like).strip())
+    decimals = len(m.group(1)) if m else 2
+    return f'{value:.{decimals}f}'
 
-        # Header-aware path only for sheets with a dimension column (city/state),
-        # e.g. Indonesia [date, city, entry, regular, premium, diesel, diesel_plus].
-        # Plain markets keep the positional [date, regular, premium, diesel] write.
-        needs_schema = any(('city' in e or 'state' in e)
-                           for value in prices.values() for e in _entries(value))
-        header = [h.strip().lower() for h in _retry_on_quota(ws.row_values, 1)] if needs_schema else None
+class SheetModel:
+    """Parsed view of one market tab: named header, optional region/provider
+    dimension column, all dated rows, and the latest date's block of rows."""
 
-        def _build(date, price_info):
-            if header:
-                # Place each value under its named column; blanks for the rest.
-                return [
-                    date if col == 'date'
-                    else (price_info[col] if isinstance(price_info.get(col), str)
-                          else str(round(price_info[col], 2))) if col in price_info
-                    else ''
-                    for col in header
-                ]
-            return [
-                date,
-                str(round(price_info.get('regular', 0), 2)),
-                str(round(price_info.get('premium', 0), 2)),
-                str(round(price_info.get('diesel', 0), 2))
-            ]
+    def __init__(self, vals: List[List[str]]):
+        self.header = [h.strip().lower() for h in (vals[0] if vals else [])]
+        self.width = max((i for i, h in enumerate(self.header) if h), default=0) + 1
+        self.dim_idx = next((i for i, h in enumerate(self.header) if h in DIM_COLS), None)
+        self.date_idx = self.header.index('date') if 'date' in self.header else 0
+        self.gas_idx = next((self.header.index(c) for c in GAS_COLS if c in self.header), None)
+        self.diesel_idx = self.header.index('diesel') if 'diesel' in self.header else None
+        self.rows = vals[1:]
 
-        # Build the new rows newest-date-first; within a date keep source order
-        # (Jakarta … Palembang for Indonesia).
-        new_block = []
-        for date in sorted(prices.keys(), reverse=True):
-            if date in sheet_dates:
-                continue
-            for price_info in _entries(prices[date]):
-                new_block.append(_build(date, price_info))
+        self.dates = set()
+        self.latest_date = None
+        for row in self.rows:
+            d = _parse_date(row[self.date_idx]) if len(row) > self.date_idx else None
+            if d:
+                self.dates.add(d.strftime('%Y-%m-%d'))
+                if self.latest_date is None or d > self.latest_date:
+                    self.latest_date = d
 
-        if not new_block:
-            return 0
+        # Latest block: consecutive rows carrying the latest date (a blank date
+        # continues the block — provider sheets only date the first row).
+        self.latest_block = []
+        if self.latest_date:
+            latest_str = self.latest_date.strftime('%Y-%m-%d')
+            in_block = False
+            for row in self.rows:
+                cell = row[self.date_idx].strip() if len(row) > self.date_idx else ''
+                if cell == latest_str:
+                    in_block = True
+                    self.latest_block.append(row)
+                elif in_block and cell == '':
+                    self.latest_block.append(row)
+                elif in_block:
+                    break
 
-        if header:
-            # Schema sheets (Indonesia) are maintained newest-first — insert the
-            # new block just under the header row instead of appending at the bottom.
-            _retry_on_quota(ws.insert_rows, new_block, 2)
-        else:
-            for row in new_block:
-                _retry_on_quota(ws.append_row, row)
-                time.sleep(0.05)
+    def _block_mean(self, idx: Optional[int]) -> Optional[float]:
+        if idx is None:
+            return None
+        nums = [_to_float(r[idx]) for r in self.latest_block if len(r) > idx]
+        nums = [n for n in nums if n]
+        return sum(nums) / len(nums) if nums else None
 
-        return len(new_block)
-    except Exception as e:
-        print(f"    Error adding rows: {str(e)[:50]}")
-        return 0
+    def latest_gas(self) -> Optional[float]:
+        return self._block_mean(self.gas_idx)
+
+    def latest_diesel(self) -> Optional[float]:
+        return self._block_mean(self.diesel_idx)
+
+    def build_scaled_block(self, new_date: str, gas: float, diesel: Optional[float]) -> Tuple[Optional[List[List[str]]], str]:
+        """New block for new_date: every fuel column of the latest block scaled
+        by the per-grade ratio (gasoline ratio for petrol grades, diesel ratio
+        for diesel grades). Keeps regional spreads and grade gaps intact while
+        anchoring the level to the freshly observed national price.
+        """
+        old_gas = self.latest_gas()
+        if not old_gas:
+            return None, 'no usable gasoline value in latest block'
+        gas_ratio = gas / old_gas
+
+        old_diesel = self.latest_diesel()
+        diesel_ratio = (diesel / old_diesel) if (diesel and old_diesel) else gas_ratio
+
+        for label, ratio in (('gasoline', gas_ratio), ('diesel', diesel_ratio)):
+            if not (RATIO_MIN <= ratio <= RATIO_MAX):
+                return None, f'{label} ratio {ratio:.2f} outside sanity bounds'
+
+        block = []
+        for row in self.latest_block:
+            new_row = []
+            for i in range(self.width):
+                h = self.header[i] if i < len(self.header) else ''
+                old = row[i] if i < len(row) else ''
+                if i == self.date_idx:
+                    new_row.append(new_date)
+                elif i == self.dim_idx:
+                    new_row.append(old)
+                elif h:
+                    n = _to_float(old)
+                    if n is None:
+                        new_row.append(old)
+                    else:
+                        ratio = diesel_ratio if h in DIESEL_COLS else gas_ratio
+                        new_row.append(_fmt_like(n * ratio, old))
+                else:
+                    new_row.append('')
+            block.append(new_row)
+        return (block, '') if block else (None, 'empty latest block')
+
+def write_named_rows(ws, model: SheetModel, prices: Dict) -> int:
+    """Writer for sources that provide absolute per-row values (Indonesia's
+    Katadata cities, Singapore's motorist.sg providers): each dict is placed
+    under named columns, newest block inserted just below the header."""
+    new_block = []
+    for date in sorted(prices.keys(), reverse=True):
+        if date in model.dates:
+            continue
+        for info in prices[date]:
+            row = []
+            for i in range(model.width):
+                h = model.header[i] if i < len(model.header) else ''
+                if h == 'date':
+                    row.append(date)
+                elif h in info:
+                    v = info[h]
+                    row.append(v if isinstance(v, str) else str(round(v, 2)))
+                else:
+                    row.append('')
+            new_block.append(row)
+    if new_block:
+        # USER_ENTERED so dates/prices become real date/number cells; the RAW
+        # default stores text (leading-apostrophe cells the site can't chart).
+        _retry_on_quota(ws.insert_rows, new_block, 2, value_input_option='USER_ENTERED')
+    return len(new_block)
+
+# ════════════════════════════════════════════════════════════════════════════
+# MAIN
+# ════════════════════════════════════════════════════════════════════════════
 
 def find_sheet(sh, market_name: str, ws_cache=None):
     """Find sheet by market name (case-insensitive).
@@ -517,17 +693,20 @@ def find_sheet(sh, market_name: str, ws_cache=None):
 
     return None
 
-def write_refresh_summary(verified_count, updated_count, failed_count):
+def write_refresh_summary(counts: Dict[str, int]):
     """Print the refresh summary and append one line to refresh-log.txt."""
-    total = verified_count + updated_count + failed_count
     ts = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    total = sum(counts.values())
 
     summary = (
         f"\n📊 REFRESH SUMMARY  ({ts})\n"
-        f"   ✅ Verified (current):  {verified_count}\n"
-        f"   🔄 Updated (new rows):  {updated_count}\n"
-        f"   ⚠️  Failed/No data:     {failed_count}\n"
-        f"   Total markets:          {total}"
+        f"   ✅ Verified (source matches sheet):  {counts['verified']}\n"
+        f"   🔄 Updated (new block inserted):     {counts['updated']}\n"
+        f"   📐 Drift (same date, values differ): {counts['drift']}\n"
+        f"   🚧 Anomaly (update skipped):         {counts['anomaly']}\n"
+        f"   ⛔ Source blocked:                   {counts['blocked']}\n"
+        f"   ⚠️  Failed/No data:                  {counts['failed']}\n"
+        f"   Total markets:                       {total}"
     )
     print(summary)
 
@@ -535,8 +714,9 @@ def write_refresh_summary(verified_count, updated_count, failed_count):
     try:
         with open(log_path, 'a') as logf:
             logf.write(
-                f"{ts}\tverified={verified_count}\t"
-                f"updated={updated_count}\tfailed={failed_count}\ttotal={total}\n"
+                f"{ts}\tverified={counts['verified']}\tupdated={counts['updated']}\t"
+                f"drift={counts['drift']}\tanomaly={counts['anomaly']}\t"
+                f"blocked={counts['blocked']}\tfailed={counts['failed']}\ttotal={total}\n"
             )
         print(f"📝 Logged to {log_path}")
     except Exception as e:
@@ -581,10 +761,6 @@ def main(batch_num=None):
                 if market:
                     markets.append(market)
 
-    # Markets with custom schemas maintained by dedicated add_*.py scripts — skip in automated refresh.
-    # (Indonesia is handled in-pipeline: fetch_market_prices routes it to Katadata and add_price_rows
-    # writes its 7-column schema, so it no longer needs to be excluded.)
-    MANUAL_MARKETS = {'singapore'}
     markets = [m for m in markets if m.lower() not in MANUAL_MARKETS]
 
     # Filter by batch if specified
@@ -600,74 +776,158 @@ def main(batch_num=None):
     # Sheets reads that triggered 429 quota errors mid-run.)
     ws_cache = _retry_on_quota(sh.worksheets)
 
-    verified = []
-    updated = []
-    failed = []
+    today = datetime.now()
+    results = {k: [] for k in ('verified', 'updated', 'drift', 'anomaly', 'blocked', 'failed')}
+    stale = []  # (market, days_behind, latest_date) for sheets >14 days old
 
-    # Process each market
     for i, market in enumerate(markets, 1):
         print(f"[{i:3d}/{len(markets)}] {market:30s}...", end=' ', flush=True)
+        market_lower = market.lower().replace(' ', '_')
 
         try:
-            # Find sheet
             ws = find_sheet(sh, market, ws_cache=ws_cache)
             if not ws:
                 print("❌ (sheet not found)")
-                failed.append((market, "sheet_not_found"))
+                results['failed'].append((market, 'sheet_not_found'))
                 continue
 
-            # Fetch prices
-            prices, source = fetch_market_prices(market)
-            if not prices:
+            vals = _retry_on_quota(ws.get_all_values)
+            model = SheetModel(vals)
+            if not model.latest_date:
+                print("❌ (no dated rows in sheet)")
+                results['failed'].append((market, 'no_dated_rows'))
+                continue
+
+            # ── Markets with their own absolute-value source & named writer ──
+            named_source = {'indonesia': ('katadata', fetch_katadata_indonesia),
+                            'singapore': ('motorist.sg', fetch_motorist_singapore)}.get(market_lower)
+            if named_source:
+                source_name, fetcher = named_source
+                prices = fetcher()
+                if not prices:
+                    print("⚠️  (no data)")
+                    results['failed'].append((market, 'no_data'))
+                else:
+                    added = write_named_rows(ws, model, prices)
+                    if added:
+                        print(f"🔄 ({source_name}) +{added} rows")
+                        results['updated'].append((market, source_name, added))
+                    else:
+                        print("✅ (current)")
+                        results['verified'].append(market)
+                continue
+
+            # ── Everything else: GlobalPetrolPrices, local currency ──
+            try:
+                src = fetch_gpp(market_lower)
+            except GppBlocked:
+                print("⛔ (GPP blocked)")
+                results['blocked'].append(market)
+                continue
+
+            if not src:
                 print("⚠️  (no data)")
-                failed.append((market, "no_data"))
+                results['failed'].append((market, 'no_data'))
                 continue
 
-            # Add rows
-            rows_added = add_price_rows(ws, prices, source)
+            mult = UNIT_MULT.get(market_lower, 1.0)
+            gas = src['gasoline'] * mult
+            diesel = src['diesel'] * mult if src.get('diesel') else None
+            src_date = _parse_date(src['date'])
+            if not src_date or src_date > today + timedelta(days=1):
+                print(f"⚠️  (bad source date {src['date']})")
+                results['failed'].append((market, f"bad_date:{src['date']}"))
+                continue
 
-            if rows_added > 0:
-                print(f"✅ ({source}) +{rows_added} rows")
-                updated.append((market, source, rows_added))
+            if src_date > model.latest_date:
+                block, err = model.build_scaled_block(src['date'], gas, diesel)
+                if block is None:
+                    print(f"🚧 (anomaly: {err})")
+                    results['anomaly'].append((market, err))
+                else:
+                    # USER_ENTERED: see write_indonesia_rows — RAW stores text.
+                    _retry_on_quota(ws.insert_rows, block, 2, value_input_option='USER_ENTERED')
+                    print(f"🔄 (gpp {src['date']}) +{len(block)} rows")
+                    results['updated'].append((market, 'globalpetrolprices', len(block)))
+                    model.latest_date = src_date
             else:
-                print(f"✅ (current)")
-                verified.append(market)
+                # Source date already covered — verify the values instead of
+                # assuming "date present" means "prices correct".
+                sheet_gas = model.latest_gas()
+                if sheet_gas and gas:
+                    diff = abs(gas - sheet_gas) / sheet_gas
+                    if diff <= DRIFT_TOLERANCE:
+                        print(f"✅ (verified, Δ{diff*100:.1f}%)")
+                        results['verified'].append(market)
+                    else:
+                        print(f"📐 (drift {diff*100:.0f}%: sheet {sheet_gas:.2f} vs gpp {gas:.2f})")
+                        results['drift'].append((market, sheet_gas, gas, src['date']))
+                else:
+                    print("✅ (current)")
+                    results['verified'].append(market)
+
+            days_behind = (today - model.latest_date).days
+            if days_behind > 14:
+                stale.append((market, days_behind, model.latest_date.strftime('%Y-%m-%d')))
 
         except Exception as e:
-            print(f"⚠️  ({str(e)[:30]})")
-            failed.append((market, str(e)[:50]))
-
-        time.sleep(0.2)
+            print(f"⚠️  ({str(e)[:40]})")
+            results['failed'].append((market, str(e)[:50]))
 
     # Summary
     print(f"\n{'='*70}")
     print(f"VERIFICATION SUMMARY")
     print('='*70)
-    print(f"✅ Current (no changes):     {len(verified):3d}")
-    print(f"🔄 Updated (new rows added): {len(updated):3d}")
-    print(f"⚠️  Failed/Not found:        {len(failed):3d}")
-    print(f"{'='*70}\n")
+    print(f"✅ Verified (source matches):  {len(results['verified']):3d}")
+    print(f"🔄 Updated (new block):        {len(results['updated']):3d}")
+    print(f"📐 Drift (needs review):       {len(results['drift']):3d}")
+    print(f"🚧 Anomaly (skipped write):    {len(results['anomaly']):3d}")
+    print(f"⛔ Blocked at source:          {len(results['blocked']):3d}")
+    print(f"⚠️  Failed/No data:            {len(results['failed']):3d}")
+    print('='*70)
 
-    if updated:
-        print("Updated markets:")
-        for market, source, count in updated[:10]:
+    if results['updated']:
+        print("\nUpdated markets:")
+        for market, source, count in results['updated'][:15]:
             print(f"  🔄 {market}: +{count} rows ({source})")
-        if len(updated) > 10:
-            print(f"  ... and {len(updated) - 10} more")
+        if len(results['updated']) > 15:
+            print(f"  ... and {len(results['updated']) - 15} more")
 
-    if failed:
+    if results['drift']:
+        print("\nDrift (sheet vs source disagree for the same date — review):")
+        for market, sheet_v, src_v, d in results['drift'][:15]:
+            print(f"  📐 {market}: sheet {sheet_v:.2f} vs source {src_v:.2f} ({d})")
+
+    if results['anomaly']:
+        print("\nAnomalies (update skipped, needs a human):")
+        for market, err in results['anomaly'][:15]:
+            print(f"  🚧 {market}: {err}")
+
+    if results['failed']:
         print(f"\nFailed markets (first 10):")
-        for market, reason in failed[:10]:
+        for market, reason in results['failed'][:10]:
             print(f"  ⚠️  {market}: {reason}")
-        if len(failed) > 10:
-            print(f"  ... and {len(failed) - 10} more")
+        if len(results['failed']) > 10:
+            print(f"  ... and {len(results['failed']) - 10} more")
+
+    if stale:
+        stale.sort(key=lambda x: -x[1])
+        print(f"\n⏳ Stale sheets (>14 days behind today): {len(stale)}")
+        for market, days, d in stale[:15]:
+            print(f"  ⏳ {market}: {days}d (latest {d})")
 
     print(f"\n{'='*70}")
     print(f"Completed: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print('='*70)
 
-    # Refresh summary (console + local log file)
-    write_refresh_summary(len(verified), len(updated), len(failed))
+    write_refresh_summary({
+        'verified': len(results['verified']),
+        'updated': len(results['updated']),
+        'drift': len(results['drift']),
+        'anomaly': len(results['anomaly']),
+        'blocked': len(results['blocked']),
+        'failed': len(results['failed']),
+    })
 
 if __name__ == '__main__':
     main()
