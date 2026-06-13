@@ -2681,9 +2681,6 @@ function parseSheetCsvFromText(url, text) {
     if (url.includes('sheet=Pakistan')) {
       rows = normalizePakistanSheetRows(rows);
     }
-    if (url.includes('sheet=Poland')) {
-      rows = normalizePolandSheetRows(rows);
-    }
     if (
       url.includes('sheet=Bangladesh') ||
       url.includes('sheet=Sri%20Lanka') ||
