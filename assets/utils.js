@@ -2545,20 +2545,45 @@ function mergeCurrencySheetRowsIntoUsdRates(rows, usdRates) {
   }
 
   /**
+   * Registry fallback: the hardcoded `NAME_TO_CCY` only knows ~40 markets. The
+   * overview tab carries an `fx_rate` for the full global market list, so resolve
+   * each row to its config country id → ISO currency. Without this, every market
+   * whose currency is not in `NAME_TO_CCY` (Nigeria, Egypt, Argentina, …) gets no
+   * USD multiplier and is dropped from the home table entirely.
+   */
+  function resolveCcyFromRegistry(r) {
+    if (typeof resolveOverviewCountryId !== 'function') return null;
+    const cid = resolveOverviewCountryId(r);
+    if (cid == null) return null;
+    if (typeof COUNTRY_SHEET_PRICE_CCY !== 'undefined' && COUNTRY_SHEET_PRICE_CCY[cid]) {
+      return COUNTRY_SHEET_PRICE_CCY[cid];
+    }
+    if (typeof COUNTRY_CURRENCY_BY_ID !== 'undefined' && COUNTRY_CURRENCY_BY_ID[cid]) {
+      return COUNTRY_CURRENCY_BY_ID[cid];
+    }
+    return null;
+  }
+
+  /**
    * Prefer a primary row (`malaysia`, `singapore`, …) over regional labels (`peninsularmalaysia`, …)
    * so a second row with MYR/USD quoted as ~4.5 does not overwrite USD-per-MYR ~0.25 from the main row.
+   * Tiers: 0 = named primary, 1 = name-heuristic, 2 = registry fallback (never overrides a major).
    */
   const byCcy = new Map();
   for (const r of rows || []) {
     const nameRaw = r.market ?? r.country_name ?? r.country ?? r.name;
     const nk = normName(nameRaw);
-    const ccy = resolveCcyFromCountryName(nk);
+    let ccy = resolveCcyFromCountryName(nk);
+    let tier = NAME_TO_CCY.has(nk) ? 0 : 1;
+    if (!ccy) {
+      ccy = resolveCcyFromRegistry(r);
+      tier = 2;
+    }
     if (!ccy) continue;
     const rateRaw = rateFromRow(r);
     if (rateRaw == null || rateRaw <= 0 || rateRaw >= 1e9) continue;
     const v = normalizeCurrencySheetMultiplier(ccy, rateRaw);
     if (v == null || !Number.isFinite(v) || v <= 0 || v >= 1e9) continue;
-    const tier = NAME_TO_CCY.has(nk) ? 0 : 1;
     const prev = byCcy.get(ccy);
     if (prev) {
       if (tier > prev.tier) continue;

@@ -111,6 +111,8 @@ function homeLcpFirstRows() {
 var HOME_TBODY_ROW_CHUNK = 24;
 var _homeWarmPromise = null;
 var _homeWarmFullPromise = null;
+/** USD_RATES count baked into the first paint; lets us skip a redundant repaint when background FX adds nothing. */
+var _homeUsdRatesAtPaint = 0;
 var _homeWarmPhase2Promise = null;
 var _homePhase2WarmStarted = false;
 var _homeBundleWarmOk = false;
@@ -322,7 +324,28 @@ function startHomeWarmFetch() {
     } catch (_) {}
     const bundle = fetchHomeBundle();
     if (typeof loadAppCurrencyRates === 'function') {
-      void loadAppCurrencyRates().catch(function () {});
+      loadAppCurrencyRates()
+        .catch(function () {})
+        .then(function () {
+          // If the background load unlocked currencies the first paint lacked
+          // (e.g. bundle had no overview tab), repaint so those markets appear.
+          // No-op in the common path where the bundle seed already had them.
+          var grew =
+            typeof USD_RATES !== 'undefined' &&
+            Object.keys(USD_RATES).length > _homeUsdRatesAtPaint;
+          if (grew && _homeDataCache) {
+            bumpHomeDataVersion();
+            try {
+              void renderAppHomeTbody();
+            } catch (_) {}
+            try {
+              scheduleHomeCarouselRender();
+            } catch (_) {}
+            try {
+              renderHomeNearYouCard();
+            } catch (_) {}
+          }
+        });
     }
     if (hot) _homeBundleWarmOk = true;
     _homeWarmPromise = (hot ? Promise.resolve(true) : bundle.then(function (bundleOk) {
@@ -1164,38 +1187,71 @@ function buildCurrencyMapFromRows(rows) {
   return m;
 }
 
+/**
+ * Parse the overview registry CSV with the *currency* parser and merge USD rates.
+ * The generic market parser (`ensureSheetRows`) drops every row of the
+ * `group/market/fx_rate` registry schema, which silently pinned USD_RATES to the
+ * 61 baked-in fallbacks and dropped ~100 global markets from the table (no USD
+ * spot → filtered out). Shared by the bundle seed and the background refresh.
+ */
+function homeMergeUsdRatesFromOverviewText(text) {
+  if (typeof text !== 'string' || !text.trim()) return 0;
+  const rawLines = text.trim().split(/\r?\n/).filter((ln) => ln.length > 0);
+  const lineArrays = rawLines.map((ln) =>
+    typeof splitCSVLine === 'function' ? splitCSVLine(ln) : ln.split(','),
+  );
+  const hi =
+    typeof detectCurrencyHeaderRowIndex === 'function' ? detectCurrencyHeaderRowIndex(lineArrays) : 0;
+  const rows = parseCSV(text, { headerRowIndex: hi });
+  /**
+   * Mutate shared `USD_RATES`. Fallback `_appCurrencyMult` only if the sheet
+   * uses the alternate `currency` + `to_usd` layout instead of `market` + `fx_rate`.
+   */
+  let n = 0;
+  if (typeof mergeCurrencySheetRowsIntoUsdRates === 'function' && typeof USD_RATES !== 'undefined') {
+    n = mergeCurrencySheetRowsIntoUsdRates(rows, USD_RATES);
+  }
+  if (n > 0) {
+    _appCurrencyMult = null;
+  } else {
+    _appCurrencyMult = buildCurrencyMapFromRows(rows);
+    if (!_appCurrencyMult || !Object.keys(_appCurrencyMult).length) _appCurrencyMult = null;
+  }
+  return n;
+}
+
+/** Synchronously seed USD_RATES from the in-RAM bundle so the first paint already has every market. */
+function homeSeedUsdRatesFromBundle(bundlePayload) {
+  try {
+    const sheets = bundlePayload && bundlePayload.sheets;
+    if (!sheets) return 0;
+    const text = sheets.overview || sheets.Overview || sheets.Currency || '';
+    return homeMergeUsdRatesFromOverviewText(text);
+  } catch (_) {
+    return 0;
+  }
+}
+
 async function loadAppCurrencyRates() {
   const url = typeof CURRENCY_SHEET_URL === 'string' ? CURRENCY_SHEET_URL.trim() : '';
   if (!url) return;
   try {
-    let rows;
-    if (typeof ensureSheetRows === 'function') {
-      rows = await ensureSheetRows(url);
-    } else {
+    // Prefer the in-RAM bundle text (instant, no network); fall back to the cached proxy.
+    let text = typeof peekSheetPreloadText === 'function' ? peekSheetPreloadText(url) : '';
+    if (!text) {
+      const payload =
+        typeof homeCurrentBundlePayload === 'function' ? homeCurrentBundlePayload() : null;
+      if (payload && payload.sheets) {
+        text = payload.sheets.overview || payload.sheets.Overview || payload.sheets.Currency || '';
+      }
+    }
+    if (!text) {
       const fetchUrl =
         typeof googleSheetCsvFetchUrl === 'function' ? googleSheetCsvFetchUrl(url) : url;
       // Proxy already sets `s-maxage=300, stale-while-revalidate=600`.
-      const text = await (await fetch(fetchUrl)).text();
-      const rawLines = text.trim().split(/\r?\n/).filter((ln) => ln.length > 0);
-      const lineArrays = rawLines.map((ln) => splitCSVLine(ln));
-      const hi =
-        typeof detectCurrencyHeaderRowIndex === 'function' ? detectCurrencyHeaderRowIndex(lineArrays) : 0;
-      rows = parseCSV(text, { headerRowIndex: hi });
+      text = await (await fetch(fetchUrl, { cache: 'default' })).text();
     }
-    /**
-     * Mutate shared `USD_RATES`. Fallback `_appCurrencyMult` only if the sheet
-     * uses the alternate `currency` + `to_usd` layout instead of `country_name` + `fx_rate`.
-     */
-    let n = 0;
-    if (typeof mergeCurrencySheetRowsIntoUsdRates === 'function' && typeof USD_RATES !== 'undefined') {
-      n = mergeCurrencySheetRowsIntoUsdRates(rows, USD_RATES);
-    }
-    if (n > 0) {
-      _appCurrencyMult = null;
-    } else {
-      _appCurrencyMult = buildCurrencyMapFromRows(rows);
-      if (!_appCurrencyMult || !Object.keys(_appCurrencyMult).length) _appCurrencyMult = null;
-    }
+    homeMergeUsdRatesFromOverviewText(text);
   } catch (e) {
     console.warn('Currency sheet load failed', e);
     _appCurrencyMult = null;
@@ -5515,7 +5571,16 @@ function buildHomeEnrichedVisibleRows(searchNorm) {
   }
   const fuelPresetsRaw = getHomeFuelPresets() || [...HOME_DEFAULT_FUEL_PRESETS];
   const fuelPresets = fuelPresetsRaw.includes('all') ? ['all'] : fuelPresetsRaw;
-  const strictFuelMatch = !(fuelPresets.length === 1 && fuelPresets[0] === 'all');
+  /**
+   * `mid` is the default landing view ("Regular"), so it must surface *every*
+   * market — including those whose standardized sheet has no `regular` column
+   * (Japan/Canada/Mexico = entry+premium+diesel, Korea = entry+diesel, …).
+   * Treat it as non-strict so those fall back to their best-available grade,
+   * with each row still labelled by its real resolved grade. Entry / Premium /
+   * Diesel stay strict so they keep working as genuine fuel filters.
+   */
+  const softFuelPresets = new Set(['all', 'mid']);
+  const strictFuelMatch = !(fuelPresets.length === 1 && softFuelPresets.has(fuelPresets[0]));
   const rowJobs =
     fuelPresets.length === 1 && fuelPresets[0] === 'all'
       ? list.flatMap((row) => {
@@ -8359,6 +8424,9 @@ function homeCacheLoaderKeyForCountryId(countryId) {
   return HOME_LEGACY_LOADER_KEY_BY_COUNTRY_ID[cid] || null;
 }
 
+/** Cap on seed + neighbour countries whose caches get geo-boosted on first paint. */
+var HOME_GEO_PRIORITY_COUNTRY_CAP = 12;
+
 function homeGeoPriorityCountryIds(seedId) {
   const id = +seedId;
   if (!Number.isFinite(id)) return [];
@@ -8930,6 +8998,10 @@ async function homeParseAllHomeCaches() {
   const loaders = homeAllCacheLoadersOrdered();
   loaders.forEach(homeAnnotateLoaderSheetUrl);
   const bundlePayload = homeCurrentBundlePayload();
+  // Seed FX from the bundle's overview tab before first paint so every market
+  // (not just the 61 baked-in currencies) has a USD spot on the first render.
+  homeSeedUsdRatesFromBundle(bundlePayload);
+  if (typeof USD_RATES !== 'undefined') _homeUsdRatesAtPaint = Object.keys(USD_RATES).length;
   if (_homeBundleWarmOk && bundlePayload && homeParseWorkerSupported()) {
     try {
       const parsed = await homeParseCachesInWorker(loaders, bundlePayload);
