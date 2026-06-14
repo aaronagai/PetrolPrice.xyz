@@ -61,6 +61,26 @@ Permanent production monitoring. Live site: https://petrolprice.xyz (also serves
 
 Some Gulf markets (e.g. SA, KW) may show very old sheet dates when sources publish infrequently — track trend, not just absolute age.
 
+### After local sheet updates (pp-refresh)
+
+Google Sheets tabs are **oldest row at top, latest at bottom** (chronological ascending). Parsers sort by date; row order is fine.
+
+The live dashboard uses **`/api/home-bundle`** (KV `prices:all`), rebuilt by **`/api/cron/refresh-prices`** (Vercel cron daily at **06:00 UTC**). Per-country `COUNTRY_REFRESH_MINUTES` does not update the home bundle.
+
+After `pp-refresh` / manual sheet edits, run:
+
+```bash
+CRON_SECRET=… node scripts/post-refresh-bundle.mjs
+```
+
+Or append to the end of `pp-refresh.py` / `run_sync.sh`:
+
+```bash
+node scripts/post-refresh-bundle.mjs || true
+```
+
+Note: `/api/home-bundle` CDN cache is `s-maxage=21600` (6h); KV updates immediately but edge may serve stale JSON for a while.
+
 ## Ship policy
 
 **`/ship` = ship live to the GitHub repo.** Finish with changes on **`origin/main`**. Vercel production deploys from `main` automatically.
