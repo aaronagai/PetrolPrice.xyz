@@ -978,6 +978,10 @@
     .app-home-search-suggest-text{
       min-width: 0;
       flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      justify-content: center;
     }
     .app-home-search-suggest-primary{
       line-height: 1.25;
@@ -1897,6 +1901,14 @@
     .app-country-search-sheet{
       z-index: 200;
     }
+    /* Sheet is shared on /compare (outside .app-home) — supply dashboard tokens locally. */
+    .app-home-region-search-sheet{
+      --ppx-dsh-flag-size: 24px;
+      --ppx-dsh-fs-suggest-title: 0.875rem;
+      --ppx-dsh-fs-suggest: 1.125rem;
+      --ppx-dsh-fs-suggest-sub: 1rem;
+      --ppx-dsh-fs-suggest-val: 1.0625rem;
+    }
     /* Search pull-ups: dimmed scrim like detail sheet (tap backdrop to close). */
     .app-home-region-search-sheet .app-home-bottom-sheet-backdrop,
     .app-country-search-sheet .app-home-bottom-sheet-backdrop{
@@ -2793,10 +2805,9 @@
       gap: 2px;
     }
     .app-home-th--sortable .app-home-col-head-btn::after{
-      content: '↕';
+      content: none;
       font-size: 0.72em;
       line-height: 1;
-      opacity: 0.34;
       font-weight: 700;
     }
     .app-home-th--sortable.app-home-th--name .app-home-col-head-btn::after{
@@ -3101,6 +3112,12 @@
     }
     .app-home-search-suggest-text .app-home-region-country{
       font-weight: 500;
+      font-size: inherit;
+      line-height: 1.2;
+    }
+    .app-home-search-suggest-text .app-home-region-place{
+      font-size: 0.875em;
+      line-height: 1.15;
     }
     .app-home-td--price{
       text-align: right;
@@ -3243,6 +3260,22 @@
         line-height: 1.12;
       }
       .app-home-near-table-text .app-home-region-place{
+        font-size: 0.8125rem;
+        line-height: 1.1;
+      }
+      .app-home-region-search-sheet{
+        --ppx-dsh-fs-suggest-title: 0.625rem;
+        --ppx-dsh-fs-suggest: 0.875rem;
+        --ppx-dsh-fs-suggest-sub: 0.75rem;
+        --ppx-dsh-fs-suggest-val: 0.8125rem;
+        --ppx-dsh-flag-size: 22px;
+      }
+      /* Search sheet rows: match main / near-table market column scale. */
+      .app-home-search-suggest-text .app-home-region-country{
+        font-size: 0.875rem;
+        line-height: 1.12;
+      }
+      .app-home-search-suggest-text .app-home-region-place{
         font-size: 0.8125rem;
         line-height: 1.1;
       }

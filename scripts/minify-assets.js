@@ -12,6 +12,8 @@ const assets = path.join(root, 'assets');
 
 const JS_PAIRS = [
   ['app-home-core.js', 'app-home-core.min.js'],
+  ['compare-engine.js', 'compare-engine.min.js'],
+  ['app-compare.js', 'app-compare.min.js'],
   ['config.js', 'config.min.js'],
   ['utils.js', 'utils.min.js'],
   ['home-parse-worker.js', 'home-parse-worker.min.js'],
@@ -21,6 +23,7 @@ const JS_PAIRS = [
 const CSS_PAIRS = [
   ['app.css', 'app.min.css'],
   ['shared.css', 'shared.min.css'],
+  ['compare.css', 'compare.min.css'],
 ];
 
 async function minifyOneJs(srcName, destName) {

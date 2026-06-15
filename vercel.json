@@ -34,7 +34,7 @@
       ]
     },
     {
-      "source": "/(home|api)",
+      "source": "/(home|api|compare)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
         { "key": "Vary", "value": "Accept-Encoding" }
