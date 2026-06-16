@@ -54,12 +54,58 @@
     })();
   </script>
   <link rel="stylesheet" href="/assets/shared.min.css?v=268" />
-  <link rel="stylesheet" href="/assets/app.min.css?v=397" />
-  <link rel="stylesheet" href="/assets/compare.min.css?v=9" />
+  <link rel="stylesheet" href="/assets/app.min.css?v=399" />
+  <link rel="stylesheet" href="/assets/compare.min.css?v=22" />
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
+  <script>
+    /** Safari floating URL bar — same as /home; sets --ppx-safari-bottom-inset for scroll tail. */
+    (function () {
+      var lvhProbe;
+      function readLvhPx() {
+        if (!lvhProbe) {
+          lvhProbe = document.createElement('div');
+          lvhProbe.setAttribute('aria-hidden', 'true');
+          lvhProbe.style.cssText =
+            'position:absolute;top:0;left:0;width:0;height:100lvh;pointer-events:none;visibility:hidden';
+          document.documentElement.appendChild(lvhProbe);
+        }
+        return lvhProbe.getBoundingClientRect().height;
+      }
+      function syncPpxSafariViewport() {
+        var root = document.documentElement;
+        var inner = window.innerHeight || 0;
+        var client = root.clientHeight || inner;
+        var layoutH = Math.max(inner, client);
+        if (inner > 0) root.style.setProperty('--ppx-visible-vh', inner + 'px');
+        var header = document.querySelector('.ppx-compare-top, .app-home-top');
+        if (header) {
+          var headerH = Math.ceil(header.getBoundingClientRect().height);
+          if (headerH > 0) root.style.setProperty('--ppx-top-chrome-block', headerH + 'px');
+        }
+        var inset = 0;
+        if (window.visualViewport) {
+          var vv = window.visualViewport;
+          var gap = layoutH - (vv.offsetTop + vv.height);
+          if (gap > 1) inset = gap;
+        }
+        var lvh = readLvhPx();
+        if (lvh > layoutH + 1) inset = Math.max(inset, lvh - layoutH);
+        root.style.setProperty('--ppx-safari-bottom-inset', Math.round(Math.max(0, inset)) + 'px');
+      }
+      window.__ppxSyncSafariViewport = syncPpxSafariViewport;
+      syncPpxSafariViewport();
+      document.addEventListener('DOMContentLoaded', syncPpxSafariViewport);
+      window.addEventListener('resize', syncPpxSafariViewport, { passive: true });
+      window.addEventListener('orientationchange', syncPpxSafariViewport, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncPpxSafariViewport, { passive: true });
+        window.visualViewport.addEventListener('scroll', syncPpxSafariViewport, { passive: true });
+      }
+    })();
+  </script>
 </head>
 <body class="ppx-shell ppx-shell--compare">
   <div class="ppx-compare-layout">
@@ -73,15 +119,16 @@
     </header>
 
     <main class="ppx-compare-scroll">
-      <div class="ppx-compare-intro">
-        <h1 class="ppx-compare-title" id="ppx-compare-title">Fill here or there?</h1>
-        <p class="ppx-compare-lede">
-          Pick two markets and compare spot prices side by side.
-        </p>
-        <p class="ppx-compare-status" id="ppx-compare-status" aria-live="polite">Loading prices…</p>
-      </div>
+      <div class="ppx-compare-main">
+        <div class="ppx-compare-intro">
+          <h1 class="ppx-compare-title" id="ppx-compare-title">Fill here or there?</h1>
+          <p class="ppx-compare-lede">
+            Pick two markets and compare spot prices side by side.
+          </p>
+          <p class="ppx-compare-status" id="ppx-compare-status" aria-live="polite">Loading prices…</p>
+        </div>
 
-      <div class="ppx-compare-card" id="ppx-compare-page" aria-labelledby="ppx-compare-title">
+        <div class="ppx-compare-card" id="ppx-compare-page" aria-labelledby="ppx-compare-title">
         <div class="ppx-compare-pickers">
           <button type="button" class="ppx-compare-picker" id="ppx-compare-side-a" aria-label="Choose first market">
             <span class="ppx-compare-picker-flag ppx-compare-picker-flag--placeholder" id="ppx-compare-side-a-flag" aria-hidden="true"></span>
@@ -90,12 +137,6 @@
               <span class="ppx-compare-picker-name" id="ppx-compare-side-a-label">Choose market</span>
             </span>
             <span class="ppx-compare-picker-chevron" aria-hidden="true">⌄</span>
-          </button>
-          <button type="button" class="ppx-compare-swap" id="ppx-compare-swap" aria-label="Swap markets">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 16V4M7 4L3 8M7 4l4 4" />
-              <path d="M17 8v12M17 20l4-4M17 20l-4-4" />
-            </svg>
           </button>
           <button type="button" class="ppx-compare-picker" id="ppx-compare-side-b" aria-label="Choose second market">
             <span class="ppx-compare-picker-flag ppx-compare-picker-flag--placeholder" id="ppx-compare-side-b-flag" aria-hidden="true"></span>
@@ -121,27 +162,50 @@
           </div>
           <p class="ppx-compare-history-empty" id="ppx-compare-history-empty" hidden>Pick two markets with this fuel grade to see history.</p>
         </section>
-      </div>
-    </main>
-
-    <footer class="site-footer site-footer--home" aria-label="Site footer">
-      <div class="footer-row footer-row-top">
-        <div class="footer-brand site-wordmark">petrolprice.xyz</div>
-        <nav class="footer-nav-primary" aria-label="Footer">
-          <a href="/about/">About</a>
-          <a href="/careers/">Careers</a>
-          <a href="/investors/">Investors</a>
-          <a href="/faq/">FAQ</a>
-          <a href="/api">API</a>
-        </nav>
-      </div>
-      <div class="footer-divider" aria-hidden="true"></div>
-      <div class="footer-row footer-row-bottom">
-        <div class="footer-legal">
-          <span class="footer-copyright">© 2026 petrolprice.xyz. All rights reserved.</span>
         </div>
+
+        <section class="ppx-compare-fuels app-home-near-table-section" id="ppx-compare-fuels" hidden aria-label="Available fuels">
+          <h2 class="app-home-near-table-title ppx-compare-fuels-title" id="ppx-compare-fuels-title">Available fuels</h2>
+          <div class="app-home-near-table-outer app-home-table-outer ppx-compare-fuels-table-outer">
+            <table class="app-home-table app-home-near-table ppx-compare-fuels-table" aria-labelledby="ppx-compare-fuels-title">
+              <thead>
+                <tr>
+                  <th class="app-home-th app-home-th--rank" scope="col">#</th>
+                  <th class="app-home-th app-home-th--name" scope="col">Market</th>
+                  <th class="app-home-th app-home-th--price app-home-th--sortable" scope="col" aria-sort="ascending">
+                    <span class="app-home-col-head-btn app-home-col-head-btn--active">Price</span>
+                  </th>
+                  <th class="app-home-th app-home-th--chg" scope="col">
+                    <span class="app-home-th-change-label">1M %</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="ppx-compare-fuels-tbody"></tbody>
+            </table>
+          </div>
+          <p class="ppx-compare-fuels-empty" id="ppx-compare-fuels-empty" hidden>No priced fuels for these markets.</p>
+        </section>
       </div>
-    </footer>
+
+      <footer class="site-footer site-footer--home" aria-label="Site footer">
+        <div class="footer-row footer-row-top">
+          <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+          <nav class="footer-nav-primary" aria-label="Footer">
+            <a href="/about/">About</a>
+            <a href="/careers/">Careers</a>
+            <a href="/investors/">Investors</a>
+            <a href="/faq/">FAQ</a>
+            <a href="/api">API</a>
+          </nav>
+        </div>
+        <div class="footer-divider" aria-hidden="true"></div>
+        <div class="footer-row footer-row-bottom">
+          <div class="footer-legal">
+            <span class="footer-copyright">© 2026 petrolprice.xyz. All rights reserved.</span>
+          </div>
+        </div>
+      </footer>
+    </main>
   </div>
 
   <!-- Region search sheet (shared with home dashboard) -->
@@ -278,7 +342,7 @@
   <script defer src="/assets/config.min.js?v=home-sort-3"></script>
   <script defer src="/assets/utils.min.js?v=home-sort-3"></script>
   <script defer src="/assets/compare-engine.min.js?v=compare-1"></script>
-  <script defer src="/assets/app-home-core.min.js?v=home-sort-5"></script>
-  <script defer src="/assets/app-compare.min.js?v=compare-6"></script>
+  <script defer src="/assets/app-home-core.min.js?v=home-compare-fuels-4"></script>
+  <script defer src="/assets/app-compare.min.js?v=compare-11"></script>
 </body>
 </html>

@@ -2,16 +2,65 @@
 
 body.ppx-shell--compare {
   --ppx-dsh-page-inset: 20px;
+  /* Match /home: same content band so the logo + content share its left edge. */
+  --ppx-dsh-content-max: 1200px;
   --ppx-compare-good: #16a34a;
   --ppx-compare-bad: #dc2626;
   --ppx-compare-canvas: var(--ppx-home-canvas, var(--surface, #ffffff));
-  --ppx-compare-content-max: 480px;
+  /* Comfortable cap for the compare blocks; left-aligned under the logo. */
+  --ppx-compare-content-max: 860px;
   --ppx-compare-flag-size: var(--ppx-dsh-flag-size, 24px);
+  /* Table tokens (normally on .app-home — do not add .app-home on /compare; it hides content). */
+  --ppx-dsh-fs-table: 1rem;
+  --ppx-dsh-fs-th: 0.8125rem;
+  --ppx-dsh-fs-th-rank: 0.6875rem;
+  --ppx-dsh-fs-rank: 0.875rem;
+  --ppx-dsh-fs-country: 1.25rem;
+  --ppx-dsh-flag-size: 24px;
+  --ppx-dsh-row-min-h: 52px;
 }
 
-/* Region search sheet on /compare is not inside .app-home — match picker flag size. */
-body.ppx-shell--compare .app-home-region-search-sheet {
-  --ppx-dsh-flag-size: var(--ppx-compare-flag-size);
+/* Light-mode: replicate home's .app-home slate/white palette so the fuel
+   table renders identically to /home (compare has no .app-home ancestor). */
+@media (prefers-color-scheme: light) {
+  body.ppx-shell--compare {
+    --text: #0f172a;
+    --muted: #64748b;
+    --bg: #ffffff;
+    --line: #e2e8f0;
+    --hairline: #f1f5f9;
+    --surface: #ffffff;
+    --metric-k: #64748b;
+    --icon-fg: #475569;
+    --menu-hover: rgba(15, 23, 42, 0.04);
+    --scroll-thumb: rgba(100, 116, 139, 0.35);
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+  body.ppx-shell--compare .ppx-compare-fuels .app-home-td {
+    border-bottom-color: #f1f5f9;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+  body.ppx-shell--compare .ppx-compare-fuels .app-dsh-pct--up { color: #16a34a; }
+  body.ppx-shell--compare .ppx-compare-fuels .app-dsh-pct--down { color: #dc2626; }
+}
+
+/* Match /home's mobile table typography (.app-home overrides these tokens).
+   NOTE: do NOT shrink the header lockup tokens here — /home keeps the wordmark
+   at the default sizes on mobile (its body.ppx-shell--home shrink is dead code,
+   beaten by the higher-specificity body.ppx-shell.ppx-shell--home rule), so
+   compare must use the default cascade too. */
+@media (max-width: 639px) {
+  body.ppx-shell--compare {
+    --ppx-dsh-fs-table: 0.8125rem;
+    --ppx-dsh-fs-table-sm: 0.75rem;
+    --ppx-dsh-fs-th: 0.6875rem;
+    --ppx-dsh-fs-th-sm: 0.625rem;
+    --ppx-dsh-fs-th-rank: 0.5625rem;
+    --ppx-dsh-fs-rank: 0.6875rem;
+    --ppx-dsh-flag-size: 22px;
+    --ppx-dsh-row-min-h: 50px;
+  }
 }
 
 @media (min-width: 640px) {
@@ -20,10 +69,17 @@ body.ppx-shell--compare .app-home-region-search-sheet {
   }
 }
 
+/* Match /home exactly: beyond the content band the inset grows to center the
+   1200px band, so the header logo sits at the same x as on /home. */
 @media (min-width: 1200px) {
   body.ppx-shell--compare {
-    --ppx-dsh-page-inset: max(48px, calc((100vw - 1200px) / 2));
+    --ppx-dsh-page-inset: max(48px, calc((100vw - var(--ppx-dsh-content-max)) / 2));
   }
+}
+
+/* Region search sheet on /compare is not inside .app-home — match picker flag size. */
+body.ppx-shell--compare .app-home-region-search-sheet {
+  --ppx-dsh-flag-size: var(--ppx-compare-flag-size);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -60,6 +116,10 @@ body.ppx-shell.ppx-shell--compare {
   color: var(--text);
   font-family: var(--font, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
   -webkit-font-smoothing: antialiased;
+  scroll-padding-bottom: max(
+    env(safe-area-inset-bottom, 0px),
+    var(--ppx-safari-bottom-inset, 0px)
+  );
 }
 
 .ppx-compare-layout {
@@ -104,20 +164,49 @@ body.ppx-shell.ppx-shell--compare {
   flex: 0 1 auto;
 }
 
+/* Match /home's icon↔wordmark gap (0.5rem in /home's inline critical CSS;
+   shared.css default is 0.45rem, which shifts the text slightly). All other
+   logo sizing comes from the shared app.css cascade, identical to /home. */
+.ppx-compare-top .app-home-brand.site-wordmark.site-wordmark-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .ppx-compare-scroll {
-  flex: 1;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: visible;
   width: 100%;
   max-width: 100%;
-  padding-left: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
-  padding-right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
+  padding: 0;
   padding-bottom: 0;
   background: var(--ppx-home-canvas, var(--surface, #ffffff));
   box-sizing: border-box;
 }
 
-/* ── Intro (home highlights rhythm) ── */
+.ppx-compare-main {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  /* Same inset band as the header (.ppx-compare-top) — content shares the
+     logo's left edge and centers within the 1200px band like /home. */
+  margin: 0;
+  padding-left: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
+  padding-bottom: 8px;
+  box-sizing: border-box;
+}
+
+.ppx-compare-scroll > .site-footer {
+  margin-top: 20px;
+  width: 100%;
+}
+
 .ppx-compare-intro {
-  margin: 12px 0;
+  margin: 12px 0 10px;
   max-width: var(--ppx-compare-content-max);
   width: 100%;
 }
@@ -150,13 +239,13 @@ body.ppx-shell.ppx-shell--compare {
 .ppx-compare-card {
   width: 100%;
   max-width: var(--ppx-compare-content-max);
-  margin: 0;
-  padding: 14px 14px 16px;
+  margin: 0 0 4px;
+  padding: 14px 14px 12px;
   border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
   border-radius: 12px;
   background: var(--ppx-compare-canvas);
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: visible;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -168,7 +257,7 @@ body.ppx-shell.ppx-shell--compare {
 /* ── Market pickers ── */
 .ppx-compare-pickers {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
   align-items: center;
   margin-bottom: 14px;
@@ -270,33 +359,9 @@ body.ppx-shell.ppx-shell--compare {
   line-height: 1;
 }
 
-.ppx-compare-swap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--line) 18%, var(--ppx-compare-canvas));
-  color: var(--text);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.ppx-compare-swap:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--orange) 55%, transparent);
-  outline-offset: 2px;
-}
-
-.ppx-compare-swap svg {
-  display: block;
-}
-
 /* ── Mid rate strip ── */
 .ppx-compare-midrate {
-  margin: 0 0 16px;
+  margin: 0 0 12px;
   padding: 12px 14px;
   border-radius: 10px;
   background: color-mix(in srgb, var(--line) 22%, var(--ppx-compare-canvas));
@@ -330,11 +395,12 @@ body.ppx-shell.ppx-shell--compare {
 
 /* ── Dual-line price history (below midrate) ── */
 .ppx-compare-history {
-  margin: 0 0 16px;
-  padding: 12px 12px 10px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
-  background: var(--ppx-compare-canvas);
+  margin: 0;
+  padding: 12px 0 0;
+  border-radius: 0;
+  border: none;
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  background: transparent;
 }
 
 .ppx-compare-history-head {
@@ -398,62 +464,53 @@ body.ppx-shell.ppx-shell--compare {
   color: var(--muted);
 }
 
-/* Site footer — same markup/classes as /home (site-footer site-footer--home). */
-body.ppx-shell--compare .site-footer.site-footer--home {
-  flex-shrink: 0;
-  box-sizing: border-box;
-  width: 100%;
-  margin-top: 8px;
-  padding: 32px var(--ppx-dsh-page-inset) max(24px, env(safe-area-inset-bottom, 0px));
-  padding-left: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
-  padding-right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
-  background: var(--ppx-home-canvas, var(--surface, #ffffff));
-  --footer-rule: color-mix(in srgb, var(--line) 72%, var(--bg));
+.ppx-compare-fuels {
+  margin: 8px 0 0;
+  max-width: var(--ppx-compare-content-max);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
 }
 
+.ppx-compare-fuels.app-home-near-table-section::before {
+  display: none;
+}
+
+body.ppx-shell--compare .ppx-compare-fuels .app-home-near-table-title {
+  margin-left: 0;
+  margin-right: 0;
+  margin-bottom: 8px;
+}
+
+body.ppx-shell--compare .ppx-compare-fuels .app-home-table-outer {
+  margin-left: 0;
+  margin-right: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.ppx-shell--compare .ppx-compare-fuels .ppx-compare-fuel-row {
+  cursor: default;
+}
+
+body.ppx-shell--compare .ppx-compare-fuels .ppx-compare-fuel-row:hover,
+body.ppx-shell--compare .ppx-compare-fuels .ppx-compare-fuel-row:focus-visible,
+body.ppx-shell--compare .ppx-compare-fuels .ppx-compare-fuel-row.ppx-press {
+  background: transparent;
+}
+
+.ppx-compare-fuels-empty {
+  margin: 0;
+  padding: 16px 0 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* Wordmark font on compare footer (mirrors home critical CSS). */
 body.ppx-shell--compare .site-footer--home .footer-brand.site-wordmark {
   font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
-}
-
-body.ppx-shell--compare .site-footer--home .footer-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 20px 28px;
-}
-
-body.ppx-shell--compare .site-footer--home .footer-brand {
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
-body.ppx-shell--compare .site-footer--home .footer-nav-primary {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: clamp(16px, 3vw, 36px);
-}
-
-body.ppx-shell--compare .site-footer--home .footer-nav-primary a {
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--muted);
-  text-decoration: none;
-}
-
-body.ppx-shell--compare .site-footer--home .footer-nav-primary a:hover {
-  color: var(--text);
-}
-
-body.ppx-shell--compare .site-footer--home .footer-divider {
-  height: 1px;
-  margin: 28px 0 24px;
-  background: var(--footer-rule);
-}
-
-body.ppx-shell--compare .site-footer--home .footer-copyright {
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: var(--muted);
 }

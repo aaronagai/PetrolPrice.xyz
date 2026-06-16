@@ -10,6 +10,8 @@
   var _wired = false;
   var _compareChart = null;
   var _compareChartResizeT = 0;
+  var _compareInitializedFromUrl = false;
+  var _compareUserPicked = false;
   var COMPARE_HISTORY_COLOR_B = '#2563eb';
   var _state = {
     sideA: null,
@@ -381,6 +383,100 @@
       .catch(function () {});
   }
 
+  function fillCompareFuelsSkeleton(tbody, count) {
+    if (!tbody) return;
+    var n = typeof count === 'number' && count > 0 ? count : 6;
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < n; i++) {
+      var tr = document.createElement('tr');
+      tr.className = 'app-home-row app-home-row--skeleton';
+      tr.setAttribute('aria-hidden', 'true');
+      tr.innerHTML =
+        '<td class="app-home-td app-home-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td>' +
+        '<td class="app-home-td app-home-td--name"><div class="app-home-region-cell"><span class="app-home-flag app-home-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:55%"></span></div></td>' +
+        '<td class="app-home-td app-home-td--price"><span class="ppx-skel-bar"></span></td>' +
+        '<td class="app-home-td app-home-td--chg"><span class="ppx-skel-bar"></span></td>';
+      frag.appendChild(tr);
+    }
+    tbody.replaceChildren(frag);
+  }
+
+  function renderCompareFuelList() {
+    var section = document.getElementById('ppx-compare-fuels');
+    var tbody = document.getElementById('ppx-compare-fuels-tbody');
+    var titleEl = document.getElementById('ppx-compare-fuels-title');
+    var emptyEl = document.getElementById('ppx-compare-fuels-empty');
+    var tableOuter = section && section.querySelector('.ppx-compare-fuels-table-outer');
+    if (!section || !tbody) return;
+
+    if (!_state.sideA && !_state.sideB) {
+      section.hidden = true;
+      section.setAttribute('aria-hidden', 'true');
+      tbody.replaceChildren();
+      if (emptyEl) emptyEl.hidden = true;
+      return;
+    }
+
+    var b = bridge();
+    if (!b || typeof b.fuelListForLocations !== 'function') {
+      section.hidden = true;
+      section.setAttribute('aria-hidden', 'true');
+      return;
+    }
+
+    var payload = b.fuelListForLocations(_state.sideA, _state.sideB);
+    var countryIds = payload.countryIds || [];
+    var items = payload.items || [];
+    var ready = payload.ready !== false;
+
+    if (!countryIds.length) {
+      section.hidden = true;
+      section.setAttribute('aria-hidden', 'true');
+      tbody.replaceChildren();
+      return;
+    }
+
+    section.hidden = false;
+    section.setAttribute('aria-hidden', 'false');
+    if (titleEl) {
+      var names = countryIds
+        .map(function (cid) {
+          return typeof b.countryNameForCountryId === 'function' ? b.countryNameForCountryId(cid) : '';
+        })
+        .filter(Boolean);
+      if (names.length === 1) {
+        titleEl.textContent = names[0];
+      } else if (names.length >= 2) {
+        titleEl.textContent = names.slice(0, 2).join(' & ');
+      } else {
+        titleEl.textContent = 'Available fuels';
+      }
+      section.setAttribute('aria-label', titleEl.textContent);
+    }
+
+    if (!ready) {
+      if (tableOuter) tableOuter.hidden = false;
+      if (emptyEl) emptyEl.hidden = true;
+      fillCompareFuelsSkeleton(tbody, 6);
+      return;
+    }
+
+    tbody.replaceChildren();
+    if (!items.length) {
+      if (tableOuter) tableOuter.hidden = true;
+      if (emptyEl) emptyEl.hidden = false;
+      return;
+    }
+
+    if (tableOuter) tableOuter.hidden = false;
+    if (emptyEl) emptyEl.hidden = true;
+    var frag = document.createDocumentFragment();
+    items.forEach(function (node) {
+      if (node) frag.appendChild(node);
+    });
+    tbody.appendChild(frag);
+  }
+
   function buildRateLine(resolvedA, resolvedB) {
     if (!resolvedA.comparable || !resolvedB.comparable) {
       return 'Pick two markets with this fuel grade';
@@ -443,13 +539,19 @@
   }
 
   function applyDefaultsIfNeeded() {
+    if (_compareInitializedFromUrl || _compareUserPicked) return;
     if (_state.sideA && _state.sideB) return;
     var b = bridge();
     if (!b || typeof b.getDefaultPair !== 'function') return;
-    var pair = b.getDefaultPair();
+    var pair = b.getDefaultPair(_state.fuel);
     if (!pair) return;
     _state.sideA = _state.sideA || pair.sideA;
     _state.sideB = _state.sideB || pair.sideB;
+  }
+
+  function tryApplyCompareDefaults() {
+    applyDefaultsIfNeeded();
+    renderCompare();
   }
 
   function renderCompare() {
@@ -476,6 +578,7 @@
 
     syncUrl();
     renderCompareHistory();
+    renderCompareFuelList();
   }
 
   function openComparePicker(side) {
@@ -490,6 +593,7 @@
       if (!locId) return;
       if (window.ppxComparePickerSide === 'B') _state.sideB = locId;
       else _state.sideA = locId;
+      _compareUserPicked = true;
       window.ppxComparePickerSide = null;
       window.ppxCompareOnRegionPick = null;
       window.ppxRegionSearchReturnFocus = null;
@@ -515,13 +619,6 @@
         } catch (_) {}
       }
     }, 0);
-  }
-
-  function swapSides() {
-    var t = _state.sideA;
-    _state.sideA = _state.sideB;
-    _state.sideB = t;
-    renderCompare();
   }
 
   function applyQueryToState() {
@@ -550,11 +647,9 @@
 
     var sideA = document.getElementById('ppx-compare-side-a');
     var sideB = document.getElementById('ppx-compare-side-b');
-    var swapBtn = document.getElementById('ppx-compare-swap');
 
     if (sideA) sideA.addEventListener('click', function () { openComparePicker('A'); });
     if (sideB) sideB.addEventListener('click', function () { openComparePicker('B'); });
-    if (swapBtn) swapBtn.addEventListener('click', swapSides);
 
     window.addEventListener('resize', scheduleCompareChartResize, { passive: true });
   }
@@ -564,18 +659,28 @@
     var statusEl = document.getElementById('ppx-compare-status');
     if (statusEl) statusEl.textContent = '';
     wireComparePageOnce();
-    if (!_state.sideA && !_state.sideB) applyDefaultsIfNeeded();
-    renderCompare();
+    var b = bridge();
+    var afterGeo = function () {
+      tryApplyCompareDefaults();
+    };
+    if (b && typeof b.whenGeoReady === 'function') {
+      b.whenGeoReady().then(afterGeo).catch(afterGeo);
+    } else {
+      afterGeo();
+    }
   }
 
   window.ppxCompareOnHomeDataReady = onHomeDataReady;
+  window.ppxCompareOnGeoReady = function () {
+    if (!isComparePage() || _compareInitializedFromUrl || _compareUserPicked) return;
+    if (!_state.sideA || !_state.sideB) tryApplyCompareDefaults();
+  };
   window.ppxCompareCloseIfOpen = function () {};
 
   document.addEventListener('DOMContentLoaded', function () {
     if (!isComparePage()) return;
     wireComparePageOnce();
-    var hadQuery = applyQueryToState();
-    if (!hadQuery) applyDefaultsIfNeeded();
+    _compareInitializedFromUrl = applyQueryToState();
     renderCompare();
   });
 })();
