@@ -158,19 +158,21 @@
     return v.toFixed(2);
   }
 
-  /** @param {{ compare?: string, B?: string, fuel?: string, liters?: string }} params */
+  /** @param {{ compare?: string, B?: string, C?: string, fuel?: string, liters?: string }} params */
   function parseCompareQuery(params) {
-    const out = { sideA: null, sideB: null, fuel: null, liters: null, valid: false };
+    const out = { sideA: null, sideB: null, sideC: null, fuel: null, liters: null, valid: false };
     if (!params || typeof params !== 'object') return out;
     const a = params.compare != null ? String(params.compare).trim() : '';
     const b = params.B != null ? String(params.B).trim() : '';
+    const c = params.C != null ? String(params.C).trim() : '';
     if (a && parsePriceLocationId(a)) out.sideA = a;
     if (b && parsePriceLocationId(b)) out.sideB = b;
+    if (c && parsePriceLocationId(c)) out.sideC = c;
     const fuel = params.fuel != null ? String(params.fuel).trim() : '';
     if (fuel) out.fuel = fuel;
     const liters = params.liters != null ? +params.liters : NaN;
     if (Number.isFinite(liters) && liters > 0) out.liters = liters;
-    out.valid = !!(out.sideA || out.sideB);
+    out.valid = !!(out.sideA || out.sideB || out.sideC);
     return out;
   }
 
@@ -178,6 +180,7 @@
     const q = new URLSearchParams();
     if (state.sideA) q.set('compare', state.sideA);
     if (state.sideB) q.set('B', state.sideB);
+    if (state.sideC) q.set('C', state.sideC);
     if (state.fuel) q.set('fuel', state.fuel);
     if (state.liters != null && Number.isFinite(+state.liters)) q.set('liters', String(Math.round(+state.liters)));
     const s = q.toString();

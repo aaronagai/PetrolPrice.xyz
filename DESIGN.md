@@ -45,7 +45,7 @@ CSS variables live in `assets/app.css` (`--bg`, `--text`, `--muted`, `--line`, `
 ## Layout
 
 - **Approach:** Grid-disciplined, single-column on compare; home adds carousel + table
-- **Max content width:** ~560px compare card column; home table up to 1200px
+- **Content band:** page inset + --ppx-dsh-content-max (centered 1200px) for home table and compare (card, intro, fuels table fill the band); no narrower inner cap on compare. Lede text keeps a 38ch readability width.
 - **Border radius:** Cards 12px; controls 10px; pills full round
 - **Borders:** `1px solid color-mix(in srgb, var(--line) 72%, transparent)`
 

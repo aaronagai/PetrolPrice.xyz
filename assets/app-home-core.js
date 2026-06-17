@@ -1338,7 +1338,7 @@ function homeDetailFuelLabel(preset) {
  * (e.g. Brunei V-Power Diesel); rows without a matching column get filtered by the spot check. */
 const HOME_FUEL_PRESETS_ALL = Object.freeze(['entry', 'mid', 'premium', 'diesel', 'premium_diesel']);
 
-const HOME_FUEL_KEYS = new Set(['all', 'entry', 'mid', 'premium', 'diesel']);
+const HOME_FUEL_KEYS = new Set(['all', 'entry', 'mid', 'regular', 'premium', 'diesel']);
 
 /** Toolbar defaults when no dashboard filter preference is stored (localStorage unset). */
 const HOME_DEFAULT_FUEL_PRESETS = Object.freeze(['mid']);
@@ -4679,6 +4679,16 @@ function getHomeSuggestedCountryIds(countryId) {
 
 async function fetchHomeGeoIso2FromApi() {
   try {
+    var pre = (typeof window !== 'undefined' && window.__ppxGeoApiFetch) ? window.__ppxGeoApiFetch : null;
+    if (pre) {
+      try { window.__ppxGeoApiFetch = null; } catch (_) {}
+      const data = await pre;
+      if (data) {
+        const iso2 = String(data.country_code || '').trim().toUpperCase();
+        if (iso2.length === 2) return iso2;
+      }
+      return null;
+    }
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const t = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2500) : null;
     const res = await fetch('/api/v1/geo', {
@@ -4698,6 +4708,16 @@ async function fetchHomeGeoIso2FromApi() {
 
 async function fetchHomeGeoIso2FromIpapi() {
   try {
+    var pre = (typeof window !== 'undefined' && window.__ppxGeoIpapiFetch) ? window.__ppxGeoIpapiFetch : null;
+    if (pre) {
+      try { window.__ppxGeoIpapiFetch = null; } catch (_) {}
+      const data = await pre;
+      if (data) {
+        const iso2 = String(data.country_code || data.country || '').trim().toUpperCase();
+        if (iso2.length === 2) return iso2;
+      }
+      return null;
+    }
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const t = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 3500) : null;
     const res = await fetch('https://ipapi.co/json/', {
@@ -7616,7 +7636,9 @@ function homeGenericFuelMeta(cid, preset) {
   const sym = homeCurrencyForCountryId(cid);
   if (!sym) return null;
   const dec = 2;
-  const p = ['mid', 'premium', 'entry', 'diesel', 'premium_diesel'].includes(preset) ? preset : 'mid';
+  let p = preset;
+  if (p === 'regular') p = 'mid';
+  if (!['mid', 'premium', 'entry', 'diesel', 'premium_diesel'].includes(p)) p = 'mid';
   if (p === 'diesel' || p === 'premium_diesel') return { key: 'diesel', sym, dec };
   if (p === 'mid') return { key: 'ron95', sym, dec };
   if (p === 'premium') return { key: 'ron98', sym, dec };
@@ -7702,7 +7724,9 @@ function homeFuelMetaForRow(row, preset) {
     return { key: 'ron95_budi95', sym: 'MYR', dec: 2 };
   }
 
-  const p = ['mid', 'premium', 'entry', 'diesel', 'premium_diesel'].includes(preset) ? preset : 'mid';
+  let p = preset;
+  if (p === 'regular') p = 'mid';
+  if (!['mid', 'premium', 'entry', 'diesel', 'premium_diesel'].includes(p)) p = 'mid';
   const cid = +row.countryId;
   const myEast = cid === 458 && row.myRegion === 'SabahSarawak';
 
@@ -8078,6 +8102,7 @@ function homeFuelMetaForRow(row, preset) {
 
 const HOME_FUEL_PRESET_TRY_ORDER = Object.freeze({
   mid: ['mid', 'entry', 'premium', 'diesel'],
+  regular: ['mid', 'entry', 'premium', 'diesel'],
   entry: ['entry', 'mid', 'premium', 'diesel'],
   premium: ['premium', 'mid', 'diesel', 'entry'],
   diesel: ['diesel', 'premium_diesel', 'mid', 'entry'],
@@ -9669,8 +9694,10 @@ function homeResolveCompareSide(locationId, fuelPreset) {
 function homeCollectGeoCompareCandidates(fuelPreset) {
   const countryIds = getHomeNearYouCountryIds();
   if (!countryIds.length || !_homeDataCache) return [];
+  let req = String(fuelPreset || '');
+  if (req === 'regular') req = 'mid';
   const preset =
-    fuelPreset && HOME_FUEL_KEYS.has(String(fuelPreset)) ? String(fuelPreset) : 'mid';
+    HOME_FUEL_KEYS.has(req) ? req : 'mid';
   const cidSet = new Set(countryIds.map((cid) => +cid));
   const tie = (a, b) => a.originalIndex - b.originalIndex;
   return buildAppMapSearchSuggestionEnrichedRows('', preset)
@@ -9690,6 +9717,79 @@ function homeCollectGeoCompareCandidates(fuelPreset) {
 function homeGetDefaultComparePair(fuelPreset) {
   const eng = typeof PpxCompareEngine !== 'undefined' ? PpxCompareEngine : null;
   if (!eng) return { sideA: null, sideB: null };
+
+  let reqPreset = String(fuelPreset || '');
+  if (reqPreset === 'regular') reqPreset = 'mid';
+  const usePresetForIntra = HOME_FUEL_KEYS.has(reqPreset) ? reqPreset : 'mid';
+
+  // Prefer two markets *within the primary geo country* (e.g. when in Malaysia,
+  // default to Malaysian options for the same petrol grade like Regular).
+  const geoIds = getHomeNearYouCountryIds();
+  const primaryCid = _homeGeoCountryId != null && Number.isFinite(+_homeGeoCountryId)
+    ? +_homeGeoCountryId
+    : (geoIds.length ? +geoIds[0] : null);
+
+  if (primaryCid != null && _homeDataCache) {
+    const intraCands = buildAppMapSearchSuggestionEnrichedRows('', usePresetForIntra)
+      .filter(function (e) {
+        return +e.row.countryId === primaryCid &&
+          e.usdSort != null && Number.isFinite(e.usdSort) &&
+          homeRowHasUsdSpot(e.st);
+      })
+      .sort(function (a, b) {
+        return a.usdSort - b.usdSort || a.originalIndex - b.originalIndex;
+      });
+    if (intraCands.length >= 2) {
+      // sideA must be the HOME country: prefer its national row (no region tag),
+      // else fall back to the cheapest usable sub-market.
+      const homeNational = intraCands.find(function (e) {
+        return !homeRowRegionTag(e.row);
+      });
+      const homeAnchor = homeNational || intraCands[0];
+      const anchorKey = homeEnrichedRowKey(homeAnchor);
+      // sideB = the most contrasting OTHER market within the SAME country
+      // (largest USD gap from the anchor; tie-break toward the priciest).
+      let contrast = null;
+      let contrastGap = -1;
+      for (let ci = 0; ci < intraCands.length; ci++) {
+        const cand = intraCands[ci];
+        if (homeEnrichedRowKey(cand) === anchorKey) continue;
+        const gap = Math.abs(cand.usdSort - homeAnchor.usdSort);
+        if (gap >= contrastGap) {
+          contrastGap = gap;
+          contrast = cand;
+        }
+      }
+      if (contrast) {
+        return {
+          sideA: homePriceLocationIdFromRow(homeAnchor.row),
+          sideB: homePriceLocationIdFromRow(contrast.row)
+        };
+      }
+    }
+    // Only one usable market in the home country: still anchor on it (sideA),
+    // contrasting with the furthest near-you market from a *different* country.
+    if (intraCands.length === 1) {
+      const home = intraCands[0];
+      const homeKey = homeEnrichedRowKey(home);
+      const neighborCands = homeCollectGeoCompareCandidates(fuelPreset).filter(function (e) {
+        return +e.row.countryId !== primaryCid && homeEnrichedRowKey(e) !== homeKey;
+      });
+      if (neighborCands.length) {
+        // neighborCands are cheapest-first; pick the extreme furthest from home.
+        const cheapest = neighborCands[0];
+        const priciest = neighborCands[neighborCands.length - 1];
+        const gapCheap = Math.abs(cheapest.usdSort - home.usdSort);
+        const gapPricey = Math.abs(priciest.usdSort - home.usdSort);
+        const other = gapPricey >= gapCheap ? priciest : cheapest;
+        // Home country is always sideA, regardless of price order.
+        return {
+          sideA: homePriceLocationIdFromRow(home.row),
+          sideB: homePriceLocationIdFromRow(other.row)
+        };
+      }
+    }
+  }
 
   const candidates = homeCollectGeoCompareCandidates(fuelPreset);
   if (candidates.length >= 2) {
@@ -9727,6 +9827,39 @@ function homeGetDefaultComparePair(fuelPreset) {
   return { sideA: null, sideB: null };
 }
 
+/** Pick a sensible third (or Nth) compare location distinct by country from the excludes.
+ *  Uses geo candidates first (cheapest-first order), then near-you resolvables.
+ *  Returns a locationId string or null. */
+function homePickAdditionalCompareLocation(excludeA, excludeB, fuelPreset) {
+  const eng = typeof PpxCompareEngine !== 'undefined' ? PpxCompareEngine : null;
+  if (!eng) return null;
+  const cands = homeCollectGeoCompareCandidates(fuelPreset);
+  const used = new Set();
+  [excludeA, excludeB].forEach(function (loc) {
+    if (!loc) return;
+    const p = eng.parsePriceLocationId(loc);
+    if (p && Number.isFinite(+p.countryId)) used.add(+p.countryId);
+  });
+  for (var i = 0; i < cands.length; i++) {
+    var e = cands[i];
+    var cid = +e.row.countryId;
+    if (!used.has(cid)) {
+      var locId = homePriceLocationIdFromRow(e.row);
+      if (locId) return locId;
+    }
+  }
+  // Fallback: first resolvable near-you not used by country
+  const ids = getHomeNearYouCountryIds();
+  for (var j = 0; j < ids.length; j++) {
+    var loc = homeResolvableLocationIdForCountry(ids[j]);
+    if (loc) {
+      var pp = eng.parsePriceLocationId(loc);
+      if (pp && !used.has(+pp.countryId)) return loc;
+    }
+  }
+  return null;
+}
+
 /** A resolvable compare location id for a country: prefer the national row,
     else the first available sub-market row. Returns null if none in cache. */
 function homeResolvableLocationIdForCountry(countryId) {
@@ -9743,8 +9876,9 @@ function homeResolvableLocationIdForCountry(countryId) {
   return homePriceLocationIdFromRow(national || rows[0]);
 }
 
-/** All priced fuel grades for compare pickers' countries, cheapest → dearest. */
-function homeCompareFuelListRowsForLocations(locationIdA, locationIdB) {
+/** All priced fuel grades for compare pickers' countries, cheapest → dearest.
+ * Accepts up to 3 location ids (A/B/C). Extra falsy args ignored for backward compat. */
+function homeCompareFuelListRowsForLocations(locationIdA, locationIdB, locationIdC) {
   const eng = typeof PpxCompareEngine !== 'undefined' ? PpxCompareEngine : null;
   const countryIds = [];
   function pushLoc(locId) {
@@ -9757,6 +9891,7 @@ function homeCompareFuelListRowsForLocations(locationIdA, locationIdB) {
   }
   pushLoc(locationIdA);
   pushLoc(locationIdB);
+  pushLoc(locationIdC);
   if (!countryIds.length) return { countryIds, rows: [], ready: true };
   if (!_homeDataCache) return { countryIds, rows: [], ready: false };
   const out = [];
@@ -9778,8 +9913,8 @@ function homeCompareFuelListRowsForLocations(locationIdA, locationIdB) {
   return { countryIds, rows: out, ready: true };
 }
 
-function homeCompareFuelListForLocations(locationIdA, locationIdB) {
-  const { countryIds, rows, ready } = homeCompareFuelListRowsForLocations(locationIdA, locationIdB);
+function homeCompareFuelListForLocations(locationIdA, locationIdB, locationIdC) {
+  const { countryIds, rows, ready } = homeCompareFuelListRowsForLocations(locationIdA, locationIdB, locationIdC);
   return {
     countryIds,
     ready: ready !== false,
@@ -9802,6 +9937,7 @@ function homeLocationIdFromRowKey(rowKey) {
 window.ppxCompareBridge = {
   resolveSide: homeResolveCompareSide,
   getDefaultPair: homeGetDefaultComparePair,
+  pickAdditionalLocation: homePickAdditionalCompareLocation,
   whenGeoReady: startHomeGeoDetection,
   locationIdFromRowKey: homeLocationIdFromRowKey,
   priceLocationIdFromRow: homePriceLocationIdFromRow,

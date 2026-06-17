@@ -51,8 +51,8 @@ function corsHeaders() {
   };
 }
 
-/** Data refreshes ~daily via cron; long SWR lets every region serve instantly and revalidate in the background. */
-const SUCCESS_CACHE = 'public, s-maxage=21600, stale-while-revalidate=604800';
+/** 3h edge freshness so intraday sheet edits propagate same-day; long SWR keeps every region serving instantly while it revalidates in the background. */
+const SUCCESS_CACHE = 'public, s-maxage=10800, stale-while-revalidate=604800';
 
 function jsonBundleResponse(bundle, extraHeaders) {
   return new Response(JSON.stringify(bundle), {
@@ -113,7 +113,7 @@ async function storeBundleIfServeable(bundle) {
   const normalized = bundleWithRegistryAliases(bundle);
   if (!isBundleServeable(normalized, SHEETS)) return false;
   try {
-    await kvSetBundle('prices:all', normalized, { ex: 25 * 60 * 60 });
+    await kvSetBundle('prices:all', normalized, { ex: 3 * 60 * 60 });
     await kvSetBundle('prices:all:last', normalized);
     return true;
   } catch (_) {

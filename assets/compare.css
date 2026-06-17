@@ -7,8 +7,7 @@ body.ppx-shell--compare {
   --ppx-compare-good: #16a34a;
   --ppx-compare-bad: #dc2626;
   --ppx-compare-canvas: var(--ppx-home-canvas, var(--surface, #ffffff));
-  /* Comfortable cap for the compare blocks; left-aligned under the logo. */
-  --ppx-compare-content-max: 860px;
+  /* Content fills the inset band (same --ppx-dsh-content-max:1200px + page-inset as /home). */
   --ppx-compare-flag-size: var(--ppx-dsh-flag-size, 24px);
   /* Table tokens (normally on .app-home — do not add .app-home on /compare; it hides content). */
   --ppx-dsh-fs-table: 1rem;
@@ -91,7 +90,7 @@ body.ppx-shell--compare .app-home-region-search-sheet {
 
 html:has(body.ppx-shell--compare) {
   height: auto;
-  overflow: auto;
+  overflow: visible; /* body is the scroller for document scroll; avoids nested scrollers */
   --ppx-home-canvas: #ffffff;
   background: var(--ppx-home-canvas);
 }
@@ -103,15 +102,20 @@ html:has(body.ppx-shell--compare) {
   }
 }
 
-/* Match /home: lock page scroll while the shared region search sheet is open. */
+/* Match /home: lock page scroll while the shared region search sheet is open.
+   Lock both html (defensive) and the body (actual scroller on /compare). */
 html:has(body.ppx-shell--compare .app-home-region-search-sheet:not([hidden])) {
+  overflow: hidden;
+}
+body.ppx-shell--compare:has(.app-home-region-search-sheet:not([hidden])) {
   overflow: hidden;
 }
 
 body.ppx-shell.ppx-shell--compare {
   margin: 0;
   min-height: 100dvh;
-  overflow: auto;
+  height: auto;
+  overflow: auto; /* document/body scroll for tall compare content (history + fuels table) */
   background: var(--ppx-home-canvas, var(--surface, #ffffff));
   color: var(--text);
   font-family: var(--font, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
@@ -123,8 +127,9 @@ body.ppx-shell.ppx-shell--compare {
 }
 
 .ppx-compare-layout {
-  display: flex;
-  flex-direction: column;
+  /* Normal flow so tall content (pickers + chart + fuels + footer) expands the document
+     and body (the scroller) can scroll. Header stacks naturally above. */
+  display: block;
   min-height: 100dvh;
   width: 100%;
   background: var(--ppx-home-canvas, var(--surface, #ffffff));
@@ -174,11 +179,9 @@ body.ppx-shell.ppx-shell--compare {
 }
 
 .ppx-compare-scroll {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: visible;
+  /* Flow container — content height determines document height for body scrolling.
+     No flex constraints so fuels/history sections push the page taller. */
+  display: block;
   width: 100%;
   max-width: 100%;
   padding: 0;
@@ -188,15 +191,13 @@ body.ppx-shell.ppx-shell--compare {
 }
 
 .ppx-compare-main {
-  flex: 1 1 auto;
   width: 100%;
   max-width: none;
-  /* Same inset band as the header (.ppx-compare-top) — content shares the
-     logo's left edge and centers within the 1200px band like /home. */
+  /* Inset band matches header + /home 1200px guideline. Children apply
+     page-inset via margins (intro, card, fuels title + table-outer) so
+     content fills the band; main no longer adds h-padding. */
   margin: 0;
-  padding-left: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
-  padding-right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
-  padding-bottom: 8px;
+  padding: 0 0 8px 0;
   box-sizing: border-box;
 }
 
@@ -206,9 +207,11 @@ body.ppx-shell.ppx-shell--compare {
 }
 
 .ppx-compare-intro {
-  margin: 12px 0 10px;
-  max-width: var(--ppx-compare-content-max);
-  width: 100%;
+  /* Left-aligned to the logo via the shared page-inset; width fills the band. */
+  margin-top: 12px;
+  margin-bottom: 10px;
+  margin-left: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
+  margin-right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
 }
 
 .ppx-compare-title {
@@ -237,9 +240,8 @@ body.ppx-shell.ppx-shell--compare {
 
 /* ── Main card (near-you card pattern) ── */
 .ppx-compare-card {
-  width: 100%;
-  max-width: var(--ppx-compare-content-max);
-  margin: 0 0 4px;
+  /* Fills the 1200px band via page-inset margins (matches header/logo left edge). */
+  margin: 0 max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px)) 4px max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
   padding: 14px 14px 12px;
   border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
   border-radius: 12px;
@@ -257,12 +259,42 @@ body.ppx-shell.ppx-shell--compare {
 /* ── Market pickers ── */
 .ppx-compare-pickers {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* Auto-fit lets 2 or 3 (or 1) flow naturally. Min ~148px keeps pickers usable;
+     3 cols become feasible once ~460px+ inner width is available. */
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   gap: 8px;
   align-items: center;
-  margin-bottom: 14px;
+  margin-bottom: 8px;
   width: 100%;
   min-width: 0;
+}
+
+/* On wide viewports within the 1200px band (and when the third picker is present),
+   force three equal columns so the three options share one row.
+   Falls back to auto-fit (graceful 2-col or 2+1) on narrower or when only two pickers. */
+@media (min-width: 920px) {
+  .ppx-compare-pickers:has(> .ppx-compare-picker:nth-child(3):not([hidden])),
+  .ppx-compare-pickers.has-third {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Phone / narrow viewports: stack pickers vertically (one full-width picker per row).
+   Aligns with compare's 639px mobile token breakpoint. Both 2-picker and 3-picker
+   states become a single column so long names are never truncated and tap targets
+   remain comfortable within the page-inset. */
+@media (max-width: 639px) {
+  .ppx-compare-pickers {
+    grid-template-columns: 1fr;
+  }
+  /* Allow country/region labels to wrap so names like "Malaysia" are fully visible
+     when each picker occupies the full available width in the stacked layout. */
+  .ppx-compare-picker-code,
+  .ppx-compare-picker-name {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+  }
 }
 
 .ppx-compare-picker {
@@ -357,6 +389,42 @@ body.ppx-shell.ppx-shell--compare {
   font-size: 18px;
   color: var(--muted);
   line-height: 1;
+}
+
+/* Add third market affordance (under pickers when only 2 shown) */
+.ppx-compare-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 0;
+  padding: 2px 0 6px;
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ppx-compare-add:hover,
+.ppx-compare-add:focus-visible {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* Remove (X) control only on the third picker */
+.ppx-compare-picker-remove {
+  flex-shrink: 0;
+  margin-left: 2px;
+  padding: 1px 5px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--muted);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ppx-compare-picker-remove:hover {
+  background: color-mix(in srgb, var(--line) 35%, transparent);
+  color: var(--text);
 }
 
 /* ── Mid rate strip ── */
@@ -466,7 +534,6 @@ body.ppx-shell.ppx-shell--compare {
 
 .ppx-compare-fuels {
   margin: 8px 0 0;
-  max-width: var(--ppx-compare-content-max);
   padding: 0;
   border: none;
   border-radius: 0;
@@ -478,14 +545,17 @@ body.ppx-shell.ppx-shell--compare {
 }
 
 body.ppx-shell--compare .ppx-compare-fuels .app-home-near-table-title {
-  margin-left: 0;
-  margin-right: 0;
+  /* Apply the page-inset like /home so the heading sits at the band edge. */
+  margin-left: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
+  margin-right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
   margin-bottom: 8px;
 }
 
 body.ppx-shell--compare .ppx-compare-fuels .app-home-table-outer {
-  margin-left: 0;
-  margin-right: 0;
+  /* Same inset margins as /home tables: fills the 1200px band exactly.
+     Main uses no h-padding; the margins on the outer (and title) provide the inset. */
+  margin-left: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
+  margin-right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
   border: none;
   background: transparent;
   box-shadow: none;

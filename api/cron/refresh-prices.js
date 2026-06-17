@@ -273,7 +273,11 @@ export default async function handler(req, res) {
       return;
     }
 
-    const ttlSecondsDefault = 25 * 60 * 60;
+    // Short TTL so `prices:all` lapses between daily cron runs; the next
+    // home-bundle request then serves `prices:all:last` instantly and rebuilds
+    // the fresh bundle in the background (~every 3h via traffic). This lets
+    // intraday sheet edits surface the same day instead of waiting for 06:00 UTC.
+    const ttlSecondsDefault = 3 * 60 * 60;
     const storedBytes = await kvSetBundle('prices:all', bundle, { ex: ttlSecondsDefault });
     await kvSetBundle('prices:all:last', bundle);
     const kvVerified = Boolean(await kvGetBundle('prices:all'));

@@ -67,6 +67,8 @@ Google Sheets tabs are **oldest row at top, latest at bottom** (chronological as
 
 The live dashboard uses **`/api/home-bundle`** (KV `prices:all`), rebuilt by **`/api/cron/refresh-prices`** (Vercel cron daily at **06:00 UTC**). Per-country `COUNTRY_REFRESH_MINUTES` does not update the home bundle.
 
+**Intraday auto-refresh:** `prices:all` is written with a **3h TTL** (cron + background store). When it lapses, the next `/api/home-bundle` request serves the permanent `prices:all:last` instantly and rebuilds the fresh bundle in the background — so sheet edits surface the **same day** (~within 3h via traffic), not only at 06:00 UTC. `/api/home-bundle` and `/api/v1/prices` CDN cache is `s-maxage=10800` (3h) with long SWR. To skip the wait entirely after an edit, trigger the cron directly (below).
+
 After `pp-refresh` / manual sheet edits, run:
 
 ```bash
@@ -79,7 +81,7 @@ Or append to the end of `pp-refresh.py` / `run_sync.sh`:
 node scripts/post-refresh-bundle.mjs || true
 ```
 
-Note: `/api/home-bundle` CDN cache is `s-maxage=21600` (6h); KV updates immediately but edge may serve stale JSON for a while.
+Note: `/api/home-bundle` CDN cache is `s-maxage=10800` (3h) with long SWR; KV updates immediately but the edge may serve slightly stale JSON until it revalidates.
 
 ## Ship policy
 

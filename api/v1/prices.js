@@ -25,8 +25,8 @@ import { isUsableSheetCsv } from '../_lib/bundle-quality.js';
 
 export const config = { runtime: 'edge' };
 
-/** Source data refreshes ~daily; 6h CDN freshness, 24h stale-while-revalidate. */
-const SUCCESS_CACHE = 'public, s-maxage=21600, stale-while-revalidate=86400';
+/** Reads the same `prices:all` bundle; 3h CDN freshness so intraday sheet edits surface same-day, 24h stale-while-revalidate. */
+const SUCCESS_CACHE = 'public, s-maxage=10800, stale-while-revalidate=86400';
 const ERROR_CACHE = 'public, max-age=0, must-revalidate';
 
 async function loadKvBundle() {
