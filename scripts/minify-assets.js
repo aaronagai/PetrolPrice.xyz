@@ -18,6 +18,7 @@ const JS_PAIRS = [
   ['utils.js', 'utils.min.js'],
   ['home-parse-worker.js', 'home-parse-worker.min.js'],
   ['app-settings.js', 'app-settings.min.js'],
+  ['app-nav-menu.js', 'app-nav-menu.min.js'],
 ];
 
 const CSS_PAIRS = [

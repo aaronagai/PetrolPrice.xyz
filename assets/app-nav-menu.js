@@ -1,0 +1,233 @@
+/**
+ * Top-right hamburger menu (Compare + Settings).
+ * Overlay theatrics: scrim, icon morph, staggered items.
+ * Used on /home and /compare.
+ */
+function initAppNavMenu() {
+  const trigger = document.getElementById('app-nav-menu-trigger');
+  const overlay = document.getElementById('app-nav-overlay');
+  const panel = overlay ? overlay.querySelector('.app-nav-overlay-panel') : null;
+  const scrim = overlay ? overlay.querySelector('[data-nav-dismiss]') : null;
+  const menu = document.getElementById('app-nav-menu');
+  const settingsBtn = document.getElementById('app-nav-open-settings');
+  const compareLink = document.getElementById('app-nav-compare-link');
+  const header = document.querySelector('.app-home-top, .ppx-compare-top');
+  if (!trigger || !overlay || !panel || !menu) return null;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const CLOSE_MS = 280;
+
+  /** @type {'closed' | 'open' | 'closing'} */
+  let state = 'closed';
+  let closeTimer = null;
+  let closeResolve = null;
+
+  function prefersReducedMotion() {
+    return reducedMotion.matches;
+  }
+
+  function getMenuItems() {
+    return menu.querySelectorAll('[role="menuitem"]');
+  }
+
+  function positionPanel() {
+    const rect = trigger.getBoundingClientRect();
+    const top = rect.bottom + 8;
+    const right = Math.max(12, window.innerWidth - rect.right);
+    panel.style.top = top + 'px';
+    panel.style.right = right + 'px';
+  }
+
+  function isOpen() {
+    return state === 'open';
+  }
+
+  function setTriggerOpen(open) {
+    trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    trigger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+
+  function finishClose() {
+    if (closeTimer) {
+      clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+    overlay.classList.remove('is-closing', 'is-open');
+    overlay.hidden = true;
+    overlay.setAttribute('aria-hidden', 'true');
+    if (header) header.classList.remove('is-nav-open');
+    setTriggerOpen(false);
+    state = 'closed';
+    try {
+      trigger.focus({ preventScroll: true });
+    } catch (_) {
+      trigger.focus();
+    }
+    if (closeResolve) {
+      closeResolve();
+      closeResolve = null;
+    }
+  }
+
+  /**
+   * @param {{ instant?: boolean }} [opts]
+   * @returns {Promise<void>}
+   */
+  function close(opts) {
+    opts = opts || {};
+    const instant = opts.instant === true || prefersReducedMotion();
+
+    if (state === 'closed') return Promise.resolve();
+    if (state === 'closing') {
+      if (instant) {
+        finishClose();
+        return Promise.resolve();
+      }
+      return new Promise(function (resolve) {
+        const prev = closeResolve;
+        closeResolve = function () {
+          if (prev) prev();
+          resolve();
+        };
+      });
+    }
+
+    state = 'closing';
+    overlay.classList.remove('is-open');
+    overlay.classList.add('is-closing');
+    setTriggerOpen(false);
+    if (header) header.classList.remove('is-nav-open');
+
+    if (instant) {
+      finishClose();
+      return Promise.resolve();
+    }
+
+    return new Promise(function (resolve) {
+      closeResolve = resolve;
+      function onEnd(e) {
+        if (e.target !== panel || e.propertyName !== 'opacity') return;
+        panel.removeEventListener('transitionend', onEnd);
+        finishClose();
+      }
+      panel.addEventListener('transitionend', onEnd);
+      closeTimer = setTimeout(function () {
+        panel.removeEventListener('transitionend', onEnd);
+        finishClose();
+      }, CLOSE_MS);
+    });
+  }
+
+  function activateOpen() {
+    overlay.classList.add('is-open');
+    if (header) header.classList.add('is-nav-open');
+    setTriggerOpen(true);
+    state = 'open';
+    const items = getMenuItems();
+    if (items.length) {
+      try {
+        items[0].focus({ preventScroll: true });
+      } catch (_) {
+        items[0].focus();
+      }
+    }
+  }
+
+  function open() {
+    if (state === 'open') return;
+    if (state === 'closing') return;
+
+    if (typeof window.closeAllHomeBottomSheets === 'function') {
+      window.closeAllHomeBottomSheets();
+    }
+
+    positionPanel();
+    overlay.hidden = false;
+    overlay.setAttribute('aria-hidden', 'false');
+    overlay.classList.remove('is-closing');
+
+    if (prefersReducedMotion()) {
+      activateOpen();
+      return;
+    }
+
+    void overlay.offsetWidth;
+    requestAnimationFrame(activateOpen);
+  }
+
+  function toggle() {
+    if (state === 'open') close();
+    else if (state === 'closed') open();
+  }
+
+  trigger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    toggle();
+  });
+
+  if (scrim) {
+    scrim.addEventListener('click', function () {
+      close();
+    });
+  }
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && (state === 'open' || state === 'closing')) {
+      ev.preventDefault();
+      close();
+      return;
+    }
+    if (ev.key !== 'Tab' || state !== 'open') return;
+    const items = Array.prototype.filter.call(getMenuItems(), function (el) {
+      return el.getAttribute('aria-disabled') !== 'true';
+    });
+    if (!items.length) return;
+    const idx = items.indexOf(document.activeElement);
+    if (idx === -1) return;
+    ev.preventDefault();
+    const next = ev.shiftKey
+      ? (idx - 1 + items.length) % items.length
+      : (idx + 1) % items.length;
+    items[next].focus();
+  });
+
+  if (settingsBtn) {
+    settingsBtn.addEventListener('click', function () {
+      close().then(function () {
+        if (typeof window.__appOpenSettingsSheet === 'function') {
+          window.__appOpenSettingsSheet();
+        } else {
+          window.location.href = '/home?settings=1';
+        }
+      });
+    });
+  }
+
+  if (compareLink) {
+    if (compareLink.getAttribute('data-current') === '1') {
+      compareLink.setAttribute('aria-disabled', 'true');
+      compareLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        close();
+      });
+    } else {
+      compareLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        const href = compareLink.getAttribute('href') || '/compare';
+        close().then(function () {
+          window.location.href = href;
+        });
+      });
+    }
+  }
+
+  window.__appCloseNavMenu = close;
+
+  return { open: open, close: close, toggle: toggle };
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  try {
+    initAppNavMenu();
+  } catch (_) {}
+});

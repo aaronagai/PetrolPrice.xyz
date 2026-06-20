@@ -158,6 +158,7 @@
     return v.toFixed(2);
   }
 
+  /** Deep links: compare/B/C use `{countryId}|{regionTag}` (e.g. 458|national). Side A only fills B via domestic contrast. */
   /** @param {{ compare?: string, B?: string, C?: string, fuel?: string, liters?: string }} params */
   function parseCompareQuery(params) {
     const out = { sideA: null, sideB: null, sideC: null, fuel: null, liters: null, valid: false };

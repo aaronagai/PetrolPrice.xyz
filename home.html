@@ -83,7 +83,7 @@
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=home-sort-3" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=268" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=396" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=402" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -526,8 +526,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=396" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=396" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=402" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=402" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -551,6 +551,23 @@
           <img src="assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" fetchpriority="high" />
           <span>petrolprice.xyz</span>
         </button>
+        <div class="app-nav-menu-anchor">
+          <button
+            type="button"
+            id="app-nav-menu-trigger"
+            class="app-topbar-icon-btn app-nav-menu-trigger"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="app-nav-overlay"
+            aria-haspopup="menu"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <line class="app-nav-icon-bar app-nav-icon-bar-top" x1="3" y1="5.5" x2="17" y2="5.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              <line class="app-nav-icon-bar app-nav-icon-bar-mid" x1="3" y1="10" x2="17" y2="10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              <line class="app-nav-icon-bar app-nav-icon-bar-bot" x1="3" y1="14.5" x2="17" y2="14.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
     <div class="app-home-scroll">
@@ -1214,6 +1231,21 @@
       </div>
     </div>
   </div>
+  <div id="app-nav-overlay" class="app-nav-overlay" hidden aria-hidden="true">
+    <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
+    <div class="app-nav-overlay-panel" role="presentation">
+      <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
+        <a id="app-nav-compare-link" class="app-nav-menu-item" role="menuitem" href="/compare">
+          Compare markets
+          <span class="app-nav-menu-item-sub">Fill here or there?</span>
+        </a>
+        <button type="button" id="app-nav-open-settings" class="app-nav-menu-item" role="menuitem">
+          Settings
+          <span class="app-nav-menu-item-sub">Display &amp; currency</span>
+        </button>
+      </div>
+    </div>
+  </div>
   <div
     id="app-settings-sheet"
     class="app-settings-sheet app-home-bottom-sheet"
@@ -1302,23 +1334,20 @@
   </script>
   <script defer src="assets/config.min.js?v=home-sort-3"></script>
   <script defer src="assets/utils.min.js?v=home-sort-3"></script>
-  <script defer src="assets/app-home-core.min.js?v=home-near-domestic-2"></script>
+  <script defer src="assets/app-home-core.min.js?v=home-nav-menu-2"></script>
+  <script defer src="assets/app-settings.min.js?v=126"></script>
+  <script defer src="assets/app-nav-menu.min.js?v=2"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
-      var s = document.createElement('script');
-      s.src = 'assets/app-settings.min.js?v=126';
-      s.onload = function () {
-        try {
-          initAppSettingsSheet({
-            onUsdToggle: function () {
-              try {
-                if (typeof renderAppHomeTbody === 'function') void renderAppHomeTbody();
-              } catch (_) {}
-            },
-          });
-        } catch (_) {}
-      };
-      document.body.appendChild(s);
+      try {
+        initAppSettingsSheet({
+          onUsdToggle: function () {
+            try {
+              if (typeof renderAppHomeTbody === 'function') void renderAppHomeTbody();
+            } catch (_) {}
+          },
+        });
+      } catch (_) {}
     });
   </script>
 </body>

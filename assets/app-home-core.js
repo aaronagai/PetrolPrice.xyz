@@ -6050,6 +6050,9 @@ function homeCloseSettingsSheetIfOpen() {
  */
 function closeAllHomeBottomSheets(exceptId) {
   const ex = exceptId != null ? String(exceptId) : '';
+  try {
+    if (typeof window.__appCloseNavMenu === 'function') window.__appCloseNavMenu({ instant: true });
+  } catch (_) {}
   if (ex !== 'app-home-region-search-sheet') hideHomeSearchSuggestions();
   if (ex !== 'app-home-fuel-sheet') homeCloseFuelSheetIfOpen();
   if (ex !== 'app-home-period-sheet') homeClosePeriodSheetIfOpen();
@@ -9714,6 +9717,58 @@ function homeCollectGeoCompareCandidates(fuelPreset) {
     });
 }
 
+/**
+ * Deep-link helper: given one anchor market, pick the best contrast (same country
+ * first, then cross-border near-you). Never returns the anchor itself.
+ */
+function homeGetContrastForLocation(anchorLocationId, fuelPreset) {
+  if (!anchorLocationId || !_homeDataCache) return null;
+  const anchorRow = homeFindRowByLocationId(anchorLocationId);
+  if (!anchorRow) return null;
+
+  let reqPreset = String(fuelPreset || '');
+  if (reqPreset === 'regular') reqPreset = 'mid';
+  const usePreset = HOME_FUEL_KEYS.has(reqPreset) ? reqPreset : 'mid';
+  const cid = +anchorRow.countryId;
+  if (!Number.isFinite(cid)) return null;
+
+  const priced = buildAppMapSearchSuggestionEnrichedRows('', usePreset).filter(function (e) {
+    return e.usdSort != null && Number.isFinite(e.usdSort) && homeRowHasUsdSpot(e.st);
+  });
+  const anchorHit = priced.find(function (e) {
+    return homePriceLocationIdFromRow(e.row) === anchorLocationId;
+  });
+  if (!anchorHit) return null;
+  const anchorKey = homeEnrichedRowKey(anchorHit);
+
+  const intraCands = priced.filter(function (e) {
+    return +e.row.countryId === cid;
+  });
+  let contrast = null;
+  let contrastGap = -1;
+  for (let i = 0; i < intraCands.length; i++) {
+    const cand = intraCands[i];
+    if (homeEnrichedRowKey(cand) === anchorKey) continue;
+    const gap = Math.abs(cand.usdSort - anchorHit.usdSort);
+    if (gap >= contrastGap) {
+      contrastGap = gap;
+      contrast = cand;
+    }
+  }
+  if (contrast) return homePriceLocationIdFromRow(contrast.row);
+
+  const neighborCands = homeCollectGeoCompareCandidates(fuelPreset).filter(function (e) {
+    return +e.row.countryId !== cid && homeEnrichedRowKey(e) !== anchorKey;
+  });
+  if (!neighborCands.length) return null;
+  const cheapest = neighborCands[0];
+  const priciest = neighborCands[neighborCands.length - 1];
+  const gapCheap = Math.abs(cheapest.usdSort - anchorHit.usdSort);
+  const gapPricey = Math.abs(priciest.usdSort - anchorHit.usdSort);
+  const other = gapPricey >= gapCheap ? priciest : cheapest;
+  return homePriceLocationIdFromRow(other.row);
+}
+
 function homeGetDefaultComparePair(fuelPreset) {
   const eng = typeof PpxCompareEngine !== 'undefined' ? PpxCompareEngine : null;
   if (!eng) return { sideA: null, sideB: null };
@@ -9937,6 +9992,7 @@ function homeLocationIdFromRowKey(rowKey) {
 window.ppxCompareBridge = {
   resolveSide: homeResolveCompareSide,
   getDefaultPair: homeGetDefaultComparePair,
+  getContrastForLocation: homeGetContrastForLocation,
   pickAdditionalLocation: homePickAdditionalCompareLocation,
   whenGeoReady: startHomeGeoDetection,
   locationIdFromRowKey: homeLocationIdFromRowKey,

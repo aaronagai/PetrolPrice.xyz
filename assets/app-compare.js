@@ -574,10 +574,28 @@
   }
 
   function applyDefaultsIfNeeded() {
-    if (_compareInitializedFromUrl || _compareUserPicked) return;
+    if (_compareUserPicked) return;
     if (_state.sideA && _state.sideB) return;
     var b = bridge();
-    if (!b || typeof b.getDefaultPair !== 'function') return;
+    if (!b) return;
+
+    if (_state.sideA && !_state.sideB && typeof b.getContrastForLocation === 'function') {
+      var fillB = b.getContrastForLocation(_state.sideA, _state.fuel);
+      if (fillB) {
+        _state.sideB = fillB;
+        return;
+      }
+    }
+    if (!_state.sideA && _state.sideB && typeof b.getContrastForLocation === 'function') {
+      var fillA = b.getContrastForLocation(_state.sideB, _state.fuel);
+      if (fillA) {
+        _state.sideA = fillA;
+        return;
+      }
+    }
+    if (_compareInitializedFromUrl) return;
+
+    if (typeof b.getDefaultPair !== 'function') return;
     var pair = b.getDefaultPair(_state.fuel);
     if (!pair) return;
     _state.sideA = _state.sideA || pair.sideA;
@@ -774,7 +792,7 @@
 
   window.ppxCompareOnHomeDataReady = onHomeDataReady;
   window.ppxCompareOnGeoReady = function () {
-    if (!isComparePage() || _compareInitializedFromUrl || _compareUserPicked) return;
+    if (!isComparePage() || _compareUserPicked) return;
     // Defaults only fill the first two; third is opt-in via +Add.
     if (!_state.sideA || !_state.sideB) tryApplyCompareDefaults();
   };
