@@ -609,8 +609,8 @@ function normalizeSingaporeSheetRows(rows) {
  * `regular` is canonicalized to `ron92` (shared with Iraq); prices are stored as USD/L for charts/sort, displayed as USD/gal.
  */
 /**
- * Canada tab: `date`, `province`, `regular`, `premium`, `diesel` (CAD/L).
- * `regular` → `ron92` for shared fuel keys; `caProvince` mirrors `usState` wiring.
+ * Canada tab: `date`, `province`, `entry`, `premium`, `diesel` (CAD/L).
+ * `entry` → `ron92` for shared fuel keys; `caProvince` mirrors `usState` wiring.
  */
 function normalizeCanadaSheetRows(rows) {
   if (!rows || !rows.length) return [];

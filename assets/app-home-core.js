@@ -1063,6 +1063,9 @@ function scheduleHomeListEnrich() {
     void renderAppHomeTbody();
     scheduleHomeCarouselRender();
     try {
+      if (_homeRegionSearchSheetOpen) syncHomeRegionSearchSheetBody();
+    } catch (_) {}
+    try {
       populateAppHomeCountryMenu();
     } catch (_) {}
   });
@@ -1388,6 +1391,29 @@ function homeEntryExcludedPriceKey(priceKey) {
 /** Malaysia has no 87–92 entry tier; BUDI95 is a separate `my_budi95` row beside regular RON95. */
 function homeFuelPresetAllowedForRow(row, preset) {
   return !(+row.countryId === 458 && preset === 'entry');
+}
+
+/** True when a row has a numeric value for a fuel preset's canonical column (strict — no cross-tier fallback). */
+function homeRowHasFuelTierData(row, preset, seriesAsc) {
+  const meta = homeFuelMetaForRow(row, preset);
+  if (!meta || meta.key === '__none__') return false;
+  return homeLastNumericInSeries(seriesAsc, meta.key) != null;
+}
+
+/**
+ * Entry vs Regular (mid) tabs are mutually exclusive per market when they share one petrol column.
+ * Canada/Mexico/Japan/Korea = entry-only; Europe/AU/NZ = regular-only; SG/US = both tiers.
+ */
+function homePetrolTabAllowed(row, preset, seriesAsc) {
+  if (preset !== 'entry' && preset !== 'mid') return true;
+  const hasEntry = homeRowHasFuelTierData(row, 'entry', seriesAsc);
+  const hasMid = homeRowHasFuelTierData(row, 'mid', seriesAsc);
+  if (preset === 'entry') return hasEntry;
+  if (!hasMid) return false;
+  if (!hasEntry) return true;
+  const entryKey = homeFuelMetaForRow(row, 'entry').key;
+  const midKey = homeFuelMetaForRow(row, 'mid').key;
+  return entryKey !== midKey;
 }
 
 /** Expand a toolbar fuel preset into row jobs (e.g. MY mid → mid + BUDI95; diesel → diesel + premium_diesel). */
@@ -5617,14 +5643,11 @@ function buildHomeEnrichedVisibleRows(searchNorm) {
   const fuelPresetsRaw = getHomeFuelPresets() || [...HOME_DEFAULT_FUEL_PRESETS];
   const fuelPresets = fuelPresetsRaw.includes('all') ? ['all'] : fuelPresetsRaw;
   /**
-   * `mid` is the default landing view ("Regular"), so it must surface *every*
-   * market — including those whose standardized sheet has no `regular` column
-   * (Japan/Canada/Mexico = entry+premium+diesel, Korea = entry+diesel, …).
-   * Treat it as non-strict so those fall back to their best-available grade,
-   * with each row still labelled by its real resolved grade. Entry / Premium /
-   * Diesel stay strict so they keep working as genuine fuel filters.
+   * `mid` is the default landing view ("Regular"). Use strict column matching so
+   * entry-only markets (Canada, Mexico, Japan, …) stay on Entry, not Regular.
+   * `all` stays soft so the combined fuel view still surfaces every priced grade.
    */
-  const softFuelPresets = new Set(['all', 'mid']);
+  const softFuelPresets = new Set(['all']);
   const strictFuelMatch = !(fuelPresets.length === 1 && softFuelPresets.has(fuelPresets[0]));
   const rowJobs =
     fuelPresets.length === 1 && fuelPresets[0] === 'all'
@@ -5669,6 +5692,7 @@ function buildHomeEnrichedVisibleRows(searchNorm) {
   enriched = enriched.filter((e) => homeRowHasUsdSpot(e.st));
   enriched = enriched.filter((e) => e.priceKey && e.priceKey !== '__none__');
   enriched = enriched.filter((e) => homeFuelPresetAllowedForRow(e.row, e.preset));
+  enriched = enriched.filter((e) => homePetrolTabAllowed(e.row, e.preset, homeFilterSeries(e.row, caches)));
   enriched = enriched.filter((e) => e.preset !== 'entry' || !homeEntryExcludedPriceKey(e.priceKey));
   if ((fuelPresets.length === 1 && fuelPresets[0] === 'all') || fuelPresets.length > 1) {
     const seen = new Set();
@@ -5763,6 +5787,7 @@ function buildHomeCountryAllFuelEnrichedRows(countryId) {
   enriched = enriched.filter((e) => homeRowHasUsdSpot(e.st));
   enriched = enriched.filter((e) => e.priceKey && e.priceKey !== '__none__');
   enriched = enriched.filter((e) => homeFuelPresetAllowedForRow(e.row, e.preset));
+  enriched = enriched.filter((e) => homePetrolTabAllowed(e.row, e.preset, homeFilterSeries(e.row, caches)));
   enriched = enriched.filter((e) => e.preset !== 'entry' || !homeEntryExcludedPriceKey(e.priceKey));
   const seen = new Set();
   enriched = enriched.filter((e) => {
@@ -5856,6 +5881,9 @@ function buildAppMapSearchSuggestionEnrichedRows(searchNorm, fuelPreset) {
     enriched = enriched.filter((e) => homeRowHasUsdSpot(e.st));
     enriched = enriched.filter((e) => e.priceKey && e.priceKey !== '__none__');
     enriched = enriched.filter((e) => e.preset !== 'entry' || !homeEntryExcludedPriceKey(e.priceKey));
+    enriched = enriched.filter((e) =>
+      homePetrolTabAllowed(e.row, e.preset, homeFilterSeries(e.row, caches)),
+    );
     base = enriched;
     _suggestionRowsMemos[presetKey] = base;
   }
@@ -8023,22 +8051,21 @@ function homeFuelMetaForRow(row, preset) {
     if (p === 'diesel') return { key: 'diesel', sym: 'GTQ', dec: 2 };
     if (p === 'premium') return { key: 'ron98', sym: 'GTQ', dec: 2 };
     if (p === 'entry') return { key: 'ron92', sym: 'GTQ', dec: 2 };
-    /* Regular tab: entry column only (no separate mid tier). */
-    if (p === 'mid') return { key: 'ron92', sym: 'GTQ', dec: 2 };
+    if (p === 'mid') return { key: '__none__', sym: 'GTQ', dec: 2 };
     return { key: 'ron92', sym: 'GTQ', dec: 2 };
   }
   if (cid === 188) {
     if (p === 'diesel') return { key: 'diesel', sym: 'CRC', dec: 0 };
     if (p === 'premium') return { key: 'ron98', sym: 'CRC', dec: 0 };
     if (p === 'entry') return { key: 'ron92', sym: 'CRC', dec: 0 };
-    if (p === 'mid') return { key: 'ron92', sym: 'CRC', dec: 0 };
+    if (p === 'mid') return { key: '__none__', sym: 'CRC', dec: 0 };
     return { key: 'ron92', sym: 'CRC', dec: 0 };
   }
   if (cid === 591) {
     if (p === 'diesel') return { key: 'diesel', sym: 'PAB', dec: 2 };
     if (p === 'premium') return { key: 'ron98', sym: 'PAB', dec: 2 };
     if (p === 'entry') return { key: 'ron92', sym: 'PAB', dec: 2 };
-    if (p === 'mid') return { key: 'ron92', sym: 'PAB', dec: 2 };
+    if (p === 'mid') return { key: '__none__', sym: 'PAB', dec: 2 };
     return { key: 'ron92', sym: 'PAB', dec: 2 };
   }
   if (HOME_EU_REG_PREM_DIESEL.has(cid)) {
@@ -10097,6 +10124,7 @@ async function loadComparePage() {
     const caches = await startHomeWarmFetch();
     _homeDataCache = { list: list, caches: caches };
     bumpHomeDataVersion();
+    scheduleHomeListEnrichIdle();
     if (statusEl) statusEl.textContent = '';
     try {
       if (typeof window.ppxCompareOnHomeDataReady === 'function') window.ppxCompareOnHomeDataReady();
