@@ -5,8 +5,15 @@
 (function () {
   'use strict';
 
-  var FUEL_KEYS = new Set(['entry', 'regular', 'premium', 'diesel']);
-  var FUEL_LABELS = { entry: 'Entry', regular: 'Regular', premium: 'Premium', diesel: 'Diesel' };
+  var FUEL_KEYS = new Set(['entry', 'regular', 'premium', 'diesel', 'my_budi95', 'premium_diesel']);
+  var FUEL_LABELS = {
+    entry: 'Entry',
+    regular: 'Regular',
+    premium: 'Premium',
+    diesel: 'Diesel',
+    my_budi95: 'BUDI95',
+    premium_diesel: 'Premium Diesel',
+  };
   var _wired = false;
   var _compareChart = null;
   var _compareChartResizeT = 0;
@@ -172,9 +179,43 @@
     });
   }
 
-  function renderCompareHistoryLegend(labelA, labelB, labelC) {
+  /** True when two merged series share the same finite values at every index (lines fully overlap). */
+  function compareHistorySeriesOverlap(dataA, dataB) {
+    if (!dataA || !dataB || dataA.length !== dataB.length) return false;
+    var sawFinite = false;
+    for (var i = 0; i < dataA.length; i++) {
+      var a = dataA[i];
+      var b = dataB[i];
+      if (a == null && b == null) continue;
+      if (a == null || b == null) return false;
+      if (!Number.isFinite(+a) || !Number.isFinite(+b)) continue;
+      sawFinite = true;
+      if (Math.abs(+a - +b) > 1e-6) return false;
+    }
+    return sawFinite;
+  }
+
+  function comparePickerFuelLabel(resolved) {
+    if (!resolved) return FUEL_LABELS[_state.fuel] || 'Regular';
+    if (resolved.fuelLabel) return resolved.fuelLabel;
+    if (resolved.preset && FUEL_LABELS[resolved.preset]) return FUEL_LABELS[resolved.preset];
+    return FUEL_LABELS[_state.fuel] || 'Regular';
+  }
+
+  function comparePickerRegionLabel(resolved, locId) {
+    if (!locId) return 'Choose market';
+    var region = resolved && resolved.regionLabel ? resolved.regionLabel : resolved ? 'National' : '···';
+    var fuel = comparePickerFuelLabel(resolved);
+    return fuel ? region + ' · ' + fuel : region;
+  }
+
+  function renderCompareHistoryLegend(labelA, labelB, labelC, fuelLabelA, fuelLabelB, fuelLabelC) {
     var legendEl = document.getElementById('ppx-compare-history-legend');
     if (!legendEl) return;
+    function fmt(label, fuelLabel) {
+      if (!label) return '';
+      return fuelLabel ? label + ' · ' + fuelLabel : label;
+    }
     var colorA = compareHistoryColorA();
     var html =
       '<span class="ppx-compare-history-legend-item">' +
@@ -182,14 +223,14 @@
       colorA +
       '"></span>' +
       '<span>' +
-      (labelA || 'Side A') +
+      (fmt(labelA, fuelLabelA) || 'Side A') +
       '</span></span>' +
       '<span class="ppx-compare-history-legend-item">' +
       '<span class="ppx-compare-history-legend-swatch" style="background:' +
       COMPARE_HISTORY_COLOR_B +
       '"></span>' +
       '<span>' +
-      (labelB || 'Side B') +
+      (fmt(labelB, fuelLabelB) || 'Side B') +
       '</span></span>';
     if (labelC) {
       html +=
@@ -198,7 +239,7 @@
         COMPARE_HISTORY_COLOR_C +
         '"></span>' +
         '<span>' +
-        labelC +
+        fmt(labelC, fuelLabelC) +
         '</span></span>';
     }
     legendEl.innerHTML = html;
@@ -215,6 +256,8 @@
     var colorA = compareHistoryColorA();
     var colorB = COMPARE_HISTORY_COLOR_B;
     var colorC = COMPARE_HISTORY_COLOR_C;
+    var overlapAB = compareHistorySeriesOverlap(merged.dataA, merged.dataB);
+    var overlapAC = labelC && merged.dataC ? compareHistorySeriesOverlap(merged.dataA, merged.dataC) : false;
     var datasets = [
       {
         label: labelA || 'Side A',
@@ -235,7 +278,8 @@
         data: merged.dataB,
         borderColor: colorB,
         backgroundColor: 'transparent',
-        borderWidth: 2,
+        borderWidth: overlapAB ? 2.5 : 2,
+        borderDash: overlapAB ? [6, 4] : [],
         pointRadius: 0,
         pointHitRadius: 8,
         showLine: true,
@@ -251,7 +295,8 @@
         data: merged.dataC,
         borderColor: colorC,
         backgroundColor: 'transparent',
-        borderWidth: 2,
+        borderWidth: overlapAC ? 2.5 : 2,
+        borderDash: overlapAC ? [6, 4] : [],
         pointRadius: 0,
         pointHitRadius: 8,
         showLine: true,
@@ -333,7 +378,7 @@
         _compareChart.options.hover = chartOptions.hover;
         _compareChart.options.plugins = _compareChart.options.plugins || {};
         _compareChart.options.plugins.tooltip = chartOptions.plugins.tooltip;
-        _compareChart.update();
+        _compareChart.update('none');
         return;
       } catch (_) {
         destroyCompareChart();
@@ -405,7 +450,14 @@
 
     if (wrapEl) wrapEl.hidden = false;
     if (emptyEl) emptyEl.hidden = true;
-    renderCompareHistoryLegend(histA.label, histB.label, histC ? histC.label : null);
+    renderCompareHistoryLegend(
+      histA.label,
+      histB.label,
+      histC ? histC.label : null,
+      histA.fuelLabel,
+      histB.fuelLabel,
+      histC ? histC.fuelLabel : null
+    );
 
     var ensureChart =
       typeof b.ensureChartJs === 'function'
@@ -442,7 +494,6 @@
   function renderCompareFuelList() {
     var section = document.getElementById('ppx-compare-fuels');
     var tbody = document.getElementById('ppx-compare-fuels-tbody');
-    var titleEl = document.getElementById('ppx-compare-fuels-title');
     var emptyEl = document.getElementById('ppx-compare-fuels-empty');
     var tableOuter = section && section.querySelector('.ppx-compare-fuels-table-outer');
     if (!section || !tbody) return;
@@ -476,10 +527,6 @@
 
     section.hidden = false;
     section.setAttribute('aria-hidden', 'false');
-    if (titleEl) {
-      titleEl.textContent = 'List View';
-      section.setAttribute('aria-label', titleEl.textContent);
-    }
 
     if (!ready) {
       if (tableOuter) tableOuter.hidden = false;
@@ -561,15 +608,7 @@
       codeEl.textContent = title;
     }
     if (labelEl) {
-      if (!locId) {
-        labelEl.textContent = 'Choose market';
-      } else if (resolved && resolved.regionLabel) {
-        labelEl.textContent = resolved.regionLabel;
-      } else if (resolved) {
-        labelEl.textContent = 'National';
-      } else {
-        labelEl.textContent = '···';
-      }
+      labelEl.textContent = comparePickerRegionLabel(resolved, locId);
     }
   }
 
@@ -682,9 +721,21 @@
     window.ppxRegionSearchReturnFocus = document.getElementById('ppx-compare-side-' + suf);
     window.ppxCompareOnRegionPick = function (rowKey) {
       var b = bridge();
-      if (!b || typeof b.locationIdFromRowKey !== 'function') return;
-      var locId = b.locationIdFromRowKey(rowKey);
+      if (!b) return;
+      var pick =
+        typeof b.pickFromRowKey === 'function'
+          ? b.pickFromRowKey(rowKey)
+          : {
+              locationId:
+                typeof b.locationIdFromRowKey === 'function' ? b.locationIdFromRowKey(rowKey) : null,
+              fuelPreset:
+                typeof b.fuelPresetFromRowKey === 'function' ? b.fuelPresetFromRowKey(rowKey) : null,
+            };
+      var locId = pick && pick.locationId;
       if (!locId) return;
+      if (pick.fuelPreset && FUEL_KEYS.has(pick.fuelPreset)) {
+        _state.fuel = pick.fuelPreset;
+      }
       if (window.ppxComparePickerSide === 'C') _state.sideC = locId;
       else if (window.ppxComparePickerSide === 'B') _state.sideB = locId;
       else _state.sideA = locId;

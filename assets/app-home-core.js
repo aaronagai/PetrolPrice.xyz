@@ -5792,12 +5792,14 @@ var _suggestionRowsMemoVersion = -1;
 function buildAppMapSearchSuggestionEnrichedRows(searchNorm, fuelPreset) {
   if (!_homeDataCache) return [];
   const norm = String(searchNorm || '').trim().toLowerCase();
+  const comparePickOpen = !!window.ppxComparePickerSide;
   const compareFuel =
-    window.ppxComparePickerSide && window.ppxCompareFuelPreset
+    comparePickOpen && window.ppxCompareFuelPreset
       ? String(window.ppxCompareFuelPreset).trim()
       : '';
-  const presetKey =
-    compareFuel && HOME_FUEL_KEYS.has(compareFuel)
+  const presetKey = comparePickOpen
+    ? 'all'
+    : compareFuel && HOME_FUEL_KEYS.has(compareFuel)
       ? compareFuel
       : fuelPreset === 'diesel'
         ? 'diesel'
@@ -5816,14 +5818,20 @@ function buildAppMapSearchSuggestionEnrichedRows(searchNorm, fuelPreset) {
       if (typeof COUNTRIES !== 'undefined' && COUNTRIES[id] && COUNTRIES[id].searchGroupOnly) return false;
       return true;
     });
-    const fuelPresets = [presetKey];
-    const rowJobs = list.flatMap((row) => {
-      const out = [];
-      fuelPresets.forEach((p) => {
-        homeRowJobsForFuelPreset(row, p).forEach((job) => out.push(job));
-      });
-      return out;
-    });
+    const rowJobs =
+      presetKey === 'all'
+        ? list.flatMap((row) => {
+            const jobs = HOME_FUEL_PRESETS_ALL.filter((p) => homeFuelPresetAllowedForRow(row, p)).map(
+              (p) => ({ row, preset: p })
+            );
+            if (+row.countryId === 458) jobs.push({ row, preset: 'my_budi95' });
+            return jobs;
+          })
+        : list.flatMap((row) => {
+            const out = [];
+            homeRowJobsForFuelPreset(row, presetKey).forEach((job) => out.push(job));
+            return out;
+          });
     let enriched = rowJobs.map((job, originalIndex) => {
       const { row, preset } = job;
       const series = homeFilterSeries(row, caches);
@@ -5853,7 +5861,8 @@ function buildAppMapSearchSuggestionEnrichedRows(searchNorm, fuelPreset) {
   }
   if (!norm) return base;
   return base.filter(function (e) {
-    const lab = `${e.displayCountry || ''} ${e.displayRegion || ''} ${e.displayLabel || e.row.label || ''}`
+    const fuel = homeEnrichedRowFuelLabel(e);
+    const lab = `${e.displayCountry || ''} ${e.displayRegion || ''} ${fuel} ${e.displayLabel || e.row.label || ''}`
       .toLowerCase();
     return lab.includes(norm);
   });
@@ -6106,6 +6115,17 @@ function getHomeNearYouCountryIds() {
   return [];
 }
 
+/** Search-sheet Near You: compare picker shows geo country only; home keeps neighbors. */
+function getHomeSearchNearYouCountryIds() {
+  if (window.ppxComparePickerSide) {
+    if (_homeGeoCountryId != null && Number.isFinite(+_homeGeoCountryId)) {
+      return [+_homeGeoCountryId];
+    }
+    return [];
+  }
+  return getHomeNearYouCountryIds();
+}
+
 function homeNearYouSubMarketKey(e) {
   if (e.preset === 'my_budi95') return '__my_budi95__';
   const tag = String(homeRowRegionTag(e.row) || '').trim();
@@ -6204,13 +6224,14 @@ function buildHomeNearYouRowsFromBase(getBaseRows, limit) {
 
 /**
  * Search-sheet Near You: every fuel grade for geo markets — domestic country first,
- * then neighbors; within each country, cheapest fuel grade first.
+ * then neighbors on /home; on /compare picker, geo country only (no neighbors).
+ * Within each country, cheapest fuel grade first.
  * Carousel Near You cards still use {@link buildHomeNearYouRows} (one grade per market).
  */
 function buildHomeSearchNearYouRows(limit) {
   const cap =
     Number.isFinite(+limit) && +limit > 0 ? +limit : HOME_SEARCH_NEAR_YOU_MAX_ROWS;
-  const countryIds = getHomeNearYouCountryIds();
+  const countryIds = getHomeSearchNearYouCountryIds();
   if (!countryIds.length || !_homeDataCache) return [];
   const userCid =
     _homeGeoCountryId != null && Number.isFinite(+_homeGeoCountryId)
@@ -7082,7 +7103,7 @@ function renderHomeSearchSuggestions() {
   }
 
   const nearYouSection = panel.querySelector('[data-suggest-section="near_you"]');
-  const hasGeoNearYou = getHomeNearYouCountryIds().length > 0;
+  const hasGeoNearYou = getHomeSearchNearYouCountryIds().length > 0;
   const nearYou = hasGeoNearYou ? buildHomeSearchNearYouRows() : [];
   if (nearYouSection) nearYouSection.hidden = !hasGeoNearYou;
   fillSection(nearYouSection, nearYou, 'spot', { showFuelSubline: true });
@@ -9621,12 +9642,17 @@ function homeCompareUsdHistoryForSide(locationId, fuelPreset) {
     values.push(v * m);
   });
   const parts = homeRowDisplayParts(row);
+  const fuelLabel =
+    homeDetailFuelLabel(meta.resolvedPreset || preset) ||
+    homeFuelTypeShortLabel(meta.key, row.countryId) ||
+    '';
   const label = parts.region ? parts.country + ' — ' + parts.region : parts.country;
   return {
     comparable: values.length > 0,
     labels: labels,
     values: values,
     label: label,
+    fuelLabel: fuelLabel,
   };
 }
 
@@ -9648,14 +9674,22 @@ function homeResolveCompareSide(locationId, fuelPreset) {
   const meta = homeBestFuelMetaForRow(row, preset, series, true);
   const parts = homeRowDisplayParts(row);
   const label = parts.region ? parts.country + ' — ' + parts.region : parts.country;
+  const resolvedPreset = meta.resolvedPreset || preset;
+  const fuelLabel =
+    homeDetailFuelLabel(resolvedPreset) ||
+    homeFuelTypeShortLabel(meta.key, row.countryId) ||
+    homeDetailFuelLabel(preset) ||
+    preset;
   if (meta.key === '__none__' || homeLastNumericInSeries(series, meta.key) == null) {
-    const fuelLabel = homeDetailFuelLabel(preset) || preset;
     return {
       comparable: false,
       locationId: locationId,
       row: row,
       label: label,
       countryName: parts.country,
+      regionLabel: parts.region,
+      fuelLabel: fuelLabel,
+      preset: resolvedPreset,
       reason: fuelLabel + ' not available for ' + label + '. Try Regular or Premium.',
       kind: homeCompareLocationKind(row),
       granularityCopy: homeCompareGranularityCopy(row, parts),
@@ -9685,7 +9719,8 @@ function homeResolveCompareSide(locationId, fuelPreset) {
     currencySym: meta.sym,
     decimals: meta.dec,
     updatedMs: latestMs,
-    preset: meta.resolvedPreset || preset,
+    preset: resolvedPreset,
+    fuelLabel: fuelLabel,
     kind: homeCompareLocationKind(row),
     granularityCopy: homeCompareGranularityCopy(row, parts),
     formatNative: function (total) {
@@ -9989,6 +10024,27 @@ function homeLocationIdFromRowKey(rowKey) {
   return homePriceLocationIdFromRow(hit.row);
 }
 
+/** Map dashboard/search row preset → /compare `_state.fuel` token. */
+function homeCompareFuelPresetFromEnrichedPreset(preset) {
+  const p = String(preset || '').trim();
+  if (p === 'mid') return 'regular';
+  if (['entry', 'regular', 'premium', 'diesel', 'my_budi95', 'premium_diesel'].includes(p)) return p;
+  return 'regular';
+}
+
+function homeCompareFuelPresetFromRowKey(rowKey) {
+  const hit = findHomeEnrichedRowByKey(rowKey);
+  if (!hit || !hit.preset) return null;
+  return homeCompareFuelPresetFromEnrichedPreset(hit.preset);
+}
+
+function homeComparePickFromRowKey(rowKey) {
+  return {
+    locationId: homeLocationIdFromRowKey(rowKey),
+    fuelPreset: homeCompareFuelPresetFromRowKey(rowKey),
+  };
+}
+
 window.ppxCompareBridge = {
   resolveSide: homeResolveCompareSide,
   getDefaultPair: homeGetDefaultComparePair,
@@ -9996,6 +10052,8 @@ window.ppxCompareBridge = {
   pickAdditionalLocation: homePickAdditionalCompareLocation,
   whenGeoReady: startHomeGeoDetection,
   locationIdFromRowKey: homeLocationIdFromRowKey,
+  pickFromRowKey: homeComparePickFromRowKey,
+  fuelPresetFromRowKey: homeCompareFuelPresetFromRowKey,
   priceLocationIdFromRow: homePriceLocationIdFromRow,
   flagIso2ForCountryId: homeFlagIso2ForCountryId,
   countryNameForCountryId: homeCountryName,
