@@ -5934,7 +5934,14 @@ function renderHomeSearchFilteredList() {
     }
     const textWrap = document.createElement('div');
     textWrap.className = 'app-home-search-suggest-text';
-    textWrap.appendChild(homeBuildRegionLabelEl(country, region, e.preset));
+    const comparePickOpen = !!window.ppxComparePickerSide;
+    const fuelLabel = comparePickOpen ? homeEnrichedRowFuelLabel(e) : '';
+    textWrap.appendChild(
+      homeBuildRegionLabelEl(country, region, e.preset, {
+        hideCheckmark: comparePickOpen,
+        fuelLabel: fuelLabel || undefined,
+      }),
+    );
     left.appendChild(flagEl);
     left.appendChild(textWrap);
 
@@ -7046,7 +7053,8 @@ function renderHomeSearchSuggestions() {
     if (!sectionEl) return;
     const listEl = sectionEl.querySelector('.app-home-search-suggest-list');
     if (!listEl) return;
-    const showFuelSubline = !!(opts && opts.showFuelSubline);
+    const showFuelSubline =
+      !!(opts && opts.showFuelSubline) || !!window.ppxComparePickerSide;
     listEl.innerHTML = '';
     if (!rows.length) {
       const empty = document.createElement('div');
