@@ -7855,6 +7855,7 @@ function homeFuelMetaForRow(row, preset) {
     if (cid === 96) return { key: 'vpower_diesel', sym: 'BND', dec: 2 };
     if (cid === 360) return { key: 'premium_diesel', sym: 'IDR', dec: 0 };
     if (cid === 104) return { key: 'premium_diesel', sym: 'MMK', dec: 0 };
+    if (cid === 704) return { key: 'diesel_euro2', sym: 'VND', dec: 0 };
     if (cid === 344) return { key: '__none__', sym: 'HKD', dec: 2 };
     return { key: '__none__', sym: 'USD', dec: 2 };
   }
@@ -8413,6 +8414,25 @@ function homeFuelTypeShortLabel(priceKey, countryId) {
       premium_diesel: 'Diesel Plus',
     };
     if (Object.prototype.hasOwnProperty.call(id, k)) return id[k];
+  }
+  if (cid === 104) {
+    const mm = {
+      ron92: 'Entry',
+      ron95: 'Regular',
+      diesel: 'Diesel',
+      premium_diesel: 'Diesel+',
+    };
+    if (Object.prototype.hasOwnProperty.call(mm, k)) return mm[k];
+  }
+  if (cid === 704) {
+    const vn = {
+      ron92_ii: 'Entry',
+      ron95_v: 'Regular',
+      ron95_iii: 'Premium',
+      diesel_euro5: 'Diesel',
+      diesel_euro2: 'Diesel+',
+    };
+    if (Object.prototype.hasOwnProperty.call(vn, k)) return vn[k];
   }
   if (cid === 344 && typeof HK_FUELS !== 'undefined') {
     for (let i = 0; i < HK_FUELS.length; i++) {
