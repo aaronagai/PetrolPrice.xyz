@@ -1311,6 +1311,7 @@ const HOME_FUEL_STATUS_LABELS = {
   mid: 'Regular (93-95)',
   premium: 'Premium (97+)',
   diesel: 'Diesel',
+  premium_diesel: 'Diesel+',
 };
 
 /** Full labels for fuel trigger + bottom sheet. */
@@ -1320,6 +1321,7 @@ const HOME_FUEL_DISPLAY_LABELS = {
   mid: 'Regular (93-95)',
   premium: 'Premium (97+)',
   diesel: 'Diesel',
+  premium_diesel: 'Diesel+',
 };
 
 /** Short tier labels for country detail highlight rows (not table/search/toolbar). */
@@ -1328,7 +1330,7 @@ const HOME_DETAIL_FUEL_LABELS = Object.freeze({
   mid: 'Regular',
   premium: 'Premium',
   diesel: 'Diesel',
-  premium_diesel: 'Diesel',
+  premium_diesel: 'Diesel+',
   my_budi95: 'BUDI95',
 });
 
@@ -1337,11 +1339,19 @@ function homeDetailFuelLabel(preset) {
 }
 
 /** Petrol tiers expanded when fuel = `all` (order matches sheet option list below `all`).
- * `premium_diesel` is an internal-only preset for countries with a second diesel tier
+ * `premium_diesel` is the Diesel+ toolbar preset for countries with a second diesel tier
  * (e.g. Brunei V-Power Diesel); rows without a matching column get filtered by the spot check. */
 const HOME_FUEL_PRESETS_ALL = Object.freeze(['entry', 'mid', 'premium', 'diesel', 'premium_diesel']);
 
-const HOME_FUEL_KEYS = new Set(['all', 'entry', 'mid', 'regular', 'premium', 'diesel']);
+const HOME_FUEL_KEYS = new Set([
+  'all',
+  'entry',
+  'mid',
+  'regular',
+  'premium',
+  'diesel',
+  'premium_diesel',
+]);
 
 /** Toolbar defaults when no dashboard filter preference is stored (localStorage unset). */
 const HOME_DEFAULT_FUEL_PRESETS = Object.freeze(['mid']);
@@ -1416,7 +1426,7 @@ function homePetrolTabAllowed(row, preset, seriesAsc) {
   return entryKey !== midKey;
 }
 
-/** Expand a toolbar fuel preset into row jobs (e.g. MY mid → mid + BUDI95; diesel → diesel + premium_diesel). */
+/** Expand a toolbar fuel preset into row jobs (e.g. MY mid → mid + BUDI95). */
 function homeRowJobsForFuelPreset(row, preset) {
   const out = [];
   if (!homeFuelPresetAllowedForRow(row, preset)) return out;
@@ -1427,6 +1437,9 @@ function homeRowJobsForFuelPreset(row, preset) {
   }
   if (preset === 'diesel') {
     out.push({ row, preset: 'diesel' });
+    return out;
+  }
+  if (preset === 'premium_diesel') {
     out.push({ row, preset: 'premium_diesel' });
     return out;
   }
@@ -5151,14 +5164,21 @@ function readStoredHomeFuel() {
     const s = localStorage.getItem('app_home_fuel');
     if (s == null || s === '') return null;
     if (s === 'default') return 'mid';
-    if (s === 'all' || s === 'mid' || s === 'premium' || s === 'entry' || s === 'diesel') return s;
+    if (s === 'all' || s === 'mid' || s === 'premium' || s === 'entry' || s === 'diesel' || s === 'premium_diesel') return s;
   } catch (_) {}
   return null;
 }
 
 function persistHomeFuel(key) {
   try {
-    if (key === 'all' || key === 'mid' || key === 'premium' || key === 'entry' || key === 'diesel') {
+    if (
+      key === 'all' ||
+      key === 'mid' ||
+      key === 'premium' ||
+      key === 'entry' ||
+      key === 'diesel' ||
+      key === 'premium_diesel'
+    ) {
       localStorage.setItem('app_home_fuel', key);
     }
   } catch (_) {}
@@ -5252,7 +5272,10 @@ function wireAppHomeFuelSelect() {
     try {
       localStorage.removeItem('app_home_fuel');
     } catch (_) {}
-    if (_homeDataCache) renderAppHomeTbody();
+    if (_homeDataCache) {
+      renderAppHomeTbody();
+      scheduleHomeCarouselRender();
+    }
   }
 
   function syncFromStorage() {
@@ -5803,8 +5826,8 @@ function buildHomeCountryAllFuelEnrichedRows(countryId) {
 
 /**
  * Enriched rows for map search suggestions and the **dashboard region search pull-up**.
- * Uses the full region list (not dashboard country / petrol-type toolbar filters): regular
- * column per region (+ Malaysia BUDI95), optional case-insensitive label substring `searchNorm`.
+ * Uses the full region list (not dashboard country filter): petrol-type follows the
+ * toolbar when `fuelPreset` is omitted, or an explicit `fuelPreset` when provided.
  * The “top monthly %” strip still uses 1M % (`st.m`), not the dashboard period picker.
  * @param {string} [searchNorm] lowercase substring filter on display label; omit or '' for all.
  */
@@ -5822,13 +5845,22 @@ function buildAppMapSearchSuggestionEnrichedRows(searchNorm, fuelPreset) {
     comparePickOpen && window.ppxCompareFuelPreset
       ? String(window.ppxCompareFuelPreset).trim()
       : '';
+  let toolbarPreset = null;
+  if (fuelPreset == null || fuelPreset === '') {
+    const cur = getHomeFuelPresets() || [];
+    if (cur.length === 1 && !cur.includes('all') && HOME_FUEL_KEYS.has(cur[0])) {
+      toolbarPreset = cur[0];
+    }
+  }
+  const explicitPreset =
+    fuelPreset != null && fuelPreset !== '' ? String(fuelPreset).trim() : null;
   const presetKey = comparePickOpen
     ? 'all'
     : compareFuel && HOME_FUEL_KEYS.has(compareFuel)
       ? compareFuel
-      : fuelPreset === 'diesel'
-        ? 'diesel'
-        : 'mid';
+      : explicitPreset && HOME_FUEL_KEYS.has(explicitPreset)
+        ? explicitPreset
+        : toolbarPreset || 'mid';
   if (_suggestionRowsMemoVersion !== _homeDataVersion) {
     _suggestionRowsMemos = Object.create(null);
     _suggestionRowsMemoVersion = _homeDataVersion;
@@ -6327,6 +6359,10 @@ function findHomeEnrichedRowByKey(rowKey) {
   hit = buildAppMapSearchSuggestionEnrichedRows('', 'diesel').find(
     (x) => homeEnrichedRowKey(x) === rowKey,
   );
+  if (hit) return hit;
+  hit = buildAppMapSearchSuggestionEnrichedRows('', 'premium_diesel').find(
+    (x) => homeEnrichedRowKey(x) === rowKey,
+  );
   return hit || null;
 }
 
@@ -6335,12 +6371,14 @@ function buildHomeNearYouRows() {
 }
 
 function buildHomeNearYouDieselRows() {
+  const preset = getHomeFuelPreset();
+  const fuel = preset === 'premium_diesel' ? 'premium_diesel' : 'diesel';
   return buildHomeNearYouRowsFromBase(function (norm) {
-    return buildAppMapSearchSuggestionEnrichedRows(norm, 'diesel');
+    return buildAppMapSearchSuggestionEnrichedRows(norm, fuel);
   });
 }
 
-/** Wider country table between the carousel and the search bar — user's country, all fuel grades. */
+/** Wider country table between the carousel and the search bar — user's country, fuel grades for toolbar preset. */
 function buildHomeNearYouTableRows() {
   const userCid =
     _homeGeoCountryId != null && Number.isFinite(+_homeGeoCountryId)
@@ -6348,7 +6386,20 @@ function buildHomeNearYouTableRows() {
       : null;
   if (userCid == null) return [];
   const sortMode = getHomeSortMode();
-  return buildHomeCountryAllFuelEnrichedRows(userCid)
+  const fuelPresetsRaw = getHomeFuelPresets() || [...HOME_DEFAULT_FUEL_PRESETS];
+  const fuelPresets = fuelPresetsRaw.includes('all') ? ['all'] : fuelPresetsRaw;
+  let rows = buildHomeCountryAllFuelEnrichedRows(userCid);
+  if (fuelPresets.length === 1 && fuelPresets[0] !== 'all') {
+    const allowed = new Set();
+    const listRows = _homeDataCache ? _homeDataCache.list || [] : [];
+    listRows
+      .filter((r) => +r.countryId === userCid)
+      .forEach((row) => {
+        homeRowJobsForFuelPreset(row, fuelPresets[0]).forEach((job) => allowed.add(job.preset));
+      });
+    rows = rows.filter((e) => allowed.has(e.preset));
+  }
+  return rows
     .slice()
     .sort(function (a, b) {
       return compareHomeSortRows(a, b, sortMode);
@@ -6630,12 +6681,21 @@ function renderHomeDieselNearYouSlide() {
   }
 
   const rows = buildHomeNearYouDieselRows();
+  const dieselPreset = getHomeFuelPreset();
+  const titleEl = card.querySelector('.app-home-near-you-title');
+  if (titleEl) {
+    titleEl.textContent =
+      dieselPreset === 'premium_diesel' ? 'Diesel+ Near You' : 'Diesel Near You';
+  }
   card.classList.remove('app-home-near-you-card--loading');
   if (!rows.length) {
     card.hidden = false;
     const empty = document.createElement('div');
     empty.className = 'app-home-search-suggest-empty';
-    empty.textContent = 'No diesel prices near you';
+    empty.textContent =
+      dieselPreset === 'premium_diesel'
+        ? 'No Diesel+ prices near you'
+        : 'No diesel prices near you';
     empty.setAttribute('role', 'status');
     homeReplaceNearYouList(listEl, [empty]);
     return;
@@ -7699,7 +7759,8 @@ function homeGenericFuelMeta(cid, preset) {
   let p = preset;
   if (p === 'regular') p = 'mid';
   if (!['mid', 'premium', 'entry', 'diesel', 'premium_diesel'].includes(p)) p = 'mid';
-  if (p === 'diesel' || p === 'premium_diesel') return { key: 'diesel', sym, dec };
+  if (p === 'premium_diesel') return { key: 'premium_diesel', sym, dec };
+  if (p === 'diesel') return { key: 'diesel', sym, dec };
   if (p === 'mid') return { key: 'ron95', sym, dec };
   if (p === 'premium') return { key: 'ron98', sym, dec };
   if (p === 'entry') return { key: '__none__', sym, dec };
@@ -7794,7 +7855,7 @@ function homeFuelMetaForRow(row, preset) {
     if (cid === 96) return { key: 'vpower_diesel', sym: 'BND', dec: 2 };
     if (cid === 360) return { key: 'premium_diesel', sym: 'IDR', dec: 0 };
     if (cid === 104) return { key: 'premium_diesel', sym: 'MMK', dec: 0 };
-    if (cid === 344) return { key: 'diesel', sym: 'HKD', dec: 2 };
+    if (cid === 344) return { key: '__none__', sym: 'HKD', dec: 2 };
     return { key: '__none__', sym: 'USD', dec: 2 };
   }
 
@@ -8093,7 +8154,8 @@ function homeFuelMetaForRow(row, preset) {
     return { key: 'ron95', sym: 'NZD', dec: 2 };
   }
   if (cid === 344) {
-    if (p === 'diesel' || p === 'premium_diesel') return { key: 'diesel', sym: 'HKD', dec: 2 };
+    if (p === 'diesel') return { key: 'diesel', sym: 'HKD', dec: 2 };
+    if (p === 'premium_diesel') return { key: '__none__', sym: 'HKD', dec: 2 };
     if (p === 'mid') return { key: 'standard_petrol', sym: 'HKD', dec: 2 };
     if (p === 'premium') return { key: 'premium_petrol', sym: 'HKD', dec: 2 };
     if (p === 'entry') return { key: '__none__', sym: 'HKD', dec: 2 };
@@ -8164,8 +8226,8 @@ const HOME_FUEL_PRESET_TRY_ORDER = Object.freeze({
   regular: ['mid', 'entry', 'premium', 'diesel'],
   entry: ['entry', 'mid', 'premium', 'diesel'],
   premium: ['premium', 'mid', 'diesel', 'entry'],
-  diesel: ['diesel', 'premium_diesel', 'mid', 'entry'],
-  premium_diesel: ['premium_diesel', 'diesel'],
+  diesel: ['diesel', 'mid', 'entry'],
+  premium_diesel: ['premium_diesel'],
   my_budi95: ['my_budi95'],
 });
 
