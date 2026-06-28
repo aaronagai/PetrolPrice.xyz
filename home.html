@@ -711,7 +711,7 @@
                   <button
                     type="button"
                     class="app-home-col-head-btn"
-                    aria-label="Sort by price, high to low or low to high"
+                    aria-label="Sort by price"
                   >
                     Price
                   </button>
@@ -720,9 +720,9 @@
                   <button
                     type="button"
                     class="app-home-col-head-btn"
-                    aria-label="Sort by percent change, high to low or low to high"
+                    aria-label="Sort table"
                   >
-                    <span class="app-home-th-change-label">1M %</span>
+                    <span class="app-home-th-change-label">Sort</span>
                   </button>
                 </th>
               </tr>
@@ -788,9 +788,13 @@
                     aria-haspopup="dialog"
                     aria-controls="app-home-period-sheet"
                     aria-expanded="false"
-                    aria-label="Change percent timeframe, currently 1 month"
+                    aria-label="Choose sort (timeframe or recency)"
                   >
-                    <span class="app-home-period-trigger-label" aria-hidden="true">%</span>
+                    <span class="app-home-period-trigger-label" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 6h18M3 12h12M3 18h6" />
+                      </svg>
+                    </span>
                     <svg class="app-home-period-tabs-trigger-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="m6 9 6 6 6-6" />
                     </svg>
@@ -843,9 +847,9 @@
                   type="button"
                   class="app-home-col-head-btn"
                   id="app-home-th-change"
-                  aria-label="Sort by percent change, high to low or low to high"
+                  aria-label="Sort by change or data recency"
                 >
-                  <span id="app-home-th-change-label" class="app-home-th-change-label">1M %</span>
+                  <span id="app-home-th-change-label" class="app-home-th-change-label">Sort</span>
                 </button>
               </th>
             </tr>
@@ -1090,7 +1094,7 @@
         >
           <span class="app-home-period-sheet-handle-bar app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
         </div>
-        <h2 id="app-home-period-sheet-title" class="app-home-period-sheet-title app-home-bottom-sheet-title">Timeframe</h2>
+        <h2 id="app-home-period-sheet-title" class="app-home-period-sheet-title app-home-bottom-sheet-title">Timeframe / Recency</h2>
         <div
           id="app-home-period-menu"
           class="app-home-period-sheet-list app-home-bottom-sheet-list"
@@ -1102,6 +1106,8 @@
           <button type="button" role="option" class="app-home-period-option" data-period="3m">3M %</button>
           <button type="button" role="option" class="app-home-period-option" data-period="y">1Y %</button>
           <button type="button" role="option" class="app-home-period-option" data-period="ytd">YTD %</button>
+          <button type="button" role="option" class="app-home-period-option" data-period="recency">Recency (recent first)</button>
+          <button type="button" role="option" class="app-home-period-option" data-period="recency_desc">Recency (oldest first)</button>
         </div>
       </div>
     </div>

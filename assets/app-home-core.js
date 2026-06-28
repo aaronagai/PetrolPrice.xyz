@@ -3703,9 +3703,19 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
   const chartDeltaEl = document.getElementById('app-home-detail-chart-delta');
   homeDetailSyncChartFlag(row && row.countryId);
   if (titleEl) titleEl.textContent = spec.title;
-  if (subEl) subEl.textContent = `As of ${fmtDateFromRow(rSel)} · ${spec.countryName}`;
+  let subText = `As of ${fmtDateFromRow(rSel)}`;
+  const latestMsLocal = parseRowDateMs(rSel.date);
+  if (Number.isFinite(latestMsLocal)) {
+    const days = Math.max(0, Math.floor((Date.now() - latestMsLocal) / 86400000));
+    subText += days === 0 ? ' (today)' : ` (${days}d ago)`;
+  }
+  subText += ` · ${spec.countryName}`;
   const selectedKey = homeDetailResolveSelectedKey(row);
   const displaySpec = homeDetailResolveFuelSpec(row, spec, selectedKey);
+  if (isSubsidizedCountry(row && row.countryId, displaySpec && displaySpec.preset)) {
+    subText += ' · subsidized';
+  }
+  if (subEl) subEl.textContent = subText;
   const selectedChartKey = selectedKey ? (spec.chartKeys || []).find(function (k) { return k.key === selectedKey; }) : null;
   const parts = homeRowDisplayParts(row);
   const fuelLabelRaw =
@@ -3814,6 +3824,17 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
       prevRaw: rPrev ? rPrev[f.key] : null,
     };
   });
+
+  // High impact credibility in detail (Benji: make truth obvious)
+  const latestMsForDetail = parseRowDateMs(rSel.date);
+  if (Number.isFinite(latestMsForDetail)) {
+    const days = Math.max(0, Math.floor((Date.now() - latestMsForDetail) / 86400000));
+    const ageLabel = days === 0 ? 'today' : days + 'd ago';
+    hiRows.unshift({ label: 'Last updated', status: ageLabel });
+  }
+  if (isSubsidizedCountry(row.countryId, displaySpec && displaySpec.preset)) {
+    hiRows.push({ label: 'Context', status: 'Government subsidized — not market rate' });
+  }
   homeDetailRenderHiRows(hiRows);
   void homeEnsureChartJs().then(function () {
     if (epoch != null && epoch !== _homeDetailRenderEpoch) return;
@@ -4176,6 +4197,8 @@ const HOME_SORT_STATUS_LABELS = {
   price_high: 'price ↓',
   change_high: 'change % ↓',
   change_low: 'change % ↑',
+  recency: 'recent first',
+  recency_desc: 'oldest first',
 };
 
 const HOME_SORT_MODES = new Set([
@@ -4186,6 +4209,8 @@ const HOME_SORT_MODES = new Set([
   'price_high',
   'change_high',
   'change_low',
+  'recency',      // most recent data first (smallest days)
+  'recency_desc', // oldest data first (largest days)
 ]);
 
 /** ISO 3166-1 alpha-2 for flag-icons (`fi fi-xx`), keyed by `COUNTRIES` id. */
@@ -4314,11 +4339,15 @@ function homePeriodAriaLabel(key) {
 
 /** Toolbar pill stays "%" + chevron; aria-label + table header carry the active period. */
 function syncHomePeriodLabels(key) {
-  const label = homePeriodLabel(key);
   const trigger = document.getElementById('app-home-period-trigger');
   if (trigger) trigger.setAttribute('aria-label', homePeriodAriaLabel(key));
+  const mode = getHomeSortMode();
   document.querySelectorAll('.app-home-th-change-label').forEach(function (el) {
-    el.textContent = label;
+    if (mode === 'recency' || mode === 'recency_desc') {
+      el.textContent = mode === 'recency' ? 'Recent ↑' : 'Oldest ↓';
+    } else {
+      el.textContent = 'Sort';
+    }
   });
 }
 
@@ -4374,6 +4403,11 @@ function wireAppHomePeriodSelect() {
     try {
       wrap.removeAttribute('data-value');
     } catch (_) {}
+    // if we were in recency sort, switch back to change sort when choosing a timeframe
+    const current = getHomeSortMode();
+    if (current === 'recency' || current === 'recency_desc') {
+      applyHomeSort('change_low');
+    }
     syncHomePeriodLabels(k);
     persistHomePeriod(k);
     syncHomePeriodSheetSelection(k);
@@ -4426,6 +4460,14 @@ function wireAppHomePeriodSelect() {
       e.stopPropagation();
       const raw = btn.getAttribute('data-period') || btn.getAttribute('data-value');
       const v = raw != null ? String(raw).trim() : '';
+      if (v === 'recency' || v === 'recency_desc') {
+        applyHomeSort(v);
+        closeMenu();
+        try {
+          trigger.focus();
+        } catch (_) {}
+        return;
+      }
       if (v !== 'w' && v !== 'm' && v !== '3m' && v !== 'ytd' && v !== 'y') return;
       applyPeriod(v);
       closeMenu();
@@ -4448,8 +4490,17 @@ function wireAppHomePeriodSelect() {
 /** Toggle sort mode when a column header is clicked (main + Near You tables). */
 function homeSortModeAfterColumnClick(cur, col) {
   if (col === 'region') return cur === 'region_az' ? 'region_za' : 'region_az';
-  if (col === 'price') return cur === 'price_high' ? 'price_low' : 'price_high';
-  if (col === 'change') return cur === 'change_high' ? 'change_low' : 'change_high';
+  if (col === 'price') {
+    if (cur === 'price_high') return 'price_low';
+    return 'price_high';
+  }
+  if (col === 'change') {
+    if (cur === 'change_high') return 'change_low';
+    if (cur === 'change_low') return 'recency';
+    if (cur === 'recency') return 'recency_desc';
+    if (cur === 'recency_desc') return 'change_high';
+    return 'change_high';
+  }
   return null;
 }
 
@@ -5449,13 +5500,46 @@ function syncHomeColumnHeaderSortState(mode) {
   } else if (mode === 'change_high') {
     col = 'change';
     ariaSort = 'descending';
+  } else if (mode === 'recency' || mode === 'recency_desc') {
+    col = 'price';  // when recency sort is active, highlight the price column (recency is about the price data's recency)
+    ariaSort = mode === 'recency' ? 'ascending' : 'descending';
   }
   if (!col || !ariaSort) return;
   document.querySelectorAll('.app-home-th--sortable[data-home-sort-col="' + col + '"]').forEach(function (th) {
     th.setAttribute('aria-sort', ariaSort);
     const btn = th.querySelector('.app-home-col-head-btn');
-    if (btn) btn.classList.add('app-home-col-head-btn--active');
+    if (btn) {
+      btn.classList.add('app-home-col-head-btn--active');
+      if (mode === 'recency' || mode === 'recency_desc') {
+        btn.setAttribute('aria-label', mode === 'recency' ? 'Sort by data recency, most recent first' : 'Sort by data recency, oldest first');
+      } else if (col === 'price') {
+        btn.setAttribute('aria-label', 'Sort by price, high to low or low to high');
+      } else if (col === 'change') {
+        btn.setAttribute('aria-label', 'Sort by percent change, high to low or low to high');
+      }
+    }
   });
+
+  // Make the change/% column act as generic sort for recency too
+  document.querySelectorAll('.app-home-th-change-label').forEach(function (el) {
+    if (mode === 'recency' || mode === 'recency_desc') {
+      el.textContent = mode === 'recency' ? 'Recent ↑' : 'Oldest ↓';
+    } else {
+      el.textContent = 'Sort';
+    }
+  });
+
+  // Update the change button aria-label for current sort type
+  const changeBtn = document.getElementById('app-home-th-change');
+  if (changeBtn) {
+    if (mode === 'recency') {
+      changeBtn.setAttribute('aria-label', 'Sort by data recency, most recent first');
+    } else if (mode === 'recency_desc') {
+      changeBtn.setAttribute('aria-label', 'Sort by data recency, oldest first');
+    } else {
+      changeBtn.setAttribute('aria-label', 'Sort by percent change, high to low or low to high');
+    }
+  }
 }
 
 function applyHomeSort(mode) {
@@ -5466,6 +5550,9 @@ function applyHomeSort(mode) {
   wrap.setAttribute('data-sort', mode);
   persistHomeSort(mode);
   syncHomeColumnHeaderSortState(mode);
+  if (mode === 'recency' || mode === 'recency_desc') {
+    syncHomePeriodSheetSelection(mode);
+  }
   if (_homeDataCache) {
     renderAppHomeTbody();
     try {
@@ -5478,7 +5565,8 @@ function wireAppHomeSortSelect() {
   const wrap = getHomeSortSelectEl();
   if (!wrap || _homeSortBound) return;
   _homeSortBound = true;
-  applyHomeSort(readStoredHomeSort());
+  // Benji high impact: default to recency for credible data first
+  applyHomeSort(readStoredHomeSort() || 'recency');
 }
 
 function homeCountryName(cid) {
@@ -5605,6 +5693,16 @@ function compareHomeSortRows(a, b, mode) {
     if (bv == null) return -1;
     return av - bv || tie;
   }
+  if (mode === 'recency') {
+    const av = a.freshness && Number.isFinite(a.freshness.days) ? a.freshness.days : Infinity;
+    const bv = b.freshness && Number.isFinite(b.freshness.days) ? b.freshness.days : Infinity;
+    return av - bv || tie;
+  }
+  if (mode === 'recency_desc') {
+    const av = a.freshness && Number.isFinite(a.freshness.days) ? a.freshness.days : Infinity;
+    const bv = b.freshness && Number.isFinite(b.freshness.days) ? b.freshness.days : Infinity;
+    return bv - av || tie;
+  }
   return tie;
 }
 
@@ -5663,6 +5761,7 @@ function buildHomeEnrichedVisibleRows(searchNorm) {
     });
     list = list.filter((r) => allow.has(+r.countryId));
   }
+
   const fuelPresetsRaw = getHomeFuelPresets() || [...HOME_DEFAULT_FUEL_PRESETS];
   const fuelPresets = fuelPresetsRaw.includes('all') ? ['all'] : fuelPresetsRaw;
   /**
@@ -5699,6 +5798,7 @@ function buildHomeEnrichedVisibleRows(searchNorm) {
     const st = homeRowStats(series, meta.key, meta.sym, meta.dec, row.countryId);
     const usdSort = homeLatestUsdForSort(series, meta.key, meta.sym, row.countryId);
     const pctSort = homePctForPeriod(st, getHomePeriodKey());
+    const freshness = homeFreshness(st);
     return {
       row,
       originalIndex,
@@ -5710,6 +5810,8 @@ function buildHomeEnrichedVisibleRows(searchNorm) {
       displayLabel,
       priceKey: meta.key,
       preset: resolvedPreset,
+      freshness,
+      isSubsidized: isSubsidizedCountry(row.countryId, resolvedPreset),
     };
   });
   enriched = enriched.filter((e) => homeRowHasUsdSpot(e.st));
@@ -5717,6 +5819,7 @@ function buildHomeEnrichedVisibleRows(searchNorm) {
   enriched = enriched.filter((e) => homeFuelPresetAllowedForRow(e.row, e.preset));
   enriched = enriched.filter((e) => homePetrolTabAllowed(e.row, e.preset, homeFilterSeries(e.row, caches)));
   enriched = enriched.filter((e) => e.preset !== 'entry' || !homeEntryExcludedPriceKey(e.priceKey));
+
   if ((fuelPresets.length === 1 && fuelPresets[0] === 'all') || fuelPresets.length > 1) {
     const seen = new Set();
     enriched = enriched.filter((e) => {
@@ -6007,7 +6110,10 @@ function renderHomeSearchFilteredList() {
 
     const right = document.createElement('div');
     right.className = 'app-home-search-suggest-value';
-    right.textContent = e.st && e.st.spot != null ? String(e.st.spot) : '—';
+    const priceText = e.st && e.st.spot != null ? String(e.st.spot) : '—';
+    right.appendChild(document.createTextNode(priceText));
+    const f = e.freshness || homeFreshness(e.st);
+    appendFreshnessTo(right, f);
 
     btn.appendChild(left);
     btn.appendChild(right);
@@ -6476,12 +6582,25 @@ function homeBuildNearYouCardRow(e) {
   textWrap.appendChild(homeBuildRegionLabelEl(country, region, e.preset));
   left.appendChild(flagEl);
   left.appendChild(textWrap);
+  if (e.isSubsidized || isSubsidizedCountry(e.row && e.row.countryId, e.preset)) {
+    const subEl = document.createElement('span');
+    subEl.className = 'ppx-subsidized-badge ppx-subsidized-badge--compact';
+    subEl.textContent = 'subsidized';
+    subEl.title = 'Government subsidized — price not market-driven';
+    left.appendChild(subEl);
+  }
 
   const right = document.createElement('div');
   right.className = 'app-home-search-suggest-value';
   const priceSpan = document.createElement('span');
   priceSpan.className = 'app-home-near-you-price';
-  priceSpan.textContent = e.st && e.st.spot != null ? String(e.st.spot) : '—';
+  const priceText = e.st && e.st.spot != null ? String(e.st.spot) : '—';
+  const priceVal = document.createElement('span');
+  priceVal.className = 'ppx-price-val';
+  priceVal.textContent = priceText;
+  priceSpan.appendChild(priceVal);
+  const f = e.freshness || homeFreshness(e.st);
+  appendFreshnessTo(priceSpan, f);
   const pctWrap = document.createElement('span');
   pctWrap.className = 'app-home-near-you-pct';
   pctWrap.innerHTML = homePctCellHtml(homePctForPeriod(e.st, 'm'));
@@ -6897,11 +7016,24 @@ function homeBuildFuelTableRow(e, displayIdx, opts) {
   textWrap.className = 'app-home-search-suggest-text app-home-near-table-text';
   textWrap.appendChild(homeBuildRegionLabelEl(country, region, e.preset));
   wrap.appendChild(textWrap);
+  if (e.isSubsidized) {
+    const subEl = document.createElement('span');
+    subEl.className = 'ppx-subsidized-badge';
+    subEl.textContent = 'subsidized';
+    subEl.title = 'Government subsidized — price not market-driven';
+    wrap.appendChild(subEl);
+  }
   tdName.appendChild(wrap);
 
   const tdPrice = document.createElement('td');
   tdPrice.className = 'app-home-td app-home-td--price';
-  tdPrice.textContent = e.st && e.st.spot != null ? String(e.st.spot) : '—';
+  const priceText = e.st && e.st.spot != null ? String(e.st.spot) : '—';
+  const priceVal = document.createElement('span');
+  priceVal.className = 'ppx-price-val';
+  priceVal.textContent = priceText;
+  tdPrice.appendChild(priceVal);
+  const f = e.freshness || (e.st ? homeFreshness(e.st) : null);
+  appendFreshnessTo(tdPrice, f);
 
   const tdChg = document.createElement('td');
   tdChg.className = 'app-home-td app-home-td--chg';
@@ -6912,6 +7044,11 @@ function homeBuildFuelTableRow(e, displayIdx, opts) {
   tr.appendChild(tdPrice);
   tr.appendChild(tdChg);
   return tr;
+}
+
+/* Quick helper used by compare rows too if needed */
+function homeFreshnessForRow(e) {
+  return e && (e.freshness || (e.st ? homeFreshness(e.st) : null));
 }
 
 /**
@@ -7183,13 +7320,26 @@ function renderHomeSearchSuggestions() {
       );
       left.appendChild(flagEl);
       left.appendChild(textWrap);
+      if (e.isSubsidized || isSubsidizedCountry(e.row && e.row.countryId, e.preset)) {
+        const subEl = document.createElement('span');
+        subEl.className = 'ppx-subsidized-badge ppx-subsidized-badge--compact';
+        subEl.textContent = 'subsidized';
+        subEl.title = 'Government subsidized — price not market-driven';
+        left.appendChild(subEl);
+      }
 
       const right = document.createElement('div');
       right.className = 'app-home-search-suggest-value';
       if (valueKind === 'pct') {
         right.innerHTML = homePctCellHtml(homePctForPeriod(e.st, 'm'));
       } else {
-        right.textContent = e.st && e.st.spot != null ? String(e.st.spot) : '—';
+        const priceText = e.st && e.st.spot != null ? String(e.st.spot) : '—';
+        const priceVal = document.createElement('span');
+        priceVal.className = 'ppx-price-val';
+        priceVal.textContent = priceText;
+        right.appendChild(priceVal);
+        const f = e.freshness || homeFreshness(e.st);
+        appendFreshnessTo(right, f);
       }
 
       btn.appendChild(left);
@@ -7633,10 +7783,23 @@ async function renderAppHomeTbody() {
     }
     regionWrap.appendChild(flagEl);
     regionWrap.appendChild(homeBuildRegionLabelEl(country, region, item.preset));
+    if (item.isSubsidized || isSubsidizedCountry(row.countryId, item.preset)) {
+      const subEl = document.createElement('span');
+      subEl.className = 'ppx-subsidized-badge';
+      subEl.textContent = 'subsidized';
+      subEl.title = 'Government subsidized — price not market-driven';
+      regionWrap.appendChild(subEl);
+    }
     tdName.appendChild(regionWrap);
     const tdPrice = document.createElement('td');
     tdPrice.className = 'app-home-td app-home-td--price';
-    tdPrice.textContent = st.spot;
+    const priceText = st.spot != null ? String(st.spot) : '—';
+    const priceVal = document.createElement('span');
+    priceVal.className = 'ppx-price-val';
+    priceVal.textContent = priceText;
+    tdPrice.appendChild(priceVal);
+    const f = item.freshness || homeFreshness(st);
+    appendFreshnessTo(tdPrice, f);
     const tdChg = document.createElement('td');
     tdChg.className = 'app-home-td app-home-td--chg';
     tdChg.innerHTML = homePctCellHtml(homePctForPeriod(st, period));
@@ -8994,7 +9157,7 @@ function homeFilterSeries(row, c) {
 
 function homeRowStats(seriesAsc, priceKey, sym, dec, countryId) {
   if (!seriesAsc.length) {
-    return { spot: '—', w: null, m: null, mo3: null, ytd: null, y: null };
+    return { spot: '—', w: null, m: null, mo3: null, ytd: null, y: null, latestMs: NaN };
   }
   let latestVal = null;
   let latestMs = NaN;
@@ -9006,7 +9169,7 @@ function homeRowStats(seriesAsc, priceKey, sym, dec, countryId) {
     break;
   }
   if (!Number.isFinite(latestMs) || latestVal == null) {
-    return { spot: '—', w: null, m: null, mo3: null, ytd: null, y: null };
+    return { spot: '—', w: null, m: null, mo3: null, ytd: null, y: null, latestMs: NaN };
   }
   const wPast = homeFindValueAtOrBefore(seriesAsc, priceKey, latestMs - 7 * MS_PER_DAY);
   const mPast = homeFindValueAtOrBefore(seriesAsc, priceKey, latestMs - 30 * MS_PER_DAY);
@@ -9020,7 +9183,52 @@ function homeRowStats(seriesAsc, priceKey, sym, dec, countryId) {
     mo3: homePctChange(latestVal, mo3Past),
     ytd: homePctChange(latestVal, ytdPast),
     y: homePctChange(latestVal, yPast),
+    latestMs,
   };
+}
+
+/** Simple freshness for home table rows. Mirrors logic in compare-engine. */
+function homeFreshness(stOrMs, nowMs) {
+  const ms = (stOrMs && typeof stOrMs === 'object') ? stOrMs.latestMs : stOrMs;
+  if (!Number.isFinite(ms)) return { band: 'dead', days: null };
+  const now = Number.isFinite(nowMs) ? nowMs : Date.now();
+  const days = Math.max(0, Math.floor((now - ms) / 86400000));
+  if (days <= 7) return { band: 'fresh', days };
+  if (days <= 14) return { band: 'warn', days };
+  return { band: 'stale', days };
+}
+
+/** Append a polished freshness indicator span to a price container element. */
+function appendFreshnessTo(el, f) {
+  if (!el || !f || !f.band || f.band === 'dead' || !Number.isFinite(f.days)) return;
+  const span = document.createElement('span');
+  span.className = 'ppx-freshness ppx-freshness--' + f.band;
+  const label = f.days === 0 ? 'today' : f.days + 'd';
+  span.textContent = ' ' + label;
+  el.appendChild(span);
+}
+
+/** Known heavily government-subsidized markets (very low prices not reflective of market rates).
+ * Special case: Malaysia's BUDI95 (preset 'my_budi95') is also subsidized.
+ * Used for badges in tables, compare, and detail sheets.
+ */
+const SUBSIDIZED_IDS = new Set([
+  96,   // Brunei
+  414,  // Kuwait
+  682,  // Saudi Arabia
+  634,  // Qatar
+  784,  // United Arab Emirates
+  48,   // Bahrain
+  512,  // Oman
+  364,  // Iran (tiered/subsidized)
+  862,  // Venezuela
+]);
+
+function isSubsidizedCountry(countryId, preset) {
+  const id = +countryId;
+  if (SUBSIDIZED_IDS.has(id)) return true;
+  if (id === 458 && preset === 'my_budi95') return true;
+  return false;
 }
 
 /** Rows with no sheet price or no USD conversion show em dash — omit them from the table. */
@@ -9836,6 +10044,7 @@ function homeResolveCompareSide(locationId, fuelPreset) {
     currencySym: meta.sym,
     decimals: meta.dec,
     updatedMs: latestMs,
+    isSubsidized: isSubsidizedCountry(row.countryId) || (+row.countryId === 458 && resolvedPreset === 'my_budi95'),
     preset: resolvedPreset,
     fuelLabel: fuelLabel,
     kind: homeCompareLocationKind(row),

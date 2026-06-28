@@ -560,13 +560,34 @@
       return 'Pick markets to compare';
     }
     if (comps.length === 1) {
-      return comps[0].spotFormatted;
+      var c = comps[0];
+      var txt = c.spotFormatted;
+      if (c.updatedMs) {
+        var f = (typeof homeFreshness === 'function') ? homeFreshness(c.updatedMs) : null;
+        if (f && f.band && f.band !== 'dead' && Number.isFinite(f.days)) {
+          var label = f.days === 0 ? 'today' : f.days + 'd';
+          txt += ' <span class="ppx-freshness ppx-freshness--' + f.band + '"> ' + label + '</span>';
+        }
+      }
+      if (c.isSubsidized) {
+        txt += ' <span class="ppx-subsidized-badge ppx-subsidized-badge--compact">subsidized</span>';
+      }
+      return txt;
     }
-    return (
-      comps.map(function (c) {
-        return c.spotFormatted;
-      }).join(' vs ') + ' <span class="ppx-compare-rate-dot" aria-hidden="true"></span>'
-    );
+    return comps.map(function (c) {
+      var txt = c.spotFormatted;
+      if (c.updatedMs) {
+        var f = (typeof homeFreshness === 'function') ? homeFreshness(c.updatedMs) : null;
+        if (f && f.band && f.band !== 'dead' && Number.isFinite(f.days)) {
+          var label = f.days === 0 ? 'today' : f.days + 'd';
+          txt += ' <span class="ppx-freshness ppx-freshness--' + f.band + '"> ' + label + '</span>';
+        }
+      }
+      if (c.isSubsidized) {
+        txt += ' <span class="ppx-subsidized-badge ppx-subsidized-badge--compact">subsidized</span>';
+      }
+      return txt;
+    }).join(' vs ') + ' <span class="ppx-compare-rate-dot" aria-hidden="true"></span>';
   }
 
   function flagIso2ForSide(side) {

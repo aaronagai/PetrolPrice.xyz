@@ -3330,6 +3330,67 @@
       text-align: right;
       padding-right: 6px;
     }
+
+    /* Freshness meta next to prices (e.g. "3d", "today").
+       Per DESIGN.md: muted, small meta text, data-first. No decorative dot. */
+    .ppx-freshness {
+      font-size: 0.68em;
+      margin-left: 4px;
+      color: var(--muted);
+      font-weight: 400;
+      white-space: nowrap;
+      vertical-align: 0.1em;
+      letter-spacing: 0.01em;
+    }
+    /* In cards/highlights, make age meta a bit more prominent for decisions */
+    .app-home-search-suggest-value .ppx-freshness {
+      font-size: 0.72em;
+      color: var(--muted);
+    }
+    .ppx-freshness--dead {
+      opacity: 0.5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .ppx-freshness {
+        color: var(--muted);
+      }
+      .ppx-freshness--dead {
+        opacity: 0.5;
+      }
+    }
+
+    /* Subsidized government flag — subtle meta per DESIGN.md (muted, small, data context) */
+    .ppx-subsidized-badge {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 0.68em;
+      line-height: 1;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--muted);
+      font-weight: 400;
+      vertical-align: 0.1em;
+      white-space: nowrap;
+    }
+    .ppx-subsidized-badge--compact {
+      margin-left: 4px;
+      padding: 0 3px;
+      font-size: 0.6em;
+      vertical-align: 0.15em;
+    }
+
+    /* High craft price display: value bold/tabular, meta small muted for age/subsidized context */
+    .ppx-price-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+    @media (prefers-color-scheme: dark) {
+      .ppx-subsidized-badge {
+        background: rgba(255, 255, 255, 0.08);
+      }
+    }
     .app-home-td--chg .app-dsh-pct{
       display: block;
       width: 100%;
@@ -3431,6 +3492,25 @@
         --ppx-dsh-fs-suggest: 0.875rem;
         --ppx-dsh-fs-suggest-sub: 0.75rem;
         --ppx-dsh-fs-suggest-val: 0.8125rem;
+      }
+      /* Collapse 1M% on mobile, keep price + freshness prominent */
+      .app-home-th--chg,
+      .app-home-td--chg {
+        display: none;
+      }
+      .app-home-td--price {
+        min-width: 5rem;
+      }
+      /* Mobile price-first: make value and meta stack or prominent */
+      .ppx-price-val {
+        font-size: 1em;
+        display: block;
+      }
+      .ppx-freshness {
+        display: block;
+        margin-left: 0;
+        font-size: 0.6em;
+        margin-top: 1px;
       }
       body.ppx-shell--home{
         --header-lockup-font-size: 0.875rem;
