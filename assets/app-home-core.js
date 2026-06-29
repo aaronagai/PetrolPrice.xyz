@@ -9313,27 +9313,57 @@ function appendFreshnessTo(el, f) {
   el.appendChild(span);
 }
 
-/** Known heavily government-subsidized markets (very low prices not reflective of market rates).
- * Special case: Malaysia's BUDI95 (preset 'my_budi95') is also subsidized.
- * Used for badges in tables, compare, and detail sheets.
- */
-const SUBSIDIZED_IDS = new Set([
-  96,   // Brunei
-  414,  // Kuwait
-  682,  // Saudi Arabia
-  634,  // Qatar
-  784,  // United Arab Emirates
-  48,   // Bahrain
-  512,  // Oman
-  364,  // Iran (tiered/subsidized)
-  862,  // Venezuela
-]);
+/** Per-country fuel presets with consumer subsidy (assets/fuel-subsidies.json; sync via scripts/sync-fuel-subsidies.mjs). */
+const FUEL_SUBSIDY_RULES = Object.freeze({
+  12: ['diesel', 'premium', 'regular'],
+  24: ['diesel', 'premium', 'regular'],
+  31: ['diesel', 'premium', 'regular'],
+  48: ['diesel', 'entry', 'premium', 'regular'],
+  64: ['diesel', 'entry'],
+  68: ['diesel', 'regular'],
+  96: ['diesel', 'premium', 'regular'],
+  120: ['diesel', 'premium', 'regular'],
+  170: ['diesel'],
+  192: ['diesel', 'premium', 'regular'],
+  218: ['diesel', 'regular'],
+  320: ['diesel', 'entry', 'premium'],
+  328: ['diesel', 'premium', 'regular'],
+  336: ['diesel', 'premium', 'regular'],
+  360: ['entry'],
+  364: ['entry', 'regular'],
+  368: ['diesel'],
+  414: ['diesel', 'entry', 'regular'],
+  434: ['diesel', 'premium', 'regular'],
+  462: ['diesel', 'entry'],
+  470: ['diesel', 'premium', 'regular'],
+  558: ['diesel', 'premium', 'regular'],
+  682: ['entry', 'regular'],
+  740: ['diesel', 'premium', 'regular'],
+  780: ['diesel', 'regular'],
+  788: ['diesel', 'premium', 'regular'],
+  795: ['diesel', 'entry', 'regular'],
+  818: ['diesel', 'premium', 'regular'],
+  862: ['diesel', 'premium', 'regular'],
+});
 
+/** Map dashboard/compare preset tokens to fuel_subsidies.csv `sheet_column` keys. */
+function normalizeSubsidyPreset(preset) {
+  const p = String(preset || '').trim();
+  if (p === 'mid') return 'regular';
+  if (p === 'premium_diesel') return 'diesel_plus';
+  if (p === 'premium_plus') return 'premium_2';
+  return p;
+}
+
+/** True when CSV marks this country + fuel preset as subsidised (consumer-facing cap/subsidy). */
 function isSubsidizedCountry(countryId, preset) {
   const id = +countryId;
-  if (SUBSIDIZED_IDS.has(id)) return true;
-  if (id === 458 && preset === 'my_budi95') return true;
-  return false;
+  if (!Number.isFinite(id) || id <= 0) return false;
+  const rules = FUEL_SUBSIDY_RULES[id];
+  if (!rules || !rules.length) return false;
+  const key = normalizeSubsidyPreset(preset);
+  if (!key) return false;
+  return rules.includes(key);
 }
 
 /** Rows with no sheet price or no USD conversion show em dash — omit them from the table. */
@@ -10149,7 +10179,7 @@ function homeResolveCompareSide(locationId, fuelPreset) {
     currencySym: meta.sym,
     decimals: meta.dec,
     updatedMs: latestMs,
-    isSubsidized: isSubsidizedCountry(row.countryId) || (+row.countryId === 458 && resolvedPreset === 'my_budi95'),
+    isSubsidized: isSubsidizedCountry(row.countryId, resolvedPreset),
     preset: resolvedPreset,
     fuelLabel: fuelLabel,
     kind: homeCompareLocationKind(row),

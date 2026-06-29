@@ -1,0 +1,139 @@
+{
+  "generated_from": "fuel_subsidies.csv",
+  "generated_at": "2026-06-29",
+  "rules": {
+    "12": [
+      "diesel",
+      "premium",
+      "regular"
+    ],
+    "24": [
+      "diesel",
+      "premium",
+      "regular"
+    ],
+    "31": [
+      "diesel",
+      "premium",
+      "regular"
+    ],
+    "48": [
+      "diesel",
+      "entry",
+      "premium",
+      "regular"
+    ],
+    "64": [
+      "diesel",
+      "entry"
+    ],
+    "68": [
+      "diesel",
+      "regular"
+    ],
+    "96": [
+      "diesel",
+      "premium",
+      "regular"
+    ],
+    "120": [
+      "diesel",
+      "premium",
+      "regular"
+    ],
+    "170": [
+      "diesel"
+    ],
+    "192": [
+      "diesel",
+      "premium",
+      "regular"
+    ],
+    "218": [
+      "diesel",
+      "regular"
+    ],
+    "320": [
+      "diesel",
+      "entry",
+      "premium"
+    ],
+    "328": [
+      "diesel",
+      "premium",
+      "regular"
+    ],
+    "336": [
+      "diesel",
+      "premium",
+      "regular"
+    ],
+    "360": [
+      "entry"
+    ],
+    "364": [
+      "entry",
+      "regular"
+    ],
+    "368": [
+      "diesel"
+    ],
+    "414": [
+      "diesel",
+      "entry",
+      "regular"
+    ],
+    "434": [
+      "diesel",
+      "premium",
+      "regular"
+    ],
+    "462": [
+      "diesel",
+      "entry"
+    ],
+    "470": [
+      "diesel",
+      "premium",
+      "regular"
+    ],
+    "558": [
+      "diesel",
+      "premium",
+      "regular"
+    ],
+    "682": [
+      "entry",
+      "regular"
+    ],
+    "740": [
+      "diesel",
+      "premium",
+      "regular"
+    ],
+    "780": [
+      "diesel",
+      "regular"
+    ],
+    "788": [
+      "diesel",
+      "premium",
+      "regular"
+    ],
+    "795": [
+      "diesel",
+      "entry",
+      "regular"
+    ],
+    "818": [
+      "diesel",
+      "premium",
+      "regular"
+    ],
+    "862": [
+      "diesel",
+      "premium",
+      "regular"
+    ]
+  }
+}
