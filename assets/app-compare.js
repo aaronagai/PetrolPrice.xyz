@@ -94,6 +94,70 @@
       } catch (_) {}
       _compareChart = null;
     }
+    var wrapEl = document.querySelector('.ppx-compare-history-chart-wrap');
+    if (wrapEl) wrapEl.classList.remove('is-drawing');
+  }
+
+  var _compareHistoryClosing = false;
+  var _compareHistoryCloseT = 0;
+
+  function comparePrefersReducedMotion() {
+    try {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function showCompareHistorySection(section) {
+    if (!section) return;
+    if (_compareHistoryCloseT) {
+      clearTimeout(_compareHistoryCloseT);
+      _compareHistoryCloseT = 0;
+    }
+    _compareHistoryClosing = false;
+    section.classList.remove('is-closing');
+    section.hidden = false;
+    if (comparePrefersReducedMotion()) {
+      section.classList.add('is-shown');
+      return;
+    }
+    section.classList.remove('is-shown');
+    void section.offsetWidth;
+    section.classList.add('is-shown');
+  }
+
+  function hideCompareHistorySection(section) {
+    if (!section || section.hidden) return;
+    if (_compareHistoryClosing) return;
+    section.classList.remove('is-shown');
+    if (comparePrefersReducedMotion()) {
+      section.hidden = true;
+      section.classList.remove('is-closing');
+      return;
+    }
+    _compareHistoryClosing = true;
+    section.classList.add('is-closing');
+    var finish = function () {
+      _compareHistoryClosing = false;
+      section.hidden = true;
+      section.classList.remove('is-closing');
+    };
+    var onEnd = function (ev) {
+      if (ev.target !== section) return;
+      if (ev.propertyName && ev.propertyName !== 'opacity' && ev.propertyName !== 'transform') return;
+      section.removeEventListener('transitionend', onEnd);
+      if (_compareHistoryCloseT) {
+        clearTimeout(_compareHistoryCloseT);
+        _compareHistoryCloseT = 0;
+      }
+      finish();
+    };
+    section.addEventListener('transitionend', onEnd);
+    _compareHistoryCloseT = window.setTimeout(function () {
+      section.removeEventListener('transitionend', onEnd);
+      finish();
+    }, 220);
   }
 
   // Chart.js index mode drops skipped (null y) points, so sparse merged series only
@@ -385,6 +449,12 @@
       }
     }
 
+    if (!comparePrefersReducedMotion()) {
+      chartOptions.animation = { duration: 280, easing: 'easeOutQuart' };
+    }
+    var wrapEl = canvas.closest('.ppx-compare-history-chart-wrap');
+    if (wrapEl) wrapEl.classList.add('is-drawing');
+
     _compareChart = new window.Chart(ctx, {
       type: 'line',
       data: { labels: merged.labels, datasets: datasets },
@@ -411,7 +481,8 @@
 
     var chosenCount = [_state.sideA, _state.sideB, _state.sideC].filter(Boolean).length;
     if (chosenCount < 2) {
-      section.hidden = true;
+      hideCompareHistorySection(section);
+      section.classList.remove('is-shown');
       if (emptyEl) emptyEl.hidden = true;
       destroyCompareChart();
       return;
@@ -419,7 +490,8 @@
 
     var b = bridge();
     if (!b || typeof b.historyUsdForSide !== 'function') {
-      section.hidden = true;
+      hideCompareHistorySection(section);
+      section.classList.remove('is-shown');
       destroyCompareChart();
       return;
     }
@@ -430,7 +502,7 @@
     var merged = mergeCompareHistories(histA, histB, histC);
     var hasData = compareHistoryHasFinite(merged.dataA) || compareHistoryHasFinite(merged.dataB) || compareHistoryHasFinite(merged.dataC);
 
-    section.hidden = false;
+    showCompareHistorySection(section);
     if (!hasData) {
       if (wrapEl) wrapEl.hidden = true;
       if (emptyEl) {
@@ -570,7 +642,7 @@
         }
       }
       if (c.isSubsidized) {
-        txt += ' <span class="ppx-subsidized-badge ppx-subsidized-badge--compact">subsidized</span>';
+        txt += ' ' + (typeof homeSubsidizedBadgeHtml === 'function' ? homeSubsidizedBadgeHtml(true) : '<span class="ppx-subsidized-badge ppx-subsidized-badge--compact" tabindex="0" title="Government subsidised — price not market-driven" aria-label="Subsidised"><span class="ppx-subsidized-badge__surface" aria-hidden="true"><span class="ppx-subsidized-badge__letter">S</span><span class="ppx-subsidized-badge__label">Subsidised</span></span></span>');
       }
       return txt;
     }
@@ -584,7 +656,7 @@
         }
       }
       if (c.isSubsidized) {
-        txt += ' <span class="ppx-subsidized-badge ppx-subsidized-badge--compact">subsidized</span>';
+        txt += ' ' + (typeof homeSubsidizedBadgeHtml === 'function' ? homeSubsidizedBadgeHtml(true) : '<span class="ppx-subsidized-badge ppx-subsidized-badge--compact" tabindex="0" title="Government subsidised — price not market-driven" aria-label="Subsidised"><span class="ppx-subsidized-badge__surface" aria-hidden="true"><span class="ppx-subsidized-badge__letter">S</span><span class="ppx-subsidized-badge__label">Subsidised</span></span></span>');
       }
       return txt;
     }).join(' vs ') + ' <span class="ppx-compare-rate-dot" aria-hidden="true"></span>';

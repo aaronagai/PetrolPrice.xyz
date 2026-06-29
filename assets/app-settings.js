@@ -48,6 +48,7 @@ function initAppSettingsSheet(opts) {
       }
     } catch (_) {}
     syncToggle();
+    sheet.classList.remove('is-closing');
     sheet.hidden = false;
     sheet.setAttribute('aria-hidden', 'false');
     if (trigger) trigger.setAttribute('aria-expanded', 'true');
@@ -55,13 +56,29 @@ function initAppSettingsSheet(opts) {
   }
 
   function close() {
-    sheet.hidden = true;
-    sheet.setAttribute('aria-hidden', 'true');
-    if (trigger) trigger.setAttribute('aria-expanded', 'false');
-    syncBodyScroll();
-    try {
-      trigger?.focus();
-    } catch (_) {}
+    if (sheet.hidden || sheet.classList.contains('is-closing')) return;
+    const panel = sheet.querySelector('.app-home-bottom-sheet-panel');
+    const finalize = function () {
+      sheet.classList.remove('is-closing');
+      sheet.hidden = true;
+      sheet.setAttribute('aria-hidden', 'true');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      if (panel) {
+        panel.classList.remove('is-sheet-dragging');
+        panel.style.transition = '';
+        panel.style.transform = '';
+        panel.style.animation = '';
+      }
+      syncBodyScroll();
+      try {
+        trigger?.focus();
+      } catch (_) {}
+    };
+    if (typeof window.homeAnimateBottomSheetClose === 'function') {
+      window.homeAnimateBottomSheetClose(sheet, panel, finalize);
+    } else {
+      finalize();
+    }
   }
 
   if (trigger) {

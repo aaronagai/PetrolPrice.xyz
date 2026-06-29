@@ -469,6 +469,53 @@ body.ppx-shell.ppx-shell--compare {
   border: none;
   border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
   background: transparent;
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.ppx-compare-history.is-shown {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity var(--motion-duration-normal, 220ms) var(--motion-ease-out, cubic-bezier(0.32, 0.72, 0, 1)),
+    transform var(--motion-duration-normal, 220ms) var(--motion-ease-out, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+.ppx-compare-history.is-closing {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity var(--motion-duration-fast, 160ms) var(--motion-ease-in, cubic-bezier(0.4, 0, 1, 1)),
+    transform var(--motion-duration-fast, 160ms) var(--motion-ease-in, cubic-bezier(0.4, 0, 1, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ppx-compare-history,
+  .ppx-compare-history.is-shown,
+  .ppx-compare-history.is-closing {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.ppx-compare-history-chart-wrap.is-drawing canvas {
+  animation: ppx-compare-chart-draw 280ms var(--motion-ease-out, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+@keyframes ppx-compare-chart-draw {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ppx-compare-history-chart-wrap.is-drawing canvas {
+    animation: none;
+  }
 }
 
 .ppx-compare-history-head {

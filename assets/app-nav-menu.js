@@ -15,7 +15,7 @@ function initAppNavMenu() {
   if (!trigger || !overlay || !panel || !menu) return null;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const CLOSE_MS = 280;
+  const CLOSE_MS = 240;
 
   /** @type {'closed' | 'open' | 'closing'} */
   let state = 'closed';

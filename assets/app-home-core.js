@@ -1447,6 +1447,49 @@ function homeRowJobsForFuelPreset(row, preset) {
   return out;
 }
 
+function homePrefersReducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+/**
+ * Animate a bottom sheet closed via `.is-closing` + panel transitionend.
+ * @param {HTMLElement | null} sheet
+ * @param {HTMLElement | null} panel
+ * @param {() => void} finalize
+ */
+function homeAnimateBottomSheetClose(sheet, panel, finalize) {
+  if (!sheet || sheet.hidden) return;
+  if (sheet.classList.contains('is-closing')) return;
+
+  if (homePrefersReducedMotion() || !panel) {
+    finalize();
+    return;
+  }
+
+  sheet.classList.add('is-closing');
+  sheet.setAttribute('aria-hidden', 'true');
+  homeSheetsSyncBodyScroll();
+
+  let done = false;
+  const cleanup = function () {
+    if (done) return;
+    done = true;
+    panel.removeEventListener('transitionend', onEnd);
+    finalize();
+  };
+  const onEnd = function (ev) {
+    if (!ev || ev.target !== panel) return;
+    if (ev.propertyName && ev.propertyName !== 'transform' && ev.propertyName !== 'opacity') return;
+    cleanup();
+  };
+  panel.addEventListener('transitionend', onEnd);
+  setTimeout(cleanup, 420);
+}
+
 function homeSheetsSyncBodyScroll() {
   try {
     const fuelS = document.getElementById('app-home-fuel-sheet');
@@ -1473,23 +1516,41 @@ function homeSheetsSyncBodyScroll() {
 function homeCloseFuelSheetIfOpen() {
   const fuelS = document.getElementById('app-home-fuel-sheet');
   const fuelWrap = getHomeFuelSelectEl();
-  if (fuelS && !fuelS.hidden) {
+  if (!fuelS || fuelS.hidden) return;
+  const panel = fuelS.querySelector('.app-home-bottom-sheet-panel');
+  homeAnimateBottomSheetClose(fuelS, panel, function () {
+    fuelS.classList.remove('is-closing');
     fuelS.hidden = true;
     fuelS.setAttribute('aria-hidden', 'true');
     if (fuelWrap) fuelWrap.setAttribute('aria-expanded', 'false');
+    if (panel) {
+      panel.classList.remove('is-sheet-dragging');
+      panel.style.transition = '';
+      panel.style.transform = '';
+      panel.style.animation = '';
+    }
     homeSheetsSyncBodyScroll();
-  }
+  });
 }
 
 function homeClosePeriodSheetIfOpen() {
   const periodS = document.getElementById('app-home-period-sheet');
   const periodT = document.getElementById('app-home-period-trigger');
-  if (periodS && !periodS.hidden) {
+  if (!periodS || periodS.hidden) return;
+  const panel = periodS.querySelector('.app-home-bottom-sheet-panel');
+  homeAnimateBottomSheetClose(periodS, panel, function () {
+    periodS.classList.remove('is-closing');
     periodS.hidden = true;
     periodS.setAttribute('aria-hidden', 'true');
     if (periodT) periodT.setAttribute('aria-expanded', 'false');
+    if (panel) {
+      panel.classList.remove('is-sheet-dragging');
+      panel.style.transition = '';
+      panel.style.transform = '';
+      panel.style.animation = '';
+    }
     homeSheetsSyncBodyScroll();
-  }
+  });
 }
 
 function homeCloseCountrySheetIfOpen() {
@@ -4420,6 +4481,7 @@ function wireAppHomePeriodSelect() {
 
   function openMenu() {
     closeAllHomeBottomSheets('app-home-period-sheet');
+    sheet.classList.remove('is-closing');
     sheet.hidden = false;
     sheet.setAttribute('aria-hidden', 'false');
     trigger.setAttribute('aria-expanded', 'true');
@@ -4427,10 +4489,7 @@ function wireAppHomePeriodSelect() {
   }
 
   function closeMenu() {
-    sheet.hidden = true;
-    sheet.setAttribute('aria-hidden', 'true');
-    trigger.setAttribute('aria-expanded', 'false');
-    homeSheetsSyncBodyScroll();
+    homeClosePeriodSheetIfOpen();
   }
 
   function toggleMenu() {
@@ -5335,6 +5394,7 @@ function wireAppHomeFuelSelect() {
 
   function openMenu() {
     closeAllHomeBottomSheets('app-home-fuel-sheet');
+    sheet.classList.remove('is-closing');
     sheet.hidden = false;
     sheet.setAttribute('aria-hidden', 'false');
     wrap.setAttribute('aria-expanded', 'true');
@@ -5342,10 +5402,7 @@ function wireAppHomeFuelSelect() {
   }
 
   function closeMenu() {
-    sheet.hidden = true;
-    sheet.setAttribute('aria-hidden', 'true');
-    wrap.setAttribute('aria-expanded', 'false');
-    homeSheetsSyncBodyScroll();
+    homeCloseFuelSheetIfOpen();
   }
 
   syncFromStorage();
@@ -6103,6 +6160,8 @@ function renderHomeSearchFilteredList() {
       homeBuildRegionLabelEl(country, region, e.preset, {
         hideCheckmark: comparePickOpen,
         fuelLabel: fuelLabel || undefined,
+        subsidized: e.isSubsidized || isSubsidizedCountry(e.row && e.row.countryId, e.preset),
+        subsidizedCompact: true,
       }),
     );
     left.appendChild(flagEl);
@@ -6204,15 +6263,25 @@ function hideHomeSearchSuggestions() {
   };
 
   if (sheet && !sheet.hidden && !sheet.classList.contains('is-closing')) {
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!prefersReducedMotion) {
+    if (!homePrefersReducedMotion() && panel) {
       sheet.classList.add('is-closing');
       sheet.setAttribute('aria-hidden', 'true');
       homeSheetsSyncBodyScroll();
-      window.setTimeout(finalize, 200);
+
+      let done = false;
+      const cleanup = function () {
+        if (done) return;
+        done = true;
+        panel.removeEventListener('transitionend', onEnd);
+        finalize();
+      };
+      const onEnd = function (ev) {
+        if (!ev || ev.target !== panel) return;
+        if (ev.propertyName && ev.propertyName !== 'transform' && ev.propertyName !== 'opacity') return;
+        cleanup();
+      };
+      panel.addEventListener('transitionend', onEnd);
+      setTimeout(cleanup, 420);
       return;
     }
   }
@@ -6261,6 +6330,7 @@ function showHomeSearchSuggestions() {
     window.__ppxSyncSafariViewport();
   }
   sheet.hidden = false;
+  sheet.classList.remove('is-closing');
   sheet.setAttribute('aria-hidden', 'false');
   if (panel) {
     ppxWireSearchPullSheetInsetLayout(panel, sheet);
@@ -6579,16 +6649,14 @@ function homeBuildNearYouCardRow(e) {
   }
   const textWrap = document.createElement('div');
   textWrap.className = 'app-home-search-suggest-text';
-  textWrap.appendChild(homeBuildRegionLabelEl(country, region, e.preset));
+  textWrap.appendChild(
+    homeBuildRegionLabelEl(country, region, e.preset, {
+      subsidized: e.isSubsidized || isSubsidizedCountry(e.row && e.row.countryId, e.preset),
+      subsidizedCompact: true,
+    }),
+  );
   left.appendChild(flagEl);
   left.appendChild(textWrap);
-  if (e.isSubsidized || isSubsidizedCountry(e.row && e.row.countryId, e.preset)) {
-    const subEl = document.createElement('span');
-    subEl.className = 'ppx-subsidized-badge ppx-subsidized-badge--compact';
-    subEl.textContent = 'subsidized';
-    subEl.title = 'Government subsidized — price not market-driven';
-    left.appendChild(subEl);
-  }
 
   const right = document.createElement('div');
   right.className = 'app-home-search-suggest-value';
@@ -7014,15 +7082,12 @@ function homeBuildFuelTableRow(e, displayIdx, opts) {
   wrap.appendChild(flagEl);
   const textWrap = document.createElement('div');
   textWrap.className = 'app-home-search-suggest-text app-home-near-table-text';
-  textWrap.appendChild(homeBuildRegionLabelEl(country, region, e.preset));
+  textWrap.appendChild(
+    homeBuildRegionLabelEl(country, region, e.preset, {
+      subsidized: e.isSubsidized,
+    }),
+  );
   wrap.appendChild(textWrap);
-  if (e.isSubsidized) {
-    const subEl = document.createElement('span');
-    subEl.className = 'ppx-subsidized-badge';
-    subEl.textContent = 'subsidized';
-    subEl.title = 'Government subsidized — price not market-driven';
-    wrap.appendChild(subEl);
-  }
   tdName.appendChild(wrap);
 
   const tdPrice = document.createElement('td');
@@ -7316,17 +7381,12 @@ function renderHomeSearchSuggestions() {
         homeBuildRegionLabelEl(country, region, e.preset, {
           hideCheckmark: showFuelSubline,
           fuelLabel: fuelLabel || undefined,
+          subsidized: e.isSubsidized || isSubsidizedCountry(e.row && e.row.countryId, e.preset),
+          subsidizedCompact: true,
         }),
       );
       left.appendChild(flagEl);
       left.appendChild(textWrap);
-      if (e.isSubsidized || isSubsidizedCountry(e.row && e.row.countryId, e.preset)) {
-        const subEl = document.createElement('span');
-        subEl.className = 'ppx-subsidized-badge ppx-subsidized-badge--compact';
-        subEl.textContent = 'subsidized';
-        subEl.title = 'Government subsidized — price not market-driven';
-        left.appendChild(subEl);
-      }
 
       const right = document.createElement('div');
       right.className = 'app-home-search-suggest-value';
@@ -7782,14 +7842,11 @@ async function renderAppHomeTbody() {
       flagEl.dataset.countryId = String(row.countryId != null ? row.countryId : '');
     }
     regionWrap.appendChild(flagEl);
-    regionWrap.appendChild(homeBuildRegionLabelEl(country, region, item.preset));
-    if (item.isSubsidized || isSubsidizedCountry(row.countryId, item.preset)) {
-      const subEl = document.createElement('span');
-      subEl.className = 'ppx-subsidized-badge';
-      subEl.textContent = 'subsidized';
-      subEl.title = 'Government subsidized — price not market-driven';
-      regionWrap.appendChild(subEl);
-    }
+    regionWrap.appendChild(
+      homeBuildRegionLabelEl(country, region, item.preset, {
+        subsidized: item.isSubsidized || isSubsidizedCountry(row.countryId, item.preset),
+      }),
+    );
     tdName.appendChild(regionWrap);
     const tdPrice = document.createElement('td');
     tdPrice.className = 'app-home-td app-home-td--price';
@@ -8728,6 +8785,47 @@ function homeFuelCheckmarkAlt(preset) {
   return HOME_FUEL_DISPLAY_LABELS[preset] || HOME_FUEL_STATUS_LABELS[preset] || String(preset);
 }
 
+/** Compact circle “S” — government-subsidised market (expands to pill on hover/focus). */
+function homeCreateSubsidizedBadgeEl() {
+  const el = document.createElement('span');
+  el.className = 'ppx-subsidized-badge';
+  el.tabIndex = 0;
+  el.title = 'Government subsidised — price not market-driven';
+  el.setAttribute('aria-label', 'Subsidised');
+
+  const surface = document.createElement('span');
+  surface.className = 'ppx-subsidized-badge__surface';
+  surface.setAttribute('aria-hidden', 'true');
+
+  const letter = document.createElement('span');
+  letter.className = 'ppx-subsidized-badge__letter';
+  letter.textContent = 'S';
+
+  const label = document.createElement('span');
+  label.className = 'ppx-subsidized-badge__label';
+  label.textContent = 'Subsidised';
+
+  surface.appendChild(letter);
+  surface.appendChild(label);
+  el.appendChild(surface);
+  return el;
+}
+
+function homeSubsidizedBadgeHtml(compact) {
+  const cls = compact
+    ? 'ppx-subsidized-badge ppx-subsidized-badge--compact'
+    : 'ppx-subsidized-badge';
+  return (
+    '<span class="' +
+    cls +
+    '" tabindex="0" title="Government subsidised — price not market-driven" aria-label="Subsidised">' +
+    '<span class="ppx-subsidized-badge__surface" aria-hidden="true">' +
+    '<span class="ppx-subsidized-badge__letter">S</span>' +
+    '<span class="ppx-subsidized-badge__label">Subsidised</span>' +
+    '</span></span>'
+  );
+}
+
 /** Coloured tier icon from `/assets/checkmarks/` (filter rows ~13px, region labels 15px). */
 function homeCreateFuelCheckmarkEl(preset, sizePx) {
   const ckSrc = homeFuelCheckmarkSrc(preset);
@@ -8836,6 +8934,11 @@ function homeBuildRegionLabelEl(country, region, preset, opts) {
   if (!hideCheckmark) {
     const ck = homeCreateFuelCheckmarkEl(preset, 15);
     if (ck) placeRow.appendChild(ck);
+  }
+  if (opts && opts.subsidized) {
+    const subEl = homeCreateSubsidizedBadgeEl();
+    if (opts.subsidizedCompact) subEl.classList.add('ppx-subsidized-badge--compact');
+    placeRow.appendChild(subEl);
   }
   wrap.appendChild(countryEl);
   wrap.appendChild(placeRow);
@@ -10397,6 +10500,7 @@ window.homeCloseDetailSheetIfOpen = homeCloseDetailSheetIfOpen;
 window.homeCloseSettingsSheetIfOpen = homeCloseSettingsSheetIfOpen;
 window.closeAllHomeBottomSheets = closeAllHomeBottomSheets;
 window.homeSheetsSyncBodyScroll = homeSheetsSyncBodyScroll;
+window.homeAnimateBottomSheetClose = homeAnimateBottomSheetClose;
 window.homeResetToDefaults = homeResetToDefaults;
 
 async function loadComparePage() {

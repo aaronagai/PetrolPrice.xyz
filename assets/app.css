@@ -64,6 +64,11 @@
       --border-live-selected: rgba(255, 106, 0, 0.78);
       --sg-stroke: rgba(32, 32, 32, 0.58);
       --sg-stroke-selected: rgba(255, 106, 0, 0.9);
+      --motion-duration-fast: 160ms;
+      --motion-duration-normal: 220ms;
+      --motion-duration-sheet: 300ms;
+      --motion-ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+      --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
     }
 
     @media (prefers-color-scheme: dark) {
@@ -841,6 +846,27 @@
       transform: translateY(0);
       transition-delay: 50ms;
     }
+    .app-nav-overlay.is-closing .app-nav-overlay-scrim{
+      opacity: 0;
+      transition: opacity var(--motion-duration-normal) var(--motion-ease-in);
+    }
+    .app-nav-overlay.is-closing .app-nav-overlay-panel{
+      opacity: 0;
+      transform: translateY(-4px);
+      transition:
+        opacity var(--motion-duration-normal) var(--motion-ease-in),
+        transform var(--motion-duration-normal) var(--motion-ease-in);
+    }
+    .app-nav-overlay.is-closing .app-nav-menu-item:nth-child(1){
+      opacity: 0;
+      transform: translateY(6px);
+      transition-delay: 50ms;
+    }
+    .app-nav-overlay.is-closing .app-nav-menu-item:nth-child(2){
+      opacity: 0;
+      transform: translateY(6px);
+      transition-delay: 0ms;
+    }
     .app-nav-icon-bar{
       transform-box: fill-box;
       transform-origin: center;
@@ -1007,13 +1033,20 @@
       -webkit-tap-highlight-color: transparent;
       opacity: 0;
       transform: translateY(6px);
-      transition: opacity 160ms ease, transform 160ms ease, background-color 160ms ease;
+      transition:
+        opacity var(--motion-duration-fast) var(--motion-ease-in),
+        transform var(--motion-duration-fast) var(--motion-ease-in),
+        background-color var(--motion-duration-fast) ease;
       pointer-events: none;
     }
     .app-home-scroll-top.is-visible{
       opacity: 1;
       transform: translateY(0);
       pointer-events: auto;
+      transition:
+        opacity var(--motion-duration-fast) var(--motion-ease-out),
+        transform var(--motion-duration-fast) var(--motion-ease-out),
+        background-color var(--motion-duration-fast) ease;
     }
     .app-home-scroll-top:hover{
       background: color-mix(in srgb, var(--line) 80%, var(--surface));
@@ -1055,6 +1088,12 @@
       .app-home-scroll-top svg{
         width: 20px;
         height: 20px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce){
+      .app-home-scroll-top,
+      .app-home-scroll-top.is-visible{
+        transition: none;
       }
     }
     .app-home .site-footer--home{
@@ -1519,7 +1558,7 @@
       white-space: nowrap;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
-      transition: color 0.2s ease;
+      transition: color var(--motion-duration-normal) var(--motion-ease-out);
     }
     .app-home-fuel-tab:hover{
       color: color-mix(in srgb, var(--text) 72%, var(--muted));
@@ -1811,6 +1850,56 @@
       }
       to{
         transform: translateY(0);
+      }
+    }
+    /* Fuel, period, settings sheet exit — slide down + fade (matches detail sheet). */
+    .app-home-fuel-sheet .app-home-bottom-sheet-backdrop,
+    .app-home-period-sheet .app-home-bottom-sheet-backdrop,
+    .app-settings-sheet .app-home-bottom-sheet-backdrop{
+      opacity: 1;
+      transition: opacity var(--motion-duration-fast) ease;
+    }
+    .app-home-fuel-sheet.is-closing .app-home-bottom-sheet-backdrop,
+    .app-home-period-sheet.is-closing .app-home-bottom-sheet-backdrop,
+    .app-settings-sheet.is-closing .app-home-bottom-sheet-backdrop{
+      opacity: 0;
+    }
+    .app-home-fuel-sheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging),
+    .app-home-period-sheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging),
+    .app-settings-sheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging){
+      transform: translateY(0);
+      opacity: 1;
+      will-change: transform, opacity;
+      transition:
+        transform var(--motion-duration-normal) var(--motion-ease-in),
+        opacity var(--motion-duration-fast) ease;
+    }
+    .app-home-fuel-sheet.is-closing,
+    .app-home-period-sheet.is-closing,
+    .app-settings-sheet.is-closing{
+      pointer-events: none;
+    }
+    .app-home-fuel-sheet.is-closing .app-home-bottom-sheet-panel,
+    .app-home-period-sheet.is-closing .app-home-bottom-sheet-panel,
+    .app-settings-sheet.is-closing .app-home-bottom-sheet-panel{
+      animation: none;
+      transform: translateY(24px);
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: reduce){
+      .app-home-fuel-sheet .app-home-bottom-sheet-backdrop,
+      .app-home-period-sheet .app-home-bottom-sheet-backdrop,
+      .app-settings-sheet .app-home-bottom-sheet-backdrop,
+      .app-home-fuel-sheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging),
+      .app-home-period-sheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging),
+      .app-settings-sheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging){
+        transition: none;
+      }
+      .app-home-fuel-sheet.is-closing .app-home-bottom-sheet-panel,
+      .app-home-period-sheet.is-closing .app-home-bottom-sheet-panel,
+      .app-settings-sheet.is-closing .app-home-bottom-sheet-panel{
+        transform: none;
+        opacity: 1;
       }
     }
     .app-home-bottom-sheet-handle{
@@ -2181,11 +2270,39 @@
     }
     .app-home-region-search-sheet-panel.app-home-bottom-sheet-panel:not(.is-sheet-dragging),
     .app-country-search-sheet-panel.app-home-bottom-sheet-panel:not(.is-sheet-dragging){
-      animation: app-home-sheet-in 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+      animation: app-home-sheet-in var(--motion-duration-sheet) var(--motion-ease-out);
+      transform: translateY(0);
+      opacity: 1;
+      will-change: transform, opacity;
+      transition:
+        transform var(--motion-duration-normal) var(--motion-ease-in),
+        opacity var(--motion-duration-fast) ease;
+    }
+    .app-home-region-search-sheet.is-closing,
+    .app-country-search-sheet.is-closing{
+      pointer-events: none;
+    }
+    .app-home-region-search-sheet.is-closing .app-home-region-search-sheet-panel,
+    .app-country-search-sheet.is-closing .app-country-search-sheet-panel{
+      animation: none;
+      transform: translateY(24px);
+      opacity: 0;
     }
     .app-home-region-search-sheet-panel.is-sheet-dragging,
     .app-country-search-sheet-panel.is-sheet-dragging{
       animation: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .app-home-region-search-sheet-panel.app-home-bottom-sheet-panel:not(.is-sheet-dragging),
+      .app-country-search-sheet-panel.app-home-bottom-sheet-panel:not(.is-sheet-dragging){
+        animation: none;
+        transition: none;
+      }
+      .app-home-region-search-sheet.is-closing .app-home-region-search-sheet-panel,
+      .app-country-search-sheet.is-closing .app-country-search-sheet-panel{
+        transform: none;
+        opacity: 1;
+      }
     }
     /* Search pull-ups: drag handle + pull-down-to-dismiss on chrome / scroll (at top). */
     .app-search-sheet-drag-handle{
@@ -3085,6 +3202,11 @@
       background: color-mix(in srgb, var(--muted) 35%, var(--surface));
       border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
     }
+    .app-home-table tbody tr.app-home-row{
+      transition:
+        transform 120ms var(--motion-ease-out),
+        background 120ms var(--motion-ease-out);
+    }
     .app-home-table tbody tr.app-home-row:hover,
     .app-home-table tbody tr.app-home-row:focus-visible{
       background: var(--menu-hover, rgba(0, 0, 0, 0.04));
@@ -3092,6 +3214,11 @@
     .app-home-table tbody tr.app-home-row.ppx-press{
       transform: scale(0.995);
       background: color-mix(in srgb, var(--text) 4%, transparent);
+    }
+    @media (prefers-reduced-motion: reduce){
+      .app-home-table tbody tr.app-home-row{
+        transition: none;
+      }
     }
     .app-home-table tbody tr.app-home-row.app-home-row--active{
       background: transparent;
@@ -3272,6 +3399,7 @@
       min-width: 0;
       flex-wrap: nowrap;
       align-self: flex-start;
+      overflow: visible;
     }
     .app-home-region-place{
       font-weight: 400;
@@ -3360,25 +3488,102 @@
       }
     }
 
-    /* Subsidized government flag — subtle meta per DESIGN.md (muted, small, data context) */
+    /* Subsidised “S” circle — expands to pill on hover/focus; muted meta per DESIGN.md */
     .ppx-subsidized-badge {
-      display: inline-block;
-      margin-left: 6px;
-      font-size: 0.68em;
-      line-height: 1;
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: rgba(0, 0, 0, 0.06);
-      color: var(--muted);
-      font-weight: 400;
-      vertical-align: 0.1em;
-      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      width: 14px;
+      height: 14px;
+      margin-left: 3px;
+      padding: 0;
+      border: none;
+      background: none;
+      vertical-align: middle;
+      user-select: none;
+      cursor: default;
+      position: relative;
+      outline: none;
     }
     .ppx-subsidized-badge--compact {
-      margin-left: 4px;
-      padding: 0 3px;
-      font-size: 0.6em;
-      vertical-align: 0.15em;
+      width: 12px;
+      height: 12px;
+      margin-left: 2px;
+    }
+    .ppx-subsidized-badge__surface {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      display: grid;
+      place-items: center;
+      width: max-content;
+      min-width: 14px;
+      max-width: 14px;
+      height: 14px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--muted) 50%, transparent);
+      background: color-mix(in srgb, var(--muted) 10%, transparent);
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      box-sizing: border-box;
+      transition:
+        max-width var(--motion-duration-normal) var(--motion-ease-out),
+        padding var(--motion-duration-normal) var(--motion-ease-out);
+    }
+    .ppx-subsidized-badge--compact .ppx-subsidized-badge__surface {
+      min-width: 12px;
+      max-width: 12px;
+      height: 12px;
+      font-size: 8px;
+    }
+    .ppx-subsidized-badge__letter,
+    .ppx-subsidized-badge__label {
+      grid-area: 1 / 1;
+      transition: opacity var(--motion-duration-fast) var(--motion-ease-out);
+    }
+    .ppx-subsidized-badge__label {
+      opacity: 0;
+      padding: 0 6px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .ppx-subsidized-badge:hover,
+      .ppx-subsidized-badge:focus-visible {
+        z-index: 3;
+      }
+      .ppx-subsidized-badge:hover .ppx-subsidized-badge__surface,
+      .ppx-subsidized-badge:focus-visible .ppx-subsidized-badge__surface {
+        max-width: 5.75rem;
+        padding: 0;
+      }
+      .ppx-subsidized-badge:hover .ppx-subsidized-badge__letter,
+      .ppx-subsidized-badge:focus-visible .ppx-subsidized-badge__letter {
+        opacity: 0;
+      }
+      .ppx-subsidized-badge:hover .ppx-subsidized-badge__label,
+      .ppx-subsidized-badge:focus-visible .ppx-subsidized-badge__label {
+        opacity: 1;
+      }
+      .ppx-subsidized-badge:focus-visible .ppx-subsidized-badge__surface {
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--orange) 45%, transparent);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ppx-subsidized-badge__surface,
+      .ppx-subsidized-badge__letter,
+      .ppx-subsidized-badge__label {
+        transition: none;
+      }
+    }
+    .app-home-region-place-row .ppx-subsidized-badge {
+      margin-left: 2px;
     }
 
     /* High craft price display: value bold/tabular, meta small muted for age/subsidized context */
@@ -3387,8 +3592,9 @@
       font-weight: 500;
     }
     @media (prefers-color-scheme: dark) {
-      .ppx-subsidized-badge {
-        background: rgba(255, 255, 255, 0.08);
+      .ppx-subsidized-badge__surface {
+        border-color: rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.06);
       }
     }
     .app-home-td--chg .app-dsh-pct{
