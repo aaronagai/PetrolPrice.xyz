@@ -3516,11 +3516,10 @@
       left: 0;
       top: 50%;
       transform: translateY(-50%);
-      display: grid;
-      place-items: center;
-      width: max-content;
-      min-width: 14px;
-      max-width: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
       height: 14px;
       padding: 0;
       border-radius: 999px;
@@ -3535,23 +3534,30 @@
       white-space: nowrap;
       box-sizing: border-box;
       transition:
+        width var(--motion-duration-normal) var(--motion-ease-out),
         max-width var(--motion-duration-normal) var(--motion-ease-out),
         padding var(--motion-duration-normal) var(--motion-ease-out);
     }
     .ppx-subsidized-badge--compact .ppx-subsidized-badge__surface {
-      min-width: 12px;
-      max-width: 12px;
+      width: 12px;
       height: 12px;
       font-size: 8px;
     }
-    .ppx-subsidized-badge__letter,
-    .ppx-subsidized-badge__label {
-      grid-area: 1 / 1;
-      transition: opacity var(--motion-duration-fast) var(--motion-ease-out);
+    .ppx-subsidized-badge__letter {
+      flex: 0 0 auto;
+      transition:
+        opacity var(--motion-duration-fast) var(--motion-ease-out),
+        max-width var(--motion-duration-fast) var(--motion-ease-out);
     }
     .ppx-subsidized-badge__label {
+      flex: 0 0 auto;
+      max-width: 0;
       opacity: 0;
-      padding: 0 6px;
+      overflow: hidden;
+      padding: 0;
+      transition:
+        opacity var(--motion-duration-fast) var(--motion-ease-out),
+        max-width var(--motion-duration-normal) var(--motion-ease-out);
     }
     @media (hover: hover) and (pointer: fine) {
       .ppx-subsidized-badge:hover,
@@ -3560,15 +3566,19 @@
       }
       .ppx-subsidized-badge:hover .ppx-subsidized-badge__surface,
       .ppx-subsidized-badge:focus-visible .ppx-subsidized-badge__surface {
+        width: auto;
         max-width: 5.75rem;
-        padding: 0;
+        padding: 0 6px;
       }
       .ppx-subsidized-badge:hover .ppx-subsidized-badge__letter,
       .ppx-subsidized-badge:focus-visible .ppx-subsidized-badge__letter {
+        max-width: 0;
         opacity: 0;
+        overflow: hidden;
       }
       .ppx-subsidized-badge:hover .ppx-subsidized-badge__label,
       .ppx-subsidized-badge:focus-visible .ppx-subsidized-badge__label {
+        max-width: 5rem;
         opacity: 1;
       }
       .ppx-subsidized-badge:focus-visible .ppx-subsidized-badge__surface {

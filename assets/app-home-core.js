@@ -5965,6 +5965,7 @@ function buildHomeCountryAllFuelEnrichedRows(countryId) {
       displayLabel,
       priceKey: meta.key,
       preset: resolvedPreset,
+      isSubsidized: isSubsidizedCountry(row.countryId, resolvedPreset),
     };
   });
   enriched = enriched.filter((e) => homeRowHasUsdSpot(e.st));
@@ -7084,7 +7085,8 @@ function homeBuildFuelTableRow(e, displayIdx, opts) {
   textWrap.className = 'app-home-search-suggest-text app-home-near-table-text';
   textWrap.appendChild(
     homeBuildRegionLabelEl(country, region, e.preset, {
-      subsidized: e.isSubsidized,
+      subsidized: e.isSubsidized || isSubsidizedCountry(e.row && e.row.countryId, e.preset),
+      subsidizedCompact: true,
     }),
   );
   wrap.appendChild(textWrap);
