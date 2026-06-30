@@ -335,6 +335,10 @@
     }
     .app-home-table-outer {
       margin: 0 var(--ppx-dsh-page-inset);
+    }
+    /* Reserve height only while loading (skeleton rows, aria-busy); once real
+       rows render, hug content so short geo lists don't leave a void. */
+    .app-home-table-outer:has(tbody[aria-busy="true"]) {
       min-height: var(--ppx-dsh-table-outer-min-h);
     }
     .app-home-table {

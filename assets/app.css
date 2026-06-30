@@ -2962,7 +2962,6 @@
     }
     .app-home-table-outer{
       margin: 0 var(--ppx-dsh-page-inset);
-      min-height: var(--ppx-dsh-table-outer-min-h);
       /* `overflow: hidden` breaks `position: sticky` on thead in many browsers */
       overflow: visible;
       max-width: 100%;
@@ -2971,6 +2970,12 @@
       background: transparent;
       box-shadow: none;
       box-sizing: border-box;
+    }
+    /* Height reserve is a skeleton/CLS guard only: hold it while the tbody is
+       loading (aria-busy, skeleton rows present), then let the table hug its
+       content so short geo lists (e.g. a single country) don't leave a void. */
+    .app-home-table-outer:has(tbody[aria-busy="true"]){
+      min-height: var(--ppx-dsh-table-outer-min-h);
     }
     /* "Near You" mini-table sits between the highlight carousel and the search bar.
        Reuses .app-home-table cell rules; this just scopes the heading + spacing
