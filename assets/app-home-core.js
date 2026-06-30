@@ -1290,8 +1290,20 @@ var _homeRegionSearchSheetOpen = false;
 const HOME_SEARCH_SUGGESTIONS_PER_SECTION = 6;
 /** Search-sheet Near You: domestic geo market first, then neighbors; cheap→dear within each. */
 const HOME_SEARCH_NEAR_YOU_MAX_ROWS = 24;
-/** Petrol Near You / Diesel Near You cards: geo neighbors/sub-markets, cheapest first. */
+/** Highlights carousel: geo neighbors/sub-markets per fuel tier, cheapest first. */
 const HOME_NEAR_YOU_ROW_COUNT = 3;
+/** Carousel slides: one Near You card per fuel tier (geo-based). */
+const HOME_HIGHLIGHT_NEAR_YOU_SLIDES = Object.freeze([
+  { preset: 'entry', cardId: 'app-home-card-near-entry', listId: 'app-home-card-near-entry-list' },
+  { preset: 'mid', cardId: 'app-home-card-near-regular', listId: 'app-home-card-near-regular-list' },
+  { preset: 'premium', cardId: 'app-home-card-near-premium', listId: 'app-home-card-near-premium-list' },
+  { preset: 'diesel', cardId: 'app-home-card-near-diesel', listId: 'app-home-card-near-diesel-list' },
+  {
+    preset: 'premium_diesel',
+    cardId: 'app-home-card-near-diesel-plus',
+    listId: 'app-home-card-near-diesel-plus-list',
+  },
+]);
 /** Wider "Near You" table section between the carousel and the search bar. */
 const HOME_NEAR_YOU_TABLE_ROW_COUNT = 8;
 var _homePullToRefreshBound = false;
@@ -6470,7 +6482,7 @@ function buildHomeNearYouRowsFromBase(getBaseRows, limit) {
  * Search-sheet Near You: every fuel grade for geo markets — domestic country first,
  * then neighbors on /home; on /compare picker, geo country only (no neighbors).
  * Within each country, cheapest fuel grade first.
- * Carousel Near You cards still use {@link buildHomeNearYouRows} (one grade per market).
+ * Carousel Near You cards use {@link buildHomeNearYouRowsForPreset} (one grade per market).
  */
 function buildHomeSearchNearYouRows(limit) {
   const cap =
@@ -6543,19 +6555,28 @@ function findHomeEnrichedRowByKey(rowKey) {
   return hit || null;
 }
 
-function buildHomeNearYouRows() {
-  return buildHomeNearYouRowsFromBase(buildAppMapSearchSuggestionEnrichedRows);
-}
-
-function buildHomeNearYouDieselRows() {
-  const preset = getHomeFuelPreset();
-  const fuel = preset === 'premium_diesel' ? 'premium_diesel' : 'diesel';
+function buildHomeNearYouRowsForPreset(preset) {
   return buildHomeNearYouRowsFromBase(function (norm) {
-    return buildAppMapSearchSuggestionEnrichedRows(norm, fuel);
+    return buildAppMapSearchSuggestionEnrichedRows(norm, preset);
   });
 }
 
-/** Wider country table between the carousel and the search bar — user's country, fuel grades for toolbar preset. */
+function homeHighlightNearYouTitle(preset) {
+  const label = homeDetailFuelLabel(preset) || preset;
+  return `${label} Near You`;
+}
+
+function ensureHomeCarouselDefaultScroll() {
+  if (_homeCarouselDefaultScrollDone) return;
+  const carousel = document.getElementById('app-home-cards-carousel');
+  const first = HOME_HIGHLIGHT_NEAR_YOU_SLIDES[0];
+  const firstSlide = first ? document.getElementById(first.cardId) : null;
+  if (!carousel || !firstSlide || firstSlide.hidden) return;
+  try {
+    carousel.scrollLeft = 0;
+  } catch (_) {}
+  _homeCarouselDefaultScrollDone = true;
+}
 function buildHomeNearYouTableRows() {
   const userCid =
     _homeGeoCountryId != null && Number.isFinite(+_homeGeoCountryId)
@@ -6748,15 +6769,73 @@ function buildHomeBiggestDroppersCarouselRows() {
     .slice(0, HOME_NEAR_YOU_ROW_COUNT);
 }
 
-function ensureHomeCarouselDefaultScroll() {
-  if (_homeCarouselDefaultScrollDone) return;
-  const carousel = document.getElementById('app-home-cards-carousel');
-  const petrol = document.getElementById('app-home-near-you');
-  if (!carousel || !petrol || petrol.hidden) return;
-  try {
-    carousel.scrollLeft = 0;
-  } catch (_) {}
-  _homeCarouselDefaultScrollDone = true;
+function renderHomeFuelNearYouSlide(spec) {
+  const card = document.getElementById(spec.cardId);
+  const listEl = document.getElementById(spec.listId);
+  if (!card || !listEl) return;
+
+  const title = homeHighlightNearYouTitle(spec.preset);
+  const titleEl = card.querySelector('.app-home-near-you-title');
+  if (titleEl) titleEl.textContent = title;
+  card.setAttribute('aria-label', title);
+
+  const countryIds = getHomeNearYouCountryIds();
+  if (!countryIds.length) {
+    if (!_homeGeoResolved && _homeGeoFetchPromise) {
+      card.hidden = false;
+      card.classList.add('app-home-near-you-card--loading');
+      homeFillNearYouCardSkeleton(listEl, HOME_NEAR_YOU_ROW_COUNT);
+      ensureHomeCarouselDefaultScroll();
+      return;
+    }
+    card.hidden = true;
+    card.classList.remove('app-home-near-you-card--loading');
+    homeReplaceNearYouList(listEl, []);
+    return;
+  }
+
+  if (!_homeDataCache) {
+    card.hidden = false;
+    card.classList.add('app-home-near-you-card--loading');
+    homeFillNearYouCardSkeleton(listEl, HOME_NEAR_YOU_ROW_COUNT);
+    ensureHomeCarouselDefaultScroll();
+    return;
+  }
+
+  const rows = buildHomeNearYouRowsForPreset(spec.preset);
+  card.classList.remove('app-home-near-you-card--loading');
+  if (!rows.length) {
+    card.hidden = true;
+    homeReplaceNearYouList(listEl, []);
+    return;
+  }
+
+  card.hidden = false;
+  listEl.removeAttribute('aria-busy');
+  homeReplaceNearYouList(
+    listEl,
+    rows.map(function (e) {
+      return homeBuildNearYouCardRow(e);
+    }),
+  );
+  ensureHomeCarouselDefaultScroll();
+}
+
+/* Each slide synchronously walks the full enriched-rows list and stamps DOM.
+   With memoization in place the per-slide cost dropped, but on Moto G the
+   five slides + visibility sync still combine into one ~30–60 ms task. Yield
+   between them so each slide is its own short task and we don't spike TBT
+   when the carousel renders inside the load-tracking window. */
+async function renderHomeNearYouCard() {
+  for (let i = 0; i < HOME_HIGHLIGHT_NEAR_YOU_SLIDES.length; i++) {
+    try {
+      renderHomeFuelNearYouSlide(HOME_HIGHLIGHT_NEAR_YOU_SLIDES[i]);
+    } catch (_) {}
+    await ppxYieldToMain();
+  }
+  try { renderHomeNearYouTable(); } catch (_) {}
+  await ppxYieldToMain();
+  try { syncHomeCardsCarouselVisibility(); } catch (_) {}
 }
 
 function syncHomeCardsCarouselVisibility() {
@@ -6793,250 +6872,6 @@ function scheduleHomeCarouselRender() {
       requestAnimationFrame(run);
     });
   }
-}
-
-function renderHomeNearYouSlide() {
-  const card = document.getElementById('app-home-near-you');
-  const listEl = document.getElementById('app-home-near-you-list');
-  if (!card || !listEl) return;
-
-  const countryIds = getHomeNearYouCountryIds();
-  if (!countryIds.length) {
-    if (!_homeGeoResolved && _homeGeoFetchPromise) {
-      card.hidden = false;
-      card.classList.add('app-home-near-you-card--loading');
-      homeFillNearYouCardSkeleton(listEl, HOME_NEAR_YOU_ROW_COUNT);
-      ensureHomeCarouselDefaultScroll();
-      return;
-    }
-    card.hidden = true;
-    card.classList.remove('app-home-near-you-card--loading');
-    homeReplaceNearYouList(listEl, []);
-    return;
-  }
-
-  if (!_homeDataCache) {
-    card.hidden = false;
-    card.classList.add('app-home-near-you-card--loading');
-    homeFillNearYouCardSkeleton(listEl, HOME_NEAR_YOU_ROW_COUNT);
-    ensureHomeCarouselDefaultScroll();
-    return;
-  }
-
-  const rows = buildHomeNearYouRows();
-  card.classList.remove('app-home-near-you-card--loading');
-  if (!rows.length) {
-    card.hidden = true;
-    homeReplaceNearYouList(listEl, []);
-    return;
-  }
-
-  card.hidden = false;
-  listEl.removeAttribute('aria-busy');
-  homeReplaceNearYouList(
-    listEl,
-    rows.map(function (e) {
-      return homeBuildNearYouCardRow(e);
-    }),
-  );
-  ensureHomeCarouselDefaultScroll();
-}
-
-function renderHomeDieselNearYouSlide() {
-  const card = document.getElementById('app-home-card-diesel-near-you');
-  const listEl = document.getElementById('app-home-card-diesel-near-you-list');
-  if (!card || !listEl) return;
-
-  const countryIds = getHomeNearYouCountryIds();
-  if (!countryIds.length) {
-    if (!_homeGeoResolved && _homeGeoFetchPromise) {
-      card.hidden = false;
-      card.classList.add('app-home-near-you-card--loading');
-      homeFillNearYouCardSkeleton(listEl, HOME_NEAR_YOU_ROW_COUNT);
-      return;
-    }
-    card.hidden = true;
-    card.classList.remove('app-home-near-you-card--loading');
-    homeReplaceNearYouList(listEl, []);
-    return;
-  }
-
-  if (!_homeDataCache) {
-    card.hidden = false;
-    card.classList.add('app-home-near-you-card--loading');
-    homeFillNearYouCardSkeleton(listEl, HOME_NEAR_YOU_ROW_COUNT);
-    return;
-  }
-
-  const rows = buildHomeNearYouDieselRows();
-  const dieselPreset = getHomeFuelPreset();
-  const titleEl = card.querySelector('.app-home-near-you-title');
-  if (titleEl) {
-    titleEl.textContent =
-      dieselPreset === 'premium_diesel' ? 'Diesel+ Near You' : 'Diesel Near You';
-  }
-  card.classList.remove('app-home-near-you-card--loading');
-  if (!rows.length) {
-    card.hidden = false;
-    const empty = document.createElement('div');
-    empty.className = 'app-home-search-suggest-empty';
-    empty.textContent =
-      dieselPreset === 'premium_diesel'
-        ? 'No Diesel+ prices near you'
-        : 'No diesel prices near you';
-    empty.setAttribute('role', 'status');
-    homeReplaceNearYouList(listEl, [empty]);
-    return;
-  }
-
-  card.hidden = false;
-  homeReplaceNearYouList(
-    listEl,
-    rows.map(function (e) {
-      return homeBuildNearYouCardRow(e);
-    }),
-  );
-}
-
-function renderHomeCheapestSlide() {
-  const card = document.getElementById('app-home-card-cheapest');
-  const listEl = document.getElementById('app-home-card-cheapest-list');
-  if (!card || !listEl) return;
-
-  if (!_homeDataCache) {
-    card.hidden = false;
-    card.classList.add('app-home-near-you-card--loading');
-    homeFillNearYouCardSkeleton(listEl, HOME_NEAR_YOU_ROW_COUNT);
-    return;
-  }
-
-  const rows = buildHomeCheapestCarouselRows();
-  card.classList.remove('app-home-near-you-card--loading');
-  if (!rows.length) {
-    card.hidden = true;
-    homeReplaceNearYouList(listEl, []);
-    return;
-  }
-
-  card.hidden = false;
-  listEl.removeAttribute('aria-busy');
-  homeReplaceNearYouList(
-    listEl,
-    rows.map(function (e) {
-      return homeBuildNearYouCardRow(e);
-    }),
-  );
-}
-
-function renderHomeMostExpensiveSlide() {
-  const card = document.getElementById('app-home-card-most-expensive');
-  const listEl = document.getElementById('app-home-card-most-expensive-list');
-  if (!card || !listEl) return;
-
-  if (!_homeDataCache) {
-    card.hidden = false;
-    card.classList.add('app-home-near-you-card--loading');
-    homeFillNearYouCardSkeleton(listEl, HOME_NEAR_YOU_ROW_COUNT);
-    return;
-  }
-
-  const rows = buildHomeMostExpensiveCarouselRows();
-  card.classList.remove('app-home-near-you-card--loading');
-  if (!rows.length) {
-    card.hidden = true;
-    homeReplaceNearYouList(listEl, []);
-    return;
-  }
-
-  card.hidden = false;
-  listEl.removeAttribute('aria-busy');
-  homeReplaceNearYouList(
-    listEl,
-    rows.map(function (e) {
-      return homeBuildNearYouCardRow(e);
-    }),
-  );
-}
-
-function renderHomeGainersSlide() {
-  const card = document.getElementById('app-home-card-gainers');
-  const listEl = document.getElementById('app-home-card-gainers-list');
-  if (!card || !listEl) return;
-
-  if (!_homeDataCache) {
-    card.hidden = false;
-    card.classList.add('app-home-near-you-card--loading');
-    homeFillNearYouCardSkeleton(listEl, HOME_NEAR_YOU_ROW_COUNT);
-    return;
-  }
-
-  const rows = buildHomeBiggestGainersCarouselRows();
-  card.classList.remove('app-home-near-you-card--loading');
-  if (!rows.length) {
-    card.hidden = true;
-    homeReplaceNearYouList(listEl, []);
-    return;
-  }
-
-  card.hidden = false;
-  homeReplaceNearYouList(
-    listEl,
-    rows.map(function (e) {
-      return homeBuildNearYouCardRow(e);
-    }),
-  );
-}
-
-function renderHomeDroppersSlide() {
-  const card = document.getElementById('app-home-card-droppers');
-  const listEl = document.getElementById('app-home-card-droppers-list');
-  if (!card || !listEl) return;
-
-  if (!_homeDataCache) {
-    card.hidden = false;
-    card.classList.add('app-home-near-you-card--loading');
-    homeFillNearYouCardSkeleton(listEl, HOME_NEAR_YOU_ROW_COUNT);
-    return;
-  }
-
-  const rows = buildHomeBiggestDroppersCarouselRows();
-  card.classList.remove('app-home-near-you-card--loading');
-  if (!rows.length) {
-    card.hidden = true;
-    homeReplaceNearYouList(listEl, []);
-    return;
-  }
-
-  card.hidden = false;
-  homeReplaceNearYouList(
-    listEl,
-    rows.map(function (e) {
-      return homeBuildNearYouCardRow(e);
-    }),
-  );
-}
-
-/* Each slide synchronously walks the full enriched-rows list and stamps DOM.
-   With memoization in place the per-slide cost dropped, but on Moto G the
-   five slides + visibility sync still combine into one ~30–60 ms task. Yield
-   between them so each slide is its own short task and we don't spike TBT
-   when the carousel renders inside the load-tracking window. */
-async function renderHomeNearYouCard() {
-  try { renderHomeNearYouSlide(); } catch (_) {}
-  await ppxYieldToMain();
-  try { renderHomeNearYouTable(); } catch (_) {}
-  await ppxYieldToMain();
-  try { renderHomeDieselNearYouSlide(); } catch (_) {}
-  await ppxYieldToMain();
-  try { renderHomeCheapestSlide(); } catch (_) {}
-  await ppxYieldToMain();
-  try { renderHomeMostExpensiveSlide(); } catch (_) {}
-  await ppxYieldToMain();
-  try { renderHomeGainersSlide(); } catch (_) {}
-  await ppxYieldToMain();
-  try { renderHomeDroppersSlide(); } catch (_) {}
-  await ppxYieldToMain();
-  try { syncHomeCardsCarouselVisibility(); } catch (_) {}
 }
 
 /**
