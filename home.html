@@ -242,8 +242,6 @@
       background: rgba(0, 0, 0, 0.06);
       box-sizing: border-box;
     }
-    #app-home-card-cheapest,
-    #app-home-card-most-expensive,
     #app-home-card-compare {
       min-height: calc(var(--ppx-dsh-carousel-reserved-h) - 16px);
     }
@@ -582,91 +580,68 @@
           aria-labelledby="app-home-highlights-heading"
         >
         <section
-          id="app-home-near-you"
+          id="app-home-card-near-entry"
           class="app-home-near-you-card app-home-cards-carousel-slide"
-          aria-label="Petrol near you"
+          aria-label="Entry near you"
         >
           <div class="app-home-near-you-head">
             <div class="app-home-near-you-title-wrap">
-              <h2 class="app-home-near-you-title">Petrol Near You</h2>
+              <h2 class="app-home-near-you-title">Entry Near You</h2>
             </div>
           </div>
-          <div id="app-home-near-you-list" class="app-home-near-you-list" role="list" aria-busy="true">
+          <div id="app-home-card-near-entry-list" class="app-home-near-you-list" role="list" aria-busy="true">
             <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
             <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
             <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
           </div>
         </section>
         <section
-          id="app-home-card-diesel-near-you"
+          id="app-home-card-near-regular"
           class="app-home-near-you-card app-home-cards-carousel-slide"
-          hidden
-          aria-label="Cheapest diesel near you"
+          aria-label="Regular near you"
+        >
+          <div class="app-home-near-you-head">
+            <div class="app-home-near-you-title-wrap">
+              <h2 class="app-home-near-you-title">Regular Near You</h2>
+            </div>
+          </div>
+          <div id="app-home-card-near-regular-list" class="app-home-near-you-list" role="list"></div>
+        </section>
+        <section
+          id="app-home-card-near-premium"
+          class="app-home-near-you-card app-home-cards-carousel-slide"
+          aria-label="Premium near you"
+        >
+          <div class="app-home-near-you-head">
+            <div class="app-home-near-you-title-wrap">
+              <h2 class="app-home-near-you-title">Premium Near You</h2>
+            </div>
+          </div>
+          <div id="app-home-card-near-premium-list" class="app-home-near-you-list" role="list"></div>
+        </section>
+        <section
+          id="app-home-card-near-diesel"
+          class="app-home-near-you-card app-home-cards-carousel-slide"
+          aria-label="Diesel near you"
         >
           <div class="app-home-near-you-head">
             <div class="app-home-near-you-title-wrap">
               <h2 class="app-home-near-you-title">Diesel Near You</h2>
             </div>
           </div>
-          <div id="app-home-card-diesel-near-you-list" class="app-home-near-you-list" role="list"></div>
+          <div id="app-home-card-near-diesel-list" class="app-home-near-you-list" role="list"></div>
         </section>
         <section
-          id="app-home-card-cheapest"
+          id="app-home-card-near-diesel-plus"
           class="app-home-near-you-card app-home-cards-carousel-slide"
-          aria-label="Cheapest markets globally"
+          aria-label="Diesel Plus near you"
         >
           <div class="app-home-near-you-head">
             <div class="app-home-near-you-title-wrap">
-              <h2 class="app-home-near-you-title">Cheapest Globally</h2>
+              <h2 class="app-home-near-you-title">Diesel+ Near You</h2>
             </div>
           </div>
-          <div id="app-home-card-cheapest-list" class="app-home-near-you-list" role="list" aria-busy="true">
-            <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
-            <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
-            <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
-          </div>
-        </section>
-        <section
-          id="app-home-card-most-expensive"
-          class="app-home-near-you-card app-home-cards-carousel-slide"
-          aria-label="Most expensive markets globally"
-        >
-          <div class="app-home-near-you-head">
-            <div class="app-home-near-you-title-wrap">
-              <h2 class="app-home-near-you-title">Most Expensive Globally</h2>
-            </div>
-          </div>
-          <div id="app-home-card-most-expensive-list" class="app-home-near-you-list" role="list" aria-busy="true">
-            <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
-            <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
-            <div class="app-home-near-you-skeleton" aria-hidden="true"></div>
-          </div>
-        </section>
-        <section
-          id="app-home-card-gainers"
-          class="app-home-near-you-card app-home-cards-carousel-slide"
-          hidden
-          aria-label="Biggest gainers, one month percent change"
-        >
-          <div class="app-home-near-you-head">
-            <div class="app-home-near-you-title-wrap">
-              <h2 class="app-home-near-you-title">Biggest Gainers(1M)</h2>
-            </div>
-          </div>
-          <div id="app-home-card-gainers-list" class="app-home-near-you-list" role="list"></div>
-        </section>
-        <section
-          id="app-home-card-droppers"
-          class="app-home-near-you-card app-home-cards-carousel-slide"
-          hidden
-          aria-label="Biggest droppers, one month percent change"
-        >
-          <div class="app-home-near-you-head">
-            <div class="app-home-near-you-title-wrap">
-              <h2 class="app-home-near-you-title">Biggest Droppers(1M)</h2>
-            </div>
-          </div>
-          <div id="app-home-card-droppers-list" class="app-home-near-you-list" role="list"></div>
+          <div id="app-home-card-near-diesel-plus-list" class="app-home-near-you-list" role="list"></div>
         </section>
         <section
           id="app-home-card-compare"

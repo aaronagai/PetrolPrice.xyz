@@ -1367,8 +1367,7 @@
       font-size: var(--ppx-dsh-fs-suggest-sub);
       font-weight: 500;
     }
-    #app-home-card-cheapest,
-    #app-home-card-most-expensive{
+    #app-home-card-compare{
       min-height: calc(var(--ppx-dsh-carousel-reserved-h) - 16px);
     }
     .app-home-near-you-skeleton{
