@@ -1846,6 +1846,23 @@ async function ensureMalaysiaRows() {
   return rows;
 }
 
+/** Euro 5 B7 is priced RM0.20/L above market B10/B15 diesel (Peninsular + East). */
+const MY_DIESEL_B7_PREMIUM_RM = 0.2;
+
+/** Add derived B7 columns; data.gov.my publishes market diesel only. */
+function enrichMalaysiaFuelRow(r) {
+  if (!r || typeof r !== 'object') return r;
+  const pen = asNumSheetCell(r.diesel);
+  if (pen != null) {
+    r.diesel_b7 = Math.round((pen + MY_DIESEL_B7_PREMIUM_RM) * 100) / 100;
+  }
+  const east = asNumSheetCell(r.diesel_eastmsia);
+  if (east != null) {
+    r.diesel_eastmsia_b7 = Math.round((east + MY_DIESEL_B7_PREMIUM_RM) * 100) / 100;
+  }
+  return r;
+}
+
 /** Parse data.gov.my fuel JSON (bundle or API) into Malaysia sheet rows. */
 function parseMalaysiaFuelJsonToRows(json) {
   const raw = Array.isArray(json)
@@ -1856,7 +1873,9 @@ function parseMalaysiaFuelJsonToRows(json) {
         ? json.results
         : [];
   return rowsWithinSheetPublishWindow(
-    raw.filter((r) => r && String(r.series_type || '').toLowerCase() === 'level'),
+    raw
+      .filter((r) => r && String(r.series_type || '').toLowerCase() === 'level')
+      .map(enrichMalaysiaFuelRow),
   );
 }
 

@@ -66,7 +66,7 @@ const US_GALLON_LITERS = 3.785411784;
  */
 const COUNTRIES = [
   { iso2: 'MY', name: 'Malaysia',          currency: 'MYR', source: 'my-fuel',
-    map: { RON95: ['ron95'], RON97: ['ron97'], diesel: ['diesel'] } },
+    map: { RON95: ['ron95'], RON97: ['ron97'], diesel: ['diesel'], diesel_plus: ['diesel_b7'], diesel_budi: ['diesel_budi'] } },
   { iso2: 'SG', name: 'Singapore',         currency: 'SGD', source: 'sheet', sheet: 'Singapore',
     map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
   { iso2: 'BN', name: 'Brunei',            currency: 'BND', source: 'sheet', sheet: 'Brunei',
@@ -851,12 +851,22 @@ function snapshotFromMyJson(country, json) {
         : [];
   const rows = raw
     .filter((r) => r && String(r.series_type || '').toLowerCase() === 'level')
-    .map((r) => ({
-      date: r.date,
-      ron95: r.ron95,
-      ron97: r.ron97,
-      diesel: r.diesel,
-    }));
+    .map((r) => {
+      const pen = r.diesel != null && Number.isFinite(+r.diesel) ? +r.diesel : null;
+      const east =
+        r.diesel_eastmsia != null && Number.isFinite(+r.diesel_eastmsia) ? +r.diesel_eastmsia : null;
+      const out = {
+        date: r.date,
+        ron95: r.ron95,
+        ron97: r.ron97,
+        diesel: r.diesel,
+        diesel_budi: r.diesel_budi,
+        diesel_eastmsia: r.diesel_eastmsia,
+      };
+      if (pen != null) out.diesel_b7 = Math.round((pen + 0.2) * 100) / 100;
+      if (east != null) out.diesel_eastmsia_b7 = Math.round((east + 0.2) * 100) / 100;
+      return out;
+    });
   return aggregateCountryRows(country, rows);
 }
 

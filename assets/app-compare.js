@@ -5,13 +5,14 @@
 (function () {
   'use strict';
 
-  var FUEL_KEYS = new Set(['entry', 'regular', 'premium', 'diesel', 'my_budi95', 'premium_diesel']);
+  var FUEL_KEYS = new Set(['entry', 'regular', 'premium', 'diesel', 'my_budi95', 'my_budiesel', 'premium_diesel']);
   var FUEL_LABELS = {
     entry: 'Entry',
     regular: 'Regular',
     premium: 'Premium',
     diesel: 'Diesel',
     my_budi95: 'BUDI95',
+    my_budiesel: 'BudiDiesel',
     premium_diesel: 'Premium Diesel',
   };
   var _wired = false;
