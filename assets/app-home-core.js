@@ -1344,6 +1344,7 @@ const HOME_DETAIL_FUEL_LABELS = Object.freeze({
   diesel: 'Diesel',
   premium_diesel: 'Diesel+',
   my_budi95: 'BUDI95',
+  my_budiesel: 'BudiDiesel',
 });
 
 function homeDetailFuelLabel(preset) {
@@ -1445,6 +1446,11 @@ function homeRowJobsForFuelPreset(row, preset) {
   if (preset === 'mid' && +row.countryId === 458) {
     out.push({ row, preset: 'mid' });
     out.push({ row, preset: 'my_budi95' });
+    return out;
+  }
+  if (preset === 'diesel' && +row.countryId === 458) {
+    out.push({ row, preset: 'diesel' });
+    out.push({ row, preset: 'my_budiesel' });
     return out;
   }
   if (preset === 'diesel') {
@@ -1956,7 +1962,7 @@ function homeDetailResolveFuelSpec(row, spec, key) {
   const fuels = spec && spec.fuels ? spec.fuels : [];
   const hit = fuels.find(function (f) { return f && f.key === k; });
   if (hit) return hit;
-  const presets = ['entry', 'mid', 'premium', 'diesel', 'premium_diesel', 'my_budi95'];
+  const presets = ['entry', 'mid', 'premium', 'diesel', 'premium_diesel', 'my_budi95', 'my_budiesel'];
   for (let i = 0; i < presets.length; i++) {
     const meta = homeFuelMetaForRow(row, presets[i]);
     if (!meta || meta.key !== k || meta.key === '__none__') continue;
@@ -2695,8 +2701,8 @@ function homeDetailHighlightSpec(row, seriesAsc) {
 
   if (cid === 458) {
     const isEast = row.myRegion === 'SabahSarawak';
-    const dieselKey = isEast ? 'diesel_eastmsia' : 'diesel';
-    const dieselLabel = homeDetailFuelLabel('diesel');
+    const marketDieselKey = isEast ? 'diesel_eastmsia' : 'diesel';
+    const b7Key = isEast ? 'diesel_eastmsia_b7' : 'diesel_b7';
     return {
       title: isEast ? 'East Malaysia' : 'West Malaysia',
       countryName: cname,
@@ -2704,13 +2710,17 @@ function homeDetailHighlightSpec(row, seriesAsc) {
         { label: homeDetailFuelLabel('my_budi95'), key: 'ron95_budi95', sym: 'MYR', dec: 2 },
         { label: homeDetailFuelLabel('mid'), key: 'ron95', sym: 'MYR', dec: 2 },
         { label: homeDetailFuelLabel('premium'), key: 'ron97', sym: 'MYR', dec: 2 },
-        { label: dieselLabel, key: dieselKey, sym: 'MYR', dec: 2 },
+        { label: homeDetailFuelLabel('my_budiesel'), key: 'diesel_budi', sym: 'MYR', dec: 2 },
+        { label: homeDetailFuelLabel('diesel'), key: marketDieselKey, sym: 'MYR', dec: 2 },
+        { label: homeDetailFuelLabel('premium_diesel'), key: b7Key, sym: 'MYR', dec: 2 },
       ],
       chartKeys: [
         { key: 'ron95_budi95', label: homeDetailFuelLabel('my_budi95'), color: '#9333ea' },
         { key: 'ron95', label: homeDetailFuelLabel('mid'), color: '#fbbf24' },
         { key: 'ron97', label: homeDetailFuelLabel('premium'), color: '#16a34a' },
-        { key: dieselKey, label: dieselLabel, color: cssVar('--chart-line-muted', '#111827') },
+        { key: 'diesel_budi', label: homeDetailFuelLabel('my_budiesel'), color: '#7c3aed' },
+        { key: marketDieselKey, label: homeDetailFuelLabel('diesel'), color: '#111827' },
+        { key: b7Key, label: homeDetailFuelLabel('premium_diesel'), color: '#4b5563' },
       ],
     };
   }
@@ -5846,7 +5856,10 @@ function buildHomeEnrichedVisibleRows(searchNorm) {
           const jobs = HOME_FUEL_PRESETS_ALL.filter((p) => homeFuelPresetAllowedForRow(row, p)).map(
             (p) => ({ row, preset: p })
           );
-          if (+row.countryId === 458) jobs.push({ row, preset: 'my_budi95' });
+          if (+row.countryId === 458) {
+            jobs.push({ row, preset: 'my_budi95' });
+            jobs.push({ row, preset: 'my_budiesel' });
+          }
           return jobs;
         })
       : list.flatMap((row) => {
@@ -5953,7 +5966,10 @@ function buildHomeCountryAllFuelEnrichedRows(countryId) {
     const jobs = HOME_FUEL_PRESETS_ALL.filter((p) => homeFuelPresetAllowedForRow(row, p)).map(
       (p) => ({ row, preset: p })
     );
-    if (cid === 458) jobs.push({ row, preset: 'my_budi95' });
+    if (cid === 458) {
+      jobs.push({ row, preset: 'my_budi95' });
+      jobs.push({ row, preset: 'my_budiesel' });
+    }
     return jobs;
   });
   let enriched = rowJobs.map((job, originalIndex) => {
@@ -6054,7 +6070,10 @@ function buildAppMapSearchSuggestionEnrichedRows(searchNorm, fuelPreset) {
             const jobs = HOME_FUEL_PRESETS_ALL.filter((p) => homeFuelPresetAllowedForRow(row, p)).map(
               (p) => ({ row, preset: p })
             );
-            if (+row.countryId === 458) jobs.push({ row, preset: 'my_budi95' });
+            if (+row.countryId === 458) {
+            jobs.push({ row, preset: 'my_budi95' });
+            jobs.push({ row, preset: 'my_budiesel' });
+          }
             return jobs;
           })
         : list.flatMap((row) => {
@@ -6384,6 +6403,7 @@ function getHomeSearchNearYouCountryIds() {
 
 function homeNearYouSubMarketKey(e) {
   if (e.preset === 'my_budi95') return '__my_budi95__';
+  if (e.preset === 'my_budiesel') return '__my_budiesel__';
   const tag = String(homeRowRegionTag(e.row) || '').trim();
   return tag || '__national__';
 }
@@ -7901,6 +7921,10 @@ function homeFuelMetaForRow(row, preset) {
   if (preset === 'my_budi95' && cidEarly === 458) {
     return { key: 'ron95_budi95', sym: 'MYR', dec: 2 };
   }
+  /** Malaysia BUDI Madani Diesel (`diesel_budi`) — nationwide subsidised tier beside market diesel. */
+  if (preset === 'my_budiesel' && cidEarly === 458) {
+    return { key: 'diesel_budi', sym: 'MYR', dec: 2 };
+  }
 
   let p = preset;
   if (p === 'regular') p = 'mid';
@@ -7913,6 +7937,13 @@ function homeFuelMetaForRow(row, preset) {
     if (cid === 360) return { key: 'premium_diesel', sym: 'IDR', dec: 0 };
     if (cid === 104) return { key: 'premium_diesel', sym: 'MMK', dec: 0 };
     if (cid === 704) return { key: 'diesel_euro2', sym: 'VND', dec: 0 };
+    if (cid === 458) {
+      return {
+        key: myEast ? 'diesel_eastmsia_b7' : 'diesel_b7',
+        sym: 'MYR',
+        dec: 2,
+      };
+    }
     if (cid === 344) return { key: '__none__', sym: 'HKD', dec: 2 };
     return { key: '__none__', sym: 'USD', dec: 2 };
   }
@@ -8287,6 +8318,7 @@ const HOME_FUEL_PRESET_TRY_ORDER = Object.freeze({
   diesel: ['diesel', 'mid', 'entry'],
   premium_diesel: ['premium_diesel'],
   my_budi95: ['my_budi95'],
+  my_budiesel: ['my_budiesel'],
 });
 
 function homeLastNumericInSeries(seriesAsc, priceKey) {
@@ -8368,6 +8400,9 @@ function homeBestFuelMetaForRow(row, preset, seriesAsc, strict) {
 var HOME_FUEL_TYPE_LABELS = {
   diesel: 'Diesel',
   diesel_eastmsia: 'Diesel',
+  diesel_budi: 'BudiDiesel',
+  diesel_b7: 'Diesel+',
+  diesel_eastmsia_b7: 'Diesel+',
   diesel_euro5: 'Diesel Euro 5',
   diesel_euro2: 'Diesel Euro 2',
   ron95: 'RON95',
@@ -8445,6 +8480,19 @@ function homeFuelTypeShortLabel(priceKey, countryId) {
       diesel: 'Diesel',
     };
     if (Object.prototype.hasOwnProperty.call(mx, k)) return mx[k];
+  }
+  if (cid === 458) {
+    const my = {
+      ron95: 'Regular',
+      ron97: 'Premium',
+      ron95_budi95: 'BUDI95',
+      diesel_budi: 'BudiDiesel',
+      diesel: 'Diesel',
+      diesel_eastmsia: 'Diesel',
+      diesel_b7: 'Diesel+',
+      diesel_eastmsia_b7: 'Diesel+',
+    };
+    if (Object.prototype.hasOwnProperty.call(my, k)) return my[k];
   }
   if (cid === 801) {
     const au = {
@@ -8608,6 +8656,7 @@ const HOME_FUEL_CHECKMARK_FILES = Object.freeze({
   diesel: 'diesel.svg',
   premium_diesel: 'diesel.svg',
   my_budi95: 'regular.svg',
+  my_budiesel: 'diesel.svg',
 });
 
 function homeFuelCheckmarkSrc(preset) {
@@ -9169,6 +9218,7 @@ const FUEL_SUBSIDY_RULES = Object.freeze({
   368: ['diesel'],
   414: ['diesel', 'entry', 'regular'],
   434: ['diesel', 'premium', 'regular'],
+  458: ['my_budi95', 'my_budiesel'],
   462: ['diesel', 'entry'],
   470: ['diesel', 'premium', 'regular'],
   558: ['diesel', 'premium', 'regular'],
@@ -9185,6 +9235,8 @@ const FUEL_SUBSIDY_RULES = Object.freeze({
 function normalizeSubsidyPreset(preset) {
   const p = String(preset || '').trim();
   if (p === 'mid') return 'regular';
+  if (p === 'my_budiesel') return 'diesel_budi';
+  if (p === 'my_budi95') return 'ron95_budi95';
   if (p === 'premium_diesel') return 'diesel_plus';
   if (p === 'premium_plus') return 'premium_2';
   return p;
@@ -10324,7 +10376,7 @@ function homeLocationIdFromRowKey(rowKey) {
 function homeCompareFuelPresetFromEnrichedPreset(preset) {
   const p = String(preset || '').trim();
   if (p === 'mid') return 'regular';
-  if (['entry', 'regular', 'premium', 'diesel', 'my_budi95', 'premium_diesel'].includes(p)) return p;
+  if (['entry', 'regular', 'premium', 'diesel', 'my_budi95', 'my_budiesel', 'premium_diesel'].includes(p)) return p;
   return 'regular';
 }
 
