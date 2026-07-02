@@ -2591,9 +2591,22 @@ function homeDetailRenderHiRows(rows) {
       .map(function (r, i) {
         const k = r.label || '—';
         const hasDelta = r.prevRaw != null && String(r.prevRaw).trim() !== '';
-        if (hasDelta) {
+        // Rows with a fuel key are clickable — selecting one drives the chart/header.
+        const selectable = r.fuelKey != null && String(r.fuelKey).trim() !== '';
+        let attrs = `class="hi-row${selectable ? ' hi-row--selectable' : ''}${r.selected ? ' is-selected' : ''}" data-hi-idx="${i}"`;
+        if (selectable) {
+          // Fuel keys and labels are controlled internal tokens (no user input).
+          attrs +=
+            ` data-hi-key="${String(r.fuelKey)}"` +
+            ' role="button" tabindex="0"' +
+            ` aria-pressed="${r.selected ? 'true' : 'false'}"` +
+            ` aria-label="Show ${String(r.label || '')} on the chart"`;
+        }
+        // Fuel rows always use the two-line price+delta layout (delta shows "—"
+        // when there's no prior value) so every fuel row has the same height.
+        if (hasDelta || selectable) {
           return (
-            `<div class="hi-row" data-hi-idx="${i}">` +
+            `<div ${attrs}>` +
             `<span class="hi-k">${k}</span>` +
             `<div class="hi-price-block">` +
             `<span class="hi-v"></span>` +
@@ -2602,7 +2615,7 @@ function homeDetailRenderHiRows(rows) {
           );
         }
         return (
-          `<div class="hi-row" data-hi-idx="${i}">` +
+          `<div ${attrs}>` +
           `<span class="hi-k">${k}</span>` +
           `<span class="hi-v hi-v--alone"></span>` +
           `</div>`
@@ -2617,6 +2630,11 @@ function homeDetailRenderHiRows(rows) {
   list.forEach(function (r, i) {
     const rowEl = el.querySelector(`.hi-row[data-hi-idx="${i}"]`);
     if (!rowEl) return;
+    // Keep the selected fuel highlighted even when the row structure is cached.
+    if (r.fuelKey != null && String(r.fuelKey).trim() !== '') {
+      rowEl.classList.toggle('is-selected', !!r.selected);
+      rowEl.setAttribute('aria-pressed', r.selected ? 'true' : 'false');
+    }
     const priceEl = rowEl.querySelector('.hi-v');
     const deltaEl = rowEl.querySelector('.hi-delta');
     const sym = r.sym;
@@ -2663,6 +2681,10 @@ function homeDetailRenderHiRows(rows) {
         diffFmt,
         { animate: animateHi && Number.isFinite(endDiff), durationMs: 300, fallback: '—' }
       );
+    } else if (deltaEl) {
+      // Fuel row with no prior value (e.g. BudiDiesel) — keep the delta slot so
+      // the row matches the height of the others.
+      deltaEl.textContent = '—';
     }
   });
 
@@ -2701,8 +2723,10 @@ function homeDetailHighlightSpec(row, seriesAsc) {
 
   if (cid === 458) {
     const isEast = row.myRegion === 'SabahSarawak';
-    const marketDieselKey = isEast ? 'diesel_eastmsia' : 'diesel';
-    const b7Key = isEast ? 'diesel_eastmsia_b7' : 'diesel_b7';
+    // Non-subsidised market diesel + Euro 5 B7 are nationwide (RM3.97 / RM4.17) —
+    // identical in Peninsular and Sabah & Sarawak, so both regions use the same keys.
+    const marketDieselKey = 'diesel';
+    const b7Key = 'diesel_b7';
     return {
       title: isEast ? 'East Malaysia' : 'West Malaysia',
       countryName: cname,
@@ -3897,6 +3921,7 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     homeDetailApplyChartDelta(chartDeltaEl, delta, { animate: true, animKey: animKey, from: from });
   }
   homeDetailSyncTimelineTabsUi();
+  const activeChartKey = displaySpec && displaySpec.key ? displaySpec.key : selectedKey;
   const hiRows = spec.fuels.map(function (f) {
     return {
       label: f.label,
@@ -3905,6 +3930,9 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
       countryId: row.countryId,
       priceRaw: rSel[f.key],
       prevRaw: rPrev ? rPrev[f.key] : null,
+      // Fuel key so the row is clickable — selecting it drives the chart/header.
+      fuelKey: f.key,
+      selected: activeChartKey != null && f.key === activeChartKey,
     };
   });
 
@@ -4138,6 +4166,39 @@ function wireAppHomeDetailSheet() {
       if (_homeDetailActiveRow && _homeDetailActiveSeriesAsc) {
         homeDetailPaintFromSeries(_homeDetailActiveRow, _homeDetailActiveSeriesAsc, _homeDetailRenderEpoch);
       }
+    });
+  }
+  // Clicking a fuel row in the overview list drives the chart + header to that fuel.
+  const hiLines = document.getElementById('app-home-detail-hi-lines');
+  if (hiLines) {
+    const selectFuelFromRow = function (rowEl) {
+      const key = rowEl && rowEl.getAttribute('data-hi-key');
+      if (!key) return;
+      if (_homeDetailSelectedPriceKey === key) return;
+      _homeDetailSelectedPriceKey = key;
+      if (_homeDetailActiveRow && _homeDetailActiveSeriesAsc) {
+        // Fresh epoch so the header price/delta re-animate to the new fuel
+        // (reusing the current epoch makes the number animation treat it as a no-op).
+        homeDetailPaintFromSeries(_homeDetailActiveRow, _homeDetailActiveSeriesAsc, ++_homeDetailRenderEpoch);
+        try {
+          if (chartCard) chartCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (_) {}
+      }
+    };
+    hiLines.addEventListener('click', function (ev) {
+      const rowEl = ev.target && ev.target.closest && ev.target.closest('.hi-row--selectable');
+      if (!rowEl) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      selectFuelFromRow(rowEl);
+    });
+    hiLines.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') return;
+      const rowEl = ev.target && ev.target.closest && ev.target.closest('.hi-row--selectable');
+      if (!rowEl) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      selectFuelFromRow(rowEl);
     });
   }
   document.addEventListener('keydown', function (ev) {
@@ -6709,8 +6770,6 @@ function homeBuildNearYouCardRow(e) {
   priceVal.className = 'ppx-price-val';
   priceVal.textContent = priceText;
   priceSpan.appendChild(priceVal);
-  const f = e.freshness || homeFreshness(e.st);
-  appendFreshnessTo(priceSpan, f);
   const pctWrap = document.createElement('span');
   pctWrap.className = 'app-home-near-you-pct';
   pctWrap.innerHTML = homePctCellHtml(homePctForPeriod(e.st, 'm'));
@@ -7847,9 +7906,7 @@ function homeGenericFuelMeta(cid, preset) {
 function homePriceMetaForRow(row) {
   const cid = +row.countryId;
   if (cid === 458) {
-    return row.myRegion === 'SabahSarawak'
-      ? { key: 'diesel_eastmsia', sym: 'MYR', dec: 2 }
-      : { key: 'ron95', sym: 'MYR', dec: 2 };
+    return { key: 'ron95', sym: 'MYR', dec: 2 };
   }
   if (cid === 702) return { key: 'ron95', sym: 'SGD', dec: 2 };
   if (cid === 156) return { key: 'ron95', sym: 'CNY', dec: 2 };
@@ -7930,7 +7987,6 @@ function homeFuelMetaForRow(row, preset) {
   if (p === 'regular') p = 'mid';
   if (!['mid', 'premium', 'entry', 'diesel', 'premium_diesel'].includes(p)) p = 'mid';
   const cid = +row.countryId;
-  const myEast = cid === 458 && row.myRegion === 'SabahSarawak';
 
   if (p === 'premium_diesel') {
     if (cid === 96) return { key: 'vpower_diesel', sym: 'BND', dec: 2 };
@@ -7938,18 +7994,17 @@ function homeFuelMetaForRow(row, preset) {
     if (cid === 104) return { key: 'premium_diesel', sym: 'MMK', dec: 0 };
     if (cid === 704) return { key: 'diesel_euro2', sym: 'VND', dec: 0 };
     if (cid === 458) {
-      return {
-        key: myEast ? 'diesel_eastmsia_b7' : 'diesel_b7',
-        sym: 'MYR',
-        dec: 2,
-      };
+      // Diesel+ (Euro 5 B7) is the nationwide non-subsidised price (RM4.17),
+      // identical in Peninsular and Sabah & Sarawak.
+      return { key: 'diesel_b7', sym: 'MYR', dec: 2 };
     }
     if (cid === 344) return { key: '__none__', sym: 'HKD', dec: 2 };
     return { key: '__none__', sym: 'USD', dec: 2 };
   }
 
   if (cid === 458) {
-    if (p === 'diesel') return { key: myEast ? 'diesel_eastmsia' : 'diesel', sym: 'MYR', dec: 2 };
+    // Non-subsidised market diesel is nationwide (RM3.97), same in both regions.
+    if (p === 'diesel') return { key: 'diesel', sym: 'MYR', dec: 2 };
     if (p === 'mid') return { key: 'ron95', sym: 'MYR', dec: 2 };
     if (p === 'premium') return { key: 'ron97', sym: 'MYR', dec: 2 };
     /* Entry = 87–92: MY national sheet has no RON92-class column; BUDI95 is exposed as a second row next to regular RON95 (`my_budi95`). */
@@ -9218,7 +9273,7 @@ const FUEL_SUBSIDY_RULES = Object.freeze({
   368: ['diesel'],
   414: ['diesel', 'entry', 'regular'],
   434: ['diesel', 'premium', 'regular'],
-  458: ['my_budi95', 'my_budiesel'],
+  458: ['diesel_budi', 'ron95_budi95'],
   462: ['diesel', 'entry'],
   470: ['diesel', 'premium', 'regular'],
   558: ['diesel', 'premium', 'regular'],

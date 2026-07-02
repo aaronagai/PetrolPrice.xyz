@@ -89,7 +89,61 @@ function tryServeStatic(req, res, pathname) {
   return false;
 }
 
-async function proxyApi(req, res, pathname, fullUrl) {
+function incomingHeadersToHeaders(incoming) {
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(incoming.headers)) {
+    if (value == null) continue;
+    if (Array.isArray(value)) {
+      for (const v of value) headers.append(key, v);
+    } else {
+      headers.set(key, value);
+    }
+  }
+  return headers;
+}
+
+async function readRequestBody(incoming) {
+  const method = incoming.method || 'GET';
+  if (method === 'GET' || method === 'HEAD') return undefined;
+  const chunks = [];
+  for await (const chunk of incoming) chunks.push(chunk);
+  const buf = Buffer.concat(chunks);
+  return buf.length ? buf : undefined;
+}
+
+/**
+ * Simulate Vercel edge geo headers locally so geo-driven endpoints
+ * (e.g. /api/v1/geo → "Near You" cards) behave like production.
+ * Override with DEV_GEO_COUNTRY=XX (or set it empty to disable).
+ */
+const DEV_GEO_COUNTRY =
+  process.env.DEV_GEO_COUNTRY === undefined ? 'MY' : process.env.DEV_GEO_COUNTRY;
+
+function applyDevGeoHeaders(headers) {
+  if (!DEV_GEO_COUNTRY) return;
+  if (!headers.has('x-vercel-ip-country')) {
+    headers.set('x-vercel-ip-country', DEV_GEO_COUNTRY);
+  }
+}
+
+/** Edge handlers expect a WHATWG Request (headers.get, etc.). */
+async function buildEdgeRequest(incoming, fullUrl) {
+  const method = incoming.method || 'GET';
+  const body = await readRequestBody(incoming);
+  const headers = incomingHeadersToHeaders(incoming);
+  applyDevGeoHeaders(headers);
+  const init = { method, headers };
+  if (body !== undefined) init.body = body;
+  return new Request(fullUrl, init);
+}
+
+async function proxyApi(incoming, res, pathname, fullUrl) {
+  // Match vercel.json rewrite: /api/dashboard-bundle → /api/home-bundle
+  if (pathname === '/api/dashboard-bundle') {
+    pathname = '/api/home-bundle';
+    fullUrl = fullUrl.replace('/api/dashboard-bundle', '/api/home-bundle');
+  }
+
   // Expected: /api/<handler>
   const rest = pathname.replace(/^\/api\/?/, ''); // e.g. "sheet" or "v1/countries"
   if (!rest) {
@@ -119,7 +173,7 @@ async function proxyApi(req, res, pathname, fullUrl) {
     return;
   }
 
-  const edgeReq = { method: req.method || 'GET', url: fullUrl };
+  const edgeReq = await buildEdgeRequest(incoming, fullUrl);
   const edgeRes = await handler(edgeReq);
 
   // edgeRes is a WHATWG Response
@@ -152,5 +206,6 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '127.0.0.1', () => {
   // eslint-disable-next-line no-console
   console.log(`Local PetrolPrice dev server listening: http://localhost:${PORT}`);
+  // eslint-disable-next-line no-console
+  console.log('Open http://localhost:' + PORT + '/home (not /home.html on a static server)');
 });
-

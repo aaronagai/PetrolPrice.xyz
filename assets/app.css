@@ -499,8 +499,8 @@
       --ppx-dsh-flag-size: 24px;
       --ppx-dsh-page-inset: 20px;
       --ppx-dsh-content-max: 1200px;
-      --ppx-dsh-carousel-peek: clamp(32px, 9vw, 52px);
-      --ppx-dsh-carousel-slide-w: calc(100% - var(--ppx-dsh-carousel-peek));
+      --ppx-dsh-carousel-peek: clamp(52px, 14vw, 68px);
+      --ppx-dsh-carousel-slide-w: min(260px, calc(100% - var(--ppx-dsh-carousel-peek)));
       --ppx-dsh-carousel-reserved-h: 184px;
       --ppx-dsh-row-min-h: 52px;
       --ppx-dsh-near-you-item-h: 44px;
@@ -540,13 +540,13 @@
     }
     @media (min-width: 900px) {
       .app-home{
-        --ppx-dsh-carousel-peek: clamp(40px, 5vw, 72px);
-        --ppx-dsh-carousel-slide-w: min(440px, calc(100% - var(--ppx-dsh-carousel-peek)));
+        --ppx-dsh-carousel-peek: clamp(48px, 5vw, 72px);
+        --ppx-dsh-carousel-slide-w: min(360px, calc(100% - var(--ppx-dsh-carousel-peek)));
       }
     }
     @media (min-width: 1280px) {
       .app-home{
-        --ppx-dsh-carousel-slide-w: min(480px, calc((100% - var(--ppx-dsh-carousel-peek) - 10px) / 2));
+        --ppx-dsh-carousel-slide-w: min(380px, calc((100% - var(--ppx-dsh-carousel-peek) - 10px) / 2));
       }
     }
     @media (min-width: 1200px) {
@@ -2727,6 +2727,23 @@
     .app-home-detail-sheet .hi-row:last-child{
       border-bottom: none;
       padding-bottom: 2px;
+    }
+    /* Clickable fuel rows: selecting one drives the chart + header. */
+    .app-home-detail-sheet .hi-row--selectable{
+      cursor: pointer;
+      margin: 0 -10px;
+      padding-left: 10px;
+      padding-right: 10px;
+      border-radius: 8px;
+      transition: background-color 140ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-home-detail-sheet .hi-row--selectable:hover{
+      background: color-mix(in srgb, var(--line) 45%, transparent);
+    }
+    .app-home-detail-sheet .hi-row--selectable:focus-visible{
+      outline: 2px solid var(--line);
+      outline-offset: -2px;
     }
     .app-home-detail-sheet .hi-k{
       font-weight: 600;
