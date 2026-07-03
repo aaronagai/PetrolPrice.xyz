@@ -1574,6 +1574,124 @@ function buildChartSeries(rows, keys, labels, colorOffset = 0) {
 }
 
 /**
+ * Forecast the next expected published price for one market/fuel series.
+ * Cadence comes from the median spacing of recent rows; value is either the last
+ * price held flat (subsidised/regulated fuels) or a damped weighted linear trend
+ * (market fuels). Returns null whenever the series is too sparse, irregular, or
+ * stale to call a next update honestly — callers render no forecast in that case.
+ *
+ * @param {object[]} seriesAsc - Ascending rows {date, <priceKey>: value} in storage units.
+ * @param {string}   priceKey
+ * @param {{flat?: boolean, nowMs?: number, steps?: number}} [opts] - flat=true → carry last
+ *   price forward; steps = how many future updates to project (default 1, max 6).
+ * @returns {{dateMs:number, dateIso:string, value:number, intervalDays:number,
+ *   method:'flat'|'trend', points:{dateMs:number, dateIso:string, value:number}[]}|null}
+ */
+function forecastNextPricePoint(seriesAsc, priceKey, opts) {
+  const key = String(priceKey || '').trim();
+  if (!key) return null;
+  const dayMs = 86400000;
+  const nowRaw = opts && Number.isFinite(opts.nowMs) ? opts.nowMs : Date.now();
+  const nowD = new Date(nowRaw);
+  const nowMs = Date.UTC(nowD.getUTCFullYear(), nowD.getUTCMonth(), nowD.getUTCDate());
+
+  // Finite-dated, finite-priced observations, one per day (latest row wins).
+  const byDay = new Map();
+  for (const r of rowsWithinSheetPublishWindow(seriesAsc || [])) {
+    const t = parseRowDateMs(r?.date);
+    const v = asNum(r?.[key]);
+    if (!Number.isFinite(t) || v == null || !Number.isFinite(v) || v <= 0) continue;
+    byDay.set(t, v);
+  }
+  const obs = [...byDay.entries()].sort((a, b) => a[0] - b[0]).slice(-9);
+  if (obs.length < 3) return null;
+
+  const intervals = [];
+  for (let i = 1; i < obs.length; i++) {
+    const d = (obs[i][0] - obs[i - 1][0]) / dayMs;
+    if (d > 0) intervals.push(d);
+  }
+  if (intervals.length < 2) return null;
+  // Cadence from the most recent intervals only: markets often carry sparse
+  // seed/backfill rows (yearly) before switching to a real publish rhythm.
+  const recent = intervals.slice(-4);
+  const sorted = recent.slice().sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  const median = Math.max(1, sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2);
+  if (median > 45) return null;
+  const regular = recent.filter((d) => d >= 0.4 * median && d <= 2.5 * median).length;
+  if (regular < recent.length / 2) return null;
+
+  const lastMs = obs[obs.length - 1][0];
+  const lastVal = obs[obs.length - 1][1];
+  if (nowMs - lastMs > 3 * median * dayMs) return null; // feed overdue by 3+ cycles
+
+  const step = Math.max(1, Math.round(median));
+  let nextMs = lastMs + step * dayMs;
+  while (nextMs < nowMs) nextMs += step * dayMs;
+  const isoOf = (ms) => {
+    const d = new Date(ms);
+    return (
+      d.getUTCFullYear() +
+      '-' + String(d.getUTCMonth() + 1).padStart(2, '0') +
+      '-' + String(d.getUTCDate()).padStart(2, '0')
+    );
+  };
+
+  let method = 'flat';
+  let slope = 0;
+  if (!(opts && opts.flat)) {
+    method = 'trend';
+    // Only fit the trend on points inside the current publish rhythm — old
+    // seed/backfill rows hundreds of days back would dominate the slope.
+    const trendWindowMs = 8 * median * dayMs;
+    const pts = obs.slice(-6).filter((o) => lastMs - o[0] <= trendWindowMs);
+    let sw = 0, sx = 0, sy = 0;
+    pts.forEach(([t, v], j) => {
+      const w = j + 1;
+      sw += w;
+      sx += w * ((t - lastMs) / dayMs);
+      sy += w * v;
+    });
+    const mx = sx / sw;
+    const my = sy / sw;
+    let num = 0, den = 0;
+    pts.forEach(([t, v], j) => {
+      const w = j + 1;
+      const dx = (t - lastMs) / dayMs - mx;
+      num += w * dx * (v - my);
+      den += w * dx * dx;
+    });
+    slope = den > 1e-9 ? num / den : 0;
+  }
+
+  const steps =
+    opts && Number.isFinite(opts.steps) && opts.steps > 0
+      ? Math.min(6, Math.floor(opts.steps))
+      : 1;
+  const cap = 0.08 * Math.abs(lastVal);
+  const points = [];
+  for (let k = 0; k < steps; k++) {
+    const ms = nextMs + k * step * dayMs;
+    let value = lastVal;
+    if (method === 'trend') {
+      const raw = lastVal + 0.6 * slope * ((ms - lastMs) / dayMs);
+      value = Math.max(lastVal - cap, Math.min(lastVal + cap, raw));
+      if (!Number.isFinite(value) || value <= 0) value = lastVal;
+    }
+    points.push({ dateMs: ms, dateIso: isoOf(ms), value: value });
+  }
+  return {
+    dateMs: points[0].dateMs,
+    dateIso: points[0].dateIso,
+    value: points[0].value,
+    intervalDays: median,
+    method: method,
+    points: points,
+  };
+}
+
+/**
  * Chart.js y-axis tick for price/L series. Matches highlight conventions: `$` + 2dp in USD highlight mode;
  * `ISO value` in local mode for BND/MYR/SGD/etc.; compact `IDR …k` / `IDR …M` for Indonesia.
  *

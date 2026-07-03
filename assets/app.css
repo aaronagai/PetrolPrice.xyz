@@ -52,6 +52,7 @@
       --chart-hover-line-alpha: 0.16;
       --chart-hover-dot-stroke: rgba(255, 255, 255, 0.72);
       --chart-line-muted: #111827;
+      --chart-forecast-line: #9ca3af;
       --chart-empty: #d4d4d4;
       --sphere: #e7eef7;
       --land: #d9d6d2;
@@ -122,6 +123,7 @@
         --chart-hover-line-alpha: 0.14;
         --chart-hover-dot-stroke: rgba(12, 12, 12, 0.58);
         --chart-line-muted: #8c8c8c;
+        --chart-forecast-line: #8c8c8c;
         --chart-empty: #666666;
         --sphere: #262626;
         --land: #3a3a3a;
@@ -2883,7 +2885,25 @@
       font-family: var(--font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
       padding: 10px var(--sheet-card-pad-x, 14px) 2px;
       display: flex;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
+    }
+    .app-home-detail-sheet .app-home-detail-forecast-note{
+      margin: 8px auto 0;
+      max-width: 52ch;
+      font-size: 0.72rem;
+      line-height: 1.5;
+      text-align: center;
+      color: var(--chart-tick-muted, rgba(128, 128, 128, 0.8));
+    }
+    .app-home-detail-sheet .app-home-detail-forecast-note[hidden]{
+      display: none;
+    }
+    .app-home-detail-sheet .app-home-detail-forecast-note a{
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
     .app-home-detail-sheet .app-home-detail-chart-xfollow{
       position: absolute;

@@ -2639,7 +2639,10 @@ function homeDetailRenderHiRows(rows) {
     const deltaEl = rowEl.querySelector('.hi-delta');
     const sym = r.sym;
     const dec = r.dec;
-    if (priceEl) {
+    if (priceEl && r.priceRaw == null && r.status != null) {
+      // Text-only rows (Last updated, Next update, Context) carry a status string.
+      priceEl.textContent = String(r.status);
+    } else if (priceEl) {
       homeDetailAnimateNumber(
         priceEl,
         r.priceRaw,
@@ -3238,11 +3241,122 @@ var _ppxDetailCrosshairPlugin = {
         st.inactiveCtxSave = false;
         try { if ('filter' in chart.ctx) chart.ctx.filter = 'none'; } catch (_) {}
       }
+      this._drawForecast(chart);
       if (!this._hasActive(chart)) return;
       var ds = chart.data && chart.data.datasets && chart.data.datasets[0] ? chart.data.datasets[0] : null;
       if (!ds) return;
       this._restore(ds, st.orig);
       st.orig = null;
+    } catch (_) {}
+  },
+  /**
+   * Predicted-next-update annotation: dashed segment + hollow dot drawn in the
+   * fixed right gutter reserved via layout.padding.right, so its footprint is
+   * identical on 1W/1M/1Y regardless of how many labels the window holds.
+   */
+  _drawForecast: function (chart) {
+    try {
+      var fc = chart && chart.$ppxForecast;
+      var vals = fc && fc.values;
+      var ctx = chart && chart.ctx;
+      var area = chart && chart.chartArea;
+      if (!vals || !vals.length || !ctx || !area) return;
+      if (chart.$ppxEmptyMessage) return;
+      var meta = typeof chart.getDatasetMeta === 'function' ? chart.getDatasetMeta(0) : null;
+      var pts = meta && meta.data ? meta.data : [];
+      var last = null;
+      var prev = null;
+      for (var i = pts.length - 1; i >= 0; i--) {
+        var el = pts[i];
+        if (el && !el.skip && Number.isFinite(el.x) && Number.isFinite(el.y)) {
+          if (!last) { last = el; }
+          else { prev = el; break; }
+        }
+      }
+      if (!last) return;
+      var yScale = chart.scales && chart.scales.y;
+      var gutter = Number.isFinite(chart.$ppxForecastGutter) ? chart.$ppxForecastGutter : 64;
+      var dotR = 3.5;
+      var xStart = last.x + 2;
+      var xFinal = area.right + gutter - dotR - 3;
+      if (xFinal <= xStart + 8 * vals.length) return;
+      // Predicted points spread evenly across the gutter, at their price heights.
+      var out = [];
+      for (var k = 0; k < vals.length; k++) {
+        var px = xStart + ((xFinal - xStart) * (k + 1)) / vals.length;
+        var py = yScale && typeof yScale.getPixelForValue === 'function'
+          ? yScale.getPixelForValue(vals[k])
+          : last.y;
+        if (!Number.isFinite(py)) py = last.y;
+        py = Math.max(area.top + 4, Math.min(area.bottom - 4, py));
+        out.push({ x: px, y: py });
+      }
+      var stroke = cssVar('--chart-forecast-line', cssVar('--chart-line-muted', '#9ca3af'));
+      // Match the main line's smoothed look: leave the last point along the line's
+      // exit slope, then ease from dot to dot (cubic beziers, monotone-style).
+      var exitSlope = prev && last.x - prev.x > 0 ? (last.y - prev.y) / (last.x - prev.x) : 0;
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash([4, 4]);
+      ctx.lineCap = 'butt';
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = stroke;
+      ctx.globalAlpha = 1;
+      ctx.moveTo(xStart, last.y);
+      var cx = xStart;
+      var cy = last.y;
+      for (var s = 0; s < out.length; s++) {
+        var seg = out[s];
+        var dx = seg.x - cx;
+        var cp1y = cy;
+        if (s === 0) {
+          var maxBow = Math.max(8, Math.abs(seg.y - cy));
+          cp1y = cy + Math.max(-maxBow, Math.min(maxBow, exitSlope * dx * 0.35));
+          cp1y = Math.max(area.top + 2, Math.min(area.bottom - 2, cp1y));
+        }
+        ctx.bezierCurveTo(cx + dx * 0.35, cp1y, seg.x - dx * 0.35, seg.y, seg.x, seg.y);
+        cx = seg.x;
+        cy = seg.y;
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Hollow dots, fading slightly with distance — confidence decays.
+      var dotAlphas = [1, 0.75, 0.55];
+      var dotRadii = [3.5, 3, 2.6];
+      var coreFill = cssVar('--surface', '#ffffff');
+      for (var d = 0; d < out.length; d++) {
+        var di = Math.min(d, dotAlphas.length - 1);
+        ctx.beginPath();
+        ctx.globalAlpha = dotAlphas[di];
+        ctx.fillStyle = coreFill;
+        ctx.arc(out[d].x, out[d].y, dotRadii[di], 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      // Crosshair in the forecast zone: the main hover line lives in the plugin's
+      // active-element path, which the gutter (no data elements) never enters.
+      var hoverX = chart.$ppxScrubCursorX;
+      if (Number.isFinite(hoverX) && hoverX > last.x + 4) {
+        var lx = Math.min(hoverX, xFinal + dotR + 2);
+        var lw = parseFloat(cssVar('--chart-hover-line-width', '0.75'));
+        if (!Number.isFinite(lw)) lw = 0.75;
+        var la = parseFloat(cssVar('--chart-hover-line-alpha', '0.08'));
+        if (!Number.isFinite(la)) la = 0.08;
+        ctx.beginPath();
+        ctx.strokeStyle = cssVar('--chart-hover-line', cssVar('--chart-crosshair', 'rgba(0,0,0,0.14)'));
+        ctx.lineWidth = Math.max(0.5, Math.min(1.25, lw));
+        ctx.globalAlpha = Math.min(1, Math.max(0.04, la));
+        ctx.moveTo(lx, area.top);
+        ctx.lineTo(lx, area.bottom);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+      var lastOut = out[out.length - 1];
+      chart.$ppxForecastGeom = { x1: last.x, y1: last.y, x2: lastOut.x, y2: lastOut.y, pts: out };
     } catch (_) {}
   },
 };
@@ -3251,6 +3365,7 @@ var _homeDetailScrubActive = false;
 var _homeDetailScrubPointerId = null;
 var _homeDetailScrubPointerType = null;
 var _homeDetailScrubRaf = 0;
+var _homeDetailScrubPendingEv = null;
 var _homeDetailScrubCtx = null;
 var _homeDetailScrubLastIndex = null;
 var _homeDetailScrubLastHapticAt = 0;
@@ -3431,6 +3546,22 @@ function homeDetailScrubUpdateFromEvent(ev) {
   var ctx = _homeDetailScrubCtx;
   if (!ctx || !ctx.chart || !ev) return;
   var chart = ctx.chart;
+  var cursorX = homeDetailScrubEventCanvasX(ev, chart);
+  // Cursor right of the last real point → the forecast zone. This must catch the
+  // whole gutter: it sits in layout padding, outside chartArea, where Chart.js
+  // index-mode hit testing returns nothing.
+  var geom = chart.$ppxForecastGeom;
+  if (
+    ctx.forecastRows &&
+    ctx.forecastRows.length &&
+    geom &&
+    Number.isFinite(cursorX) &&
+    Number.isFinite(geom.x1) &&
+    cursorX > geom.x1 + 4
+  ) {
+    homeDetailScrubSetForecastActive(cursorX);
+    return;
+  }
   var idx = null;
   try {
     var els =
@@ -3440,8 +3571,49 @@ function homeDetailScrubUpdateFromEvent(ev) {
     if (els && els.length && els[0] && Number.isFinite(els[0].index)) idx = els[0].index;
   } catch (_) {}
   if (idx == null) return;
-  var cursorX = homeDetailScrubEventCanvasX(ev, chart);
   homeDetailScrubSetActiveIndex(idx, { cursorX: cursorX });
+}
+
+/** Scrub state for the gutter: keep the full line active, snap the dot/label to the nearest predicted point. */
+function homeDetailScrubSetForecastActive(cursorX) {
+  var ctx = _homeDetailScrubCtx;
+  if (!ctx || !ctx.chart || !ctx.forecastRows || !ctx.forecastRows.length) return;
+  var chart = ctx.chart;
+  var geom = chart.$ppxForecastGeom;
+  var dots = geom && geom.pts && geom.pts.length
+    ? geom.pts
+    : geom
+      ? [{ x: geom.x2, y: geom.y2 }]
+      : [];
+  var k = 0;
+  if (dots.length > 1 && Number.isFinite(cursorX)) {
+    var best = Infinity;
+    for (var i = 0; i < dots.length; i++) {
+      var dist = Math.abs(cursorX - dots[i].x);
+      if (dist < best) { best = dist; k = i; }
+    }
+  }
+  k = Math.min(k, ctx.forecastRows.length - 1);
+  var stateKey = 'forecast:' + k;
+  var indexChanged = _homeDetailScrubLastIndex !== stateKey;
+  var cursorChanged = cursorX != null && ctx._lastSplitCursorX !== cursorX;
+  if (!indexChanged && !cursorChanged) return;
+  _homeDetailScrubLastIndex = stateKey;
+  ctx._lastSplitCursorX = cursorX != null ? cursorX : null;
+  if (cursorX != null) {
+    ctx.cursorCanvasX = cursorX;
+    chart.$ppxScrubCursorX = cursorX;
+  }
+  if (indexChanged) homeDetailScrubMaybeHapticTick();
+  try {
+    if (typeof chart.setActiveElements === 'function') chart.setActiveElements([]);
+    chart.update('none');
+  } catch (_) {}
+  homeDetailApplyChartHeaderFromRow(ctx.forecastRows[k], { includeDate: false });
+  var dot = dots[k];
+  if (dot && Number.isFinite(dot.x)) {
+    homeDetailSetXFollowLabel(dot.x, 'Predicted' + (k > 0 ? ' +' + (k + 1) : ''));
+  }
 }
 
 function homeDetailScrubEnd() {
@@ -3596,6 +3768,28 @@ function homeDetailUpdateChart(payload) {
     homeDetailEmptyChart();
     return;
   }
+  // Forecast rendered as a fixed-width right-gutter annotation (see the plugin's
+  // afterDraw): geometry stays constant across 1W/1M/1Y instead of scaling with
+  // the category-axis label count.
+  const fc = payload.forecast || null;
+  const fcChartVals =
+    fc && fc.points
+      ? fc.points
+          .map(function (p) { return usdInfo.usdMode ? p.value * usdInfo.usdMult : p.value; })
+          .filter(function (v) { return Number.isFinite(v); })
+      : [];
+  const fcActive = fcChartVals.length > 0;
+  // Reserve the gutter on every card — with or without a forecast — so the line
+  // always ends at the same inset from the card edge. Sized for three dots.
+  const fcGutter = Math.max(52, Math.min(84, Math.round((cv.clientWidth || 400) * 0.16)));
+  const chartPad = { top: 14, bottom: 6, left: 0, right: fcGutter };
+  const fcMin = fcActive ? Math.min.apply(null, fcChartVals) : null;
+  const fcMax = fcActive ? Math.max.apply(null, fcChartVals) : null;
+  const stashForecastRefs = function (chart) {
+    chart.$ppxForecast = fcActive ? { values: fcChartVals } : null;
+    chart.$ppxForecastGutter = fcGutter;
+    if (!fcActive) chart.$ppxForecastGeom = null;
+  };
   const tickColor = cssVar('--chart-tick', 'rgba(0,0,0,0.45)');
   const gridColor = cssVar('--chart-grid', 'rgba(0,0,0,0.06)');
   const yTickColor = cssVar('--chart-tick-muted', 'rgba(0,0,0,0.32)');
@@ -3607,7 +3801,7 @@ function homeDetailUpdateChart(payload) {
       _homeDetailChart.options.transitions = prefersReducedMotion
         ? undefined
         : { active: { animation: anim }, resize: { animation: false } };
-      _homeDetailChart.options.layout = { padding: { top: 14, bottom: 6, left: 0, right: 0 } };
+      _homeDetailChart.options.layout = { padding: chartPad };
       _homeDetailChart.options.interaction = { mode: 'index', intersect: false, axis: 'x' };
       _homeDetailChart.options.plugins = _homeDetailChart.options.plugins || {};
       _homeDetailChart.options.plugins.tooltip = { enabled: false };
@@ -3629,6 +3823,9 @@ function homeDetailUpdateChart(payload) {
       _homeDetailChart.options.scales.y = Object.assign({}, _homeDetailChart.options.scales.y, {
         display: false,
         border: { display: false },
+        // Keep the predicted values inside the y-range so the gutter dots never clip.
+        suggestedMin: fcMin != null ? fcMin : undefined,
+        suggestedMax: fcMax != null ? fcMax : undefined,
         grid: { display: false, color: yGridColor, lineWidth: 1 },
         ticks: {
           display: false,
@@ -3653,6 +3850,7 @@ function homeDetailUpdateChart(payload) {
         delete _homeDetailChart.$ppxEmptyMessage;
       } catch (_) {}
       _homeDetailChart.config.plugins = [_ppxDetailCrosshairPlugin];
+      stashForecastRefs(_homeDetailChart);
       _homeDetailChart.update();
       homeDetailScheduleChartResize();
       return;
@@ -3668,7 +3866,7 @@ function homeDetailUpdateChart(payload) {
       responsive: true,
       maintainAspectRatio: false,
       animation: anim,
-      layout: { padding: { top: 14, bottom: 6, left: 0, right: 0 } },
+      layout: { padding: chartPad },
       interaction: { mode: 'index', intersect: false, axis: 'x' },
       plugins: {
         legend: { display: false },
@@ -3692,6 +3890,8 @@ function homeDetailUpdateChart(payload) {
         y: {
           display: false,
           border: { display: false },
+          suggestedMin: fcMin != null ? fcMin : undefined,
+          suggestedMax: fcMax != null ? fcMax : undefined,
           grid: { display: false, color: yGridColor, lineWidth: 1 },
           ticks: {
             display: false,
@@ -3713,6 +3913,7 @@ function homeDetailUpdateChart(payload) {
       },
     },
   });
+  stashForecastRefs(_homeDetailChart);
   homeDetailScheduleChartResize();
 }
 
@@ -3792,6 +3993,8 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
   _homeDetailActiveRow = row || null;
   _homeDetailActiveSeriesAsc = seriesAsc || null;
   homeDetailScrubEnd();
+  const forecastNoteEl = document.getElementById('app-home-detail-forecast-note');
+  if (forecastNoteEl) forecastNoteEl.hidden = true;
   const chartPriceElEarly = document.getElementById('app-home-detail-chart-price');
   const chartDeltaElEarly = document.getElementById('app-home-detail-chart-delta');
   homeDetailSyncNumAnimEpoch(epoch, chartPriceElEarly, chartDeltaElEarly);
@@ -3844,11 +4047,60 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     const chunks = [regionLabel, fuelLabel ? fuelLabel : null, ccyLabel ? ccyLabel : null].filter(Boolean);
     chartSubEl.textContent = chunks.join(' · ');
   }
-  const sliceBaseEarly = selectedKey
+  let sliceBaseEarly = selectedKey
     ? homeDetailSeriesSlice(seriesAsc, selectedKey)
     : homeDetailWindowSlice(seriesAsc);
+  if (selectedKey && sliceBaseEarly && sliceBaseEarly.length) {
+    // Trim leading/trailing rows with no value for the selected fuel (e.g. BUDI95
+    // only exists from its rollout): otherwise the line starts or ends mid-chart
+    // with dead space at the edges. Interior gaps still render via spanGaps.
+    let a = 0;
+    let b = sliceBaseEarly.length - 1;
+    while (a <= b && !homeDetailHasFinitePrice(sliceBaseEarly[a], selectedKey)) a++;
+    while (b >= a && !homeDetailHasFinitePrice(sliceBaseEarly[b], selectedKey)) b--;
+    if (b >= a && (a > 0 || b < sliceBaseEarly.length - 1)) {
+      sliceBaseEarly = sliceBaseEarly.slice(a, b + 1);
+    }
+  }
   const chartCid = row && row.countryId != null ? +row.countryId : null;
   const chartDisplaySym = displaySpec && displaySpec.sym ? displaySpec.sym : null;
+  // Predicted next-update point: drawn as a fixed-width gutter annotation to the
+  // right of the plot (never a data point — a category axis would give it a full
+  // label slot, which dominates sparse windows and vanishes on dense ones).
+  // Requires ≥2 real points in the window AND the last slice row finite for the fuel
+  // (guarantees the dashed segment attaches to the end of the drawn line).
+  const sliceLastRowEarly = sliceBaseEarly && sliceBaseEarly.length
+    ? sliceBaseEarly[sliceBaseEarly.length - 1]
+    : null;
+  const realFiniteInSlice = selectedKey
+    ? (sliceBaseEarly || []).filter(function (r) { return homeDetailHasFinitePrice(r, selectedKey); }).length
+    : 0;
+  const forecastPt =
+    selectedKey &&
+    realFiniteInSlice >= 2 &&
+    homeDetailHasFinitePrice(sliceLastRowEarly, selectedKey) &&
+    typeof forecastNextPricePoint === 'function'
+      ? forecastNextPricePoint(seriesAsc, selectedKey, {
+          // Subsidy rules are keyed by fuel key (e.g. ron95_budi95); the display
+          // preset only matches for some fuels, so check both.
+          flat:
+            isSubsidizedCountry(chartCid, selectedKey) ||
+            isSubsidizedCountry(chartCid, displaySpec && displaySpec.preset),
+          steps: 3,
+        })
+      : null;
+  const forecastDisplayPts =
+    forecastPt && forecastPt.points
+      ? forecastPt.points
+          .map(function (p) {
+            const v =
+              selectedKey && chartCid != null && chartDisplaySym
+                ? homeConvertStoragePrice(p.value, chartCid, chartDisplaySym)
+                : p.value;
+            return { dateIso: p.dateIso, value: v };
+          })
+          .filter(function (p) { return p.value != null && Number.isFinite(p.value); })
+      : null;
   const sliceRowsEarly = (sliceBaseEarly || []).map(function (r) {
     const out = Object.assign({}, r, { __label: r.date });
     if (selectedKey && chartCid != null && chartDisplaySym) {
@@ -3962,11 +4214,27 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
           : HOME_DETAIL_DELTA_NEUTRAL_COLOR;
     if (builtDs[0]) builtDs[0].color = signedColor;
     const finiteInWindow = homeDetailFinitePointCount(firstData);
+    const forecastMeta =
+      forecastPt && forecastDisplayPts && forecastDisplayPts.length
+        ? { points: forecastDisplayPts }
+        : null;
+    if (forecastNoteEl) {
+      if (forecastMeta && labels.length && finiteInWindow > 0) {
+        forecastNoteEl.innerHTML =
+          'Dashed dots: forecasted next prices — estimates from a ' +
+          '<a href="https://docs.google.com/document/d/1Bd9MJ-5XYrq6r93oyfLqz2acEW0fBwh9oHd5xF8Q2UI/edit?tab=t.0" target="_blank" rel="noopener noreferrer">formula</a>' +
+          ' based on existing price data only, without considering external factors.';
+        forecastNoteEl.hidden = false;
+      } else {
+        forecastNoteEl.hidden = true;
+      }
+    }
     if (labels.length && finiteInWindow > 0) {
       homeDetailUpdateChart({
         labels: labels,
         datasets: builtDs,
         countryId: +row.countryId,
+        forecast: forecastMeta,
       });
       _homeDetailScrubCtx = {
         chart: _homeDetailChart,
@@ -3989,6 +4257,13 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
         regionLabel: regionLabel,
         fuelLabel: fuelLabel,
         ccyLabel: ccyLabel,
+        forecastRows: forecastMeta
+          ? forecastMeta.points.map(function (p) {
+              const fr = { date: p.dateIso, __forecast: true };
+              fr[selectedKey] = p.value;
+              return fr;
+            })
+          : null,
       };
     } else {
       homeDetailEmptyChart(
@@ -4239,19 +4514,23 @@ function wireAppHomeDetailSheet() {
       // Desktop: hover previews values without click/drag.
       if (!_homeDetailScrubActive) {
         if (ev && ev.pointerType === 'mouse') {
+          // Coalesce: always keep the newest event for the pending frame,
+          // otherwise the final position of a fast move gets dropped.
+          _homeDetailScrubPendingEv = ev;
           if (_homeDetailScrubRaf) return;
           _homeDetailScrubRaf = requestAnimationFrame(function () {
             _homeDetailScrubRaf = 0;
-            homeDetailScrubUpdateFromEvent(ev);
+            homeDetailScrubUpdateFromEvent(_homeDetailScrubPendingEv);
           });
         }
         return;
       }
       if (_homeDetailScrubPointerId != null && ev.pointerId !== _homeDetailScrubPointerId) return;
+      _homeDetailScrubPendingEv = ev;
       if (_homeDetailScrubRaf) return;
       _homeDetailScrubRaf = requestAnimationFrame(function () {
         _homeDetailScrubRaf = 0;
-        homeDetailScrubUpdateFromEvent(ev);
+        homeDetailScrubUpdateFromEvent(_homeDetailScrubPendingEv);
       });
     });
 
