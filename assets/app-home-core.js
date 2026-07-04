@@ -3250,9 +3250,9 @@ var _ppxDetailCrosshairPlugin = {
     } catch (_) {}
   },
   /**
-   * Predicted-next-update annotation: dashed segment + hollow dot drawn in the
-   * fixed right gutter reserved via layout.padding.right, so its footprint is
-   * identical on 1W/1M/1Y regardless of how many labels the window holds.
+   * Predicted-next-update annotation: dashed segment drawn in the fixed right
+   * gutter reserved via layout.padding.right, so its footprint is identical on
+   * 1W/1M/1Y regardless of how many labels the window holds.
    */
   _drawForecast: function (chart) {
     try {
@@ -3320,22 +3320,6 @@ var _ppxDetailCrosshairPlugin = {
       }
       ctx.stroke();
       ctx.setLineDash([]);
-      // Hollow dots, fading slightly with distance — confidence decays.
-      var dotAlphas = [1, 0.75, 0.55];
-      var dotRadii = [3.5, 3, 2.6];
-      var coreFill = cssVar('--surface', '#ffffff');
-      for (var d = 0; d < out.length; d++) {
-        var di = Math.min(d, dotAlphas.length - 1);
-        ctx.beginPath();
-        ctx.globalAlpha = dotAlphas[di];
-        ctx.fillStyle = coreFill;
-        ctx.arc(out[d].x, out[d].y, dotRadii[di], 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = stroke;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
       // Crosshair in the forecast zone: the main hover line lives in the plugin's
       // active-element path, which the gutter (no data elements) never enters.
       var hoverX = chart.$ppxScrubCursorX;
@@ -4221,7 +4205,7 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     if (forecastNoteEl) {
       if (forecastMeta && labels.length && finiteInWindow > 0) {
         forecastNoteEl.innerHTML =
-          'Dashed dots: forecasted next prices — estimates from a ' +
+          'Dashed line: forecasted next prices — estimates from a ' +
           '<a href="https://docs.google.com/document/d/1Bd9MJ-5XYrq6r93oyfLqz2acEW0fBwh9oHd5xF8Q2UI/edit?tab=t.0" target="_blank" rel="noopener noreferrer">formula</a>' +
           ' based on existing price data only, without considering external factors.';
         forecastNoteEl.hidden = false;
