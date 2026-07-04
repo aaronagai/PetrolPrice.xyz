@@ -1944,6 +1944,32 @@ function homeDetailSyncTimelineTabsUi() {
     btn.classList.toggle('is-active', on);
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
   });
+  homeDetailPositionRangeTabsPill(root);
+}
+
+/* transitions.dev tabs-sliding for the 1W/1M/1Y switcher: first visible
+   placement snaps, later range changes tween. */
+function homeDetailPositionRangeTabsPill(root) {
+  const wrap = root.querySelector('.app-home-detail-chart-tabs');
+  const pill = wrap ? wrap.querySelector('.app-home-detail-chart-tabs-pill') : null;
+  if (!wrap || !pill) return;
+  const active = wrap.querySelector('.app-home-detail-chart-tab[aria-selected="true"]');
+  if (!active || !active.offsetWidth) {
+    // Sheet hidden (zero layout): snap on the next visible sync instead.
+    delete pill.dataset.ppxPlaced;
+    return;
+  }
+  const instant = !pill.dataset.ppxPlaced;
+  if (instant) pill.style.transition = 'none';
+  pill.style.width = active.offsetWidth + 'px';
+  pill.style.height = active.offsetHeight + 'px';
+  pill.style.top = active.offsetTop + 'px';
+  pill.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+  if (instant) {
+    void pill.offsetWidth;
+    pill.style.transition = '';
+  }
+  pill.dataset.ppxPlaced = '1';
 }
 
 function homeDetailResolveSelectedKey(row) {
@@ -2194,6 +2220,7 @@ function homeDetailResetPriceAnimState(el) {
   if (el) {
     try { delete el.dataset.ppxPriceInit; } catch (_) {}
     try { delete el.dataset.ppxPriceLast; } catch (_) {}
+    try { delete el.dataset.ppxPriceText; } catch (_) {}
   }
 }
 
@@ -2227,9 +2254,11 @@ function homeDetailApplyBigPrice(el, sym, raw, decimals, usdInfo, opts) {
   // Initial paint should never animate.
   if (!initOn || reduced || (opts && opts.animate === false) || !hasLast) {
     homeDetailCancelPriceAnim();
+    el.classList.remove('is-animating');
     el.textContent = targetText;
     try { el.dataset.ppxPriceInit = '1'; } catch (_) {}
     try { el.dataset.ppxPriceLast = String(x); } catch (_) {}
+    try { el.dataset.ppxPriceText = targetText; } catch (_) {}
     _homeDetailPriceAnimEl = null;
     _homeDetailPriceAnimCur = x;
     _homeDetailPriceAnimTo = x;
@@ -2239,67 +2268,53 @@ function homeDetailApplyBigPrice(el, sym, raw, decimals, usdInfo, opts) {
   // Only animate when numeric value changes (with a tiny epsilon).
   if (Math.abs(x - last) < 1e-9) {
     // Keep text stable and ensure metadata updated (no animation).
-    el.textContent = targetText;
+    if (String(el.dataset.ppxPriceText || '') !== targetText) {
+      el.classList.remove('is-animating');
+      el.textContent = targetText;
+      try { el.dataset.ppxPriceText = targetText; } catch (_) {}
+    }
     try { el.dataset.ppxPriceLast = String(x); } catch (_) {}
     _homeDetailPriceAnimCur = x;
     _homeDetailPriceAnimTo = x;
     return;
   }
 
-  // Retarget gracefully: animate from current displayed number if we have it,
-  // otherwise from the previous target/last value.
-  var from =
-    _homeDetailPriceAnimEl === el && Number.isFinite(_homeDetailPriceAnimCur)
-      ? _homeDetailPriceAnimCur
-      : last;
-
+  // transitions.dev number pop-in: re-render the price as digit spans,
+  // animating only the characters that changed — replaying every digit on
+  // each scrub tick would strobe. Direction follows the price move.
   homeDetailCancelPriceAnim();
-  _homeDetailPriceAnimEl = el;
-  _homeDetailPriceAnimCur = from;
+  var prevText = String(el.dataset.ppxPriceText || el.textContent || '');
+  _homeDetailPriceAnimEl = null;
+  _homeDetailPriceAnimCur = x;
   _homeDetailPriceAnimTo = x;
-  _homeDetailPriceAnimStartMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-  _homeDetailPriceAnimDurMs =
-    opts && Number.isFinite(opts.durationMs)
-      ? Math.max(120, Math.min(900, Math.floor(opts.durationMs)))
-      : 320;
-  _homeDetailPriceAnimSym = sym || '';
-  _homeDetailPriceAnimDec = dec;
-  _homeDetailPriceAnimUsdInfo = usdInfo || null;
-  _homeDetailPriceAnimCountryId = countryId;
-
-  // Ensure init stays on even if subsequent updates arrive rapidly.
   try { el.dataset.ppxPriceInit = '1'; } catch (_) {}
   try { el.dataset.ppxPriceLast = String(x); } catch (_) {}
-
-  _homeDetailPriceAnimRaf = requestAnimationFrame(function step() {
-    if (!_homeDetailPriceAnimEl) return;
-    var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-    var t = (now - _homeDetailPriceAnimStartMs) / _homeDetailPriceAnimDurMs;
-    if (!Number.isFinite(t)) t = 1;
-    var p = t >= 1 ? 1 : t <= 0 ? 0 : homeDetailEaseOutCubic(t);
-    var v = _homeDetailPriceAnimCur + (_homeDetailPriceAnimTo - _homeDetailPriceAnimCur) * p;
-    // Update displayed text without parsing/reading layout.
-    _homeDetailPriceAnimEl.textContent = homeDetailFmtBigPrice(
-      _homeDetailPriceAnimSym,
-      v,
-      _homeDetailPriceAnimDec,
-      _homeDetailPriceAnimUsdInfo,
-      _homeDetailPriceAnimCountryId
-    );
-    if (t >= 1) {
-      _homeDetailPriceAnimEl.textContent = homeDetailFmtBigPrice(
-        _homeDetailPriceAnimSym,
-        _homeDetailPriceAnimTo,
-        _homeDetailPriceAnimDec,
-        _homeDetailPriceAnimUsdInfo,
-        _homeDetailPriceAnimCountryId
-      );
-      _homeDetailPriceAnimCur = _homeDetailPriceAnimTo;
-      _homeDetailPriceAnimRaf = 0;
-      return;
+  try { el.dataset.ppxPriceText = targetText; } catch (_) {}
+  var scrubbing = !!(opts && opts.scrub);
+  var popDur =
+    opts && Number.isFinite(opts.durationMs)
+      ? Math.max(120, Math.min(500, Math.floor(opts.durationMs)))
+      : 340;
+  el.classList.add('t-digit-group', 'is-animating');
+  el.style.setProperty('--digit-dur', popDur + 'ms');
+  el.style.setProperty('--digit-dir-y', x >= last ? '1' : '-1');
+  var chars = targetText.split('');
+  var aligned = prevText.length === chars.length;
+  var frag = document.createDocumentFragment();
+  for (var ci = 0; ci < chars.length; ci++) {
+    var spanEl = document.createElement('span');
+    var changed = !aligned || prevText[ci] !== chars[ci];
+    spanEl.className = changed ? 't-digit' : 't-digit-static';
+    spanEl.textContent = chars[ci];
+    // Stagger reads nicely on one-off updates but adds a laggy tail when
+    // every scrub tick re-triggers it — skip while scrubbing.
+    if (changed && !scrubbing) {
+      if (ci === chars.length - 2) spanEl.dataset.stagger = '1';
+      else if (ci === chars.length - 1) spanEl.dataset.stagger = '2';
     }
-    _homeDetailPriceAnimRaf = requestAnimationFrame(step);
-  });
+    frag.appendChild(spanEl);
+  }
+  el.replaceChildren(frag);
 }
 
 function homeDetailFmtDeltaLine(sym, curVal, prevVal, decimals, usdInfo, countryId) {
@@ -3396,6 +3411,9 @@ function homeDetailSetXFollowLabel(xPx, text) {
     var pad = 10;
     var minX = area.left + pad;
     var maxX = area.right - pad;
+    // Let the label ride into the forecast gutter (right of the chart area).
+    var geom = ctx.chart.$ppxForecastGeom;
+    if (geom && Number.isFinite(geom.x2)) maxX = Math.max(maxX, geom.x2);
     var xc = Math.max(minX, Math.min(maxX, x));
     el.style.left = xc + 'px';
     el.style.transform = 'translateX(-50%)';
@@ -3442,9 +3460,10 @@ function homeDetailApplyChartHeaderFromRow(pointRow, opts) {
     chartSubEl.textContent = chunks.join(' · ');
   }
   if (chartPriceEl) {
-    var dur = _homeDetailScrubActive ? 240 : 340;
+    var dur = _homeDetailScrubActive ? 150 : 340;
     homeDetailApplyBigPrice(chartPriceEl, selectedSpec.sym, pointRow[key], selectedSpec.dec, usdInfo, {
       durationMs: dur,
+      scrub: _homeDetailScrubActive,
       countryId: baseRow && baseRow.countryId,
     });
   }
@@ -3595,8 +3614,11 @@ function homeDetailScrubSetForecastActive(cursorX) {
   } catch (_) {}
   homeDetailApplyChartHeaderFromRow(ctx.forecastRows[k], { includeDate: false });
   var dot = dots[k];
-  if (dot && Number.isFinite(dot.x)) {
-    homeDetailSetXFollowLabel(dot.x, 'Predicted' + (k > 0 ? ' +' + (k + 1) : ''));
+  // Label follows the cursor across the forecast zone (like dates do over
+  // real data); the nearest dot only picks which step is quoted.
+  var labelX = Number.isFinite(cursorX) ? cursorX : dot && dot.x;
+  if (Number.isFinite(labelX)) {
+    homeDetailSetXFollowLabel(labelX, 'Predicted' + (k > 0 ? ' +' + (k + 1) : ''));
   }
 }
 
@@ -3752,9 +3774,7 @@ function homeDetailUpdateChart(payload) {
     homeDetailEmptyChart();
     return;
   }
-  // Forecast rendered as a fixed-width right-gutter annotation (see the plugin's
-  // afterDraw): geometry stays constant across 1W/1M/1Y instead of scaling with
-  // the category-axis label count.
+  // Forecast rendered as a right-gutter annotation (see the plugin's afterDraw).
   const fc = payload.forecast || null;
   const fcChartVals =
     fc && fc.points
@@ -3763,9 +3783,22 @@ function homeDetailUpdateChart(payload) {
           .filter(function (v) { return Number.isFinite(v); })
       : [];
   const fcActive = fcChartVals.length > 0;
-  // Reserve the gutter on every card — with or without a forecast — so the line
-  // always ends at the same inset from the card edge. Sized for three dots.
-  const fcGutter = Math.max(52, Math.min(84, Math.round((cv.clientWidth || 400) * 0.16)));
+  // Time-proportional gutter: the forecast steps get the same per-step pixel
+  // spacing as the visible data, so 1W shows a wide horizon and 1Y a narrow
+  // one. gutter = W·s/(n−1+s) solves spacing circularity (plot = W − gutter).
+  // Clamped: min keeps three dots past the plugin's legibility bail-out
+  // (8px/step), max stops a sparse 1W slice from eating half the card.
+  let fcGutter;
+  if (fcActive) {
+    const fcSteps = fcChartVals.length;
+    const fcPtCount = Math.max(2, chartFinite);
+    const fcW = cv.clientWidth || 400;
+    fcGutter = Math.round((fcW * fcSteps) / (fcPtCount - 1 + fcSteps));
+    fcGutter = Math.max(36, Math.min(Math.round(fcW * 0.42), fcGutter));
+  } else {
+    // No forecast: keep the previous static inset so cards stay aligned.
+    fcGutter = Math.max(52, Math.min(84, Math.round((cv.clientWidth || 400) * 0.16)));
+  }
   const chartPad = { top: 14, bottom: 6, left: 0, right: fcGutter };
   const fcMin = fcActive ? Math.min.apply(null, fcChartVals) : null;
   const fcMax = fcActive ? Math.max.apply(null, fcChartVals) : null;
@@ -4570,6 +4603,12 @@ function homeOpenDetailSheet(item) {
   if (panel) homeDetailSetSnap(2, panel, sheet, { instant: true });
   sheet.hidden = false;
   sheet.setAttribute('aria-hidden', 'false');
+  // Sheet just became visible: place the range-tabs pill without a tween.
+  try {
+    const pillEl = sheet.querySelector('.app-home-detail-chart-tabs-pill');
+    if (pillEl) delete pillEl.dataset.ppxPlaced;
+    homeDetailSyncTimelineTabsUi();
+  } catch (_) {}
   try {
     const cmpBtn = document.getElementById('app-home-detail-compare-btn');
     if (cmpBtn) {
@@ -6928,25 +6967,12 @@ function buildHomeNearYouTableRows() {
       : null;
   if (userCid == null) return [];
   const sortMode = getHomeSortMode();
-  const fuelPresetsRaw = getHomeFuelPresets() || [...HOME_DEFAULT_FUEL_PRESETS];
-  const fuelPresets = fuelPresetsRaw.includes('all') ? ['all'] : fuelPresetsRaw;
-  let rows = buildHomeCountryAllFuelEnrichedRows(userCid);
-  if (fuelPresets.length === 1 && fuelPresets[0] !== 'all') {
-    const allowed = new Set();
-    const listRows = _homeDataCache ? _homeDataCache.list || [] : [];
-    listRows
-      .filter((r) => +r.countryId === userCid)
-      .forEach((row) => {
-        homeRowJobsForFuelPreset(row, fuelPresets[0]).forEach((job) => allowed.add(job.preset));
-      });
-    rows = rows.filter((e) => allowed.has(e.preset));
-  }
-  return rows
-    .slice()
-    .sort(function (a, b) {
-      return compareHomeSortRows(a, b, sortMode);
-    })
-    .slice(0, HOME_NEAR_YOU_TABLE_ROW_COUNT);
+  /* Always show every fuel tier for the detected country — the toolbar fuel
+     filter only applies to the main table below. */
+  const rows = buildHomeCountryAllFuelEnrichedRows(userCid);
+  return rows.slice().sort(function (a, b) {
+    return compareHomeSortRows(a, b, sortMode);
+  });
 }
 
 function homeNearYouPickRow(rowKey) {
@@ -7314,6 +7340,19 @@ function homeBuildCompareFuelTableRow(e, displayIdx) {
   });
 }
 
+/** transitions.dev skeleton-reveal: fade+blur a tbody in when skeleton rows swap to content. */
+function homePlayTbodyReveal(tbody) {
+  if (!tbody) return;
+  tbody.classList.remove('app-home-tbody--reveal');
+  void tbody.offsetWidth;
+  tbody.classList.add('app-home-tbody--reveal');
+  setTimeout(function () {
+    try {
+      tbody.classList.remove('app-home-tbody--reveal');
+    } catch (_) {}
+  }, 600);
+}
+
 function homeFillMainTableSkeleton(tbody, count) {
   if (!tbody) return;
   const n = typeof count === 'number' && count > 0 ? count : homeLcpFirstRows();
@@ -7388,7 +7427,9 @@ function renderHomeNearYouTable() {
     const tr = homeBuildNearYouTableRow(e, i);
     if (tr) frag.appendChild(tr);
   });
+  const hadSkeleton = !!tbody.querySelector('.app-home-row--skeleton');
   tbody.replaceChildren(frag);
+  if (hadSkeleton) homePlayTbodyReveal(tbody);
 }
 
 function homeCarouselDragTargetBlocked(target) {
@@ -7952,6 +7993,11 @@ function wireAppHomePullToRefresh() {
   );
 }
 
+/* Last rendered price text per row key — a changed value replays the
+   transitions.dev number pop-in on that cell. Keys include the fuel preset,
+   so tab/filter switches never trigger it; only genuine price updates do. */
+const _homePrevPriceTextByRowKey = new Map();
+
 async function renderAppHomeTbody() {
   const tbody = document.getElementById('app-home-tbody');
   const statusEl = document.getElementById('app-home-status');
@@ -8032,7 +8078,22 @@ async function renderAppHomeTbody() {
     const priceText = st.spot != null ? String(st.spot) : '—';
     const priceVal = document.createElement('span');
     priceVal.className = 'ppx-price-val';
-    priceVal.textContent = priceText;
+    const prevPriceText = _homePrevPriceTextByRowKey.get(tr.dataset.homeRowKey);
+    _homePrevPriceTextByRowKey.set(tr.dataset.homeRowKey, priceText);
+    if (prevPriceText != null && prevPriceText !== priceText && st.spot != null) {
+      priceVal.classList.add('t-digit-group', 'is-animating');
+      const chars = priceText.split('');
+      chars.forEach(function (ch, i) {
+        const digit = document.createElement('span');
+        digit.className = 't-digit';
+        digit.textContent = ch;
+        if (i === chars.length - 2) digit.dataset.stagger = '1';
+        else if (i === chars.length - 1) digit.dataset.stagger = '2';
+        priceVal.appendChild(digit);
+      });
+    } else {
+      priceVal.textContent = priceText;
+    }
     tdPrice.appendChild(priceVal);
     const f = item.freshness || homeFreshness(st);
     appendFreshnessTo(tdPrice, f);
@@ -9069,18 +9130,28 @@ function homeDecorateFuelFilterOptions(menu) {
   });
 }
 
-function homePositionFuelTabIndicator(scrollEl) {
+function homePositionFuelTabIndicator(scrollEl, animate) {
   if (!scrollEl) return;
   const indicator = scrollEl.querySelector('.app-home-fuel-tabs-indicator');
   if (!indicator) return;
   const active = scrollEl.querySelector('.app-home-fuel-tab[aria-selected="true"]');
   if (!active) {
     indicator.hidden = true;
+    delete indicator.dataset.ppxPlaced;
     return;
   }
   indicator.hidden = false;
+  /* First placement and resize re-syncs snap into position; only tab
+     switches tween (transitions.dev tabs-sliding). */
+  const instant = !animate || !indicator.dataset.ppxPlaced;
+  if (instant) indicator.style.transition = 'none';
   indicator.style.width = active.offsetWidth + 'px';
   indicator.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+  if (instant) {
+    void indicator.offsetWidth;
+    indicator.style.transition = '';
+  }
+  indicator.dataset.ppxPlaced = '1';
 }
 
 /** Toolbar fuel tabs: single-preset highlight; multi-select leaves tabs inactive. */
@@ -9109,7 +9180,7 @@ function homeSyncFuelTabsUi(presets) {
         : 'Petrol type',
     );
   }
-  homePositionFuelTabIndicator(scrollEl);
+  homePositionFuelTabIndicator(scrollEl, true);
   if (singleKey && scrollEl) {
     const activeTab = scrollEl.querySelector('.app-home-fuel-tab[aria-selected="true"]');
     if (activeTab && typeof activeTab.scrollIntoView === 'function') {
@@ -10808,6 +10879,7 @@ async function loadAndRenderAppHome() {
     bumpHomeDataVersion();
     tbody.removeAttribute('aria-busy');
     if (statusEl) statusEl.textContent = '';
+    homePlayTbodyReveal(tbody);
     void renderAppHomeTbody();
     scheduleHomeCarouselRender();
     scheduleHomeListEnrichIdle();

@@ -52,6 +52,13 @@ CSS variables live in `assets/app.css` (`--bg`, `--text`, `--muted`, `--line`, `
 ## Motion
 
 - **Approach:** Minimal-functional — sheet transitions, tab color fades (~200ms)
+- **transitions.dev patterns (2026-07-04):** four adopted, tuned to existing tokens; skill lives in `.agents/skills/transitions-dev`
+  - **Tabs sliding** — orange underline (`--orange`, 2px) slides between fuel tabs on `/home`; 250ms `cubic-bezier(0.22,1,0.36,1)`; snaps (no tween) on first paint/resize. Same pattern as a neutral pill behind the detail-sheet 1W/1M/1Y switcher (snaps on sheet open)
+  - **Skeleton reveal** — tbody cross-fade + 2px blur-in (400ms ease-in-out) when skeleton rows swap to data (main + Near You tables)
+  - **Number pop-in** — per-digit blurred rise (500ms, 70ms stagger on last two chars) only when a price *changes* between renders, never on tab/filter switches; also on the detail-sheet big price during chart hover-scrub (changed digits only, direction follows up/down, ~240ms while scrubbing)
+  - **Accordion** — FAQ/Careers `<details>` grow/shrink via 0fr↔1fr grid track (250ms) with blur-in body; JS-enhanced, native fallback without JS
+  - **Icon swap** — top-bar menu trigger cross-fades hamburger ⇄ close with blur + scale (250ms ease-in-out) on `/home` and `/compare`; replaces the old bar-rotation morph
+  - All four carry `prefers-reduced-motion: reduce` guards; token block in `assets/app.css` `:root` (`--tabs-*`, `--reveal-*`, `--digit-*`) and `assets/careers.css` (`--acc-*`)
 
 ## Compare page (`/compare`)
 
@@ -65,3 +72,4 @@ CSS variables live in `assets/app.css` (`--bg`, `--text`, `--muted`, `--line`, `
 |------|----------|-----------|
 | 2026-06-15 | Document system from `/home` | `/compare` restyle for visual consistency |
 | 2026-06-15 | Keep Wise *layout*, drop Wise *palette* | User wanted familiar compare UX without breaking brand |
+| 2026-07-04 | Adopt 4 transitions.dev patterns (tabs slide, skeleton reveal, number pop-in, accordion) | User approved; upgrades existing moments without adding decorative motion |

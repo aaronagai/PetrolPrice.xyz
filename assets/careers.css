@@ -6,6 +6,10 @@
   --text-muted:   #6b6b6b;
   --careers-list: #454545;
   --border:       #e2dedd;
+  /* transitions.dev accordion tokens */
+  --acc-expand:   250ms;
+  --acc-collapse: 250ms;
+  --acc-ease:     cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -140,7 +144,8 @@ body > .site-footer {
   transition: transform 0.2s ease, opacity 0.15s ease;
 }
 
-.careers-role[open] > .careers-role-summary::after {
+.careers-role[open]:not([data-acc]) > .careers-role-summary::after,
+.careers-role[data-open='true'] > .careers-role-summary::after {
   transform: rotate(-135deg);
   margin-top: 0.22rem;
   opacity: 0.55;
@@ -169,6 +174,51 @@ body > .site-footer {
 .careers-role-body {
   padding: 0 0 1.5rem;
   border: none;
+}
+
+/* transitions.dev accordion: JS wraps the body in a 0fr↔1fr grid track so
+   height animates with no measuring; the body clips its own overflow.
+   Padding stays on the inner body — padding on the track would leave a
+   residual strip when collapsed. */
+.careers-role-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--acc-collapse) var(--acc-ease);
+}
+.careers-role[data-open='true'] > .careers-role-panel {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--acc-expand) var(--acc-ease);
+}
+.careers-role-panel > .careers-role-body {
+  /* Bottom padding would hold the 0fr track open (padding is not compressible);
+     the ::after spacer is content, so it collapses with the track. */
+  padding: 0;
+  overflow: hidden;
+  min-height: 0;
+  opacity: 0;
+  filter: blur(2px);
+  transition:
+    opacity var(--acc-collapse) var(--acc-ease),
+    filter var(--acc-collapse) var(--acc-ease);
+}
+.careers-role-panel > .careers-role-body::after {
+  content: '';
+  display: block;
+  height: 1.5rem;
+}
+.careers-role[data-open='true'] > .careers-role-panel > .careers-role-body {
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    opacity var(--acc-expand) var(--acc-ease),
+    filter var(--acc-expand) var(--acc-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .careers-role-panel,
+  .careers-role-panel > .careers-role-body,
+  .careers-role-summary::after {
+    transition: none !important;
+  }
 }
 
 .careers-intro p {

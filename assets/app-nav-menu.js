@@ -45,6 +45,8 @@ function initAppNavMenu() {
   function setTriggerOpen(open) {
     trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
     trigger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    const iconSwap = trigger.querySelector('.t-icon-swap');
+    if (iconSwap) iconSwap.setAttribute('data-state', open ? 'b' : 'a');
   }
 
   function finishClose() {
