@@ -1527,23 +1527,32 @@
        blur, not a fade. Only used for a straight digit-for-digit swap
        (0-9 → 0-9, same string length); anything else (currency symbol,
        decimal point, a length change) falls back to the plain .t-digit
-       pop-in above, since a fixed 1ch box only fits a single glyph.
+       pop-in above, since the roll box only fits a single glyph.
        Exit/enter direction and blur are baked per-span as --digit-roll-*
        at creation time (see homeRenderDigitSpans), not read live from the
-       shared ancestor — see the note on t-digit-pop-in above for why. */
+       shared ancestor — see the note on t-digit-pop-in above for why.
+       The box is sized by an invisible in-flow copy of the glyph
+       (.t-digit-roll-size), so width AND baseline match a plain static
+       digit exactly at any font size — no 1ch/1em/vertical-align guesses.
+       `overflow: clip` (not hidden) keeps the natural baseline: hidden
+       turns the inline-block's baseline into its bottom margin edge.
+       No will-change here: rolls are created in bursts during scrubbing,
+       and stacking promoted layers is exactly what pushes iOS Safari into
+       dropping composited animations mid-flight (JS also self-heals by
+       collapsing finished rolls to plain text — see homeRenderDigitSpans). */
     .t-digit-roll{
       position: relative;
       display: inline-block;
       overflow: hidden;
-      width: 1ch;
-      height: 1em;
-      vertical-align: text-bottom;
+      overflow: clip;
+    }
+    .t-digit-roll-size{
+      visibility: hidden;
     }
     .t-digit-roll-old,
     .t-digit-roll-new{
       position: absolute;
       inset: 0;
-      will-change: transform, filter;
     }
     .t-digit-group.is-animating .t-digit-roll-old{
       animation: t-digit-roll-out var(--digit-dur) var(--digit-ease) both;
@@ -1654,13 +1663,15 @@
       color: var(--input-ph);
       font-weight: 300;
     }
+    /* The mirror is ONLY visible during the clear animation, where JS
+       positions it over the input (offsetLeft) and animates it per-frame.
+       It must never be the visible text while typing: at rest it sits at
+       the wrap's left edge — under the search icon — so showing it on
+       has-value painted the query twice, misaligned, with a stranded
+       caret. The input always renders its own glyphs; during the clear
+       the input is already empty, so nothing double-paints. */
     .t-clear .t-clear-mirror{ opacity: 0; }
-    .t-clear.has-value .t-clear-mirror,
     .t-clear.is-clearing .t-clear-mirror{ opacity: 1; }
-    .t-clear.has-value input.app-home-search-input,
-    .t-clear.is-clearing input.app-home-search-input{
-      -webkit-text-fill-color: transparent;
-    }
     .t-clear.has-value .t-clear-placeholder{ opacity: 0; }
     .t-clear:not(.is-clearing) .t-clear-placeholder{ opacity: 0; }
     /* While the fake placeholder falls in, mute the input's native one. */

@@ -2251,6 +2251,7 @@ function homeDetailResetPriceAnimState(el) {
   _homeDetailPriceAnimDec = 2;
   _homeDetailPriceAnimUsdInfo = null;
   if (el) {
+    homeCancelDigitFinalize(el);
     try { delete el.dataset.ppxPriceInit; } catch (_) {}
     try { delete el.dataset.ppxPriceLast; } catch (_) {}
     try { delete el.dataset.ppxPriceText; } catch (_) {}
@@ -2264,6 +2265,18 @@ function homeDetailEaseOutCubic(t) {
 }
 
 var HOME_DIGIT_RE = /[0-9]/;
+
+/** Cancel a pending digit-roll finalize (see homeRenderDigitSpans). Must be
+    called by any code path that writes the element's text directly, or a
+    stale timer from an earlier roll could overwrite the newer text. */
+function homeCancelDigitFinalize(el) {
+  if (!el) return;
+  if (el._ppxDigitFinalizeTimer) {
+    clearTimeout(el._ppxDigitFinalizeTimer);
+    el._ppxDigitFinalizeTimer = null;
+  }
+  el._ppxDigitTargetText = null;
+}
 
 /**
  * Renders `newText` into `el` as per-character spans, diffed against
@@ -2301,6 +2314,12 @@ function homeRenderDigitSpans(el, prevText, newText, opts) {
     if (changed && aligned && HOME_DIGIT_RE.test(ch) && prevCh != null && HOME_DIGIT_RE.test(prevCh)) {
       var wrap = document.createElement('span');
       wrap.className = 't-digit-roll';
+      // Invisible in-flow copy of the incoming glyph: gives the roll box the
+      // exact width and baseline of a plain static digit at this font size.
+      var sizeSpan = document.createElement('span');
+      sizeSpan.className = 't-digit-roll-size';
+      sizeSpan.setAttribute('aria-hidden', 'true');
+      sizeSpan.textContent = ch;
       var oldSpan = document.createElement('span');
       oldSpan.className = 't-digit-roll-old';
       oldSpan.textContent = prevCh;
@@ -2311,6 +2330,7 @@ function homeRenderDigitSpans(el, prevText, newText, opts) {
       newSpan.textContent = ch;
       newSpan.style.setProperty('--digit-roll-enter-y', (dirY >= 0 ? 100 : -100) + '%');
       newSpan.style.setProperty('--digit-roll-blur', (blurPx * 1.5).toFixed(1) + 'px');
+      wrap.appendChild(sizeSpan);
       wrap.appendChild(oldSpan);
       wrap.appendChild(newSpan);
       frag.appendChild(wrap);
@@ -2332,6 +2352,22 @@ function homeRenderDigitSpans(el, prevText, newText, opts) {
     }
   }
   el.replaceChildren(frag);
+  // Self-heal: once the animation window has passed, collapse everything to
+  // plain text. The resting state must never depend on persistent
+  // animation-fill state — iOS Safari can silently drop a composited
+  // animation under layer/memory pressure, leaving a digit frozen at a
+  // partial frame ("MYR 3.1 0" with a raised digit and an empty box). With
+  // this, even a fully dropped animation ends as correct static text within
+  // ~400ms. A newer render clears the pending timer and takes over.
+  el._ppxDigitTargetText = newText;
+  if (el._ppxDigitFinalizeTimer) clearTimeout(el._ppxDigitFinalizeTimer);
+  var finalizeDur = opts && Number.isFinite(opts.durationMs) ? opts.durationMs : 500;
+  el._ppxDigitFinalizeTimer = setTimeout(function () {
+    el._ppxDigitFinalizeTimer = null;
+    if (el._ppxDigitTargetText !== newText) return;
+    el.classList.remove('is-animating');
+    el.textContent = newText;
+  }, finalizeDur + 260); /* + stagger tail (140ms) + buffer */
 }
 
 function homeDetailApplyBigPrice(el, sym, raw, decimals, usdInfo, opts) {
@@ -2358,6 +2394,7 @@ function homeDetailApplyBigPrice(el, sym, raw, decimals, usdInfo, opts) {
   // Initial paint should never animate.
   if (!initOn || reduced || (opts && opts.animate === false) || !hasLast) {
     homeDetailCancelPriceAnim();
+    homeCancelDigitFinalize(el);
     el.classList.remove('is-animating');
     el.textContent = targetText;
     try { el.dataset.ppxPriceInit = '1'; } catch (_) {}
@@ -2373,6 +2410,7 @@ function homeDetailApplyBigPrice(el, sym, raw, decimals, usdInfo, opts) {
   if (Math.abs(x - last) < 1e-9) {
     // Keep text stable and ensure metadata updated (no animation).
     if (String(el.dataset.ppxPriceText || '') !== targetText) {
+      homeCancelDigitFinalize(el);
       el.classList.remove('is-animating');
       el.textContent = targetText;
       try { el.dataset.ppxPriceText = targetText; } catch (_) {}
@@ -2410,6 +2448,7 @@ function homeDetailApplyBigPrice(el, sym, raw, decimals, usdInfo, opts) {
   var extraBlur = opts && Number.isFinite(opts.extraBlurPx) ? opts.extraBlurPx : 0;
   homeRenderDigitSpans(el, prevText, targetText, {
     scrubbing: scrubbing,
+    durationMs: popDur,
     dirY: x >= last ? 1 : -1,
     blurPx: extraBlur > 0.05 ? 2 + extraBlur : 2,
   });
@@ -7952,7 +7991,9 @@ function homeWireSearchClearDissolve(input) {
   const sync = function () {
     const has = String(input.value || '').length > 0;
     wrap.classList.toggle('has-value', has);
-    if (has && !clearing) mirror.textContent = String(input.value).replace(/ /g, ' ');
+    // The mirror stays empty while typing — clearWithAnimation snapshots the
+    // text itself. Keeping it inert here means the input's own glyphs are
+    // always the (only) visible text outside the clear animation.
   };
 
   const buildGlow = function (text) {
@@ -8021,8 +8062,35 @@ function homeWireSearchClearDissolve(input) {
     phold.style.filter = 'blur(' + blur + 'px)';
     input.dispatchEvent(new Event('input', { bubbles: true }));
 
+    // Completion must not depend on the rAF loop reaching its end: rAF stops
+    // in hidden/backgrounded tabs, which would strand is-clearing (mirror
+    // stuck visible over the field). A timeout fallback force-finishes.
+    let finished = false;
+    const finish = function () {
+      if (finished) return;
+      finished = true;
+      wrap.classList.remove('is-clearing');
+      mirror.style.cssText = '';
+      phold.style.cssText = '';
+      mirror.textContent = '';
+      glow.style.opacity = '0';
+      glow.style.background = '';
+      clearing = false;
+      if (keepFocus) {
+        requestAnimationFrame(function () {
+          try {
+            input.focus({ preventScroll: true });
+          } catch (_) {
+            input.focus();
+          }
+        });
+      }
+    };
+    setTimeout(finish, total + 250);
+
     const t0 = performance.now();
     (function tick(now) {
+      if (finished) return;
       const el = now - t0;
       const eo = easeOut(Math.min(1, el / outDur));
       mirror.style.transform = 'translateY(' + (eo * outFly).toFixed(1) + 'px)';
@@ -8044,22 +8112,7 @@ function homeWireSearchClearDissolve(input) {
       if (el < total) {
         requestAnimationFrame(tick);
       } else {
-        wrap.classList.remove('is-clearing');
-        mirror.style.cssText = '';
-        phold.style.cssText = '';
-        mirror.textContent = '';
-        glow.style.opacity = '0';
-        glow.style.background = '';
-        clearing = false;
-        if (keepFocus) {
-          requestAnimationFrame(function () {
-            try {
-              input.focus({ preventScroll: true });
-            } catch (_) {
-              input.focus();
-            }
-          });
-        }
+        finish();
       }
     })(performance.now());
   };
