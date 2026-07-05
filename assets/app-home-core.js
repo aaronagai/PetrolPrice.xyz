@@ -7596,6 +7596,27 @@ function homePlayShakeOnce(el) {
   }, 320);
 }
 
+/** Nigel's 5×5 dot matrix (footer one-liner): "Origin Wave" — each dot's
+    pulse delay is its Chebyshev distance from the center cell (2,2), so a
+    ring visibly expands outward from the middle and fades, like a ripple —
+    the deterministic pattern-driven look of zzzzshawn/matrix / matrix-swift,
+    reimplemented in plain DOM (those are React/SwiftUI components, not
+    portable to a static site). */
+function homeWireNigelMatrix() {
+  const grid = document.querySelector('.app-home-nigel-matrix');
+  if (!grid || grid.childElementCount) return;
+  const frag = document.createDocumentFragment();
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      const dot = document.createElement('i');
+      const dist = Math.max(Math.abs(r - 2), Math.abs(c - 2));
+      dot.style.setProperty('--nigel-d', String(dist));
+      frag.appendChild(dot);
+    }
+  }
+  grid.appendChild(frag);
+}
+
 /** transitions.dev skeleton-reveal: fade+blur a tbody in when skeleton rows swap to content. */
 function homePlayTbodyReveal(tbody) {
   if (!tbody) return;
@@ -11322,6 +11343,7 @@ async function loadAndRenderAppHome() {
   wireAppHomeSortSelect();
   wireHomeTableSort();
   wireAppHomeRegionSearch();
+  homeWireNigelMatrix();
   wireAppHomeLogoReset();
   wireAppHomeScrollTopBtn();
   wireAppHomePullToRefresh();

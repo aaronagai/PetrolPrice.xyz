@@ -8,6 +8,19 @@
   <meta name="theme-color" content="#131314" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/appicon.png?v=4" />
+  <script>
+    /* Dev-only favicon: grey on localhost so a local tab is never mistaken
+       for the live orange-icon production site. Never runs in production
+       (only fires when hostname is localhost/127.0.0.1). */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        if (h !== 'localhost' && h !== '127.0.0.1') return;
+        var link = document.querySelector('link[rel="icon"]');
+        if (link) link.href = '/assets/appicon-dev.png';
+      } catch (_) {}
+    })();
+  </script>
   <title>Terms of Service | PetrolPrice.xyz</title>
   <meta name="description" content="Terms of Service for PetrolPrice.xyz — acceptable use, disclaimers, liability, and governing law." />
   <link rel="canonical" href="https://petrolprice.xyz/terms" />

@@ -4052,11 +4052,55 @@
       }
     }
     .app-home-foot{
-      margin: 12px var(--ppx-dsh-page-inset) 0;
-      min-height: var(--ppx-dsh-foot-reserved-h);
-      line-height: 1.35;
+      /* Hidden per request (2026-07-05) — kept in the DOM (not deleted) so
+         its aria-live announcements (market count/filter/sort) still reach
+         screen readers; JS still writes to it, just nothing paints. */
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+    /* Nigel line: 5×5 dot-matrix loader + one-liner under the table status.
+       Dot-grid style after zzzzshawn/matrix (and its matrix-swift port):
+       deterministic diagonal opacity wave, built as DOM dots by
+       homeWireNigelMatrix — pure compositor-cheap opacity animation. */
+    .app-home-nigel{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px var(--ppx-dsh-page-inset) 0;
       font-size: var(--ppx-dsh-fs-foot);
+      line-height: 1.35;
       color: var(--muted);
+    }
+    .app-home-nigel-matrix{
+      display: grid;
+      grid-template-columns: repeat(5, 1.3px);
+      grid-auto-rows: 1.3px;
+      gap: 1.3px;
+      flex-shrink: 0;
+    }
+    .app-home-nigel-matrix i{
+      background: currentColor;
+      border-radius: 999px;
+      opacity: 0.25;
+      /* Origin Wave has only 3 distinct rings (center, mid, corner) instead
+         of the old diagonal's 9 steps — a slower per-step offset and longer
+         cycle keep the ripple reading as an expand-and-fade, not a flicker. */
+      animation: app-home-nigel-wave 2.4s ease-in-out infinite;
+      animation-delay: calc(var(--nigel-d, 0) * 0.22s);
+    }
+    @keyframes app-home-nigel-wave{
+      0%, 70%, 100%{ opacity: 0.25; }
+      28%{ opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce){
+      .app-home-nigel-matrix i{
+        animation: none;
+        opacity: 0.5;
+      }
     }
 
     @media (max-width: 639px) {
