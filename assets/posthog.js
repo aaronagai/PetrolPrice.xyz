@@ -43,5 +43,13 @@
     api_host: 'https://us.i.posthog.com',
     person_profiles: 'identified_only',
     disable_session_recording: true,
+    /* The SDK's own automatic initial-pageview trigger doesn't fire when
+       init runs this late (we defer loading until window.load for perf) —
+       confirmed via direct testing: capture_pageview stays true but no
+       $pageview is ever sent on its own, while a manual capture() always
+       succeeds. Disable the automatic one and fire it ourselves below so
+       there's exactly one pageview per load, deterministically. */
+    capture_pageview: false,
   });
+  posthog.capture('$pageview');
 })();
