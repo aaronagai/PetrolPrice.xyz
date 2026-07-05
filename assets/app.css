@@ -1620,6 +1620,8 @@
     }
     .t-clear.has-value .t-clear-placeholder{ opacity: 0; }
     .t-clear:not(.is-clearing) .t-clear-placeholder{ opacity: 0; }
+    /* While the fake placeholder falls in, mute the input's native one. */
+    .t-clear.is-clearing input::placeholder{ color: transparent; }
     .t-clear-glow{
       position: absolute;
       inset: 0;
@@ -2251,6 +2253,11 @@
       min-height: 0;
       padding: 0 8px 4px;
     }
+    /* Country sheet has a search input: pad its list past the keyboard too. */
+    .app-home-country-sheet .app-home-bottom-sheet-list{
+      padding-bottom: calc(4px + var(--ppx-kb-inset, 0px));
+      scroll-padding-bottom: calc(var(--ppx-kb-inset, 0px) + 12px);
+    }
     .app-home-fuel-sheet-list,
     .app-home-period-sheet-list{
       /* Dead space so the last option isn't flush against the sheet edge / home indicator. */
@@ -2632,7 +2639,10 @@
       -webkit-overflow-scrolling: touch;
       padding-top: 0;
       padding-right: max(12px, env(safe-area-inset-right, 0px));
-      padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+      /* --ppx-kb-inset: on-screen keyboard overlap (JS) — keeps the tail of
+         the results list scrollable above the keyboard instead of under it. */
+      padding-bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + var(--ppx-kb-inset, 0px));
+      scroll-padding-bottom: calc(var(--ppx-kb-inset, 0px) + 16px);
       padding-left: max(12px, env(safe-area-inset-left, 0px));
     }
     .app-home-search-filtered-wrap{
@@ -4065,6 +4075,19 @@
       .app-home-td--chg {
         display: none;
       }
+      /* With the chg column hidden, its 30% becomes leftover that fixed
+         table layout spreads across every column — ballooning the rank
+         gutter on 421–639px phones (iPhone Pro Max). Pin rank + price and
+         let the market name absorb the slack instead. */
+      .app-home-th--rank{
+        width: 1.9rem;
+      }
+      .app-home-th--name{
+        width: auto;
+      }
+      .app-home-th--price{
+        width: 34%;
+      }
       .app-home-td--price {
         min-width: 5rem;
       }
@@ -4142,10 +4165,10 @@
         display: none;
       }
       .app-home-th--name{
-        width: 42%;
+        width: auto;
       }
       .app-home-th--price{
-        width: 28%;
+        width: 34%;
       }
       .app-home-th--chg{
         width: auto;

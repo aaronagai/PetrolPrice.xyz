@@ -58,6 +58,11 @@ CSS variables live in `assets/app.css` (`--bg`, `--text`, `--muted`, `--line`, `
   - **Number pop-in** — per-digit blurred rise (500ms, 70ms stagger on last two chars) only when a price *changes* between renders, never on tab/filter switches; also on the detail-sheet big price during chart hover-scrub (changed digits only, direction follows up/down, ~240ms while scrubbing)
   - **Accordion** — FAQ/Careers `<details>` grow/shrink via 0fr↔1fr grid track (250ms) with blur-in body; JS-enhanced, native fallback without JS
   - **Icon swap** — top-bar menu trigger cross-fades hamburger ⇄ close with blur + scale (250ms ease-in-out) on `/home` and `/compare`; replaces the old bar-rotation morph
+  - **Menu dropdown** — nav overlay panel grows from its top-right trigger (scale 0.97→1, 250ms open / 150ms close)
+  - **Text states swap** — table status line and detail chart subtitle swap with a blurred up/down (150ms); coalesces rapid updates
+  - **Shimmer text** — "Loading prices…" status and the Near You title ("Finding your nearest petrol options…") sweep a highlight band while pending (pure CSS)
+  - **Error shake** — load-failure message and the search pill (on a first no-results query) play a one-shot multi-segment shake
+  - **Input clear dissolve** — market search × flies the text down + blurred with a per-word streak; placeholder falls in from above (reduced-motion: instant clear)
   - All four carry `prefers-reduced-motion: reduce` guards; token block in `assets/app.css` `:root` (`--tabs-*`, `--reveal-*`, `--digit-*`) and `assets/careers.css` (`--acc-*`)
 
 ## Compare page (`/compare`)
@@ -73,3 +78,4 @@ CSS variables live in `assets/app.css` (`--bg`, `--text`, `--muted`, `--line`, `
 | 2026-06-15 | Document system from `/home` | `/compare` restyle for visual consistency |
 | 2026-06-15 | Keep Wise *layout*, drop Wise *palette* | User wanted familiar compare UX without breaking brand |
 | 2026-07-04 | Adopt 4 transitions.dev patterns (tabs slide, skeleton reveal, number pop-in, accordion) | User approved; upgrades existing moments without adding decorative motion |
+| 2026-07-05 | Add 6 more transitions.dev patterns (icon swap, dropdown, text swap, shimmer, shake, input clear); skip card tilt / plus-morph / badge | User approved 2–6 from audit; decorative ones clash with industrial mood |

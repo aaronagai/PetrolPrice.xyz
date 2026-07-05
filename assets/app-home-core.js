@@ -94,6 +94,39 @@ function ppxWireSearchPullSheetInsetLayout(panel, sheet) {
 
 window.__ppxWireSearchPullSheetInsetLayout = ppxWireSearchPullSheetInsetLayout;
 
+/* On-screen keyboard inset: the iOS keyboard shrinks visualViewport but not
+   the layout viewport, so fixed bottom sheets keep their lower half behind
+   it. Track the overlap as --ppx-kb-inset; sheet scroll areas add it to
+   their bottom padding so every result can scroll above the keyboard. */
+(function ppxWireKeyboardInset() {
+  if (typeof window === 'undefined' || !window.visualViewport) return;
+  var raf = 0;
+  var last = -1;
+  var apply = function () {
+    raf = 0;
+    var vv = window.visualViewport;
+    if (!vv) return;
+    var kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    /* Small deltas are URL-bar chrome, not a keyboard. */
+    if (kb < 40) kb = 0;
+    if (kb === last) return;
+    last = kb;
+    try {
+      document.documentElement.style.setProperty('--ppx-kb-inset', kb + 'px');
+    } catch (_) {}
+  };
+  var schedule = function () {
+    if (!raf) raf = requestAnimationFrame(apply);
+  };
+  window.visualViewport.addEventListener('resize', schedule);
+  window.visualViewport.addEventListener('scroll', schedule);
+  window.addEventListener('focusin', schedule);
+  window.addEventListener('focusout', function () {
+    setTimeout(schedule, 80);
+  });
+  schedule();
+})();
+
 /* `ppxYieldToMain` is defined in utils.js (MessageChannel + scheduler.yield)
    and shared across files. Function declarations in two scripts override each
    other in load order — keeping it out of home-core preserves the faster
@@ -3352,6 +3385,28 @@ var _ppxDetailCrosshairPlugin = {
         ctx.lineTo(lx, area.bottom);
         ctx.stroke();
         ctx.globalAlpha = 1;
+        // Grey dot on the nearest predicted point — mirrors the data-zone
+        // hover dot, which never renders here (the gutter has no elements).
+        var nearIdx = 0;
+        var nearDist = Infinity;
+        for (var di = 0; di < out.length; di++) {
+          var dd = Math.abs(hoverX - out[di].x);
+          if (dd < nearDist) { nearDist = dd; nearIdx = di; }
+        }
+        var nearDot = out[nearIdx];
+        if (nearDot) {
+          ctx.beginPath();
+          ctx.fillStyle = stroke;
+          ctx.arc(nearDot.x, nearDot.y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.strokeStyle = cssVar('--chart-hover-dot-stroke', cssVar('--chart-crosshair-dot-stroke', 'rgba(255,255,255,0.9)'));
+          ctx.lineWidth = 1;
+          ctx.globalAlpha = 0.28;
+          ctx.arc(nearDot.x, nearDot.y, 3.8, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
       }
       ctx.restore();
       var lastOut = out[out.length - 1];
@@ -3457,7 +3512,7 @@ function homeDetailApplyChartHeaderFromRow(pointRow, opts) {
     var chunks = (opts && opts.includeDate)
       ? [d, regionLabel, fuelLabel, ccyLabel].filter(Boolean)
       : [regionLabel, fuelLabel, ccyLabel].filter(Boolean);
-    chartSubEl.textContent = chunks.join(' · ');
+    homeSwapTextEl(chartSubEl, chunks.join(' · '));
   }
   if (chartPriceEl) {
     var dur = _homeDetailScrubActive ? 150 : 340;
@@ -3651,7 +3706,7 @@ function homeDetailScrubEnd() {
   // Restore idle header (latest + window delta) from the last paint.
   if (ctx && ctx.idleRow) {
     homeDetailApplyChartHeaderFromRow(ctx.idleRow, { includeDate: false });
-    if (ctx.chartSubEl) ctx.chartSubEl.textContent = ctx.idleSubText || ctx.chartSubEl.textContent;
+    if (ctx.chartSubEl) homeSwapTextEl(ctx.chartSubEl, ctx.idleSubText || ctx.chartSubEl.textContent);
     if (ctx.xFollowEl) {
       ctx.xFollowEl.textContent = '';
       ctx.xFollowEl.classList.remove('is-on');
@@ -6506,6 +6561,8 @@ function syncHomeRegionSearchSheetBody() {
   if (pnl && sh && !sh.hidden) ppxSyncSearchPullSheetSideInset(pnl);
 }
 
+let _homeSearchListWasEmpty = false;
+
 function renderHomeSearchFilteredList() {
   const listEl = document.getElementById('app-home-search-filtered-list');
   if (!listEl || !_homeDataCache) return;
@@ -6524,8 +6581,15 @@ function renderHomeSearchFilteredList() {
     empty.className = 'app-home-search-suggest-empty';
     empty.textContent = 'No markets match your search';
     listEl.appendChild(empty);
+    // Shake the search pill once when a query dead-ends (not on every keystroke).
+    if (!_homeSearchListWasEmpty) {
+      const inputEl = document.getElementById('app-home-region-search');
+      homePlayShakeOnce(inputEl && inputEl.closest ? inputEl.closest('.search') : null);
+    }
+    _homeSearchListWasEmpty = true;
     return;
   }
+  _homeSearchListWasEmpty = false;
   slice.forEach(function (e) {
     const country = String(e.displayCountry != null ? e.displayCountry : '');
     const region = String(e.displayRegion != null ? e.displayRegion : '');
@@ -7340,6 +7404,63 @@ function homeBuildCompareFuelTableRow(e, displayIdx) {
   });
 }
 
+/** transitions.dev text-states-swap: exit up + blurred, swap text, enter from below.
+    Rapid calls coalesce — the exit runs once and the latest target text lands. */
+function homeSwapTextEl(el, next) {
+  if (!el) return;
+  var txt = String(next == null ? '' : next);
+  var cur = el._ppxSwapTarget != null ? el._ppxSwapTarget : el.textContent;
+  if (String(cur) === txt) return;
+  el._ppxSwapTarget = txt;
+  el.classList.add('t-text-swap');
+  var skip =
+    homeDetailPrefersReducedMotion() ||
+    !String(el.textContent || '').trim() ||
+    !txt.trim();
+  if (skip) {
+    el.textContent = txt;
+    return;
+  }
+  if (el._ppxSwapTimer) return;
+  el.classList.add('is-exit');
+  el._ppxSwapTimer = setTimeout(function () {
+    el._ppxSwapTimer = null;
+    el.textContent = el._ppxSwapTarget;
+    el.classList.remove('is-exit');
+    el.classList.add('is-enter-start');
+    void el.offsetHeight;
+    el.classList.remove('is-enter-start');
+  }, 150); /* keep in sync with --text-swap-dur */
+}
+
+/** transitions.dev shimmer-text: loading copy with a sweeping highlight band. */
+function homeSetShimmerText(el, text) {
+  if (!el) return;
+  var txt = String(text == null ? '' : text);
+  el.textContent = txt;
+  el.setAttribute('data-text', txt);
+  el.classList.add('t-shimmer');
+}
+
+function homeClearShimmerText(el) {
+  if (!el) return;
+  el.classList.remove('t-shimmer');
+  el.removeAttribute('data-text');
+}
+
+/** transitions.dev error-state-shake: replay the percussive shake on an element. */
+function homePlayShakeOnce(el) {
+  if (!el || homeDetailPrefersReducedMotion()) return;
+  el.classList.remove('t-shake');
+  void el.offsetWidth;
+  el.classList.add('t-shake');
+  setTimeout(function () {
+    try {
+      el.classList.remove('t-shake');
+    } catch (_) {}
+  }, 320);
+}
+
 /** transitions.dev skeleton-reveal: fade+blur a tbody in when skeleton rows swap to content. */
 function homePlayTbodyReveal(tbody) {
   if (!tbody) return;
@@ -7392,7 +7513,7 @@ function renderHomeNearYouTable() {
     if (!_homeGeoResolved && _homeGeoFetchPromise) {
       section.hidden = false;
       section.setAttribute('aria-hidden', 'false');
-      if (titleEl) titleEl.textContent = '…';
+      if (titleEl) homeSetShimmerText(titleEl, 'Finding your nearest petrol options…');
       homeFillNearYouTableSkeleton(tbody, HOME_NEAR_YOU_TABLE_ROW_COUNT);
       return;
     }
@@ -7402,7 +7523,10 @@ function renderHomeNearYouTable() {
   }
 
   const countryName = homeCountryName(userCid);
-  if (titleEl) titleEl.textContent = countryName;
+  if (titleEl) {
+    homeClearShimmerText(titleEl);
+    titleEl.textContent = countryName;
+  }
   section.setAttribute('aria-label', countryName);
   if (tableEl) tableEl.setAttribute('aria-label', countryName);
 
@@ -7663,11 +7787,203 @@ function homeScrollToRowKey(rowKey) {
   }, 1600);
 }
 
+/* transitions.dev input-clear-dissolve: custom × on the market search — the
+   typed text flies down + blurs while a soft per-word streak ignites and the
+   placeholder falls in from above. Per-frame JS per the reference snippet. */
+function homeWireSearchClearDissolve(input) {
+  const wrap = input && input.closest ? input.closest('.search') : null;
+  if (!wrap || wrap.dataset.ppxClearWired === '1') return;
+  wrap.dataset.ppxClearWired = '1';
+  wrap.classList.add('t-clear');
+
+  const mirror = document.createElement('div');
+  mirror.className = 't-clear-mirror';
+  mirror.setAttribute('aria-hidden', 'true');
+  const phold = document.createElement('div');
+  phold.className = 't-clear-placeholder';
+  phold.setAttribute('aria-hidden', 'true');
+  phold.textContent = input.getAttribute('placeholder') || '';
+  const glow = document.createElement('div');
+  glow.className = 't-clear-glow';
+  glow.setAttribute('aria-hidden', 'true');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 't-clear-btn';
+  btn.setAttribute('aria-label', 'Clear search');
+  btn.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  wrap.appendChild(mirror);
+  wrap.appendChild(phold);
+  wrap.appendChild(glow);
+  wrap.appendChild(btn);
+
+  const measure = document.createElement('canvas').getContext('2d');
+  let clearing = false;
+
+  const cssNum = function (name, fb) {
+    const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+    return Number.isFinite(v) ? v : fb;
+  };
+
+  // Minimal cubic-bezier sampler so the JS easing matches the CSS tokens.
+  const bezierFn = function (str) {
+    const m = String(str).match(/cubic-bezier\(([-\d.]+),\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+)\)/);
+    if (!m) return function (t) { return t; };
+    const x1 = parseFloat(m[1]);
+    const y1 = parseFloat(m[2]);
+    const x2 = parseFloat(m[3]);
+    const y2 = parseFloat(m[4]);
+    const cx = 3 * x1;
+    const bx = 3 * (x2 - x1) - cx;
+    const ax = 1 - cx - bx;
+    const cy = 3 * y1;
+    const by = 3 * (y2 - y1) - cy;
+    const ay = 1 - cy - by;
+    return function (t) {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+      let s = t;
+      for (let i = 0; i < 8; i++) {
+        const dx = ((ax * s + bx) * s + cx) * s - t;
+        const d = (3 * ax * s + 2 * bx) * s + cx;
+        if (Math.abs(dx) < 1e-6 || d === 0) break;
+        s -= dx / d;
+      }
+      return ((ay * s + by) * s + cy) * s;
+    };
+  };
+
+  const sync = function () {
+    const has = String(input.value || '').length > 0;
+    wrap.classList.toggle('has-value', has);
+    if (has && !clearing) mirror.textContent = String(input.value).replace(/ /g, ' ');
+  };
+
+  const buildGlow = function (text) {
+    const ics = getComputedStyle(input);
+    measure.font = ics.font && ics.font.trim() ? ics.font : ics.fontSize + ' ' + ics.fontFamily;
+    const dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const rgb = dark ? '255,255,255' : '0,0,0';
+    const w = wrap.clientWidth || 280;
+    const padLeft = input.offsetLeft || 0;
+    const spread = cssNum('--glow-spread', 1.5);
+    const layers = [];
+    let x = 0;
+    String(text || '').split(/(\s+)/).forEach(function (seg) {
+      const segW = measure.measureText(seg.replace(/ /g, ' ')).width;
+      if (seg.trim()) {
+        const cx = padLeft + x + segW / 2;
+        const hw = Math.max(segW * 0.45, 8) * spread;
+        [[0, 0.8, 7, 0.22], [hw * 0.45, 0.55, 8, 0.18], [-hw * 0.4, 0.65, 6, 0.16], [hw * 0.15, 0.9, 5, 0.14]].forEach(function (g) {
+          const lx = (((cx + g[0]) / w) * 100).toFixed(2);
+          layers.push(
+            'radial-gradient(ellipse ' + Math.max(hw * g[1], 2).toFixed(1) + 'px ' + g[2] +
+            'px at ' + lx + '% 100%, rgba(' + rgb + ',' + g[3] + '), transparent)'
+          );
+        });
+      }
+      x += segW;
+    });
+    return layers.join(', ');
+  };
+
+  const clearWithAnimation = function () {
+    if (clearing || !input.value) return;
+    if (homeDetailPrefersReducedMotion()) {
+      input.value = '';
+      sync();
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+    clearing = true;
+    const keepFocus = document.activeElement === input;
+    mirror.textContent = String(input.value).replace(/ /g, ' ');
+    const left = input.offsetLeft;
+    mirror.style.left = left + 'px';
+    phold.style.left = left + 'px';
+
+    const total = cssNum('--clear-dur', 1000);
+    const outDur = cssNum('--clear-out-dur', 400);
+    const inDur = cssNum('--clear-in-dur', 400);
+    const outFly = cssNum('--clear-out-fly', 12);
+    const inFly = cssNum('--clear-in-fly', 12);
+    const blur = cssNum('--clear-blur', 2);
+    const delay = cssNum('--glow-delay', 50);
+    const peakAt = cssNum('--glow-peak-at', 0.15);
+    const gOp = cssNum('--glow-opacity', 0.42);
+    const rootCs = getComputedStyle(document.documentElement);
+    const easeOut = bezierFn(rootCs.getPropertyValue('--clear-out-ease'));
+    const easeIn = bezierFn(rootCs.getPropertyValue('--clear-in-ease'));
+
+    input.value = '';
+    sync();
+    wrap.classList.add('is-clearing');
+    glow.style.background = buildGlow(mirror.textContent);
+    glow.style.opacity = '0';
+    phold.style.transform = 'translateY(-' + inFly + 'px)';
+    phold.style.opacity = '0.9';
+    phold.style.filter = 'blur(' + blur + 'px)';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+
+    const t0 = performance.now();
+    (function tick(now) {
+      const el = now - t0;
+      const eo = easeOut(Math.min(1, el / outDur));
+      mirror.style.transform = 'translateY(' + (eo * outFly).toFixed(1) + 'px)';
+      mirror.style.opacity = (1 - eo).toFixed(3);
+      mirror.style.filter = 'blur(' + (eo * blur).toFixed(1) + 'px)';
+
+      const ei = easeIn(Math.min(1, el / inDur));
+      phold.style.transform = 'translateY(' + (-inFly + ei * inFly).toFixed(1) + 'px)';
+      phold.style.opacity = (0.9 + ei * 0.1).toFixed(3);
+      phold.style.filter = 'blur(' + (blur - ei * blur).toFixed(1) + 'px)';
+
+      let g = 0;
+      if (el > delay) {
+        const gp = Math.min(1, (el - delay) / Math.max(1, total - delay));
+        g = gp < peakAt ? gp / peakAt : 1 - (gp - peakAt) / (1 - peakAt);
+      }
+      glow.style.opacity = (g * gOp).toFixed(3);
+
+      if (el < total) {
+        requestAnimationFrame(tick);
+      } else {
+        wrap.classList.remove('is-clearing');
+        mirror.style.cssText = '';
+        phold.style.cssText = '';
+        mirror.textContent = '';
+        glow.style.opacity = '0';
+        glow.style.background = '';
+        clearing = false;
+        if (keepFocus) {
+          requestAnimationFrame(function () {
+            try {
+              input.focus({ preventScroll: true });
+            } catch (_) {
+              input.focus();
+            }
+          });
+        }
+      }
+    })(performance.now());
+  };
+
+  const keepFocusOnPress = function (e) {
+    if (document.activeElement === input) e.preventDefault();
+  };
+  btn.addEventListener('pointerdown', keepFocusOnPress);
+  btn.addEventListener('mousedown', keepFocusOnPress);
+  btn.addEventListener('click', clearWithAnimation);
+  input.addEventListener('input', sync);
+  sync();
+}
+
 function wireAppHomeRegionSearch() {
   const input = document.getElementById('app-home-region-search');
   if (!input || _homeRegionSearchBound) return;
   _homeRegionSearchBound = true;
   wireHomeRegionSearchSheetUiOnce();
+  homeWireSearchClearDissolve(input);
   const field = input.closest('.search-field');
 
   function scheduleRender() {
@@ -8123,7 +8439,7 @@ async function renderAppHomeTbody() {
   if (statusEl) {
     const shown = enriched.length;
     const searchFrag = regionSearchText ? ` · matching "${regionSearchText}"` : '';
-    statusEl.textContent = `${shown} markets · ${countryStatus} · ${fuelLabel}${searchFrag} · ${sortLabel} · USD`;
+    homeSwapTextEl(statusEl, `${shown} markets · ${countryStatus} · ${fuelLabel}${searchFrag} · ${sortLabel} · USD`);
   }
 
   if (enriched.length > lcpEnd) {
@@ -10820,7 +11136,7 @@ async function loadComparePage() {
   hideHomeSearchSuggestions();
   void startHomeGeoDetection();
 
-  if (statusEl) statusEl.textContent = 'Loading prices…';
+  if (statusEl) homeSetShimmerText(statusEl, 'Loading prices…');
 
   try {
     const list = buildHomeBootRegionsList();
@@ -10828,7 +11144,10 @@ async function loadComparePage() {
     _homeDataCache = { list: list, caches: caches };
     bumpHomeDataVersion();
     scheduleHomeListEnrichIdle();
-    if (statusEl) statusEl.textContent = '';
+    if (statusEl) {
+      homeClearShimmerText(statusEl);
+      statusEl.textContent = '';
+    }
     try {
       if (typeof window.ppxCompareOnHomeDataReady === 'function') window.ppxCompareOnHomeDataReady();
     } catch (_) {}
@@ -10836,7 +11155,11 @@ async function loadComparePage() {
     console.error(e);
     _homeDataCache = null;
     bumpHomeDataVersion();
-    if (statusEl) statusEl.textContent = 'Could not load prices. Check connection and try again.';
+    if (statusEl) {
+      homeClearShimmerText(statusEl);
+      statusEl.textContent = 'Could not load prices. Check connection and try again.';
+      homePlayShakeOnce(statusEl);
+    }
   }
 }
 
@@ -10869,7 +11192,7 @@ async function loadAndRenderAppHome() {
   void startHomeGeoDetection();
 
   homeFillMainTableSkeleton(tbody);
-  if (statusEl) statusEl.textContent = 'Loading prices…';
+  if (statusEl) homeSetShimmerText(statusEl, 'Loading prices…');
 
   try {
     const list = buildHomeBootRegionsList();
@@ -10878,7 +11201,10 @@ async function loadAndRenderAppHome() {
     _homeDataCache = { list: list, caches: caches };
     bumpHomeDataVersion();
     tbody.removeAttribute('aria-busy');
-    if (statusEl) statusEl.textContent = '';
+    if (statusEl) {
+      homeClearShimmerText(statusEl);
+      statusEl.textContent = '';
+    }
     homePlayTbodyReveal(tbody);
     void renderAppHomeTbody();
     scheduleHomeCarouselRender();
@@ -10903,7 +11229,11 @@ async function loadAndRenderAppHome() {
     tbody.removeAttribute('aria-busy');
     tbody.innerHTML =
       '<tr><td colspan="4" class="app-home-td app-home-td--err">Could not load prices. Check connection and try again.</td></tr>';
-    if (statusEl) statusEl.textContent = '';
+    homePlayShakeOnce(tbody.querySelector('.app-home-td--err'));
+    if (statusEl) {
+      homeClearShimmerText(statusEl);
+      statusEl.textContent = '';
+    }
   }
 }
 
