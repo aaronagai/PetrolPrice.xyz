@@ -2275,13 +2275,24 @@ var HOME_DIGIT_RE = /[0-9]/;
  * Anything else that changed (currency symbol, decimal point, or the string
  * changing length entirely) falls back to the simpler single-span blur
  * pop-in instead. Unchanged positions render as plain static spans.
- * Caller is responsible for the `--digit-dur` / `--digit-dir-y` / blur vars
- * and the `t-digit-group is-animating` classes on `el`.
+ *
+ * Direction (`opts.dirY`, 1 or -1) and blur (`opts.blurPx`) are baked onto
+ * each span as its own `--digit-*` custom properties rather than read live
+ * off the shared `.t-digit-group` ancestor: during fast chart scrubbing this
+ * function reruns every tick and rewrites the ancestor's vars, and a still
+ * mid-flight animation from the *previous* tick would otherwise have its
+ * target value yanked out from under it, freezing the digit at whatever
+ * partial position it happened to be at. Per-span vars make each animation
+ * self-contained regardless of what later ticks do to the ancestor.
+ * Caller is responsible for `--digit-dur` and the `t-digit-group
+ * is-animating` classes on `el`.
  */
 function homeRenderDigitSpans(el, prevText, newText, opts) {
   var chars = newText.split('');
   var aligned = prevText.length === chars.length;
   var scrubbing = !!(opts && opts.scrubbing);
+  var dirY = opts && opts.dirY === -1 ? -1 : 1;
+  var blurPx = opts && Number.isFinite(opts.blurPx) ? opts.blurPx : 2;
   var frag = document.createDocumentFragment();
   for (var ci = 0; ci < chars.length; ci++) {
     var ch = chars[ci];
@@ -2293,9 +2304,13 @@ function homeRenderDigitSpans(el, prevText, newText, opts) {
       var oldSpan = document.createElement('span');
       oldSpan.className = 't-digit-roll-old';
       oldSpan.textContent = prevCh;
+      oldSpan.style.setProperty('--digit-roll-exit-y', (dirY >= 0 ? -100 : 100) + '%');
+      oldSpan.style.setProperty('--digit-roll-blur', (blurPx * 1.5).toFixed(1) + 'px');
       var newSpan = document.createElement('span');
       newSpan.className = 't-digit-roll-new';
       newSpan.textContent = ch;
+      newSpan.style.setProperty('--digit-roll-enter-y', (dirY >= 0 ? 100 : -100) + '%');
+      newSpan.style.setProperty('--digit-roll-blur', (blurPx * 1.5).toFixed(1) + 'px');
       wrap.appendChild(oldSpan);
       wrap.appendChild(newSpan);
       frag.appendChild(wrap);
@@ -2303,6 +2318,10 @@ function homeRenderDigitSpans(el, prevText, newText, opts) {
       var spanEl = document.createElement('span');
       spanEl.className = changed ? 't-digit' : 't-digit-static';
       spanEl.textContent = ch;
+      if (changed) {
+        spanEl.style.setProperty('--digit-pop-y', (8 * dirY) + 'px');
+        spanEl.style.setProperty('--digit-pop-blur', blurPx.toFixed(1) + 'px');
+      }
       // Stagger reads nicely on one-off updates but adds a laggy tail when
       // every scrub tick re-triggers it — skip while scrubbing.
       if (changed && !scrubbing) {
@@ -2382,16 +2401,18 @@ function homeDetailApplyBigPrice(el, sym, raw, decimals, usdInfo, opts) {
       : 340;
   el.classList.add('t-digit-group', 'is-animating');
   el.style.setProperty('--digit-dur', popDur + 'ms');
-  el.style.setProperty('--digit-dir-y', x >= last ? '1' : '-1');
-  // Motion blur on fast slide: additive px on top of the token's baseline
-  // blur (2px), only while the pointer is actually moving quickly.
+  // Motion blur on fast slide: additive px on top of the baseline 2px,
+  // only while the pointer is actually moving quickly. Direction/blur are
+  // passed straight to homeRenderDigitSpans (baked per-span) rather than
+  // also set here as ancestor vars — a rapid-fire scrub calls this every
+  // tick, and a still-animating span from the previous tick must not read
+  // a live var that this tick just changed out from under it.
   var extraBlur = opts && Number.isFinite(opts.extraBlurPx) ? opts.extraBlurPx : 0;
-  if (extraBlur > 0.05) {
-    el.style.setProperty('--digit-blur', (2 + extraBlur).toFixed(1) + 'px');
-  } else {
-    el.style.removeProperty('--digit-blur');
-  }
-  homeRenderDigitSpans(el, prevText, targetText, { scrubbing: scrubbing });
+  homeRenderDigitSpans(el, prevText, targetText, {
+    scrubbing: scrubbing,
+    dirY: x >= last ? 1 : -1,
+    blurPx: extraBlur > 0.05 ? 2 + extraBlur : 2,
+  });
 }
 
 function homeDetailFmtDeltaLine(sym, curVal, prevVal, decimals, usdInfo, countryId) {
@@ -8476,8 +8497,7 @@ async function renderAppHomeTbody() {
       const prevNum = parseFloat(String(prevPriceText).replace(/[^0-9.-]/g, ''));
       const curNum = parseFloat(String(priceText).replace(/[^0-9.-]/g, ''));
       const dirY = Number.isFinite(prevNum) && Number.isFinite(curNum) && curNum < prevNum ? -1 : 1;
-      priceVal.style.setProperty('--digit-dir-y', String(dirY));
-      homeRenderDigitSpans(priceVal, prevPriceText, priceText, {});
+      homeRenderDigitSpans(priceVal, prevPriceText, priceText, { dirY: dirY, blurPx: 2 });
     } else {
       priceVal.textContent = priceText;
     }

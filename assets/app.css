@@ -1483,15 +1483,18 @@
     .app-home-tbody--reveal{
       animation: app-home-skel-reveal var(--reveal-dur) var(--reveal-ease) both;
     }
-    /* transitions.dev number-pop-in: per-digit blurred rise when a price changes. */
+    /* transitions.dev number-pop-in: per-digit blurred rise when a price changes.
+       Entrance offset/blur are baked per-span as --digit-pop-* at creation time
+       (see homeRenderDigitSpans) rather than read live from the shared
+       .t-digit-group ancestor — a still-mid-flight span must not have its
+       target yanked out from under it by the *next* tick rewriting the
+       ancestor's --digit-dir-y/--digit-blur (this caused digits to freeze at
+       a random partial position during fast chart scrubbing). */
     @keyframes t-digit-pop-in{
       0%{
-        transform: translate(
-          calc(var(--digit-distance) * var(--digit-dir-x)),
-          calc(var(--digit-distance) * var(--digit-dir-y))
-        );
+        transform: translate(var(--digit-pop-x, 0), var(--digit-pop-y, 8px));
         opacity: 0;
-        filter: blur(var(--digit-blur));
+        filter: blur(var(--digit-pop-blur, 2px));
       }
       100%{ transform: translate(0, 0); opacity: 1; filter: blur(0); }
     }
@@ -1524,7 +1527,10 @@
        blur, not a fade. Only used for a straight digit-for-digit swap
        (0-9 → 0-9, same string length); anything else (currency symbol,
        decimal point, a length change) falls back to the plain .t-digit
-       pop-in above, since a fixed 1ch box only fits a single glyph. */
+       pop-in above, since a fixed 1ch box only fits a single glyph.
+       Exit/enter direction and blur are baked per-span as --digit-roll-*
+       at creation time (see homeRenderDigitSpans), not read live from the
+       shared ancestor — see the note on t-digit-pop-in above for why. */
     .t-digit-roll{
       position: relative;
       display: inline-block;
@@ -1547,12 +1553,12 @@
     }
     @keyframes t-digit-roll-out{
       0%{ transform: translateY(0); filter: blur(0); }
-      45%, 55%{ filter: blur(calc(var(--digit-blur) * 1.5)); }
-      100%{ transform: translateY(calc(-100% * var(--digit-dir-y))); filter: blur(0); }
+      45%, 55%{ filter: blur(var(--digit-roll-blur, 3px)); }
+      100%{ transform: translateY(var(--digit-roll-exit-y, -100%)); filter: blur(0); }
     }
     @keyframes t-digit-roll-in{
-      0%{ transform: translateY(calc(100% * var(--digit-dir-y))); filter: blur(0); }
-      45%, 55%{ filter: blur(calc(var(--digit-blur) * 1.5)); }
+      0%{ transform: translateY(var(--digit-roll-enter-y, 100%)); filter: blur(0); }
+      45%, 55%{ filter: blur(var(--digit-roll-blur, 3px)); }
       100%{ transform: translateY(0); filter: blur(0); }
     }
     /* transitions.dev text-states-swap: old text exits up + blurred, new text
