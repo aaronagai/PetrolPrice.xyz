@@ -3,6 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
+  <script>
+    /* iOS Safari auto-zooms the page when focusing the search input (it
+       measures the input mid-sheet-animation) and leaves the page zoomed —
+       normal users don't know to pinch back out. maximum-scale=1 suppresses
+       the AUTOMATIC focus zoom only: iOS has ignored maximum-scale for
+       user-initiated pinch zoom since iOS 10, so accessibility zoom still
+       works. Gated to iOS because Android honors maximum-scale literally
+       and would genuinely block pinch zoom there. */
+    (function () {
+      try {
+        var ua = navigator.userAgent || '';
+        var isIOS = /iPhone|iPad|iPod/.test(ua) || (ua.indexOf('Mac') !== -1 && navigator.maxTouchPoints > 1);
+        if (!isIOS) return;
+        var meta = document.querySelector('meta[name="viewport"]');
+        if (meta && meta.content.indexOf('maximum-scale') === -1) {
+          meta.content += ', maximum-scale=1';
+        }
+      } catch (_) {}
+    })();
+  </script>
   <meta name="application-name" content="PetrolPrice" />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
