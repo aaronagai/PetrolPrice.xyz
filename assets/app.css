@@ -1518,6 +1518,43 @@
     .t-digit-group.is-animating .t-digit[data-stagger="2"]{
       animation-delay: calc(var(--digit-stagger) * 2);
     }
+    /* Odometer-style digit roll (X-ticker look): the old digit slides fully
+       out while the new one slides in from the same relative direction,
+       both blurring at the midpoint and sharpening at rest — real motion
+       blur, not a fade. Only used for a straight digit-for-digit swap
+       (0-9 → 0-9, same string length); anything else (currency symbol,
+       decimal point, a length change) falls back to the plain .t-digit
+       pop-in above, since a fixed 1ch box only fits a single glyph. */
+    .t-digit-roll{
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+      width: 1ch;
+      height: 1em;
+      vertical-align: text-bottom;
+    }
+    .t-digit-roll-old,
+    .t-digit-roll-new{
+      position: absolute;
+      inset: 0;
+      will-change: transform, filter;
+    }
+    .t-digit-group.is-animating .t-digit-roll-old{
+      animation: t-digit-roll-out var(--digit-dur) var(--digit-ease) both;
+    }
+    .t-digit-group.is-animating .t-digit-roll-new{
+      animation: t-digit-roll-in var(--digit-dur) var(--digit-ease) both;
+    }
+    @keyframes t-digit-roll-out{
+      0%{ transform: translateY(0); filter: blur(0); }
+      45%, 55%{ filter: blur(calc(var(--digit-blur) * 1.5)); }
+      100%{ transform: translateY(calc(-100% * var(--digit-dir-y))); filter: blur(0); }
+    }
+    @keyframes t-digit-roll-in{
+      0%{ transform: translateY(calc(100% * var(--digit-dir-y))); filter: blur(0); }
+      45%, 55%{ filter: blur(calc(var(--digit-blur) * 1.5)); }
+      100%{ transform: translateY(0); filter: blur(0); }
+    }
     /* transitions.dev text-states-swap: old text exits up + blurred, new text
        enters from below (JS three-phase; see homeSwapTextEl). */
     .t-text-swap{
@@ -1670,7 +1707,11 @@
     }
     @media (prefers-reduced-motion: reduce){
       .app-home-tbody--reveal{ animation: none; }
-      .t-digit-group .t-digit{ animation: none !important; }
+      .t-digit-group .t-digit,
+      .t-digit-group .t-digit-roll-old,
+      .t-digit-group .t-digit-roll-new{ animation: none !important; }
+      .t-digit-roll-new{ transform: translateY(0) !important; }
+      .t-digit-roll-old{ display: none !important; }
       .t-text-swap{ transition: none !important; }
       .t-shimmer::before{ animation: none !important; }
       .t-shake{ animation: none !important; transform: none !important; }

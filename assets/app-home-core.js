@@ -2263,6 +2263,58 @@ function homeDetailEaseOutCubic(t) {
   return 1 - x * x * x;
 }
 
+var HOME_DIGIT_RE = /[0-9]/;
+
+/**
+ * Renders `newText` into `el` as per-character spans, diffed against
+ * `prevText`. A changed position gets the "ticker" odometer roll — the old
+ * glyph rolls fully out while the new one rolls in from the same relative
+ * direction, both blurring mid-transit — but only when it's a straight
+ * digit-for-digit swap at the same string length; the two-layer roll needs a
+ * fixed 1-character box, which only a plain 0-9 digit is guaranteed to fit.
+ * Anything else that changed (currency symbol, decimal point, or the string
+ * changing length entirely) falls back to the simpler single-span blur
+ * pop-in instead. Unchanged positions render as plain static spans.
+ * Caller is responsible for the `--digit-dur` / `--digit-dir-y` / blur vars
+ * and the `t-digit-group is-animating` classes on `el`.
+ */
+function homeRenderDigitSpans(el, prevText, newText, opts) {
+  var chars = newText.split('');
+  var aligned = prevText.length === chars.length;
+  var scrubbing = !!(opts && opts.scrubbing);
+  var frag = document.createDocumentFragment();
+  for (var ci = 0; ci < chars.length; ci++) {
+    var ch = chars[ci];
+    var prevCh = aligned ? prevText[ci] : null;
+    var changed = !aligned || prevCh !== ch;
+    if (changed && aligned && HOME_DIGIT_RE.test(ch) && prevCh != null && HOME_DIGIT_RE.test(prevCh)) {
+      var wrap = document.createElement('span');
+      wrap.className = 't-digit-roll';
+      var oldSpan = document.createElement('span');
+      oldSpan.className = 't-digit-roll-old';
+      oldSpan.textContent = prevCh;
+      var newSpan = document.createElement('span');
+      newSpan.className = 't-digit-roll-new';
+      newSpan.textContent = ch;
+      wrap.appendChild(oldSpan);
+      wrap.appendChild(newSpan);
+      frag.appendChild(wrap);
+    } else {
+      var spanEl = document.createElement('span');
+      spanEl.className = changed ? 't-digit' : 't-digit-static';
+      spanEl.textContent = ch;
+      // Stagger reads nicely on one-off updates but adds a laggy tail when
+      // every scrub tick re-triggers it — skip while scrubbing.
+      if (changed && !scrubbing) {
+        if (ci === chars.length - 2) spanEl.dataset.stagger = '1';
+        else if (ci === chars.length - 1) spanEl.dataset.stagger = '2';
+      }
+      frag.appendChild(spanEl);
+    }
+  }
+  el.replaceChildren(frag);
+}
+
 function homeDetailApplyBigPrice(el, sym, raw, decimals, usdInfo, opts) {
   if (!el) return;
 
@@ -2331,23 +2383,15 @@ function homeDetailApplyBigPrice(el, sym, raw, decimals, usdInfo, opts) {
   el.classList.add('t-digit-group', 'is-animating');
   el.style.setProperty('--digit-dur', popDur + 'ms');
   el.style.setProperty('--digit-dir-y', x >= last ? '1' : '-1');
-  var chars = targetText.split('');
-  var aligned = prevText.length === chars.length;
-  var frag = document.createDocumentFragment();
-  for (var ci = 0; ci < chars.length; ci++) {
-    var spanEl = document.createElement('span');
-    var changed = !aligned || prevText[ci] !== chars[ci];
-    spanEl.className = changed ? 't-digit' : 't-digit-static';
-    spanEl.textContent = chars[ci];
-    // Stagger reads nicely on one-off updates but adds a laggy tail when
-    // every scrub tick re-triggers it — skip while scrubbing.
-    if (changed && !scrubbing) {
-      if (ci === chars.length - 2) spanEl.dataset.stagger = '1';
-      else if (ci === chars.length - 1) spanEl.dataset.stagger = '2';
-    }
-    frag.appendChild(spanEl);
+  // Motion blur on fast slide: additive px on top of the token's baseline
+  // blur (2px), only while the pointer is actually moving quickly.
+  var extraBlur = opts && Number.isFinite(opts.extraBlurPx) ? opts.extraBlurPx : 0;
+  if (extraBlur > 0.05) {
+    el.style.setProperty('--digit-blur', (2 + extraBlur).toFixed(1) + 'px');
+  } else {
+    el.style.removeProperty('--digit-blur');
   }
-  el.replaceChildren(frag);
+  homeRenderDigitSpans(el, prevText, targetText, { scrubbing: scrubbing });
 }
 
 function homeDetailFmtDeltaLine(sym, curVal, prevVal, decimals, usdInfo, countryId) {
@@ -3519,6 +3563,7 @@ function homeDetailApplyChartHeaderFromRow(pointRow, opts) {
     homeDetailApplyBigPrice(chartPriceEl, selectedSpec.sym, pointRow[key], selectedSpec.dec, usdInfo, {
       durationMs: dur,
       scrub: _homeDetailScrubActive,
+      extraBlurPx: _homeDetailScrubActive ? ctx.scrubBlurPx : 0,
       countryId: baseRow && baseRow.countryId,
     });
   }
@@ -3600,11 +3645,36 @@ function homeDetailScrubSetActiveIndex(idx, opts) {
   } catch (_) {}
 }
 
+/**
+ * Motion-blur amount for the big price digits, scaled to how fast the
+ * pointer is sliding across the chart (px of canvas X per ms). Read once
+ * per rAF-throttled scrub tick, so this is effectively "screen px moved
+ * this frame" — a fast flick blurs the digits more, a slow drag barely
+ * blurs at all, and letting go decays it back to 0 immediately (no lag).
+ */
+function homeDetailScrubBlurPxFromCursor(ctx, cursorX) {
+  if (!ctx || !Number.isFinite(cursorX)) return 0;
+  var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  var blur = 0;
+  if (Number.isFinite(ctx._scrubVelX) && Number.isFinite(ctx._scrubVelAt)) {
+    var dt = Math.max(1, now - ctx._scrubVelAt);
+    var dx = Math.abs(cursorX - ctx._scrubVelX);
+    var pxPerMs = dx / dt;
+    // Additive on top of the digit pop-in's own baseline blur — a slow drag
+    // adds ~0 (keeps today's look), a fast flick adds up to +6px.
+    blur = Math.max(0, Math.min(6, (pxPerMs - 0.15) * 3));
+  }
+  ctx._scrubVelX = cursorX;
+  ctx._scrubVelAt = now;
+  return blur;
+}
+
 function homeDetailScrubUpdateFromEvent(ev) {
   var ctx = _homeDetailScrubCtx;
   if (!ctx || !ctx.chart || !ev) return;
   var chart = ctx.chart;
   var cursorX = homeDetailScrubEventCanvasX(ev, chart);
+  ctx.scrubBlurPx = homeDetailScrubBlurPxFromCursor(ctx, cursorX);
   // Cursor right of the last real point → the forecast zone. This must catch the
   // whole gutter: it sits in layout padding, outside chartArea, where Chart.js
   // index-mode hit testing returns nothing.
@@ -3685,6 +3755,11 @@ function homeDetailScrubEnd() {
   if (_homeDetailScrubRaf) {
     cancelAnimationFrame(_homeDetailScrubRaf);
     _homeDetailScrubRaf = 0;
+  }
+  if (_homeDetailScrubCtx) {
+    _homeDetailScrubCtx._scrubVelX = null;
+    _homeDetailScrubCtx._scrubVelAt = null;
+    _homeDetailScrubCtx.scrubBlurPx = 0;
   }
   try {
     var cv = document.getElementById('app-home-detail-chart');
@@ -8398,15 +8473,11 @@ async function renderAppHomeTbody() {
     _homePrevPriceTextByRowKey.set(tr.dataset.homeRowKey, priceText);
     if (prevPriceText != null && prevPriceText !== priceText && st.spot != null) {
       priceVal.classList.add('t-digit-group', 'is-animating');
-      const chars = priceText.split('');
-      chars.forEach(function (ch, i) {
-        const digit = document.createElement('span');
-        digit.className = 't-digit';
-        digit.textContent = ch;
-        if (i === chars.length - 2) digit.dataset.stagger = '1';
-        else if (i === chars.length - 1) digit.dataset.stagger = '2';
-        priceVal.appendChild(digit);
-      });
+      const prevNum = parseFloat(String(prevPriceText).replace(/[^0-9.-]/g, ''));
+      const curNum = parseFloat(String(priceText).replace(/[^0-9.-]/g, ''));
+      const dirY = Number.isFinite(prevNum) && Number.isFinite(curNum) && curNum < prevNum ? -1 : 1;
+      priceVal.style.setProperty('--digit-dir-y', String(dirY));
+      homeRenderDigitSpans(priceVal, prevPriceText, priceText, {});
     } else {
       priceVal.textContent = priceText;
     }
