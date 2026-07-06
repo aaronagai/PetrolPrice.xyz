@@ -133,6 +133,8 @@ window.__ppxWireSearchPullSheetInsetLayout = ppxWireSearchPullSheetInsetLayout;
    utils.js implementation. */
 
 var _homeTbodyRenderGen = 0;
+/** Set once the main table has completed its first real (non-skeleton) render this page load. */
+var _homeTbodyEverRendered = false;
 /** First N rows painted synchronously to satisfy LCP — match `--ppx-dsh-visible-rows`
     (10 mobile / 15 desktop) so replacing skeleton rows does not collapse table height. */
 function homeLcpFirstRows() {
@@ -8733,6 +8735,21 @@ async function renderAppHomeTbody() {
   let enriched = buildHomeEnrichedVisibleRows(regionSearchNorm);
   enriched.sort((a, b) => compareHomeSortRows(a, b, sortMode));
 
+  // Reserve the table's *final* height up front (not just the first-paint
+  // batch) so the tail chunks appended below don't grow the container out
+  // from under content further down the page. On the very first render,
+  // also never reserve *less* than the skeleton already occupied — shrinking
+  // the moment real data lands is just as much a layout shift (measured,
+  // user-visible jump) as growing. Later re-renders (filter/sort changes) are
+  // user-initiated and hug real content freely — CLS explicitly excludes
+  // shifts within the recent-input window.
+  const isFirstTbodyRender = !_homeTbodyEverRendered;
+  _homeTbodyEverRendered = true;
+  const reserveRows = isFirstTbodyRender ? Math.max(enriched.length, homeLcpFirstRows()) : enriched.length;
+  const tableOuter = tbody.closest('.app-home-table-outer');
+  if (tableOuter) tableOuter.style.setProperty('--ppx-dsh-visible-rows', String(reserveRows));
+  tbody.setAttribute('aria-busy', 'true');
+
   function appendHomeTbodyRow(frag, item, displayIdx) {
     const { row, st, displayCountry, displayRegion, displayLabel } = item;
     const tr = document.createElement('tr');
@@ -8857,6 +8874,10 @@ async function renderAppHomeTbody() {
     if (renderGen !== _homeTbodyRenderGen) return;
     while (fragTail.firstChild) tbody.appendChild(fragTail.firstChild);
   }
+  // Full render (LCP batch + tail) landed — drop the reservation and let the
+  // table hug its real content (short lists shouldn't keep a tall void).
+  tbody.removeAttribute('aria-busy');
+  if (tableOuter) tableOuter.style.removeProperty('--ppx-dsh-visible-rows');
   syncHomePriceColumnHeader(countryFilterIds, enriched);
   if (_homeSearchSuggestionsOpen) {
     try {
