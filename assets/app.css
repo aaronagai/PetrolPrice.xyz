@@ -3202,6 +3202,24 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    /* NumberFlow layer (settled big price). Inherits font/weight/colour from
+       the container; only needs box + baseline alignment and a mask height
+       tuned to the 2rem type. The roll layer is the in-house odometer used
+       during chart scrub; only one layer is visible at a time. */
+    .app-home-detail-sheet .app-home-detail-chart-price .app-home-bigprice-nf{
+      display: inline-flex;
+      /* Align the currency prefix ("MYR") to the digit baseline — NumberFlow's
+         number section is a taller masked box that otherwise top-aligns. */
+      align-items: baseline;
+      vertical-align: baseline;
+      --number-flow-mask-height: 0.25em;
+    }
+    .app-home-detail-sheet .app-home-detail-chart-price .app-home-bigprice-roll{
+      display: inline-block;
+    }
+    .app-home-detail-sheet .app-home-detail-chart-price [hidden]{
+      display: none !important;
+    }
     .app-home-detail-sheet .app-home-detail-chart-delta{
       font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
       font-size: 0.75rem;

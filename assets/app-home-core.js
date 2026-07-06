@@ -2377,7 +2377,145 @@ function homeRenderDigitSpans(el, prevText, newText, opts) {
   }, finalizeDur + 260); /* + stagger tail (140ms) + buffer */
 }
 
+/* Whether the vendored NumberFlow custom element (assets/vendor/number-flow)
+   has been imported and registered. Loaded as a module, so on a very fast
+   first detail-open it may not be ready yet — the in-house digit roll
+   (homeDetailApplyBigPriceRoll) is the fallback until it is. */
+function homeDetailBigPriceNfReady() {
+  try {
+    return !!(window.customElements && customElements.get('number-flow'));
+  } catch (_) {
+    return false;
+  }
+}
+
+/* The big price hosts two render layers as children of the container element:
+   a <number-flow> for settled values (sheet open, fuel/currency change) and a
+   plain <span> for the in-house odometer used during chart scrub (NumberFlow's
+   WAAP-based roll was deliberately opted out of the fast scrub path). Shared
+   ppxPrice* dataset lives on the container so value continuity survives the
+   engine handoff. Rebuild if a direct textContent write (the '—' branches)
+   detached them. */
+function homeDetailBigPriceLayers(el) {
+  var layers = el._ppxBigLayers;
+  if (layers && layers.nf.parentNode === el && layers.roll.parentNode === el) {
+    return layers;
+  }
+  el.textContent = '';
+  var nf = document.createElement('number-flow');
+  nf.className = 'app-home-bigprice-nf';
+  var roll = document.createElement('span');
+  roll.className = 'app-home-bigprice-roll';
+  roll.hidden = true;
+  el.appendChild(nf);
+  el.appendChild(roll);
+  layers = { nf: nf, roll: roll };
+  el._ppxBigLayers = layers;
+  return layers;
+}
+
+/* Map homeDetailFmtBigPrice's output onto a numeric value + Intl format +
+   currency prefix so NumberFlow reproduces the exact same string. */
+function homeDetailBigPriceNfSpec(sym, x, dec, usdInfo, countryId) {
+  if (usdInfo && usdInfo.usdMode) {
+    return { value: x * usdInfo.usdMult, prefix: '$', dec: 2 };
+  }
+  var value = countryId != null ? homeConvertStoragePrice(x, countryId, sym) : x;
+  return { value: value, prefix: sym ? sym + ' ' : '', dec: dec };
+}
+
 function homeDetailApplyBigPrice(el, sym, raw, decimals, usdInfo, opts) {
+  if (!el) return;
+  if (!homeDetailBigPriceNfReady()) {
+    homeDetailApplyBigPriceRoll(el, sym, raw, decimals, usdInfo, opts);
+    return;
+  }
+
+  var layers = homeDetailBigPriceLayers(el);
+  var nf = layers.nf;
+  var roll = layers.roll;
+
+  var x = parseFloat(String(raw == null ? '' : raw).replace(/,/g, '').trim());
+  if (!Number.isFinite(x)) {
+    homeDetailResetPriceAnimState(el);
+    homeCancelDigitFinalize(roll);
+    nf.hidden = true;
+    roll.className = 'app-home-bigprice-roll';
+    roll.hidden = false;
+    roll.textContent = '—';
+    return;
+  }
+
+  var reduced = homeDetailPrefersReducedMotion();
+  var dec = Number.isFinite(decimals) && decimals >= 0 ? Math.min(20, Math.floor(decimals)) : 2;
+  var initOn = el.dataset && el.dataset.ppxPriceInit === '1';
+  var last = parseFloat(String(el.dataset && el.dataset.ppxPriceLast ? el.dataset.ppxPriceLast : '').trim());
+  var hasLast = Number.isFinite(last);
+  var countryId = opts && opts.countryId != null ? opts.countryId : null;
+  var targetText = homeDetailFmtBigPrice(sym, x, dec, usdInfo, countryId);
+  var changed = hasLast && Math.abs(x - last) >= 1e-9;
+
+  try { el.dataset.ppxPriceInit = '1'; } catch (_) {}
+  try { el.dataset.ppxPriceLast = String(x); } catch (_) {}
+  try { el.dataset.ppxPriceText = targetText; } catch (_) {}
+
+  // --- Scrub path: in-house odometer on the roll layer (per user's choice). ---
+  if (opts && opts.scrub) {
+    nf.hidden = true;
+    roll.hidden = false;
+    var popDurS =
+      opts && Number.isFinite(opts.durationMs)
+        ? Math.max(120, Math.min(500, Math.floor(opts.durationMs)))
+        : 340;
+    if (!initOn || reduced || !hasLast || !changed) {
+      homeCancelDigitFinalize(roll);
+      roll.className = 'app-home-bigprice-roll';
+      roll.textContent = targetText;
+      return;
+    }
+    var prevTextS = String(roll.dataset.ppxRollText || roll.textContent || '');
+    roll.className = 'app-home-bigprice-roll t-digit-group is-animating';
+    roll.style.setProperty('--digit-dur', popDurS + 'ms');
+    var extraBlurS = opts && Number.isFinite(opts.extraBlurPx) ? opts.extraBlurPx : 0;
+    homeRenderDigitSpans(roll, prevTextS, targetText, {
+      scrubbing: true,
+      durationMs: popDurS,
+      dirY: x >= last ? 1 : -1,
+      blurPx: extraBlurS > 0.05 ? 2 + extraBlurS : 2,
+    });
+    try { roll.dataset.ppxRollText = targetText; } catch (_) {}
+    return;
+  }
+
+  // --- Settled path: NumberFlow. ---
+  homeCancelDigitFinalize(roll);
+  try { roll.dataset.ppxRollText = targetText; } catch (_) {}
+  roll.hidden = true;
+  nf.hidden = false;
+  var spec = homeDetailBigPriceNfSpec(sym, x, dec, usdInfo, countryId);
+  nf.numberPrefix = spec.prefix;
+  nf.numberSuffix = '';
+  nf.locales = 'en-US';
+  nf.format = {
+    minimumFractionDigits: spec.dec,
+    maximumFractionDigits: spec.dec,
+    useGrouping: true,
+  };
+  // No animation on first paint, when the numeric value is unchanged (a bare
+  // currency/fuel toggle just re-formats), under reduced motion, or when the
+  // caller opts out.
+  nf.animated = !!(
+    initOn &&
+    changed &&
+    !reduced &&
+    !(opts && opts.animate === false)
+  );
+  nf.update(spec.value);
+}
+
+/* Original in-house digit-roll renderer — fallback when NumberFlow hasn't
+   loaded. Writes odometer spans straight into the container element. */
+function homeDetailApplyBigPriceRoll(el, sym, raw, decimals, usdInfo, opts) {
   if (!el) return;
 
   var x = parseFloat(String(raw == null ? '' : raw).replace(/,/g, '').trim());
