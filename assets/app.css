@@ -3293,6 +3293,53 @@
     .app-home-detail-sheet .app-home-detail-chart-xfollow.is-on{
       opacity: 1;
     }
+    .app-home-detail-sheet .app-home-detail-forecast-toggle{
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 84px;
+      padding: 4px;
+      border: none;
+      background: transparent;
+      color: var(--chart-tick-muted, rgba(128, 128, 128, 0.8));
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-home-detail-sheet .app-home-detail-forecast-toggle[hidden]{
+      display: none;
+    }
+    .app-home-detail-sheet .app-home-detail-forecast-toggle-icon{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .app-home-detail-sheet .app-home-detail-forecast-toggle-icon svg{
+      display: block;
+      width: 22px;
+      height: 22px;
+    }
+    .app-home-detail-sheet .app-home-detail-forecast-toggle-label{
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      text-align: center;
+      white-space: normal;
+    }
+    .app-home-detail-sheet .app-home-detail-forecast-toggle:hover,
+    .app-home-detail-sheet .app-home-detail-forecast-toggle:focus-visible{
+      color: var(--text);
+    }
+    .app-home-detail-sheet .app-home-detail-forecast-toggle:focus-visible{
+      outline: 2px solid rgba(255, 106, 0, 0.45);
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
     .app-home-detail-sheet .app-home-detail-chart-tabs{
       position: relative;
       display: inline-flex;

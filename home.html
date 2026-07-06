@@ -1218,13 +1218,23 @@
               <div class="chart-wrap">
                 <canvas id="app-home-detail-chart" aria-label="Price history chart"></canvas>
                 <div class="app-home-detail-chart-xfollow" id="app-home-detail-chart-xfollow" aria-hidden="true"></div>
+                <button type="button" class="app-home-detail-forecast-toggle" id="app-home-detail-forecast-toggle" hidden>
+                  <span class="app-home-detail-forecast-toggle-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="12" y1="8" x2="12" y2="16"></line>
+                      <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                  </span>
+                  <span class="app-home-detail-forecast-toggle-label">Find forecasted prices</span>
+                </button>
               </div>
               <div class="app-home-detail-chart-footer">
                 <div class="app-home-detail-chart-tabs" role="tablist" aria-label="Chart timeframe">
                   <span class="app-home-detail-chart-tabs-pill" aria-hidden="true"></span>
                   <button type="button" class="app-home-detail-chart-tab" data-range="1w" role="tab" aria-selected="false">1W</button>
-                  <button type="button" class="app-home-detail-chart-tab" data-range="1m" role="tab" aria-selected="false">1M</button>
-                  <button type="button" class="app-home-detail-chart-tab is-active" data-range="1y" role="tab" aria-selected="true">1Y</button>
+                  <button type="button" class="app-home-detail-chart-tab is-active" data-range="1m" role="tab" aria-selected="true">1M</button>
+                  <button type="button" class="app-home-detail-chart-tab" data-range="1y" role="tab" aria-selected="false">1Y</button>
                 </div>
                 <p class="app-home-detail-forecast-note" id="app-home-detail-forecast-note" hidden></p>
               </div>

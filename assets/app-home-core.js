@@ -1706,7 +1706,12 @@ function homeCloseDetailSheetIfOpen() {
         _homeDetailActiveSeriesAsc = null;
         const body = document.getElementById('app-home-detail-body');
         if (body) body.classList.remove('sheet-scrollable');
+        const forecastToggleBtn = document.getElementById('app-home-detail-forecast-toggle');
+        if (forecastToggleBtn) forecastToggleBtn.hidden = true;
+        const forecastNoteElClose = document.getElementById('app-home-detail-forecast-note');
+        if (forecastNoteElClose) forecastNoteElClose.hidden = true;
         homeSheetsSyncBodyScroll();
+        homeDetailSyncUrl(null);
       } catch (_) {}
     };
 
@@ -1786,7 +1791,7 @@ let _homeDetailChartJsPromise = null;
 let _homeDetailRenderEpoch = 0;
 let _homeDetailChartResizeT = 0;
 let _homeDetailSelectedPriceKey = null;
-const HOME_DETAIL_DEFAULT_TIMELINE_RANGE = '1y';
+const HOME_DETAIL_DEFAULT_TIMELINE_RANGE = '1m';
 let _homeDetailTimelineRange = HOME_DETAIL_DEFAULT_TIMELINE_RANGE;
 let _homeDetailActiveRow = null;
 let _homeDetailActiveSeriesAsc = null;
@@ -2600,6 +2605,9 @@ function homeDetailScheduleChartResize() {
     _homeDetailChartResizeT = 0;
     try {
       if (_homeDetailChart) _homeDetailChart.resize();
+      if (_homeDetailChart && typeof homeDetailPositionForecastToggle === 'function') {
+        homeDetailPositionForecastToggle(_homeDetailChart);
+      }
     } catch (_) {}
   }, 72);
 }
@@ -3002,15 +3010,61 @@ var _ppxDetailCrosshairPlugin = {
       if (this._wm) {
         var s = this._wm.get(chart);
         if (!s) {
-          s = { orig: null, animUntil: 0, raf: 0, lastIndex: null, lastIndexAt: 0, inactiveCtxSave: false };
+          s = { orig: null, animUntil: 0, raf: 0, lastIndex: null, lastIndexAt: 0, inactiveCtxSave: false, revealRaf: 0, forecastRevealRaf: 0 };
           this._wm.set(chart, s);
         }
         return s;
       }
     } catch (_) {}
     // Fallback: stash on chart instance (rare path; WeakMap should exist).
-    chart.__ppxDetailCrosshairState = chart.__ppxDetailCrosshairState || { orig: null, animUntil: 0, raf: 0, lastIndex: null, lastIndexAt: 0, inactiveCtxSave: false };
+    chart.__ppxDetailCrosshairState = chart.__ppxDetailCrosshairState || { orig: null, animUntil: 0, raf: 0, lastIndex: null, lastIndexAt: 0, inactiveCtxSave: false, revealRaf: 0, forecastRevealRaf: 0 };
     return chart.__ppxDetailCrosshairState;
+  },
+  /**
+   * Shared left-to-right wipe driver: drives its own rAF loop (rather than
+   * Chart.js's animation system) so the clip mask doesn't fight the
+   * point-position tween — points snap to final x/y instantly, and the mask
+   * alone creates the "generating" effect. Used both for the main line
+   * (every card open / 1W/1M/1Y switch) and the forecast dashes (on demand,
+   * once the user opts in via the find-forecast toggle).
+   */
+  _runReveal: function (chart, st, progressKey, rafKey, opts) {
+    if (st[rafKey]) {
+      try { cancelAnimationFrame(st[rafKey]); } catch (_) {}
+      st[rafKey] = 0;
+    }
+    if (opts && opts.reducedMotion) {
+      chart[progressKey] = 1;
+      return;
+    }
+    var duration = (opts && opts.duration) || 650;
+    var start = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    chart[progressKey] = 0;
+    var step = function () {
+      var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      var t = Math.max(0, Math.min(1, (now - start) / duration));
+      chart[progressKey] = 1 - Math.pow(1 - t, 4); // easeOutQuart
+      try { chart.draw(); } catch (_) {}
+      if (t < 1) {
+        st[rafKey] = requestAnimationFrame(step);
+      } else {
+        st[rafKey] = 0;
+        chart[progressKey] = 1;
+      }
+    };
+    st[rafKey] = requestAnimationFrame(step);
+  },
+  startReveal: function (chart, opts) {
+    try {
+      if (!chart) return;
+      this._runReveal(chart, this._getState(chart), '$ppxRevealProgress', 'revealRaf', opts);
+    } catch (_) {}
+  },
+  startForecastReveal: function (chart, opts) {
+    try {
+      if (!chart) return;
+      this._runReveal(chart, this._getState(chart), '$ppxForecastRevealProgress', 'forecastRevealRaf', opts);
+    } catch (_) {}
   },
   _hasActive: function (chart) {
     try {
@@ -3280,7 +3334,18 @@ var _ppxDetailCrosshairPlugin = {
         if (!ds.showLine) return;
         var idleStroke = this._strokeColor(ds, null);
         this._applyRoundLineStyle(ctx, ds);
-        this._drawFillThenLine(chart, meta, controller, idleStroke, 'active', 1);
+        var reveal = chart.$ppxRevealProgress;
+        if (Number.isFinite(reveal) && reveal < 1) {
+          var revealX = area.left + (area.right - area.left) * Math.max(0, reveal);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(area.left, area.top, Math.max(0, revealX - area.left), h);
+          ctx.clip();
+          this._drawFillThenLine(chart, meta, controller, idleStroke, 'active', 1);
+          ctx.restore();
+        } else {
+          this._drawFillThenLine(chart, meta, controller, idleStroke, 'active', 1);
+        }
         return;
       }
 
@@ -3393,12 +3458,50 @@ var _ppxDetailCrosshairPlugin = {
         st.inactiveCtxSave = false;
         try { if ('filter' in chart.ctx) chart.ctx.filter = 'none'; } catch (_) {}
       }
-      this._drawForecast(chart);
+      // Static "today" boundary between real data and the forecast gutter —
+      // always visible (independent of reveal/collapsed state) whenever this
+      // window has a forecast at all, so it never pops in/out on its own.
+      this._drawForecastDivider(chart);
+      // Hold the forecast annotation back until the line finishes drawing in,
+      // so the predicted dots don't appear ahead of the real line during reveal.
+      // (The reveal's own rAF loop already redraws every frame through progress
+      // 1, so this naturally fires once the wipe reaches the right edge.)
+      if (!Number.isFinite(chart.$ppxRevealProgress) || chart.$ppxRevealProgress >= 1) this._drawForecast(chart);
       if (!this._hasActive(chart)) return;
       var ds = chart.data && chart.data.datasets && chart.data.datasets[0] ? chart.data.datasets[0] : null;
       if (!ds) return;
       this._restore(ds, st.orig);
       st.orig = null;
+    } catch (_) {}
+  },
+  /**
+   * Vertical dashed rule marking where real data ends and the forecast
+   * gutter begins — drawn at the chart-area edge (the last real point lands
+   * here since layout.padding.right reserves the gutter beyond it).
+   */
+  _drawForecastDivider: function (chart) {
+    try {
+      var fc = chart && chart.$ppxForecast;
+      if (!fc || !fc.values || !fc.values.length) return;
+      if (chart.$ppxEmptyMessage) return;
+      // Only a "there's more over here" hint while collapsed — once the user
+      // has opened the forecast, the dashed forecast line itself is the marker.
+      if (chart.$ppxForecastVisible) return;
+      var ctx = chart.ctx;
+      var area = chart.chartArea;
+      if (!ctx || !area) return;
+      var x = area.right;
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = cssVar('--chart-forecast-divider', cssVar('--chart-grid-muted', 'rgba(128,128,128,0.35)'));
+      ctx.globalAlpha = 1;
+      ctx.moveTo(x, area.top);
+      ctx.lineTo(x, area.bottom);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
     } catch (_) {}
   },
   /**
@@ -3414,6 +3517,9 @@ var _ppxDetailCrosshairPlugin = {
       var area = chart && chart.chartArea;
       if (!vals || !vals.length || !ctx || !area) return;
       if (chart.$ppxEmptyMessage) return;
+      // Hidden by default — only drawn once the user opts in via the
+      // find-forecast toggle (see homeDetailSyncForecastToggleUi).
+      if (!chart.$ppxForecastVisible) return;
       var meta = typeof chart.getDatasetMeta === 'function' ? chart.getDatasetMeta(0) : null;
       var pts = meta && meta.data ? meta.data : [];
       var last = null;
@@ -3448,6 +3554,17 @@ var _ppxDetailCrosshairPlugin = {
       // exit slope, then ease from dot to dot (cubic beziers, monotone-style).
       var exitSlope = prev && last.x - prev.x > 0 ? (last.y - prev.y) / (last.x - prev.x) : 0;
       ctx.save();
+      // Same left-to-right wipe as the main line (see startForecastReveal),
+      // clipped to the forecast's own xStart..xFinal span rather than the
+      // full chart width so the dashes visibly "grow" out of the last point.
+      var fcReveal = chart.$ppxForecastRevealProgress;
+      var fcClipT = Number.isFinite(fcReveal) ? Math.max(0, Math.min(1, fcReveal)) : 1;
+      if (fcClipT < 1) {
+        var fcClipRight = xStart + (xFinal + dotR + 3 - xStart) * fcClipT;
+        ctx.beginPath();
+        ctx.rect(area.left, area.top, Math.max(0, fcClipRight - area.left), area.bottom - area.top);
+        ctx.clip();
+      }
       ctx.beginPath();
       ctx.setLineDash([4, 4]);
       ctx.lineCap = 'butt';
@@ -3803,7 +3920,7 @@ function homeDetailScrubSetForecastActive(cursorX) {
   // real data); the nearest dot only picks which step is quoted.
   var labelX = Number.isFinite(cursorX) ? cursorX : dot && dot.x;
   if (Number.isFinite(labelX)) {
-    homeDetailSetXFollowLabel(labelX, 'Predicted' + (k > 0 ? ' +' + (k + 1) : ''));
+    homeDetailSetXFollowLabel(labelX, 'Forecasted' + (k > 0 ? ' +' + (k + 1) : ''));
   }
 }
 
@@ -3894,6 +4011,12 @@ function homeDetailEmptyChart(message) {
   try {
     _homeDetailChart.$ppxEmptyMessage = msg;
   } catch (_) {}
+  try {
+    const toggleBtn = document.getElementById('app-home-detail-forecast-toggle');
+    if (toggleBtn) toggleBtn.hidden = true;
+    const noteEl = document.getElementById('app-home-detail-forecast-note');
+    if (noteEl) noteEl.hidden = true;
+  } catch (_) {}
   homeDetailScheduleChartResize();
 }
 
@@ -3918,9 +4041,11 @@ function homeDetailUpdateChart(payload) {
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)') &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const anim = prefersReducedMotion
-    ? false
-    : { duration: 320, easing: 'easeOutQuart' };
+  // Chart.js's own point-position tween is disabled: the ppxDetailLineReveal
+  // clip mask (see startReveal) is the sole "line generating" animation, so
+  // points must land at their final x/y immediately instead of sliding in
+  // underneath the mask.
+  const anim = false;
   const countryId = payload.countryId;
   const usdInfo = homeDetailUsdInfo(countryId, countryId != null ? homeCurrencyForCountryId(countryId) : null);
   const mkFill = function (stroke) {
@@ -3984,7 +4109,9 @@ function homeDetailUpdateChart(payload) {
     const fcPtCount = Math.max(2, chartFinite);
     const fcW = cv.clientWidth || 400;
     fcGutter = Math.round((fcW * fcSteps) / (fcPtCount - 1 + fcSteps));
-    fcGutter = Math.max(36, Math.min(Math.round(fcW * 0.42), fcGutter));
+    // Min raised from the dash-legibility floor (36) to fit the find-forecast
+    // toggle (icon + wrapped label) that now lives in this gutter when collapsed.
+    fcGutter = Math.max(96, Math.min(Math.round(fcW * 0.42), fcGutter));
   } else {
     // No forecast: keep the previous static inset so cards stay aligned.
     fcGutter = Math.max(52, Math.min(84, Math.round((cv.clientWidth || 400) * 0.16)));
@@ -3996,6 +4123,11 @@ function homeDetailUpdateChart(payload) {
     chart.$ppxForecast = fcActive ? { values: fcChartVals } : null;
     chart.$ppxForecastGutter = fcGutter;
     if (!fcActive) chart.$ppxForecastGeom = null;
+    // Hidden by default on every (re)paint — card open, tab switch, fuel
+    // switch — the user opts back in per paint via the find-forecast toggle.
+    chart.$ppxForecastVisible = false;
+    chart.$ppxForecastRevealProgress = 0;
+    homeDetailSyncForecastToggleUi(chart);
   };
   const tickColor = cssVar('--chart-tick', 'rgba(0,0,0,0.45)');
   const gridColor = cssVar('--chart-grid', 'rgba(0,0,0,0.06)');
@@ -4059,6 +4191,7 @@ function homeDetailUpdateChart(payload) {
       _homeDetailChart.config.plugins = [_ppxDetailCrosshairPlugin];
       stashForecastRefs(_homeDetailChart);
       _homeDetailChart.update();
+      _ppxDetailCrosshairPlugin.startReveal(_homeDetailChart, { reducedMotion: prefersReducedMotion });
       homeDetailScheduleChartResize();
       return;
     } catch (_) {
@@ -4121,7 +4254,27 @@ function homeDetailUpdateChart(payload) {
     },
   });
   stashForecastRefs(_homeDetailChart);
+  _ppxDetailCrosshairPlugin.startReveal(_homeDetailChart, { reducedMotion: prefersReducedMotion });
   homeDetailScheduleChartResize();
+}
+
+/** Center the find-forecast toggle over the reserved gutter (see fcGutter above). */
+function homeDetailPositionForecastToggle(chart) {
+  const btn = document.getElementById('app-home-detail-forecast-toggle');
+  if (!btn || !chart || !chart.chartArea) return;
+  const area = chart.chartArea;
+  const gutter = Number.isFinite(chart.$ppxForecastGutter) ? chart.$ppxForecastGutter : 64;
+  btn.style.left = (area.right + gutter / 2) + 'px';
+}
+
+/** Show/hide the find-forecast toggle: visible only while forecast data exists and hasn't been revealed yet. */
+function homeDetailSyncForecastToggleUi(chart) {
+  const btn = document.getElementById('app-home-detail-forecast-toggle');
+  if (!btn) return;
+  const fcActive = !!(chart && chart.$ppxForecast && chart.$ppxForecast.values && chart.$ppxForecast.values.length);
+  const shouldShow = fcActive && !(chart && chart.$ppxForecastVisible);
+  btn.hidden = !shouldShow;
+  if (shouldShow) homeDetailPositionForecastToggle(chart);
 }
 
 function homeDetailShowShell(row) {
@@ -4146,6 +4299,10 @@ function homeDetailShowShell(row) {
     homeDetailResetDeltaAnimState();
     homeDetailApplyChartDelta(chartDeltaEl, { text: '—', dir: 'flat' }, { animate: false });
   }
+  const forecastToggleBtn = document.getElementById('app-home-detail-forecast-toggle');
+  if (forecastToggleBtn) forecastToggleBtn.hidden = true;
+  const forecastNoteElShell = document.getElementById('app-home-detail-forecast-note');
+  if (forecastNoteElShell) forecastNoteElShell.hidden = true;
   homeDetailRenderHiRows([{ label: 'Prices', status: 'Loading…' }]);
 }
 
@@ -4426,15 +4583,16 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
         ? { points: forecastDisplayPts }
         : null;
     if (forecastNoteEl) {
+      // Content is prepared eagerly, but the note itself (and the dashed line
+      // it describes) stays hidden until the user opts in via the
+      // find-forecast toggle — see wireAppHomeDetailSheet's click handler.
       if (forecastMeta && labels.length && finiteInWindow > 0) {
         forecastNoteEl.innerHTML =
           'Dashed line: forecasted next prices — estimates from a ' +
           '<a href="https://docs.google.com/document/d/1Bd9MJ-5XYrq6r93oyfLqz2acEW0fBwh9oHd5xF8Q2UI/edit?tab=t.0" target="_blank" rel="noopener noreferrer">formula</a>' +
           ' based on existing price data only, without considering external factors.';
-        forecastNoteEl.hidden = false;
-      } else {
-        forecastNoteEl.hidden = true;
       }
+      forecastNoteEl.hidden = true;
     }
     if (labels.length && finiteInWindow > 0) {
       homeDetailUpdateChart({
@@ -4611,7 +4769,24 @@ function wireAppHomeDetailSheet() {
   const scrollEl = document.getElementById('app-home-detail-scroll');
   const chartCard = document.getElementById('app-home-detail-chart-card');
   const chartCanvas = document.getElementById('app-home-detail-chart');
+  const forecastToggleBtn = document.getElementById('app-home-detail-forecast-toggle');
+  const forecastNoteEl = document.getElementById('app-home-detail-forecast-note');
   const panel = sheet.querySelector('.app-home-detail-sheet-panel');
+  if (forecastToggleBtn) {
+    forecastToggleBtn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const chart = _homeDetailChart;
+      if (!chart) return;
+      chart.$ppxForecastVisible = true;
+      forecastToggleBtn.hidden = true;
+      if (forecastNoteEl) forecastNoteEl.hidden = false;
+      const prefersReducedMotion =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      _ppxDetailCrosshairPlugin.startForecastReveal(chart, { reducedMotion: prefersReducedMotion });
+    });
+  }
   if (backdrop) {
     backdrop.addEventListener('click', function (ev) {
       ev.stopPropagation();
@@ -4759,6 +4934,26 @@ function wireAppHomeDetailSheet() {
 }
 
 /**
+ * Reflect the open/closed market card in the address bar via `?market=<rowKey>`
+ * so a card can be shared as a direct link (see homeOpenDetailSheetFromUrl).
+ * Uses replaceState (not pushState) so the back button keeps its normal
+ * page-navigation meaning instead of toggling the sheet.
+ */
+function homeDetailSyncUrl(rowKey) {
+  try {
+    if (typeof window === 'undefined' || typeof history === 'undefined' || !history.replaceState) return;
+    const params = new URLSearchParams(window.location.search || '');
+    if (rowKey) params.set('market', rowKey);
+    else params.delete('market');
+    const qs = params.toString();
+    const next = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
+    if (window.location.pathname + window.location.search + window.location.hash !== next) {
+      history.replaceState(null, '', next);
+    }
+  } catch (_) {}
+}
+
+/**
  * Show the row-detail bottom sheet for a clicked dashboard row. Renders highlight +
  * history cards from in-memory dashboard cache (no iframe reload).
  */
@@ -4770,8 +4965,10 @@ function homeOpenDetailSheet(item) {
   closeAllHomeBottomSheets('app-home-detail-sheet');
 
   try {
-    window.__ppxDashboardActiveRowKey = item.row ? homeEnrichedRowKey({ row: item.row, priceKey: item.priceKey }) : null;
+    const rowKey = item.row ? homeEnrichedRowKey({ row: item.row, priceKey: item.priceKey }) : null;
+    window.__ppxDashboardActiveRowKey = rowKey;
     homeSyncActiveRowHighlight();
+    homeDetailSyncUrl(rowKey);
   } catch (_) {}
 
   const row = item.row;
@@ -7135,6 +7332,34 @@ function findHomeEnrichedRowByKey(rowKey) {
     (x) => homeEnrichedRowKey(x) === rowKey,
   );
   return hit || null;
+}
+
+/**
+ * Resolve an enriched row from a shared `?market=` link. Unlike
+ * {@link findHomeEnrichedRowByKey} (which only searches the visiting user's
+ * near-you/geo-scoped rows), this reads the countryId straight out of the key
+ * so a card shared by anyone, for any of the 45 markets, resolves for anyone else.
+ */
+function homeFindEnrichedRowByFullKey(rowKey) {
+  if (!rowKey || !_homeDataCache) return null;
+  const cid = +String(rowKey).split('|')[0];
+  if (!Number.isFinite(cid)) return null;
+  return buildHomeCountryAllFuelEnrichedRows(cid).find((x) => homeEnrichedRowKey(x) === rowKey) || null;
+}
+
+/** Auto-open the shared market card from `?market=<rowKey>` on first load only (never on pull-to-refresh). */
+let _homeMarketUrlOpenAttempted = false;
+function homeOpenDetailSheetFromUrlIfPresent() {
+  if (_homeMarketUrlOpenAttempted) return;
+  _homeMarketUrlOpenAttempted = true;
+  try {
+    const params = new URLSearchParams(window.location.search || '');
+    const rowKey = params.get('market');
+    if (!rowKey) return;
+    const hit = homeFindEnrichedRowByFullKey(rowKey);
+    if (!hit) return;
+    homeOpenDetailSheet({ row: hit.row, st: hit.st, displayLabel: hit.displayLabel, priceKey: hit.priceKey });
+  } catch (_) {}
 }
 
 function buildHomeNearYouRowsForPreset(preset) {
@@ -11376,6 +11601,10 @@ async function loadAndRenderAppHome() {
     scheduleHomeCarouselRender();
     scheduleHomeListEnrichIdle();
     await ppxYieldToMain();
+
+    try {
+      homeOpenDetailSheetFromUrlIfPresent();
+    } catch (_) {}
 
     try {
       populateAppHomeCountryMenu();
