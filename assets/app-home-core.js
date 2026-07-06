@@ -4293,7 +4293,7 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
           flat:
             isSubsidizedCountry(chartCid, selectedKey) ||
             isSubsidizedCountry(chartCid, displaySpec && displaySpec.preset),
-          steps: 3,
+          steps: 5,
         })
       : null;
   const forecastDisplayPts =
