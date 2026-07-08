@@ -108,7 +108,7 @@
   </script>
   <link rel="stylesheet" href="/assets/shared.min.css?v=268" />
   <link rel="stylesheet" href="/assets/app.min.css?v=compare-select-1" />
-  <link rel="stylesheet" href="/assets/compare.min.css?v=32" />
+  <link rel="stylesheet" href="/assets/compare.min.css?v=35" />
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -207,37 +207,18 @@
 
         <div class="ppx-compare-card" id="ppx-compare-page" aria-labelledby="ppx-compare-title">
         <div class="ppx-compare-pickers">
-          <button type="button" class="ppx-compare-picker" id="ppx-compare-side-a" aria-label="Choose first market">
-            <span class="ppx-compare-picker-flag ppx-compare-picker-flag--placeholder" id="ppx-compare-side-a-flag" aria-hidden="true"></span>
+          <button type="button" class="ppx-compare-picker" id="ppx-compare-side-a" aria-label="Choose markets to compare">
+            <span class="ppx-compare-picker-icon" id="ppx-compare-side-a-flag" aria-hidden="true" data-ppx-icon="globe">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            </span>
             <span class="ppx-compare-picker-body">
-              <strong class="ppx-compare-picker-code" id="ppx-compare-side-a-code">—</strong>
-              <span class="ppx-compare-picker-name" id="ppx-compare-side-a-label">Choose market</span>
+              <strong class="ppx-compare-picker-code" id="ppx-compare-side-a-code">Pick your market</strong>
             </span>
             <span class="ppx-compare-picker-chevron" aria-hidden="true">⌄</span>
-          </button>
-          <button type="button" class="ppx-compare-picker" id="ppx-compare-side-b" aria-label="Choose second market">
-            <span class="ppx-compare-picker-flag ppx-compare-picker-flag--placeholder" id="ppx-compare-side-b-flag" aria-hidden="true"></span>
-            <span class="ppx-compare-picker-body">
-              <strong class="ppx-compare-picker-code" id="ppx-compare-side-b-code">—</strong>
-              <span class="ppx-compare-picker-name" id="ppx-compare-side-b-label">Choose market</span>
-            </span>
-            <span class="ppx-compare-picker-chevron" aria-hidden="true">⌄</span>
-          </button>
-          <button type="button" class="ppx-compare-picker ppx-compare-picker--third" id="ppx-compare-side-c" aria-label="Choose third market" hidden>
-            <span class="ppx-compare-picker-flag ppx-compare-picker-flag--placeholder" id="ppx-compare-side-c-flag" aria-hidden="true"></span>
-            <span class="ppx-compare-picker-body">
-              <strong class="ppx-compare-picker-code" id="ppx-compare-side-c-code">—</strong>
-              <span class="ppx-compare-picker-name" id="ppx-compare-side-c-label">Choose market</span>
-            </span>
-            <span class="ppx-compare-picker-chevron" aria-hidden="true">⌄</span>
-            <span class="ppx-compare-picker-remove" id="ppx-compare-side-c-remove" aria-label="Remove third market" title="Remove" role="button" tabindex="-1">×</span>
           </button>
         </div>
 
         <div class="ppx-compare-chips" id="ppx-compare-chips" aria-label="Selected markets"></div>
-        <div class="ppx-compare-actions">
-          <button type="button" id="ppx-compare-add-market" class="ppx-compare-add">+ Add market</button>
-        </div>
 
         <p class="ppx-compare-note" id="ppx-compare-chart-note" hidden></p>
         <section class="ppx-compare-history" id="ppx-compare-history" hidden aria-label="Price history">
@@ -445,8 +426,8 @@
   <script defer src="/assets/config.min.js?v=my-5y-1"></script>
   <script defer src="/assets/utils.min.js?v=my-5y-1"></script>
   <script defer src="/assets/compare-engine.min.js?v=compare-2"></script>
-  <script defer src="/assets/app-home-core.min.js?v=my-5y-4"></script>
-  <script defer src="/assets/app-compare.min.js?v=compare-nofocus-1"></script>
+  <script defer src="/assets/app-home-core.min.js?v=my-5y-6"></script>
+  <script defer src="/assets/app-compare.min.js?v=compare-geo-default-1"></script>
   <script defer src="/assets/app-nav-menu.min.js?v=4"></script>
 </body>
 </html>

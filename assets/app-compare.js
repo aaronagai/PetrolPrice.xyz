@@ -308,20 +308,6 @@
     return sawFinite;
   }
 
-  function comparePickerFuelLabel(resolved) {
-    if (!resolved) return FUEL_LABELS[_state.fuel] || 'Regular';
-    if (resolved.fuelLabel) return resolved.fuelLabel;
-    if (resolved.preset && FUEL_LABELS[resolved.preset]) return FUEL_LABELS[resolved.preset];
-    return FUEL_LABELS[_state.fuel] || 'Regular';
-  }
-
-  function comparePickerRegionLabel(resolved, locId) {
-    if (!locId) return 'Choose market';
-    var region = resolved && resolved.regionLabel ? resolved.regionLabel : resolved ? 'National' : '···';
-    var fuel = comparePickerFuelLabel(resolved);
-    return fuel ? region + ' · ' + fuel : region;
-  }
-
   function renderCompareHistoryLegendN(items) {
     var legendEl = document.getElementById('ppx-compare-history-legend');
     if (!legendEl) return;
@@ -574,40 +560,22 @@
     return b.flagIso2ForCountryId(side.row.countryId);
   }
 
-  function setPicker(sideKey, resolved, locId) {
-    var up = (sideKey || 'A').toUpperCase();
-    var suffix = up === 'C' ? 'c' : up === 'B' ? 'b' : 'a';
-    var flagEl = document.getElementById('ppx-compare-side-' + suffix + '-flag');
-    var codeEl = document.getElementById('ppx-compare-side-' + suffix + '-code');
-    var labelEl = document.getElementById('ppx-compare-side-' + suffix + '-label');
-    var iso2 = flagIso2ForSide(resolved);
-    if (flagEl) {
-      if (iso2) {
-        flagEl.className = 'ppx-compare-picker-flag fi fi-' + iso2;
-      } else {
-        flagEl.className = 'ppx-compare-picker-flag ppx-compare-picker-flag--placeholder';
-      }
+  var COMPARE_PICKER_GLOBE_SVG =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
+
+  // The picker button is a static "Pick your market" call-to-action now —
+  // selected markets are shown via the chips row below it, not this button's
+  // label — so it no longer reflects the current selection's flag/name.
+  function setPicker() {
+    var iconEl = document.getElementById('ppx-compare-side-a-flag');
+    var codeEl = document.getElementById('ppx-compare-side-a-code');
+    if (iconEl && iconEl.getAttribute('data-ppx-icon') !== 'globe') {
+      iconEl.className = 'ppx-compare-picker-icon';
+      iconEl.innerHTML = COMPARE_PICKER_GLOBE_SVG;
+      iconEl.setAttribute('data-ppx-icon', 'globe');
     }
     if (codeEl) {
-      var title = '—';
-      if (!locId) {
-        title = '—';
-      } else if (resolved && resolved.countryName) {
-        title = resolved.countryName;
-      } else if (resolved && resolved.row) {
-        var bName = bridge();
-        if (bName && typeof bName.countryNameForCountryId === 'function') {
-          title = bName.countryNameForCountryId(resolved.row.countryId) || '···';
-        } else {
-          title = '···';
-        }
-      } else {
-        title = '···';
-      }
-      codeEl.textContent = title;
-    }
-    if (labelEl) {
-      labelEl.textContent = comparePickerRegionLabel(resolved, locId);
+      codeEl.textContent = 'Pick your market';
     }
   }
 
@@ -628,6 +596,23 @@
     }
     if (_compareInitializedFromUrl) return;
 
+    // Fresh, completely empty-state load (no URL markets, no user pick yet):
+    // default to a single geolocated market with the Regular fuel preset
+    // instead of the old hardcoded/candidate-based two-market pair.
+    if (cur.length === 0) {
+      if (typeof b.getGeoDefaultLocation === 'function') {
+        var geoLoc = b.getGeoDefaultLocation();
+        if (geoLoc) {
+          _state.fuel = 'regular';
+          _state.markets = [geoLoc];
+          return;
+        }
+      }
+      // Geo hasn't resolved yet — wait for it rather than locking in a stale
+      // hardcoded pair; a later call (post whenGeoReady) will retry this.
+      if (typeof b.isGeoResolved === 'function' && !b.isGeoResolved()) return;
+    }
+
     if (typeof b.getDefaultPair !== 'function') return;
     var pair = b.getDefaultPair(_state.fuel);
     if (!pair) return;
@@ -640,38 +625,6 @@
 
   function tryApplyCompareDefaults() {
     applyDefaultsIfNeeded();
-    renderCompare();
-  }
-
-  function isThirdEnabled() {
-    return (_state.markets || []).filter(Boolean).length >= 3;
-  }
-
-  function addThirdMarket() {
-    // Retained for back-compat with existing UI flows; in the new UI, users
-    // can add via "+ Add market".
-    if (isThirdEnabled()) return;
-    var b = bridge();
-    var cur = (_state.markets || []).filter(Boolean);
-    if (cur.length < 2) return;
-    if (b && typeof b.pickAdditionalLocation === 'function') {
-      try {
-        var third = b.pickAdditionalLocation(cur[0], cur[1], _state.fuel);
-        if (third) {
-          cur[2] = third;
-          _state.markets = cur.slice(0, 3);
-          _compareUserPicked = true;
-          renderCompare();
-        }
-      } catch (_) {}
-    }
-  }
-
-  function removeThirdMarket() {
-    var cur = (_state.markets || []).filter(Boolean);
-    if (cur.length < 3) return;
-    cur.splice(2, 1);
-    _state.markets = cur;
     renderCompare();
   }
 
@@ -693,22 +646,11 @@
   /** Bridge for home search sheet: which locationIds are already in the compare set. */
   function syncSelectedLocationIds() {
     window.ppxCompareSelectedLocationIds = (_state.markets || []).filter(Boolean).slice();
-  }
-
-  function setMarketAt(index, locId) {
-    ensureMarketsNormalized();
-    var cur = (_state.markets || []).slice();
-    while (cur.length < index) cur.push(null);
-    if (locId && cur[index] !== locId) {
-      // Avoid duplicates by removing existing instance.
-      cur = cur.filter(function (x, i) {
-        return i === index || x !== locId;
-      });
-    }
-    cur[index] = locId;
-    // Remove null-ish tail.
-    cur = cur.filter(Boolean);
-    _state.markets = cur.slice(0, COMPARE_MAX_MARKETS);
+    // Compare uses ONE global fuel for every selected market (_state.fuel), so a
+    // search-suggestion row should only tick when its own fuel preset matches this
+    // active fuel — otherwise every fuel variant of an already-added location
+    // (e.g. Venezuela Diesel/Regular/Premium) would incorrectly show a checkmark.
+    window.ppxCompareFuelPreset = _state.fuel;
   }
 
   function removeMarket(locId) {
@@ -759,10 +701,6 @@
     var wrap = document.getElementById('ppx-compare-chips');
     if (!wrap) return;
     var chosen = (_state.markets || []).filter(Boolean);
-    if (!chosen.length) {
-      wrap.replaceChildren();
-      return;
-    }
     var frag = document.createDocumentFragment();
     chosen.forEach(function (locId, idx) {
       var resolved = resolvedList && resolvedList[idx] ? resolvedList[idx] : null;
@@ -931,25 +869,7 @@
     var resolvedList = chosen.map(function (locId) {
       return b.resolveSide(locId, _state.fuel);
     });
-    var resolvedA = chosen[0] ? resolvedList[0] : { comparable: false, label: 'Choose market' };
-    var resolvedB = chosen[1] ? resolvedList[1] : { comparable: false, label: 'Choose market' };
-    var resolvedC = chosen[2] ? resolvedList[2] : null;
-
-    setPicker('A', resolvedA, chosen[0] || null);
-    setPicker('B', resolvedB, chosen[1] || null);
-    setPicker('C', resolvedC, chosen[2] || null);
-
-    // Manage third picker + add affordance visibility
-    var cBtn = document.getElementById('ppx-compare-side-c');
-    var addBtn = document.getElementById('ppx-compare-add-third');
-    var pickersWrap = document.querySelector('.ppx-compare-pickers');
-    var thirdEnabled = chosen.length >= 3;
-    if (cBtn) cBtn.hidden = !thirdEnabled;
-    if (addBtn) addBtn.hidden = true;
-    if (pickersWrap) {
-      if (thirdEnabled) pickersWrap.classList.add('has-third');
-      else pickersWrap.classList.remove('has-third');
-    }
+    setPicker();
 
     renderCompareChips(resolvedList);
     renderCompareHeading(resolvedList);
@@ -958,16 +878,14 @@
     renderCompareHistory();
   }
 
-  function openComparePicker(side) {
-    var sideKey = side === 'ADD' ? 'ADD' : side === 'C' ? 'C' : side === 'B' ? 'B' : 'A';
-    window.ppxComparePickerSide = sideKey;
+  function openComparePicker() {
+    // The single remaining picker row always opens the multi-select ADD sheet
+    // (ticks/checkmarks, stays open across picks) — it's the sole entry point
+    // for building the market selection now that per-side pickers are gone.
+    window.ppxComparePickerSide = 'ADD';
     window.ppxCompareFuelPreset = _state.fuel;
     syncSelectedLocationIds();
-    var suf = sideKey === 'C' ? 'c' : sideKey === 'B' ? 'b' : 'a';
-    window.ppxRegionSearchReturnFocus =
-      sideKey === 'ADD'
-        ? document.getElementById('ppx-compare-add-market')
-        : document.getElementById('ppx-compare-side-' + suf);
+    window.ppxRegionSearchReturnFocus = document.getElementById('ppx-compare-side-a');
     window.ppxCompareOnRegionPick = function (rowKey) {
       var b = bridge();
       if (!b) return;
@@ -985,40 +903,25 @@
       if (pick.fuelPreset && FUEL_KEYS.has(pick.fuelPreset)) {
         _state.fuel = pick.fuelPreset;
       }
-      var isAdd = window.ppxComparePickerSide === 'ADD';
-      if (isAdd) {
-        ensureMarketsNormalized();
-        var already = (_state.markets || []).indexOf(locId) !== -1;
-        var added = false;
-        if (already) {
-          // Toggle off: tap a ticked market again to deselect.
-          removeMarket(locId);
-        } else if ((_state.markets || []).length < COMPARE_MAX_MARKETS) {
-          _state.markets = (_state.markets || []).concat([locId]).slice(0, COMPARE_MAX_MARKETS);
-          added = true;
-        }
-        _compareUserPicked = true;
-        // Multi-add: keep sheet open AND keep the current search text/results
-        // (don't reset the query on each pick); just refresh selection ticks.
-        syncSelectedLocationIds();
-        renderCompare();
-        if (added) flashCompareChip(locId);
-        if (typeof window.ppxCompareRefreshSuggestTicks === 'function') {
-          window.ppxCompareRefreshSuggestTicks();
-        }
-        return;
+      ensureMarketsNormalized();
+      var already = (_state.markets || []).indexOf(locId) !== -1;
+      var added = false;
+      if (already) {
+        // Toggle off: tap a ticked market again to deselect.
+        removeMarket(locId);
+      } else if ((_state.markets || []).length < COMPARE_MAX_MARKETS) {
+        _state.markets = (_state.markets || []).concat([locId]).slice(0, COMPARE_MAX_MARKETS);
+        added = true;
       }
-      if (window.ppxComparePickerSide === 'C') setMarketAt(2, locId);
-      else if (window.ppxComparePickerSide === 'B') setMarketAt(1, locId);
-      else setMarketAt(0, locId);
       _compareUserPicked = true;
-      window.ppxComparePickerSide = null;
-      window.ppxCompareOnRegionPick = null;
-      window.ppxRegionSearchReturnFocus = null;
-      if (typeof window.homeCloseRegionSearchSheetIfOpen === 'function') {
-        window.homeCloseRegionSearchSheetIfOpen();
-      }
+      // Multi-add: keep sheet open AND keep the current search text/results
+      // (don't reset the query on each pick); just refresh selection ticks.
+      syncSelectedLocationIds();
       renderCompare();
+      if (added) flashCompareChip(locId);
+      if (typeof window.ppxCompareRefreshSuggestTicks === 'function') {
+        window.ppxCompareRefreshSuggestTicks();
+      }
     };
     var input = document.getElementById('app-home-region-search');
     if (input) {
@@ -1072,35 +975,11 @@
     _wired = true;
 
     var sideA = document.getElementById('ppx-compare-side-a');
-    var sideB = document.getElementById('ppx-compare-side-b');
-    var sideC = document.getElementById('ppx-compare-side-c');
-    var addBtn = document.getElementById('ppx-compare-add-third');
-    var addMarketBtn = document.getElementById('ppx-compare-add-market');
-    var removeC = document.getElementById('ppx-compare-side-c-remove');
-
-    if (sideA) sideA.addEventListener('click', function () { openComparePicker('A'); });
-    if (sideB) sideB.addEventListener('click', function () { openComparePicker('B'); });
-    if (sideC) {
-      sideC.addEventListener('click', function (e) {
-        if (e.target && (e.target.id === 'ppx-compare-side-c-remove' || e.target.closest('#ppx-compare-side-c-remove'))) return;
-        openComparePicker('C');
-      });
-    }
-    if (removeC) {
-      removeC.addEventListener('click', function (e) {
-        e.stopPropagation();
-        e.preventDefault();
-        removeThirdMarket();
-      });
-    }
-    if (addBtn) {
-      addBtn.addEventListener('click', addThirdMarket);
-    }
-    if (addMarketBtn) {
-      addMarketBtn.addEventListener('click', function () {
+    if (sideA) {
+      sideA.addEventListener('click', function () {
         ensureMarketsNormalized();
         if ((_state.markets || []).length >= COMPARE_MAX_MARKETS) return;
-        openComparePicker('ADD');
+        openComparePicker();
       });
     }
 

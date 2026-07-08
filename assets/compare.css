@@ -259,8 +259,6 @@ body.ppx-shell.ppx-shell--compare {
 /* ── Market pickers ── */
 .ppx-compare-pickers {
   display: grid;
-  /* Auto-fit lets 2 or 3 (or 1) flow naturally. Min ~148px keeps pickers usable;
-     3 cols become feasible once ~460px+ inner width is available. */
   grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   gap: 8px;
   align-items: center;
@@ -269,28 +267,16 @@ body.ppx-shell.ppx-shell--compare {
   min-width: 0;
 }
 
-/* On wide viewports within the 1200px band (and when the third picker is present),
-   force three equal columns so the three options share one row.
-   Falls back to auto-fit (graceful 2-col or 2+1) on narrower or when only two pickers. */
-@media (min-width: 920px) {
-  .ppx-compare-pickers:has(> .ppx-compare-picker:nth-child(3):not([hidden])),
-  .ppx-compare-pickers.has-third {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* Phone / narrow viewports: stack pickers vertically (one full-width picker per row).
-   Aligns with compare's 639px mobile token breakpoint. Both 2-picker and 3-picker
-   states become a single column so long names are never truncated and tap targets
-   remain comfortable within the page-inset. */
+/* Phone / narrow viewports: full-width picker row.
+   Aligns with compare's 639px mobile token breakpoint so long names are never
+   truncated and the tap target remains comfortable within the page-inset. */
 @media (max-width: 639px) {
   .ppx-compare-pickers {
     grid-template-columns: 1fr;
   }
-  /* Allow country/region labels to wrap so names like "Malaysia" are fully visible
-     when each picker occupies the full available width in the stacked layout. */
-  .ppx-compare-picker-code,
-  .ppx-compare-picker-name {
+  /* Allow the picker label to wrap so it's never truncated when the picker
+     occupies the full available width in the stacked layout. */
+  .ppx-compare-picker-code {
     white-space: normal;
     overflow: visible;
     text-overflow: unset;
@@ -324,8 +310,11 @@ body.ppx-shell.ppx-shell--compare {
   outline-offset: 2px;
 }
 
-.ppx-compare-picker-flag {
+.ppx-compare-picker-icon {
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: var(--ppx-compare-flag-size);
   height: var(--ppx-compare-flag-size);
   min-width: var(--ppx-compare-flag-size);
@@ -334,26 +323,14 @@ body.ppx-shell.ppx-shell--compare {
   border-radius: 50%;
   overflow: hidden;
   box-sizing: border-box;
-}
-
-.ppx-compare-picker-flag--placeholder {
   background: color-mix(in srgb, var(--line) 35%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 80%, transparent);
+  color: var(--muted);
 }
 
-.ppx-compare-picker-flag.fi {
-  display: block;
-  line-height: 0;
-  width: var(--ppx-compare-flag-size);
-  height: var(--ppx-compare-flag-size);
-  min-width: var(--ppx-compare-flag-size);
-  min-height: var(--ppx-compare-flag-size);
-  background-size: cover;
-  background-position: 50% 50%;
-}
-
-.ppx-compare-picker-flag.fi::before {
-  display: none;
+.ppx-compare-picker-icon svg {
+  width: 55%;
+  height: 55%;
 }
 
 .ppx-compare-picker-body {
@@ -372,18 +349,6 @@ body.ppx-shell.ppx-shell--compare {
   text-overflow: ellipsis;
 }
 
-.ppx-compare-picker-name {
-  display: block;
-  margin-top: 2px;
-  font-size: var(--ppx-dsh-fs-rank, 0.875rem);
-  font-weight: 400;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.2;
-}
-
 .ppx-compare-picker-chevron {
   flex-shrink: 0;
   font-size: 18px;
@@ -391,36 +356,7 @@ body.ppx-shell.ppx-shell--compare {
   line-height: 1;
 }
 
-/* Add third market affordance (under pickers when only 2 shown) */
-.ppx-compare-add {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: none;
-  border: 0;
-  padding: 2px 0 6px;
-  margin: 0 0 6px;
-  font-size: 0.8125rem;
-  color: var(--muted);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.ppx-compare-add:hover,
-.ppx-compare-add:focus-visible {
-  color: var(--text);
-  text-decoration: underline;
-}
-
 /* ── Selected markets chips ── */
-.ppx-compare-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 2px 0 10px;
-}
-
 .ppx-compare-chips {
   display: flex;
   flex-wrap: wrap;
@@ -504,22 +440,6 @@ body.ppx-shell.ppx-shell--compare {
   font-size: 12px;
   line-height: 1.35;
   color: var(--muted);
-}
-
-/* Remove (X) control only on the third picker */
-.ppx-compare-picker-remove {
-  flex-shrink: 0;
-  margin-left: 2px;
-  padding: 1px 5px;
-  font-size: 15px;
-  line-height: 1;
-  color: var(--muted);
-  border-radius: 4px;
-  cursor: pointer;
-}
-.ppx-compare-picker-remove:hover {
-  background: color-mix(in srgb, var(--line) 35%, transparent);
-  color: var(--text);
 }
 
 /* ── Dual-line price history ── */

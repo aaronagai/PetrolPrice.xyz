@@ -6815,11 +6815,36 @@ function homeCompareSelectedLocationIdSet() {
   return set.size ? set : new Set();
 }
 
+/**
+ * Compare uses ONE global fuel preset for every selected market (`_state.fuel`),
+ * not a per-market fuel. A search-suggestion row should therefore only be ticked
+ * when BOTH its locationId is already selected AND its own fuel preset matches
+ * the currently active compare fuel — otherwise every fuel variant of an
+ * already-added location (e.g. Venezuela Diesel/Regular/Premium, which share one
+ * locationId) would incorrectly show a checkmark together.
+ */
+function homeCompareActiveFuelToken() {
+  const raw = window.ppxCompareFuelPreset;
+  return raw != null && raw !== '' ? String(raw).trim() : '';
+}
+
+function homeCompareRowMatchesActiveFuel(preset) {
+  const activeFuel = homeCompareActiveFuelToken();
+  if (!activeFuel) return true;
+  const rowFuel = preset != null && preset !== '' ? homeCompareFuelPresetFromEnrichedPreset(preset) : '';
+  if (!rowFuel) return true;
+  return rowFuel === activeFuel;
+}
+
 function homeCompareMarkSuggestItemSelected(btn, enrichedRow, selectedSet) {
   if (!btn || !selectedSet) return false;
   const locId =
     enrichedRow && enrichedRow.row ? homePriceLocationIdFromRow(enrichedRow.row) : null;
-  const on = !!(locId && selectedSet.has(String(locId)));
+  const on = !!(
+    locId &&
+    selectedSet.has(String(locId)) &&
+    homeCompareRowMatchesActiveFuel(enrichedRow && enrichedRow.preset)
+  );
   btn.classList.toggle('is-selected', on);
   btn.setAttribute('aria-selected', on ? 'true' : 'false');
   if (on) {
@@ -6856,7 +6881,12 @@ function homeCompareRefreshSuggestSelected() {
   items.forEach(function (btn) {
     const rowKey = btn.getAttribute('data-home-row-key');
     const locId = rowKey ? homeLocationIdFromRowKey(rowKey) : null;
-    const on = !!(locId && selectedSet.has(String(locId)));
+    const rowFuel = rowKey ? homeCompareFuelPresetFromRowKey(rowKey) : null;
+    const on = !!(
+      locId &&
+      selectedSet.has(String(locId)) &&
+      homeCompareRowMatchesActiveFuel(rowFuel)
+    );
     btn.classList.toggle('is-selected', on);
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
     let mark = btn.querySelector('.app-home-search-suggest-selected-mark');
@@ -11587,6 +11617,19 @@ function homeGetContrastForLocation(anchorLocationId, fuelPreset) {
   return homePriceLocationIdFromRow(other.row);
 }
 
+/** Single geolocated market for the /compare fresh-load default (Regular fuel).
+ * Returns null until geo detection resolves to a usable country + row, so
+ * callers should wait for `isGeoResolved()`/`whenGeoReady()` before treating
+ * a null result as "no geo match" rather than "not resolved yet". */
+function homeGetGeoDefaultLocation() {
+  if (_homeGeoCountryId == null || !Number.isFinite(+_homeGeoCountryId)) return null;
+  return homeResolvableLocationIdForCountry(_homeGeoCountryId);
+}
+
+function homeIsGeoResolved() {
+  return !!_homeGeoResolved;
+}
+
 function homeGetDefaultComparePair(fuelPreset) {
   const eng = typeof PpxCompareEngine !== 'undefined' ? PpxCompareEngine : null;
   if (!eng) return { sideA: null, sideB: null };
@@ -11831,6 +11874,8 @@ function homeComparePickFromRowKey(rowKey) {
 window.ppxCompareBridge = {
   resolveSide: homeResolveCompareSide,
   getDefaultPair: homeGetDefaultComparePair,
+  getGeoDefaultLocation: homeGetGeoDefaultLocation,
+  isGeoResolved: homeIsGeoResolved,
   getContrastForLocation: homeGetContrastForLocation,
   pickAdditionalLocation: homePickAdditionalCompareLocation,
   whenGeoReady: startHomeGeoDetection,
