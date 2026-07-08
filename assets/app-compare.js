@@ -29,6 +29,28 @@
   var COMPARE_MAX_MARKETS = 20;
   var COMPARE_MAX_CHART_SERIES = 6;
 
+  function normalizeCompareFuel(f) {
+    var s = f != null ? String(f).trim() : '';
+    if (s === 'mid') s = 'regular';
+    return FUEL_KEYS.has(s) ? s : 'regular';
+  }
+
+  function marketEntry(locationId, fuel) {
+    return { locationId: String(locationId).trim(), fuel: normalizeCompareFuel(fuel || _state.fuel) };
+  }
+
+  function findMarketIndex(locId) {
+    var id = locId != null ? String(locId).trim() : '';
+    if (!id) return -1;
+    return (_state.markets || []).findIndex(function (m) {
+      return m && String(m.locationId).trim() === id;
+    });
+  }
+
+  function marketFuelLabel(fuel) {
+    return FUEL_LABELS[fuel] || fuel || '';
+  }
+
   function isComparePage() {
     return !!document.getElementById('ppx-compare-page');
   }
@@ -471,7 +493,9 @@
     var noteEl = document.getElementById('ppx-compare-chart-note');
     if (!section) return;
 
-    var chosenCount = (_state.markets || []).filter(Boolean).length;
+    var chosenCount = (_state.markets || []).filter(function (m) {
+      return m && m.locationId;
+    }).length;
     if (chosenCount < 2) {
       hideCompareHistorySection(section);
       section.classList.remove('is-shown');
@@ -490,10 +514,12 @@
       return;
     }
 
-    var chosen = (_state.markets || []).filter(Boolean);
+    var chosen = (_state.markets || []).filter(function (m) {
+      return m && m.locationId;
+    });
     var visible = chosen.slice(0, Math.max(2, Math.min(COMPARE_MAX_CHART_SERIES, chosen.length)));
-    var histories = visible.map(function (locId) {
-      return b.historyUsdForSide(locId, _state.fuel);
+    var histories = visible.map(function (entry) {
+      return b.historyUsdForSide(entry.locationId, entry.fuel);
     });
     var merged = mergeCompareHistoriesN(histories);
     var hasData = (merged.series || []).some(function (s) {
@@ -581,15 +607,17 @@
 
   function applyDefaultsIfNeeded() {
     if (_compareUserPicked) return;
-    var cur = (_state.markets || []).filter(Boolean);
+    var cur = (_state.markets || []).filter(function (m) {
+      return m && m.locationId;
+    });
     if (cur.length >= 2) return;
     var b = bridge();
     if (!b) return;
 
     if (cur.length === 1 && typeof b.getContrastForLocation === 'function') {
-      var fillB = b.getContrastForLocation(cur[0], _state.fuel);
+      var fillB = b.getContrastForLocation(cur[0].locationId, cur[0].fuel);
       if (fillB) {
-        cur[1] = fillB;
+        cur[1] = marketEntry(fillB, cur[0].fuel);
         _state.markets = cur.slice(0, 2);
         return;
       }
@@ -604,7 +632,7 @@
         var geoLoc = b.getGeoDefaultLocation();
         if (geoLoc) {
           _state.fuel = 'regular';
-          _state.markets = [geoLoc];
+          _state.markets = [marketEntry(geoLoc, 'regular')];
           return;
         }
       }
@@ -617,9 +645,15 @@
     var pair = b.getDefaultPair(_state.fuel);
     if (!pair) return;
     if (cur.length === 0) {
-      _state.markets = [pair.sideA, pair.sideB].filter(Boolean);
+      _state.markets = [marketEntry(pair.sideA, _state.fuel), marketEntry(pair.sideB, _state.fuel)].filter(
+        function (m) {
+          return m.locationId;
+        },
+      );
     } else if (cur.length === 1) {
-      _state.markets = [cur[0], pair.sideB].filter(Boolean);
+      _state.markets = [cur[0], marketEntry(pair.sideB, cur[0].fuel || _state.fuel)].filter(function (m) {
+        return m.locationId;
+      });
     }
   }
 
@@ -632,32 +666,44 @@
     var cur = Array.isArray(_state.markets) ? _state.markets : [];
     var seen = new Set();
     var out = [];
-    cur.forEach(function (id) {
-      var s = id != null ? String(id).trim() : '';
-      if (!s) return;
-      if (seen.has(s)) return;
-      seen.add(s);
-      out.push(s);
+    var defaultFuel = normalizeCompareFuel(_state.fuel);
+    cur.forEach(function (entry) {
+      var locId = '';
+      var fuel = defaultFuel;
+      if (entry && typeof entry === 'object' && entry.locationId != null) {
+        locId = String(entry.locationId).trim();
+        fuel = normalizeCompareFuel(entry.fuel || _state.fuel);
+      } else if (entry != null && entry !== '') {
+        locId = String(entry).trim();
+        fuel = defaultFuel;
+      }
+      if (!locId || seen.has(locId)) return;
+      seen.add(locId);
+      out.push({ locationId: locId, fuel: fuel });
     });
     if (out.length > COMPARE_MAX_MARKETS) out.length = COMPARE_MAX_MARKETS;
     _state.markets = out;
   }
 
-  /** Bridge for home search sheet: which locationIds are already in the compare set. */
+  /** Bridge for home search sheet: selected (locationId, fuel) pairs in the compare set. */
   function syncSelectedLocationIds() {
-    window.ppxCompareSelectedLocationIds = (_state.markets || []).filter(Boolean).slice();
-    // Compare uses ONE global fuel for every selected market (_state.fuel), so a
-    // search-suggestion row should only tick when its own fuel preset matches this
-    // active fuel — otherwise every fuel variant of an already-added location
-    // (e.g. Venezuela Diesel/Regular/Premium) would incorrectly show a checkmark.
+    ensureMarketsNormalized();
+    window.ppxCompareSelectedMarkets = (_state.markets || []).map(function (m) {
+      return { locationId: m.locationId, fuel: m.fuel };
+    });
+    // Default fuel for the next pick only — does not retroactively change existing markets.
     window.ppxCompareFuelPreset = _state.fuel;
+    window.ppxCompareSelectedLocationIds = (_state.markets || []).map(function (m) {
+      return m.locationId;
+    });
   }
 
   function removeMarket(locId) {
     if (!locId) return;
     ensureMarketsNormalized();
-    _state.markets = (_state.markets || []).filter(function (x) {
-      return x !== locId;
+    var id = String(locId).trim();
+    _state.markets = (_state.markets || []).filter(function (m) {
+      return m && String(m.locationId).trim() !== id;
     });
   }
 
@@ -700,19 +746,25 @@
   function renderCompareChips(resolvedList) {
     var wrap = document.getElementById('ppx-compare-chips');
     if (!wrap) return;
-    var chosen = (_state.markets || []).filter(Boolean);
+    var chosen = (_state.markets || []).filter(function (m) {
+      return m && m.locationId;
+    });
     var frag = document.createDocumentFragment();
-    chosen.forEach(function (locId, idx) {
+    chosen.forEach(function (entry, idx) {
+      var locId = entry.locationId;
       var resolved = resolvedList && resolvedList[idx] ? resolvedList[idx] : null;
       var label = resolved && resolved.label ? resolved.label : locId;
+      var fuelLabel =
+        (resolved && resolved.fuelLabel) || marketFuelLabel(entry.fuel) || marketFuelLabel(_state.fuel);
       var chip = document.createElement('span');
       chip.className = 'ppx-compare-chip';
       chip.setAttribute('data-loc', locId);
+      chip.setAttribute('data-fuel', entry.fuel || '');
       chip.innerHTML =
         '<span class="ppx-compare-chip__label"></span>' +
         '<button type="button" class="ppx-compare-chip__x" aria-label="Remove market" title="Remove">×</button>';
       var lbl = chip.querySelector('.ppx-compare-chip__label');
-      if (lbl) lbl.textContent = label;
+      if (lbl) lbl.textContent = fuelLabel ? label + ' · ' + fuelLabel : label;
       var btn = chip.querySelector('.ppx-compare-chip__x');
       if (btn) {
         btn.addEventListener('click', function (e) {
@@ -733,7 +785,9 @@
     var tbody = document.getElementById('ppx-compare-selected-tbody');
     var emptyEl = document.getElementById('ppx-compare-selected-empty');
     if (!section || !tbody) return;
-    var chosen = (_state.markets || []).filter(Boolean);
+    var chosen = (_state.markets || []).filter(function (m) {
+      return m && m.locationId;
+    });
     if (!chosen.length) {
       section.hidden = true;
       section.setAttribute('aria-hidden', 'true');
@@ -745,11 +799,13 @@
     section.setAttribute('aria-hidden', 'false');
     if (emptyEl) emptyEl.hidden = true;
     var frag = document.createDocumentFragment();
-    chosen.forEach(function (locId, i) {
+    chosen.forEach(function (entry, i) {
+      var locId = entry.locationId;
       var r = resolvedList && resolvedList[i] ? resolvedList[i] : null;
       var tr = document.createElement('tr');
       tr.className = 'app-home-row ppx-compare-selected-row';
       tr.setAttribute('data-loc', locId);
+      tr.setAttribute('data-fuel', entry.fuel || '');
 
       var iso2 = flagIso2ForSide(r);
       var name = r && r.label ? r.label : '—';
@@ -793,7 +849,8 @@
 
       var metaEl = tr.querySelector('.app-home-region-meta');
       if (metaEl) {
-        var meta = r && r.fuelLabel ? r.fuelLabel : (FUEL_LABELS[_state.fuel] || '');
+        var meta =
+          (r && r.fuelLabel) || marketFuelLabel(entry.fuel) || marketFuelLabel(_state.fuel) || '';
         metaEl.textContent = meta;
       }
 
@@ -833,31 +890,6 @@
     tbody.replaceChildren(frag);
   }
 
-  function renderCompareHeading(resolvedList) {
-    var titleEl = document.getElementById('ppx-compare-title');
-    if (!titleEl) return;
-    var chosen = (_state.markets || []).filter(Boolean);
-    if (!chosen.length) {
-      titleEl.textContent = 'Compare Markets';
-      return;
-    }
-    var labels = chosen
-      .map(function (_locId, i) {
-        var r = resolvedList && resolvedList[i] ? resolvedList[i] : null;
-        return r && r.label ? r.label : null;
-      })
-      .filter(Boolean);
-    if (!labels.length) {
-      titleEl.textContent = 'Compare Markets';
-      return;
-    }
-    if (labels.length <= 3) {
-      titleEl.textContent = 'Compare ' + labels.join(' vs ');
-      return;
-    }
-    titleEl.textContent = 'Compare ' + labels[0] + ' vs ' + labels[1] + ' +' + String(labels.length - 2) + ' more';
-  }
-
   function renderCompare() {
     if (!isComparePage()) return;
     var b = bridge();
@@ -865,14 +897,15 @@
 
     ensureMarketsNormalized();
     syncSelectedLocationIds();
-    var chosen = (_state.markets || []).filter(Boolean);
-    var resolvedList = chosen.map(function (locId) {
-      return b.resolveSide(locId, _state.fuel);
+    var chosen = (_state.markets || []).filter(function (m) {
+      return m && m.locationId;
+    });
+    var resolvedList = chosen.map(function (entry) {
+      return b.resolveSide(entry.locationId, entry.fuel);
     });
     setPicker();
 
     renderCompareChips(resolvedList);
-    renderCompareHeading(resolvedList);
     renderSelectedMarketsTable(resolvedList);
     syncUrl();
     renderCompareHistory();
@@ -900,17 +933,24 @@
             };
       var locId = pick && pick.locationId;
       if (!locId) return;
-      if (pick.fuelPreset && FUEL_KEYS.has(pick.fuelPreset)) {
-        _state.fuel = pick.fuelPreset;
-      }
+      var pickFuel =
+        pick.fuelPreset && FUEL_KEYS.has(pick.fuelPreset)
+          ? pick.fuelPreset
+          : normalizeCompareFuel(_state.fuel);
+      // Default for the next pick only — existing markets keep their own fuel.
+      _state.fuel = pickFuel;
       ensureMarketsNormalized();
-      var already = (_state.markets || []).indexOf(locId) !== -1;
+      var idx = findMarketIndex(locId);
       var added = false;
-      if (already) {
-        // Toggle off: tap a ticked market again to deselect.
-        removeMarket(locId);
+      if (idx !== -1) {
+        var existing = _state.markets[idx];
+        if (existing.fuel === pickFuel) {
+          removeMarket(locId);
+        } else {
+          existing.fuel = pickFuel;
+        }
       } else if ((_state.markets || []).length < COMPARE_MAX_MARKETS) {
-        _state.markets = (_state.markets || []).concat([locId]).slice(0, COMPARE_MAX_MARKETS);
+        _state.markets = (_state.markets || []).concat([marketEntry(locId, pickFuel)]).slice(0, COMPARE_MAX_MARKETS);
         added = true;
       }
       _compareUserPicked = true;
@@ -956,9 +996,18 @@
       });
       if (!parsed.valid) return false;
       if (Array.isArray(parsed.markets) && parsed.markets.length) {
-        _state.markets = parsed.markets.slice(0, COMPARE_MAX_MARKETS);
+        _state.markets = parsed.markets.slice(0, COMPARE_MAX_MARKETS).map(function (m) {
+          if (m && typeof m === 'object' && m.locationId) {
+            return marketEntry(m.locationId, m.fuel || parsed.fuel || _state.fuel);
+          }
+          return marketEntry(m, parsed.fuel || _state.fuel);
+        });
       } else {
-        _state.markets = [parsed.sideA, parsed.sideB, parsed.sideC].filter(Boolean);
+        _state.markets = [parsed.sideA, parsed.sideB, parsed.sideC]
+          .filter(Boolean)
+          .map(function (locId) {
+            return marketEntry(locId, parsed.fuel || _state.fuel);
+          });
       }
       if (parsed.fuel) {
         if (parsed.fuel === 'mid') parsed.fuel = 'regular';

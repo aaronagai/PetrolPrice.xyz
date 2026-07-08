@@ -1794,6 +1794,9 @@ let _homeDetailRenderEpoch = 0;
 let _homeDetailChartResizeT = 0;
 let _homeDetailSelectedPriceKey = null;
 const HOME_DETAIL_DEFAULT_TIMELINE_RANGE = '1m';
+/** Forecast horizon ≈ this fraction of the selected lookback, quantized to cadence. */
+const HOME_DETAIL_FORECAST_WINDOW_FRACTION = 0.25;
+const HOME_DETAIL_FORECAST_MAX_STEPS = 5;
 let _homeDetailTimelineRange = HOME_DETAIL_DEFAULT_TIMELINE_RANGE;
 let _homeDetailActiveRow = null;
 let _homeDetailActiveSeriesAsc = null;
@@ -1833,6 +1836,16 @@ function homeDetailLookbackDays() {
     case '5y': return 1825; // 5 * 365
     default: return 365;
   }
+}
+
+/** How many forecast points to show for the active tab, given market cadence (days). */
+function homeDetailForecastStepsForWindow(intervalDays) {
+  const lookback = homeDetailLookbackDays();
+  const cadence = Math.max(1, Math.round(Number(intervalDays) || 1));
+  if (cadence > lookback) return 0;
+  const raw = Math.ceil(HOME_DETAIL_FORECAST_WINDOW_FRACTION * lookback / cadence);
+  const steps = Math.min(HOME_DETAIL_FORECAST_MAX_STEPS, raw);
+  return steps > 0 ? steps : 0;
 }
 
 function homeDetailWindowSlice(seriesAsc) {
@@ -4621,12 +4634,14 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
           flat:
             isSubsidizedCountry(chartCid, selectedKey) ||
             isSubsidizedCountry(chartCid, displaySpec && displaySpec.preset),
-          steps: 5,
+          steps: HOME_DETAIL_FORECAST_MAX_STEPS,
         })
       : null;
+  const fcKeep = forecastPt ? homeDetailForecastStepsForWindow(forecastPt.intervalDays) : 0;
   const forecastDisplayPts =
-    forecastPt && forecastPt.points
+    forecastPt && forecastPt.points && fcKeep > 0
       ? forecastPt.points
+          .slice(0, fcKeep)
           .map(function (p) {
             const v =
               selectedKey && chartCid != null && chartDisplaySym
@@ -4758,8 +4773,9 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
       // it describes) stays hidden until the user opts in via the
       // find-forecast toggle — see wireAppHomeDetailSheet's click handler.
       if (forecastMeta && labels.length && finiteInWindow > 0) {
+        const fcNoun = forecastMeta.points.length === 1 ? 'price' : 'prices';
         forecastNoteEl.innerHTML =
-          'Dashed line: forecasted next prices — estimates from a ' +
+          'Dashed line: forecasted next ' + fcNoun + ' — estimates from a ' +
           '<a href="https://docs.google.com/document/d/1Bd9MJ-5XYrq6r93oyfLqz2acEW0fBwh9oHd5xF8Q2UI/edit?tab=t.0" target="_blank" rel="noopener noreferrer">formula</a>' +
           ' based on existing price data only, without considering external factors.';
       }
@@ -6797,31 +6813,68 @@ function homeEnrichedRowKey(e) {
   return `${r.countryId}|${homeRowRegionTag(r)}|${e.priceKey}`;
 }
 
-/** Selected compare locationIds while ADD picker is open (set by app-compare). */
-function homeCompareSelectedLocationIdSet() {
+/** Selected compare (locationId, fuel) pairs while ADD picker is open (set by app-compare). */
+function homeCompareSelectedMarketPairSet() {
   if (window.ppxComparePickerSide !== 'ADD') return null;
-  const raw = window.ppxCompareSelectedLocationIds;
-  if (!raw) return null;
+  const raw = window.ppxCompareSelectedMarkets;
   const set = new Set();
-  if (typeof raw.forEach === 'function') {
-    raw.forEach(function (id) {
-      if (id != null && id !== '') set.add(String(id));
+  if (Array.isArray(raw)) {
+    raw.forEach(function (m) {
+      if (!m || m.locationId == null || m.locationId === '') return;
+      const locId = String(m.locationId);
+      const fuel =
+        m.fuel != null && m.fuel !== ''
+          ? homeCompareFuelPresetFromEnrichedPreset(String(m.fuel).trim())
+          : '';
+      set.add(locId + '\0' + fuel);
     });
-  } else if (Array.isArray(raw)) {
-    for (let i = 0; i < raw.length; i++) {
-      if (raw[i] != null && raw[i] !== '') set.add(String(raw[i]));
+  }
+  if (set.size) return set;
+  // Legacy fallback: locationIds only + global fuel preset.
+  const legacy = window.ppxCompareSelectedLocationIds;
+  const activeFuel = homeCompareActiveFuelToken();
+  if (!legacy) return null;
+  const legacySet = new Set();
+  const fuelNorm = activeFuel ? homeCompareFuelPresetFromEnrichedPreset(activeFuel) : '';
+  if (typeof legacy.forEach === 'function') {
+    legacy.forEach(function (id) {
+      if (id != null && id !== '') legacySet.add(String(id) + '\0' + fuelNorm);
+    });
+  } else if (Array.isArray(legacy)) {
+    for (let i = 0; i < legacy.length; i++) {
+      if (legacy[i] != null && legacy[i] !== '') legacySet.add(String(legacy[i]) + '\0' + fuelNorm);
     }
   }
+  return legacySet.size ? legacySet : new Set();
+}
+
+/** @deprecated use homeCompareSelectedMarketPairSet — kept for any stale callers. */
+function homeCompareSelectedLocationIdSet() {
+  const pairs = homeCompareSelectedMarketPairSet();
+  if (!pairs) return null;
+  const set = new Set();
+  pairs.forEach(function (key) {
+    const locId = key.split('\0')[0];
+    if (locId) set.add(locId);
+  });
   return set.size ? set : new Set();
 }
 
+function homeCompareRowSelectionKey(locId, preset) {
+  if (!locId) return '';
+  const rowFuel =
+    preset != null && preset !== '' ? homeCompareFuelPresetFromEnrichedPreset(String(preset).trim()) : '';
+  return String(locId) + '\0' + rowFuel;
+}
+
+function homeCompareRowIsSelected(locId, preset, selectedSet) {
+  if (!selectedSet || !locId) return false;
+  return selectedSet.has(homeCompareRowSelectionKey(locId, preset));
+}
+
 /**
- * Compare uses ONE global fuel preset for every selected market (`_state.fuel`),
- * not a per-market fuel. A search-suggestion row should therefore only be ticked
- * when BOTH its locationId is already selected AND its own fuel preset matches
- * the currently active compare fuel — otherwise every fuel variant of an
- * already-added location (e.g. Venezuela Diesel/Regular/Premium, which share one
- * locationId) would incorrectly show a checkmark together.
+ * Default fuel for the next compare pick (`_state.fuel`). Does not change fuel on
+ * markets already in the selection — each selected market keeps its own fuel.
  */
 function homeCompareActiveFuelToken() {
   const raw = window.ppxCompareFuelPreset;
@@ -6833,18 +6886,14 @@ function homeCompareRowMatchesActiveFuel(preset) {
   if (!activeFuel) return true;
   const rowFuel = preset != null && preset !== '' ? homeCompareFuelPresetFromEnrichedPreset(preset) : '';
   if (!rowFuel) return true;
-  return rowFuel === activeFuel;
+  return rowFuel === homeCompareFuelPresetFromEnrichedPreset(activeFuel);
 }
 
 function homeCompareMarkSuggestItemSelected(btn, enrichedRow, selectedSet) {
   if (!btn || !selectedSet) return false;
   const locId =
     enrichedRow && enrichedRow.row ? homePriceLocationIdFromRow(enrichedRow.row) : null;
-  const on = !!(
-    locId &&
-    selectedSet.has(String(locId)) &&
-    homeCompareRowMatchesActiveFuel(enrichedRow && enrichedRow.preset)
-  );
+  const on = homeCompareRowIsSelected(locId, enrichedRow && enrichedRow.preset, selectedSet);
   btn.classList.toggle('is-selected', on);
   btn.setAttribute('aria-selected', on ? 'true' : 'false');
   if (on) {
@@ -6876,17 +6925,13 @@ function homeCompareRefreshSuggestSelected() {
   if (window.ppxComparePickerSide !== 'ADD') return;
   const sheet = document.getElementById('app-home-region-search-sheet');
   if (!sheet) return;
-  const selectedSet = homeCompareSelectedLocationIdSet() || new Set();
+  const selectedSet = homeCompareSelectedMarketPairSet() || new Set();
   const items = sheet.querySelectorAll('.app-home-search-suggest-item[data-home-row-key]');
   items.forEach(function (btn) {
     const rowKey = btn.getAttribute('data-home-row-key');
     const locId = rowKey ? homeLocationIdFromRowKey(rowKey) : null;
     const rowFuel = rowKey ? homeCompareFuelPresetFromRowKey(rowKey) : null;
-    const on = !!(
-      locId &&
-      selectedSet.has(String(locId)) &&
-      homeCompareRowMatchesActiveFuel(rowFuel)
-    );
+    const on = homeCompareRowIsSelected(locId, rowFuel, selectedSet);
     btn.classList.toggle('is-selected', on);
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
     let mark = btn.querySelector('.app-home-search-suggest-selected-mark');
@@ -7261,7 +7306,7 @@ function renderHomeSearchFilteredList() {
     return;
   }
   _homeSearchListWasEmpty = false;
-  const compareSelected = homeCompareSelectedLocationIdSet();
+  const compareSelected = homeCompareSelectedMarketPairSet();
   slice.forEach(function (e) {
     const country = String(e.displayCountry != null ? e.displayCountry : '');
     const region = String(e.displayRegion != null ? e.displayRegion : '');
@@ -8416,7 +8461,7 @@ function renderHomeSearchSuggestions() {
     if (!listEl) return;
     const showFuelSubline =
       !!(opts && opts.showFuelSubline) || !!window.ppxComparePickerSide;
-    const compareSelected = homeCompareSelectedLocationIdSet();
+    const compareSelected = homeCompareSelectedMarketPairSet();
     listEl.innerHTML = '';
     if (!rows.length) {
       const empty = document.createElement('div');

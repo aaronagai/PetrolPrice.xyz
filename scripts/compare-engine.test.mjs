@@ -22,6 +22,9 @@ const engine = loadEngine();
 const {
   encodePriceLocationId,
   parsePriceLocationId,
+  parseMarketToken,
+  formatMarketToken,
+  normalizeMarketEntries,
   freshnessBand,
   compareEngine,
   parseCompareQuery,
@@ -120,6 +123,17 @@ test('compareEngine tankLiters zero guard', () => {
   assert.equal(result.comparable, false);
 });
 
+test('parseMarketToken and formatMarketToken round-trip', () => {
+  const diesel = parseMarketToken('458|national~diesel');
+  assert.equal(diesel.locationId, '458|national');
+  assert.equal(diesel.fuel, 'diesel');
+  const plain = parseMarketToken('458|national');
+  assert.equal(plain.locationId, '458|national');
+  assert.equal(plain.fuel, null);
+  assert.equal(formatMarketToken({ locationId: '458|national', fuel: 'diesel' }), '458|national~diesel');
+  assert.equal(formatMarketToken({ locationId: '458|national', fuel: 'regular' }, 'regular'), '458|national');
+});
+
 test('parseCompareQuery and buildCompareQuery round-trip', () => {
   const parsed = parseCompareQuery({
     compare: '458|national',
@@ -129,19 +143,40 @@ test('parseCompareQuery and buildCompareQuery round-trip', () => {
   });
   assert.equal(parsed.sideA, '458|national');
   assert.equal(parsed.sideB, '702|national');
-  assert.deepStrictEqual(Array.from(parsed.markets || []), ['458|national', '702|national']);
+  assert.equal(parsed.markets.length, 2);
+  assert.equal(parsed.markets[0].locationId, '458|national');
+  assert.equal(parsed.markets[0].fuel, 'mid');
+  assert.equal(parsed.markets[1].locationId, '702|national');
+  assert.equal(parsed.markets[1].fuel, 'mid');
   assert.equal(parsed.fuel, 'mid');
   assert.equal(parsed.liters, 45);
   const qs = buildCompareQuery(parsed);
   assert.match(qs, /compare=458/);
   assert.match(qs, /B=702/);
+  assert.match(qs, /fuel=mid/);
+});
+
+test('parseCompareQuery per-market fuel tokens', () => {
+  const parsed = parseCompareQuery({
+    m: '458|national~regular,702|national~diesel',
+  });
+  assert.equal(parsed.markets.length, 2);
+  assert.equal(parsed.markets[0].locationId, '458|national');
+  assert.equal(parsed.markets[0].fuel, 'regular');
+  assert.equal(parsed.markets[1].locationId, '702|national');
+  assert.equal(parsed.markets[1].fuel, 'diesel');
+  const qs = buildCompareQuery({ markets: parsed.markets });
+  assert.match(qs, /458%7Cnational%7Eregular/);
+  assert.match(qs, /702%7Cnational%7Ediesel/);
+  assert.ok(!/fuel=/.test(qs));
 });
 
 test('parseCompareQuery rejects invalid ids', () => {
   const parsed = parseCompareQuery({ compare: 'not-valid', B: '702|national' });
-  assert.equal(parsed.sideA, null);
-  assert.equal(parsed.sideB, '702|national');
-  assert.deepStrictEqual(Array.from(parsed.markets || []), ['702|national']);
+  assert.equal(parsed.markets.length, 1);
+  assert.equal(parsed.markets[0].locationId, '702|national');
+  assert.equal(parsed.sideA, '702|national');
+  assert.equal(parsed.sideB, null);
 });
 
 test('parseCompareQuery supports m= up to 20 markets (dedupe + cap)', () => {
@@ -149,22 +184,48 @@ test('parseCompareQuery supports m= up to 20 markets (dedupe + cap)', () => {
   const m = ids.concat([ids[0], 'bad', '']).join(',');
   const parsed = parseCompareQuery({ m, fuel: 'regular' });
   assert.equal(parsed.markets.length, 20);
-  assert.equal(parsed.markets[0], '100|national');
+  assert.equal(parsed.markets[0].locationId, '100|national');
+  assert.equal(parsed.markets[0].fuel, 'regular');
   assert.equal(parsed.sideA, '100|national');
   assert.equal(parsed.sideB, '101|national');
   assert.equal(parsed.sideC, '102|national');
 });
 
 test('buildCompareQuery uses legacy keys for <=3 and m for >=4', () => {
-  const qs2 = buildCompareQuery({ markets: ['458|national', '702|national'], fuel: 'regular' });
+  const qs2 = buildCompareQuery({
+    markets: [
+      { locationId: '458|national', fuel: 'regular' },
+      { locationId: '702|national', fuel: 'regular' },
+    ],
+    fuel: 'regular',
+  });
   assert.match(qs2, /compare=458/);
   assert.match(qs2, /B=702/);
+  assert.match(qs2, /fuel=regular/);
   assert.ok(!/m=/.test(qs2));
+  assert.ok(!/~/.test(qs2));
 
   const qs4 = buildCompareQuery({
-    markets: ['458|national', '702|national', '840|TX', '124|national'],
+    markets: [
+      { locationId: '458|national', fuel: 'regular' },
+      { locationId: '702|national', fuel: 'regular' },
+      { locationId: '840|TX', fuel: 'regular' },
+      { locationId: '124|national', fuel: 'regular' },
+    ],
     fuel: 'regular',
   });
   assert.match(qs4, /m=458%7Cnational%2C702%7Cnational%2C840%7CTX%2C124%7Cnational/);
   assert.ok(!/compare=/.test(qs4));
+});
+
+test('normalizeMarketEntries dedupes by locationId keeping first fuel', () => {
+  const entries = normalizeMarketEntries(
+    ['458|national~regular', '458|national~diesel', '702|national'],
+    'premium',
+  );
+  assert.equal(entries.length, 2);
+  assert.equal(entries[0].locationId, '458|national');
+  assert.equal(entries[0].fuel, 'regular');
+  assert.equal(entries[1].locationId, '702|national');
+  assert.equal(entries[1].fuel, 'premium');
 });
