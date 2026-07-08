@@ -998,10 +998,14 @@
           added = true;
         }
         _compareUserPicked = true;
-        // Multi-add: keep sheet open (same UX as home country multi-select).
+        // Multi-add: keep sheet open AND keep the current search text/results
+        // (don't reset the query on each pick); just refresh selection ticks.
+        syncSelectedLocationIds();
         renderCompare();
         if (added) flashCompareChip(locId);
-        clearCompareSearchForNextPick();
+        if (typeof window.ppxCompareRefreshSuggestTicks === 'function') {
+          window.ppxCompareRefreshSuggestTicks();
+        }
         return;
       }
       if (window.ppxComparePickerSide === 'C') setMarketAt(2, locId);

@@ -6814,6 +6814,42 @@ function homeCompareMarkSuggestItemSelected(btn, enrichedRow, selectedSet) {
 }
 
 /**
+ * Re-apply compare selection ticks to already-rendered search suggestions in
+ * place, so picking a market in ADD mode does not require clearing/re-running
+ * the search (keeps the query text and scroll position intact).
+ */
+function homeCompareRefreshSuggestSelected() {
+  if (window.ppxComparePickerSide !== 'ADD') return;
+  const sheet = document.getElementById('app-home-region-search-sheet');
+  if (!sheet) return;
+  const selectedSet = homeCompareSelectedLocationIdSet() || new Set();
+  const items = sheet.querySelectorAll('.app-home-search-suggest-item[data-home-row-key]');
+  items.forEach(function (btn) {
+    const rowKey = btn.getAttribute('data-home-row-key');
+    const locId = rowKey ? homeLocationIdFromRowKey(rowKey) : null;
+    const on = !!(locId && selectedSet.has(String(locId)));
+    btn.classList.toggle('is-selected', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    let mark = btn.querySelector('.app-home-search-suggest-selected-mark');
+    if (on) {
+      if (!mark) {
+        mark = document.createElement('span');
+        mark.className = 'app-home-search-suggest-selected-mark';
+        mark.setAttribute('aria-hidden', 'true');
+        mark.textContent = '✓';
+        btn.appendChild(mark);
+      }
+    } else if (mark) {
+      mark.remove();
+    }
+  });
+}
+
+if (typeof window !== 'undefined') {
+  window.ppxCompareRefreshSuggestTicks = homeCompareRefreshSuggestSelected;
+}
+
+/**
  * Build enriched dashboard rows with the same filters as the table, before sort.
  * @param {string} searchNorm lowercase substring filter on display label; use '' when the search field is empty.
  * For the region search **pull-up** (cheapest / priciest / typeahead), use {@link buildAppMapSearchSuggestionEnrichedRows} instead — it ignores toolbar filters.
