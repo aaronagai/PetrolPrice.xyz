@@ -4842,6 +4842,32 @@ async function homeDetailFetchSeriesFallback(row) {
   return [];
 }
 
+/**
+ * Malaysia's home-bundle seed is ~120 rows (~1y). When the detail sheet paints
+ * from that shallow cache, fetch the deep data.gov.my history in the background
+ * and repaint so the 5Y tab has real data (see homeDetailFetchSeriesFallback,
+ * which also persists the deep rows into _homeDataCache.caches.myRows).
+ */
+function homeDetailNeedsMalaysiaDepthUpgrade(row, seriesAsc) {
+  return (
+    row &&
+    +row.countryId === 458 &&
+    typeof malaysiaHistoryDeepEnough === 'function' &&
+    !malaysiaHistoryDeepEnough(seriesAsc)
+  );
+}
+
+async function homeDetailUpgradeMalaysiaDepth(row, epoch) {
+  try {
+    const deep = await homeDetailFetchSeriesFallback(row);
+    if (epoch !== _homeDetailRenderEpoch) return;
+    const cur = _homeDetailActiveSeriesAsc;
+    if (deep && deep.length && (!cur || deep.length > cur.length)) {
+      homeDetailPaintFromSeries(row, deep, epoch);
+    }
+  } catch (_) {}
+}
+
 async function homeDetailPaintWhenReady(item, epoch) {
   try {
     let caches = _homeDataCache && _homeDataCache.caches;
@@ -4852,11 +4878,7 @@ async function homeDetailPaintWhenReady(item, epoch) {
     let seriesAsc = caches ? homeFilterSeries(item.row, caches) : [];
     if (!seriesAsc.length) {
       seriesAsc = await homeDetailFetchSeriesFallback(item.row);
-    } else if (
-      +item.row.countryId === 458 &&
-      typeof malaysiaHistoryDeepEnough === 'function' &&
-      !malaysiaHistoryDeepEnough(seriesAsc)
-    ) {
+    } else if (homeDetailNeedsMalaysiaDepthUpgrade(item.row, seriesAsc)) {
       /* Malaysia 5Y needs deep data.gov.my history; the home bundle seed is only ~1y. */
       const deep = await homeDetailFetchSeriesFallback(item.row);
       if (epoch !== _homeDetailRenderEpoch) return;
@@ -5012,6 +5034,9 @@ function wireAppHomeDetailSheet() {
       homeDetailSyncTimelineTabsUi();
       if (_homeDetailActiveRow && _homeDetailActiveSeriesAsc) {
         homeDetailPaintFromSeries(_homeDetailActiveRow, _homeDetailActiveSeriesAsc, _homeDetailRenderEpoch);
+        if (homeDetailNeedsMalaysiaDepthUpgrade(_homeDetailActiveRow, _homeDetailActiveSeriesAsc)) {
+          void homeDetailUpgradeMalaysiaDepth(_homeDetailActiveRow, _homeDetailRenderEpoch);
+        }
       }
     });
   }
@@ -5173,6 +5198,10 @@ function homeOpenDetailSheet(item) {
   const seriesAsc = caches ? homeFilterSeries(row, caches) : [];
   if (seriesAsc.length) {
     homeDetailPaintFromSeries(row, seriesAsc, epoch);
+    if (homeDetailNeedsMalaysiaDepthUpgrade(row, seriesAsc)) {
+      /* Paint instantly from the ~1y bundle seed, then repaint with deep history for 5Y. */
+      void homeDetailUpgradeMalaysiaDepth(row, epoch);
+    }
   } else {
     homeDetailShowShell(row);
     void homeDetailPaintWhenReady(item, epoch);
