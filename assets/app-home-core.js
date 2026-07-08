@@ -4816,6 +4816,10 @@ async function homeDetailFetchSeriesFallback(row) {
   try {
     if (cid === 458) {
       const rows = await ensureMalaysiaRows();
+      /* Persist deep history so tab re-slices (incl. 5Y) and re-opens don't refetch. */
+      if (_homeDataCache && _homeDataCache.caches && Array.isArray(rows) && rows.length) {
+        _homeDataCache.caches.myRows = rows;
+      }
       const caches = Object.assign({}, _homeDataCache && _homeDataCache.caches, { myRows: rows });
       return homeFilterSeries(row, caches);
     }
@@ -4846,7 +4850,18 @@ async function homeDetailPaintWhenReady(item, epoch) {
     }
     if (epoch !== _homeDetailRenderEpoch) return;
     let seriesAsc = caches ? homeFilterSeries(item.row, caches) : [];
-    if (!seriesAsc.length) seriesAsc = await homeDetailFetchSeriesFallback(item.row);
+    if (!seriesAsc.length) {
+      seriesAsc = await homeDetailFetchSeriesFallback(item.row);
+    } else if (
+      +item.row.countryId === 458 &&
+      typeof malaysiaHistoryDeepEnough === 'function' &&
+      !malaysiaHistoryDeepEnough(seriesAsc)
+    ) {
+      /* Malaysia 5Y needs deep data.gov.my history; the home bundle seed is only ~1y. */
+      const deep = await homeDetailFetchSeriesFallback(item.row);
+      if (epoch !== _homeDetailRenderEpoch) return;
+      if (deep && deep.length > seriesAsc.length) seriesAsc = deep;
+    }
     homeDetailPaintFromSeries(item.row, seriesAsc, epoch);
   } catch (_) {
     if (epoch === _homeDetailRenderEpoch) homeDetailRenderHiRows([{ label: 'Prices', status: 'Unavailable' }]);
