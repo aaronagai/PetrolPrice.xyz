@@ -155,7 +155,7 @@ var _homeBundlePromise = null;
 /** Last successful `/api/home-bundle` JSON (for worker handoff). */
 var _homeLastBundleJson = null;
 /** Web Worker that parses all bundle CSV tabs before first table paint. */
-var HOME_PARSE_WORKER_URL = 'assets/home-parse-worker.min.js?v=home-sort-3';
+var HOME_PARSE_WORKER_URL = 'assets/home-parse-worker.min.js?v=my-5y-2';
 var HOME_PARSE_WORKER_TIMEOUT_MS = 90000;
 
 var _homeParsedLoaderKeys = null;
@@ -1806,9 +1806,22 @@ let _homeDetailDeltaAnimKey = '';
 let _homeDetailLastDeltaNums = null;
 let _homeDetailNumAnimEpoch = -1;
 
-function homeDetailSetTimelineRange(range) {
+/** Detail chart ranges. 5Y is Malaysia-only (countryId 458) — deeper data.gov.my history. */
+function homeDetailAllowedTimelineRanges(countryId) {
+  const ranges = ['1w', '1m', '1y'];
+  if (+countryId === 458) ranges.push('5y');
+  return ranges;
+}
+
+function homeDetailSetTimelineRange(range, countryId) {
   const r = String(range || '').toLowerCase();
-  const ok = new Set(['1w', '1m', '1y']);
+  const cid =
+    countryId != null
+      ? countryId
+      : _homeDetailActiveRow && _homeDetailActiveRow.countryId != null
+        ? _homeDetailActiveRow.countryId
+        : null;
+  const ok = new Set(homeDetailAllowedTimelineRanges(cid));
   _homeDetailTimelineRange = ok.has(r) ? r : HOME_DETAIL_DEFAULT_TIMELINE_RANGE;
 }
 
@@ -1817,6 +1830,7 @@ function homeDetailLookbackDays() {
     case '1w': return 7;
     case '1m': return 30;
     case '1y': return 365;
+    case '5y': return 1825; // 5 * 365
     default: return 365;
   }
 }
@@ -1839,7 +1853,7 @@ function homeDetailHasFinitePrice(row, priceKey) {
 }
 
 /**
- * Detail chart rows for the active 1W / 1M / 1Y tab (rolling lookback from latest row).
+ * Detail chart rows for the active 1W / 1M / 1Y (/ 5Y MY) tab (rolling lookback from latest row).
  * Same window as delta — do not pad with older history or the chart mislabels the period.
  */
 function homeDetailSeriesSlice(seriesAsc, priceKey) {
@@ -1909,7 +1923,7 @@ function homeDetailDeltaBaselineOk(cur, prev) {
 
 /**
  * Window delta for the detail header/chart tab: latest vs price at lookback start
- * (same anchor as {@link homeRowStats} 1W/1M/1Y), not the first sparse row in slice.
+ * (same anchor as {@link homeRowStats} 1W/1M/1Y, plus 5Y for Malaysia), not the first sparse row in slice.
  */
 function homeDetailWindowDeltaSpec(seriesAsc, key) {
   const k = String(key || '').trim();
@@ -1979,15 +1993,32 @@ function homeDetailSyncTimelineTabsUi() {
   if (!root) return;
   const tabs = root.querySelectorAll('.app-home-detail-chart-tab');
   if (!tabs || !tabs.length) return;
+  const cid =
+    _homeDetailActiveRow && _homeDetailActiveRow.countryId != null
+      ? +_homeDetailActiveRow.countryId
+      : null;
+  const allowed = new Set(homeDetailAllowedTimelineRanges(cid));
+  // Stay on a visible range if 5Y was active then user opens a non-MY card.
+  if (!allowed.has(_homeDetailTimelineRange)) {
+    _homeDetailTimelineRange = HOME_DETAIL_DEFAULT_TIMELINE_RANGE;
+  }
   tabs.forEach(function (btn) {
-    const on = String(btn.getAttribute('data-range') || '').toLowerCase() === _homeDetailTimelineRange;
+    const range = String(btn.getAttribute('data-range') || '').toLowerCase();
+    const show = allowed.has(range);
+    btn.hidden = !show;
+    if (!show) {
+      btn.classList.remove('is-active');
+      btn.setAttribute('aria-selected', 'false');
+      return;
+    }
+    const on = range === _homeDetailTimelineRange;
     btn.classList.toggle('is-active', on);
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   homeDetailPositionRangeTabsPill(root);
 }
 
-/* transitions.dev tabs-sliding for the 1W/1M/1Y switcher: first visible
+/* transitions.dev tabs-sliding for the 1W/1M/1Y(/5Y MY) switcher: first visible
    placement snaps, later range changes tween. */
 function homeDetailPositionRangeTabsPill(root) {
   const wrap = root.querySelector('.app-home-detail-chart-tabs');
@@ -4954,11 +4985,15 @@ function wireAppHomeDetailSheet() {
   if (tabRoot) {
     tabRoot.addEventListener('click', function (ev) {
       const btn = ev.target && ev.target.closest && ev.target.closest('.app-home-detail-chart-tab');
-      if (!btn) return;
+      if (!btn || btn.hidden) return;
       ev.preventDefault();
       ev.stopPropagation();
       const next = btn.getAttribute('data-range');
-      homeDetailSetTimelineRange(next);
+      const cid =
+        _homeDetailActiveRow && _homeDetailActiveRow.countryId != null
+          ? _homeDetailActiveRow.countryId
+          : null;
+      homeDetailSetTimelineRange(next, cid);
       homeDetailSyncTimelineTabsUi();
       if (_homeDetailActiveRow && _homeDetailActiveSeriesAsc) {
         homeDetailPaintFromSeries(_homeDetailActiveRow, _homeDetailActiveSeriesAsc, _homeDetailRenderEpoch);
@@ -5112,9 +5147,11 @@ function homeOpenDetailSheet(item) {
   } catch (_) {}
 
   const row = item.row;
+  _homeDetailActiveRow = row || null;
+  _homeDetailActiveSeriesAsc = null;
   _homeDetailSelectedPriceKey = item.priceKey != null && String(item.priceKey).trim() !== '' ? String(item.priceKey).trim() : null;
   try { homePersistRowSelectionForApp(row); } catch (_) {}
-  homeDetailSetTimelineRange(HOME_DETAIL_DEFAULT_TIMELINE_RANGE);
+  homeDetailSetTimelineRange(HOME_DETAIL_DEFAULT_TIMELINE_RANGE, row && row.countryId);
 
   const epoch = ++_homeDetailRenderEpoch;
   const caches = _homeDataCache && _homeDataCache.caches;
@@ -5619,14 +5656,13 @@ function persistHomeCountryIds(ids) {
   } catch (_) {}
 }
 
-/** Dashboard country filter is single-select: [] = all, or one selectable id. */
+/** Dashboard country filter: [] = all countries, else unique selectable ids (order preserved). */
 function normalizeHomeCountryFilterIds(ids) {
   const arr = Array.isArray(ids) ? ids : [];
   const cleaned = arr
     .map((x) => +x)
     .filter((id) => Number.isFinite(id) && isHomeSelectableCountryId(id));
-  const uniq = Array.from(new Set(cleaned));
-  return uniq.length ? [uniq[0]] : [];
+  return Array.from(new Set(cleaned));
 }
 
 function hasUserSetHomeCountryFilter() {
@@ -5660,7 +5696,7 @@ function applyHomeCountryFilterIds(ids, opts) {
     }
     if (persist) persistHomeCountryIds([]);
     syncHomeCountrySheetSelection([]);
-  } else {
+  } else if (uniq.length === 1) {
     wrap.setAttribute('data-countries', String(uniq[0]));
     const labelText =
       typeof COUNTRIES !== 'undefined' && COUNTRIES[uniq[0]]
@@ -5681,7 +5717,21 @@ function applyHomeCountryFilterIds(ids, opts) {
         iconEl.innerHTML = GLOBE_SVG;
       }
     }
-    persistHomeCountryIds(uniq);
+    if (persist) persistHomeCountryIds(uniq);
+    syncHomeCountrySheetSelection(uniq);
+  } else {
+    wrap.setAttribute('data-countries', uniq.join(','));
+    const labelText = uniq.length + ' countries';
+    labelEl.textContent = labelText;
+    if (trigger) {
+      trigger.classList.add('app-home-country-tabs-trigger--filtered');
+      trigger.setAttribute('aria-label', 'Filter by country, ' + labelText);
+    }
+    if (iconEl) {
+      iconEl.className = 'app-home-country-trigger-icon';
+      iconEl.innerHTML = GLOBE_SVG;
+    }
+    if (persist) persistHomeCountryIds(uniq);
     syncHomeCountrySheetSelection(uniq);
   }
   try {
@@ -6156,19 +6206,13 @@ function wireAppHomeCountryFilter() {
     const v = raw != null ? String(raw).trim() : '';
     if (v === '') {
       applyCountries([]);
-      closeMenu();
-      try {
-        trigger.focus();
-      } catch (_) {}
       return;
     }
     const id = +v;
     if (!Number.isFinite(id) || !isHomeSelectableCountryId(id)) return;
-    applyCountries([id]);
-    closeMenu();
-    try {
-      trigger.focus();
-    } catch (_) {}
+    const cur = normalizeHomeCountryFilterIds(getHomeCountryFilterIds() || []);
+    const next = cur.includes(id) ? cur.filter((x) => x !== id) : cur.concat([id]);
+    applyCountries(next);
   });
 
   document.addEventListener('keydown', function (ev) {
@@ -6709,6 +6753,51 @@ function homeEnrichedRowKey(e) {
   return `${r.countryId}|${homeRowRegionTag(r)}|${e.priceKey}`;
 }
 
+/** Selected compare locationIds while ADD picker is open (set by app-compare). */
+function homeCompareSelectedLocationIdSet() {
+  if (window.ppxComparePickerSide !== 'ADD') return null;
+  const raw = window.ppxCompareSelectedLocationIds;
+  if (!raw) return null;
+  const set = new Set();
+  if (typeof raw.forEach === 'function') {
+    raw.forEach(function (id) {
+      if (id != null && id !== '') set.add(String(id));
+    });
+  } else if (Array.isArray(raw)) {
+    for (let i = 0; i < raw.length; i++) {
+      if (raw[i] != null && raw[i] !== '') set.add(String(raw[i]));
+    }
+  }
+  return set.size ? set : new Set();
+}
+
+function homeCompareMarkSuggestItemSelected(btn, enrichedRow, selectedSet) {
+  if (!btn || !selectedSet) return false;
+  const locId =
+    enrichedRow && enrichedRow.row ? homePriceLocationIdFromRow(enrichedRow.row) : null;
+  const on = !!(locId && selectedSet.has(String(locId)));
+  btn.classList.toggle('is-selected', on);
+  btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  if (on) {
+    let mark = btn.querySelector('.app-home-search-suggest-selected-mark');
+    if (!mark) {
+      mark = document.createElement('span');
+      mark.className = 'app-home-search-suggest-selected-mark';
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '✓';
+      btn.appendChild(mark);
+    }
+    const base = btn.getAttribute('aria-label') || '';
+    if (base && !/selected/i.test(base)) {
+      btn.setAttribute('aria-label', base + ' (selected)');
+    }
+  } else {
+    const mark = btn.querySelector('.app-home-search-suggest-selected-mark');
+    if (mark) mark.remove();
+  }
+  return on;
+}
+
 /**
  * Build enriched dashboard rows with the same filters as the table, before sort.
  * @param {string} searchNorm lowercase substring filter on display label; use '' when the search field is empty.
@@ -7062,6 +7151,7 @@ function renderHomeSearchFilteredList() {
     return;
   }
   _homeSearchListWasEmpty = false;
+  const compareSelected = homeCompareSelectedLocationIdSet();
   slice.forEach(function (e) {
     const country = String(e.displayCountry != null ? e.displayCountry : '');
     const region = String(e.displayRegion != null ? e.displayRegion : '');
@@ -7107,6 +7197,7 @@ function renderHomeSearchFilteredList() {
 
     btn.appendChild(left);
     btn.appendChild(right);
+    homeCompareMarkSuggestItemSelected(btn, e, compareSelected);
     listEl.appendChild(btn);
   });
   if (enriched.length > cap) {
@@ -7190,6 +7281,11 @@ function hideHomeSearchSuggestions() {
     }
     _homeRegionSearchSheetOpen = false;
     _homeSearchSuggestionsOpen = false;
+    // End compare multi-add / replace picker session when the sheet is dismissed.
+    if (window.ppxComparePickerSide) {
+      window.ppxComparePickerSide = null;
+      window.ppxCompareOnRegionPick = null;
+    }
     homeSheetsSyncBodyScroll();
   };
 
@@ -8210,6 +8306,7 @@ function renderHomeSearchSuggestions() {
     if (!listEl) return;
     const showFuelSubline =
       !!(opts && opts.showFuelSubline) || !!window.ppxComparePickerSide;
+    const compareSelected = homeCompareSelectedLocationIdSet();
     listEl.innerHTML = '';
     if (!rows.length) {
       const empty = document.createElement('div');
@@ -8269,6 +8366,7 @@ function renderHomeSearchSuggestions() {
 
       btn.appendChild(left);
       btn.appendChild(right);
+      homeCompareMarkSuggestItemSelected(btn, e, compareSelected);
       listEl.appendChild(btn);
     });
   }
@@ -8866,7 +8964,9 @@ async function renderAppHomeTbody() {
   const countryStatus =
     countryFilterIds == null || !countryFilterIds.length
       ? 'all countries'
-      : `${homeCountryName(countryFilterIds[0])} only`;
+      : countryFilterIds.length === 1
+        ? `${homeCountryName(countryFilterIds[0])} only`
+        : `${countryFilterIds.length} countries`;
   const sortLabel = HOME_SORT_STATUS_LABELS[sortMode] || '';
 
   const period = getHomePeriodKey();
@@ -11317,6 +11417,7 @@ function homeResolveCompareSide(locationId, fuelPreset) {
     pricePerLNative: latestVal,
     pricePerLUsd: usdPerL,
     spotFormatted: st.spot,
+    monthPct: st.m,
     currencySym: meta.sym,
     decimals: meta.dec,
     updatedMs: latestMs,

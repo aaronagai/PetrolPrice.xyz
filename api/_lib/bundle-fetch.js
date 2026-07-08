@@ -15,7 +15,7 @@ const SHEET_FETCH_CONCURRENCY = 32;
 const SHEET_FETCH_TIMEOUT_MS = 12_000;
 const SHEET_RETRY_DELAY_MS = 200;
 const DEFAULT_MY_API_URL =
-  'https://api.data.gov.my/data-catalogue/?id=fuelprice&sort=-date&limit=120';
+  'https://api.data.gov.my/data-catalogue/?id=fuelprice&sort=-date&limit=1000';
 
 export function gvizUrl(sheet, sheetId = DEFAULT_SHEET_ID) {
   return (

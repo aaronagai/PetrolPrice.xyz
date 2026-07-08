@@ -129,6 +129,7 @@ test('parseCompareQuery and buildCompareQuery round-trip', () => {
   });
   assert.equal(parsed.sideA, '458|national');
   assert.equal(parsed.sideB, '702|national');
+  assert.deepStrictEqual(Array.from(parsed.markets || []), ['458|national', '702|national']);
   assert.equal(parsed.fuel, 'mid');
   assert.equal(parsed.liters, 45);
   const qs = buildCompareQuery(parsed);
@@ -140,4 +141,30 @@ test('parseCompareQuery rejects invalid ids', () => {
   const parsed = parseCompareQuery({ compare: 'not-valid', B: '702|national' });
   assert.equal(parsed.sideA, null);
   assert.equal(parsed.sideB, '702|national');
+  assert.deepStrictEqual(Array.from(parsed.markets || []), ['702|national']);
+});
+
+test('parseCompareQuery supports m= up to 20 markets (dedupe + cap)', () => {
+  const ids = Array.from({ length: 25 }).map((_, i) => `${100 + i}|national`);
+  const m = ids.concat([ids[0], 'bad', '']).join(',');
+  const parsed = parseCompareQuery({ m, fuel: 'regular' });
+  assert.equal(parsed.markets.length, 20);
+  assert.equal(parsed.markets[0], '100|national');
+  assert.equal(parsed.sideA, '100|national');
+  assert.equal(parsed.sideB, '101|national');
+  assert.equal(parsed.sideC, '102|national');
+});
+
+test('buildCompareQuery uses legacy keys for <=3 and m for >=4', () => {
+  const qs2 = buildCompareQuery({ markets: ['458|national', '702|national'], fuel: 'regular' });
+  assert.match(qs2, /compare=458/);
+  assert.match(qs2, /B=702/);
+  assert.ok(!/m=/.test(qs2));
+
+  const qs4 = buildCompareQuery({
+    markets: ['458|national', '702|national', '840|TX', '124|national'],
+    fuel: 'regular',
+  });
+  assert.match(qs4, /m=458%7Cnational%2C702%7Cnational%2C840%7CTX%2C124%7Cnational/);
+  assert.ok(!/compare=/.test(qs4));
 });

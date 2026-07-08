@@ -23,10 +23,11 @@
   var COMPARE_HISTORY_COLOR_B = '#2563eb';
   var COMPARE_HISTORY_COLOR_C = '#059669';
   var _state = {
-    sideA: null,
-    sideB: null,
+    markets: [],
     fuel: 'regular',
   };
+  var COMPARE_MAX_MARKETS = 20;
+  var COMPARE_MAX_CHART_SERIES = 6;
 
   function isComparePage() {
     return !!document.getElementById('ppx-compare-page');
@@ -49,8 +50,7 @@
     // re-initialize "from URL" and skip defaults — pinning stale auto-picks.
     if (!_compareUserPicked && !_compareInitializedFromUrl) return;
     try {
-      var q = { sideA: _state.sideA, sideB: _state.sideB, fuel: _state.fuel };
-      if ('sideC' in _state && _state.sideC) q.sideC = _state.sideC;
+      var q = { markets: _state.markets || [], fuel: _state.fuel };
       var qs = eng.buildCompareQuery(q);
       var next = '/compare' + qs;
       if (window.location.pathname + window.location.search !== next) {
@@ -238,6 +238,54 @@
     };
   }
 
+  function compareHistoryPalette(n) {
+    var out = [];
+    var colorA = compareHistoryColorA();
+    var palette = [colorA, COMPARE_HISTORY_COLOR_B, COMPARE_HISTORY_COLOR_C, '#7c3aed', '#db2777', '#f59e0b'];
+    for (var i = 0; i < n; i++) out.push(palette[i % palette.length]);
+    return out;
+  }
+
+  function mergeCompareHistoriesN(list) {
+    var dateMap = new Map();
+    var n = Array.isArray(list) ? list.length : 0;
+    function ingest(src, idx) {
+      if (!src || !src.labels || !src.values) return;
+      for (var i = 0; i < src.labels.length; i++) {
+        var d = src.labels[i];
+        var t =
+          typeof parseRowDateMs === 'function'
+            ? parseRowDateMs(d)
+            : Number.isFinite(Date.parse(String(d)))
+              ? Date.parse(String(d))
+              : NaN;
+        if (!Number.isFinite(t)) continue;
+        if (!dateMap.has(t)) {
+          var entry = { date: d, values: new Array(n) };
+          for (var j = 0; j < n; j++) entry.values[j] = null;
+          dateMap.set(t, entry);
+        }
+        var e = dateMap.get(t);
+        e.values[idx] = src.values[i];
+        e.date = d;
+      }
+    }
+    for (var k = 0; k < n; k++) ingest(list[k], k);
+    var sorted = Array.from(dateMap.entries()).sort(function (x, y) {
+      return x[0] - y[0];
+    });
+    return {
+      labels: sorted.map(function (pair) {
+        return pair[1].date;
+      }),
+      series: Array.from({ length: n }).map(function (_, idx) {
+        return sorted.map(function (pair) {
+          return pair[1].values[idx];
+        });
+      }),
+    };
+  }
+
   function compareHistoryHasFinite(data) {
     return (data || []).some(function (v) {
       return v != null && Number.isFinite(+v);
@@ -274,43 +322,33 @@
     return fuel ? region + ' · ' + fuel : region;
   }
 
-  function renderCompareHistoryLegend(labelA, labelB, labelC, fuelLabelA, fuelLabelB, fuelLabelC) {
+  function renderCompareHistoryLegendN(items) {
     var legendEl = document.getElementById('ppx-compare-history-legend');
     if (!legendEl) return;
-    function fmt(label, fuelLabel) {
-      if (!label) return '';
-      return fuelLabel ? label + ' · ' + fuelLabel : label;
+    if (!Array.isArray(items) || !items.length) {
+      legendEl.innerHTML = '';
+      return;
     }
-    var colorA = compareHistoryColorA();
-    var html =
-      '<span class="ppx-compare-history-legend-item">' +
-      '<span class="ppx-compare-history-legend-swatch" style="background:' +
-      colorA +
-      '"></span>' +
-      '<span>' +
-      (fmt(labelA, fuelLabelA) || 'Side A') +
-      '</span></span>' +
-      '<span class="ppx-compare-history-legend-item">' +
-      '<span class="ppx-compare-history-legend-swatch" style="background:' +
-      COMPARE_HISTORY_COLOR_B +
-      '"></span>' +
-      '<span>' +
-      (fmt(labelB, fuelLabelB) || 'Side B') +
-      '</span></span>';
-    if (labelC) {
+    var colors = compareHistoryPalette(items.length);
+    var html = '';
+    items.forEach(function (it, idx) {
+      if (!it) return;
+      var label = it.label || '';
+      var fuelLabel = it.fuelLabel || '';
+      var txt = fuelLabel ? label + ' · ' + fuelLabel : label;
       html +=
         '<span class="ppx-compare-history-legend-item">' +
         '<span class="ppx-compare-history-legend-swatch" style="background:' +
-        COMPARE_HISTORY_COLOR_C +
+        colors[idx] +
         '"></span>' +
         '<span>' +
-        fmt(labelC, fuelLabelC) +
+        (txt || 'Market') +
         '</span></span>';
-    }
+    });
     legendEl.innerHTML = html;
   }
 
-  function paintCompareChart(merged, labelA, labelB, labelC) {
+  function paintCompareChartN(merged, labels) {
     var canvas = document.getElementById('ppx-compare-history-chart');
     if (!canvas || typeof window.Chart === 'undefined') return;
     var ctx = canvas.getContext('2d');
@@ -318,50 +356,16 @@
 
     var tickColor = cssVarCompare('--chart-tick', 'rgba(0,0,0,0.45)');
     var gridColor = cssVarCompare('--chart-grid-muted', 'rgba(0,0,0,0.035)');
-    var colorA = compareHistoryColorA();
-    var colorB = COMPARE_HISTORY_COLOR_B;
-    var colorC = COMPARE_HISTORY_COLOR_C;
-    var overlapAB = compareHistorySeriesOverlap(merged.dataA, merged.dataB);
-    var overlapAC = labelC && merged.dataC ? compareHistorySeriesOverlap(merged.dataA, merged.dataC) : false;
-    var datasets = [
-      {
-        label: labelA || 'Side A',
-        data: merged.dataA,
-        borderColor: colorA,
+    var n = merged && merged.series ? merged.series.length : 0;
+    var colors = compareHistoryPalette(n);
+    var datasets = [];
+    for (var i = 0; i < n; i++) {
+      datasets.push({
+        label: (labels && labels[i]) || 'Market',
+        data: merged.series[i],
+        borderColor: colors[i],
         backgroundColor: 'transparent',
         borderWidth: 2,
-        pointRadius: 0,
-        pointHitRadius: 8,
-        showLine: true,
-        tension: 0.35,
-        cubicInterpolationMode: 'monotone',
-        spanGaps: true,
-        fill: false,
-      },
-      {
-        label: labelB || 'Side B',
-        data: merged.dataB,
-        borderColor: colorB,
-        backgroundColor: 'transparent',
-        borderWidth: overlapAB ? 2.5 : 2,
-        borderDash: overlapAB ? [6, 4] : [],
-        pointRadius: 0,
-        pointHitRadius: 8,
-        showLine: true,
-        tension: 0.35,
-        cubicInterpolationMode: 'monotone',
-        spanGaps: true,
-        fill: false,
-      },
-    ];
-    if (labelC && merged.dataC) {
-      datasets.push({
-        label: labelC,
-        data: merged.dataC,
-        borderColor: colorC,
-        backgroundColor: 'transparent',
-        borderWidth: overlapAC ? 2.5 : 2,
-        borderDash: overlapAC ? [6, 4] : [],
         pointRadius: 0,
         pointHitRadius: 8,
         showLine: true,
@@ -478,13 +482,15 @@
     var section = document.getElementById('ppx-compare-history');
     var emptyEl = document.getElementById('ppx-compare-history-empty');
     var wrapEl = section ? section.querySelector('.ppx-compare-history-chart-wrap') : null;
+    var noteEl = document.getElementById('ppx-compare-chart-note');
     if (!section) return;
 
-    var chosenCount = [_state.sideA, _state.sideB, _state.sideC].filter(Boolean).length;
+    var chosenCount = (_state.markets || []).filter(Boolean).length;
     if (chosenCount < 2) {
       hideCompareHistorySection(section);
       section.classList.remove('is-shown');
       if (emptyEl) emptyEl.hidden = true;
+      if (noteEl) noteEl.hidden = true;
       destroyCompareChart();
       return;
     }
@@ -493,15 +499,20 @@
     if (!b || typeof b.historyUsdForSide !== 'function') {
       hideCompareHistorySection(section);
       section.classList.remove('is-shown');
+      if (noteEl) noteEl.hidden = true;
       destroyCompareChart();
       return;
     }
 
-    var histA = b.historyUsdForSide(_state.sideA, _state.fuel);
-    var histB = b.historyUsdForSide(_state.sideB, _state.fuel);
-    var histC = _state.sideC ? b.historyUsdForSide(_state.sideC, _state.fuel) : null;
-    var merged = mergeCompareHistories(histA, histB, histC);
-    var hasData = compareHistoryHasFinite(merged.dataA) || compareHistoryHasFinite(merged.dataB) || compareHistoryHasFinite(merged.dataC);
+    var chosen = (_state.markets || []).filter(Boolean);
+    var visible = chosen.slice(0, Math.max(2, Math.min(COMPARE_MAX_CHART_SERIES, chosen.length)));
+    var histories = visible.map(function (locId) {
+      return b.historyUsdForSide(locId, _state.fuel);
+    });
+    var merged = mergeCompareHistoriesN(histories);
+    var hasData = (merged.series || []).some(function (s) {
+      return compareHistoryHasFinite(s);
+    });
 
     showCompareHistorySection(section);
     if (!hasData) {
@@ -509,7 +520,9 @@
       if (emptyEl) {
         emptyEl.hidden = false;
         emptyEl.textContent =
-          histA.comparable || histB.comparable || (histC && histC.comparable)
+          histories.some(function (h) {
+            return h && h.comparable;
+          })
             ? 'Not enough price history for this period.'
             : 'This fuel grade has no history for the selected markets.';
       }
@@ -518,19 +531,21 @@
         var legendEl = document.getElementById('ppx-compare-history-legend');
         if (legendEl) legendEl.innerHTML = '';
       }
+      if (noteEl) noteEl.hidden = true;
       return;
     }
 
     if (wrapEl) wrapEl.hidden = false;
     if (emptyEl) emptyEl.hidden = true;
-    renderCompareHistoryLegend(
-      histA.label,
-      histB.label,
-      histC ? histC.label : null,
-      histA.fuelLabel,
-      histB.fuelLabel,
-      histC ? histC.fuelLabel : null
-    );
+    renderCompareHistoryLegendN(histories);
+    if (noteEl) {
+      if (chosen.length > visible.length) {
+        noteEl.hidden = false;
+        noteEl.textContent = 'Chart shows ' + visible.length + ' of ' + chosen.length + ' selected markets.';
+      } else {
+        noteEl.hidden = true;
+      }
+    }
 
     var ensureChart =
       typeof b.ensureChartJs === 'function'
@@ -540,128 +555,18 @@
           };
     ensureChart()
       .then(function () {
-        paintCompareChart(merged, histA.label, histB.label, histC ? histC.label : null);
+        paintCompareChartN(
+          merged,
+          histories.map(function (h) {
+            return h && h.label ? h.label : 'Market';
+          })
+        );
         scheduleCompareChartResize();
       })
       .catch(function () {});
   }
 
-  function fillCompareFuelsSkeleton(tbody, count) {
-    if (!tbody) return;
-    var n = typeof count === 'number' && count > 0 ? count : 6;
-    var frag = document.createDocumentFragment();
-    for (var i = 0; i < n; i++) {
-      var tr = document.createElement('tr');
-      tr.className = 'app-home-row app-home-row--skeleton';
-      tr.setAttribute('aria-hidden', 'true');
-      tr.innerHTML =
-        '<td class="app-home-td app-home-td--rank"><span class="ppx-skel-bar" style="width:14px"></span></td>' +
-        '<td class="app-home-td app-home-td--name"><div class="app-home-region-cell"><span class="app-home-flag app-home-flag--skeleton" aria-hidden="true"></span><span class="ppx-skel-bar" style="width:55%"></span></div></td>' +
-        '<td class="app-home-td app-home-td--price"><span class="ppx-skel-bar"></span></td>' +
-        '<td class="app-home-td app-home-td--chg"><span class="ppx-skel-bar"></span></td>';
-      frag.appendChild(tr);
-    }
-    tbody.replaceChildren(frag);
-  }
-
-  function renderCompareFuelList() {
-    var section = document.getElementById('ppx-compare-fuels');
-    var tbody = document.getElementById('ppx-compare-fuels-tbody');
-    var emptyEl = document.getElementById('ppx-compare-fuels-empty');
-    var tableOuter = section && section.querySelector('.ppx-compare-fuels-table-outer');
-    if (!section || !tbody) return;
-
-    if (!_state.sideA && !_state.sideB && !_state.sideC) {
-      section.hidden = true;
-      section.setAttribute('aria-hidden', 'true');
-      tbody.replaceChildren();
-      if (emptyEl) emptyEl.hidden = true;
-      return;
-    }
-
-    var b = bridge();
-    if (!b || typeof b.fuelListForLocations !== 'function') {
-      section.hidden = true;
-      section.setAttribute('aria-hidden', 'true');
-      return;
-    }
-
-    var payload = b.fuelListForLocations(_state.sideA, _state.sideB, _state.sideC);
-    var countryIds = payload.countryIds || [];
-    var items = payload.items || [];
-    var ready = payload.ready !== false;
-
-    if (!countryIds.length) {
-      section.hidden = true;
-      section.setAttribute('aria-hidden', 'true');
-      tbody.replaceChildren();
-      return;
-    }
-
-    section.hidden = false;
-    section.setAttribute('aria-hidden', 'false');
-
-    if (!ready) {
-      if (tableOuter) tableOuter.hidden = false;
-      if (emptyEl) emptyEl.hidden = true;
-      fillCompareFuelsSkeleton(tbody, 6);
-      return;
-    }
-
-    tbody.replaceChildren();
-    if (!items.length) {
-      if (tableOuter) tableOuter.hidden = true;
-      if (emptyEl) emptyEl.hidden = false;
-      return;
-    }
-
-    if (tableOuter) tableOuter.hidden = false;
-    if (emptyEl) emptyEl.hidden = true;
-    var frag = document.createDocumentFragment();
-    items.forEach(function (node) {
-      if (node) frag.appendChild(node);
-    });
-    tbody.appendChild(frag);
-  }
-
-  function buildRateLine(resolvedList) {
-    if (!Array.isArray(resolvedList)) resolvedList = resolvedList ? [resolvedList] : [];
-    var comps = resolvedList.filter(function (r) {
-      return r && r.comparable && r.spotFormatted;
-    });
-    if (comps.length === 0) {
-      return 'Pick markets to compare';
-    }
-    if (comps.length === 1) {
-      var c = comps[0];
-      var txt = c.spotFormatted;
-      if (c.updatedMs) {
-        var f = (typeof homeFreshness === 'function') ? homeFreshness(c.updatedMs) : null;
-        if (f && f.band && f.band !== 'dead' && Number.isFinite(f.days)) {
-          var label = f.days === 0 ? 'today' : f.days + 'd';
-          txt += ' <span class="ppx-freshness ppx-freshness--' + f.band + '"> ' + label + '</span>';
-        }
-      }
-      if (c.isSubsidized) {
-        txt += ' ' + (typeof homeSubsidizedBadgeHtml === 'function' ? homeSubsidizedBadgeHtml(true) : '<span class="ppx-subsidized-badge ppx-subsidized-badge--compact" tabindex="0" title="Government subsidised — price not market-driven" aria-label="Subsidised"><span class="ppx-subsidized-badge__surface" aria-hidden="true"><span class="ppx-subsidized-badge__letter">S</span><span class="ppx-subsidized-badge__label">Subsidised</span></span></span>');
-      }
-      return txt;
-    }
-    return comps.map(function (c) {
-      var txt = c.spotFormatted;
-      if (c.updatedMs) {
-        var f = (typeof homeFreshness === 'function') ? homeFreshness(c.updatedMs) : null;
-        if (f && f.band && f.band !== 'dead' && Number.isFinite(f.days)) {
-          var label = f.days === 0 ? 'today' : f.days + 'd';
-          txt += ' <span class="ppx-freshness ppx-freshness--' + f.band + '"> ' + label + '</span>';
-        }
-      }
-      if (c.isSubsidized) {
-        txt += ' ' + (typeof homeSubsidizedBadgeHtml === 'function' ? homeSubsidizedBadgeHtml(true) : '<span class="ppx-subsidized-badge ppx-subsidized-badge--compact" tabindex="0" title="Government subsidised — price not market-driven" aria-label="Subsidised"><span class="ppx-subsidized-badge__surface" aria-hidden="true"><span class="ppx-subsidized-badge__letter">S</span><span class="ppx-subsidized-badge__label">Subsidised</span></span></span>');
-      }
-      return txt;
-    }).join(' vs ') + ' <span class="ppx-compare-rate-dot" aria-hidden="true"></span>';
-  }
+  // Legacy list view removed: compare table now shows only selected markets.
 
   function flagIso2ForSide(side) {
     var b = bridge();
@@ -708,21 +613,16 @@
 
   function applyDefaultsIfNeeded() {
     if (_compareUserPicked) return;
-    if (_state.sideA && _state.sideB) return;
+    var cur = (_state.markets || []).filter(Boolean);
+    if (cur.length >= 2) return;
     var b = bridge();
     if (!b) return;
 
-    if (_state.sideA && !_state.sideB && typeof b.getContrastForLocation === 'function') {
-      var fillB = b.getContrastForLocation(_state.sideA, _state.fuel);
+    if (cur.length === 1 && typeof b.getContrastForLocation === 'function') {
+      var fillB = b.getContrastForLocation(cur[0], _state.fuel);
       if (fillB) {
-        _state.sideB = fillB;
-        return;
-      }
-    }
-    if (!_state.sideA && _state.sideB && typeof b.getContrastForLocation === 'function') {
-      var fillA = b.getContrastForLocation(_state.sideB, _state.fuel);
-      if (fillA) {
-        _state.sideA = fillA;
+        cur[1] = fillB;
+        _state.markets = cur.slice(0, 2);
         return;
       }
     }
@@ -731,9 +631,11 @@
     if (typeof b.getDefaultPair !== 'function') return;
     var pair = b.getDefaultPair(_state.fuel);
     if (!pair) return;
-    _state.sideA = _state.sideA || pair.sideA;
-    _state.sideB = _state.sideB || pair.sideB;
-    // Never auto-add sideC on initial load — third is opt-in only.
+    if (cur.length === 0) {
+      _state.markets = [pair.sideA, pair.sideB].filter(Boolean);
+    } else if (cur.length === 1) {
+      _state.markets = [cur[0], pair.sideB].filter(Boolean);
+    }
   }
 
   function tryApplyCompareDefaults() {
@@ -742,27 +644,280 @@
   }
 
   function isThirdEnabled() {
-    return 'sideC' in _state;
+    return (_state.markets || []).filter(Boolean).length >= 3;
   }
 
   function addThirdMarket() {
+    // Retained for back-compat with existing UI flows; in the new UI, users
+    // can add via "+ Add market".
     if (isThirdEnabled()) return;
-    _state.sideC = null;
     var b = bridge();
+    var cur = (_state.markets || []).filter(Boolean);
+    if (cur.length < 2) return;
     if (b && typeof b.pickAdditionalLocation === 'function') {
       try {
-        var third = b.pickAdditionalLocation(_state.sideA, _state.sideB, _state.fuel);
-        if (third) _state.sideC = third;
+        var third = b.pickAdditionalLocation(cur[0], cur[1], _state.fuel);
+        if (third) {
+          cur[2] = third;
+          _state.markets = cur.slice(0, 3);
+          _compareUserPicked = true;
+          renderCompare();
+        }
       } catch (_) {}
     }
-    _compareUserPicked = true;
-    renderCompare();
   }
 
   function removeThirdMarket() {
-    if (!isThirdEnabled()) return;
-    delete _state.sideC;
+    var cur = (_state.markets || []).filter(Boolean);
+    if (cur.length < 3) return;
+    cur.splice(2, 1);
+    _state.markets = cur;
     renderCompare();
+  }
+
+  function ensureMarketsNormalized() {
+    var cur = Array.isArray(_state.markets) ? _state.markets : [];
+    var seen = new Set();
+    var out = [];
+    cur.forEach(function (id) {
+      var s = id != null ? String(id).trim() : '';
+      if (!s) return;
+      if (seen.has(s)) return;
+      seen.add(s);
+      out.push(s);
+    });
+    if (out.length > COMPARE_MAX_MARKETS) out.length = COMPARE_MAX_MARKETS;
+    _state.markets = out;
+  }
+
+  /** Bridge for home search sheet: which locationIds are already in the compare set. */
+  function syncSelectedLocationIds() {
+    window.ppxCompareSelectedLocationIds = (_state.markets || []).filter(Boolean).slice();
+  }
+
+  function setMarketAt(index, locId) {
+    ensureMarketsNormalized();
+    var cur = (_state.markets || []).slice();
+    while (cur.length < index) cur.push(null);
+    if (locId && cur[index] !== locId) {
+      // Avoid duplicates by removing existing instance.
+      cur = cur.filter(function (x, i) {
+        return i === index || x !== locId;
+      });
+    }
+    cur[index] = locId;
+    // Remove null-ish tail.
+    cur = cur.filter(Boolean);
+    _state.markets = cur.slice(0, COMPARE_MAX_MARKETS);
+  }
+
+  function removeMarket(locId) {
+    if (!locId) return;
+    ensureMarketsNormalized();
+    _state.markets = (_state.markets || []).filter(function (x) {
+      return x !== locId;
+    });
+  }
+
+  function flashCompareChip(locId) {
+    if (!locId) return;
+    window.setTimeout(function () {
+      var chip = document.querySelector(
+        '.ppx-compare-chip[data-loc="' + String(locId).replace(/"/g, '') + '"]',
+      );
+      if (!chip) return;
+      chip.classList.remove('ppx-compare-chip--flash');
+      // Force reflow so re-adding the class restarts the animation.
+      void chip.offsetWidth;
+      chip.classList.add('ppx-compare-chip--flash');
+      window.setTimeout(function () {
+        try {
+          chip.classList.remove('ppx-compare-chip--flash');
+        } catch (_) {}
+      }, 900);
+    }, 0);
+  }
+
+  function clearCompareSearchForNextPick() {
+    var searchInput = document.getElementById('app-home-region-search');
+    if (searchInput) {
+      try {
+        searchInput.value = '';
+        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+      } catch (_) {}
+    }
+    window.setTimeout(function () {
+      var inp = document.getElementById('app-home-region-search');
+      if (!inp) return;
+      try {
+        inp.focus();
+      } catch (_) {}
+    }, 0);
+  }
+
+  function renderCompareChips(resolvedList) {
+    var wrap = document.getElementById('ppx-compare-chips');
+    if (!wrap) return;
+    var chosen = (_state.markets || []).filter(Boolean);
+    if (!chosen.length) {
+      wrap.replaceChildren();
+      return;
+    }
+    var frag = document.createDocumentFragment();
+    chosen.forEach(function (locId, idx) {
+      var resolved = resolvedList && resolvedList[idx] ? resolvedList[idx] : null;
+      var label = resolved && resolved.label ? resolved.label : locId;
+      var chip = document.createElement('span');
+      chip.className = 'ppx-compare-chip';
+      chip.setAttribute('data-loc', locId);
+      chip.innerHTML =
+        '<span class="ppx-compare-chip__label"></span>' +
+        '<button type="button" class="ppx-compare-chip__x" aria-label="Remove market" title="Remove">×</button>';
+      var lbl = chip.querySelector('.ppx-compare-chip__label');
+      if (lbl) lbl.textContent = label;
+      var btn = chip.querySelector('.ppx-compare-chip__x');
+      if (btn) {
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          removeMarket(locId);
+          _compareUserPicked = true;
+          renderCompare();
+        });
+      }
+      frag.appendChild(chip);
+    });
+    wrap.replaceChildren(frag);
+  }
+
+  function renderSelectedMarketsTable(resolvedList) {
+    var section = document.getElementById('ppx-compare-selected');
+    var tbody = document.getElementById('ppx-compare-selected-tbody');
+    var emptyEl = document.getElementById('ppx-compare-selected-empty');
+    if (!section || !tbody) return;
+    var chosen = (_state.markets || []).filter(Boolean);
+    if (!chosen.length) {
+      section.hidden = true;
+      section.setAttribute('aria-hidden', 'true');
+      tbody.replaceChildren();
+      if (emptyEl) emptyEl.hidden = false;
+      return;
+    }
+    section.hidden = false;
+    section.setAttribute('aria-hidden', 'false');
+    if (emptyEl) emptyEl.hidden = true;
+    var frag = document.createDocumentFragment();
+    chosen.forEach(function (locId, i) {
+      var r = resolvedList && resolvedList[i] ? resolvedList[i] : null;
+      var tr = document.createElement('tr');
+      tr.className = 'app-home-row ppx-compare-selected-row';
+      tr.setAttribute('data-loc', locId);
+
+      var iso2 = flagIso2ForSide(r);
+      var name = r && r.label ? r.label : '—';
+      var price = r && r.spotFormatted ? r.spotFormatted : '—';
+      var pct =
+        r && typeof r.monthPct === 'number' && Number.isFinite(r.monthPct)
+          ? r.monthPct
+          : null;
+      var pctHtml =
+        typeof homePctCellHtml === 'function'
+          ? homePctCellHtml(pct)
+          : pct == null
+            ? '<span class="app-dsh-pct app-dsh-pct--na">—</span>'
+            : '<span class="app-dsh-pct">' + Math.abs(+pct).toFixed(1) + '%</span>';
+
+      tr.innerHTML =
+        '<td class="app-home-td app-home-td--rank">' +
+        String(i + 1) +
+        '</td>' +
+        '<td class="app-home-td app-home-td--name">' +
+        '<div class="app-home-region-cell">' +
+        '<span class="app-home-flag ' +
+        (iso2 ? 'fi fi-' + iso2 : 'app-home-flag--placeholder') +
+        '" aria-hidden="true"></span>' +
+        '<div class="app-home-search-suggest-text app-home-near-table-text">' +
+        '<div class="app-home-region-name"></div>' +
+        '<div class="app-home-region-meta"></div>' +
+        '</div>' +
+        '</div>' +
+        '</td>' +
+        '<td class="app-home-td app-home-td--price"><span class="ppx-price-val"></span></td>' +
+        '<td class="app-home-td app-home-td--chg">' +
+        pctHtml +
+        '</td>' +
+        '<td class="app-home-td app-home-td--act">' +
+        '<button type="button" class="ppx-compare-row-remove" aria-label="Remove market" title="Remove">×</button>' +
+        '</td>';
+
+      var nameEl = tr.querySelector('.app-home-region-name');
+      if (nameEl) nameEl.textContent = name;
+
+      var metaEl = tr.querySelector('.app-home-region-meta');
+      if (metaEl) {
+        var meta = r && r.fuelLabel ? r.fuelLabel : (FUEL_LABELS[_state.fuel] || '');
+        metaEl.textContent = meta;
+      }
+
+      var priceEl = tr.querySelector('.ppx-price-val');
+      if (priceEl) priceEl.textContent = price;
+      if (r && r.updatedMs && typeof homeFreshness === 'function') {
+        try {
+          var f = homeFreshness(r.updatedMs);
+          if (typeof appendFreshnessTo === 'function') {
+            appendFreshnessTo(tr.querySelector('.app-home-td--price'), f);
+          }
+        } catch (_) {}
+      }
+
+      if (r && r.isSubsidized && typeof homeSubsidizedBadgeHtml === 'function') {
+        try {
+          var nm = tr.querySelector('.app-home-region-name');
+          if (nm) {
+            nm.insertAdjacentHTML('beforeend', ' ' + homeSubsidizedBadgeHtml(true));
+          }
+        } catch (_) {}
+      }
+
+      var removeBtn = tr.querySelector('.ppx-compare-row-remove');
+      if (removeBtn) {
+        removeBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          removeMarket(locId);
+          _compareUserPicked = true;
+          renderCompare();
+        });
+      }
+
+      frag.appendChild(tr);
+    });
+    tbody.replaceChildren(frag);
+  }
+
+  function renderCompareHeading(resolvedList) {
+    var titleEl = document.getElementById('ppx-compare-title');
+    if (!titleEl) return;
+    var chosen = (_state.markets || []).filter(Boolean);
+    if (!chosen.length) {
+      titleEl.textContent = 'Compare Markets';
+      return;
+    }
+    var labels = chosen
+      .map(function (_locId, i) {
+        var r = resolvedList && resolvedList[i] ? resolvedList[i] : null;
+        return r && r.label ? r.label : null;
+      })
+      .filter(Boolean);
+    if (!labels.length) {
+      titleEl.textContent = 'Compare Markets';
+      return;
+    }
+    if (labels.length <= 3) {
+      titleEl.textContent = 'Compare ' + labels.join(' vs ');
+      return;
+    }
+    titleEl.textContent = 'Compare ' + labels[0] + ' vs ' + labels[1] + ' +' + String(labels.length - 2) + ' more';
   }
 
   function renderCompare() {
@@ -770,49 +925,49 @@
     var b = bridge();
     if (!b) return;
 
-    var rateLineEl = document.getElementById('ppx-compare-rate-line');
-    var rateMetaEl = document.getElementById('ppx-compare-rate-meta');
+    ensureMarketsNormalized();
+    syncSelectedLocationIds();
+    var chosen = (_state.markets || []).filter(Boolean);
+    var resolvedList = chosen.map(function (locId) {
+      return b.resolveSide(locId, _state.fuel);
+    });
+    var resolvedA = chosen[0] ? resolvedList[0] : { comparable: false, label: 'Choose market' };
+    var resolvedB = chosen[1] ? resolvedList[1] : { comparable: false, label: 'Choose market' };
+    var resolvedC = chosen[2] ? resolvedList[2] : null;
 
-    var resolvedA = _state.sideA ? b.resolveSide(_state.sideA, _state.fuel) : { comparable: false, label: 'Choose market' };
-    var resolvedB = _state.sideB ? b.resolveSide(_state.sideB, _state.fuel) : { comparable: false, label: 'Choose market' };
-    var resolvedC = 'sideC' in _state && _state.sideC ? b.resolveSide(_state.sideC, _state.fuel) : null;
-
-    setPicker('A', resolvedA, _state.sideA);
-    setPicker('B', resolvedB, _state.sideB);
-    setPicker('C', resolvedC, _state.sideC);
+    setPicker('A', resolvedA, chosen[0] || null);
+    setPicker('B', resolvedB, chosen[1] || null);
+    setPicker('C', resolvedC, chosen[2] || null);
 
     // Manage third picker + add affordance visibility
     var cBtn = document.getElementById('ppx-compare-side-c');
     var addBtn = document.getElementById('ppx-compare-add-third');
     var pickersWrap = document.querySelector('.ppx-compare-pickers');
-    var thirdEnabled = 'sideC' in _state;
+    var thirdEnabled = chosen.length >= 3;
     if (cBtn) cBtn.hidden = !thirdEnabled;
-    if (addBtn) addBtn.hidden = thirdEnabled;
+    if (addBtn) addBtn.hidden = true;
     if (pickersWrap) {
       if (thirdEnabled) pickersWrap.classList.add('has-third');
       else pickersWrap.classList.remove('has-third');
     }
 
-    if (rateLineEl) {
-      var rateSides = [resolvedA, resolvedB, resolvedC].filter(Boolean);
-      rateLineEl.innerHTML = buildRateLine(rateSides);
-    }
-    if (rateMetaEl) {
-      var fuelLabel = FUEL_LABELS[_state.fuel] || 'Regular';
-      rateMetaEl.textContent = fuelLabel + ' · USD-normalized comparison';
-    }
-
+    renderCompareChips(resolvedList);
+    renderCompareHeading(resolvedList);
+    renderSelectedMarketsTable(resolvedList);
     syncUrl();
     renderCompareHistory();
-    renderCompareFuelList();
   }
 
   function openComparePicker(side) {
-    var sideKey = side === 'C' ? 'C' : side === 'B' ? 'B' : 'A';
+    var sideKey = side === 'ADD' ? 'ADD' : side === 'C' ? 'C' : side === 'B' ? 'B' : 'A';
     window.ppxComparePickerSide = sideKey;
     window.ppxCompareFuelPreset = _state.fuel;
+    syncSelectedLocationIds();
     var suf = sideKey === 'C' ? 'c' : sideKey === 'B' ? 'b' : 'a';
-    window.ppxRegionSearchReturnFocus = document.getElementById('ppx-compare-side-' + suf);
+    window.ppxRegionSearchReturnFocus =
+      sideKey === 'ADD'
+        ? document.getElementById('ppx-compare-add-market')
+        : document.getElementById('ppx-compare-side-' + suf);
     window.ppxCompareOnRegionPick = function (rowKey) {
       var b = bridge();
       if (!b) return;
@@ -830,9 +985,28 @@
       if (pick.fuelPreset && FUEL_KEYS.has(pick.fuelPreset)) {
         _state.fuel = pick.fuelPreset;
       }
-      if (window.ppxComparePickerSide === 'C') _state.sideC = locId;
-      else if (window.ppxComparePickerSide === 'B') _state.sideB = locId;
-      else _state.sideA = locId;
+      var isAdd = window.ppxComparePickerSide === 'ADD';
+      if (isAdd) {
+        ensureMarketsNormalized();
+        var already = (_state.markets || []).indexOf(locId) !== -1;
+        var added = false;
+        if (already) {
+          // Toggle off: tap a ticked market again to deselect.
+          removeMarket(locId);
+        } else if ((_state.markets || []).length < COMPARE_MAX_MARKETS) {
+          _state.markets = (_state.markets || []).concat([locId]).slice(0, COMPARE_MAX_MARKETS);
+          added = true;
+        }
+        _compareUserPicked = true;
+        // Multi-add: keep sheet open (same UX as home country multi-select).
+        renderCompare();
+        if (added) flashCompareChip(locId);
+        clearCompareSearchForNextPick();
+        return;
+      }
+      if (window.ppxComparePickerSide === 'C') setMarketAt(2, locId);
+      else if (window.ppxComparePickerSide === 'B') setMarketAt(1, locId);
+      else setMarketAt(0, locId);
       _compareUserPicked = true;
       window.ppxComparePickerSide = null;
       window.ppxCompareOnRegionPick = null;
@@ -870,12 +1044,15 @@
         compare: params.get('compare'),
         B: params.get('B'),
         C: params.get('C'),
+        m: params.get('m'),
         fuel: params.get('fuel'),
       });
       if (!parsed.valid) return false;
-      if (parsed.sideA) _state.sideA = parsed.sideA;
-      if (parsed.sideB) _state.sideB = parsed.sideB;
-      if (parsed.sideC) _state.sideC = parsed.sideC;
+      if (Array.isArray(parsed.markets) && parsed.markets.length) {
+        _state.markets = parsed.markets.slice(0, COMPARE_MAX_MARKETS);
+      } else {
+        _state.markets = [parsed.sideA, parsed.sideB, parsed.sideC].filter(Boolean);
+      }
       if (parsed.fuel) {
         if (parsed.fuel === 'mid') parsed.fuel = 'regular';
         if (FUEL_KEYS.has(parsed.fuel)) _state.fuel = parsed.fuel;
@@ -894,6 +1071,7 @@
     var sideB = document.getElementById('ppx-compare-side-b');
     var sideC = document.getElementById('ppx-compare-side-c');
     var addBtn = document.getElementById('ppx-compare-add-third');
+    var addMarketBtn = document.getElementById('ppx-compare-add-market');
     var removeC = document.getElementById('ppx-compare-side-c-remove');
 
     if (sideA) sideA.addEventListener('click', function () { openComparePicker('A'); });
@@ -913,6 +1091,13 @@
     }
     if (addBtn) {
       addBtn.addEventListener('click', addThirdMarket);
+    }
+    if (addMarketBtn) {
+      addMarketBtn.addEventListener('click', function () {
+        ensureMarketsNormalized();
+        if ((_state.markets || []).length >= COMPARE_MAX_MARKETS) return;
+        openComparePicker('ADD');
+      });
     }
 
     window.addEventListener('resize', scheduleCompareChartResize, { passive: true });
@@ -939,7 +1124,7 @@
   window.ppxCompareOnGeoReady = function () {
     if (!isComparePage() || _compareUserPicked) return;
     // Defaults only fill the first two; third is opt-in via +Add.
-    if (!_state.sideA || !_state.sideB) tryApplyCompareDefaults();
+    if (!(_state.markets || []).length || (_state.markets || []).length < 2) tryApplyCompareDefaults();
   };
   window.ppxCompareCloseIfOpen = function () {};
 

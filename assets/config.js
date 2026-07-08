@@ -41,7 +41,8 @@ function getOpenFreeMapStyleUrl() {
 }
 
 const SHEET_ID   = '1lMorb5Fd_QWLZWQjae3DBWs4qqJr0_p0Px9Sk7M6VQ0';
-const MY_API_URL = 'https://api.data.gov.my/data-catalogue/?id=fuelprice&sort=-date&limit=120';
+/** Full fuelprice catalogue is ~900 rows (~9y weekly); 1000 covers 5Y+ history for MY detail charts. */
+const MY_API_URL = 'https://api.data.gov.my/data-catalogue/?id=fuelprice&sort=-date&limit=1000';
 
 /** Petrol price history charts: rows from this many days before the latest observation (~3 months). */
 const CHART_HISTORY_LOOKBACK_DAYS = 90;

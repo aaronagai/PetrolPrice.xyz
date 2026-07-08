@@ -1265,11 +1265,25 @@
       font-weight: 400;
       letter-spacing: 0.02em;
       -webkit-tap-highlight-color: transparent;
+      position: relative;
     }
     .app-home-search-suggest-item:hover,
     .app-home-search-suggest-item:focus-visible{
       background: color-mix(in srgb, var(--line) 45%, transparent);
       outline: none;
+    }
+    /* Compare ADD picker: markets already in `_state.markets` */
+    .app-home-search-suggest-item.is-selected{
+      background: color-mix(in srgb, var(--line) 55%, transparent);
+    }
+    .app-home-search-suggest-item.is-selected[aria-selected='true'] .app-home-search-suggest-selected-mark,
+    .app-home-search-suggest-selected-mark{
+      flex-shrink: 0;
+      margin-left: 2px;
+      font-size: 0.95em;
+      line-height: 1;
+      color: color-mix(in srgb, var(--muted) 75%, var(--text));
+      opacity: 0.9;
     }
     .app-home-search-suggest-item-main{
       display: flex;

@@ -1743,7 +1743,8 @@ function formatPriceChartYTick(tickValue, opts) {
 // ── Data fetching ────────────────────────────────────────────────────────────
 
 let _myRows = null;
-const MY_ROWS_SESSION_KEY = 'ppx_my_fuel_rows_v1';
+/** v2: longer MY history (limit 1000) for detail 5Y charts; busts short v1 session caches. */
+const MY_ROWS_SESSION_KEY = 'ppx_my_fuel_rows_v2';
 const MY_ROWS_SESSION_TTL_MS = 5 * 60 * 1000;
 
 function tryLoadMyRowsFromSession() {
@@ -1873,6 +1874,8 @@ function seedSheetCacheEntry(url, rows) {
 
 function seedMalaysiaRowsCache(rows) {
   if (!Array.isArray(rows) || !rows.length) return;
+  /* Do not lock in short (~1y / limit=120) histories — ensureMalaysiaRows will refetch. */
+  if (typeof malaysiaHistoryDeepEnough === 'function' && !malaysiaHistoryDeepEnough(rows)) return;
   _myRows = rows;
   saveMyRowsToSession(rows);
 }
@@ -1918,13 +1921,53 @@ if (typeof window !== 'undefined') {
   } catch (_) {}
 }
 
+/**
+ * True when MY level history is deep enough for the Malaysia 5Y detail chart.
+ * limit=120 (~60 weekly levels) only spans ~1y from May 2025; limit=1000 reaches 2017.
+ */
+function malaysiaHistoryDeepEnough(rows) {
+  if (!Array.isArray(rows) || rows.length < 150) return false;
+  let minMs = Infinity;
+  let maxMs = -Infinity;
+  for (let i = 0; i < rows.length; i++) {
+    const t = parseRowDateMs(rows[i] && rows[i].date);
+    if (!Number.isFinite(t)) continue;
+    if (t < minMs) minMs = t;
+    if (t > maxMs) maxMs = t;
+  }
+  if (!Number.isFinite(minMs) || !Number.isFinite(maxMs)) return false;
+  /* ~4y span → 5Y toolbar is meaningful; short CDN/KV caches stay ~1y. */
+  return maxMs - minMs >= 4 * 365 * 86400000;
+}
+
+async function fetchMalaysiaFuelJson() {
+  /**
+   * Prefer the same-origin Edge proxy: it sets `s-maxage=300, stale-while-revalidate=600`
+   * so Vercel + Cloudflare serve from the edge globally, and it sidesteps occasional
+   * CORS errors from `api.data.gov.my`. Direct upstream is kept as a fallback so the
+   * Malaysia view still works if the proxy is unavailable.
+   */
+  try {
+    const res = await fetch('/api/my-fuel');
+    if (!res.ok) throw new Error(`Malaysia proxy ${res.status}`);
+    return await res.json();
+  } catch (e) {
+    const res2 = await fetch(MY_API_URL);
+    if (!res2.ok) throw new Error(`Malaysia API ${res2.status}`);
+    return await res2.json();
+  }
+}
+
 async function ensureMalaysiaRows() {
-  if (_myRows && _myRows.length) return _myRows;
+  if (_myRows && _myRows.length && malaysiaHistoryDeepEnough(_myRows)) return _myRows;
+  if (_myRows && _myRows.length && !malaysiaHistoryDeepEnough(_myRows)) _myRows = null;
+
   const sessionRows = tryLoadMyRowsFromSession();
-  if (sessionRows && sessionRows.length) {
+  if (sessionRows && sessionRows.length && malaysiaHistoryDeepEnough(sessionRows)) {
     _myRows = sessionRows;
     return sessionRows;
   }
+
   let json = null;
   /* Bundle preload path: home-bundle already fetched data.gov.my for us. */
   if (_myJsonPreload) {
@@ -1935,28 +1978,16 @@ async function ensureMalaysiaRows() {
     }
     _myJsonPreload = null;
   }
-  if (json == null) {
-    /**
-     * Prefer the same-origin Edge proxy: it sets `s-maxage=300, stale-while-revalidate=600`
-     * so Vercel + Cloudflare serve from the edge globally, and it sidesteps occasional
-     * CORS errors from `api.data.gov.my`. Direct upstream is kept as a fallback so the
-     * Malaysia view still works if the proxy is unavailable.
-     */
+  let rows = json != null ? parseMalaysiaFuelJsonToRows(json) : [];
+  /* KV/CDN may still hold a limit=120 (~1y) payload after we raised the default to 1000. */
+  if (!malaysiaHistoryDeepEnough(rows)) {
     try {
-      const res = await fetch('/api/my-fuel');
-      if (!res.ok) throw new Error(`Malaysia proxy ${res.status}`);
-      json = await res.json();
+      json = await fetchMalaysiaFuelJson();
+      rows = parseMalaysiaFuelJsonToRows(json);
     } catch (e) {
-      try {
-        const res2 = await fetch(MY_API_URL);
-        if (!res2.ok) throw new Error(`Malaysia API ${res2.status}`);
-        json = await res2.json();
-      } catch (e2) {
-        throw e2;
-      }
+      if (!rows.length) throw e;
     }
   }
-  const rows = parseMalaysiaFuelJsonToRows(json);
   if (rows.length) {
     _myRows = rows;
     saveMyRowsToSession(rows);

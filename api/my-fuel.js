@@ -45,7 +45,8 @@ export default async function handler(req) {
   const upstream = new URL('https://api.data.gov.my/data-catalogue/');
   upstream.searchParams.set('id', incoming.searchParams.get('id') || 'fuelprice');
   upstream.searchParams.set('sort', incoming.searchParams.get('sort') || '-date');
-  upstream.searchParams.set('limit', incoming.searchParams.get('limit') || '120');
+  // Default 1000: data.gov.my weekly levels go back to 2017 (~9y); 120 only covered ~1y.
+  upstream.searchParams.set('limit', incoming.searchParams.get('limit') || '1000');
 
   let ures;
   try {

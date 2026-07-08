@@ -159,29 +159,95 @@
   }
 
   /** Deep links: compare/B/C use `{countryId}|{regionTag}` (e.g. 458|national). Side A only fills B via domestic contrast. */
-  /** @param {{ compare?: string, B?: string, C?: string, fuel?: string, liters?: string }} params */
+  /** @param {{ compare?: string, B?: string, C?: string, m?: string, fuel?: string, liters?: string }} params */
   function parseCompareQuery(params) {
-    const out = { sideA: null, sideB: null, sideC: null, fuel: null, liters: null, valid: false };
+    const out = { sideA: null, sideB: null, sideC: null, markets: [], fuel: null, liters: null, valid: false };
     if (!params || typeof params !== 'object') return out;
+
+    const MAX_MARKETS = 20;
+    function normalizeMarkets(list) {
+      const seen = new Set();
+      const outIds = [];
+      (list || []).forEach(function (raw) {
+        const s = raw != null ? String(raw).trim() : '';
+        if (!s) return;
+        if (!parsePriceLocationId(s)) return;
+        if (seen.has(s)) return;
+        seen.add(s);
+        outIds.push(s);
+      });
+      if (outIds.length > MAX_MARKETS) outIds.length = MAX_MARKETS;
+      return outIds;
+    }
+
+    // New format: `m=...` (comma-separated locationIds). Caps at 20 and dedupes.
+    const mRaw = params.m != null ? String(params.m).trim() : '';
+    if (mRaw) {
+      const parts = mRaw
+        .split(',')
+        .map(function (s) {
+          return String(s || '').trim();
+        })
+        .filter(Boolean);
+      out.markets = normalizeMarkets(parts);
+      if (out.markets.length) {
+        out.sideA = out.markets[0] || null;
+        out.sideB = out.markets[1] || null;
+        out.sideC = out.markets[2] || null;
+      }
+    }
+
     const a = params.compare != null ? String(params.compare).trim() : '';
     const b = params.B != null ? String(params.B).trim() : '';
     const c = params.C != null ? String(params.C).trim() : '';
     if (a && parsePriceLocationId(a)) out.sideA = a;
     if (b && parsePriceLocationId(b)) out.sideB = b;
     if (c && parsePriceLocationId(c)) out.sideC = c;
+    // Back-compat: if legacy compare/B/C present and `m` absent/empty, hydrate markets[].
+    if (!out.markets.length) {
+      out.markets = normalizeMarkets([out.sideA, out.sideB, out.sideC].filter(Boolean));
+    }
     const fuel = params.fuel != null ? String(params.fuel).trim() : '';
     if (fuel) out.fuel = fuel;
     const liters = params.liters != null ? +params.liters : NaN;
     if (Number.isFinite(liters) && liters > 0) out.liters = liters;
-    out.valid = !!(out.sideA || out.sideB || out.sideC);
+    out.valid = out.markets.length > 0 || !!(out.sideA || out.sideB || out.sideC);
     return out;
   }
 
   function buildCompareQuery(state) {
     const q = new URLSearchParams();
-    if (state.sideA) q.set('compare', state.sideA);
-    if (state.sideB) q.set('B', state.sideB);
-    if (state.sideC) q.set('C', state.sideC);
+    const MAX_MARKETS = 20;
+    function normalizeMarkets(list) {
+      const seen = new Set();
+      const outIds = [];
+      (list || []).forEach(function (raw) {
+        const s = raw != null ? String(raw).trim() : '';
+        if (!s) return;
+        if (!parsePriceLocationId(s)) return;
+        if (seen.has(s)) return;
+        seen.add(s);
+        outIds.push(s);
+      });
+      if (outIds.length > MAX_MARKETS) outIds.length = MAX_MARKETS;
+      return outIds;
+    }
+
+    const markets = normalizeMarkets(
+      Array.isArray(state.markets) && state.markets.length
+        ? state.markets
+        : [state.sideA, state.sideB, state.sideC].filter(Boolean)
+    );
+
+    // For ≤3 markets keep legacy query keys for backwards compatibility.
+    // For ≥4, use `m=` so URLs stay short-ish and scalable.
+    if (markets.length >= 4) {
+      q.set('m', markets.join(','));
+    } else {
+      if (markets[0]) q.set('compare', markets[0]);
+      if (markets[1]) q.set('B', markets[1]);
+      if (markets[2]) q.set('C', markets[2]);
+    }
     if (state.fuel) q.set('fuel', state.fuel);
     if (state.liters != null && Number.isFinite(+state.liters)) q.set('liters', String(Math.round(+state.liters)));
     const s = q.toString();
