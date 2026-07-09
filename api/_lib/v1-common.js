@@ -249,6 +249,8 @@ const COUNTRIES = [
     map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
   { iso2: 'CM', name: 'Cameroon', currency: 'XAF', source: 'sheet', sheet: 'Cameroon',
     map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'CV', name: 'Cabo Verde', currency: 'CVE', source: 'sheet', sheet: 'Cabo Verde',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
   { iso2: 'CF', name: 'Central African Republic', currency: 'XAF', source: 'sheet', sheet: 'Central African Republic',
     map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
   { iso2: 'TD', name: 'Chad', currency: 'XAF', source: 'sheet', sheet: 'Chad',
@@ -258,6 +260,12 @@ const COUNTRIES = [
   { iso2: 'CO', name: 'Colombia', currency: 'COP', source: 'sheet', sheet: 'Colombia',
     map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
   { iso2: 'KM', name: 'Comoros', currency: 'KMF', source: 'sheet', sheet: 'Comoros',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'CD', name: 'Democratic Republic of the Congo', currency: 'CDF', source: 'sheet', sheet: 'Democratic Republic of the Congo',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'CG', name: 'Republic of the Congo', currency: 'XAF', source: 'sheet', sheet: 'Republic of the Congo',
+    map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
+  { iso2: 'CI', name: "Côte d'Ivoire", currency: 'XOF', source: 'sheet', sheet: "Côte d'Ivoire",
     map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
   { iso2: 'HR', name: 'Croatia', currency: 'EUR', source: 'sheet', sheet: 'Croatia',
     map: { RON95: ['ron95'], RON97: ['ron98'], diesel: ['diesel'] } },
@@ -817,8 +825,12 @@ function aggregateCountryRows(country, rows) {
   return { updated_at, prices: out };
 }
 
-/** Build a snapshot from already-fetched sheet CSV text (KV bundle or `/api/sheet` body). */
-function snapshotFromSheetCsv(country, text) {
+/**
+ * Normalize sheet CSV text into canonical rows for one country.
+ * Shared by `snapshotFromSheetCsv` (latest only) and the static page builder (full history),
+ * so both read prices through exactly one parsing path.
+ */
+function normalizedSheetRows(country, text) {
   const sheetGvizUrl = `https://docs.google.com/spreadsheets/gviz/tq?sheet=${encodeURIComponent(country.sheet)}`;
   let rows = parseSheetCsv(text);
   if (country.iso2 === 'SG' || country.iso2 === 'HK') {
@@ -837,11 +849,20 @@ function snapshotFromSheetCsv(country, text) {
   if (country.iso2 === 'NZ') {
     rows = normalizeNewZealandV1Rows(rows);
   }
-  return aggregateCountryRows(country, rows);
+  return rows;
 }
 
-/** Build the Malaysia snapshot from an already-parsed data.gov.my payload. */
-function snapshotFromMyJson(country, json) {
+/** Build a snapshot from already-fetched sheet CSV text (KV bundle or `/api/sheet` body). */
+function snapshotFromSheetCsv(country, text) {
+  return aggregateCountryRows(country, normalizedSheetRows(country, text));
+}
+
+/**
+ * Normalize a data.gov.my payload into canonical rows.
+ * NOTE: the upstream payload is ordered newest-first; callers that need chronological
+ * order must sort by `date` rather than rely on position.
+ */
+function normalizedMyRows(country, json) {
   const raw = Array.isArray(json)
     ? json
     : json && Array.isArray(json.data)
@@ -849,7 +870,7 @@ function snapshotFromMyJson(country, json) {
       : json && Array.isArray(json.results)
         ? json.results
         : [];
-  const rows = raw
+  return raw
     .filter((r) => r && String(r.series_type || '').toLowerCase() === 'level')
     .map((r) => {
       const pen = r.diesel != null && Number.isFinite(+r.diesel) ? +r.diesel : null;
@@ -867,7 +888,11 @@ function snapshotFromMyJson(country, json) {
       if (east != null) out.diesel_eastmsia_b7 = Math.round((east + 0.2) * 100) / 100;
       return out;
     });
-  return aggregateCountryRows(country, rows);
+}
+
+/** Build the Malaysia snapshot from an already-parsed data.gov.my payload. */
+function snapshotFromMyJson(country, json) {
+  return aggregateCountryRows(country, normalizedMyRows(country, json));
 }
 
 /**
@@ -930,6 +955,8 @@ export {
   parseRowDateMs,
   isRowDateWithinCutoff,
   aggregateCountryRows,
+  normalizedSheetRows,
+  normalizedMyRows,
   fetchCountrySnapshot,
   snapshotFromSheetCsv,
   snapshotFromMyJson,

@@ -1,8 +1,8 @@
 # SEO plan — petrolprice.xyz
 
-**Status:** proposed, not started
-**Written:** 2026-07-09 · **Revised:** 2026-07-09 (scope widened to all markets; counts re-verified against the live bundle)
-**Decisions locked:** URL shape `/fuel-prices/{market}` · scope = **every market we hold data for (196)** · `/` becomes the real homepage
+**Status:** Phase 0 shipped 2026-07-09 (`0470e81`). Phase 1 not started.
+**Written:** 2026-07-09 · **Revised:** 2026-07-09 (scope widened to all markets; counts re-verified against the live bundle; global-reach strategy added)
+**Decisions locked:** URL shape `/fuel-prices/{market}` · scope = **every market we hold data for (196)** · `/` is now the real homepage · **English-only pages to start** (no localisation until the template proves it ranks)
 
 ---
 
@@ -169,6 +169,85 @@ of query where a site that is genuinely fresh every day beats older, bigger comp
 
 We currently rank for none of it, because we have no page about any market. Every other fix
 in this document is small compared to that one.
+
+**Evidence, 2026-07-09.** On Google, `petrol prices xyz` (plural) returns us at #1 — a pure
+brand query we'd win with a blank page. `petrol price xyz` (singular) does *not* return us at
+all: Google reads it as "what is the petrol price", and serves an AI Overview quoting
+`RM3.37 / RM4.00 / RM1.99` from otofacts, The Edge and Shell. Those are Malaysia's RON95, RON97
+and subsidised RON95 — **numbers we hold, fresher, with 469 dates of history**. otofacts's page
+carries them as visible text (`RON95` appears 29×). Ours carries `RON95` **zero** times and
+`Malaysia` **zero** times; its only decimals are CSS opacity values. The AI Overview even
+describes petrolprice.xyz while citing **Reddit**, because there is nothing on our own site to
+cite. That is the whole problem in one screenshot.
+
+---
+
+## Making it global — three separate jobs
+
+"Be visible worldwide" is not one job. It is three, and only the first is the country pages.
+
+### 1. Per-market pages (196) — national search demand
+
+Each market is its own contest. This is Phase 1.
+
+### 2. Global-query pages (~5) — worldwide English demand, and the link engine
+
+Queries searched in English from everywhere, with one page each:
+
+- `/fuel-prices-by-country` — the global ranking table
+- `/cheapest-petrol-in-the-world` and `/most-expensive-petrol-in-the-world`
+- `/fuel-subsidies-by-country` — **we have subsidy rules for 29 markets in
+  `assets/fuel-subsidies.json`, keyed by ISO numeric code.** Nobody publishes this as a
+  structured, current page. It is the most linkable asset we own.
+- `/api` as a free, no-auth, 196-market API (see Phase 2)
+
+These are worth more than their traffic: they attract the **links** that lift every country
+page beneath them. Five pages, not 196. Incumbent is GlobalPetrolPrices.com, beatable on
+freshness and on the fact that they charge for what we give away.
+
+### 3. Being the source AI assistants quote
+
+Server-rendered HTML + `Dataset` markup. Language-agnostic, works in every market at once, and
+comes free with Phase 1. Today assistants describe us by citing Reddit.
+
+---
+
+## What we actually have that competitors don't
+
+Measured across all 196 markets, not assumed:
+
+| Asset | Markets | Examples |
+|---|---|---|
+| **Sub-national breakdown** | 13 | USA by state (1,530 rows), Mexico by state (832), Indonesia by city (336), Australia, Canada, India by city, Brazil, Russia, Vietnam, New Zealand, South Africa, Laos, Myanmar |
+| **Per-provider pricing** | 2 | Singapore (640 rows: SPC/Shell/Esso), Hong Kong (460 rows) |
+| **Non-standard grades** | 43 | Thailand `e20`/`e85`, Vietnam `kerosene`, Brunei `premium_2`, Malaysia's 7 subsidised grades |
+| **Deep history** | — | Malaysia 469 dates, UK 445, Singapore 157, Hong Kong 92 |
+| **Subsidy rules** | 29 | `assets/fuel-subsidies.json` |
+
+**But 147 of 196 markets are commodity data** — three grades, no regional breakdown, nothing
+distinctive. The UK is one of them. For those, our only differentiators are freshness, history
+depth, local currency, and an honestly cited source. That is enough to be *useful*, and it is
+precisely why the freshness gate matters: 147 near-identical pages carrying stale numbers is the
+scaled-content pattern that gets a whole domain demoted — which would cost us the markets where
+we are genuinely strong.
+
+## Rollout order for the country pages
+
+**Not** alphabetical, and **not** biggest-country-first. Sequence by *English-searching ×
+high-volume × weak-incumbent*:
+
+1. **India** — city-level data, English is a search language, enormous volume
+2. Philippines, Nigeria, Pakistan, Malaysia, Singapore, South Africa, Kenya, Ghana
+3. UK, Australia, Ireland, New Zealand, Canada
+4. **USA last of the majors** — AAA and GasBuddy own it, and our USA data is commodity-schema
+   apart from the state split
+5. Everything else
+
+**Language:** English-only for now *(decided 2026-07-09)*. This wins in the ~40–50 markets
+above and is invisible in Germany (`Benzinpreis`), Brazil (`preço da gasolina`), Indonesia
+(`harga BBM`), Russia and Spanish-speaking Latin America — which is accepted, deliberately,
+until the English template is proven to rank. Revisit with `hreflang` afterwards; done wrong it
+makes language versions cannibalise each other.
 
 ---
 
@@ -364,15 +443,22 @@ snapshot fallback and the fail-the-build threshold.
 
 ## What I'd do first, concretely
 
-1. Confirm whether Search Console is verified — everything downstream depends on it
-2. Phase 0 in a single PR: canonical host, `/` as homepage, `<h1>`, sitemap, JSON-LD, og-image
+1. ~~Phase 0: canonical host, `/` as homepage, `<h1>`, sitemap, JSON-LD, og-image~~ —
+   **shipped 2026-07-09 (`0470e81`)**
+2. **Verify Search Console** — everything downstream depends on it. It is also the only way to
+   prioritise 196 markets by real demand instead of guessing, and the only way to request a
+   recrawl (Google still serves our pre-`0470e81` title)
 3. Fix the 4 data bugs (2 duplicate pairs, Somalia decimal, Israel's single grade)
-4. Repair the 26-market stale batch — biggest single win in this document
-5. Build `scripts/build-market-pages.mjs` against Malaysia, Singapore and Israel only
+4. Fix the 4 markets missing from `/api/v1/prices` — **Cabo Verde, Côte d'Ivoire, DR Congo,
+   Republic of the Congo**. The API exposes 192 of 196; these four are dropped by name mapping.
+   Exactly the slug hazard below, already live in production.
+5. Repair the 26-market stale batch — biggest single win in this document
+6. Build `scripts/build-market-pages.mjs` against Malaysia, Singapore and Israel only
    (three different schemas, one of them the separate `bundle.my` payload) and read the output
    HTML with our own eyes before generalising
-6. Pilot 20 markets, wait two weeks, read the data
-7. Roll out the remaining 176
+7. Ship the global-query pages — few, English, link-attracting
+8. Pilot ~20 markets in the rollout order above, wait two weeks, read the data
+9. Roll out the remaining 176
 
 ## How we'll know it worked
 

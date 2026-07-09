@@ -279,12 +279,33 @@ const REGULAR_DIESEL_ONLY_MAP = Object.freeze({
 });
 
 /**
+ * Match a sheet URL against allowlists written in both encoded and raw-space form.
+ * @param {string} url
+ * @returns {string}
+ */
+function sheetUrlMatchHaystack(url) {
+  const s = String(url || '');
+  let decoded = s;
+  try {
+    decoded = decodeURIComponent(s);
+  } catch (_) {
+    decoded = s;
+  }
+  return decoded === s ? s : `${s}\n${decoded}`;
+}
+
+/**
  * Per-tab mapping from standardized Google Sheet headings to internal price keys.
  * @param {string} url
  * @returns {Record<string, string|string[]>|null}
  */
-function fuelColumnMapForSheetUrl(url) {
-  if (sheetUrlIsMetaRegistry(url)) return null;
+function fuelColumnMapForSheetUrl(rawUrl) {
+  // Allowlists below mix raw spaces (`sheet=Burkina Faso`) with percent-encoding
+  // (`sheet=Hong%20Kong`). Callers pass an encoded URL, so raw-space entries never matched and
+  // those sheets lost their `regular`/`premium` columns. Match both forms.
+  // Keep in sync with `api/_lib/fuel-column-remap.js`.
+  const url = sheetUrlMatchHaystack(rawUrl);
+  if (sheetUrlIsMetaRegistry(rawUrl)) return null;
   if (
     url.includes('sheet=USA') ||
     url.includes('sheet=Canada') ||
@@ -405,9 +426,14 @@ function fuelColumnMapForSheetUrl(url) {
     url.includes('sheet=Bulgaria') ||
     url.includes('sheet=Burkina Faso') ||
     url.includes('sheet=Burundi') ||
+    url.includes('sheet=Cabo Verde') ||
     url.includes('sheet=Cameroon') ||
     url.includes('sheet=Central African Republic') ||
     url.includes('sheet=Chad') ||
+    url.includes("sheet=Côte d'Ivoire") ||
+    url.includes('sheet=Democratic Republic of the Congo') ||
+    url.includes('sheet=Republic of the Congo') ||
+    url.includes('sheet=South Africa') ||
     url.includes('sheet=Chile') ||
     url.includes('sheet=Colombia') ||
     url.includes('sheet=Comoros') ||

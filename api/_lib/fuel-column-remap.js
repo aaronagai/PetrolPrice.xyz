@@ -60,10 +60,29 @@ export const REGULAR_DIESEL_ONLY_MAP = Object.freeze({
   _remove: ['regular'],
 });
 
-export function fuelColumnMapForSheetUrl(url) {
+/**
+ * The allowlists below were written with a mix of raw spaces (`sheet=Burkina Faso`) and
+ * percent-encoding (`sheet=Hong%20Kong`). Callers build the URL with `encodeURIComponent`, so the
+ * raw-space entries could never match and those sheets silently fell through to the standard map —
+ * which is skipped when a sheet has no `entry` column, leaving `regular`/`premium` unmapped and
+ * dropping petrol prices entirely. Match against both the encoded and decoded forms.
+ */
+function sheetUrlMatchHaystack(url) {
+  const s = String(url || '');
+  let decoded = s;
+  try {
+    decoded = decodeURIComponent(s);
+  } catch (_) {
+    decoded = s;
+  }
+  return decoded === s ? s : `${s}\n${decoded}`;
+}
+
+export function fuelColumnMapForSheetUrl(rawUrl) {
+  const url = sheetUrlMatchHaystack(rawUrl);
   if (
-    !url ||
-    /sheet=(?:Currency|Overviews?|overview|Planning)/i.test(String(url))
+    !rawUrl ||
+    /sheet=(?:Currency|Overviews?|overview|Planning)/i.test(url)
   ) {
     return null;
   }
@@ -191,9 +210,14 @@ export function fuelColumnMapForSheetUrl(url) {
     url.includes('sheet=Bulgaria') ||
     url.includes('sheet=Burkina Faso') ||
     url.includes('sheet=Burundi') ||
+    url.includes('sheet=Cabo Verde') ||
     url.includes('sheet=Cameroon') ||
     url.includes('sheet=Central African Republic') ||
     url.includes('sheet=Chad') ||
+    url.includes("sheet=Côte d'Ivoire") ||
+    url.includes('sheet=Democratic Republic of the Congo') ||
+    url.includes('sheet=Republic of the Congo') ||
+    url.includes('sheet=South Africa') ||
     url.includes('sheet=Chile') ||
     url.includes('sheet=Colombia') ||
     url.includes('sheet=Comoros') ||
