@@ -49,9 +49,13 @@ function tryServeStatic(req, res, pathname) {
   if (safePath.length > 1 && safePath.endsWith('/')) safePath = safePath.slice(0, -1);
 
   // Mimic Vercel `cleanUrls` + redirects for the main entry routes.
-  const routeToHome = new Set(['/home', '/dashboard', '/app', '/app.html']);
-  if (routeToHome.has(safePath)) {
-    return serveFile(res, path.join(ROOT, '/home.html'));
+  // The home app now lives at `/` (index.html); legacy entry points 301 there.
+  const redirectToRoot = new Set(['/home', '/home.html', '/dashboard', '/dashboard.html', '/app', '/app.html']);
+  if (redirectToRoot.has(safePath)) {
+    const search = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+    res.writeHead(301, { Location: '/' + search });
+    res.end();
+    return true;
   }
   if (safePath === '/api') {
     return serveFile(res, path.join(ROOT, '/api.html'));
@@ -207,5 +211,5 @@ server.listen(PORT, '127.0.0.1', () => {
   // eslint-disable-next-line no-console
   console.log(`Local PetrolPrice dev server listening: http://localhost:${PORT}`);
   // eslint-disable-next-line no-console
-  console.log('Open http://localhost:' + PORT + '/home (not /home.html on a static server)');
+  console.log('Open http://localhost:' + PORT + '/ (the home app; /home 301s here)');
 });

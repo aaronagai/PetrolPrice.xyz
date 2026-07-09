@@ -2889,6 +2889,7 @@
         color: var(--text);
       }
     }
+    .app-home-sr-title,
     .app-home-detail-sheet-sr-title{
       position: absolute;
       width: 1px;

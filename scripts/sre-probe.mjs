@@ -22,7 +22,7 @@ async function timed(url, init) {
 
 async function main() {
   const endpoints = [
-    { url: `${base}/home` },
+    { url: `${base}/` },
     { url: `${base}/api/home-bundle`, init: { method: 'HEAD' } },
     { url: `${base}/api/dashboard-bundle`, init: { method: 'HEAD' } },
     { url: `${base}/api/v1/countries` },

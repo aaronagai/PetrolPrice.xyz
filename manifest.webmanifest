@@ -1,11 +1,11 @@
 {
-  "id": "/home",
+  "id": "/",
   "name": "PetrolPrice",
   "short_name": "PetrolPrice",
   "description": "Live fuel prices and regional insights",
   "lang": "en",
   "dir": "ltr",
-  "start_url": "/home",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

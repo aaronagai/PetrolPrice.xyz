@@ -199,7 +199,7 @@ function initAppNavMenu() {
         if (typeof window.__appOpenSettingsSheet === 'function') {
           window.__appOpenSettingsSheet();
         } else {
-          window.location.href = '/home?settings=1';
+          window.location.href = '/?settings=1';
         }
       });
     });

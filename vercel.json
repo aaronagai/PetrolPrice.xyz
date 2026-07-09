@@ -8,13 +8,14 @@
     { "source": "/faq.html", "destination": "/faq", "permanent": true },
     { "source": "/privacy.html", "destination": "/privacy", "permanent": true },
     { "source": "/terms.html", "destination": "/terms", "permanent": true },
-    { "source": "/dashboard", "destination": "/home", "permanent": true },
-    { "source": "/dashboard.html", "destination": "/home", "permanent": true },
-    { "source": "/app", "destination": "/home", "permanent": true },
-    { "source": "/app.html", "destination": "/home", "permanent": true }
+    { "source": "/home", "destination": "/", "permanent": true },
+    { "source": "/home.html", "destination": "/", "permanent": true },
+    { "source": "/dashboard", "destination": "/", "permanent": true },
+    { "source": "/dashboard.html", "destination": "/", "permanent": true },
+    { "source": "/app", "destination": "/", "permanent": true },
+    { "source": "/app.html", "destination": "/", "permanent": true }
   ],
   "rewrites": [
-    { "source": "/home", "destination": "/home.html" },
     { "source": "/api/dashboard-bundle", "destination": "/api/home-bundle" },
     { "source": "/api", "destination": "/api.html" }
   ],
@@ -34,7 +35,7 @@
       ]
     },
     {
-      "source": "/(home|api|compare)",
+      "source": "/(api|compare)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
         { "key": "Vary", "value": "Accept-Encoding" }
