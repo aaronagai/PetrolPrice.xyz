@@ -1,7 +1,8 @@
-/* Shared constants — loaded by index.html, home.html */
+/* Shared constants — loaded by app.html (dashboard) */
 
 /**
- * Primary product UI is `home.html` (`/home`). `/dashboard` and `/app` redirect there for old bookmarks.
+ * Product URLs — marketing on petrolprice.xyz; live dashboard on app.petrolprice.xyz.
+ * See vercel.json host-based rewrites for `/` routing.
  */
 
 /**

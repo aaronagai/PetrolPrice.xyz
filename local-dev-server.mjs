@@ -42,21 +42,51 @@ function serveFile(res, filePath) {
   }
 }
 
+function resolveDevHost(req) {
+  const raw = (req.headers.host || '').split(':')[0].toLowerCase();
+  if (process.env.PPX_DEV_HOST === 'app') return 'app';
+  if (raw === 'app.petrolprice.xyz' || raw === 'app.localhost') return 'app';
+  return 'marketing';
+}
+
 function tryServeStatic(req, res, pathname) {
   let safePath = decodeURIComponent(pathname);
 
   // Normalize trailing slashes (except for `/`).
   if (safePath.length > 1 && safePath.endsWith('/')) safePath = safePath.slice(0, -1);
 
-  // Mimic Vercel `cleanUrls` + redirects for the main entry routes.
-  // The home app now lives at `/` (index.html); legacy entry points 301 there.
-  const redirectToRoot = new Set(['/home', '/home.html', '/dashboard', '/dashboard.html', '/app', '/app.html']);
-  if (redirectToRoot.has(safePath)) {
+  const devHost = resolveDevHost(req);
+  const isAppHost = devHost === 'app';
+  const legacyDashboardPaths = new Set([
+    '/home',
+    '/home.html',
+    '/dashboard',
+    '/dashboard.html',
+    '/app',
+    '/app.html',
+  ]);
+
+  if (legacyDashboardPaths.has(safePath)) {
     const search = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
-    res.writeHead(301, { Location: '/' + search });
+    if (isAppHost) {
+      res.writeHead(301, { Location: '/' + search });
+      res.end();
+      return true;
+    }
+    const rawHost = (req.headers.host || '').split(':')[0].toLowerCase();
+    if (rawHost === 'localhost' || rawHost === '127.0.0.1') {
+      return serveFile(res, path.join(ROOT, 'app.html'));
+    }
+    res.writeHead(301, { Location: 'https://app.petrolprice.xyz/' + search });
     res.end();
     return true;
   }
+
+  if (safePath === '/') {
+    const rootFile = isAppHost ? 'app.html' : 'landing.html';
+    return serveFile(res, path.join(ROOT, rootFile));
+  }
+
   if (safePath === '/api') {
     return serveFile(res, path.join(ROOT, '/api.html'));
   }
@@ -211,5 +241,5 @@ server.listen(PORT, '127.0.0.1', () => {
   // eslint-disable-next-line no-console
   console.log(`Local PetrolPrice dev server listening: http://localhost:${PORT}`);
   // eslint-disable-next-line no-console
-  console.log('Open http://localhost:' + PORT + '/ (the home app; /home 301s here)');
+  console.log('Marketing: http://localhost:' + PORT + '/  |  App: Host app.localhost or PPX_DEV_HOST=app npm run dev');
 });

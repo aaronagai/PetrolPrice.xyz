@@ -8,16 +8,127 @@
     { "source": "/faq.html", "destination": "/faq", "permanent": true },
     { "source": "/privacy.html", "destination": "/privacy", "permanent": true },
     { "source": "/terms.html", "destination": "/terms", "permanent": true },
-    { "source": "/home", "destination": "/", "permanent": true },
-    { "source": "/home.html", "destination": "/", "permanent": true },
-    { "source": "/dashboard", "destination": "/", "permanent": true },
-    { "source": "/dashboard.html", "destination": "/", "permanent": true },
-    { "source": "/app", "destination": "/", "permanent": true },
-    { "source": "/app.html", "destination": "/", "permanent": true }
+    {
+      "source": "/home",
+      "destination": "https://app.petrolprice.xyz/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "petrolprice.xyz" }]
+    },
+    {
+      "source": "/home",
+      "destination": "https://app.petrolprice.xyz/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "www.petrolprice.xyz" }]
+    },
+    {
+      "source": "/home.html",
+      "destination": "https://app.petrolprice.xyz/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "petrolprice.xyz" }]
+    },
+    {
+      "source": "/home.html",
+      "destination": "https://app.petrolprice.xyz/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "www.petrolprice.xyz" }]
+    },
+    {
+      "source": "/dashboard",
+      "destination": "https://app.petrolprice.xyz/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "petrolprice.xyz" }]
+    },
+    {
+      "source": "/dashboard",
+      "destination": "https://app.petrolprice.xyz/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "www.petrolprice.xyz" }]
+    },
+    {
+      "source": "/dashboard.html",
+      "destination": "https://app.petrolprice.xyz/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "petrolprice.xyz" }]
+    },
+    {
+      "source": "/dashboard.html",
+      "destination": "https://app.petrolprice.xyz/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "www.petrolprice.xyz" }]
+    },
+    {
+      "source": "/app",
+      "destination": "https://app.petrolprice.xyz/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "petrolprice.xyz" }]
+    },
+    {
+      "source": "/app",
+      "destination": "https://app.petrolprice.xyz/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "www.petrolprice.xyz" }]
+    },
+    {
+      "source": "/app.html",
+      "destination": "https://app.petrolprice.xyz/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "petrolprice.xyz" }]
+    },
+    {
+      "source": "/app.html",
+      "destination": "https://app.petrolprice.xyz/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "www.petrolprice.xyz" }]
+    },
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }]
+    },
+    {
+      "source": "/home.html",
+      "destination": "/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }]
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }]
+    },
+    {
+      "source": "/dashboard.html",
+      "destination": "/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }]
+    },
+    {
+      "source": "/app",
+      "destination": "/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }]
+    },
+    {
+      "source": "/app.html",
+      "destination": "/",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }]
+    }
   ],
   "rewrites": [
     { "source": "/api/dashboard-bundle", "destination": "/api/home-bundle" },
-    { "source": "/api", "destination": "/api.html" }
+    { "source": "/api", "destination": "/api.html" },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }],
+      "destination": "/app"
+    },
+    {
+      "source": "/",
+      "destination": "/landing"
+    }
   ],
   "headers": [
     {
