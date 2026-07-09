@@ -22,7 +22,7 @@ Everything below was verified against the live site and the live `/api/home-bund
 |---|---|---|
 | No page exists for any market | `/fuel-prices/*` doesn't exist; no client routing in `home.html` | **Critical** |
 | `/home` raw HTML contains zero market names and zero prices | `curl` returns 67KB of chrome; all data injected by JS from `/api/home-bundle` | **Critical** |
-| `home.html` has no `<h1>` | Confirmed: 0 `<h1>`, first heading is `<h2>Highlights</h2>` | High |
+| Homepage has no `<h1>` | Confirmed: 0 `<h1>`, first heading is `<h2>Highlights</h2>`. **Won't fix on home** — see Phase 0 item 4 | Low |
 | Canonical tags point at a URL that redirects | `home.html:48` → `www.petrolprice.xyz/home`; `index.html:8` → `www.petrolprice.xyz/`; `www` 301s to apex | High |
 | `sitemap.xml` lists a redirecting URL as its top entry | `https://www.petrolprice.xyz/home`, priority 1.0 → 301 | High |
 | `/` is an empty meta-refresh shim returning 200 | `index.html` = `<meta http-equiv="refresh">` + `location.replace('/home')` | High |
@@ -267,10 +267,18 @@ Cheap, unblocks everything, and some of it is actively costing us today.
    Serve the live app at `/` · `301 /home → /` in `vercel.json` · canonical on `/` points to
    itself · delete the meta-refresh shim.
 
-4. **Give the homepage an `<h1>`.**
-   *"Live petrol and diesel prices in 196 markets"* — note **markets**, not *countries*. Hong
-   Kong, Macau and Taiwan are in the list. The current copy says "192 countries", which is wrong
-   twice over.
+4. ~~**Give the homepage an `<h1>`.**~~ **Dropped, deliberately (2026-07-09).**
+   Tried and reverted in `9187dbd`. The rule that hid it lived in the async-loaded `app.min.css`,
+   so the heading painted as visible text until the stylesheet landed — a real flash on every
+   cold load. It *could* be fixed by moving the rule into the critical inline CSS, but we chose
+   not to: the homepage will never rank for `petrol price {market}` anyway, so a hidden heading
+   buys almost no search value, and DESIGN.md calls for no visible page title on home.
+   **The `<h1>`s that matter are on the market pages, where they are visible and natural.**
+   *Accepted cost:* the home document outline starts at `<h2>Highlights`, so screen readers get
+   no top-level page title. Revisit only as an accessibility fix, not as an SEO one.
+
+   The title and meta description still carry the real correction: **markets**, not *countries*
+   (Hong Kong, Macau and Taiwan are in the list), and **196**, not the old "192 countries".
 
 5. **Rewrite `sitemap.xml`.**
    Drop the `www` entry. Drop `priority` and `changefreq` (Google ignores both). Add real
@@ -282,7 +290,7 @@ Cheap, unblocks everything, and some of it is actively costing us today.
 
 7. **Compress `og-image.png`** from 1.0 MB to under 150 KB. Ship as JPEG.
 
-**Done when:** GSC verified, one canonical host everywhere, `/` serves the app with an `<h1>`,
+**Done when:** GSC verified, one canonical host everywhere, `/` serves the app,
 sitemap has no redirecting URLs.
 
 ---
@@ -443,22 +451,32 @@ snapshot fallback and the fail-the-build threshold.
 
 ## What I'd do first, concretely
 
-1. ~~Phase 0: canonical host, `/` as homepage, `<h1>`, sitemap, JSON-LD, og-image~~ —
-   **shipped 2026-07-09 (`0470e81`)**
-2. **Verify Search Console** — everything downstream depends on it. It is also the only way to
-   prioritise 196 markets by real demand instead of guessing, and the only way to request a
-   recrawl (Google still serves our pre-`0470e81` title)
-3. Fix the 4 data bugs (2 duplicate pairs, Somalia decimal, Israel's single grade)
-4. Fix the 4 markets missing from `/api/v1/prices` — **Cabo Verde, Côte d'Ivoire, DR Congo,
-   Republic of the Congo**. The API exposes 192 of 196; these four are dropped by name mapping.
-   Exactly the slug hazard below, already live in production.
-5. Repair the 26-market stale batch — biggest single win in this document
-6. Build `scripts/build-market-pages.mjs` against Malaysia, Singapore and Israel only
+1. ~~Phase 0: canonical host, `/` as homepage, sitemap, JSON-LD, og-image~~ —
+   **shipped 2026-07-09 (`0470e81`)**; homepage `<h1>` dropped in `9187dbd`, see above
+2. ~~Fix the 4 markets missing from `/api/v1/prices`~~ — **shipped 2026-07-09 (`9187dbd`)**.
+   Cabo Verde, Côte d'Ivoire, DR Congo and Republic of the Congo added to the `COUNTRIES`
+   registry. The API now serves **196**.
+3. ~~Fix the fuel-column remap~~ — **shipped 2026-07-09 (`9187dbd`)**. The allowlist matched
+   raw-space sheet names (`sheet=Burkina Faso`) against `encodeURIComponent`-encoded URLs
+   (`Burkina%20Faso`), so 21 entries never matched. Those sheets fell through to the standard
+   map, which is skipped when a sheet has no `entry` column — leaving `regular`/`premium`
+   unmapped and **silently dropping petrol prices**. 19 markets served diesel-only in the
+   public API (South Africa, Trinidad and Tobago, Bosnia and Herzegovina, Burkina Faso, North
+   Macedonia, Sierra Leone, …). Matcher now checks both encoded and decoded forms; five missing
+   sheets added; browser copy in `assets/utils.js` kept in sync.
+   **Markets exposing petrol prices: 172 → 191 of 196. Zero regressions.**
+   *Without this, 19 country pages would have shipped with no petrol price on them.*
+4. ~~Verify Search Console~~ — **done 2026-07-09.** Domain property on `petrolprice.xyz`;
+   a second `google-site-verification` TXT sits alongside the existing Workspace token, SPF
+   intact. Submit the sitemap and Request Indexing so Google drops the pre-`0470e81` title.
+5. Fix the 4 data bugs (2 duplicate pairs, Somalia decimal, Israel's single grade)
+6. Repair the 26-market stale batch — biggest single win remaining in this document
+7. Build `scripts/build-market-pages.mjs` against Malaysia, Singapore and Israel only
    (three different schemas, one of them the separate `bundle.my` payload) and read the output
    HTML with our own eyes before generalising
-7. Ship the global-query pages — few, English, link-attracting
-8. Pilot ~20 markets in the rollout order above, wait two weeks, read the data
-9. Roll out the remaining 176
+8. Ship the global-query pages — few, English, link-attracting
+9. Pilot ~20 markets in the rollout order above, wait two weeks, read the data
+10. Roll out the remaining 176
 
 ## How we'll know it worked
 
