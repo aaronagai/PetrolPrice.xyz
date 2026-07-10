@@ -43,7 +43,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/shared.css?v=269" />
-  <link rel="stylesheet" href="/assets/landing.css?v=28" />
+  <link rel="stylesheet" href="/assets/landing.css?v=34" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -124,7 +124,14 @@
             <li><a href="/investors/">Investors</a></li>
           </ul>
         </details>
-        <a class="ldg-header-cta" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span class="cta-arrow" aria-hidden="true">›</span></a>
+        <a class="ldg-header-cta ldg-header-cta--desktop" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span class="cta-arrow" aria-hidden="true">›</span></a>
+        <a class="ldg-header-cta ldg-header-cta--menu" data-app-path="/" href="https://app.petrolprice.xyz/" aria-label="Open app">
+          <span class="ldg-hamburger" aria-hidden="true">
+            <span class="ldg-hamburger-line"></span>
+            <span class="ldg-hamburger-line"></span>
+            <span class="ldg-hamburger-line"></span>
+          </span>
+        </a>
       </div>
     </div>
   </header>
@@ -165,7 +172,10 @@
                 <span class="ldg-backed-matrix" aria-hidden="true"></span>
                 <span class="ldg-backed-text">
                   <span class="ldg-backed-line">Backed by @balajis</span>
-                  <span class="ldg-backed-line ldg-backed-line--sub">Pre-seed led by Balaji Srinivasan.</span>
+                  <svg class="ldg-backed-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 17L17 7"></path>
+                    <path d="M7 7h10v10"></path>
+                  </svg>
                 </span>
               </a>
             </div>
@@ -175,6 +185,7 @@
               <p class="ldg-hero-lede">
                 We make fuel pricing transparent across the globe, right at your fingertips.
               </p>
+              <a class="ldg-header-cta ldg-hero-cta" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span class="cta-arrow" aria-hidden="true">›</span></a>
             </div>
             <div class="ldg-featured">
               <p class="ldg-featured-kicker">Featured</p>

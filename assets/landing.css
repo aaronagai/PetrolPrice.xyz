@@ -71,9 +71,7 @@ body.ldg-mistral > header .logo-block {
 }
 
 body.ldg-mistral > header .logo-block-lockup-row {
-  padding-right: clamp(12px, 2vw, 24px);
-  border-right: 1px solid var(--ldg-grid);
-  margin-right: clamp(12px, 2vw, 24px);
+  margin-right: clamp(8px, 1.5vw, 16px);
 }
 
 .ldg-header-nav {
@@ -214,6 +212,37 @@ body.ldg-mistral > header .logo-block-lockup-row {
 
 .ldg-header-cta:hover .cta-arrow {
   transform: translateX(2px);
+}
+
+/* Header menu icon — mobile only; desktop uses text CTA */
+.ldg-header-cta--menu {
+  display: none;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--ldg-text);
+}
+
+.ldg-header-cta--menu:hover {
+  opacity: 0.65;
+}
+
+.ldg-hamburger {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 18px;
+}
+
+.ldg-hamburger-line {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
 }
 
 /* ---------------------------------------------------------------------------
@@ -512,13 +541,15 @@ html.ldg-js .ldg-hero-title-char.is-in {
 
 .ldg-backed-text {
   display: flex;
-  flex-direction: column;
-  gap: 1px;
+  align-items: center;
+  gap: 5px;
   min-width: 0;
 }
 
 .ldg-backed-line {
   display: block;
+  flex: 1;
+  min-width: 0;
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -527,14 +558,13 @@ html.ldg-js .ldg-hero-title-char.is-in {
   text-overflow: ellipsis;
 }
 
-.ldg-backed-line--sub {
-  font-size: 0.6875rem;
-  font-weight: 400;
+.ldg-backed-icon {
+  flex-shrink: 0;
   color: rgba(255, 255, 255, 0.52);
 }
 
-.ldg-backed:hover .ldg-backed-line--sub {
-  color: rgba(255, 255, 255, 0.7);
+.ldg-backed:hover .ldg-backed-icon {
+  color: rgba(255, 255, 255, 0.72);
 }
 
 /* Right aside — two stacked grid cells: lede over featured card */
@@ -562,6 +592,11 @@ html.ldg-js .ldg-hero-title-char.is-in {
   color: var(--ldg-text);
   letter-spacing: -0.02em;
   max-width: 26ch;
+}
+
+/* Hero CTA — mobile only; header copy stays on desktop */
+.ldg-hero-cta {
+  display: none;
 }
 
 .ldg-featured {
@@ -732,6 +767,14 @@ body.ldg-mistral .site-footer .footer-brand.site-wordmark {
     backdrop-filter: none;
   }
 
+  .ldg-header-cta--desktop {
+    display: none;
+  }
+
+  .ldg-header-cta--menu {
+    display: inline-flex;
+  }
+
   .ldg-panel-hero {
     min-height: 100dvh;
     overflow: hidden;
@@ -796,6 +839,9 @@ body.ldg-mistral .site-footer .footer-brand.site-wordmark {
     grid-row: 2;
     grid-column: 1;
     z-index: 2;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 1.25rem);
     justify-content: center;
     text-align: center;
     padding: 0
@@ -811,6 +857,10 @@ body.ldg-mistral .site-footer .footer-brand.site-wordmark {
     text-shadow: 0 1px 14px rgba(0, 0, 0, 0.48);
     max-width: none;
     text-align: center;
+  }
+
+  .ldg-hero-cta {
+    display: inline-flex;
   }
 
   .ldg-featured {
@@ -833,10 +883,5 @@ body.ldg-mistral .site-footer .footer-brand.site-wordmark {
 
   .ldg-backed-line {
     font-size: 0.6875rem;
-    white-space: normal;
-  }
-
-  .ldg-backed-line--sub {
-    font-size: 0.625rem;
   }
 }
