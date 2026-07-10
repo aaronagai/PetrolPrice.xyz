@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="ldg-mistral">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,17 +20,17 @@
     })();
   </script>
   <title>Live fuel prices across 196 markets | PetrolPrice.xyz</title>
-  <meta name="description" content="PetrolPrice.xyz tracks live petrol and diesel prices worldwide — official data, border compare tools, and a free API. Open the dashboard for today's numbers." />
+  <meta name="description" content="PetrolPrice.xyz tracks live petrol and diesel prices worldwide — official data and border compare tools. Open the dashboard for today's numbers." />
   <link rel="canonical" href="https://petrolprice.xyz/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://petrolprice.xyz/" />
   <meta property="og:title" content="Live fuel prices — PetrolPrice.xyz" />
-  <meta property="og:description" content="Official petrol and diesel prices across 196 markets. Compare, explore, and build on open data." />
+  <meta property="og:description" content="Official petrol and diesel prices across 196 markets. Compare and explore live fuel data." />
   <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.jpg?v=3" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Live fuel prices — PetrolPrice.xyz" />
-  <meta name="twitter:description" content="Official petrol and diesel prices across 196 markets. Compare, explore, and build on open data." />
+  <meta name="twitter:description" content="Official petrol and diesel prices across 196 markets. Compare and explore live fuel data." />
   <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.jpg?v=3" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,7 +44,42 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/shared.css?v=269" />
-  <link rel="stylesheet" href="/assets/landing.css?v=5" />
+  <link rel="stylesheet" href="/assets/landing.css?v=8" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://petrolprice.xyz/#organization",
+        "name": "petrolprice.xyz",
+        "url": "https://petrolprice.xyz/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://petrolprice.xyz/assets/logo.svg"
+        },
+        "sameAs": ["https://x.com/petrolprice_xyz"]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://petrolprice.xyz/#website",
+        "url": "https://petrolprice.xyz/",
+        "name": "petrolprice.xyz",
+        "description": "Live petrol and diesel prices across 196 markets, from official and open data sources.",
+        "publisher": { "@id": "https://petrolprice.xyz/#organization" }
+      },
+      {
+        "@type": "Dataset",
+        "name": "Global retail petrol and diesel prices",
+        "description": "Daily retail petrol and diesel prices for 196 countries and territories, in local currency, compiled from official government and open data publications.",
+        "url": "https://petrolprice.xyz/fuel-prices",
+        "isAccessibleForFree": true,
+        "creator": { "@id": "https://petrolprice.xyz/#organization" },
+        "spatialCoverage": { "@type": "Place", "name": "Worldwide" }
+      }
+    ]
+  }
+  </script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -64,7 +99,7 @@
     }, { once: true });
   </script>
 </head>
-<body>
+<body class="ldg-mistral">
   <header>
     <div class="logo-block">
       <div class="logo-block-lockup-row">
@@ -73,467 +108,306 @@
           <span>petrolprice.xyz</span>
         </a>
       </div>
-      <a class="landing-header-cta" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span class="cta-arrow" aria-hidden="true">→</span></a>
+      <nav aria-label="Primary">
+        <ul class="ldg-header-nav">
+          <li><a href="#ldg-panel-products">Products</a></li>
+          <li><a href="#ldg-panel-live">Solutions</a></li>
+          <li><a data-app-path="/compare" href="https://app.petrolprice.xyz/compare">Compare</a></li>
+          <li><a href="/fuel-prices/">Markets</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="ldg-header-actions">
+        <details class="ldg-learn-more">
+          <summary>Learn more</summary>
+          <ul>
+            <li><a href="#ldg-panel-coverage">Coverage</a></li>
+            <li><a href="/fuel-prices/">All markets</a></li>
+            <li><a href="/investors/">Investors</a></li>
+          </ul>
+        </details>
+        <a class="ldg-header-cta" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span class="cta-arrow" aria-hidden="true">›</span></a>
+      </div>
     </div>
   </header>
 
-  <div class="landing-ticker" aria-label="Petrol price per litre, selected markets">
-    <span class="landing-ticker-badge"><i class="landing-live-dot" aria-hidden="true"></i>Live</span>
-    <div class="landing-ticker-viewport">
-      <div class="landing-ticker-track">
-        <ul class="landing-ticker-list" id="landing-ticker-a">
-          <li><span class="tk-cc">MY</span><span class="tk-val">3.37</span><span class="tk-cur">MYR</span></li>
-          <li><span class="tk-cc">SG</span><span class="tk-val">3.37</span><span class="tk-cur">SGD</span></li>
-          <li><span class="tk-cc">TH</span><span class="tk-val">46.99</span><span class="tk-cur">THB</span></li>
-          <li><span class="tk-cc">JP</span><span class="tk-val">169.8</span><span class="tk-cur">JPY</span></li>
-          <li><span class="tk-cc">KR</span><span class="tk-val">1,952</span><span class="tk-cur">KRW</span></li>
-          <li><span class="tk-cc">IN</span><span class="tk-val">108.7</span><span class="tk-cur">INR</span></li>
-          <li><span class="tk-cc">AE</span><span class="tk-val">3.29</span><span class="tk-cur">AED</span></li>
-          <li><span class="tk-cc">TR</span><span class="tk-val">62.84</span><span class="tk-cur">TRY</span></li>
-          <li><span class="tk-cc">DE</span><span class="tk-val">2.06</span><span class="tk-cur">EUR</span></li>
-          <li><span class="tk-cc">FR</span><span class="tk-val">1.92</span><span class="tk-cur">EUR</span></li>
-          <li><span class="tk-cc">GB</span><span class="tk-val">1.50</span><span class="tk-cur">GBP</span></li>
-          <li><span class="tk-cc">ES</span><span class="tk-val">1.52</span><span class="tk-cur">EUR</span></li>
-          <li><span class="tk-cc">IT</span><span class="tk-val">1.81</span><span class="tk-cur">EUR</span></li>
-          <li><span class="tk-cc">NO</span><span class="tk-val">20.93</span><span class="tk-cur">NOK</span></li>
-          <li><span class="tk-cc">US</span><span class="tk-val">1.01</span><span class="tk-cur">USD</span></li>
-          <li><span class="tk-cc">CA</span><span class="tk-val">1.62</span><span class="tk-cur">CAD</span></li>
-          <li><span class="tk-cc">MX</span><span class="tk-val">33.85</span><span class="tk-cur">MXN</span></li>
-          <li><span class="tk-cc">BR</span><span class="tk-val">6.61</span><span class="tk-cur">BRL</span></li>
-          <li><span class="tk-cc">AU</span><span class="tk-val">1.73</span><span class="tk-cur">AUD</span></li>
-          <li><span class="tk-cc">ZA</span><span class="tk-val">25.67</span><span class="tk-cur">ZAR</span></li>
-        </ul>
-        <ul class="landing-ticker-list" id="landing-ticker-b" aria-hidden="true">
-          <li><span class="tk-cc">MY</span><span class="tk-val">3.37</span><span class="tk-cur">MYR</span></li>
-          <li><span class="tk-cc">SG</span><span class="tk-val">3.37</span><span class="tk-cur">SGD</span></li>
-          <li><span class="tk-cc">TH</span><span class="tk-val">46.99</span><span class="tk-cur">THB</span></li>
-          <li><span class="tk-cc">JP</span><span class="tk-val">169.8</span><span class="tk-cur">JPY</span></li>
-          <li><span class="tk-cc">KR</span><span class="tk-val">1,952</span><span class="tk-cur">KRW</span></li>
-          <li><span class="tk-cc">IN</span><span class="tk-val">108.7</span><span class="tk-cur">INR</span></li>
-          <li><span class="tk-cc">AE</span><span class="tk-val">3.29</span><span class="tk-cur">AED</span></li>
-          <li><span class="tk-cc">TR</span><span class="tk-val">62.84</span><span class="tk-cur">TRY</span></li>
-          <li><span class="tk-cc">DE</span><span class="tk-val">2.06</span><span class="tk-cur">EUR</span></li>
-          <li><span class="tk-cc">FR</span><span class="tk-val">1.92</span><span class="tk-cur">EUR</span></li>
-          <li><span class="tk-cc">GB</span><span class="tk-val">1.50</span><span class="tk-cur">GBP</span></li>
-          <li><span class="tk-cc">ES</span><span class="tk-val">1.52</span><span class="tk-cur">EUR</span></li>
-          <li><span class="tk-cc">IT</span><span class="tk-val">1.81</span><span class="tk-cur">EUR</span></li>
-          <li><span class="tk-cc">NO</span><span class="tk-val">20.93</span><span class="tk-cur">NOK</span></li>
-          <li><span class="tk-cc">US</span><span class="tk-val">1.01</span><span class="tk-cur">USD</span></li>
-          <li><span class="tk-cc">CA</span><span class="tk-val">1.62</span><span class="tk-cur">CAD</span></li>
-          <li><span class="tk-cc">MX</span><span class="tk-val">33.85</span><span class="tk-cur">MXN</span></li>
-          <li><span class="tk-cc">BR</span><span class="tk-val">6.61</span><span class="tk-cur">BRL</span></li>
-          <li><span class="tk-cc">AU</span><span class="tk-val">1.73</span><span class="tk-cur">AUD</span></li>
-          <li><span class="tk-cc">ZA</span><span class="tk-val">25.67</span><span class="tk-cur">ZAR</span></li>
+  <div class="ldg-scroll" id="ldg-scroll">
+    <section class="ldg-panel ldg-panel-hero is-active" id="ldg-panel-hero" data-panel aria-labelledby="landing-title">
+      <div class="ldg-panel-inner">
+        <div class="ldg-hero-layout">
+          <div class="ldg-hero-main" data-panel-content>
+            <div class="ldg-hero-title-wrap">
+              <h1 class="ldg-hero-title" id="landing-title">Energy markets shouldn’t be messy.</h1>
+            </div>
+            <div class="ldg-pixel-wrap" aria-hidden="true">
+              <canvas id="ldg-pixel-canvas" role="presentation"></canvas>
+              <span class="ldg-pixel-bar" aria-hidden="true"></span>
+              <span class="ldg-pixel-tag ldg-pixel-tag--tr">In your hands</span>
+            </div>
+          </div>
+          <aside class="ldg-hero-aside" data-panel-content>
+            <div class="ldg-aside-lede">
+              <p class="ldg-hero-lede">
+                We make fuel pricing transparent across the globe, right at your fingertips.
+              </p>
+            </div>
+            <div class="ldg-scroll-hint" aria-hidden="true">
+              <span>↓</span><span>↓</span><span>↓</span>
+            </div>
+            <div class="ldg-featured">
+              <p class="ldg-featured-kicker">The AI scraping live prices while our engineers are asleep…</p>
+              <div class="ldg-featured-card">
+                <div class="ldg-featured-track" id="ldg-featured-track">
+                  <a class="ldg-featured-slide" href="/about/">
+                    <span class="ldg-featured-thumb" aria-hidden="true">
+                      <svg viewBox="0 0 32 32" width="32" height="32" role="presentation">
+                        <rect width="32" height="32" fill="#f4f3f0"/>
+                        <rect x="10" y="6" width="12" height="8" fill="#0f0f0f"/>
+                        <rect x="12" y="8" width="2" height="2" fill="#ff6a00"/>
+                        <rect x="18" y="8" width="2" height="2" fill="#ff6a00"/>
+                        <rect x="8" y="14" width="16" height="10" fill="#0f0f0f"/>
+                        <rect x="6" y="16" width="2" height="6" fill="#0f0f0f"/>
+                        <rect x="24" y="16" width="2" height="6" fill="#0f0f0f"/>
+                        <rect x="11" y="24" width="4" height="4" fill="#0f0f0f"/>
+                        <rect x="17" y="24" width="4" height="4" fill="#0f0f0f"/>
+                      </svg>
+                    </span>
+                    <span class="ldg-featured-slide-title">Meet Nigel</span>
+                  </a>
+                  <a class="ldg-featured-slide" data-app-path="/compare" href="https://app.petrolprice.xyz/compare" hidden>
+                    <span class="ldg-featured-thumb" aria-hidden="true">
+                      <svg viewBox="0 0 32 32" width="32" height="32" role="presentation">
+                        <rect width="32" height="32" fill="#f4f3f0"/>
+                        <text x="16" y="20" text-anchor="middle" font-family="DM Mono, monospace" font-size="10" fill="#0f0f0f">SG⇄MY</text>
+                      </svg>
+                    </span>
+                    <span class="ldg-featured-slide-title">Border compare</span>
+                  </a>
+                  <a class="ldg-featured-slide" href="/fuel-prices/" hidden>
+                    <span class="ldg-featured-thumb" aria-hidden="true">
+                      <svg viewBox="0 0 32 32" width="32" height="32" role="presentation">
+                        <rect width="32" height="32" fill="#f4f3f0"/>
+                        <text x="16" y="20" text-anchor="middle" font-family="DM Mono, monospace" font-size="9" fill="#0f0f0f">196</text>
+                      </svg>
+                    </span>
+                    <span class="ldg-featured-slide-title">Browse all markets</span>
+                  </a>
+                </div>
+                <div class="ldg-featured-nav">
+                  <button type="button" id="ldg-featured-prev" aria-label="Previous featured item">↑</button>
+                  <button type="button" id="ldg-featured-next" aria-label="Next featured item">↓</button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="ldg-panel ldg-panel-products" id="ldg-panel-products" data-panel aria-labelledby="landing-features-title">
+      <div class="ldg-panel-inner">
+        <header class="ldg-suite-head" data-panel-content>
+          <h2 class="ldg-suite-title" id="landing-features-title">Do it all with petrolprice.</h2>
+        </header>
+        <ul class="ldg-product-list">
+          <li class="ldg-product" data-panel-content>
+            <div class="ldg-product-copy">
+              <h3>Live dashboard</h3>
+              <p>Filter by country and fuel type, sort by price or monthly change, and drill into history charts.</p>
+              <ul class="ldg-product-bullets">
+                <li>196 markets on one board</li>
+                <li>History charts per country</li>
+                <li>Near-you highlights by geo</li>
+              </ul>
+              <a class="ldg-discover" data-app-path="/" href="https://app.petrolprice.xyz/">Discover the board →</a>
+            </div>
+            <div class="ldg-product-visual" aria-hidden="true">
+              <ul class="ldg-mini-board">
+                <li><span>FR</span><span>France</span><span>1.92</span><span>EUR</span></li>
+                <li><span>DE</span><span>Germany</span><span>2.06</span><span>EUR</span></li>
+                <li><span>ES</span><span>Spain</span><span>1.52</span><span>EUR</span></li>
+              </ul>
+            </div>
+          </li>
+          <li class="ldg-product" data-panel-content>
+            <div class="ldg-product-copy">
+              <h3>Border compare</h3>
+              <p>See whether it pays to fill up here or across the border — tank size and fuel grade included.</p>
+              <ul class="ldg-product-bullets">
+                <li>Side-by-side spot prices</li>
+                <li>Up to 20 markets at once</li>
+                <li>Tank cost in local currency</li>
+              </ul>
+              <a class="ldg-discover" data-app-path="/compare" href="https://app.petrolprice.xyz/compare">Discover compare →</a>
+            </div>
+            <div class="ldg-product-visual" aria-hidden="true">
+              <div class="ldg-mini-compare">
+                <span>FR €1.92</span>
+                <span>⇄</span>
+                <span>ES €1.52</span>
+              </div>
+            </div>
+          </li>
         </ul>
       </div>
-    </div>
+    </section>
+
+    <section class="ldg-panel ldg-panel-live" id="ldg-panel-live" data-panel aria-label="Live prices and coverage stats">
+      <div class="ldg-panel-inner">
+        <div class="ldg-ticker-band" data-panel-content aria-label="Petrol price per litre, selected markets">
+          <span class="ldg-ticker-badge"><i class="ldg-live-dot" aria-hidden="true"></i>Live</span>
+          <div class="ldg-ticker-viewport">
+            <div class="ldg-ticker-track">
+              <ul class="ldg-ticker-list" id="landing-ticker-a">
+                <li><span class="tk-cc">MY</span><span class="tk-val">3.37</span><span class="tk-cur">MYR</span></li>
+                <li><span class="tk-cc">SG</span><span class="tk-val">3.37</span><span class="tk-cur">SGD</span></li>
+                <li><span class="tk-cc">TH</span><span class="tk-val">46.99</span><span class="tk-cur">THB</span></li>
+                <li><span class="tk-cc">JP</span><span class="tk-val">169.8</span><span class="tk-cur">JPY</span></li>
+                <li><span class="tk-cc">KR</span><span class="tk-val">1,952</span><span class="tk-cur">KRW</span></li>
+                <li><span class="tk-cc">IN</span><span class="tk-val">108.7</span><span class="tk-cur">INR</span></li>
+                <li><span class="tk-cc">AE</span><span class="tk-val">3.29</span><span class="tk-cur">AED</span></li>
+                <li><span class="tk-cc">TR</span><span class="tk-val">62.84</span><span class="tk-cur">TRY</span></li>
+                <li><span class="tk-cc">DE</span><span class="tk-val">2.06</span><span class="tk-cur">EUR</span></li>
+                <li><span class="tk-cc">FR</span><span class="tk-val">1.92</span><span class="tk-cur">EUR</span></li>
+                <li><span class="tk-cc">GB</span><span class="tk-val">1.50</span><span class="tk-cur">GBP</span></li>
+                <li><span class="tk-cc">ES</span><span class="tk-val">1.52</span><span class="tk-cur">EUR</span></li>
+                <li><span class="tk-cc">IT</span><span class="tk-val">1.81</span><span class="tk-cur">EUR</span></li>
+                <li><span class="tk-cc">NO</span><span class="tk-val">20.93</span><span class="tk-cur">NOK</span></li>
+                <li><span class="tk-cc">US</span><span class="tk-val">1.01</span><span class="tk-cur">USD</span></li>
+                <li><span class="tk-cc">CA</span><span class="tk-val">1.62</span><span class="tk-cur">CAD</span></li>
+                <li><span class="tk-cc">MX</span><span class="tk-val">33.85</span><span class="tk-cur">MXN</span></li>
+                <li><span class="tk-cc">BR</span><span class="tk-val">6.61</span><span class="tk-cur">BRL</span></li>
+                <li><span class="tk-cc">AU</span><span class="tk-val">1.73</span><span class="tk-cur">AUD</span></li>
+                <li><span class="tk-cc">ZA</span><span class="tk-val">25.67</span><span class="tk-cur">ZAR</span></li>
+              </ul>
+              <ul class="ldg-ticker-list" id="landing-ticker-b" aria-hidden="true">
+                <li><span class="tk-cc">MY</span><span class="tk-val">3.37</span><span class="tk-cur">MYR</span></li>
+                <li><span class="tk-cc">SG</span><span class="tk-val">3.37</span><span class="tk-cur">SGD</span></li>
+                <li><span class="tk-cc">TH</span><span class="tk-val">46.99</span><span class="tk-cur">THB</span></li>
+                <li><span class="tk-cc">JP</span><span class="tk-val">169.8</span><span class="tk-cur">JPY</span></li>
+                <li><span class="tk-cc">KR</span><span class="tk-val">1,952</span><span class="tk-cur">KRW</span></li>
+                <li><span class="tk-cc">IN</span><span class="tk-val">108.7</span><span class="tk-cur">INR</span></li>
+                <li><span class="tk-cc">AE</span><span class="tk-val">3.29</span><span class="tk-cur">AED</span></li>
+                <li><span class="tk-cc">TR</span><span class="tk-val">62.84</span><span class="tk-cur">TRY</span></li>
+                <li><span class="tk-cc">DE</span><span class="tk-val">2.06</span><span class="tk-cur">EUR</span></li>
+                <li><span class="tk-cc">FR</span><span class="tk-val">1.92</span><span class="tk-cur">EUR</span></li>
+                <li><span class="tk-cc">GB</span><span class="tk-val">1.50</span><span class="tk-cur">GBP</span></li>
+                <li><span class="tk-cc">ES</span><span class="tk-val">1.52</span><span class="tk-cur">EUR</span></li>
+                <li><span class="tk-cc">IT</span><span class="tk-val">1.81</span><span class="tk-cur">EUR</span></li>
+                <li><span class="tk-cc">NO</span><span class="tk-val">20.93</span><span class="tk-cur">NOK</span></li>
+                <li><span class="tk-cc">US</span><span class="tk-val">1.01</span><span class="tk-cur">USD</span></li>
+                <li><span class="tk-cc">CA</span><span class="tk-val">1.62</span><span class="tk-cur">CAD</span></li>
+                <li><span class="tk-cc">MX</span><span class="tk-val">33.85</span><span class="tk-cur">MXN</span></li>
+                <li><span class="tk-cc">BR</span><span class="tk-val">6.61</span><span class="tk-cur">BRL</span></li>
+                <li><span class="tk-cc">AU</span><span class="tk-val">1.73</span><span class="tk-cur">AUD</span></li>
+                <li><span class="tk-cc">ZA</span><span class="tk-val">25.67</span><span class="tk-cur">ZAR</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <ul class="ldg-stats-grid" data-panel-content>
+          <li class="ldg-stat">
+            <span class="ldg-stat-val">196</span>
+            <span class="ldg-stat-lbl">Markets tracked</span>
+          </li>
+          <li class="ldg-stat">
+            <span class="ldg-stat-val">45+</span>
+            <span class="ldg-stat-lbl">Live country feeds</span>
+          </li>
+          <li class="ldg-stat">
+            <span class="ldg-stat-val">24h</span>
+            <span class="ldg-stat-lbl">Refresh cadence</span>
+          </li>
+          <li class="ldg-stat">
+            <span class="ldg-stat-val">$0</span>
+            <span class="ldg-stat-lbl">Free, no sign-up</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ldg-panel ldg-panel-coverage" id="ldg-panel-coverage" data-panel aria-labelledby="landing-coverage-title">
+      <div class="ldg-panel-inner">
+        <div class="ldg-coverage-layout" data-panel-content>
+          <div>
+            <p class="ldg-section-kicker">Coverage</p>
+            <h2 class="ldg-coverage-title" id="landing-coverage-title">From Andorra to Zimbabwe</h2>
+            <p class="ldg-coverage-sub">45+ markets refresh from live feeds every day; the rest follow officially published rates.</p>
+            <ul class="ldg-pills" aria-label="Sample of tracked markets">
+              <li>AE</li><li>AR</li><li>AT</li><li>AU</li><li>BE</li><li>BR</li><li>CA</li><li>CH</li><li>CL</li><li>CN</li><li>CO</li><li>CZ</li>
+              <li>DE</li><li>DK</li><li>EG</li><li>ES</li><li>FI</li><li>FR</li><li>GB</li><li>GR</li><li>HK</li><li>ID</li><li>IE</li><li>IN</li>
+              <li>IT</li><li>JP</li><li>KE</li><li>KR</li><li>MA</li><li>MX</li><li>MY</li><li>NG</li><li>NL</li><li>NO</li><li>NZ</li><li>PH</li>
+              <li>PL</li><li>PT</li><li>SA</li><li>SE</li><li>SG</li><li>TH</li><li>TR</li><li>TW</li><li>UA</li><li>US</li><li>VN</li><li>ZA</li>
+              <li>+148 more</li>
+            </ul>
+            <ul class="ldg-country-links">
+              <li><a href="/fuel-prices/india">Petrol price in India</a></li>
+              <li><a href="/fuel-prices/malaysia">Petrol price in Malaysia</a></li>
+              <li><a href="/fuel-prices/singapore">Petrol price in Singapore</a></li>
+              <li><a href="/fuel-prices/philippines">Petrol price in Philippines</a></li>
+              <li><a href="/fuel-prices/nigeria">Petrol price in Nigeria</a></li>
+              <li><a href="/fuel-prices/pakistan">Petrol price in Pakistan</a></li>
+              <li><a href="/fuel-prices/south-africa">Petrol price in South Africa</a></li>
+              <li><a href="/fuel-prices/united-kingdom">Petrol price in United Kingdom</a></li>
+              <li><a href="/fuel-prices/australia">Petrol price in Australia</a></li>
+              <li><a href="/fuel-prices/canada">Petrol price in Canada</a></li>
+              <li><a href="/fuel-prices/kenya">Petrol price in Kenya</a></li>
+              <li><a href="/fuel-prices/ghana">Petrol price in Ghana</a></li>
+            </ul>
+          </div>
+          <pre class="ldg-globe" id="landing-globe" aria-hidden="true"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="ldg-panel ldg-panel-cta" id="ldg-panel-cta" data-panel aria-labelledby="landing-closing-title">
+      <div class="ldg-panel-inner">
+        <div class="ldg-cta-box" data-panel-content>
+          <h2 id="landing-closing-title">Own your view of fuel prices.</h2>
+          <div class="ldg-cta-row">
+            <a class="ldg-cta-primary" data-app-path="/" href="https://app.petrolprice.xyz/">Open the dashboard<span class="cta-arrow" aria-hidden="true">→</span></a>
+            <a class="ldg-cta-ghost" data-app-path="/compare" href="https://app.petrolprice.xyz/compare">Compare two countries</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ldg-panel ldg-panel-footer" id="ldg-panel-footer" data-panel>
+      <footer class="site-footer" data-panel-content>
+        <div class="footer-row footer-row-top">
+          <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+          <nav class="footer-nav-primary" aria-label="Footer">
+            <a href="/fuel-prices/">Fuel prices</a>
+            <a href="/about/">About</a>
+            <a href="/careers/">Careers</a>
+            <a href="/investors/">Investors</a>
+            <a href="/faq/">FAQ</a>
+          </nav>
+        </div>
+        <div class="footer-divider" aria-hidden="true"></div>
+        <div class="footer-row footer-row-bottom">
+          <div class="footer-legal">
+            <span class="footer-copyright">© 2026 petrolprice.xyz. <br class="footer-copyright-break" aria-hidden="true">All rights reserved.</span>
+            <span class="footer-legal-sep" aria-hidden="true">·</span>
+            <a href="/privacy/">Privacy Policy</a>
+            <span class="footer-legal-sep" aria-hidden="true">·</span>
+            <a href="/terms/">Terms of Service</a>
+          </div>
+          <div class="footer-contact">
+            <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
+            <a href="https://x.com/petrolprice_xyz" target="_blank" rel="noopener noreferrer" class="footer-social-x">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+              <span>@petrolprice_xyz</span>
+            </a>
+          </div>
+        </div>
+      </footer>
+    </section>
   </div>
 
-  <main class="landing-main">
-    <section class="landing-hero" aria-labelledby="landing-title">
-      <div class="landing-hero-copy">
-        <p class="landing-kicker anim-rise anim-d1"><i class="landing-live-dot" aria-hidden="true"></i>Official data · 196 markets</p>
-        <h1 class="landing-title anim-rise anim-d2" id="landing-title">Know what fuel costs, <span class="landing-title-dim">everywhere it matters.</span></h1>
-        <p class="landing-lede anim-rise anim-d3">
-          Petrol and diesel prices from government and open-data feeds, normalized into one board you can scan in seconds — and one API you can build on.
-        </p>
-        <div class="landing-cta-row anim-rise anim-d4">
-          <a class="landing-cta-primary" id="landing-open-app" data-app-path="/" href="https://app.petrolprice.xyz/">Open the dashboard<span class="cta-arrow" aria-hidden="true">→</span></a>
-          <a class="landing-cta-secondary" id="landing-compare" data-app-path="/compare" href="https://app.petrolprice.xyz/compare">Compare two countries</a>
-        </div>
-        <ul class="landing-trust-row anim-rise anim-d5" aria-label="Highlights">
-          <li>Free forever</li>
-          <li>No sign-up</li>
-          <li>JSON API</li>
-        </ul>
-      </div>
-
-      <div class="landing-hero-visual anim-rise anim-d6">
-        <div class="landing-hero-visual-backdrop" aria-hidden="true"></div>
-        <figure class="landing-board" aria-label="Today's petrol price per litre in selected markets">
-          <figcaption class="landing-board-head">
-            <span class="landing-board-title"><i class="landing-live-dot" aria-hidden="true"></i>Live board</span>
-            <span class="landing-board-unit">Petrol · per litre</span>
-          </figcaption>
-          <ul class="landing-board-rows">
-            <li class="landing-board-row" data-board="SG">
-              <span class="lb-cc">SG</span>
-              <span class="lb-name">Singapore</span>
-              <svg class="lb-spark" viewBox="0 0 64 20" aria-hidden="true"><polyline points="0,12 8,11 16,13 24,10 32,11 40,9 48,10 56,8 64,9" /></svg>
-              <span class="lb-price">3.37</span>
-              <span class="lb-cur">SGD</span>
-            </li>
-            <li class="landing-board-row landing-board-row-active" data-board="MY">
-              <span class="lb-cc">MY</span>
-              <span class="lb-name">Malaysia</span>
-              <svg class="lb-spark" viewBox="0 0 64 20" aria-hidden="true"><polyline points="0,10 16,10 32,10 44,10 54,11 64,11" /></svg>
-              <span class="lb-price">3.37</span>
-              <span class="lb-cur">MYR</span>
-            </li>
-            <li class="landing-board-row" data-board="JP">
-              <span class="lb-cc">JP</span>
-              <span class="lb-name">Japan</span>
-              <svg class="lb-spark" viewBox="0 0 64 20" aria-hidden="true"><polyline points="0,14 8,13 16,13 24,12 32,10 40,11 48,9 56,9 64,8" /></svg>
-              <span class="lb-price">169.8</span>
-              <span class="lb-cur">JPY</span>
-            </li>
-            <li class="landing-board-row" data-board="DE">
-              <span class="lb-cc">DE</span>
-              <span class="lb-name">Germany</span>
-              <svg class="lb-spark" viewBox="0 0 64 20" aria-hidden="true"><polyline points="0,8 8,10 16,9 24,12 32,11 40,13 48,12 56,14 64,13" /></svg>
-              <span class="lb-price">2.06</span>
-              <span class="lb-cur">EUR</span>
-            </li>
-            <li class="landing-board-row" data-board="GB">
-              <span class="lb-cc">GB</span>
-              <span class="lb-name">United Kingdom</span>
-              <svg class="lb-spark" viewBox="0 0 64 20" aria-hidden="true"><polyline points="0,11 8,11 16,12 24,12 32,13 40,12 48,14 56,13 64,14" /></svg>
-              <span class="lb-price">1.50</span>
-              <span class="lb-cur">GBP</span>
-            </li>
-            <li class="landing-board-row" data-board="US">
-              <span class="lb-cc">US</span>
-              <span class="lb-name">United States</span>
-              <svg class="lb-spark" viewBox="0 0 64 20" aria-hidden="true"><polyline points="0,9 8,10 16,12 24,11 32,13 40,14 48,13 56,15 64,14" /></svg>
-              <span class="lb-price">1.01</span>
-              <span class="lb-cur">USD</span>
-            </li>
-          </ul>
-          <div class="landing-board-foot">
-            <span id="landing-board-updated">Updated 2026-07-09</span>
-            <span>196 markets</span>
-          </div>
-        </figure>
-        <div class="landing-compare-chip" aria-hidden="true">
-          <span class="chip-kicker">Border compare</span>
-          <span class="chip-line"><i class="chip-dot"></i>SG → MY <b>save ~70%</b></span>
-        </div>
-      </div>
-    </section>
-
-    <section class="landing-stats-band" data-reveal aria-label="Coverage highlights">
-      <ul class="landing-stats">
-        <li class="landing-stat">
-          <span class="landing-stat-value">196</span>
-          <span class="landing-stat-label">Markets tracked</span>
-        </li>
-        <li class="landing-stat">
-          <span class="landing-stat-value">45+</span>
-          <span class="landing-stat-label">Live country feeds</span>
-        </li>
-        <li class="landing-stat">
-          <span class="landing-stat-value">24h</span>
-          <span class="landing-stat-label">Refresh cadence</span>
-        </li>
-        <li class="landing-stat">
-          <span class="landing-stat-value">$0</span>
-          <span class="landing-stat-label">Free, no sign-up</span>
-        </li>
-      </ul>
-    </section>
-
-    <section class="landing-features" data-reveal aria-labelledby="landing-features-title">
-      <p class="landing-section-kicker">What's inside</p>
-      <h2 class="landing-features-title" id="landing-features-title">Built for drivers and builders</h2>
-      <ul class="landing-feature-grid">
-        <li class="landing-feature">
-          <div class="lv lv-dash" aria-hidden="true">
-            <div class="lvd-row"><span class="lvd-bar" style="--w: 34%"></span><svg class="lvd-spark" viewBox="0 0 48 12" preserveAspectRatio="none"><polyline points="0,8 8,7 16,9 24,6 32,7 40,5 48,6" /></svg><span class="lvd-val">1.92</span></div>
-            <div class="lvd-row"><span class="lvd-bar" style="--w: 26%"></span><svg class="lvd-spark" viewBox="0 0 48 12" preserveAspectRatio="none"><polyline points="0,5 8,6 16,5 24,8 32,7 40,9 48,8" /></svg><span class="lvd-val">2.06</span></div>
-            <div class="lvd-row"><span class="lvd-bar" style="--w: 40%"></span><svg class="lvd-spark" viewBox="0 0 48 12" preserveAspectRatio="none"><polyline points="0,7 8,7 16,6 24,7 32,5 40,6 48,4" /></svg><span class="lvd-val">1.52</span></div>
-          </div>
-          <h3>Live dashboard</h3>
-          <p>Filter by country and fuel type, sort by price or monthly change, and drill into history charts.</p>
-          <a class="landing-feature-link" data-app-path="/" href="https://app.petrolprice.xyz/">Open the board<span class="cta-arrow" aria-hidden="true">→</span></a>
-        </li>
-        <li class="landing-feature">
-          <div class="lv lv-compare" aria-hidden="true">
-            <span class="lvc-side">
-              <span class="lvc-cc">FR</span>
-              <span class="lvc-price">€1.92</span>
-            </span>
-            <span class="lvc-swap">⇄</span>
-            <span class="lvc-side lvc-best">
-              <span class="lvc-cc">ES</span>
-              <span class="lvc-price">€1.52</span>
-            </span>
-          </div>
-          <h3>Border compare</h3>
-          <p>See whether it pays to fill up here or across the border — tank size and fuel grade included.</p>
-          <a class="landing-feature-link" data-app-path="/compare" href="https://app.petrolprice.xyz/compare">Compare prices<span class="cta-arrow" aria-hidden="true">→</span></a>
-        </li>
-        <li class="landing-feature">
-          <div class="lv lv-api" aria-hidden="true">
-            <span class="lva-req">GET /api/v1/prices</span>
-            <span class="lva-res">{ "country": "France",</span>
-            <span class="lva-res">&nbsp;&nbsp;"currency": "EUR",</span>
-            <span class="lva-res">&nbsp;&nbsp;"prices": { "petrol": 1.92 } }</span>
-          </div>
-          <h3>Free API</h3>
-          <p>Structured JSON for prices, geo hints, and country metadata — ready for your own tools.</p>
-          <a class="landing-feature-link" href="/api">Read the docs<span class="cta-arrow" aria-hidden="true">→</span></a>
-        </li>
-      </ul>
-    </section>
-
-    <section class="landing-coverage" data-reveal aria-labelledby="landing-coverage-title">
-      <div class="landing-coverage-grid">
-        <div class="landing-coverage-copy">
-          <p class="landing-section-kicker">Coverage</p>
-          <h2 class="landing-coverage-title" id="landing-coverage-title">From Andorra to Zimbabwe</h2>
-          <p class="landing-coverage-sub">45+ markets refresh from live feeds every day; the rest follow officially published rates.</p>
-          <ul class="landing-coverage-pills" aria-label="Sample of tracked markets">
-            <li>AE</li><li>AR</li><li>AT</li><li>AU</li><li>BE</li><li>BR</li><li>CA</li><li>CH</li><li>CL</li><li>CN</li><li>CO</li><li>CZ</li>
-            <li>DE</li><li>DK</li><li>EG</li><li>ES</li><li>FI</li><li>FR</li><li>GB</li><li>GR</li><li>HK</li><li>ID</li><li>IE</li><li>IN</li>
-            <li>IT</li><li>JP</li><li>KE</li><li>KR</li><li>MA</li><li>MX</li><li>MY</li><li>NG</li><li>NL</li><li>NO</li><li>NZ</li><li>PH</li>
-            <li>PL</li><li>PT</li><li>SA</li><li>SE</li><li>SG</li><li>TH</li><li>TR</li><li>TW</li><li>UA</li><li>US</li><li>VN</li><li>ZA</li>
-            <li class="pill-more">+148 more</li>
-          </ul>
-        </div>
-        <pre class="landing-globe" id="landing-globe" aria-hidden="true"></pre>
-      </div>
-    </section>
-
-    <section class="landing-closing" data-reveal aria-labelledby="landing-closing-title">
-      <div class="landing-closing-panel">
-        <p class="landing-closing-kicker">Free forever · No sign-up</p>
-        <h2 class="landing-closing-title" id="landing-closing-title">Today's prices are already on the board.</h2>
-        <div class="landing-cta-row">
-          <a class="landing-cta-primary" data-app-path="/" href="https://app.petrolprice.xyz/">Open the dashboard<span class="cta-arrow" aria-hidden="true">→</span></a>
-          <a class="landing-cta-ghost" href="/api">Read the API docs</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-row footer-row-top">
-      <div class="footer-brand site-wordmark">petrolprice.xyz</div>
-      <nav class="footer-nav-primary" aria-label="Footer">
-        <a href="/about/">About</a>
-        <a href="/careers/">Careers</a>
-        <a href="/investors/">Investors</a>
-        <a href="/faq/">FAQ</a>
-        <a href="/api">API</a>
-      </nav>
-    </div>
-    <div class="footer-divider" aria-hidden="true"></div>
-    <div class="footer-row footer-row-bottom">
-      <div class="footer-legal">
-        <span class="footer-copyright">© 2026 petrolprice.xyz. <br class="footer-copyright-break" aria-hidden="true">All rights reserved.</span>
-        <span class="footer-legal-sep" aria-hidden="true">·</span>
-        <a href="/privacy/">Privacy Policy</a>
-        <span class="footer-legal-sep" aria-hidden="true">·</span>
-        <a href="/terms/">Terms of Service</a>
-      </div>
-      <div class="footer-contact">
-        <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
-        <a href="https://x.com/petrolprice_xyz" target="_blank" rel="noopener noreferrer" class="footer-social-x">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-          </svg>
-          <span>@petrolprice_xyz</span>
-        </a>
-      </div>
-    </div>
-  </footer>
-  <script>
-    /* Local dev: app subdomain on app.localhost; prod links stay absolute app.petrolprice.xyz */
-    (function () {
-      try {
-        var h = window.location.hostname;
-        var port = window.location.port ? ':' + window.location.port : '';
-        var base = null;
-        if (h === 'app.petrolprice.xyz' || h === 'app.localhost') {
-          base = '';
-        } else if (h === 'localhost' || h === '127.0.0.1') {
-          base = window.location.protocol + '//app.localhost' + port;
-        }
-        if (base === null) return;
-        var links = document.querySelectorAll('[data-app-path]');
-        for (var i = 0; i < links.length; i++) {
-          links[i].href = base + (links[i].getAttribute('data-app-path') || '/');
-        }
-      } catch (_) {}
-    })();
-
-    /* Hydrate ticker + live board from the prices API; seeds above are real values and stay on failure */
-    (function () {
-      var TICKER = ['MY', 'SG', 'TH', 'JP', 'KR', 'IN', 'AE', 'TR', 'DE', 'FR', 'GB', 'ES', 'IT', 'NO', 'US', 'CA', 'MX', 'BR', 'AU', 'ZA'];
-      var BOARD = ['SG', 'MY', 'JP', 'DE', 'GB', 'US'];
-
-      function petrolPrice(market) {
-        var p = market && market.prices;
-        if (!p) return null;
-        if (p.RON95 != null) return p.RON95;
-        for (var k in p) { if (p[k] != null) return p[k]; }
-        return null;
-      }
-
-      function fmt(v) {
-        if (typeof v !== 'number' || !isFinite(v)) return null;
-        if (v >= 1000) return Math.round(v).toLocaleString('en-US');
-        if (v >= 100) return (Math.round(v * 10) / 10).toString();
-        return v.toFixed(2);
-      }
-
-      function esc(s) {
-        return String(s).replace(/[&<>"]/g, function (c) {
-          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
-        });
-      }
-
-      fetch('/api/v1/prices', { headers: { accept: 'application/json' } })
-        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-        .then(function (j) {
-          var byCode = {};
-          (j.data || []).forEach(function (m) { if (m && m.country_code) byCode[m.country_code] = m; });
-
-          var items = '';
-          TICKER.forEach(function (cc) {
-            var m = byCode[cc];
-            var v = fmt(petrolPrice(m));
-            if (!m || v == null) return;
-            items += '<li><span class="tk-cc">' + esc(cc) + '</span><span class="tk-val">' + esc(v) + '</span><span class="tk-cur">' + esc(m.currency || '') + '</span></li>';
-          });
-          if (items) {
-            var a = document.getElementById('landing-ticker-a');
-            var b = document.getElementById('landing-ticker-b');
-            if (a) a.innerHTML = items;
-            if (b) b.innerHTML = items;
-          }
-
-          BOARD.forEach(function (cc) {
-            var m = byCode[cc];
-            var v = fmt(petrolPrice(m));
-            if (!m || v == null) return;
-            var row = document.querySelector('[data-board="' + cc + '"]');
-            if (!row) return;
-            var price = row.querySelector('.lb-price');
-            var cur = row.querySelector('.lb-cur');
-            if (price) price.textContent = v;
-            if (cur) cur.textContent = m.currency || '';
-          });
-
-          if (j.updated_at) {
-            var upd = document.getElementById('landing-board-updated');
-            if (upd) upd.textContent = 'Updated ' + j.updated_at;
-          }
-        })
-        .catch(function () { /* keep static seeds */ });
-    })();
-
-    /* Scroll reveals for below-the-fold sections (visible by default without JS) */
-    (function () {
-      var els = document.querySelectorAll('[data-reveal]');
-      if (!('IntersectionObserver' in window)) {
-        for (var i = 0; i < els.length; i++) els[i].classList.add('is-in');
-        return;
-      }
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) {
-            e.target.classList.add('is-in');
-            io.unobserve(e.target);
-          }
-        });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-      for (var i = 0; i < els.length; i++) io.observe(els[i]);
-    })();
-
-    /* Spinning ASCII globe — orthographic sphere over a coarse land map */
-    (function () {
-      var el = document.getElementById('landing-globe');
-      if (!el) return;
-
-      var MAPW = 72, MAPH = 36; /* 5° per cell, lon -180..180, lat 90..-90 */
-      /* Land as [north, south, west, east] boxes */
-      var RECTS = [
-        [70, 57, -168, -141], [70, 50, -140, -60], [83, 60, -55, -22],
-        [50, 30, -125, -75], [30, 15, -115, -88], [15, 8, -92, -77],
-        [10, -5, -80, -50], [-5, -20, -78, -40], [-20, -38, -72, -53], [-38, -55, -73, -65],
-        [66, 63, -24, -14], [59, 50, -8, 0], [71, 58, 5, 30], [55, 44, -9, 30], [55, 45, 20, 45],
-        [37, 15, -17, 35], [15, 0, 30, 51], [15, -10, 8, 40], [-10, -35, 12, 35], [-12, -25, 43, 50],
-        [40, 15, 35, 60], [75, 50, 30, 180], [50, 35, 45, 120], [35, 20, 95, 122],
-        [32, 8, 68, 89], [20, 2, 95, 108], [5, -10, 95, 141], [45, 31, 130, 142],
-        [-12, -38, 113, 153], [-34, -47, 166, 178], [-68, -90, -180, 180]
-      ];
-      var land = [];
-      (function () {
-        for (var r = 0; r < MAPH; r++) {
-          var row = [];
-          var lat = 90 - (r + 0.5) * (180 / MAPH);
-          for (var c = 0; c < MAPW; c++) {
-            var lon = -180 + (c + 0.5) * (360 / MAPW);
-            var hit = false;
-            for (var k = 0; k < RECTS.length && !hit; k++) {
-              var b = RECTS[k];
-              if (lat <= b[0] && lat >= b[1] && lon >= b[2] && lon <= b[3]) hit = true;
-            }
-            row.push(hit);
-          }
-          land.push(row);
-        }
-      })();
-
-      var W = 45, H = 25, CX = 22, CY = 12;
-      var CHW = 0.6, LNH = 1.05; /* DM Mono cell aspect, em units */
-      var RX = CX * CHW; /* sphere radius in em along x */
-
-      function frame(rot) {
-        var out = '';
-        var inLand = false;
-        for (var i = 0; i < H; i++) {
-          for (var j = 0; j < W; j++) {
-            var x = (j - CX) * CHW / RX;
-            var y = (i - CY) * LNH / RX;
-            var d = x * x + y * y;
-            var ch = ' ';
-            var isLand = false;
-            if (d <= 1) {
-              var z = Math.sqrt(1 - d);
-              var lat = Math.asin(-y);
-              var lon = Math.atan2(x, z) + rot;
-              var latDeg = lat * 180 / Math.PI;
-              var lonDeg = lon * 180 / Math.PI;
-              lonDeg = ((lonDeg + 180) % 360 + 360) % 360 - 180;
-              var r = Math.min(MAPH - 1, Math.max(0, Math.floor((90 - latDeg) / (180 / MAPH))));
-              var c = Math.min(MAPW - 1, Math.max(0, Math.floor((lonDeg + 180) / (360 / MAPW))));
-              if (land[r][c]) { ch = z > 0.45 ? '#' : '+'; isLand = true; }
-              else ch = '·';
-            }
-            if (isLand && !inLand) { out += '<b>'; inLand = true; }
-            else if (!isLand && inLand) { out += '</b>'; inLand = false; }
-            out += ch;
-          }
-          if (inLand) { out += '</b>'; inLand = false; }
-          out += '\n';
-        }
-        el.innerHTML = out;
-      }
-
-      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      frame(-0.7); /* static first paint: Atlantic view */
-      if (reduce) return;
-
-      var visible = true;
-      if ('IntersectionObserver' in window) {
-        visible = false;
-        new IntersectionObserver(function (entries) {
-          visible = entries[0].isIntersecting;
-        }, { threshold: 0 }).observe(el);
-      }
-
-      var last = 0;
-      function tick(t) {
-        if (visible && t - last >= 80) {
-          last = t;
-          frame(-0.7 + t / 1000 * 0.35); /* one revolution ~18s */
-        }
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    })();
-  </script>
+  <script src="/assets/landing.js?v=3" defer></script>
 </body>
 </html>
