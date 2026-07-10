@@ -6,8 +6,9 @@
   "scripts": {
     "postinstall": "node scripts/copy-flag-icons.js",
     "build:min": "node scripts/minify-assets.js",
+    "build:pages": "node scripts/build-market-pages.mjs",
     "build:number-flow": "npx --yes esbuild@0.24 node_modules/number-flow/dist/index.mjs --bundle --format=esm --minify --outfile=assets/vendor/number-flow/number-flow.min.mjs",
-    "build": "node scripts/validate-vercel-json.mjs && npm run build:min",
+    "build": "node scripts/validate-vercel-json.mjs && npm run build:min && npm run build:pages",
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "node local-dev-server.mjs"
   },

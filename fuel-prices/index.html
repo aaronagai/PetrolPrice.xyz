@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#f1f1f0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <title>Fuel Prices by Country — 196 Markets | PetrolPrice.xyz</title>
+  <meta name="description" content="Current petrol and diesel prices in 196 countries and territories, updated daily from official sources. Local currency and USD, with full price history." />
+  <link rel="canonical" href="https://petrolprice.xyz/fuel-prices" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://petrolprice.xyz/fuel-prices" />
+  <meta property="og:title" content="Fuel Prices by Country — 196 Markets | PetrolPrice.xyz" />
+  <meta property="og:description" content="Current petrol and diesel prices in 196 countries and territories, updated daily from official sources. Local currency and USD, with full price history." />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.jpg?v=3" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Fuel Prices by Country — 196 Markets | PetrolPrice.xyz" />
+  <meta name="twitter:description" content="Current petrol and diesel prices in 196 countries and territories, updated daily from official sources. Local currency and USD, with full price history." />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.jpg?v=3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
+  </noscript>
+  <link rel="stylesheet" href="/assets/shared.css?v=269" />
+  <link rel="stylesheet" href="/assets/market.css?v=1" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Fuel prices by country",
+  "numberOfItems": 196,
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Algeria",
+      "url": "https://petrolprice.xyz/fuel-prices/algeria"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Angola",
+      "url": "https://petrolprice.xyz/fuel-prices/angola"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Benin",
+      "url": "https://petrolprice.xyz/fuel-prices/benin"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Botswana",
+      "url": "https://petrolprice.xyz/fuel-prices/botswana"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Burkina Faso",
+      "url": "https://petrolprice.xyz/fuel-prices/burkina-faso"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Burundi",
+      "url": "https://petrolprice.xyz/fuel-prices/burundi"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Cameroon",
+      "url": "https://petrolprice.xyz/fuel-prices/cameroon"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Cabo Verde",
+      "url": "https://petrolprice.xyz/fuel-prices/cabo-verde"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Central African Republic",
+      "url": "https://petrolprice.xyz/fuel-prices/central-african-republic"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Chad",
+      "url": "https://petrolprice.xyz/fuel-prices/chad"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Comoros",
+      "url": "https://petrolprice.xyz/fuel-prices/comoros"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Democratic Republic of the Congo",
+      "url": "https://petrolprice.xyz/fuel-prices/democratic-republic-of-the-congo"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Republic of the Congo",
+      "url": "https://petrolprice.xyz/fuel-prices/republic-of-the-congo"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Côte d'Ivoire",
+      "url": "https://petrolprice.xyz/fuel-prices/ivory-coast"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Djibouti",
+      "url": "https://petrolprice.xyz/fuel-prices/djibouti"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Egypt",
+      "url": "https://petrolprice.xyz/fuel-prices/egypt"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Equatorial Guinea",
+      "url": "https://petrolprice.xyz/fuel-prices/equatorial-guinea"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Eritrea",
+      "url": "https://petrolprice.xyz/fuel-prices/eritrea"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Eswatini",
+      "url": "https://petrolprice.xyz/fuel-prices/eswatini"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Ethiopia",
+      "url": "https://petrolprice.xyz/fuel-prices/ethiopia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Gabon",
+      "url": "https://petrolprice.xyz/fuel-prices/gabon"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Gambia",
+      "url": "https://petrolprice.xyz/fuel-prices/gambia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Ghana",
+      "url": "https://petrolprice.xyz/fuel-prices/ghana"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Guinea",
+      "url": "https://petrolprice.xyz/fuel-prices/guinea"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Guinea-Bissau",
+      "url": "https://petrolprice.xyz/fuel-prices/guinea-bissau"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Kenya",
+      "url": "https://petrolprice.xyz/fuel-prices/kenya"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Lesotho",
+      "url": "https://petrolprice.xyz/fuel-prices/lesotho"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Liberia",
+      "url": "https://petrolprice.xyz/fuel-prices/liberia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Libya",
+      "url": "https://petrolprice.xyz/fuel-prices/libya"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Madagascar",
+      "url": "https://petrolprice.xyz/fuel-prices/madagascar"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Malawi",
+      "url": "https://petrolprice.xyz/fuel-prices/malawi"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Mali",
+      "url": "https://petrolprice.xyz/fuel-prices/mali"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Mauritania",
+      "url": "https://petrolprice.xyz/fuel-prices/mauritania"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Mauritius",
+      "url": "https://petrolprice.xyz/fuel-prices/mauritius"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Morocco",
+      "url": "https://petrolprice.xyz/fuel-prices/morocco"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Mozambique",
+      "url": "https://petrolprice.xyz/fuel-prices/mozambique"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Namibia",
+      "url": "https://petrolprice.xyz/fuel-prices/namibia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Niger",
+      "url": "https://petrolprice.xyz/fuel-prices/niger"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Nigeria",
+      "url": "https://petrolprice.xyz/fuel-prices/nigeria"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Rwanda",
+      "url": "https://petrolprice.xyz/fuel-prices/rwanda"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Sao Tome and Principe",
+      "url": "https://petrolprice.xyz/fuel-prices/sao-tome-and-principe"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Senegal",
+      "url": "https://petrolprice.xyz/fuel-prices/senegal"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Seychelles",
+      "url": "https://petrolprice.xyz/fuel-prices/seychelles"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Sierra Leone",
+      "url": "https://petrolprice.xyz/fuel-prices/sierra-leone"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Somalia",
+      "url": "https://petrolprice.xyz/fuel-prices/somalia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in South Africa",
+      "url": "https://petrolprice.xyz/fuel-prices/south-africa"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in South Sudan",
+      "url": "https://petrolprice.xyz/fuel-prices/south-sudan"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Sudan",
+      "url": "https://petrolprice.xyz/fuel-prices/sudan"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Tanzania",
+      "url": "https://petrolprice.xyz/fuel-prices/tanzania"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Togo",
+      "url": "https://petrolprice.xyz/fuel-prices/togo"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Tunisia",
+      "url": "https://petrolprice.xyz/fuel-prices/tunisia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Uganda",
+      "url": "https://petrolprice.xyz/fuel-prices/uganda"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Zambia",
+      "url": "https://petrolprice.xyz/fuel-prices/zambia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Zimbabwe",
+      "url": "https://petrolprice.xyz/fuel-prices/zimbabwe"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in United Kingdom",
+      "url": "https://petrolprice.xyz/fuel-prices/united-kingdom"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Ireland",
+      "url": "https://petrolprice.xyz/fuel-prices/ireland"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in France",
+      "url": "https://petrolprice.xyz/fuel-prices/france"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Germany",
+      "url": "https://petrolprice.xyz/fuel-prices/germany"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Netherlands",
+      "url": "https://petrolprice.xyz/fuel-prices/netherlands"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Belgium",
+      "url": "https://petrolprice.xyz/fuel-prices/belgium"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Switzerland",
+      "url": "https://petrolprice.xyz/fuel-prices/switzerland"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Austria",
+      "url": "https://petrolprice.xyz/fuel-prices/austria"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Italy",
+      "url": "https://petrolprice.xyz/fuel-prices/italy"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Spain",
+      "url": "https://petrolprice.xyz/fuel-prices/spain"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Portugal",
+      "url": "https://petrolprice.xyz/fuel-prices/portugal"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Denmark",
+      "url": "https://petrolprice.xyz/fuel-prices/denmark"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Norway",
+      "url": "https://petrolprice.xyz/fuel-prices/norway"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Sweden",
+      "url": "https://petrolprice.xyz/fuel-prices/sweden"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Finland",
+      "url": "https://petrolprice.xyz/fuel-prices/finland"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Poland",
+      "url": "https://petrolprice.xyz/fuel-prices/poland"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Czechia",
+      "url": "https://petrolprice.xyz/fuel-prices/czechia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Albania",
+      "url": "https://petrolprice.xyz/fuel-prices/albania"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Andorra",
+      "url": "https://petrolprice.xyz/fuel-prices/andorra"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Belarus",
+      "url": "https://petrolprice.xyz/fuel-prices/belarus"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Bosnia and Herzegovina",
+      "url": "https://petrolprice.xyz/fuel-prices/bosnia-and-herzegovina"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Bulgaria",
+      "url": "https://petrolprice.xyz/fuel-prices/bulgaria"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Croatia",
+      "url": "https://petrolprice.xyz/fuel-prices/croatia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Estonia",
+      "url": "https://petrolprice.xyz/fuel-prices/estonia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Greece",
+      "url": "https://petrolprice.xyz/fuel-prices/greece"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Iceland",
+      "url": "https://petrolprice.xyz/fuel-prices/iceland"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Latvia",
+      "url": "https://petrolprice.xyz/fuel-prices/latvia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Liechtenstein",
+      "url": "https://petrolprice.xyz/fuel-prices/liechtenstein"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Lithuania",
+      "url": "https://petrolprice.xyz/fuel-prices/lithuania"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Luxembourg",
+      "url": "https://petrolprice.xyz/fuel-prices/luxembourg"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Malta",
+      "url": "https://petrolprice.xyz/fuel-prices/malta"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Moldova",
+      "url": "https://petrolprice.xyz/fuel-prices/moldova"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Monaco",
+      "url": "https://petrolprice.xyz/fuel-prices/monaco"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Montenegro",
+      "url": "https://petrolprice.xyz/fuel-prices/montenegro"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in North Macedonia",
+      "url": "https://petrolprice.xyz/fuel-prices/north-macedonia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Romania",
+      "url": "https://petrolprice.xyz/fuel-prices/romania"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Russia",
+      "url": "https://petrolprice.xyz/fuel-prices/russia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in San Marino",
+      "url": "https://petrolprice.xyz/fuel-prices/san-marino"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Serbia",
+      "url": "https://petrolprice.xyz/fuel-prices/serbia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Slovakia",
+      "url": "https://petrolprice.xyz/fuel-prices/slovakia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Slovenia",
+      "url": "https://petrolprice.xyz/fuel-prices/slovenia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Ukraine",
+      "url": "https://petrolprice.xyz/fuel-prices/ukraine"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Vatican",
+      "url": "https://petrolprice.xyz/fuel-prices/vatican"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Hungary",
+      "url": "https://petrolprice.xyz/fuel-prices/hungary"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Guatemala",
+      "url": "https://petrolprice.xyz/fuel-prices/guatemala"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Costa Rica",
+      "url": "https://petrolprice.xyz/fuel-prices/costa-rica"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Panama",
+      "url": "https://petrolprice.xyz/fuel-prices/panama"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Antigua and Barbuda",
+      "url": "https://petrolprice.xyz/fuel-prices/antigua-and-barbuda"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Bahamas",
+      "url": "https://petrolprice.xyz/fuel-prices/bahamas"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Barbados",
+      "url": "https://petrolprice.xyz/fuel-prices/barbados"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Belize",
+      "url": "https://petrolprice.xyz/fuel-prices/belize"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Cuba",
+      "url": "https://petrolprice.xyz/fuel-prices/cuba"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Dominica",
+      "url": "https://petrolprice.xyz/fuel-prices/dominica"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Dominican Republic",
+      "url": "https://petrolprice.xyz/fuel-prices/dominican-republic"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in El Salvador",
+      "url": "https://petrolprice.xyz/fuel-prices/el-salvador"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Grenada",
+      "url": "https://petrolprice.xyz/fuel-prices/grenada"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Haiti",
+      "url": "https://petrolprice.xyz/fuel-prices/haiti"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Honduras",
+      "url": "https://petrolprice.xyz/fuel-prices/honduras"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Jamaica",
+      "url": "https://petrolprice.xyz/fuel-prices/jamaica"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Nicaragua",
+      "url": "https://petrolprice.xyz/fuel-prices/nicaragua"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Saint Kitts and Nevis",
+      "url": "https://petrolprice.xyz/fuel-prices/saint-kitts-and-nevis"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Saint Lucia",
+      "url": "https://petrolprice.xyz/fuel-prices/saint-lucia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Saint Vincent and the Grenadines",
+      "url": "https://petrolprice.xyz/fuel-prices/saint-vincent-and-the-grenadines"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Trinidad and Tobago",
+      "url": "https://petrolprice.xyz/fuel-prices/trinidad-and-tobago"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in United Arab Emirates",
+      "url": "https://petrolprice.xyz/fuel-prices/united-arab-emirates"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Saudi Arabia",
+      "url": "https://petrolprice.xyz/fuel-prices/saudi-arabia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Qatar",
+      "url": "https://petrolprice.xyz/fuel-prices/qatar"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Kuwait",
+      "url": "https://petrolprice.xyz/fuel-prices/kuwait"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Bahrain",
+      "url": "https://petrolprice.xyz/fuel-prices/bahrain"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Oman",
+      "url": "https://petrolprice.xyz/fuel-prices/oman"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Israel",
+      "url": "https://petrolprice.xyz/fuel-prices/israel"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Jordan",
+      "url": "https://petrolprice.xyz/fuel-prices/jordan"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Lebanon",
+      "url": "https://petrolprice.xyz/fuel-prices/lebanon"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Iraq",
+      "url": "https://petrolprice.xyz/fuel-prices/iraq"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Iran",
+      "url": "https://petrolprice.xyz/fuel-prices/iran"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Yemen",
+      "url": "https://petrolprice.xyz/fuel-prices/yemen"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Armenia",
+      "url": "https://petrolprice.xyz/fuel-prices/armenia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Azerbaijan",
+      "url": "https://petrolprice.xyz/fuel-prices/azerbaijan"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Cyprus",
+      "url": "https://petrolprice.xyz/fuel-prices/cyprus"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Georgia",
+      "url": "https://petrolprice.xyz/fuel-prices/georgia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Syria",
+      "url": "https://petrolprice.xyz/fuel-prices/syria"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Turkey",
+      "url": "https://petrolprice.xyz/fuel-prices/turkey"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Australia",
+      "url": "https://petrolprice.xyz/fuel-prices/australia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in New Zealand",
+      "url": "https://petrolprice.xyz/fuel-prices/new-zealand"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Fiji",
+      "url": "https://petrolprice.xyz/fuel-prices/fiji"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Samoa",
+      "url": "https://petrolprice.xyz/fuel-prices/samoa"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Tonga",
+      "url": "https://petrolprice.xyz/fuel-prices/tonga"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Kiribati",
+      "url": "https://petrolprice.xyz/fuel-prices/kiribati"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Marshall Islands",
+      "url": "https://petrolprice.xyz/fuel-prices/marshall-islands"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Micronesia",
+      "url": "https://petrolprice.xyz/fuel-prices/micronesia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Nauru",
+      "url": "https://petrolprice.xyz/fuel-prices/nauru"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Palau",
+      "url": "https://petrolprice.xyz/fuel-prices/palau"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Papua New Guinea",
+      "url": "https://petrolprice.xyz/fuel-prices/papua-new-guinea"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Solomon Islands",
+      "url": "https://petrolprice.xyz/fuel-prices/solomon-islands"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Tuvalu",
+      "url": "https://petrolprice.xyz/fuel-prices/tuvalu"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Vanuatu",
+      "url": "https://petrolprice.xyz/fuel-prices/vanuatu"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Argentina",
+      "url": "https://petrolprice.xyz/fuel-prices/argentina"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Bolivia",
+      "url": "https://petrolprice.xyz/fuel-prices/bolivia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Brazil",
+      "url": "https://petrolprice.xyz/fuel-prices/brazil"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Chile",
+      "url": "https://petrolprice.xyz/fuel-prices/chile"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Colombia",
+      "url": "https://petrolprice.xyz/fuel-prices/colombia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Ecuador",
+      "url": "https://petrolprice.xyz/fuel-prices/ecuador"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Guyana",
+      "url": "https://petrolprice.xyz/fuel-prices/guyana"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Paraguay",
+      "url": "https://petrolprice.xyz/fuel-prices/paraguay"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Peru",
+      "url": "https://petrolprice.xyz/fuel-prices/peru"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Suriname",
+      "url": "https://petrolprice.xyz/fuel-prices/suriname"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Uruguay",
+      "url": "https://petrolprice.xyz/fuel-prices/uruguay"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Venezuela",
+      "url": "https://petrolprice.xyz/fuel-prices/venezuela"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Malaysia",
+      "url": "https://petrolprice.xyz/fuel-prices/malaysia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Singapore",
+      "url": "https://petrolprice.xyz/fuel-prices/singapore"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Brunei",
+      "url": "https://petrolprice.xyz/fuel-prices/brunei"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Indonesia",
+      "url": "https://petrolprice.xyz/fuel-prices/indonesia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Thailand",
+      "url": "https://petrolprice.xyz/fuel-prices/thailand"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Philippines",
+      "url": "https://petrolprice.xyz/fuel-prices/philippines"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Vietnam",
+      "url": "https://petrolprice.xyz/fuel-prices/vietnam"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Cambodia",
+      "url": "https://petrolprice.xyz/fuel-prices/cambodia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Laos",
+      "url": "https://petrolprice.xyz/fuel-prices/laos"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Myanmar",
+      "url": "https://petrolprice.xyz/fuel-prices/myanmar"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Timor-Leste",
+      "url": "https://petrolprice.xyz/fuel-prices/timor-leste"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in India",
+      "url": "https://petrolprice.xyz/fuel-prices/india"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Pakistan",
+      "url": "https://petrolprice.xyz/fuel-prices/pakistan"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Bangladesh",
+      "url": "https://petrolprice.xyz/fuel-prices/bangladesh"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Sri Lanka",
+      "url": "https://petrolprice.xyz/fuel-prices/sri-lanka"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Nepal",
+      "url": "https://petrolprice.xyz/fuel-prices/nepal"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Bhutan",
+      "url": "https://petrolprice.xyz/fuel-prices/bhutan"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Maldives",
+      "url": "https://petrolprice.xyz/fuel-prices/maldives"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Afghanistan",
+      "url": "https://petrolprice.xyz/fuel-prices/afghanistan"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in China",
+      "url": "https://petrolprice.xyz/fuel-prices/china"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Taiwan",
+      "url": "https://petrolprice.xyz/fuel-prices/taiwan"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Japan",
+      "url": "https://petrolprice.xyz/fuel-prices/japan"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in South Korea",
+      "url": "https://petrolprice.xyz/fuel-prices/south-korea"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Hong Kong",
+      "url": "https://petrolprice.xyz/fuel-prices/hong-kong"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Mongolia",
+      "url": "https://petrolprice.xyz/fuel-prices/mongolia"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Macau",
+      "url": "https://petrolprice.xyz/fuel-prices/macau"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Kazakhstan",
+      "url": "https://petrolprice.xyz/fuel-prices/kazakhstan"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Uzbekistan",
+      "url": "https://petrolprice.xyz/fuel-prices/uzbekistan"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Kyrgyzstan",
+      "url": "https://petrolprice.xyz/fuel-prices/kyrgyzstan"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Tajikistan",
+      "url": "https://petrolprice.xyz/fuel-prices/tajikistan"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Turkmenistan",
+      "url": "https://petrolprice.xyz/fuel-prices/turkmenistan"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in United States",
+      "url": "https://petrolprice.xyz/fuel-prices/united-states"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Canada",
+      "url": "https://petrolprice.xyz/fuel-prices/canada"
+    },
+    {
+      "@type": "ListItem",
+      "name": "Fuel prices in Mexico",
+      "url": "https://petrolprice.xyz/fuel-prices/mexico"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://petrolprice.xyz"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Fuel prices",
+      "item": "https://petrolprice.xyz/fuel-prices"
+    }
+  ]
+}
+  </script>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+    window.addEventListener('load', function () {
+      ['/_vercel/insights/script.js', '/_vercel/speed-insights/script.js', '/assets/posthog.min.js?v=2']
+        .forEach(function (src) {
+          var s = document.createElement('script'); s.src = src; s.defer = true;
+          document.head.appendChild(s);
+        });
+    }, { once: true });
+  </script>
+</head>
+<body>
+  <header>
+    <div class="logo-block">
+      <div class="logo-block-lockup-row">
+        <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
+          <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <span>petrolprice.xyz</span>
+        </a>
+        <span class="header-context-sep" aria-hidden="true">|</span>
+        <span class="header-context-label" aria-current="page">Fuel prices</span>
+      </div>
+      <a class="mk-header-cta" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
+    </div>
+  </header>
+
+  <main class="mk-main">
+    <nav class="mk-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><span aria-current="page">Fuel prices</span></li>
+      </ol>
+    </nav>
+
+    <header class="mk-hero">
+      <h1 class="mk-title">Fuel prices by country</h1>
+      <p class="mk-lede">
+        Petrol and diesel prices for 196 markets, refreshed every day from official government and open-data publications. Every page shows local currency and USD, per litre and per gallon, with the full price history behind it.
+      </p>
+    </header>
+
+    <section class="mk-section" aria-labelledby="mk-r-africa">
+      <h2 class="mk-section-title" id="mk-r-africa">
+        <a href="/fuel-prices/africa">Africa</a>
+        <span class="mk-count">54</span>
+      </h2>
+      <ul class="mk-market-links">
+        <li><a href="/fuel-prices/algeria">Algeria</a></li>
+        <li><a href="/fuel-prices/angola">Angola</a></li>
+        <li><a href="/fuel-prices/benin">Benin</a></li>
+        <li><a href="/fuel-prices/botswana">Botswana</a></li>
+        <li><a href="/fuel-prices/burkina-faso">Burkina Faso</a></li>
+        <li><a href="/fuel-prices/burundi">Burundi</a></li>
+        <li><a href="/fuel-prices/cabo-verde">Cabo Verde</a></li>
+        <li><a href="/fuel-prices/cameroon">Cameroon</a></li>
+        <li><a href="/fuel-prices/central-african-republic">Central African Republic</a></li>
+        <li><a href="/fuel-prices/chad">Chad</a></li>
+        <li><a href="/fuel-prices/comoros">Comoros</a></li>
+        <li><a href="/fuel-prices/ivory-coast">Côte d&#39;Ivoire</a></li>
+        <li><a href="/fuel-prices/democratic-republic-of-the-congo">Democratic Republic of the Congo</a></li>
+        <li><a href="/fuel-prices/djibouti">Djibouti</a></li>
+        <li><a href="/fuel-prices/egypt">Egypt</a></li>
+        <li><a href="/fuel-prices/equatorial-guinea">Equatorial Guinea</a></li>
+        <li><a href="/fuel-prices/eritrea">Eritrea</a></li>
+        <li><a href="/fuel-prices/eswatini">Eswatini</a></li>
+        <li><a href="/fuel-prices/ethiopia">Ethiopia</a></li>
+        <li><a href="/fuel-prices/gabon">Gabon</a></li>
+        <li><a href="/fuel-prices/gambia">Gambia</a></li>
+        <li><a href="/fuel-prices/ghana">Ghana</a></li>
+        <li><a href="/fuel-prices/guinea">Guinea</a></li>
+        <li><a href="/fuel-prices/guinea-bissau">Guinea-Bissau</a></li>
+        <li><a href="/fuel-prices/kenya">Kenya</a></li>
+        <li><a href="/fuel-prices/lesotho">Lesotho</a></li>
+        <li><a href="/fuel-prices/liberia">Liberia</a></li>
+        <li><a href="/fuel-prices/libya">Libya</a></li>
+        <li><a href="/fuel-prices/madagascar">Madagascar</a></li>
+        <li><a href="/fuel-prices/malawi">Malawi</a></li>
+        <li><a href="/fuel-prices/mali">Mali</a></li>
+        <li><a href="/fuel-prices/mauritania">Mauritania</a></li>
+        <li><a href="/fuel-prices/mauritius">Mauritius</a></li>
+        <li><a href="/fuel-prices/morocco">Morocco</a></li>
+        <li><a href="/fuel-prices/mozambique">Mozambique</a></li>
+        <li><a href="/fuel-prices/namibia">Namibia</a></li>
+        <li><a href="/fuel-prices/niger">Niger</a></li>
+        <li><a href="/fuel-prices/nigeria">Nigeria</a></li>
+        <li><a href="/fuel-prices/republic-of-the-congo">Republic of the Congo</a></li>
+        <li><a href="/fuel-prices/rwanda">Rwanda</a></li>
+        <li><a href="/fuel-prices/sao-tome-and-principe">Sao Tome and Principe</a></li>
+        <li><a href="/fuel-prices/senegal">Senegal</a></li>
+        <li><a href="/fuel-prices/seychelles">Seychelles</a></li>
+        <li><a href="/fuel-prices/sierra-leone">Sierra Leone</a></li>
+        <li><a href="/fuel-prices/somalia">Somalia</a></li>
+        <li><a href="/fuel-prices/south-africa">South Africa</a></li>
+        <li><a href="/fuel-prices/south-sudan">South Sudan</a></li>
+        <li><a href="/fuel-prices/sudan">Sudan</a></li>
+        <li><a href="/fuel-prices/tanzania">Tanzania</a></li>
+        <li><a href="/fuel-prices/togo">Togo</a></li>
+        <li><a href="/fuel-prices/tunisia">Tunisia</a></li>
+        <li><a href="/fuel-prices/uganda">Uganda</a></li>
+        <li><a href="/fuel-prices/zambia">Zambia</a></li>
+        <li><a href="/fuel-prices/zimbabwe">Zimbabwe</a></li>
+      </ul>
+    </section>
+    <section class="mk-section" aria-labelledby="mk-r-europe">
+      <h2 class="mk-section-title" id="mk-r-europe">
+        <a href="/fuel-prices/europe">Europe</a>
+        <span class="mk-count">44</span>
+      </h2>
+      <ul class="mk-market-links">
+        <li><a href="/fuel-prices/albania">Albania</a></li>
+        <li><a href="/fuel-prices/andorra">Andorra</a></li>
+        <li><a href="/fuel-prices/austria">Austria</a></li>
+        <li><a href="/fuel-prices/belarus">Belarus</a></li>
+        <li><a href="/fuel-prices/belgium">Belgium</a></li>
+        <li><a href="/fuel-prices/bosnia-and-herzegovina">Bosnia and Herzegovina</a></li>
+        <li><a href="/fuel-prices/bulgaria">Bulgaria</a></li>
+        <li><a href="/fuel-prices/croatia">Croatia</a></li>
+        <li><a href="/fuel-prices/czechia">Czechia</a></li>
+        <li><a href="/fuel-prices/denmark">Denmark</a></li>
+        <li><a href="/fuel-prices/estonia">Estonia</a></li>
+        <li><a href="/fuel-prices/finland">Finland</a></li>
+        <li><a href="/fuel-prices/france">France</a></li>
+        <li><a href="/fuel-prices/germany">Germany</a></li>
+        <li><a href="/fuel-prices/greece">Greece</a></li>
+        <li><a href="/fuel-prices/hungary">Hungary</a></li>
+        <li><a href="/fuel-prices/iceland">Iceland</a></li>
+        <li><a href="/fuel-prices/ireland">Ireland</a></li>
+        <li><a href="/fuel-prices/italy">Italy</a></li>
+        <li><a href="/fuel-prices/latvia">Latvia</a></li>
+        <li><a href="/fuel-prices/liechtenstein">Liechtenstein</a></li>
+        <li><a href="/fuel-prices/lithuania">Lithuania</a></li>
+        <li><a href="/fuel-prices/luxembourg">Luxembourg</a></li>
+        <li><a href="/fuel-prices/malta">Malta</a></li>
+        <li><a href="/fuel-prices/moldova">Moldova</a></li>
+        <li><a href="/fuel-prices/monaco">Monaco</a></li>
+        <li><a href="/fuel-prices/montenegro">Montenegro</a></li>
+        <li><a href="/fuel-prices/netherlands">Netherlands</a></li>
+        <li><a href="/fuel-prices/north-macedonia">North Macedonia</a></li>
+        <li><a href="/fuel-prices/norway">Norway</a></li>
+        <li><a href="/fuel-prices/poland">Poland</a></li>
+        <li><a href="/fuel-prices/portugal">Portugal</a></li>
+        <li><a href="/fuel-prices/romania">Romania</a></li>
+        <li><a href="/fuel-prices/russia">Russia</a></li>
+        <li><a href="/fuel-prices/san-marino">San Marino</a></li>
+        <li><a href="/fuel-prices/serbia">Serbia</a></li>
+        <li><a href="/fuel-prices/slovakia">Slovakia</a></li>
+        <li><a href="/fuel-prices/slovenia">Slovenia</a></li>
+        <li><a href="/fuel-prices/spain">Spain</a></li>
+        <li><a href="/fuel-prices/sweden">Sweden</a></li>
+        <li><a href="/fuel-prices/switzerland">Switzerland</a></li>
+        <li><a href="/fuel-prices/ukraine">Ukraine</a></li>
+        <li><a href="/fuel-prices/united-kingdom">United Kingdom</a></li>
+        <li><a href="/fuel-prices/vatican">Vatican</a></li>
+      </ul>
+    </section>
+    <section class="mk-section" aria-labelledby="mk-r-central-america-caribbean">
+      <h2 class="mk-section-title" id="mk-r-central-america-caribbean">
+        <a href="/fuel-prices/central-america-caribbean">Central America &amp; the Caribbean</a>
+        <span class="mk-count">20</span>
+      </h2>
+      <ul class="mk-market-links">
+        <li><a href="/fuel-prices/antigua-and-barbuda">Antigua and Barbuda</a></li>
+        <li><a href="/fuel-prices/bahamas">Bahamas</a></li>
+        <li><a href="/fuel-prices/barbados">Barbados</a></li>
+        <li><a href="/fuel-prices/belize">Belize</a></li>
+        <li><a href="/fuel-prices/costa-rica">Costa Rica</a></li>
+        <li><a href="/fuel-prices/cuba">Cuba</a></li>
+        <li><a href="/fuel-prices/dominica">Dominica</a></li>
+        <li><a href="/fuel-prices/dominican-republic">Dominican Republic</a></li>
+        <li><a href="/fuel-prices/el-salvador">El Salvador</a></li>
+        <li><a href="/fuel-prices/grenada">Grenada</a></li>
+        <li><a href="/fuel-prices/guatemala">Guatemala</a></li>
+        <li><a href="/fuel-prices/haiti">Haiti</a></li>
+        <li><a href="/fuel-prices/honduras">Honduras</a></li>
+        <li><a href="/fuel-prices/jamaica">Jamaica</a></li>
+        <li><a href="/fuel-prices/nicaragua">Nicaragua</a></li>
+        <li><a href="/fuel-prices/panama">Panama</a></li>
+        <li><a href="/fuel-prices/saint-kitts-and-nevis">Saint Kitts and Nevis</a></li>
+        <li><a href="/fuel-prices/saint-lucia">Saint Lucia</a></li>
+        <li><a href="/fuel-prices/saint-vincent-and-the-grenadines">Saint Vincent and the Grenadines</a></li>
+        <li><a href="/fuel-prices/trinidad-and-tobago">Trinidad and Tobago</a></li>
+      </ul>
+    </section>
+    <section class="mk-section" aria-labelledby="mk-r-middle-east">
+      <h2 class="mk-section-title" id="mk-r-middle-east">
+        <a href="/fuel-prices/middle-east">the Middle East</a>
+        <span class="mk-count">18</span>
+      </h2>
+      <ul class="mk-market-links">
+        <li><a href="/fuel-prices/armenia">Armenia</a></li>
+        <li><a href="/fuel-prices/azerbaijan">Azerbaijan</a></li>
+        <li><a href="/fuel-prices/bahrain">Bahrain</a></li>
+        <li><a href="/fuel-prices/cyprus">Cyprus</a></li>
+        <li><a href="/fuel-prices/georgia">Georgia</a></li>
+        <li><a href="/fuel-prices/iran">Iran</a></li>
+        <li><a href="/fuel-prices/iraq">Iraq</a></li>
+        <li><a href="/fuel-prices/israel">Israel</a></li>
+        <li><a href="/fuel-prices/jordan">Jordan</a></li>
+        <li><a href="/fuel-prices/kuwait">Kuwait</a></li>
+        <li><a href="/fuel-prices/lebanon">Lebanon</a></li>
+        <li><a href="/fuel-prices/oman">Oman</a></li>
+        <li><a href="/fuel-prices/qatar">Qatar</a></li>
+        <li><a href="/fuel-prices/saudi-arabia">Saudi Arabia</a></li>
+        <li><a href="/fuel-prices/syria">Syria</a></li>
+        <li><a href="/fuel-prices/turkey">Turkey</a></li>
+        <li><a href="/fuel-prices/united-arab-emirates">United Arab Emirates</a></li>
+        <li><a href="/fuel-prices/yemen">Yemen</a></li>
+      </ul>
+    </section>
+    <section class="mk-section" aria-labelledby="mk-r-oceania">
+      <h2 class="mk-section-title" id="mk-r-oceania">
+        <a href="/fuel-prices/oceania">Oceania</a>
+        <span class="mk-count">14</span>
+      </h2>
+      <ul class="mk-market-links">
+        <li><a href="/fuel-prices/australia">Australia</a></li>
+        <li><a href="/fuel-prices/fiji">Fiji</a></li>
+        <li><a href="/fuel-prices/kiribati">Kiribati</a></li>
+        <li><a href="/fuel-prices/marshall-islands">Marshall Islands</a></li>
+        <li><a href="/fuel-prices/micronesia">Micronesia</a></li>
+        <li><a href="/fuel-prices/nauru">Nauru</a></li>
+        <li><a href="/fuel-prices/new-zealand">New Zealand</a></li>
+        <li><a href="/fuel-prices/palau">Palau</a></li>
+        <li><a href="/fuel-prices/papua-new-guinea">Papua New Guinea</a></li>
+        <li><a href="/fuel-prices/samoa">Samoa</a></li>
+        <li><a href="/fuel-prices/solomon-islands">Solomon Islands</a></li>
+        <li><a href="/fuel-prices/tonga">Tonga</a></li>
+        <li><a href="/fuel-prices/tuvalu">Tuvalu</a></li>
+        <li><a href="/fuel-prices/vanuatu">Vanuatu</a></li>
+      </ul>
+    </section>
+    <section class="mk-section" aria-labelledby="mk-r-south-america">
+      <h2 class="mk-section-title" id="mk-r-south-america">
+        <a href="/fuel-prices/south-america">South America</a>
+        <span class="mk-count">12</span>
+      </h2>
+      <ul class="mk-market-links">
+        <li><a href="/fuel-prices/argentina">Argentina</a></li>
+        <li><a href="/fuel-prices/bolivia">Bolivia</a></li>
+        <li><a href="/fuel-prices/brazil">Brazil</a></li>
+        <li><a href="/fuel-prices/chile">Chile</a></li>
+        <li><a href="/fuel-prices/colombia">Colombia</a></li>
+        <li><a href="/fuel-prices/ecuador">Ecuador</a></li>
+        <li><a href="/fuel-prices/guyana">Guyana</a></li>
+        <li><a href="/fuel-prices/paraguay">Paraguay</a></li>
+        <li><a href="/fuel-prices/peru">Peru</a></li>
+        <li><a href="/fuel-prices/suriname">Suriname</a></li>
+        <li><a href="/fuel-prices/uruguay">Uruguay</a></li>
+        <li><a href="/fuel-prices/venezuela">Venezuela</a></li>
+      </ul>
+    </section>
+    <section class="mk-section" aria-labelledby="mk-r-southeast-asia">
+      <h2 class="mk-section-title" id="mk-r-southeast-asia">
+        <a href="/fuel-prices/southeast-asia">Southeast Asia</a>
+        <span class="mk-count">11</span>
+      </h2>
+      <ul class="mk-market-links">
+        <li><a href="/fuel-prices/brunei">Brunei</a></li>
+        <li><a href="/fuel-prices/cambodia">Cambodia</a></li>
+        <li><a href="/fuel-prices/indonesia">Indonesia</a></li>
+        <li><a href="/fuel-prices/laos">Laos</a></li>
+        <li><a href="/fuel-prices/malaysia">Malaysia</a></li>
+        <li><a href="/fuel-prices/myanmar">Myanmar</a></li>
+        <li><a href="/fuel-prices/philippines">Philippines</a></li>
+        <li><a href="/fuel-prices/singapore">Singapore</a></li>
+        <li><a href="/fuel-prices/thailand">Thailand</a></li>
+        <li><a href="/fuel-prices/timor-leste">Timor-Leste</a></li>
+        <li><a href="/fuel-prices/vietnam">Vietnam</a></li>
+      </ul>
+    </section>
+    <section class="mk-section" aria-labelledby="mk-r-south-asia">
+      <h2 class="mk-section-title" id="mk-r-south-asia">
+        <a href="/fuel-prices/south-asia">South Asia</a>
+        <span class="mk-count">8</span>
+      </h2>
+      <ul class="mk-market-links">
+        <li><a href="/fuel-prices/afghanistan">Afghanistan</a></li>
+        <li><a href="/fuel-prices/bangladesh">Bangladesh</a></li>
+        <li><a href="/fuel-prices/bhutan">Bhutan</a></li>
+        <li><a href="/fuel-prices/india">India</a></li>
+        <li><a href="/fuel-prices/maldives">Maldives</a></li>
+        <li><a href="/fuel-prices/nepal">Nepal</a></li>
+        <li><a href="/fuel-prices/pakistan">Pakistan</a></li>
+        <li><a href="/fuel-prices/sri-lanka">Sri Lanka</a></li>
+      </ul>
+    </section>
+    <section class="mk-section" aria-labelledby="mk-r-east-asia">
+      <h2 class="mk-section-title" id="mk-r-east-asia">
+        <a href="/fuel-prices/east-asia">East Asia</a>
+        <span class="mk-count">7</span>
+      </h2>
+      <ul class="mk-market-links">
+        <li><a href="/fuel-prices/china">China</a></li>
+        <li><a href="/fuel-prices/hong-kong">Hong Kong</a></li>
+        <li><a href="/fuel-prices/japan">Japan</a></li>
+        <li><a href="/fuel-prices/macau">Macau</a></li>
+        <li><a href="/fuel-prices/mongolia">Mongolia</a></li>
+        <li><a href="/fuel-prices/south-korea">South Korea</a></li>
+        <li><a href="/fuel-prices/taiwan">Taiwan</a></li>
+      </ul>
+    </section>
+    <section class="mk-section" aria-labelledby="mk-r-central-asia">
+      <h2 class="mk-section-title" id="mk-r-central-asia">
+        <a href="/fuel-prices/central-asia">Central Asia</a>
+        <span class="mk-count">5</span>
+      </h2>
+      <ul class="mk-market-links">
+        <li><a href="/fuel-prices/kazakhstan">Kazakhstan</a></li>
+        <li><a href="/fuel-prices/kyrgyzstan">Kyrgyzstan</a></li>
+        <li><a href="/fuel-prices/tajikistan">Tajikistan</a></li>
+        <li><a href="/fuel-prices/turkmenistan">Turkmenistan</a></li>
+        <li><a href="/fuel-prices/uzbekistan">Uzbekistan</a></li>
+      </ul>
+    </section>
+    <section class="mk-section" aria-labelledby="mk-r-north-america">
+      <h2 class="mk-section-title" id="mk-r-north-america">
+        <a href="/fuel-prices/north-america">North America</a>
+        <span class="mk-count">3</span>
+      </h2>
+      <ul class="mk-market-links">
+        <li><a href="/fuel-prices/canada">Canada</a></li>
+        <li><a href="/fuel-prices/mexico">Mexico</a></li>
+        <li><a href="/fuel-prices/united-states">United States</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-row footer-row-top">
+      <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+      <nav class="footer-nav-primary" aria-label="Footer">
+        <a href="/fuel-prices/">Fuel prices</a>
+        <a href="/about/">About</a>
+        <a href="/faq/">FAQ</a>
+        <a href="/api">API</a>
+      </nav>
+    </div>
+    <div class="footer-divider" aria-hidden="true"></div>
+    <div class="footer-row footer-row-bottom">
+      <div class="footer-legal">
+        <span class="footer-copyright">© 2026 petrolprice.xyz. <br class="footer-copyright-break" aria-hidden="true">All rights reserved.</span>
+        <span class="footer-legal-sep" aria-hidden="true">·</span>
+        <a href="/privacy/">Privacy Policy</a>
+        <span class="footer-legal-sep" aria-hidden="true">·</span>
+        <a href="/terms/">Terms of Service</a>
+      </div>
+      <div class="footer-contact">
+        <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

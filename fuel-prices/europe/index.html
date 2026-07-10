@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#f1f1f0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <title>Petrol &amp; Diesel Prices in Europe (44 markets)</title>
+  <meta name="description" content="Compare current petrol and diesel prices across 44 markets in Europe. Updated daily from official sources, in local currency and USD." />
+  <link rel="canonical" href="https://petrolprice.xyz/fuel-prices/europe" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://petrolprice.xyz/fuel-prices/europe" />
+  <meta property="og:title" content="Petrol &amp; Diesel Prices in Europe (44 markets)" />
+  <meta property="og:description" content="Compare current petrol and diesel prices across 44 markets in Europe. Updated daily from official sources, in local currency and USD." />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.jpg?v=3" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Petrol &amp; Diesel Prices in Europe (44 markets)" />
+  <meta name="twitter:description" content="Compare current petrol and diesel prices across 44 markets in Europe. Updated daily from official sources, in local currency and USD." />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.jpg?v=3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
+  </noscript>
+  <link rel="stylesheet" href="/assets/shared.css?v=269" />
+  <link rel="stylesheet" href="/assets/market.css?v=1" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://petrolprice.xyz"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Fuel prices",
+      "item": "https://petrolprice.xyz/fuel-prices"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Europe",
+      "item": "https://petrolprice.xyz/fuel-prices/europe"
+    }
+  ]
+}
+  </script>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+    window.addEventListener('load', function () {
+      ['/_vercel/insights/script.js', '/_vercel/speed-insights/script.js', '/assets/posthog.min.js?v=2']
+        .forEach(function (src) {
+          var s = document.createElement('script'); s.src = src; s.defer = true;
+          document.head.appendChild(s);
+        });
+    }, { once: true });
+  </script>
+</head>
+<body>
+  <header>
+    <div class="logo-block">
+      <div class="logo-block-lockup-row">
+        <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
+          <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <span>petrolprice.xyz</span>
+        </a>
+        <span class="header-context-sep" aria-hidden="true">|</span>
+        <span class="header-context-label" aria-current="page">Fuel prices</span>
+      </div>
+      <a class="mk-header-cta" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
+    </div>
+  </header>
+
+  <main class="mk-main">
+    <nav class="mk-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/fuel-prices/">Fuel prices</a></li>
+        <li><span aria-current="page">Europe</span></li>
+      </ol>
+    </nav>
+
+    <header class="mk-hero">
+      <h1 class="mk-title">Fuel prices in Europe</h1>
+      <p class="mk-lede">
+        Current petrol and diesel prices across 44 markets. Petrol is cheapest in <a href="/fuel-prices/bulgaria">Bulgaria</a> and most expensive in <a href="/fuel-prices/hungary">Hungary</a>.
+      </p>
+    </header>
+
+    <section class="mk-section">
+      <div class="mk-table-wrap">
+        <table class="mk-table mk-table-hub">
+          <caption class="mk-sr-only">Petrol and diesel prices by market in Europe, sorted cheapest first.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Market</th>
+              <th scope="col">Petrol</th>
+              <th scope="col">Diesel</th>
+              <th scope="col">Petrol (USD/L)</th>
+              <th scope="col">Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/bulgaria">Bulgaria</a></th>
+            <td>1.46 <span class="mk-cur">BGN/L</span></td>
+            <td>1.48 <span class="mk-cur">BGN/L</span></td>
+            <td>$0.863</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/russia">Russia</a></th>
+            <td>71.66 <span class="mk-cur">RUB/L</span></td>
+            <td>80.26 <span class="mk-cur">RUB/L</span></td>
+            <td>$0.943</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/belarus">Belarus</a></th>
+            <td>2.69 <span class="mk-cur">BYN/L</span></td>
+            <td>2.69 <span class="mk-cur">BYN/L</span></td>
+            <td>$0.955</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/malta">Malta</a></th>
+            <td>1.34 <span class="mk-cur">EUR/L</span></td>
+            <td>1.21 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.53</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/north-macedonia">North Macedonia</a></th>
+            <td>86.00 <span class="mk-cur">MKD/L</span></td>
+            <td>83.00 <span class="mk-cur">MKD/L</span></td>
+            <td>$1.60</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/moldova">Moldova</a></th>
+            <td>27.95 <span class="mk-cur">MDL/L</span></td>
+            <td>25.18 <span class="mk-cur">MDL/L</span></td>
+            <td>$1.60</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/bosnia-and-herzegovina">Bosnia and Herzegovina</a></th>
+            <td>2.75 <span class="mk-cur">BAM/L</span></td>
+            <td>2.77 <span class="mk-cur">BAM/L</span></td>
+            <td>$1.61</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/san-marino">San Marino</a></th>
+            <td>1.48 <span class="mk-cur">EUR/L</span></td>
+            <td>1.65 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.69</td>
+            <td><time datetime="2026-06-08">2026-06-08</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/ukraine">Ukraine</a></th>
+            <td>76.32 <span class="mk-cur">UAH/L</span></td>
+            <td>78.23 <span class="mk-cur">UAH/L</span></td>
+            <td>$1.72</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/andorra">Andorra</a></th>
+            <td>1.51 <span class="mk-cur">EUR/L</span></td>
+            <td>1.49 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.73</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/spain">Spain</a></th>
+            <td>1.52 <span class="mk-cur">EUR/L</span></td>
+            <td>1.53 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.74</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/iceland">Iceland</a></th>
+            <td>218.34 <span class="mk-cur">ISK/L</span></td>
+            <td>238.65 <span class="mk-cur">ISK/L</span></td>
+            <td>$1.74</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/slovenia">Slovenia</a></th>
+            <td>1.55 <span class="mk-cur">EUR/L</span></td>
+            <td>1.62 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.77</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/poland">Poland</a></th>
+            <td>6.80 <span class="mk-cur">PLN/L</span></td>
+            <td>6.90 <span class="mk-cur">PLN/L</span></td>
+            <td>$1.80</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/croatia">Croatia</a></th>
+            <td>1.59 <span class="mk-cur">EUR/L</span></td>
+            <td>1.65 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.82</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/montenegro">Montenegro</a></th>
+            <td>1.62 <span class="mk-cur">EUR/L</span></td>
+            <td>1.58 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.85</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/vatican">Vatican</a></th>
+            <td>1.64 <span class="mk-cur">EUR/L</span></td>
+            <td>1.66 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.88</td>
+            <td><time datetime="2026-05-25">2026-05-25</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/estonia">Estonia</a></th>
+            <td>1.64 <span class="mk-cur">EUR/L</span></td>
+            <td>1.60 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.88</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/luxembourg">Luxembourg</a></th>
+            <td>1.65 <span class="mk-cur">EUR/L</span></td>
+            <td>1.61 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.88</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/romania">Romania</a></th>
+            <td>8.65 <span class="mk-cur">RON/L</span></td>
+            <td>9.49 <span class="mk-cur">RON/L</span></td>
+            <td>$1.89</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/lithuania">Lithuania</a></th>
+            <td>1.66 <span class="mk-cur">EUR/L</span></td>
+            <td>1.74 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.90</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/serbia">Serbia</a></th>
+            <td>195.00 <span class="mk-cur">RSD/L</span></td>
+            <td>219.00 <span class="mk-cur">RSD/L</span></td>
+            <td>$1.90</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/slovakia">Slovakia</a></th>
+            <td>1.67 <span class="mk-cur">EUR/L</span></td>
+            <td>1.52 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.91</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/austria">Austria</a></th>
+            <td>1.69 <span class="mk-cur">EUR/L</span></td>
+            <td>1.73 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.93</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/latvia">Latvia</a></th>
+            <td>1.72 <span class="mk-cur">EUR/L</span></td>
+            <td>1.64 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.97</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/belgium">Belgium</a></th>
+            <td>1.73 <span class="mk-cur">EUR/L</span></td>
+            <td>1.88 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.98</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/ireland">Ireland</a></th>
+            <td>1.73 <span class="mk-cur">EUR/L</span></td>
+            <td>1.71 <span class="mk-cur">EUR/L</span></td>
+            <td>$1.98</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/united-kingdom">United Kingdom</a></th>
+            <td>1.50 <span class="mk-cur">GBP/L</span></td>
+            <td>1.65 <span class="mk-cur">GBP/L</span></td>
+            <td>$2.01</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/italy">Italy</a></th>
+            <td>1.81 <span class="mk-cur">EUR/L</span></td>
+            <td>1.89 <span class="mk-cur">EUR/L</span></td>
+            <td>$2.07</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/norway">Norway</a></th>
+            <td>20.93 <span class="mk-cur">NOK/L</span></td>
+            <td>18.71 <span class="mk-cur">NOK/L</span></td>
+            <td>$2.15</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/portugal">Portugal</a></th>
+            <td>1.90 <span class="mk-cur">EUR/L</span></td>
+            <td>1.79 <span class="mk-cur">EUR/L</span></td>
+            <td>$2.17</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/albania">Albania</a></th>
+            <td>178.00 <span class="mk-cur">ALL/L</span></td>
+            <td>176.00 <span class="mk-cur">ALL/L</span></td>
+            <td>$2.17</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/france">France</a></th>
+            <td>1.92 <span class="mk-cur">EUR/L</span></td>
+            <td>1.86 <span class="mk-cur">EUR/L</span></td>
+            <td>$2.20</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/greece">Greece</a></th>
+            <td>1.95 <span class="mk-cur">EUR/L</span></td>
+            <td>1.75 <span class="mk-cur">EUR/L</span></td>
+            <td>$2.23</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/monaco">Monaco</a></th>
+            <td>1.95 <span class="mk-cur">EUR/L</span></td>
+            <td>2.07 <span class="mk-cur">EUR/L</span></td>
+            <td>$2.23</td>
+            <td><time datetime="2026-06-08">2026-06-08</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/switzerland">Switzerland</a></th>
+            <td>1.82 <span class="mk-cur">CHF/L</span></td>
+            <td>2.00 <span class="mk-cur">CHF/L</span></td>
+            <td>$2.27</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/liechtenstein">Liechtenstein</a></th>
+            <td>1.89 <span class="mk-cur">CHF/L</span></td>
+            <td>2.07 <span class="mk-cur">CHF/L</span></td>
+            <td>$2.35</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/germany">Germany</a></th>
+            <td>2.06 <span class="mk-cur">EUR/L</span></td>
+            <td>1.93 <span class="mk-cur">EUR/L</span></td>
+            <td>$2.35</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/finland">Finland</a></th>
+            <td>2.13 <span class="mk-cur">EUR/L</span></td>
+            <td>2.14 <span class="mk-cur">EUR/L</span></td>
+            <td>$2.43</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/netherlands">Netherlands</a></th>
+            <td>2.20 <span class="mk-cur">EUR/L</span></td>
+            <td>2.02 <span class="mk-cur">EUR/L</span></td>
+            <td>$2.52</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/denmark">Denmark</a></th>
+            <td>17.38 <span class="mk-cur">DKK/L</span></td>
+            <td>15.00 <span class="mk-cur">DKK/L</span></td>
+            <td>$113.56</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/sweden">Sweden</a></th>
+            <td>14.70 <span class="mk-cur">SEK/L</span></td>
+            <td>16.34 <span class="mk-cur">SEK/L</span></td>
+            <td>$141.79</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/czechia">Czechia</a></th>
+            <td>39.32 <span class="mk-cur">CZK/L</span></td>
+            <td>35.65 <span class="mk-cur">CZK/L</span></td>
+            <td>$833.46</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/hungary">Hungary</a></th>
+            <td>589.65 <span class="mk-cur">HUF/L</span></td>
+            <td>598.60 <span class="mk-cur">HUF/L</span></td>
+            <td>$183618.01</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mk-section">
+      <p class="mk-section-note"><a href="/fuel-prices/">← All regions</a> · <a href="https://app.petrolprice.xyz/compare">Compare two markets side by side</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-row footer-row-top">
+      <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+      <nav class="footer-nav-primary" aria-label="Footer">
+        <a href="/fuel-prices/">Fuel prices</a>
+        <a href="/about/">About</a>
+        <a href="/faq/">FAQ</a>
+        <a href="/api">API</a>
+      </nav>
+    </div>
+    <div class="footer-divider" aria-hidden="true"></div>
+    <div class="footer-row footer-row-bottom">
+      <div class="footer-legal">
+        <span class="footer-copyright">© 2026 petrolprice.xyz. <br class="footer-copyright-break" aria-hidden="true">All rights reserved.</span>
+        <span class="footer-legal-sep" aria-hidden="true">·</span>
+        <a href="/privacy/">Privacy Policy</a>
+        <span class="footer-legal-sep" aria-hidden="true">·</span>
+        <a href="/terms/">Terms of Service</a>
+      </div>
+      <div class="footer-contact">
+        <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

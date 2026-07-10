@@ -97,6 +97,24 @@ Do **not** end `/ship` with only a PR link unless the user asked for PR-only.
 
 Asset changes: run `node scripts/minify-assets.js` before commit.
 
+Market pages (`/fuel-prices/*`) are generated, not hand-edited. `npm run build:pages` (also part of
+`npm run build`, so every Vercel deploy re-renders today's prices) writes all 196 market pages,
+11 region hubs, `/fuel-prices`, **and `sitemap.xml`** from the live bundle. `--pilot` builds a
+20-market subset; `--dry-run` reports without writing.
+
+Guard rails: the build **exits 1** if fewer than 190 of 196 markets resolve. Stale markets, and
+any two markets whose price history is byte-identical, are built but `noindex`ed and kept out of
+the sitemap — never a build failure.
+
+Freshness is **cadence-aware**: a market is stale only when it is overdue relative to its own
+publication rhythm (`max(14d, 2 × median gap)`, hard cap 120d). Samoa publishing twice a year is
+not stale. Do not replace this with an absolute day count.
+
+`data/prices-snapshot.json` is the break-glass fallback used when the live bundle can't be
+fetched at build time. It is **not** rewritten on normal builds (1.2 MB × daily = repo bloat);
+pass `--refresh-snapshot` when you deliberately want to re-baseline it. A stale fallback is
+harmless — markets it makes stale simply get `noindex`ed.
+
 See also: `.cursor/rules/ship-to-github-main.mdc`
 
 ## Deploy Configuration (configured by /setup-deploy)

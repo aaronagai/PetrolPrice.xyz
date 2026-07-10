@@ -115,6 +115,22 @@
       "destination": "/",
       "permanent": true,
       "has": [{ "type": "host", "value": "app.petrolprice.xyz" }]
+    },
+    {
+      "source": "/fuel-prices/(.*)",
+      "destination": "https://petrolprice.xyz/fuel-prices/$1",
+      "permanent": true,
+      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }]
+    },
+    {
+      "source": "/fuel-prices/cote-divoire",
+      "destination": "/fuel-prices/ivory-coast",
+      "permanent": true
+    },
+    {
+      "source": "/fuel-prices/cote-d-ivoire",
+      "destination": "/fuel-prices/ivory-coast",
+      "permanent": true
     }
   ],
   "rewrites": [
