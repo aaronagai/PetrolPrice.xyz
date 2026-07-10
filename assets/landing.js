@@ -1,38 +1,136 @@
 /**
- * Mistral-style landing: pixel mosaic animation, panel scroll snap, featured carousel.
+ * Hero-only landing: title pop-in, hero video, featured carousel.
  */
 (function () {
   'use strict';
 
-  function initPixelField() {
-    var canvas = document.getElementById('ldg-pixel-canvas');
-    if (!canvas) return;
-    var wrap = canvas.parentElement;
-    if (!wrap) return;
+  function initHeroVideo() {
+    var video = document.getElementById('ldg-hero-video');
+    if (!video) return;
 
-    var ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var ORANGE = '#ff6a00';
-
-    function paint() {
-      var w = wrap.clientWidth;
-      var h = wrap.clientHeight;
-      if (w < 1 || h < 1) return;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      canvas.style.width = w + 'px';
-      canvas.style.height = h + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = ORANGE;
-      ctx.fillRect(0, 0, w, h);
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      video.removeAttribute('autoplay');
+      video.pause();
+      return;
     }
 
-    paint();
-    var ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(paint) : null;
-    if (ro) ro.observe(wrap);
-    else window.addEventListener('resize', paint);
+    /* Re-select <source media="…"> when crossing the mobile breakpoint. */
+    var mqMobile = window.matchMedia && window.matchMedia('(max-width: 899px)');
+    if (mqMobile) {
+      var onBreakpoint = function () {
+        var wasPlaying = !video.paused;
+        var t = video.currentTime || 0;
+        video.load();
+        video.addEventListener(
+          'loadeddata',
+          function onLoaded() {
+            video.removeEventListener('loadeddata', onLoaded);
+            if (t > 0 && t < video.duration) video.currentTime = t;
+            if (wasPlaying) {
+              var p = video.play();
+              if (p && p.catch) p.catch(function () {});
+            }
+          },
+          { once: true }
+        );
+      };
+      if (mqMobile.addEventListener) mqMobile.addEventListener('change', onBreakpoint);
+      else if (mqMobile.addListener) mqMobile.addListener(onBreakpoint);
+    }
+
+    /* The hero is position:sticky, so it stays pinned in the viewport while later
+       panels slide over it. IntersectionObserver would always report it visible,
+       so gate playback on scroll position instead: pause once the hero is fully
+       covered by the next panel. */
+    var root = document.getElementById('ldg-scroll');
+    if (!root) return;
+
+    var wasPlaying = true;
+    function sync() {
+      var covered = root.scrollTop > root.clientHeight * 0.95;
+      if (covered && wasPlaying) {
+        wasPlaying = false;
+        video.pause();
+      } else if (!covered && !wasPlaying) {
+        wasPlaying = true;
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+    }
+
+    var queued = false;
+    root.addEventListener(
+      'scroll',
+      function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () {
+          queued = false;
+          sync();
+        });
+      },
+      { passive: true }
+    );
+    sync();
+  }
+
+  function initTitlePopIn() {
+    var title = document.getElementById('landing-title');
+    var lines = document.querySelectorAll('[data-type-line]');
+    if (!lines.length) return;
+
+    /* Preserve the full headline for assistive tech before we shred it into
+       per-character spans. The hero section is labelled by this <h1>, so an
+       aria-label here keeps the accessible name intact. */
+    var full = [];
+    lines.forEach(function (el) {
+      full.push(el.textContent);
+    });
+    if (title) title.setAttribute('aria-label', full.join(' '));
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var mobile = window.matchMedia && window.matchMedia('(max-width: 899px)').matches;
+    if (reduce || mobile) {
+      lines.forEach(function (el) {
+        el.classList.add('is-split');
+      });
+      return;
+    }
+
+    var START_DELAY = 180;
+    var STAGGER = 34;
+    var index = 0;
+    var chars = [];
+
+    lines.forEach(function (line) {
+      var text = line.textContent;
+      line.textContent = '';
+      line.setAttribute('aria-hidden', 'true');
+
+      for (var c = 0; c < text.length; c++) {
+        var ch = text.charAt(c);
+        var span = document.createElement('span');
+        span.className = 'ldg-hero-title-char';
+        /* Non-breaking space keeps word gaps while each glyph animates. */
+        span.textContent = ch === ' ' ? '\u00a0' : ch;
+        span.style.animationDelay = START_DELAY + index * STAGGER + 'ms';
+        line.appendChild(span);
+        chars.push(span);
+        index++;
+      }
+
+      line.classList.add('is-split');
+    });
+
+    /* Commit the hidden base state, then start every glyph. The per-char
+       animation-delay drives the left-to-right stagger and the animation's
+       `both` fill holds the pre-delay state, so no rAF gate is needed (rAF is
+       throttled in background tabs, which would strand the title at opacity 0). */
+    void document.body.offsetWidth;
+    chars.forEach(function (span) {
+      span.classList.add('is-in');
+    });
   }
 
   function initPanelScroll() {
@@ -55,13 +153,13 @@
     var io = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (e) {
-          if (e.isIntersecting && e.intersectionRatio >= 0.42) {
+          if (e.isIntersecting && e.intersectionRatio >= 0.18) {
             e.target.classList.add('is-active');
             document.body.dataset.ldgPanel = e.target.id || '';
           }
         });
       },
-      { root: root, threshold: [0.42, 0.55, 0.7] }
+      { root: root, threshold: [0.18, 0.42, 0.7] }
     );
 
     panels.forEach(function (p) {
@@ -114,207 +212,29 @@
     } catch (_) {}
   }
 
-  function hydratePrices() {
-    var TICKER = ['MY', 'SG', 'TH', 'JP', 'KR', 'IN', 'AE', 'TR', 'DE', 'FR', 'GB', 'ES', 'IT', 'NO', 'US', 'CA', 'MX', 'BR', 'AU', 'ZA'];
-    var BOARD = ['SG', 'MY', 'JP', 'DE', 'GB', 'US'];
-
-    function petrolPrice(market) {
-      var p = market && market.prices;
-      if (!p) return null;
-      if (p.RON95 != null) return p.RON95;
-      for (var k in p) {
-        if (p[k] != null) return p[k];
+  /** 4×4 origin-wave dot matrix — same pattern as app Nigel's 5×5 grid. */
+  function initBackedMatrix() {
+    var grid = document.querySelector('.ldg-backed-matrix');
+    if (!grid || grid.childElementCount) return;
+    var frag = document.createDocumentFragment();
+    for (var r = 0; r < 4; r++) {
+      for (var c = 0; c < 4; c++) {
+        var dot = document.createElement('i');
+        var dist = Math.max(Math.abs(r - 1.5), Math.abs(c - 1.5));
+        dot.style.setProperty('--backed-d', String(Math.round(dist)));
+        frag.appendChild(dot);
       }
-      return null;
     }
-
-    function fmt(v) {
-      if (typeof v !== 'number' || !isFinite(v)) return null;
-      if (v >= 1000) return Math.round(v).toLocaleString('en-US');
-      if (v >= 100) return (Math.round(v * 10) / 10).toString();
-      return v.toFixed(2);
-    }
-
-    fetch('/api/v1/prices', { headers: { accept: 'application/json' } })
-      .then(function (r) {
-        if (!r.ok) throw new Error('http');
-        return r.json();
-      })
-      .then(function (j) {
-        var byCode = {};
-        (j.data || []).forEach(function (m) {
-          if (m && m.country_code) byCode[m.country_code] = m;
-        });
-
-        var items = '';
-        TICKER.forEach(function (cc) {
-          var m = byCode[cc];
-          var v = fmt(petrolPrice(m));
-          if (!m || v == null) return;
-          items +=
-            '<li><span class="tk-cc">' +
-            cc +
-            '</span><span class="tk-val">' +
-            v +
-            '</span><span class="tk-cur">' +
-            (m.currency || '') +
-            '</span></li>';
-        });
-        if (items) {
-          var a = document.getElementById('landing-ticker-a');
-          var b = document.getElementById('landing-ticker-b');
-          if (a) a.innerHTML = items;
-          if (b) b.innerHTML = items;
-        }
-
-        BOARD.forEach(function (cc) {
-          var m = byCode[cc];
-          var v = fmt(petrolPrice(m));
-          if (!m || v == null) return;
-          var row = document.querySelector('[data-board="' + cc + '"]');
-          if (!row) return;
-          var price = row.querySelector('.lb-price');
-          var cur = row.querySelector('.lb-cur');
-          if (price) price.textContent = v;
-          if (cur) cur.textContent = m.currency || '';
-        });
-
-        if (j.updated_at) {
-          var upd = document.getElementById('landing-board-updated');
-          if (upd) upd.textContent = 'Updated ' + j.updated_at;
-        }
-      })
-      .catch(function () {});
-  }
-
-  function initGlobe() {
-    var el = document.getElementById('landing-globe');
-    if (!el) return;
-
-    var MAPW = 72;
-    var MAPH = 36;
-    var RECTS = [
-      [70, 57, -168, -141], [70, 50, -140, -60], [83, 60, -55, -22],
-      [50, 30, -125, -75], [30, 15, -115, -88], [15, 8, -92, -77],
-      [10, -5, -80, -50], [-5, -20, -78, -40], [-20, -38, -72, -53], [-38, -55, -73, -65],
-      [66, 63, -24, -14], [59, 50, -8, 0], [71, 58, 5, 30], [55, 44, -9, 30], [55, 45, 20, 45],
-      [37, 15, -17, 35], [15, 0, 30, 51], [15, -10, 8, 40], [-10, -35, 12, 35], [-12, -25, 43, 50],
-      [40, 15, 35, 60], [75, 50, 30, 180], [50, 35, 45, 120], [35, 20, 95, 122],
-      [32, 8, 68, 89], [20, 2, 95, 108], [5, -10, 95, 141], [45, 31, 130, 142],
-      [-12, -38, 113, 153], [-34, -47, 166, 178], [-68, -90, -180, 180],
-    ];
-    var land = [];
-    for (var r = 0; r < MAPH; r++) {
-      var row = [];
-      var lat = 90 - (r + 0.5) * (180 / MAPH);
-      for (var c = 0; c < MAPW; c++) {
-        var lon = -180 + (c + 0.5) * (360 / MAPW);
-        var hit = false;
-        for (var k = 0; k < RECTS.length && !hit; k++) {
-          var b = RECTS[k];
-          if (lat <= b[0] && lat >= b[1] && lon >= b[2] && lon <= b[3]) hit = true;
-        }
-        row.push(hit);
-      }
-      land.push(row);
-    }
-
-    var W = 45;
-    var H = 25;
-    var CX = 22;
-    var CY = 12;
-    var CHW = 0.6;
-    var LNH = 1.05;
-    var RX = CX * CHW;
-
-    function frame(rot) {
-      var out = '';
-      var inLand = false;
-      for (var i = 0; i < H; i++) {
-        for (var j = 0; j < W; j++) {
-          var x = (j - CX) * CHW / RX;
-          var y = (i - CY) * LNH / RX;
-          var d = x * x + y * y;
-          var ch = ' ';
-          var isLand = false;
-          if (d <= 1) {
-            var z = Math.sqrt(1 - d);
-            var lat = Math.asin(-y);
-            var lon = Math.atan2(x, z) + rot;
-            var latDeg = (lat * 180) / Math.PI;
-            var lonDeg = (lon * 180) / Math.PI;
-            lonDeg = ((lonDeg + 180) % 360 + 360) % 360 - 180;
-            var rr = Math.min(MAPH - 1, Math.max(0, Math.floor((90 - latDeg) / (180 / MAPH))));
-            var cc = Math.min(MAPW - 1, Math.max(0, Math.floor((lonDeg + 180) / (360 / MAPW))));
-            if (land[rr][cc]) {
-              ch = z > 0.45 ? '#' : '+';
-              isLand = true;
-            } else ch = '·';
-          }
-          if (isLand && !inLand) {
-            out += '<b>';
-            inLand = true;
-          } else if (!isLand && inLand) {
-            out += '</b>';
-            inLand = false;
-          }
-          out += ch;
-        }
-        if (inLand) {
-          out += '</b>';
-          inLand = false;
-        }
-        out += '\n';
-      }
-      el.innerHTML = out;
-    }
-
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    frame(-0.7);
-    if (reduce) return;
-
-    var visible = true;
-    if ('IntersectionObserver' in window) {
-      visible = false;
-      new IntersectionObserver(function (entries) {
-        visible = entries[0] && entries[0].isIntersecting;
-      }, { threshold: 0 }).observe(el);
-    }
-
-    var last = 0;
-    function tick(ts) {
-      if (visible && ts - last >= 80) {
-        last = ts;
-        frame(-0.7 + (ts / 1000) * 0.35);
-      }
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  }
-
-  function initNavScroll() {
-    var root = document.getElementById('ldg-scroll');
-    if (!root) return;
-
-    document.querySelectorAll('a[href^="#ldg-panel"]').forEach(function (link) {
-      link.addEventListener('click', function (e) {
-        var id = link.getAttribute('href').slice(1);
-        var target = document.getElementById(id);
-        if (!target || !root.contains(target)) return;
-        e.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
+    grid.appendChild(frag);
   }
 
   function init() {
     initAppLinks();
-    initPixelField();
+    initBackedMatrix();
+    initTitlePopIn();
+    initHeroVideo();
     initPanelScroll();
     initFeaturedCarousel();
-    initNavScroll();
-    hydratePrices();
-    initGlobe();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
