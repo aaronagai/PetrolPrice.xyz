@@ -28,6 +28,22 @@ Key routing rules:
 
 Permanent production monitoring. Live site: https://petrolprice.xyz (also serves www).
 
+### Staging environment (staging.petrolprice.xyz)
+
+Preview-before-prod. The long-lived **`staging`** branch auto-deploys to:
+
+- https://staging.petrolprice.xyz — landing + `/fuel-prices/*` market pages
+- https://app.staging.petrolprice.xyz — dashboard app
+
+Flow: edit → commit + push `staging` → verify on the staging URLs → user says ship → fast-forward merge to `main` (see **Ship policy**). Same Vercel project, so staging runs the full `npm run build` and reads the **same** KV/snapshot as prod.
+
+Caveats (by design, not bugs):
+
+- **Cron does not run on staging** — Vercel crons are production-only, so `/api/cron/refresh-prices` never fires on staging. Staging prices reflect the live bundle at *build time*, not intraday refresh.
+- **Shared data** — staging reads the same KV/snapshot as prod. Reads are safe; do **not** run write scripts (`post-refresh-bundle.mjs`) against staging unless you mean to touch prod data.
+
+Verify staging: `node scripts/sre-probe.mjs --base https://staging.petrolprice.xyz` and eyeball both URLs in a browser.
+
 ### After every deploy
 
 1. `curl -sfL https://petrolprice.xyz/home` — must return 200
@@ -85,12 +101,15 @@ Note: `/api/home-bundle` CDN cache is `s-maxage=10800` (3h) with long SWR; KV up
 
 ## Ship policy
 
-**`/ship` = ship live to the GitHub repo.** Finish with changes on **`origin/main`**. Vercel production deploys from `main` automatically.
+**Day-to-day edits land on the `staging` branch, not `main`.** Pushing `staging` auto-deploys to https://staging.petrolprice.xyz (dashboard at https://app.staging.petrolprice.xyz) for verification — see **Staging environment** under SRE watch.
+
+**`/ship` = promote verified `staging` → production.** Finish with changes on **`origin/main`** (Vercel production deploys from `main` automatically), reached by a **fast-forward merge** so `main` and `staging` stay in lockstep — never squash `staging` into `main`.
 
 | Situation | What to do |
 |-----------|------------|
-| On `main` with changes | `git commit` → `git push origin main` |
-| On a feature branch | commit → push branch → **merge to `main` same session** (`gh pr merge --squash --delete-branch`) |
+| Everyday edit | commit on `staging` → `git push origin staging` → verify on the staging URL |
+| Ship (promote) | `git checkout main` → `git merge --ff-only staging` → `git push origin main` → `git checkout staging` (or run `scripts/promote-to-prod.sh`) |
+| `--ff-only` errors | `main` has a commit `staging` lacks: `git checkout staging && git merge main`, then retry ship |
 | After push | `git log -1 origin/main`; `curl -sfL https://petrolprice.xyz/home` |
 
 Do **not** end `/ship` with only a PR link unless the user asked for PR-only.
