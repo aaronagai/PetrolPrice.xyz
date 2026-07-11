@@ -35,6 +35,12 @@
 
 /* ── Add to Home Screen (iOS) ─────────────────────────────────────────────── */
 .a2hs{
+  --a2hs-open-dur: 400ms;
+  --a2hs-close-dur: 260ms;
+  --a2hs-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --a2hs-blur: 2px;
+  --a2hs-step-stagger: 70ms;
+  --a2hs-step-base-delay: 120ms;
   position: fixed;
   inset: 0;
   z-index: 9999;
@@ -59,12 +65,23 @@
   height: 44vh;
   pointer-events: none;
   z-index: 0;
+  opacity: 0;
   background: linear-gradient(
     to top,
     rgba(2, 6, 23, 0.42) 0%,
     rgba(2, 6, 23, 0.14) 45%,
     rgba(2, 6, 23, 0.00) 100%
   );
+  transition: opacity var(--a2hs-close-dur) var(--a2hs-ease);
+}
+
+.a2hs.is-open::before {
+  opacity: 1;
+  transition-duration: var(--a2hs-open-dur);
+}
+
+.a2hs.is-closing::before {
+  opacity: 0;
 }
 .a2hs-card{
   position: relative;
@@ -80,6 +97,27 @@
   border: 1px solid rgba(15, 23, 42, 0.10);
   backdrop-filter: blur(18px) saturate(155%);
   -webkit-backdrop-filter: blur(18px) saturate(155%);
+  transform: translateY(100%);
+  opacity: 0;
+  filter: blur(var(--a2hs-blur));
+  transition:
+    transform var(--a2hs-close-dur) var(--a2hs-ease),
+    opacity var(--a2hs-close-dur) var(--a2hs-ease),
+    filter var(--a2hs-close-dur) var(--a2hs-ease);
+  will-change: transform, opacity, filter;
+}
+
+.a2hs.is-open .a2hs-card {
+  transform: translateY(0);
+  opacity: 1;
+  filter: blur(0);
+  transition-duration: var(--a2hs-open-dur);
+}
+
+.a2hs.is-closing .a2hs-card {
+  transform: translateY(100%);
+  opacity: 0;
+  filter: blur(var(--a2hs-blur));
 }
 .a2hs-card::before{
   content: "";
@@ -298,18 +336,76 @@
   display: block;
 }
 
-.a2hs-card {
-  transform: translateY(110%);
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+.a2hs-head,
+.a2hs-step {
+  opacity: 0;
+  transform: translateY(12px);
+  filter: blur(var(--a2hs-blur));
+  transition:
+    opacity var(--a2hs-open-dur) var(--a2hs-ease),
+    transform var(--a2hs-open-dur) var(--a2hs-ease),
+    filter var(--a2hs-open-dur) var(--a2hs-ease);
 }
 
-.a2hs.is-open .a2hs-card {
+.a2hs.is-open .a2hs-head,
+.a2hs.is-open .a2hs-step {
+  opacity: 1;
   transform: none;
+  filter: blur(0);
+}
+
+.a2hs.is-open .a2hs-head {
+  transition-delay: var(--a2hs-step-base-delay);
+}
+
+.a2hs.is-open .a2hs-step:nth-child(1) {
+  transition-delay: calc(var(--a2hs-step-base-delay) + var(--a2hs-step-stagger) * 0);
+}
+
+.a2hs.is-open .a2hs-step:nth-child(2) {
+  transition-delay: calc(var(--a2hs-step-base-delay) + var(--a2hs-step-stagger) * 1);
+}
+
+.a2hs.is-open .a2hs-step:nth-child(3) {
+  transition-delay: calc(var(--a2hs-step-base-delay) + var(--a2hs-step-stagger) * 2);
+}
+
+.a2hs.is-closing .a2hs-head,
+.a2hs.is-closing .a2hs-step {
+  opacity: 0;
+  transform: translateY(8px);
+  filter: blur(var(--a2hs-blur));
+  transition-delay: 0ms;
+  transition-duration: calc(var(--a2hs-close-dur) * 0.75);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .a2hs-card {
-    transition: none;
+  .a2hs::before,
+  .a2hs-card,
+  .a2hs-head,
+  .a2hs-step {
+    transition: none !important;
+    filter: none !important;
+  }
+
+  .a2hs:not(.is-open) .a2hs-card {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+
+  .a2hs.is-open .a2hs-card,
+  .a2hs.is-open .a2hs-head,
+  .a2hs.is-open .a2hs-step {
+    transform: none;
+    opacity: 1;
+  }
+
+  .a2hs:not(.is-open)::before {
+    opacity: 0;
+  }
+
+  .a2hs.is-open::before {
+    opacity: 1;
   }
 }
 

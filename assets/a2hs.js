@@ -6,6 +6,7 @@
 
   var STORAGE_KEY = 'ppx:a2hs-ios-dismissed';
   var OPEN_DELAY_MS = 900;
+  var CLOSE_FALLBACK_MS = 420;
 
   function isIOS() {
     var ua = navigator.userAgent || '';
@@ -38,6 +39,13 @@
     return window.innerWidth <= 899;
   }
 
+  function prefersReducedMotion() {
+    try {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch (_) {}
+    return false;
+  }
+
   function wasDismissed() {
     try {
       return localStorage.getItem(STORAGE_KEY) === '1';
@@ -56,19 +64,54 @@
     return isIOSSafari() && isMobile() && !isStandalone() && !wasDismissed();
   }
 
+  function finishClose(root) {
+    root.hidden = true;
+    root.classList.remove('is-closing');
+  }
+
   function openSheet(root) {
+    root.classList.remove('is-closing');
     root.hidden = false;
     requestAnimationFrame(function () {
-      root.classList.add('is-open');
+      requestAnimationFrame(function () {
+        root.classList.add('is-open');
+      });
     });
   }
 
   function closeSheet(root) {
+    if (root.classList.contains('is-closing') || !root.classList.contains('is-open')) return;
+
     root.classList.remove('is-open');
+    root.classList.add('is-closing');
     rememberDismissed();
+
+    if (prefersReducedMotion()) {
+      finishClose(root);
+      return;
+    }
+
+    var card = root.querySelector('.a2hs-card');
+    if (!card) {
+      finishClose(root);
+      return;
+    }
+
+    var done = false;
+    function onEnd(e) {
+      if (done || e.target !== card || e.propertyName !== 'transform') return;
+      done = true;
+      card.removeEventListener('transitionend', onEnd);
+      finishClose(root);
+    }
+
+    card.addEventListener('transitionend', onEnd);
     window.setTimeout(function () {
-      root.hidden = true;
-    }, 320);
+      if (done) return;
+      done = true;
+      card.removeEventListener('transitionend', onEnd);
+      finishClose(root);
+    }, CLOSE_FALLBACK_MS);
   }
 
   function init() {
@@ -83,7 +126,7 @@
     }
 
     document.addEventListener('keydown', function onKey(e) {
-      if (e.key === 'Escape' && !root.hidden) {
+      if (e.key === 'Escape' && root.classList.contains('is-open')) {
         closeSheet(root);
       }
     });
