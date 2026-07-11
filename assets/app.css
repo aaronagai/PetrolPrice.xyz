@@ -903,6 +903,11 @@
       transform: translateY(0);
       transition-delay: 50ms;
     }
+    .app-nav-overlay.is-open .app-nav-menu-item:nth-child(3){
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 100ms;
+    }
     .app-nav-overlay.is-closing .app-nav-overlay-scrim{
       opacity: 0;
       transition: opacity var(--motion-duration-normal) var(--motion-ease-in);
@@ -917,9 +922,14 @@
     .app-nav-overlay.is-closing .app-nav-menu-item:nth-child(1){
       opacity: 0;
       transform: translateY(6px);
-      transition-delay: 50ms;
+      transition-delay: 100ms;
     }
     .app-nav-overlay.is-closing .app-nav-menu-item:nth-child(2){
+      opacity: 0;
+      transform: translateY(6px);
+      transition-delay: 50ms;
+    }
+    .app-nav-overlay.is-closing .app-nav-menu-item:nth-child(3){
       opacity: 0;
       transform: translateY(6px);
       transition-delay: 0ms;

@@ -142,7 +142,7 @@
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=my-5y-2" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=271" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=home-sr-title-1" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=nav-home-1" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -1309,6 +1309,10 @@
     <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
     <div class="app-nav-overlay-panel" role="presentation">
       <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
+        <a id="app-nav-home-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/">
+          Home
+          <span class="app-nav-menu-item-sub">petrolprice.xyz</span>
+        </a>
         <a id="app-nav-compare-link" class="app-nav-menu-item" role="menuitem" href="/compare">
           Compare markets
           <span class="app-nav-menu-item-sub">Fill here or there?</span>
@@ -1410,7 +1414,7 @@
   <script defer src="assets/utils.min.js?v=my-5y-2"></script>
   <script defer src="assets/app-home-core.min.js?v=forecast-cadence-1"></script>
   <script defer src="assets/app-settings.min.js?v=127"></script>
-  <script defer src="assets/app-nav-menu.min.js?v=4"></script>
+  <script defer src="assets/app-nav-menu.min.js?v=5"></script>
   <!-- NumberFlow (barvian) — self-contained ESM; registers the <number-flow>
        custom element on import for the detail-sheet big price. -->
   <script type="module" src="assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>
