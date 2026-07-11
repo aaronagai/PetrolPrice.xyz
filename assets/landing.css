@@ -319,8 +319,10 @@ html:not(.ldg-js) .ldg-panel [data-panel-content] {
 }
 
 .ldg-hero-main {
-  display: flex;
-  flex-direction: column;
+  /* Same 40/60 row split as the aside so the title|video divider lines up
+     exactly with the aside's lede|featured divider. */
+  display: grid;
+  grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
   border-bottom: 1px solid var(--ldg-grid);
 }
 
@@ -332,8 +334,6 @@ html:not(.ldg-js) .ldg-panel [data-panel-content] {
 }
 
 .ldg-hero-title-wrap {
-  flex: 1 1 auto;
-  min-height: clamp(180px, 26vh, 300px);
   display: flex;
   align-items: flex-end;
   padding: clamp(2rem, 5vw, 3.5rem) max(var(--ppx-page-inset, 20px), env(safe-area-inset-right, 0px))
@@ -422,8 +422,6 @@ html.ldg-js .ldg-hero-title-char.is-in {
 
 .ldg-pixel-wrap {
   position: relative;
-  flex: 1.5 1 auto;
-  min-height: clamp(300px, 48vh, 540px);
   overflow: hidden;
   background: var(--ldg-orange);
 }
@@ -552,7 +550,7 @@ html.ldg-js .ldg-hero-title-char.is-in {
 /* Right aside — two stacked grid cells: lede over featured card */
 .ldg-hero-aside {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
   min-height: calc(100dvh - var(--ldg-header-h));
   padding: 0;
 }
