@@ -39,16 +39,11 @@
       else if (mqMobile.addListener) mqMobile.addListener(onBreakpoint);
     }
 
-    /* The hero is position:sticky, so it stays pinned in the viewport while later
-       panels slide over it. IntersectionObserver would always report it visible,
-       so gate playback on scroll position instead: pause once the hero is fully
-       covered by the next panel. */
-    var root = document.getElementById('ldg-scroll');
-    if (!root) return;
-
+    /* The page is a normal document scroll, so pause the hero video once it has
+       scrolled roughly a viewport out of view (perf) and resume when it returns. */
     var wasPlaying = true;
     function sync() {
-      var covered = root.scrollTop > root.clientHeight * 0.95;
+      var covered = window.scrollY > window.innerHeight * 0.95;
       if (covered && wasPlaying) {
         wasPlaying = false;
         video.pause();
@@ -60,7 +55,7 @@
     }
 
     var queued = false;
-    root.addEventListener(
+    window.addEventListener(
       'scroll',
       function () {
         if (queued) return;
