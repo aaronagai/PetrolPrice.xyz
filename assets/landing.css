@@ -497,13 +497,13 @@ html.ldg-js .ldg-hero-title-char.is-in {
 /* Balaji backing badge — Nigel-style dark status bar over the orange video */
 .ldg-backed {
   position: absolute;
-  left: clamp(12px, 2vw, 20px);
-  bottom: clamp(12px, 2vw, 20px);
+  left: max(clamp(12px, 2vw, 20px), env(safe-area-inset-left, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(12px, 2vw, 20px));
   z-index: 3;
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: min(320px, calc(100% - 24px));
+  max-width: min(320px, calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
   padding: 8px 12px;
   background: #0f0f0f;
   color: rgba(255, 255, 255, 0.72);
@@ -896,9 +896,9 @@ body.ldg-mistral .site-footer .footer-brand.site-wordmark {
   }
 
   .ldg-backed {
-    left: 10px;
-    bottom: max(10px, env(safe-area-inset-bottom, 0px));
-    max-width: calc(100% - 20px);
+    left: max(10px, env(safe-area-inset-left, 0px));
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+    max-width: calc(100% - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
     gap: 8px;
     padding: 7px 10px;
   }
