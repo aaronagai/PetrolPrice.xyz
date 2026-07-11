@@ -229,20 +229,19 @@ body.ldg-mistral > header .logo-block-lockup-row {
   opacity: 0.65;
 }
 
-.ldg-hamburger {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
+.ldg-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
   width: 18px;
+  height: 18px;
 }
 
-.ldg-hamburger-line {
+.ldg-menu-grid-dot {
   display: block;
   width: 100%;
-  height: 2px;
-  border-radius: 1px;
-  background: currentColor;
+  aspect-ratio: 1;
+  background: #000;
 }
 
 /* ---------------------------------------------------------------------------
