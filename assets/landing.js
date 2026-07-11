@@ -70,6 +70,18 @@
     sync();
   }
 
+  function initTitleVideo() {
+    /* Desktop-only background video behind the headline. Honour reduced motion
+       by pausing it on its first frame (parity with the hero video). */
+    var video = document.getElementById('ldg-title-video');
+    if (!video) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      video.removeAttribute('autoplay');
+      video.pause();
+    }
+  }
+
   function initTitlePopIn() {
     var title = document.getElementById('landing-title');
     var lines = document.querySelectorAll('[data-type-line]');
@@ -227,6 +239,7 @@
     initAppLinks();
     initBackedMatrix();
     initTitlePopIn();
+    initTitleVideo();
     initHeroVideo();
     initPanelScroll();
     initFeaturedCarousel();

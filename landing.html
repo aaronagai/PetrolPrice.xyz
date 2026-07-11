@@ -43,7 +43,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/shared.css?v=269" />
-  <link rel="stylesheet" href="/assets/landing.css?v=37" />
+  <link rel="stylesheet" href="/assets/landing.css?v=38" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -148,6 +148,18 @@
         <div class="ldg-hero-layout">
           <div class="ldg-hero-main" data-panel-content>
             <div class="ldg-hero-title-wrap">
+              <video
+                id="ldg-title-video"
+                class="ldg-title-video"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                aria-hidden="true"
+              >
+                <source src="/assets/ascii-animation-title.mp4?v=1" media="(min-width: 900px)" type="video/mp4" />
+              </video>
               <h1 class="ldg-hero-title" id="landing-title">
                 <span class="ldg-type-line" data-type-line>Energy markets</span>
                 <span class="ldg-type-line" data-type-line>shouldn’t be messy.</span>
@@ -165,7 +177,7 @@
                 aria-hidden="true"
               >
                 <source src="/assets/ascii-animation-mobile.mp4?v=1" media="(max-width: 899px)" type="video/mp4" />
-                <source src="/assets/ascii-animation.mp4?v=2" type="video/mp4" />
+                <source src="/assets/ascii-animation.mp4?v=1" type="video/mp4" />
               </video>
               <span class="ldg-pixel-tag ldg-pixel-tag--tl" aria-hidden="true">196 markets</span>
               <span class="ldg-pixel-tag ldg-pixel-tag--tr" aria-hidden="true">In your hands</span>
@@ -285,6 +297,6 @@
     </footer>
   </div>
 
-  <script src="/assets/landing.js?v=13" defer></script>
+  <script src="/assets/landing.js?v=14" defer></script>
 </body>
 </html>

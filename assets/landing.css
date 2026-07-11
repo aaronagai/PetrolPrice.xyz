@@ -334,21 +334,57 @@ html:not(.ldg-js) .ldg-panel [data-panel-content] {
 }
 
 .ldg-hero-title-wrap {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: flex-end;
   padding: clamp(2rem, 5vw, 3.5rem) max(var(--ppx-page-inset, 20px), env(safe-area-inset-right, 0px))
     clamp(1.75rem, 3vw, 2.5rem) max(clamp(20px, 2vw, 32px), env(safe-area-inset-left, 0px));
   border-bottom: 1px solid var(--ldg-grid);
-  background: var(--ldg-bg);
+  /* Dark fallback so the white headline stays legible before/if the background
+     video paints. */
+  background: #0c0c0c;
+}
+
+/* Desktop hero title video — fills the top-left box behind the headline. */
+.ldg-title-video {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+
+/* Bottom scrim keeps the white headline readable across all video frames. */
+.ldg-hero-title-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.6),
+    rgba(0, 0, 0, 0.18) 46%,
+    rgba(0, 0, 0, 0) 76%
+  );
+  pointer-events: none;
 }
 
 .ldg-hero-title {
+  position: relative;
+  z-index: 2;
   margin: 0;
   font-family: var(--font-wordmark, 'DM Sans', sans-serif);
   font-size: clamp(2.75rem, 5.8vw, 4.5rem);
   font-weight: 500;
   letter-spacing: -0.045em;
   line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.5);
 }
 
 .ldg-type-line {
@@ -835,6 +871,13 @@ body.ldg-mistral .site-footer .footer-brand.site-wordmark {
       max(var(--ppx-page-inset, 20px), env(safe-area-inset-right, 0px))
       clamp(0.5rem, 2vw, 0.75rem)
       max(var(--ppx-page-inset, 20px), env(safe-area-inset-left, 0px));
+  }
+
+  /* Mobile has its own full-bleed hero video; the desktop title video and its
+     scrim are not used here. */
+  .ldg-title-video,
+  .ldg-hero-title-wrap::after {
+    display: none;
   }
 
   .ldg-hero-title {
