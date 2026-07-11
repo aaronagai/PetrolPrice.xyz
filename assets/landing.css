@@ -469,6 +469,21 @@ html.ldg-js .ldg-hero-title-char.is-in {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  pointer-events: none;
+}
+
+/* Decorative background — never show native play chrome if autoplay is delayed. */
+.ldg-hero-video::-webkit-media-controls {
+  display: none !important;
+}
+
+.ldg-hero-video::-webkit-media-controls-enclosure {
+  display: none !important;
+}
+
+.ldg-hero-video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
 }
 
 .ldg-pixel-tag {
