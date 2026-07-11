@@ -20,6 +20,7 @@ const JS_PAIRS = [
   ['app-settings.js', 'app-settings.min.js'],
   ['app-nav-menu.js', 'app-nav-menu.min.js'],
   ['posthog.js', 'posthog.min.js'],
+  ['a2hs.js', 'a2hs.min.js'],
 ];
 
 const CSS_PAIRS = [
