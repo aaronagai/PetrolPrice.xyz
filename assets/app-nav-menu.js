@@ -10,6 +10,7 @@ function initAppNavMenu() {
   const scrim = overlay ? overlay.querySelector('[data-nav-dismiss]') : null;
   const menu = document.getElementById('app-nav-menu');
   const settingsBtn = document.getElementById('app-nav-open-settings');
+  const homeLink = document.getElementById('app-nav-home-link');
   const compareLink = document.getElementById('app-nav-compare-link');
   const header = document.querySelector('.app-home-top, .ppx-compare-top');
   if (!trigger || !overlay || !panel || !menu) return null;
@@ -24,6 +25,32 @@ function initAppNavMenu() {
 
   function prefersReducedMotion() {
     return reducedMotion.matches;
+  }
+
+  function getMarketingHomeUrl() {
+    try {
+      var h = window.location.hostname;
+      var port = window.location.port ? ':' + window.location.port : '';
+      var protocol = window.location.protocol;
+      if (h === 'app.petrolprice.xyz') return 'https://petrolprice.xyz/';
+      if (h === 'app.localhost') return protocol + '//localhost' + port + '/';
+      if (h === 'localhost' || h === '127.0.0.1') return protocol + '//' + h + port + '/';
+      if (h.indexOf('app.') === 0) {
+        return protocol + '//' + h.slice(4) + port + '/';
+      }
+    } catch (_) {}
+    return 'https://petrolprice.xyz/';
+  }
+
+  function bindNavLink(link) {
+    if (!link) return;
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      var href = link.getAttribute('href') || link.href;
+      close().then(function () {
+        window.location.href = href;
+      });
+    });
   }
 
   function getMenuItems() {
@@ -203,6 +230,11 @@ function initAppNavMenu() {
         }
       });
     });
+  }
+
+  if (homeLink) {
+    homeLink.href = getMarketingHomeUrl();
+    bindNavLink(homeLink);
   }
 
   if (compareLink) {
