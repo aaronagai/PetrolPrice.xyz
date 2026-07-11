@@ -44,7 +44,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/shared.css?v=270" />
-  <link rel="stylesheet" href="/assets/landing.css?v=37" />
+  <link rel="stylesheet" href="/assets/landing.css?v=38" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -162,7 +162,11 @@
                 muted
                 loop
                 playsinline
-                preload="metadata"
+                webkit-playsinline
+                disablepictureinpicture
+                disableremoteplayback
+                controlslist="nodownload nofullscreen noremoteplayback noplaybackrate"
+                preload="auto"
                 aria-hidden="true"
               >
                 <source src="/assets/ascii-animation-mobile.mp4?v=1" media="(max-width: 899px)" type="video/mp4" />
@@ -286,6 +290,6 @@
     </footer>
   </div>
 
-  <script src="/assets/landing.js?v=12" defer></script>
+  <script src="/assets/landing.js?v=13" defer></script>
 </body>
 </html>
