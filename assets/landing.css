@@ -728,6 +728,12 @@ body.ldg-mistral .site-footer .footer-brand.site-wordmark {
     min-height: 85svh;
   }
 
+  /* Same height as the hero above it. */
+  .ldg-panel-deep {
+    min-height: 85dvh;
+    min-height: 85svh;
+  }
+
   .ldg-hero-video {
     object-position: center center;
   }
