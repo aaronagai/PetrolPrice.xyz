@@ -2899,6 +2899,64 @@
         color: var(--text);
       }
     }
+
+    /* Pin + share sit opposite the close button, same pill treatment. */
+    .app-home-detail-sheet .app-home-detail-actions{
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      z-index: 12;
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .app-home-detail-action{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--sheet-frost-stroke) 55%, var(--menu-hover));
+      color: var(--text);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        transform 0.15s ease;
+    }
+    .app-home-detail-action:active{
+      transform: scale(0.94);
+    }
+    .app-home-detail-action:focus-visible{
+      outline: 2px solid var(--orange);
+      outline-offset: 2px;
+    }
+    /* Pinned: fill the star and take the accent. */
+    .app-home-detail-action.is-pinned{
+      color: var(--orange);
+    }
+    .app-home-detail-action.is-pinned .app-home-detail-action-icon{
+      fill: var(--orange);
+    }
+    @media (prefers-reduced-motion: reduce){
+      .app-home-detail-action{
+        transition: none;
+      }
+      .app-home-detail-action:active{
+        transform: none;
+      }
+    }
+    @media (prefers-color-scheme: dark){
+      .app-home-detail-action{
+        background: color-mix(in srgb, var(--sheet-frost-stroke) 40%, rgba(255, 255, 255, 0.12));
+        color: var(--text);
+      }
+    }
     .app-home-detail-sheet-sr-title{
       position: absolute;
       width: 1px;

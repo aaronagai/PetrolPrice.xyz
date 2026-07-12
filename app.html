@@ -138,11 +138,11 @@
   </script>
   <link rel="preload" href="/assets/config.min.js?v=my-5y-2" as="script" />
   <link rel="preload" href="/assets/utils.min.js?v=my-5y-2" as="script" />
-  <link rel="preload" href="/assets/app-home-core.min.js?v=forecast-cadence-1" as="script" />
+  <link rel="preload" href="/assets/app-home-core.min.js?v=pin-share-3" as="script" />
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=my-5y-2" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=nav-home-1" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=pin-share-1" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -587,8 +587,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=home-sr-title-1" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=home-sr-title-1" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=pin-share-1" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=pin-share-1" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -652,6 +652,19 @@
           id="app-home-cards-carousel"
           aria-labelledby="app-home-highlights-heading"
         >
+        <section
+          id="app-home-card-pinned"
+          class="app-home-near-you-card app-home-cards-carousel-slide app-home-pinned-card"
+          aria-label="Pinned markets"
+          hidden
+        >
+          <div class="app-home-near-you-head">
+            <div class="app-home-near-you-title-wrap">
+              <h2 class="app-home-near-you-title">Pinned</h2>
+            </div>
+          </div>
+          <div id="app-home-card-pinned-list" class="app-home-near-you-list" role="list"></div>
+        </section>
         <section
           id="app-home-card-near-entry"
           class="app-home-near-you-card app-home-cards-carousel-slide"
@@ -1218,6 +1231,31 @@
       >
         <span class="app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
       </div>
+      <div class="app-home-detail-actions">
+        <button
+          type="button"
+          class="app-home-detail-action"
+          id="app-home-detail-pin"
+          aria-pressed="false"
+          aria-label="Pin this market"
+        >
+          <svg class="app-home-detail-action-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 17.3 6.2 20.4l1.1-6.5-4.7-4.6 6.5-.9L12 2.6l2.9 5.8 6.5.9-4.7 4.6 1.1 6.5z"></path>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="app-home-detail-action"
+          id="app-home-detail-share"
+          aria-label="Share this market"
+        >
+          <svg class="app-home-detail-action-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 15V3"></path>
+            <path d="M8 7l4-4 4 4"></path>
+            <path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"></path>
+          </svg>
+        </button>
+      </div>
       <button
         type="button"
         class="app-home-detail-sheet-close app-home-bottom-sheet-close"
@@ -1412,7 +1450,7 @@
   </script>
   <script defer src="assets/config.min.js?v=my-5y-2"></script>
   <script defer src="assets/utils.min.js?v=my-5y-2"></script>
-  <script defer src="assets/app-home-core.min.js?v=forecast-cadence-1"></script>
+  <script defer src="assets/app-home-core.min.js?v=pin-share-3"></script>
   <script defer src="assets/app-settings.min.js?v=127"></script>
   <script defer src="assets/app-nav-menu.min.js?v=5"></script>
   <!-- NumberFlow (barvian) — self-contained ESM; registers the <number-flow>

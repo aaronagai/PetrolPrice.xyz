@@ -5200,6 +5200,8 @@ function homeOpenDetailSheet(item) {
     window.__ppxDashboardActiveRowKey = rowKey;
     homeSyncActiveRowHighlight();
     homeDetailSyncUrl(rowKey);
+    wireHomeDetailActions();
+    homeSyncDetailPinButton();
   } catch (_) {}
 
   const row = item.row;
@@ -8004,12 +8006,411 @@ function renderHomeFuelNearYouSlide(spec) {
   ensureHomeCarouselDefaultScroll();
 }
 
+/* ---------------------------------------------------------------------------
+   Pinned markets (watchlist)
+   Stored as dashboard row keys (`countryId|regionTag|priceKey`, see
+   homeEnrichedRowKey) so a pin survives data refreshes and resolves back via
+   findHomeEnrichedRowByKey.
+--------------------------------------------------------------------------- */
+
+const HOME_PINNED_KEY = 'ppx:pinned';
+const HOME_PINNED_MAX = 12;
+
+function homePinnedGet() {
+  try {
+    const raw = localStorage.getItem(HOME_PINNED_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(function (k) {
+      return typeof k === 'string' && k.trim() !== '';
+    });
+  } catch (_) {
+    return [];
+  }
+}
+
+function homePinnedSet(keys) {
+  try {
+    const list = (keys || []).slice(0, HOME_PINNED_MAX);
+    if (!list.length) localStorage.removeItem(HOME_PINNED_KEY);
+    else localStorage.setItem(HOME_PINNED_KEY, JSON.stringify(list));
+  } catch (_) {}
+}
+
+function homePinnedHas(rowKey) {
+  if (!rowKey) return false;
+  return homePinnedGet().indexOf(String(rowKey)) !== -1;
+}
+
+/** Toggle a pin. Newest pin goes first. Returns the new pinned state. */
+function homePinnedToggle(rowKey) {
+  const key = String(rowKey || '').trim();
+  if (!key) return false;
+  const cur = homePinnedGet();
+  const at = cur.indexOf(key);
+  let pinned;
+  if (at !== -1) {
+    cur.splice(at, 1);
+    pinned = false;
+  } else {
+    cur.unshift(key);
+    pinned = true;
+  }
+  homePinnedSet(cur);
+  try {
+    if (window.posthog && window.posthog.capture) {
+      window.posthog.capture(pinned ? 'app_market_pinned' : 'app_market_unpinned', { market: key });
+    }
+  } catch (_) {}
+  return pinned;
+}
+
+/** Pinned card: resolve stored keys to live rows, dropping any that no longer exist. */
+function renderHomePinnedSlide() {
+  const card = document.getElementById('app-home-card-pinned');
+  const listEl = document.getElementById('app-home-card-pinned-list');
+  if (!card || !listEl) return;
+
+  const keys = homePinnedGet();
+  if (!keys.length || !_homeDataCache) {
+    card.hidden = true;
+    homeReplaceNearYouList(listEl, []);
+    return;
+  }
+
+  const rows = [];
+  const alive = [];
+  keys.forEach(function (k) {
+    const e = findHomeEnrichedRowByKey(k);
+    if (!e) return; /* market/fuel no longer in the data — drop it silently */
+    rows.push(e);
+    alive.push(k);
+  });
+  /* Prune keys that no longer resolve so the store self-heals. */
+  if (alive.length !== keys.length) homePinnedSet(alive);
+
+  if (!rows.length) {
+    card.hidden = true;
+    homeReplaceNearYouList(listEl, []);
+    return;
+  }
+
+  card.hidden = false;
+  listEl.removeAttribute('aria-busy');
+  homeReplaceNearYouList(
+    listEl,
+    rows.map(function (e) {
+      return homeBuildNearYouCardRow(e);
+    }),
+  );
+  ensureHomeCarouselDefaultScroll();
+}
+
+/* ---------------------------------------------------------------------------
+   Shareable price card
+   Draws the open market as a PNG and hands it to the Web Share sheet. The URL
+   carries ?market=<rowKey>, which homeOpenDetailSheetFromUrlIfPresent() already
+   auto-opens — so a shared card lands the recipient on this exact market.
+--------------------------------------------------------------------------- */
+
+const HOME_SHARE_APP_ORIGIN = 'https://app.petrolprice.xyz';
+
+/** 'my' -> 🇲🇾 (regional indicator pair). Avoids rasterizing flag SVGs into canvas. */
+function homeShareFlagEmoji(iso2) {
+  const cc = String(iso2 || '').toUpperCase();
+  if (!/^[A-Z]{2}$/.test(cc)) return '';
+  try {
+    const A = 0x1f1e6;
+    return String.fromCodePoint(A + cc.charCodeAt(0) - 65, A + cc.charCodeAt(1) - 65);
+  } catch (_) {
+    return '';
+  }
+}
+
+/** Snapshot of the open detail sheet: read the rendered header so the card and
+    the sheet can never disagree about price/label formatting. */
+function homeShareSnapshot() {
+  const row = _homeDetailActiveRow;
+  if (!row) return null;
+  const rowKey = window.__ppxDashboardActiveRowKey || null;
+  if (!rowKey) return null;
+  /* The big price renders through <number-flow>, so its digits live in the
+     custom element and textContent comes back empty — the plain string is
+     mirrored onto data-ppx-price-text. Prefer that, fall back to text. */
+  const txt = function (id) {
+    const el = document.getElementById(id);
+    if (!el) return '';
+    const attr = el.getAttribute('data-ppx-price-text');
+    const s = String((attr != null && attr !== '' ? attr : el.textContent) || '').trim();
+    return s === '—' ? '' : s;
+  };
+  const key = homeDetailResolveSelectedKey(row);
+  const series = _homeDetailActiveSeriesAsc || [];
+  let dir = 'flat';
+  try {
+    const spec = homeDetailWindowDeltaSpec(series, key);
+    if (spec && spec.dir) dir = spec.dir;
+  } catch (_) {}
+  return {
+    rowKey: rowKey,
+    key: key,
+    title: txt('app-home-detail-chart-title'),
+    sub: txt('app-home-detail-chart-sub'),
+    price: txt('app-home-detail-chart-price'),
+    delta: txt('app-home-detail-chart-delta'),
+    dir: dir,
+    flag: homeShareFlagEmoji(homeFlagIso2ForCountryId(row.countryId)),
+    series: series,
+    url: HOME_SHARE_APP_ORIGIN + '/?market=' + encodeURIComponent(rowKey),
+  };
+}
+
+/** Numeric points for the card's sparkline (chronological). */
+function homeShareSeriesPoints(series, key) {
+  if (!series || !series.length || !key) return [];
+  const out = [];
+  for (let i = 0; i < series.length; i++) {
+    const v = Number(series[i] && series[i][key]);
+    if (Number.isFinite(v) && v > 0) out.push(v);
+  }
+  return out.slice(-60);
+}
+
+/** Draw the share card. Returns a PNG Blob (or null). */
+function homeShareRenderCard(snap) {
+  return new Promise(function (resolve) {
+    try {
+      const W = 1080;
+      const H = 1080; /* square — travels best through WhatsApp/X/IG */
+      const cv = document.createElement('canvas');
+      cv.width = W;
+      cv.height = H;
+      const c = cv.getContext('2d');
+      if (!c) return resolve(null);
+
+      const INK = '#ececec';
+      const MUTED = 'rgba(255,255,255,0.55)';
+      const ORANGE = '#ff6a00';
+      const UP = '#dc2626';
+      const DOWN = '#16a34a';
+      const accent = snap.dir === 'up' ? UP : snap.dir === 'down' ? DOWN : ORANGE;
+      const PAD = 84;
+
+      c.fillStyle = '#0c0c0c';
+      c.fillRect(0, 0, W, H);
+      /* Hairline frame — the industrial border language from DESIGN.md. */
+      c.strokeStyle = 'rgba(255,255,255,0.12)';
+      c.lineWidth = 2;
+      c.strokeRect(PAD / 2, PAD / 2, W - PAD, H - PAD);
+
+      const sans = "'DM Sans','Inter',system-ui,sans-serif";
+      const mono = "'DM Mono',ui-monospace,monospace";
+
+      c.textAlign = 'left';
+
+      /* Flag + market */
+      let y = PAD + 110;
+      if (snap.flag) {
+        c.font = '76px ' + sans;
+        c.fillText(snap.flag, PAD, y);
+      }
+      c.fillStyle = INK;
+      c.font = '600 60px ' + sans;
+      c.fillText(snap.title || '', PAD + (snap.flag ? 108 : 0), y);
+
+      if (snap.sub) {
+        c.fillStyle = MUTED;
+        c.font = '34px ' + sans;
+        c.fillText(snap.sub, PAD, y + 54);
+      }
+
+      /* Price — the hero of the card */
+      c.fillStyle = INK;
+      c.font = '700 150px ' + sans;
+      c.fillText(snap.price || '', PAD, PAD + 350);
+
+      /* Weekly change. The source string already carries its own ↑/↓ glyph —
+         don't prepend another arrow. */
+      if (snap.delta) {
+        c.fillStyle = accent;
+        c.font = '500 44px ' + mono;
+        c.fillText(snap.delta, PAD, PAD + 430);
+      }
+
+      /* Sparkline — sits in the lower half, clear of the footer. */
+      const pts = homeShareSeriesPoints(snap.series, snap.key);
+      if (pts.length > 1) {
+        const gx = PAD;
+        const gw = W - PAD * 2;
+        const gy = PAD + 500;
+        const gh = 260;
+        let min = Math.min.apply(null, pts);
+        let max = Math.max.apply(null, pts);
+        if (max - min < 1e-9) {
+          max += 1;
+          min -= 1;
+        }
+        const xAt = function (i) { return gx + (gw * i) / (pts.length - 1); };
+        const yAt = function (v) { return gy + gh - ((v - min) / (max - min)) * gh; };
+
+        /* Fill under the curve */
+        const grad = c.createLinearGradient(0, gy, 0, gy + gh);
+        grad.addColorStop(0, 'rgba(255,106,0,0.28)');
+        grad.addColorStop(1, 'rgba(255,106,0,0)');
+        c.beginPath();
+        c.moveTo(xAt(0), yAt(pts[0]));
+        for (let i = 1; i < pts.length; i++) c.lineTo(xAt(i), yAt(pts[i]));
+        c.lineTo(xAt(pts.length - 1), gy + gh);
+        c.lineTo(xAt(0), gy + gh);
+        c.closePath();
+        c.fillStyle = grad;
+        c.fill();
+
+        c.beginPath();
+        c.moveTo(xAt(0), yAt(pts[0]));
+        for (let i = 1; i < pts.length; i++) c.lineTo(xAt(i), yAt(pts[i]));
+        c.strokeStyle = ORANGE;
+        c.lineWidth = 6;
+        c.lineJoin = 'round';
+        c.lineCap = 'round';
+        c.stroke();
+
+        c.beginPath();
+        c.arc(xAt(pts.length - 1), yAt(pts[pts.length - 1]), 12, 0, Math.PI * 2);
+        c.fillStyle = ORANGE;
+        c.fill();
+      }
+
+      /* Footer wordmark — below the sparkline, with a hairline rule between. */
+      const footY = H - PAD - 26;
+      c.strokeStyle = 'rgba(255,255,255,0.12)';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(PAD, footY - 58);
+      c.lineTo(W - PAD, footY - 58);
+      c.stroke();
+
+      c.fillStyle = MUTED;
+      c.font = '500 32px ' + mono;
+      c.textAlign = 'left';
+      c.fillText('petrolprice.xyz', PAD, footY);
+      c.textAlign = 'right';
+      c.fillStyle = 'rgba(255,255,255,0.38)';
+      c.fillText('LIVE FUEL PRICES', W - PAD, footY);
+
+      cv.toBlob(function (b) { resolve(b || null); }, 'image/png');
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
+/** Share the open market: image + deep link, degrading to link, clipboard, download. */
+async function homeShareActiveMarket() {
+  const snap = homeShareSnapshot();
+  if (!snap) return;
+
+  const text = [snap.title, snap.sub, snap.price].filter(Boolean).join(' · ');
+  let blob = null;
+  try { blob = await homeShareRenderCard(snap); } catch (_) {}
+
+  const file = blob
+    ? new File([blob], 'petrolprice.png', { type: 'image/png' })
+    : null;
+
+  try {
+    if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+      await navigator.share({ files: [file], text: text, url: snap.url });
+      homeShareTrack(snap, 'files');
+      return;
+    }
+    if (navigator.share) {
+      await navigator.share({ title: 'PetrolPrice', text: text, url: snap.url });
+      homeShareTrack(snap, 'link');
+      return;
+    }
+  } catch (err) {
+    /* User dismissed the share sheet — not an error, and not worth a fallback. */
+    if (err && err.name === 'AbortError') return;
+  }
+
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(snap.url);
+      homeShareTrack(snap, 'clipboard');
+      return;
+    }
+  } catch (_) {}
+
+  if (blob) {
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'petrolprice.png';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      homeShareTrack(snap, 'download');
+    } catch (_) {}
+  }
+}
+
+function homeShareTrack(snap, method) {
+  try {
+    if (window.posthog && window.posthog.capture) {
+      window.posthog.capture('app_market_shared', {
+        market: snap.rowKey,
+        fuel: snap.key || null,
+        method: method,
+      });
+    }
+  } catch (_) {}
+}
+
+/** Reflect pin state on the detail sheet's star. */
+function homeSyncDetailPinButton() {
+  const btn = document.getElementById('app-home-detail-pin');
+  if (!btn) return;
+  const rowKey = window.__ppxDashboardActiveRowKey;
+  const on = !!rowKey && homePinnedHas(rowKey);
+  btn.classList.toggle('is-pinned', on);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.setAttribute('aria-label', on ? 'Unpin this market' : 'Pin this market');
+}
+
+var _homeDetailActionsBound = false;
+
+function wireHomeDetailActions() {
+  if (_homeDetailActionsBound) return;
+  const pin = document.getElementById('app-home-detail-pin');
+  const share = document.getElementById('app-home-detail-share');
+  if (!pin && !share) return;
+  _homeDetailActionsBound = true;
+
+  if (pin) {
+    pin.addEventListener('click', function () {
+      const rowKey = window.__ppxDashboardActiveRowKey;
+      if (!rowKey) return;
+      homePinnedToggle(rowKey);
+      homeSyncDetailPinButton();
+      try { renderHomePinnedSlide(); } catch (_) {}
+    });
+  }
+  if (share) {
+    share.addEventListener('click', function () {
+      homeShareActiveMarket();
+    });
+  }
+}
+
 /* Each slide synchronously walks the full enriched-rows list and stamps DOM.
    With memoization in place the per-slide cost dropped, but on Moto G the
    five slides + visibility sync still combine into one ~30–60 ms task. Yield
    between them so each slide is its own short task and we don't spike TBT
    when the carousel renders inside the load-tracking window. */
 async function renderHomeNearYouCard() {
+  try { renderHomePinnedSlide(); } catch (_) {}
+  await ppxYieldToMain();
   for (let i = 0; i < HOME_HIGHLIGHT_NEAR_YOU_SLIDES.length; i++) {
     try {
       renderHomeFuelNearYouSlide(HOME_HIGHLIGHT_NEAR_YOU_SLIDES[i]);
