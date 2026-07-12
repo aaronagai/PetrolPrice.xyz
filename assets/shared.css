@@ -92,7 +92,9 @@
   background: rgba(255, 255, 255, 0.92);
   color: #0f172a;
   box-shadow: 0 22px 70px rgba(0, 0, 0, 0.32);
-  padding: 18px 18px max(16px, env(safe-area-inset-bottom, 0px));
+  /* The last step's text is the final element, so hold real dead space below it
+     (on top of the home-indicator inset) rather than ending flush at the edge. */
+  padding: 18px 18px calc(36px + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
   border: 1px solid rgba(15, 23, 42, 0.10);
   backdrop-filter: blur(18px) saturate(155%);
