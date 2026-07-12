@@ -2,9 +2,10 @@
 <html lang="en" class="ldg-mistral">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="application-name" content="PetrolPrice" />
-  <meta name="theme-color" content="#f4f3f0" />
+  <meta name="theme-color" content="#f4f3f0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
   <script>
@@ -42,8 +43,8 @@
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
   </noscript>
-  <link rel="stylesheet" href="/assets/shared.css?v=269" />
-  <link rel="stylesheet" href="/assets/landing.css?v=38" />
+  <link rel="stylesheet" href="/assets/shared.css?v=270" />
+  <link rel="stylesheet" href="/assets/landing.css?v=39" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -155,6 +156,10 @@
                 muted
                 loop
                 playsinline
+                webkit-playsinline
+                disablepictureinpicture
+                disableremoteplayback
+                controlslist="nodownload nofullscreen noremoteplayback noplaybackrate"
                 preload="metadata"
                 aria-hidden="true"
               >
@@ -173,7 +178,11 @@
                 muted
                 loop
                 playsinline
-                preload="metadata"
+                webkit-playsinline
+                disablepictureinpicture
+                disableremoteplayback
+                controlslist="nodownload nofullscreen noremoteplayback noplaybackrate"
+                preload="auto"
                 aria-hidden="true"
               >
                 <source src="/assets/ascii-animation-mobile.mp4?v=1" media="(max-width: 899px)" type="video/mp4" />
@@ -297,6 +306,6 @@
     </footer>
   </div>
 
-  <script src="/assets/landing.js?v=14" defer></script>
+  <script src="/assets/landing.js?v=16" defer></script>
 </body>
 </html>

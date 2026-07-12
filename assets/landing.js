@@ -8,12 +8,57 @@
     var video = document.getElementById('ldg-hero-video');
     if (!video) return;
 
+    video.controls = false;
+    video.defaultMuted = true;
+    video.muted = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) {
       video.removeAttribute('autoplay');
       video.pause();
       return;
     }
+
+    function tryPlay() {
+      if (reduce) return;
+      video.muted = true;
+      var p = video.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+
+    ['loadeddata', 'canplay', 'canplaythrough'].forEach(function (evt) {
+      video.addEventListener(evt, tryPlay, { once: true });
+    });
+
+    document.addEventListener(
+      'visibilitychange',
+      function () {
+        if (!document.hidden) tryPlay();
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'pageshow',
+      function () {
+        tryPlay();
+      },
+      { passive: true }
+    );
+
+    /* iOS Low Power Mode / strict autoplay — one silent retry on first touch. */
+    document.addEventListener(
+      'touchstart',
+      function onTouch() {
+        tryPlay();
+        document.removeEventListener('touchstart', onTouch);
+      },
+      { once: true, passive: true }
+    );
+
+    tryPlay();
 
     /* Re-select <source media="…"> when crossing the mobile breakpoint. */
     var mqMobile = window.matchMedia && window.matchMedia('(max-width: 899px)');
@@ -28,8 +73,7 @@
             video.removeEventListener('loadeddata', onLoaded);
             if (t > 0 && t < video.duration) video.currentTime = t;
             if (wasPlaying) {
-              var p = video.play();
-              if (p && p.catch) p.catch(function () {});
+              tryPlay();
             }
           },
           { once: true }
@@ -49,8 +93,7 @@
         video.pause();
       } else if (!covered && !wasPlaying) {
         wasPlaying = true;
-        var p = video.play();
-        if (p && p.catch) p.catch(function () {});
+        tryPlay();
       }
     }
 
@@ -71,15 +114,33 @@
   }
 
   function initTitleVideo() {
-    /* Desktop-only background video behind the headline. Honour reduced motion
-       by pausing it on its first frame (parity with the hero video). */
+    /* Desktop-only background video behind the headline. Kick playback actively
+       (parity with the hero video) since the autoplay attribute alone is
+       unreliable for a large preload="metadata" clip. */
     var video = document.getElementById('ldg-title-video');
     if (!video) return;
+
+    video.muted = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) {
       video.removeAttribute('autoplay');
       video.pause();
+      return;
     }
+
+    function tryPlay() {
+      video.muted = true;
+      var p = video.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+
+    ['loadeddata', 'canplay', 'canplaythrough'].forEach(function (evt) {
+      video.addEventListener(evt, tryPlay, { once: true });
+    });
+    tryPlay();
   }
 
   function initTitlePopIn() {
