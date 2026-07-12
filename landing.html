@@ -44,7 +44,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/shared.css?v=270" />
-  <link rel="stylesheet" href="/assets/landing.css?v=44" />
+  <link rel="stylesheet" href="/assets/landing.css?v=45" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -186,9 +186,27 @@
           </svg>
         </span>
       </a>
+
+      <a
+        class="ldg-ticker"
+        id="ldg-ticker"
+        data-app-path="/"
+        href="https://app.petrolprice.xyz/"
+        aria-label="Live fuel prices — open the dashboard"
+        hidden
+      >
+        <span class="ldg-ticker-live"><i aria-hidden="true"></i>Live</span>
+        <span class="ldg-ticker-viewport" aria-hidden="false">
+          <span class="ldg-ticker-track" id="ldg-ticker-track"></span>
+        </span>
+      </a>
     </section>
 
-    <section class="ldg-panel ldg-panel-deep" id="ldg-panel-deep" data-panel aria-label="Underwater film">
+    <section class="ldg-panel ldg-panel-deep" id="ldg-panel-deep" data-panel aria-label="Live fuel prices in 196 markets">
+      <div class="ldg-deep-content" data-panel-content>
+        <p class="ldg-deep-line">196 markets. One dashboard.</p>
+        <a class="ldg-header-cta ldg-deep-cta" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span class="cta-arrow" aria-hidden="true">›</span></a>
+      </div>
       <video
         id="ldg-deep-video"
         class="ldg-deep-video"
@@ -239,6 +257,6 @@
     </footer>
   </div>
 
-  <script src="/assets/landing.js?v=17" defer></script>
+  <script src="/assets/landing.js?v=18" defer></script>
 </body>
 </html>

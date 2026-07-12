@@ -419,7 +419,8 @@ html.ldg-js .ldg-hero-title-char.is-in {
 .ldg-backed {
   position: absolute;
   left: max(clamp(12px, 2vw, 20px), env(safe-area-inset-left, 0px));
-  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(12px, 2vw, 20px));
+  /* +38px clears the live ticker strip pinned to the hero's bottom edge. */
+  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(12px, 2vw, 20px) + 38px);
   z-index: 3;
   display: flex;
   align-items: center;
@@ -505,16 +506,151 @@ html.ldg-js .ldg-hero-title-char.is-in {
 }
 
 /* ---------------------------------------------------------------------------
-   Underwater panel — the clip, full-bleed, nothing on top of it
+   Live price ticker — slim strip pinned to the bottom of the hero
+--------------------------------------------------------------------------- */
+
+.ldg-ticker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  background: #0f0f0f;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  overflow: hidden;
+  font-family: var(--font-mono, 'DM Mono', monospace);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ldg-ticker:hover {
+  color: #fff;
+}
+
+.ldg-ticker-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 0 14px;
+  height: 100%;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-weight: 500;
+}
+
+.ldg-ticker-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ldg-orange);
+  animation: ldg-live-pulse 2s ease-in-out infinite;
+}
+
+@keyframes ldg-live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.ldg-ticker-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  /* Fade the run-off edges */
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+
+.ldg-ticker-track {
+  display: inline-flex;
+  gap: 28px;
+  padding: 0 14px;
+  width: max-content;
+  white-space: nowrap;
+  animation: ldg-tick 45s linear infinite;
+  font-variant-numeric: tabular-nums;
+}
+
+.ldg-ticker:hover .ldg-ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes ldg-tick {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.ldg-ticker-item {
+  flex-shrink: 0;
+}
+
+.ldg-ticker-item--you {
+  color: var(--ldg-orange);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ldg-ticker-track {
+    animation: none;
+  }
+
+  .ldg-ticker-viewport {
+    overflow-x: auto;
+    mask-image: none;
+  }
+
+  .ldg-ticker-live i {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Underwater panel — the clip plus one line and a CTA into the app
 --------------------------------------------------------------------------- */
 
 .ldg-panel-deep {
   border-top: 1px solid var(--ldg-grid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .ldg-deep-video {
   top: 0;
   height: 100%;
+}
+
+.ldg-deep-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1rem, 2.2vw, 1.5rem);
+  padding: 0 max(var(--ppx-page-inset, 20px), env(safe-area-inset-left, 0px));
+  text-align: center;
+}
+
+.ldg-deep-line {
+  margin: 0;
+  font-family: var(--font-wordmark, 'DM Sans', sans-serif);
+  font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+}
+
+.ldg-deep-cta {
+  min-height: 42px;
+  padding: 10px 22px;
+  font-size: 0.875rem;
 }
 
 /* ---------------------------------------------------------------------------
@@ -594,7 +730,7 @@ body.ldg-mistral .site-footer .footer-brand.site-wordmark {
 
   .ldg-backed {
     left: max(10px, env(safe-area-inset-left, 0px));
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px + 38px);
     max-width: calc(100% - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
     gap: 8px;
     padding: 7px 10px;

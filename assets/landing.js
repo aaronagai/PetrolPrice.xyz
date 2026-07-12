@@ -1,8 +1,137 @@
 /**
- * Hero-only landing: title pop-in, hero video, featured carousel.
+ * Landing: title pop-in, hero + underwater videos, live price ticker,
+ * geo-personalized CTA, funnel analytics.
  */
 (function () {
   'use strict';
+
+  /** PostHog capture, safe if analytics is blocked or still loading. */
+  function track(name, props) {
+    try {
+      if (window.posthog && window.posthog.capture) window.posthog.capture(name, props || {});
+    } catch (_) {}
+  }
+
+  /* -------------------------------------------------------------------------
+     Live ticker + geo CTA — one fetch pair, both features render from it.
+  ------------------------------------------------------------------------- */
+
+  var TICKER_MARKETS = ['MY', 'SG', 'US', 'GB', 'DE', 'JP', 'IN', 'ID', 'TH', 'AE', 'AU', 'BR'];
+
+  /** 'MY' -> 🇲🇾 (regional indicator pair; older Windows falls back to letters). */
+  function flagEmoji(cc) {
+    if (!cc || cc.length !== 2) return '';
+    var A = 0x1f1e6;
+    return String.fromCodePoint(A + cc.charCodeAt(0) - 65, A + cc.charCodeAt(1) - 65);
+  }
+
+  /** Pick the market's headline fuel. /api/v1/prices normalizes keys to
+      RON95/RON97/diesel across all markets, so prefer RON95 and label it by
+      octane ("95") — "RON95" reads oddly outside Southeast Asia. */
+  function headlineFuel(prices) {
+    var keys = Object.keys(prices || {});
+    if (!keys.length) return null;
+    var key = keys.indexOf('RON95') !== -1
+      ? 'RON95'
+      : keys.find(function (k) { return k.toLowerCase().indexOf('diesel') === -1; }) || keys[0];
+    var m = key.match(/(\d{2,3})/);
+    var label = m ? m[1] : key.toUpperCase().replace(/_/g, ' ').slice(0, 7);
+    return { key: key, label: label, value: prices[key] };
+  }
+
+  function formatPrice(value, currency) {
+    try {
+      return new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: currency,
+        currencyDisplay: 'narrowSymbol',
+        maximumFractionDigits: 2,
+      }).format(value);
+    } catch (_) {
+      return value + ' ' + currency;
+    }
+  }
+
+  function buildTicker(rows, geoCode) {
+    var shell = document.getElementById('ldg-ticker');
+    var trackEl = document.getElementById('ldg-ticker-track');
+    if (!shell || !trackEl || !rows.length) return;
+
+    var byCode = {};
+    rows.forEach(function (r) { if (r && r.country_code) byCode[r.country_code] = r; });
+
+    var codes = TICKER_MARKETS.slice();
+    if (geoCode && byCode[geoCode]) {
+      codes = [geoCode].concat(codes.filter(function (c) { return c !== geoCode; }));
+    }
+
+    var items = [];
+    codes.forEach(function (cc) {
+      var r = byCode[cc];
+      if (!r) return;
+      var fuel = headlineFuel(r.prices);
+      if (!fuel || typeof fuel.value !== 'number') return;
+      var item = document.createElement('span');
+      item.className = 'ldg-ticker-item' + (cc === geoCode ? ' ldg-ticker-item--you' : '');
+      item.textContent = flagEmoji(cc) + ' ' + fuel.label + ' ' + formatPrice(fuel.value, r.currency) + '/L';
+      items.push(item);
+    });
+    if (!items.length) return;
+
+    items.forEach(function (el) { trackEl.appendChild(el); });
+    /* Duplicate the row once so the translateX(-50%) marquee loops seamlessly. */
+    items.forEach(function (el) {
+      var c = el.cloneNode(true);
+      c.setAttribute('aria-hidden', 'true');
+      trackEl.appendChild(c);
+    });
+    shell.hidden = false;
+    track('landing_ticker_render', { markets: items.length, geo: geoCode || null });
+  }
+
+  function personalizeCta(rows, geoCode) {
+    if (!geoCode) return;
+    var row = rows.find(function (r) { return r && r.country_code === geoCode; });
+    var cta = document.querySelector('.ldg-hero-cta');
+    if (!row || !cta || !row.country) return;
+    cta.firstChild.textContent = 'See prices in ' + row.country + ' ';
+    track('landing_geo_personalized', { country: geoCode });
+  }
+
+  function initConversion() {
+    var run = function () {
+      var prices = fetch('/api/v1/prices').then(function (r) { return r.ok ? r.json() : null; });
+      var geo = fetch('/api/v1/geo').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      Promise.all([prices, geo])
+        .then(function (res) {
+          var rows = (res[0] && res[0].data) || [];
+          var geoCode = (res[1] && res[1].country_code) || null;
+          if (!rows.length) return;
+          buildTicker(rows, geoCode);
+          personalizeCta(rows, geoCode);
+          window.__ldgGeo = geoCode;
+        })
+        .catch(function () {});
+    };
+    /* After first paint — the hero must win the network first. */
+    if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 3000 });
+    else setTimeout(run, 1200);
+  }
+
+  function initCtaTracking() {
+    [
+      ['.ldg-header-cta--desktop', 'header'],
+      ['.ldg-hero-cta', 'hero'],
+      ['.ldg-deep-cta', 'deep_panel'],
+      ['#ldg-ticker', 'ticker'],
+    ].forEach(function (pair) {
+      var el = document.querySelector(pair[0]);
+      if (!el) return;
+      el.addEventListener('click', function () {
+        track('landing_cta_click', { placement: pair[1], country: window.__ldgGeo || null });
+      });
+    });
+  }
 
   function initHeroVideo() {
     var video = document.getElementById('ldg-hero-video');
@@ -310,6 +439,8 @@
     initDeepVideo();
     initHeroVideo();
     initPanelScroll();
+    initCtaTracking();
+    initConversion();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
