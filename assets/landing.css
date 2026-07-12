@@ -574,6 +574,14 @@ body.ldg-mistral .site-footer .footer-brand.site-wordmark {
     padding: 0;
   }
 
+  /* Stop the hero a little short of the screen so the underwater clip peeks in
+     underneath as a scroll hint. svh (not dvh) keeps the height stable so it
+     doesn't reflow when the phone's address bar collapses on scroll. */
+  .ldg-panel-hero {
+    min-height: 85dvh;
+    min-height: 85svh;
+  }
+
   .ldg-hero-video {
     object-position: center center;
   }
