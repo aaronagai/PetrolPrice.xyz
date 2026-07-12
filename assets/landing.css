@@ -528,6 +528,11 @@ html.ldg-js .ldg-hero-title-char.is-in {
   text-transform: uppercase;
 }
 
+/* display:flex above would defeat the hidden attribute — restore it. */
+.ldg-ticker[hidden] {
+  display: none;
+}
+
 .ldg-ticker:hover {
   color: #fff;
 }
