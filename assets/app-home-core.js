@@ -5201,6 +5201,7 @@ function homeOpenDetailSheet(item) {
     homeSyncActiveRowHighlight();
     homeDetailSyncUrl(rowKey);
     wireHomeDetailActions();
+    wireHomeDetailSwipe();
     homeSyncDetailPinButton();
   } catch (_) {}
 
@@ -8367,6 +8368,84 @@ function homeShareTrack(snap, method) {
   } catch (_) {}
 }
 
+/* ---------------------------------------------------------------------------
+   Swipe between markets in the open detail sheet
+   Navigation order = the rows currently rendered in the table, so a swipe moves
+   to the next market in the list you came from.
+--------------------------------------------------------------------------- */
+
+/** Row keys in the order they're currently shown in the markets table. */
+function homeVisibleRowKeys() {
+  try {
+    return Array.prototype.map.call(
+      document.querySelectorAll('tr.app-home-row[data-home-row-key]'),
+      function (tr) { return tr.getAttribute('data-home-row-key'); },
+    ).filter(Boolean);
+  } catch (_) {
+    return [];
+  }
+}
+
+/** Open the market `step` places from the open one (+1 next, -1 previous). */
+function homeDetailStepMarket(step) {
+  const keys = homeVisibleRowKeys();
+  const cur = window.__ppxDashboardActiveRowKey;
+  if (!keys.length || !cur) return false;
+  const at = keys.indexOf(cur);
+  if (at === -1) return false;
+  const next = keys[at + step];
+  if (!next) return false; /* at either end — do nothing rather than wrap */
+  const hit = homeFindEnrichedRowByFullKey(next);
+  if (!hit) return false;
+  homeOpenDetailSheet({ row: hit.row, st: hit.st, displayLabel: hit.displayLabel, priceKey: hit.priceKey });
+  return true;
+}
+
+var _homeDetailSwipeBound = false;
+
+function wireHomeDetailSwipe() {
+  if (_homeDetailSwipeBound) return;
+  const panel = document.querySelector('.app-home-detail-sheet-panel');
+  if (!panel) return;
+  _homeDetailSwipeBound = true;
+
+  const MIN_X = 60;   /* px before it counts as a swipe */
+  const MAX_Y = 45;   /* stay horizontal, or it's a scroll/dismiss */
+  let x0 = 0;
+  let y0 = 0;
+  let tracking = false;
+
+  panel.addEventListener(
+    'pointerdown',
+    function (ev) {
+      if (!ev.isPrimary || (ev.button != null && ev.button !== 0)) return;
+      /* The chart owns horizontal drags (price scrubbing) — never steal them.
+         Same exclusion the sheet's pull-to-dismiss uses. */
+      if (ev.target && ev.target.closest && ev.target.closest('.chart-wrap, #app-home-detail-chart')) return;
+      tracking = true;
+      x0 = ev.clientX;
+      y0 = ev.clientY;
+    },
+    { passive: true },
+  );
+
+  panel.addEventListener(
+    'pointerup',
+    function (ev) {
+      if (!tracking) return;
+      tracking = false;
+      const dx = ev.clientX - x0;
+      const dy = ev.clientY - y0;
+      if (Math.abs(dx) < MIN_X || Math.abs(dy) > MAX_Y) return;
+      /* Swipe left → next market down the list; right → previous. */
+      homeDetailStepMarket(dx < 0 ? 1 : -1);
+    },
+    { passive: true },
+  );
+
+  panel.addEventListener('pointercancel', function () { tracking = false; }, { passive: true });
+}
+
 /** Reflect pin state on the detail sheet's star. */
 function homeSyncDetailPinButton() {
   const btn = document.getElementById('app-home-detail-pin');
@@ -10742,9 +10821,21 @@ function homeBuildRegionLabelEl(country, region, preset, opts) {
 }
 
 /** Home spot column: always USD/L (sheet storage ccy → USD; USA rows → USD/gal). */
+/**
+ * Price for the markets table + Near You cards. Honours the "Show prices in USD"
+ * setting: off (default) shows the market's own currency, matching what the
+ * detail sheet already does — otherwise the same market reads "$0.50/L" in the
+ * list but "MYR 1.99/L" when you open it.
+ */
 function homeFormatSpot(sym, value, decimals, countryId) {
   const x = parseFloat(String(value == null ? '' : value).replace(/,/g, '').trim());
   if (!Number.isFinite(x)) return '—';
+
+  if (!appHighlightUsdOn()) {
+    const dec = Number.isFinite(decimals) ? decimals : 2;
+    return typeof fmtPerL === 'function' ? fmtPerL(sym, x, dec) : `${sym} ${x}/L`;
+  }
+
   const storage = countryId != null ? homeSheetStorageCurrency(countryId) : sym;
   const m = getAppUsdMultiplier(storage || sym);
   if (m == null) return '—';
@@ -10757,8 +10848,13 @@ function homeFormatSpot(sym, value, decimals, countryId) {
 function syncHomePriceColumnHeader(_countryFilterIds, _enriched) {
   const col = document.getElementById('app-home-th-price-col');
   const btn = document.getElementById('app-home-th-price');
-  if (col) col.title = 'Price in USD per litre (USA per gallon)';
-  if (btn) btn.textContent = 'Price';
+  const usd = appHighlightUsdOn();
+  if (col) {
+    col.title = usd
+      ? 'Price in USD per litre (USA per gallon)'
+      : "Price in each market's own currency, per litre";
+  }
+  if (btn) btn.textContent = usd ? 'Price (USD)' : 'Price';
 }
 
 function homeDynSheetCacheKey(countryId) {
