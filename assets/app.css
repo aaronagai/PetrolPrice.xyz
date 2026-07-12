@@ -2900,15 +2900,23 @@
       }
     }
 
-    /* Pin + share sit opposite the close button, same pill treatment. */
+    /* Pin + share sit immediately left of the close button (which is 36px wide at
+       right:12px). Keep them out of the left half — the market flag + title are
+       left-aligned there and the buttons would land on top of them. */
     .app-home-detail-sheet .app-home-detail-actions{
       position: absolute;
       top: 10px;
-      left: 12px;
+      right: 58px;
       z-index: 12;
       display: flex;
       gap: 8px;
       pointer-events: auto;
+    }
+    /* Reserve the pin/share/close cluster's width so a long market name wraps
+       instead of sliding underneath it. Left-aligned text, so short names are
+       visually unchanged. */
+    .app-home-detail-sheet .app-home-detail-chart-title{
+      padding-right: 136px;
     }
     .app-home-detail-action{
       display: inline-flex;
