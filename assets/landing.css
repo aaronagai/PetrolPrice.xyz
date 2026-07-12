@@ -84,46 +84,10 @@ body.ldg-mistral > header .logo-block-lockup-row {
   margin-right: clamp(8px, 1.5vw, 16px);
 }
 
-.ldg-header-nav {
-  display: none;
-  align-items: stretch;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  flex: 1;
-  min-width: 0;
-}
-
-.ldg-header-nav li {
-  display: flex;
-  align-items: center;
-}
-
-.ldg-header-nav li + li {
-  border-left: 1px solid var(--ldg-grid);
-}
-
-.ldg-header-nav a {
-  display: block;
-  padding: 0 clamp(10px, 1.4vw, 18px);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--ldg-text);
-  text-decoration: none;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  transition: opacity 0.15s ease;
-}
-
-.ldg-header-nav a:hover {
-  opacity: 0.65;
-}
-
-@media (min-width: 900px) {
-  .ldg-header-nav {
-    display: flex;
-  }
+/* Primary nav lives inside the Learn more dropdown. The <nav> landmark wrapper
+   must not add a flex slot (or its gap) to the header row. */
+.ldg-header-actions > nav {
+  display: contents;
 }
 
 .ldg-header-actions {
