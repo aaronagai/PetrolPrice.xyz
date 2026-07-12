@@ -259,6 +259,11 @@ html:not(.ldg-js) .ldg-panel [data-panel-content] {
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Stop just short of the viewport so the underwater panel peeks in below the
+     ticker as a scroll hint (mobile widens this to a 15% peek). svh keeps the
+     height stable while browser chrome collapses. */
+  min-height: 92dvh;
+  min-height: 92svh;
   padding: calc(var(--ldg-header-h) + clamp(1.5rem, 4vw, 3rem))
     max(var(--ppx-page-inset, 20px), env(safe-area-inset-right, 0px))
     clamp(4.5rem, 10vh, 7rem)
