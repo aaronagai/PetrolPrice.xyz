@@ -92,9 +92,12 @@
   function personalizeCta(rows, geoCode) {
     if (!geoCode) return;
     var row = rows.find(function (r) { return r && r.country_code === geoCode; });
+    if (!row || !row.country) return;
     var cta = document.querySelector('.ldg-hero-cta');
-    if (!row || !cta || !row.country) return;
-    cta.firstChild.textContent = 'See prices in ' + row.country + ' ';
+    if (cta) cta.firstChild.textContent = 'See prices in ' + row.country + ' ';
+    /* The underwater panel asks the visitor's own market by name. */
+    var deepLine = document.getElementById('ldg-deep-line');
+    if (deepLine) deepLine.textContent = 'What’s the price in ' + row.country + '?';
     track('landing_geo_personalized', { country: geoCode });
   }
 
