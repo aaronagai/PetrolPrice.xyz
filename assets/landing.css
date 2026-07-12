@@ -1,4 +1,5 @@
-/* Mistral-inspired landing — bento grid, pixel field, snap-scroll panels */
+/* Landing — full-bleed video hero, then the underwater panel, then the footer.
+   System light/dark via tokens; the video panels stay dark in both schemes. */
 
 :root {
   --ldg-bg: #f4f3f0;
@@ -8,7 +9,6 @@
   --ldg-surface: #fff;
   --ldg-orange: #ff6a00;
   --ldg-header-h: 52px;
-  --ldg-aside-w: min(460px, 37vw);
   --ldg-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -53,7 +53,7 @@ body.ldg-mistral {
 }
 
 /* ---------------------------------------------------------------------------
-   Header — full-width bar with grid border
+   Header — solid bar above the video so it reads cleanly in both schemes
 --------------------------------------------------------------------------- */
 
 body.ldg-mistral > header {
@@ -64,12 +64,10 @@ body.ldg-mistral > header {
   z-index: 100;
   height: var(--ldg-header-h);
   margin: 0;
-  /* Match the hero title's left inset so the wordmark lines up with the headline */
   padding: 0 max(clamp(20px, 2vw, 32px), env(safe-area-inset-right, 0px)) 0
     max(clamp(20px, 2vw, 32px), env(safe-area-inset-left, 0px));
   border-bottom: 1px solid var(--ldg-grid);
-  background: color-mix(in srgb, var(--ldg-bg) 92%, transparent);
-  backdrop-filter: blur(10px);
+  background: var(--ldg-bg);
   justify-content: center;
 }
 
@@ -227,7 +225,7 @@ body.ldg-mistral > header .logo-block-lockup-row {
   transform: translateX(2px);
 }
 
-/* Header menu icon — mobile only; desktop uses text CTA */
+/* Header menu icon — mobile only; desktop uses the text CTA */
 .ldg-header-cta--menu {
   display: none;
   justify-content: center;
@@ -258,42 +256,28 @@ body.ldg-mistral > header .logo-block-lockup-row {
 }
 
 /* ---------------------------------------------------------------------------
-   Snap-scroll root
+   Scroll root + panels — normal document scroll, hero → underwater → footer
 --------------------------------------------------------------------------- */
 
 .ldg-scroll {
-  /* Normal document scroll — the hero flows straight into the footer. No inner
-     viewport scroller and no sticky slide-over stage; overflow-x only guards
-     against sideways drift. */
   overflow-x: hidden;
 }
 
 .ldg-panel {
+  position: relative;
+  overflow: hidden;
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  border-bottom: 1px solid var(--ldg-grid);
-  background: var(--ldg-bg);
+  /* Dark backing behind each video so there is no light flash before it paints. */
+  background: #0c0c0c;
 }
 
-.ldg-panel-inner {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding-top: var(--ldg-header-h);
-}
-
-/* Panel enter transition */
+/* Panel content enter transition */
 html.ldg-js .ldg-panel:not(.is-active) [data-panel-content] {
   opacity: 0;
   transform: translateY(28px);
   transition:
     opacity 0.75s var(--ldg-ease),
     transform 0.85s var(--ldg-ease);
-  transition-delay: calc(var(--panel-i, 0) * 0.02s);
 }
 
 html.ldg-js .ldg-panel.is-active [data-panel-content] {
@@ -315,89 +299,76 @@ html:not(.ldg-js) .ldg-panel [data-panel-content] {
 }
 
 /* ---------------------------------------------------------------------------
-   Hero panel — Mistral bento split
+   Hero — full-bleed video, centered headline + lede
 --------------------------------------------------------------------------- */
 
-.ldg-hero-layout {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-height: calc(100dvh - var(--ldg-header-h));
-}
-
-@media (min-width: 900px) {
-  .ldg-hero-layout {
-    grid-template-columns: minmax(0, 1fr) var(--ldg-aside-w);
-  }
-}
-
-.ldg-hero-main {
-  /* Same 40/60 row split as the aside so the title|video divider lines up
-     exactly with the aside's lede|featured divider. */
-  display: grid;
-  grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
-  border-bottom: 1px solid var(--ldg-grid);
-}
-
-@media (min-width: 900px) {
-  .ldg-hero-main {
-    border-bottom: none;
-    border-right: 1px solid var(--ldg-grid);
-  }
-}
-
-.ldg-hero-title-wrap {
-  position: relative;
-  overflow: hidden;
+.ldg-panel-hero {
   display: flex;
-  align-items: flex-end;
-  padding: clamp(2rem, 5vw, 3.5rem) max(var(--ppx-page-inset, 20px), env(safe-area-inset-right, 0px))
-    clamp(1.75rem, 3vw, 2.5rem) max(clamp(20px, 2vw, 32px), env(safe-area-inset-left, 0px));
-  border-bottom: 1px solid var(--ldg-grid);
-  /* Dark fallback so the white headline stays legible before/if the background
-     video paints. */
-  background: #0c0c0c;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--ldg-header-h) + clamp(1.5rem, 4vw, 3rem))
+    max(var(--ppx-page-inset, 20px), env(safe-area-inset-right, 0px))
+    clamp(4.5rem, 10vh, 7rem)
+    max(var(--ppx-page-inset, 20px), env(safe-area-inset-left, 0px));
 }
 
-/* Desktop hero title video — fills the top-left box behind the headline. */
-.ldg-title-video {
+/* Video sits below the header bar so the bar stays a clean solid edge. */
+.ldg-hero-video,
+.ldg-deep-video {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 0;
   display: block;
   width: 100%;
-  height: 100%;
   object-fit: cover;
-  object-position: center;
   pointer-events: none;
 }
 
-/* Bottom scrim keeps the white headline readable across all video frames. */
-.ldg-hero-title-wrap::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.6),
-    rgba(0, 0, 0, 0.18) 46%,
-    rgba(0, 0, 0, 0) 76%
-  );
-  pointer-events: none;
+.ldg-hero-video {
+  top: var(--ldg-header-h);
+  height: calc(100% - var(--ldg-header-h));
+}
+
+/* Decorative backgrounds — never show native play chrome if autoplay is delayed. */
+.ldg-hero-video::-webkit-media-controls,
+.ldg-deep-video::-webkit-media-controls {
+  display: none !important;
+}
+
+.ldg-hero-video::-webkit-media-controls-enclosure,
+.ldg-deep-video::-webkit-media-controls-enclosure {
+  display: none !important;
+}
+
+.ldg-hero-video::-webkit-media-controls-start-playback-button,
+.ldg-deep-video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
+.ldg-hero-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1rem, 2.2vw, 1.5rem);
+  width: 100%;
+  max-width: 1040px;
+  text-align: center;
 }
 
 .ldg-hero-title {
-  position: relative;
-  z-index: 2;
   margin: 0;
   font-family: var(--font-wordmark, 'DM Sans', sans-serif);
-  font-size: clamp(2.75rem, 5.8vw, 4.5rem);
+  font-size: clamp(2.25rem, 5.6vw, 4.5rem);
   font-weight: 500;
-  letter-spacing: -0.045em;
-  line-height: 1;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
   color: #fff;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
 }
 
 .ldg-type-line {
@@ -455,7 +426,7 @@ html.ldg-js .ldg-hero-title-char.is-in {
   }
 }
 
-/* Mobile: show headline immediately — no per-char pop-in stagger. */
+/* Mobile: show the headline immediately — no per-char stagger. */
 @media (max-width: 899px) {
   html.ldg-js .ldg-type-line {
     visibility: visible;
@@ -469,63 +440,25 @@ html.ldg-js .ldg-hero-title-char.is-in {
   }
 }
 
-.ldg-pixel-wrap {
-  position: relative;
-  overflow: hidden;
-  background: var(--ldg-orange);
+.ldg-hero-lede {
+  margin: 0;
+  max-width: 34ch;
+  font-family: var(--font-wordmark);
+  font-size: clamp(1rem, 1.5vw, 1.375rem);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5);
 }
 
-.ldg-hero-video {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
+/* Hero CTA — mobile only; desktop uses the header CTA */
+.ldg-hero-cta {
+  display: none;
+  margin-top: clamp(0.25rem, 1vw, 0.5rem);
 }
 
-/* Decorative backgrounds — never show native play chrome if autoplay is delayed. */
-.ldg-hero-video::-webkit-media-controls,
-.ldg-title-video::-webkit-media-controls {
-  display: none !important;
-}
-
-.ldg-hero-video::-webkit-media-controls-enclosure,
-.ldg-title-video::-webkit-media-controls-enclosure {
-  display: none !important;
-}
-
-.ldg-hero-video::-webkit-media-controls-start-playback-button,
-.ldg-title-video::-webkit-media-controls-start-playback-button {
-  display: none !important;
-  -webkit-appearance: none;
-}
-
-.ldg-pixel-tag {
-  position: absolute;
-  font-family: var(--font-mono, 'DM Mono', monospace);
-  font-size: clamp(0.5625rem, 1.2vw, 0.6875rem);
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.92);
-  pointer-events: none;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
-}
-
-.ldg-pixel-tag--tr {
-  top: 14px;
-  right: 16px;
-  left: auto;
-}
-
-.ldg-pixel-tag--tl {
-  top: 14px;
-  left: 16px;
-}
-
-/* Balaji backing badge — Nigel-style dark status bar over the orange video */
+/* Balaji backing badge — dark status bar over the hero video */
 .ldg-backed {
   position: absolute;
   left: max(clamp(12px, 2vw, 20px), env(safe-area-inset-left, 0px));
@@ -614,210 +547,21 @@ html.ldg-js .ldg-hero-title-char.is-in {
   color: rgba(255, 255, 255, 0.72);
 }
 
-/* Right aside — two stacked grid cells: lede over featured card */
-.ldg-hero-aside {
-  display: grid;
-  grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
-  min-height: calc(100dvh - var(--ldg-header-h));
-  padding: 0;
+/* ---------------------------------------------------------------------------
+   Underwater panel — the clip, full-bleed, nothing on top of it
+--------------------------------------------------------------------------- */
+
+.ldg-panel-deep {
+  border-top: 1px solid var(--ldg-grid);
 }
 
-.ldg-aside-lede {
-  display: flex;
-  align-items: flex-end;
-  padding: clamp(1.75rem, 4vw, 2.5rem) max(clamp(1.25rem, 2.6vw, 2.75rem), env(safe-area-inset-right, 0px));
-  border-bottom: 1px solid var(--ldg-grid);
-  background: color-mix(in srgb, var(--ldg-bg) 82%, var(--ldg-text) 4%);
-}
-
-.ldg-hero-lede {
-  margin: 0;
-  font-family: var(--font-wordmark);
-  font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
-  font-weight: 500;
-  line-height: 1.38;
-  color: var(--ldg-text);
-  letter-spacing: -0.02em;
-  max-width: 26ch;
-}
-
-/* Hero CTA — mobile only; header copy stays on desktop */
-.ldg-hero-cta {
-  display: none;
-}
-
-.ldg-featured {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(1.25rem, 3vw, 2rem) max(clamp(1.25rem, 2.6vw, 2.75rem), env(safe-area-inset-right, 0px));
-  min-height: 0;
-}
-
-.ldg-featured-kicker {
-  margin: 0 0 10px;
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ldg-muted);
-}
-
-.ldg-featured-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
-  border: 1px solid var(--ldg-grid);
-  background: var(--ldg-surface);
-  transition:
-    border-color 0.18s var(--ldg-ease),
-    transform 0.18s var(--ldg-ease),
-    box-shadow 0.18s var(--ldg-ease);
-}
-
-.ldg-featured-card:hover {
-  border-color: color-mix(in srgb, var(--ldg-text) 26%, transparent);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--ldg-text) 10%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ldg-featured-card {
-    transition: border-color 0.18s var(--ldg-ease);
-  }
-
-  .ldg-featured-card:hover {
-    transform: none;
-    box-shadow: none;
-  }
-}
-
-.ldg-featured-label {
-  display: block;
-  margin-bottom: 12px;
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  color: var(--ldg-muted);
-}
-
-.ldg-featured-track {
-  position: relative;
-  min-height: 72px;
-  padding: 12px 14px;
-}
-
-.ldg-featured-slide {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-  color: inherit;
-}
-
-.ldg-featured-slide[hidden] {
-  display: none !important;
-}
-
-.ldg-featured-thumb {
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border: 1px solid var(--ldg-grid);
-  border-radius: 0;
-  overflow: hidden;
-  background: var(--ldg-bg);
-}
-
-.ldg-featured-slide-text {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.ldg-featured-slide-sub {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 0.71875rem;
-  line-height: 1.45;
-  color: var(--ldg-muted);
-}
-
-.ldg-featured-thumb svg {
-  display: block;
-  width: 100%;
+.ldg-deep-video {
+  top: 0;
   height: 100%;
 }
 
-.ldg-featured-thumb svg rect[fill="#f4f3f0"] {
-  fill: var(--ldg-bg);
-}
-
-.ldg-featured-thumb svg rect[fill="#0f0f0f"] {
-  fill: var(--ldg-text);
-}
-
-.ldg-featured-thumb svg text {
-  fill: var(--ldg-text);
-}
-
-.ldg-featured-slide-title {
-  font-family: var(--font-wordmark);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.35;
-}
-
-.ldg-featured-slide-cta {
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.ldg-featured-nav {
-  display: flex;
-  flex-direction: column;
-  border-left: 1px solid var(--ldg-grid);
-}
-
-.ldg-featured-nav button {
-  flex: 1;
-  width: 36px;
-  min-height: 36px;
-  border: none;
-  border-bottom: 1px solid var(--ldg-grid);
-  border-radius: 0;
-  background: var(--ldg-surface);
-  color: var(--ldg-text);
-  font-size: 0.875rem;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.ldg-featured-nav button:last-child {
-  border-bottom: none;
-}
-
-.ldg-featured-nav button:hover {
-  border-color: color-mix(in srgb, var(--ldg-text) 30%, transparent);
-  background: color-mix(in srgb, var(--ldg-text) 5%, var(--ldg-surface));
-}
-
-.ldg-featured-nav button:active {
-  background: color-mix(in srgb, var(--ldg-text) 9%, var(--ldg-surface));
-}
-
 /* ---------------------------------------------------------------------------
-   Footer — shared .site-footer, scrolls in below the hero
+   Footer — shared .site-footer, scrolls in below the panels
 --------------------------------------------------------------------------- */
 
 body.ldg-mistral .site-footer {
@@ -832,7 +576,6 @@ body.ldg-mistral .site-footer {
   margin: 0;
   background: var(--ldg-bg);
   border-top: 1px solid var(--ldg-grid);
-  /* Left inset matches the hero title + header so the wordmark lines up */
   padding: clamp(2rem, 4vw, 3rem) max(clamp(20px, 2vw, 32px), env(safe-area-inset-right, 0px))
     clamp(2rem, 4vw, 3rem) max(clamp(20px, 2vw, 32px), env(safe-area-inset-left, 0px));
 }
@@ -842,17 +585,10 @@ body.ldg-mistral .site-footer .footer-brand.site-wordmark {
 }
 
 /* ---------------------------------------------------------------------------
-   Responsive — mobile fullscreen video hero; footer reflows
+   Responsive
 --------------------------------------------------------------------------- */
 
 @media (max-width: 899px) {
-  /* Full-viewport orange video with title + aside overlaid (Option A). */
-  body.ldg-mistral > header {
-    background: var(--ldg-bg);
-    border-bottom-color: var(--ldg-grid);
-    backdrop-filter: none;
-  }
-
   .ldg-header-cta--desktop {
     display: none;
   }
@@ -861,103 +597,12 @@ body.ldg-mistral .site-footer .footer-brand.site-wordmark {
     display: inline-flex;
   }
 
-  .ldg-panel-hero {
-    min-height: 100dvh;
-    overflow: hidden;
-  }
-
-  .ldg-panel-hero .ldg-panel-inner {
-    padding-top: 0;
-    min-height: 100dvh;
-  }
-
-  .ldg-hero-layout {
-    display: grid;
-    grid-template-rows: auto auto;
-    grid-template-columns: 1fr;
-    min-height: 100dvh;
-    align-content: start;
-    position: relative;
-  }
-
-  /* Flatten main + aside so title, lede, and video share one grid (title → lede → backdrop). */
-  .ldg-hero-main,
-  .ldg-hero-aside {
-    display: contents;
-  }
-
-  .ldg-pixel-wrap {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    flex: none;
-    min-height: 100dvh;
-  }
-
-  .ldg-hero-video {
-    object-position: center center;
-  }
-
-  .ldg-hero-title-wrap {
-    grid-row: 1;
-    grid-column: 1;
-    z-index: 2;
-    align-self: start;
-    min-height: auto;
-    border-bottom: none;
-    background: transparent;
-    justify-content: center;
-    text-align: center;
-    padding: calc(var(--ldg-header-h) + clamp(14vh, 20vh, 24vh))
-      max(var(--ppx-page-inset, 20px), env(safe-area-inset-right, 0px))
-      clamp(0.5rem, 2vw, 0.75rem)
-      max(var(--ppx-page-inset, 20px), env(safe-area-inset-left, 0px));
-  }
-
-  /* Mobile has its own full-bleed hero video; the desktop title video and its
-     scrim are not used here. */
-  .ldg-title-video,
-  .ldg-hero-title-wrap::after {
-    display: none;
-  }
-
-  .ldg-hero-title {
-    color: #fff;
-    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.42);
-    width: 100%;
-    text-align: center;
-  }
-
-  .ldg-aside-lede {
-    grid-row: 2;
-    grid-column: 1;
-    z-index: 2;
-    flex-direction: column;
-    align-items: center;
-    gap: clamp(1rem, 3vw, 1.25rem);
-    justify-content: center;
-    text-align: center;
-    padding: 0
-      max(var(--ppx-page-inset, 20px), env(safe-area-inset-right, 0px))
-      clamp(1rem, 3vw, 1.5rem)
-      max(var(--ppx-page-inset, 20px), env(safe-area-inset-left, 0px));
-    border-bottom: none;
-    background: transparent;
-  }
-
-  .ldg-hero-lede {
-    color: rgba(255, 255, 255, 0.94);
-    text-shadow: 0 1px 14px rgba(0, 0, 0, 0.48);
-    max-width: none;
-    text-align: center;
-  }
-
   .ldg-hero-cta {
     display: inline-flex;
   }
 
-  .ldg-featured {
-    display: none;
+  .ldg-hero-video {
+    object-position: center center;
   }
 }
 

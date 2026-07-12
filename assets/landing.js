@@ -113,34 +113,70 @@
     sync();
   }
 
-  function initTitleVideo() {
-    /* Desktop-only background video behind the headline. Kick playback actively
-       (parity with the hero video) since the autoplay attribute alone is
-       unreliable for a large preload="metadata" clip. */
-    var video = document.getElementById('ldg-title-video');
-    if (!video) return;
+  function initDeepVideo() {
+    /* Underwater panel below the hero. It ships preload="none" so the clip is
+       never downloaded up front — we only fetch and play it once the panel is
+       near the viewport, and pause it again when it leaves. */
+    var video = document.getElementById('ldg-deep-video');
+    var panel = document.getElementById('ldg-panel-deep');
+    if (!video || !panel) return;
 
     video.muted = true;
     video.setAttribute('muted', '');
     video.setAttribute('playsinline', '');
 
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
-      video.removeAttribute('autoplay');
-      video.pause();
-      return;
-    }
+    var loaded = false;
+    var inView = false;
 
     function tryPlay() {
+      if (reduce) return;
       video.muted = true;
       var p = video.play();
       if (p && p.catch) p.catch(function () {});
     }
 
-    ['loadeddata', 'canplay', 'canplaythrough'].forEach(function (evt) {
-      video.addEventListener(evt, tryPlay, { once: true });
-    });
-    tryPlay();
+    /* Chrome pauses media in hidden tabs — resume if the panel is still in view. */
+    document.addEventListener(
+      'visibilitychange',
+      function () {
+        if (!document.hidden && inView) tryPlay();
+      },
+      { passive: true }
+    );
+
+    function ensureLoaded() {
+      if (loaded) return;
+      loaded = true;
+      video.preload = 'auto';
+      ['loadeddata', 'canplay', 'canplaythrough'].forEach(function (evt) {
+        video.addEventListener(evt, tryPlay, { once: true });
+      });
+      video.load();
+    }
+
+    if (!('IntersectionObserver' in window)) {
+      ensureLoaded();
+      tryPlay();
+      return;
+    }
+
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (e) {
+          inView = e.isIntersecting;
+          if (inView) {
+            ensureLoaded();
+            tryPlay();
+          } else if (loaded && !video.paused) {
+            video.pause();
+          }
+        });
+      },
+      /* Start fetching just before it scrolls into view. */
+      { rootMargin: '300px 0px' }
+    );
+    io.observe(panel);
   }
 
   function initTitlePopIn() {
@@ -237,35 +273,6 @@
     if (panels[0]) panels[0].classList.add('is-active');
   }
 
-  function initFeaturedCarousel() {
-    var track = document.getElementById('ldg-featured-track');
-    if (!track) return;
-    var slides = track.querySelectorAll('.ldg-featured-slide');
-    if (slides.length < 2) return;
-
-    var idx = 0;
-    var prev = document.getElementById('ldg-featured-prev');
-    var next = document.getElementById('ldg-featured-next');
-
-    function show(i) {
-      idx = (i + slides.length) % slides.length;
-      slides.forEach(function (s, j) {
-        s.hidden = j !== idx;
-      });
-    }
-
-    show(0);
-    if (prev) prev.addEventListener('click', function () { show(idx - 1); });
-    if (next) next.addEventListener('click', function () { show(idx + 1); });
-
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduce) {
-      setInterval(function () {
-        show(idx + 1);
-      }, 7000);
-    }
-  }
-
   function initAppLinks() {
     try {
       var h = window.location.hostname;
@@ -300,10 +307,9 @@
     initAppLinks();
     initBackedMatrix();
     initTitlePopIn();
-    initTitleVideo();
+    initDeepVideo();
     initHeroVideo();
     initPanelScroll();
-    initFeaturedCarousel();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
