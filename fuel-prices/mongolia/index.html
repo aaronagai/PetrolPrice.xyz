@@ -8,6 +8,24 @@
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
   <title>Petrol &amp; Diesel Prices in Mongolia — 6 July 2026</title>
   <meta name="description" content="Petrol (RON 92) is 4,042 MNT/L and diesel 4,559 MNT/L in Mongolia as of 6 July 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
   <link rel="canonical" href="https://petrolprice.xyz/fuel-prices/mongolia" />
@@ -238,6 +256,7 @@
       </li>
       </ul>
       
+      <p class="mk-section-note mk-next-update">Prices here typically update every ~27 days; the next update is expected around 2 August 2026.</p>
     </section>
 
     <section class="mk-section" aria-labelledby="mk-change-title">
@@ -255,6 +274,28 @@
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-records-title">
+      <h2 class="mk-section-title" id="mk-records-title">Price records for Mongolia</h2>
+      <p class="mk-section-note">Computed from every reading we hold for Mongolia, in MNT per litre.</p>
+      <ul class="mk-record-list">
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 92</span>
+        <span class="mk-record-stats">Record high <strong>4,047 MNT</strong> (15 June 2026) · record low <strong>738.81 MNT</strong> (6 January 2025) · 52-week range 738.81–4,047</span>
+        <p class="mk-record-prose">RON 92 at 4,042 MNT is more expensive than <strong>95%</strong> of the 56 readings we hold since 6 January 2025.</p>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 95</span>
+        <span class="mk-record-stats">Record high <strong>4,055 MNT</strong> (15 June 2026) · record low <strong>740.39 MNT</strong> (25 March 2026) · 52-week range 740.39–4,055</span>
+        <p class="mk-record-prose">RON 95 at 4,050 MNT is more expensive than <strong>95%</strong> of the 56 readings we hold since 6 January 2025.</p>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">Diesel</span>
+        <span class="mk-record-stats">Record high <strong>4,578 MNT</strong> (15 June 2026) · record low <strong>926.27 MNT</strong> (26 May 2025) · 52-week range 926.27–4,578 · typical move ±23.31</span>
+        <p class="mk-record-prose">Diesel at 4,559 MNT is more expensive than <strong>95%</strong> of the 56 readings we hold since 6 January 2025.</p>
+      </li>
+      </ul>
     </section>
 
 

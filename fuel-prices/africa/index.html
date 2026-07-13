@@ -8,6 +8,24 @@
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
   <title>Petrol &amp; Diesel Prices in Africa (54 markets)</title>
   <meta name="description" content="Compare current petrol and diesel prices across 54 markets in Africa. Updated daily from official sources, in local currency and USD." />
   <link rel="canonical" href="https://petrolprice.xyz/fuel-prices/africa" />
@@ -142,42 +160,42 @@
             <th scope="row"><a href="/fuel-prices/algeria">Algeria</a></th>
             <td>47.00 <span class="mk-cur">DZD/L</span></td>
             <td>31.00 <span class="mk-cur">DZD/L</span></td>
-            <td>$0.353</td>
+            <td>$0.352</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/egypt">Egypt</a></th>
             <td>24.00 <span class="mk-cur">EGP/L</span></td>
             <td>20.50 <span class="mk-cur">EGP/L</span></td>
-            <td>$0.484</td>
+            <td>$0.478</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/nigeria">Nigeria</a></th>
             <td>1,078 <span class="mk-cur">NGN/L</span></td>
             <td>1,443 <span class="mk-cur">NGN/L</span></td>
-            <td>$0.784</td>
+            <td>$0.780</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/tunisia">Tunisia</a></th>
             <td>2.52 <span class="mk-cur">TND/L</span></td>
             <td>2.21 <span class="mk-cur">TND/L</span></td>
-            <td>$0.854</td>
+            <td>$0.851</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/niger">Niger</a></th>
             <td>499.00 <span class="mk-cur">XOF/L</span></td>
             <td>618.00 <span class="mk-cur">XOF/L</span></td>
-            <td>$0.871</td>
+            <td>$0.870</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/gambia">Gambia</a></th>
             <td>65.00 <span class="mk-cur">GMD/L</span></td>
             <td>61.75 <span class="mk-cur">GMD/L</span></td>
-            <td>$0.891</td>
+            <td>$0.885</td>
             <td><time datetime="2026-06-01">2026-06-01</time></td>
           </tr>
           <tr>
@@ -240,7 +258,7 @@
             <th scope="row"><a href="/fuel-prices/madagascar">Madagascar</a></th>
             <td>5,100 <span class="mk-cur">MGA/L</span></td>
             <td>4,860 <span class="mk-cur">MGA/L</span></td>
-            <td>$1.19</td>
+            <td>$1.20</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
@@ -254,14 +272,14 @@
             <th scope="row"><a href="/fuel-prices/benin">Benin</a></th>
             <td>725.00 <span class="mk-cur">XOF/L</span></td>
             <td>750.00 <span class="mk-cur">XOF/L</span></td>
-            <td>$1.27</td>
+            <td>$1.26</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/togo">Togo</a></th>
             <td>725.00 <span class="mk-cur">XOF/L</span></td>
             <td>750.00 <span class="mk-cur">XOF/L</span></td>
-            <td>$1.27</td>
+            <td>$1.26</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
@@ -286,6 +304,13 @@
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
+            <th scope="row"><a href="/fuel-prices/burundi">Burundi</a></th>
+            <td>4,000 <span class="mk-cur">BIF/L</span></td>
+            <td>3,925 <span class="mk-cur">BIF/L</span></td>
+            <td>$1.34</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
             <th scope="row"><a href="/fuel-prices/democratic-republic-of-the-congo">Democratic Republic of the Congo</a></th>
             <td>3,082 <span class="mk-cur">CDF/L</span></td>
             <td>2,921 <span class="mk-cur">CDF/L</span></td>
@@ -300,13 +325,6 @@
             <td><time datetime="2026-06-01">2026-06-01</time></td>
           </tr>
           <tr>
-            <th scope="row"><a href="/fuel-prices/burundi">Burundi</a></th>
-            <td>4,000 <span class="mk-cur">BIF/L</span></td>
-            <td>3,925 <span class="mk-cur">BIF/L</span></td>
-            <td>$1.34</td>
-            <td><time datetime="2026-07-06">2026-07-06</time></td>
-          </tr>
-          <tr>
             <th scope="row"><a href="/fuel-prices/comoros">Comoros</a></th>
             <td>581.77 <span class="mk-cur">KMF/L</span></td>
             <td>552.04 <span class="mk-cur">KMF/L</span></td>
@@ -317,7 +335,7 @@
             <th scope="row"><a href="/fuel-prices/mauritius">Mauritius</a></th>
             <td>64.25 <span class="mk-cur">MUR/L</span></td>
             <td>71.25 <span class="mk-cur">MUR/L</span></td>
-            <td>$1.37</td>
+            <td>$1.36</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
@@ -331,7 +349,7 @@
             <th scope="row"><a href="/fuel-prices/namibia">Namibia</a></th>
             <td>22.48 <span class="mk-cur">NAD/L</span></td>
             <td>24.26 <span class="mk-cur">NAD/L</span></td>
-            <td>$1.37</td>
+            <td>$1.38</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
@@ -345,7 +363,7 @@
             <th scope="row"><a href="/fuel-prices/ghana">Ghana</a></th>
             <td>16.31 <span class="mk-cur">GHS/L</span></td>
             <td>15.15 <span class="mk-cur">GHS/L</span></td>
-            <td>$1.43</td>
+            <td>$1.42</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
@@ -363,6 +381,13 @@
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
+            <th scope="row"><a href="/fuel-prices/cameroon">Cameroon</a></th>
+            <td>840.00 <span class="mk-cur">XAF/L</span></td>
+            <td>828.00 <span class="mk-cur">XAF/L</span></td>
+            <td>$1.46</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
             <th scope="row"><a href="/fuel-prices/mozambique">Mozambique</a></th>
             <td>93.69 <span class="mk-cur">MZN/L</span></td>
             <td>116.25 <span class="mk-cur">MZN/L</span></td>
@@ -370,24 +395,17 @@
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
-            <th scope="row"><a href="/fuel-prices/cameroon">Cameroon</a></th>
-            <td>840.00 <span class="mk-cur">XAF/L</span></td>
-            <td>828.00 <span class="mk-cur">XAF/L</span></td>
-            <td>$1.47</td>
+            <th scope="row"><a href="/fuel-prices/burkina-faso">Burkina Faso</a></th>
+            <td>850.00 <span class="mk-cur">XOF/L</span></td>
+            <td>675.00 <span class="mk-cur">XOF/L</span></td>
+            <td>$1.48</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/morocco">Morocco</a></th>
             <td>13.85 <span class="mk-cur">MAD/L</span></td>
             <td>12.60 <span class="mk-cur">MAD/L</span></td>
-            <td>$1.48</td>
-            <td><time datetime="2026-07-06">2026-07-06</time></td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="/fuel-prices/burkina-faso">Burkina Faso</a></th>
-            <td>850.00 <span class="mk-cur">XOF/L</span></td>
-            <td>675.00 <span class="mk-cur">XOF/L</span></td>
-            <td>$1.48</td>
+            <td>$1.49</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
@@ -401,7 +419,7 @@
             <th scope="row"><a href="/fuel-prices/tanzania">Tanzania</a></th>
             <td>3,990 <span class="mk-cur">TZS/L</span></td>
             <td>4,182 <span class="mk-cur">TZS/L</span></td>
-            <td>$1.52</td>
+            <td>$1.51</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
@@ -422,7 +440,7 @@
             <th scope="row"><a href="/fuel-prices/south-africa">South Africa</a></th>
             <td>25.67 <span class="mk-cur">ZAR/L</span></td>
             <td>27.50 <span class="mk-cur">ZAR/L</span></td>
-            <td>$1.57</td>
+            <td>$1.56</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
@@ -436,7 +454,7 @@
             <th scope="row"><a href="/fuel-prices/senegal">Senegal</a></th>
             <td>920.00 <span class="mk-cur">XOF/L</span></td>
             <td>680.00 <span class="mk-cur">XOF/L</span></td>
-            <td>$1.61</td>
+            <td>$1.60</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
@@ -457,6 +475,13 @@
             <th scope="row"><a href="/fuel-prices/uganda">Uganda</a></th>
             <td>6,250 <span class="mk-cur">UGX/L</span></td>
             <td>6,105 <span class="mk-cur">UGX/L</span></td>
+            <td>$1.69</td>
+            <td><time datetime="2026-07-06">2026-07-06</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/seychelles">Seychelles</a></th>
+            <td>22.68 <span class="mk-cur">SCR/L</span></td>
+            <td>23.19 <span class="mk-cur">SCR/L</span></td>
             <td>$1.70</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
@@ -465,13 +490,6 @@
             <td>1,050 <span class="mk-cur">XAF/L</span></td>
             <td>1,250 <span class="mk-cur">XAF/L</span></td>
             <td>$1.83</td>
-            <td><time datetime="2026-07-06">2026-07-06</time></td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="/fuel-prices/seychelles">Seychelles</a></th>
-            <td>22.68 <span class="mk-cur">SCR/L</span></td>
-            <td>23.19 <span class="mk-cur">SCR/L</span></td>
-            <td>$1.88</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
@@ -485,14 +503,14 @@
             <th scope="row"><a href="/fuel-prices/rwanda">Rwanda</a></th>
             <td>2,938 <span class="mk-cur">RWF/L</span></td>
             <td>2,927 <span class="mk-cur">RWF/L</span></td>
-            <td>$2.00</td>
+            <td>$1.99</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/malawi">Malawi</a></th>
             <td>5,619 <span class="mk-cur">MWK/L</span></td>
             <td>6,306 <span class="mk-cur">MWK/L</span></td>
-            <td>$3.25</td>
+            <td>$3.24</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           </tbody>

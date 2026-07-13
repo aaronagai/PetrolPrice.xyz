@@ -8,6 +8,24 @@
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
   <title>Petrol &amp; Diesel Prices in Somalia — 1 June 2026</title>
   <meta name="description" content="Petrol (RON 95) is 900.00 SOS/L and diesel 855.00 SOS/L in Somalia as of 1 June 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
   <link rel="canonical" href="https://petrolprice.xyz/fuel-prices/somalia" />
@@ -98,7 +116,7 @@
       "name": "How much is petrol in Somalia today?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "As of 1 June 2026, RON 95 petrol in Somalia costs 900.00 SOS per litre — about $1.58 per litre, or $5.99 per US gallon."
+        "text": "As of 1 June 2026, RON 95 petrol in Somalia costs 900.00 SOS per litre — about $1.58 per litre, or $5.98 per US gallon."
       }
     },
     {
@@ -221,23 +239,24 @@
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 95</span>
         <span class="mk-price-main"><span class="mk-price-value">900.00</span> <span class="mk-price-cur">SOS/L</span></span>
-        <span class="mk-price-sub">$1.58/L · $5.99/gal</span>
+        <span class="mk-price-sub">$1.58/L · $5.98/gal</span>
         <span class="mk-price-change mk-up">+4.7% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 98</span>
         <span class="mk-price-main"><span class="mk-price-value">990.00</span> <span class="mk-price-cur">SOS/L</span></span>
-        <span class="mk-price-sub">$1.74/L · $6.59/gal</span>
+        <span class="mk-price-sub">$1.74/L · $6.58/gal</span>
         <span class="mk-price-change mk-up">+4.7% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">Diesel</span>
         <span class="mk-price-main"><span class="mk-price-value">855.00</span> <span class="mk-price-cur">SOS/L</span></span>
-        <span class="mk-price-sub">$1.50/L · $5.69/gal</span>
+        <span class="mk-price-sub">$1.50/L · $5.68/gal</span>
         <span class="mk-price-change mk-up">+4.7% in 30 days</span>
       </li>
       </ul>
       
+      <p class="mk-section-note mk-next-update">Prices here typically update every ~31 days; the next update is expected around 2 August 2026.</p>
     </section>
 
     <section class="mk-section" aria-labelledby="mk-change-title">
@@ -255,6 +274,25 @@
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-records-title">
+      <h2 class="mk-section-title" id="mk-records-title">Price records for Somalia</h2>
+      <p class="mk-section-note">Computed from every reading we hold for Somalia, in SOS per litre.</p>
+      <ul class="mk-record-list">
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 95</span>
+        <span class="mk-record-stats">Record high <strong>1,400 SOS</strong> (1 June 2022) · record low <strong>460.00 SOS</strong> (27 June 2016) · 52-week range 760.00–900.00 · typical move ±20.00</span>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 98</span>
+        <span class="mk-record-stats">Record high <strong>1,540 SOS</strong> (1 June 2022) · record low <strong>506.00 SOS</strong> (27 June 2016) · 52-week range 836.00–990.00 · typical move ±22.00</span>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">Diesel</span>
+        <span class="mk-record-stats">Record high <strong>1,330 SOS</strong> (1 June 2022) · record low <strong>437.00 SOS</strong> (27 June 2016) · 52-week range 722.00–855.00 · typical move ±19.00</span>
+      </li>
+      </ul>
     </section>
 
 
@@ -317,7 +355,7 @@
       <div class="mk-faq">
         <details class="mk-faq-item">
           <summary>How much is petrol in Somalia today?</summary>
-          <div class="mk-faq-body"><p>As of 1 June 2026, RON 95 petrol in Somalia costs 900.00 SOS per litre — about $1.58 per litre, or $5.99 per US gallon.</p></div>
+          <div class="mk-faq-body"><p>As of 1 June 2026, RON 95 petrol in Somalia costs 900.00 SOS per litre — about $1.58 per litre, or $5.98 per US gallon.</p></div>
         </details>
         <details class="mk-faq-item">
           <summary>What is the RON 95 price in Somalia?</summary>
@@ -345,7 +383,7 @@
         <li><a href="/fuel-prices/senegal"><span class="mk-related-name">Senegal</span><span class="mk-related-price">920.00 XOF/L</span></a></li>
         <li><a href="/fuel-prices/ivory-coast"><span class="mk-related-name">Côte d&#39;Ivoire</span><span class="mk-related-price">875.00 XOF/L</span></a></li>
         <li><a href="/fuel-prices/mali"><span class="mk-related-name">Mali</span><span class="mk-related-price">875.00 XOF/L</span></a></li>
-        <li><a href="/fuel-prices/kenya"><span class="mk-related-name">Kenya</span><span class="mk-related-price">212.61 KES/L</span></a></li>
+        <li><a href="/fuel-prices/tanzania"><span class="mk-related-name">Tanzania</span><span class="mk-related-price">3,990 TZS/L</span></a></li>
       </ul>
       <p class="mk-section-note">
         Or <a href="https://app.petrolprice.xyz/compare">compare Somalia against any market side by side</a> · <a href="/fuel-prices/africa">All fuel prices in Africa</a>

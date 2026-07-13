@@ -122,5 +122,16 @@
   "footer.rights": "© 2026 petrolprice.xyz. جميع الحقوق محفوظة.",
   "settings.commaDecimals": "استخدام الفاصلة العشرية",
   "forecast.noteCrude": "الخط المتقطع: الأسعار المتوقعة القادمة — تقدير من تحركات خام برنت الأخيرة والانتقال السعري التاريخي لهذا السوق.",
-  "forecast.accuracy": "الاتجاه صحيح في {pct}٪ من آخر {n} تحديثاً."
+  "forecast.accuracy": "الاتجاه صحيح في {pct}٪ من آخر {n} تحديثاً.",
+  "detail.nextUpdate": "التحديث القادم",
+  "detail.expected": "متوقع {date} · {rel}",
+  "detail.inDays": "خلال {n} يوم",
+  "detail.inHours": "خلال {n} ساعة",
+  "detail.dueNow": "قريباً",
+  "settings.myCar": "سيارتي",
+  "settings.tankSize": "سعة الخزان (لتر)",
+  "settings.fuelUse": "الاستهلاك (لتر/100 كم) — اختياري",
+  "settings.myCarHint": "يُستخدم لعرض تكلفة الخزان الكامل و100 كم في كل سوق. يُحفظ على هذا الجهاز فقط.",
+  "detail.fullTank": "خزان كامل ({n} لتر)",
+  "detail.per100km": "لكل 100 كم"
 }

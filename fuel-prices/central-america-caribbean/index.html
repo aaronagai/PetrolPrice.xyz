@@ -8,6 +8,24 @@
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
   <title>Petrol &amp; Diesel Prices in Central America &amp; the Caribbean (20 markets)</title>
   <meta name="description" content="Compare current petrol and diesel prices across 20 markets in Central America &amp; the Caribbean. Updated daily from official sources, in local currency and USD." />
   <link rel="canonical" href="https://petrolprice.xyz/fuel-prices/central-america-caribbean" />
@@ -198,7 +216,7 @@
             <th scope="row"><a href="/fuel-prices/haiti">Haiti</a></th>
             <td>184.92 <span class="mk-cur">HTG/L</span></td>
             <td>208.70 <span class="mk-cur">HTG/L</span></td>
-            <td>$1.42</td>
+            <td>$1.41</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
@@ -226,7 +244,7 @@
             <th scope="row"><a href="/fuel-prices/costa-rica">Costa Rica</a></th>
             <td>753.00 <span class="mk-cur">CRC/L</span></td>
             <td>670.00 <span class="mk-cur">CRC/L</span></td>
-            <td>$1.66</td>
+            <td>$1.65</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>

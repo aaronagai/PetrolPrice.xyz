@@ -8,6 +8,24 @@
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
   <title>Petrol &amp; Diesel Prices in Cameroon — 6 July 2026</title>
   <meta name="description" content="Petrol (RON 95) is 840.00 XAF/L and diesel 828.00 XAF/L in Cameroon as of 6 July 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
   <link rel="canonical" href="https://petrolprice.xyz/fuel-prices/cameroon" />
@@ -98,7 +116,7 @@
       "name": "How much is petrol in Cameroon today?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "As of 6 July 2026, RON 95 petrol in Cameroon costs 840.00 XAF per litre — about $1.47 per litre, or $5.55 per US gallon."
+        "text": "As of 6 July 2026, RON 95 petrol in Cameroon costs 840.00 XAF per litre — about $1.46 per litre, or $5.54 per US gallon."
       }
     },
     {
@@ -229,23 +247,24 @@
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 95</span>
         <span class="mk-price-main"><span class="mk-price-value">840.00</span> <span class="mk-price-cur">XAF/L</span></span>
-        <span class="mk-price-sub">$1.47/L · $5.55/gal</span>
+        <span class="mk-price-sub">$1.46/L · $5.54/gal</span>
         <span class="mk-price-change mk-up">+34.9% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 98</span>
         <span class="mk-price-main"><span class="mk-price-value">924.00</span> <span class="mk-price-cur">XAF/L</span></span>
-        <span class="mk-price-sub">$1.61/L · $6.11/gal</span>
+        <span class="mk-price-sub">$1.61/L · $6.10/gal</span>
         <span class="mk-price-change mk-up">+34.9% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">Diesel</span>
         <span class="mk-price-main"><span class="mk-price-value">828.00</span> <span class="mk-price-cur">XAF/L</span></span>
-        <span class="mk-price-sub">$1.45/L · $5.47/gal</span>
+        <span class="mk-price-sub">$1.44/L · $5.46/gal</span>
         <span class="mk-price-change mk-up">+39.3% in 30 days</span>
       </li>
       </ul>
       <p class="mk-subsidy" role="note"><strong>Subsidised market.</strong> Cameroon subsidises diesel, premium, regular, so pump prices here are set by government policy rather than the market.</p>
+      <p class="mk-section-note mk-next-update">Prices here typically update every ~7 days; the next update is expected around 20 July 2026.</p>
     </section>
 
     <section class="mk-section" aria-labelledby="mk-change-title">
@@ -263,6 +282,25 @@
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-records-title">
+      <h2 class="mk-section-title" id="mk-records-title">Price records for Cameroon</h2>
+      <p class="mk-section-note">Computed from every reading we hold for Cameroon, in XAF per litre.</p>
+      <ul class="mk-record-list">
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 95</span>
+        <span class="mk-record-stats">Record high <strong>866.28 XAF</strong> (1 June 2022) · record low <strong>379.35 XAF</strong> (27 June 2016) · 52-week range 588.84–840.00 · typical move ±11.32</span>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 98</span>
+        <span class="mk-record-stats">Record high <strong>951.21 XAF</strong> (1 June 2022) · record low <strong>418.99 XAF</strong> (27 June 2016) · 52-week range 645.46–924.00 · typical move ±11.32</span>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">Diesel</span>
+        <span class="mk-record-stats">Record high <strong>828.00 XAF</strong> (8 June 2026) · record low <strong>362.37 XAF</strong> (27 June 2016) · 52-week range 560.53–828.00 · typical move ±11.32</span>
+      </li>
+      </ul>
     </section>
 
 
@@ -326,7 +364,7 @@
       <div class="mk-faq">
         <details class="mk-faq-item">
           <summary>How much is petrol in Cameroon today?</summary>
-          <div class="mk-faq-body"><p>As of 6 July 2026, RON 95 petrol in Cameroon costs 840.00 XAF per litre — about $1.47 per litre, or $5.55 per US gallon.</p></div>
+          <div class="mk-faq-body"><p>As of 6 July 2026, RON 95 petrol in Cameroon costs 840.00 XAF per litre — about $1.46 per litre, or $5.54 per US gallon.</p></div>
         </details>
         <details class="mk-faq-item">
           <summary>What is the RON 95 price in Cameroon?</summary>
@@ -357,8 +395,8 @@
         <li><a href="/fuel-prices/mozambique"><span class="mk-related-name">Mozambique</span><span class="mk-related-price">93.69 MZN/L</span></a></li>
         <li><a href="/fuel-prices/lesotho"><span class="mk-related-name">Lesotho</span><span class="mk-related-price">23.85 LSL/L</span></a></li>
         <li><a href="/fuel-prices/zambia"><span class="mk-related-name">Zambia</span><span class="mk-related-price">26.15 ZMW/L</span></a></li>
-        <li><a href="/fuel-prices/morocco"><span class="mk-related-name">Morocco</span><span class="mk-related-price">13.85 MAD/L</span></a></li>
         <li><a href="/fuel-prices/burkina-faso"><span class="mk-related-name">Burkina Faso</span><span class="mk-related-price">850.00 XOF/L</span></a></li>
+        <li><a href="/fuel-prices/morocco"><span class="mk-related-name">Morocco</span><span class="mk-related-price">13.85 MAD/L</span></a></li>
       </ul>
       <p class="mk-section-note">
         Or <a href="https://app.petrolprice.xyz/compare">compare Cameroon against any market side by side</a> · <a href="/fuel-prices/africa">All fuel prices in Africa</a>

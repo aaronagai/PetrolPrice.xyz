@@ -8,6 +8,24 @@
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
   <title>Petrol &amp; Diesel Prices in Colombia — 6 July 2026</title>
   <meta name="description" content="Petrol (RON 95) is 4,187 COP/L and diesel 2,980 COP/L in Colombia as of 6 July 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
   <link rel="canonical" href="https://petrolprice.xyz/fuel-prices/colombia" />
@@ -98,7 +116,7 @@
       "name": "How much is petrol in Colombia today?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "As of 6 July 2026, RON 95 petrol in Colombia costs 4,187 COP per litre — about $1.26 per litre, or $4.76 per US gallon."
+        "text": "As of 6 July 2026, RON 95 petrol in Colombia costs 4,187 COP per litre — about $1.29 per litre, or $4.87 per US gallon."
       }
     },
     {
@@ -229,23 +247,24 @@
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 95</span>
         <span class="mk-price-main"><span class="mk-price-value">4,187</span> <span class="mk-price-cur">COP/L</span></span>
-        <span class="mk-price-sub">$1.26/L · $4.76/gal</span>
+        <span class="mk-price-sub">$1.29/L · $4.87/gal</span>
         <span class="mk-price-change mk-flat">+0.0% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 98</span>
         <span class="mk-price-main"><span class="mk-price-value">4,605</span> <span class="mk-price-cur">COP/L</span></span>
-        <span class="mk-price-sub">$1.38/L · $5.24/gal</span>
+        <span class="mk-price-sub">$1.41/L · $5.35/gal</span>
         <span class="mk-price-change mk-flat">0.0% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">Diesel</span>
         <span class="mk-price-main"><span class="mk-price-value">2,980</span> <span class="mk-price-cur">COP/L</span></span>
-        <span class="mk-price-sub">$0.896/L · $3.39/gal</span>
+        <span class="mk-price-sub">$0.915/L · $3.47/gal</span>
         <span class="mk-price-change mk-flat">0.0% in 30 days</span>
       </li>
       </ul>
       <p class="mk-subsidy" role="note"><strong>Subsidised market.</strong> Colombia subsidises diesel, so pump prices here are set by government policy rather than the market.</p>
+      <p class="mk-section-note mk-next-update">Prices here typically update every ~7 days; the next update is expected around 20 July 2026.</p>
     </section>
 
     <section class="mk-section" aria-labelledby="mk-change-title">
@@ -263,6 +282,28 @@
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-records-title">
+      <h2 class="mk-section-title" id="mk-records-title">Price records for Colombia</h2>
+      <p class="mk-section-note">Computed from every reading we hold for Colombia, in COP per litre.</p>
+      <ul class="mk-record-list">
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 95</span>
+        <span class="mk-record-stats">Record high <strong>4,242 COP</strong> (5 January 2026) · record low <strong>1,950 COP</strong> (4 May 2020) · 52-week range 4,106–4,242 · typical move ±25.00</span>
+        <p class="mk-record-prose">RON 95 at 4,187 COP is more expensive than <strong>67%</strong> of the 42 readings we hold since 27 June 2016.</p>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 98</span>
+        <span class="mk-record-stats">Record high <strong>4,666 COP</strong> (5 January 2026) · record low <strong>2,145 COP</strong> (4 May 2020) · 52-week range 4,517–4,666 · typical move ±28.00</span>
+        <p class="mk-record-prose">RON 98 at 4,605 COP is more expensive than <strong>64%</strong> of the 42 readings we hold since 27 June 2016.</p>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">Diesel</span>
+        <span class="mk-record-stats">Record high <strong>3,020 COP</strong> (5 January 2026) · record low <strong>1,388 COP</strong> (4 May 2020) · 52-week range 2,923–3,020 · typical move ±18.00</span>
+        <p class="mk-record-prose">Diesel at 2,980 COP is more expensive than <strong>64%</strong> of the 42 readings we hold since 27 June 2016.</p>
+      </li>
+      </ul>
     </section>
 
 
@@ -326,7 +367,7 @@
       <div class="mk-faq">
         <details class="mk-faq-item">
           <summary>How much is petrol in Colombia today?</summary>
-          <div class="mk-faq-body"><p>As of 6 July 2026, RON 95 petrol in Colombia costs 4,187 COP per litre — about $1.26 per litre, or $4.76 per US gallon.</p></div>
+          <div class="mk-faq-body"><p>As of 6 July 2026, RON 95 petrol in Colombia costs 4,187 COP per litre — about $1.29 per litre, or $4.87 per US gallon.</p></div>
         </details>
         <details class="mk-faq-item">
           <summary>What is the RON 95 price in Colombia?</summary>
@@ -354,10 +395,10 @@
     <section class="mk-section" aria-labelledby="mk-related-title">
       <h2 class="mk-section-title" id="mk-related-title">Compare with nearby markets</h2>
       <ul class="mk-related">
-        <li><a href="/fuel-prices/suriname"><span class="mk-related-name">Suriname</span><span class="mk-related-price">48.32 SRD/L</span></a></li>
         <li><a href="/fuel-prices/brazil"><span class="mk-related-name">Brazil</span><span class="mk-related-price">6.61 BRL/L</span></a></li>
-        <li><a href="/fuel-prices/paraguay"><span class="mk-related-name">Paraguay</span><span class="mk-related-price">7,190 PYG/L</span></a></li>
+        <li><a href="/fuel-prices/suriname"><span class="mk-related-name">Suriname</span><span class="mk-related-price">48.32 SRD/L</span></a></li>
         <li><a href="/fuel-prices/argentina"><span class="mk-related-name">Argentina</span><span class="mk-related-price">2,033 ARS/L</span></a></li>
+        <li><a href="/fuel-prices/paraguay"><span class="mk-related-name">Paraguay</span><span class="mk-related-price">7,190 PYG/L</span></a></li>
         <li><a href="/fuel-prices/guyana"><span class="mk-related-name">Guyana</span><span class="mk-related-price">228.00 GYD/L</span></a></li>
       </ul>
       <p class="mk-section-note">

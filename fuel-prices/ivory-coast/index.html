@@ -8,6 +8,24 @@
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
   <title>Petrol &amp; Diesel Prices in Côte d&#39;Ivoire — 6 July 2026</title>
   <meta name="description" content="Petrol (RON 95) is 875.00 XOF/L and diesel 700.00 XOF/L in Côte d&#39;Ivoire as of 6 July 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
   <link rel="canonical" href="https://petrolprice.xyz/fuel-prices/ivory-coast" />
@@ -227,7 +245,7 @@
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 98</span>
         <span class="mk-price-main"><span class="mk-price-value">962.50</span> <span class="mk-price-cur">XOF/L</span></span>
-        <span class="mk-price-sub">$1.68/L · $6.36/gal</span>
+        <span class="mk-price-sub">$1.68/L · $6.35/gal</span>
         <span class="mk-price-change mk-up">+36.7% in 30 days</span>
       </li>
       <li class="mk-price-card">
@@ -238,6 +256,7 @@
       </li>
       </ul>
       
+      <p class="mk-section-note mk-next-update">Prices here typically update every ~7 days; the next update is expected around 20 July 2026.</p>
     </section>
 
     <section class="mk-section" aria-labelledby="mk-change-title">
@@ -255,6 +274,25 @@
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-records-title">
+      <h2 class="mk-section-title" id="mk-records-title">Price records for Côte d&#39;Ivoire</h2>
+      <p class="mk-section-note">Computed from every reading we hold for Côte d&#39;Ivoire, in XOF per litre.</p>
+      <ul class="mk-record-list">
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 95</span>
+        <span class="mk-record-stats">Record high <strong>900.00 XOF</strong> (1 June 2022) · record low <strong>390.00 XOF</strong> (27 June 2016) · 52-week range 605.00–875.00 · typical move ±10.00</span>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 98</span>
+        <span class="mk-record-stats">Record high <strong>990.00 XOF</strong> (1 June 2022) · record low <strong>429.00 XOF</strong> (27 June 2016) · 52-week range 665.50–962.50 · typical move ±11.00</span>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">Diesel</span>
+        <span class="mk-record-stats">Record high <strong>855.00 XOF</strong> (1 June 2022) · record low <strong>370.50 XOF</strong> (27 June 2016) · 52-week range 574.75–700.00 · typical move ±9.50</span>
+      </li>
+      </ul>
     </section>
 
 
@@ -345,7 +383,7 @@
         <li><a href="/fuel-prices/mali"><span class="mk-related-name">Mali</span><span class="mk-related-price">875.00 XOF/L</span></a></li>
         <li><a href="/fuel-prices/tanzania"><span class="mk-related-name">Tanzania</span><span class="mk-related-price">3,990 TZS/L</span></a></li>
         <li><a href="/fuel-prices/botswana"><span class="mk-related-name">Botswana</span><span class="mk-related-price">20.52 BWP/L</span></a></li>
-        <li><a href="/fuel-prices/burkina-faso"><span class="mk-related-name">Burkina Faso</span><span class="mk-related-price">850.00 XOF/L</span></a></li>
+        <li><a href="/fuel-prices/south-africa"><span class="mk-related-name">South Africa</span><span class="mk-related-price">25.67 ZAR/L</span></a></li>
         <li><a href="/fuel-prices/morocco"><span class="mk-related-name">Morocco</span><span class="mk-related-price">13.85 MAD/L</span></a></li>
       </ul>
       <p class="mk-section-note">

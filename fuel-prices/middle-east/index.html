@@ -8,6 +8,24 @@
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
   <title>Petrol &amp; Diesel Prices in Middle East (18 markets)</title>
   <meta name="description" content="Compare current petrol and diesel prices across 18 markets in the Middle East. Updated daily from official sources, in local currency and USD." />
   <link rel="canonical" href="https://petrolprice.xyz/fuel-prices/middle-east" />
@@ -135,7 +153,7 @@
             <th scope="row"><a href="/fuel-prices/qatar">Qatar</a></th>
             <td>2.10 <span class="mk-cur">QAR/L</span></td>
             <td>2.05 <span class="mk-cur">QAR/L</span></td>
-            <td>$0.577</td>
+            <td>$0.576</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
@@ -156,14 +174,14 @@
             <th scope="row"><a href="/fuel-prices/iraq">Iraq</a></th>
             <td>850.00 <span class="mk-cur">IQD/L</span></td>
             <td>765.00 <span class="mk-cur">IQD/L</span></td>
-            <td>$0.650</td>
+            <td>$0.649</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/bahrain">Bahrain</a></th>
             <td>0.247 <span class="mk-cur">BHD/L</span></td>
             <td>0.229 <span class="mk-cur">BHD/L</span></td>
-            <td>$0.656</td>
+            <td>$0.655</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
@@ -219,14 +237,14 @@
             <th scope="row"><a href="/fuel-prices/armenia">Armenia</a></th>
             <td>550.00 <span class="mk-cur">AMD/L</span></td>
             <td>590.00 <span class="mk-cur">AMD/L</span></td>
-            <td>$1.51</td>
+            <td>$1.50</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/cyprus">Cyprus</a></th>
             <td>1.47 <span class="mk-cur">EUR/L</span></td>
             <td>1.57 <span class="mk-cur">EUR/L</span></td>
-            <td>$1.68</td>
+            <td>$1.67</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           <tr>
@@ -240,7 +258,7 @@
             <th scope="row"><a href="/fuel-prices/israel">Israel</a></th>
             <td>7.73 <span class="mk-cur">ILS/L</span></td>
             <td>—</td>
-            <td>$2.57</td>
+            <td>$2.56</td>
             <td><time datetime="2026-07-06">2026-07-06</time></td>
           </tr>
           </tbody>

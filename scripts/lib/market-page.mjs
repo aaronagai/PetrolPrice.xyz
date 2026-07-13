@@ -219,6 +219,51 @@ function siteFooter() {
    Server-rendered sparkline chart (no JS, no canvas)
 --------------------------------------------------------------------------- */
 
+/**
+ * "Price records" — 9 years of history turned into context Google's answer box
+ * can't give: percentile vs all readings, all-time records, 52-week range and
+ * typical move. The prose sentence is the long-tail SEO payload ("highest
+ * petrol price ever <market>"). Records don't stale, so stale markets keep it.
+ */
+function recordsSection(market) {
+  if (!market.records) return '';
+  const rows = market.grades
+    .filter((g) => market.records[g])
+    .map((g) => {
+      const r = market.records[g];
+      const cur = market.currency;
+      const val = (v) => `${formatLocal(dispVal(market, v))}`;
+      const bits = [];
+      bits.push(`Record high <strong>${esc(val(r.high.v))} ${esc(cur)}</strong> (${esc(formatDateLong(r.high.date))})`);
+      bits.push(`record low <strong>${esc(val(r.low.v))} ${esc(cur)}</strong> (${esc(formatDateLong(r.low.date))})`);
+      if (r.yearRange) bits.push(`52-week range ${esc(val(r.yearRange.min))}–${esc(val(r.yearRange.max))}`);
+      if (r.typicalStep != null) bits.push(`typical move ±${esc(val(r.typicalStep))}`);
+      /* Phrase from whichever side reads naturally: near record highs,
+         "cheaper than 3%" is technically true but lands backwards. */
+      const pctLine =
+        r.percentile != null
+          ? `<p class="mk-record-prose">${esc(gname(market, g))} at ${esc(val(r.today))} ${esc(cur)} is ${
+              r.percentile >= 50
+                ? `cheaper than <strong>${r.percentile}%</strong>`
+                : `more expensive than <strong>${100 - r.percentile}%</strong>`
+            } of the ${r.n} readings we hold since ${esc(formatDateLong(r.since))}.</p>`
+          : '';
+      return `      <li class="mk-record">
+        <span class="mk-record-grade">${esc(gname(market, g))}</span>
+        <span class="mk-record-stats">${bits.join(' · ')}</span>
+${pctLine ? '        ' + pctLine + '\n' : ''}      </li>`;
+    });
+  if (!rows.length) return '';
+  return `
+    <section class="mk-section" aria-labelledby="mk-records-title">
+      <h2 class="mk-section-title" id="mk-records-title">Price records for ${esc(theName(market))}</h2>
+      <p class="mk-section-note">Computed from every reading we hold for ${esc(theName(market))}, in ${esc(market.currency)} ${esc(unitPer(market))}.</p>
+      <ul class="mk-record-list">
+${rows.join('\n')}
+      </ul>
+    </section>`;
+}
+
 function historyChart(market, grades, points) {
   if (points.length < 3) return '';
   const W = 720;
@@ -636,8 +681,10 @@ ${siteHeader('Fuel prices')}
 ${priceCards(market)}
       </ul>
       ${market.subsidised ? `<p class="mk-subsidy" role="note"><strong>Subsidised market.</strong> ${esc(TheName(market))} subsidises ${esc(market.subsidised.join(', '))}, so pump prices here are set by government policy rather than the market.</p>` : ''}
+      ${market.nextExpected && market.cadenceDays ? `<p class="mk-section-note mk-next-update">Prices here typically update every ~${Math.round(market.cadenceDays)} days; the next update is expected around ${esc(formatDateLong(market.nextExpected))}.</p>` : ''}
     </section>
 ${changeTable(market)}
+${recordsSection(market)}
 ${subnationalTable(market)}
 ${historyTable(market, points)}
 ${faqSection(faq)}

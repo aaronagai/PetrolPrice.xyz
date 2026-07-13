@@ -4680,6 +4680,40 @@
       color: var(--text);
     }
 
+    /* My car sub-page: labelled numeric fields. */
+    .app-settings-field-row{
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 2px;
+      border-bottom: 1px solid var(--hairline, var(--line));
+    }
+    .app-settings-field-label{
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+    .app-settings-field-input{
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--menu-hover);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .app-settings-field-input:focus-visible{
+      outline: 2px solid var(--orange);
+      outline-offset: 1px;
+    }
+    .app-settings-field-hint{
+      margin: 10px 2px 0;
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
     /* Option list: label + check on the selected one */
     .app-settings-option{
       display: flex;

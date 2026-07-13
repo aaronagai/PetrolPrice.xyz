@@ -1936,6 +1936,78 @@ function homeForecastCanonKey(selectedKey) {
   return null;
 }
 
+/* ---------------------------------------------------------------------------
+   My Car — the price as money
+   Tank size (litres) and optional consumption (L/100km) live in Settings →
+   My car. When set, the market card shows "Full tank" / "Per 100 km" rows in
+   the active display currency. Absent profile → nothing renders.
+--------------------------------------------------------------------------- */
+
+function ppxCarTankLiters() {
+  try {
+    const v = parseFloat(localStorage.getItem('ppx:tank'));
+    return Number.isFinite(v) && v > 0 && v <= 400 ? v : null;
+  } catch (_) { return null; }
+}
+
+function ppxCarConsumption() {
+  try {
+    const v = parseFloat(localStorage.getItem('ppx:consumption'));
+    return Number.isFinite(v) && v > 0 && v <= 60 ? v : null;
+  } catch (_) { return null; }
+}
+
+/**
+ * Per-LITRE price of the active fuel in the active display currency.
+ *
+ * Deliberately NOT usdInfo.usdMult: for the US (cid 840) that multiplier
+ * carries the per-gallon display convention (× 3.785), and tank maths must be
+ * per litre everywhere. App storage for the US is USD/L; only the display
+ * layer shows gallons.
+ */
+function homeCarPerLitrePrice(rawVal, countryId, displaySpec, usdInfo) {
+  const x = parseFloat(String(rawVal == null ? '' : rawVal).replace(/,/g, '').trim());
+  if (!Number.isFinite(x) || x <= 0) return null;
+  if (usdInfo && usdInfo.usdMode) {
+    const storage = countryId != null ? homeSheetStorageCurrency(countryId) : null;
+    const m = ppxDisplayMult(storage);
+    return m != null ? x * m : null;
+  }
+  const sym = displaySpec && displaySpec.sym ? displaySpec.sym : null;
+  return countryId != null ? homeConvertStoragePrice(x, countryId, sym) : x;
+}
+
+function homeCarFmtMoney(x, usdInfo, displaySpec) {
+  if (usdInfo && usdInfo.usdMode) return ppxDisplayAmount(x, 2);
+  const sym = displaySpec && displaySpec.sym ? displaySpec.sym : '';
+  return (sym ? sym + ' ' : '') + formatCurrencyNumber(x, sym, 2, 2);
+}
+
+/** Append "Full tank (45 L)" and "Per 100 km" rows for the active chart fuel. */
+function appendMyCarRows(hiRows, rSel, displaySpec, usdInfo, row) {
+  try {
+    const tank = ppxCarTankLiters();
+    if (!tank || !rSel || !row) return;
+    const key = homeDetailResolveSelectedKey(row);
+    if (!key) return;
+    const perL = homeCarPerLitrePrice(rSel[key], row.countryId, displaySpec, usdInfo);
+    if (perL == null || !Number.isFinite(perL) || perL <= 0) return;
+    const t = typeof window.ppxT === 'function' ? window.ppxT : function (k) { return k; };
+
+    hiRows.push({
+      label: t('detail.fullTank', { n: String(tank) }),
+      status: homeCarFmtMoney(perL * tank, usdInfo, displaySpec),
+    });
+    const per100 = ppxCarConsumption();
+    if (per100) {
+      hiRows.push({
+        label: t('detail.per100km'),
+        status: homeCarFmtMoney(perL * per100, usdInfo, displaySpec),
+      });
+    }
+  } catch (_) {}
+}
+
 /** Brent re-priced into `ccy` from the endpoint's fx series (forward-fill).
     No fx for the ccy → USD Brent as-is, matching the backtester's fallback. */
 var _homeLocalCrudeCache = Object.create(null);
@@ -4965,6 +5037,34 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
 
   // High impact credibility in detail (Benji: make truth obvious)
   const latestMsForDetail = parseRowDateMs(rSel.date);
+  /* "Next update — expected Thu, 17 Jul · in 3d". Rides on forecastPt, so every
+     forecast honesty guard applies: irregular cadence, stale feed or too little
+     history → forecastPt is null → no row, no guess. Inserted BEFORE the
+     unshift below so "Last updated" stays the first row. */
+  if (forecastPt && Number.isFinite(forecastPt.dateMs)) {
+    const msLeft = forecastPt.dateMs - Date.now();
+    const t = typeof window.ppxT === 'function' ? window.ppxT : function (k, v) { return k; };
+    let rel;
+    if (msLeft <= 0) {
+      rel = t('detail.dueNow');
+    } else if (msLeft < 86400000) {
+      rel = t('detail.inHours', { n: String(Math.max(1, Math.round(msLeft / 3600000))) });
+    } else {
+      rel = t('detail.inDays', { n: String(Math.round(msLeft / 86400000)) });
+    }
+    let dateStr = forecastPt.dateIso;
+    try {
+      dateStr = new Date(forecastPt.dateMs).toLocaleDateString(ppxIntlLocale(), {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+      });
+    } catch (_) {}
+    hiRows.unshift({
+      label: t('detail.nextUpdate'),
+      status: t('detail.expected', { date: dateStr, rel: rel }),
+    });
+  }
   if (Number.isFinite(latestMsForDetail)) {
     const days = Math.max(0, Math.floor((Date.now() - latestMsForDetail) / 86400000));
     const ageLabel = days === 0 ? 'today' : days + 'd ago';
@@ -4973,6 +5073,11 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
   if (isSubsidizedCountry(row.countryId, displaySpec && displaySpec.preset)) {
     hiRows.push({ label: 'Context', status: 'Government subsidized — not market rate' });
   }
+
+  /* My Car: the price as money. Tank size (and optional consumption) come from
+     Settings → My car; nothing renders unless the user set them. */
+  appendMyCarRows(hiRows, rSel, displaySpec, usdInfo, row);
+
   homeDetailRenderHiRows(hiRows);
   void homeEnsureChartJs().then(function () {
     if (epoch != null && epoch !== _homeDetailRenderEpoch) return;

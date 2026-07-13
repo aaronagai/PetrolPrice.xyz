@@ -122,5 +122,16 @@
   "footer.rights": "© 2026 petrolprice.xyz. Todos los derechos reservados.",
   "settings.commaDecimals": "Usar coma decimal",
   "forecast.noteCrude": "Línea discontinua: próximos precios previstos, estimados a partir de los movimientos recientes del crudo Brent y la transmisión histórica de este mercado.",
-  "forecast.accuracy": "Dirección acertada en el {pct}% de las últimas {n} actualizaciones."
+  "forecast.accuracy": "Dirección acertada en el {pct}% de las últimas {n} actualizaciones.",
+  "detail.nextUpdate": "Próxima actualización",
+  "detail.expected": "prevista {date} · {rel}",
+  "detail.inDays": "en {n} d",
+  "detail.inHours": "en {n} h",
+  "detail.dueNow": "inminente",
+  "settings.myCar": "Mi coche",
+  "settings.tankSize": "Depósito (litros)",
+  "settings.fuelUse": "Consumo (L/100 km) — opcional",
+  "settings.myCarHint": "Se usa para mostrar cuánto cuestan un depósito lleno y 100 km en cada mercado. Se guarda solo en este dispositivo.",
+  "detail.fullTank": "Depósito lleno ({n} L)",
+  "detail.per100km": "Por 100 km"
 }

@@ -558,3 +558,39 @@ body > header .logo-block { justify-content: space-between; }
     font-size: 0.78125rem;
   }
 }
+
+/* Price records section (Price DNA) */
+.mk-record-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mk-record {
+  padding: 12px 14px;
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.1));
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+.mk-record-grade {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  margin-bottom: 4px;
+}
+.mk-record-stats {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--muted, rgba(0, 0, 0, 0.55));
+}
+.mk-record-prose {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.mk-next-update {
+  margin-top: 10px;
+}

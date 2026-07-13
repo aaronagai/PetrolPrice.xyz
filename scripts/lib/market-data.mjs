@@ -431,6 +431,85 @@ function publishCadenceDays(series, window = 8) {
   return m || null;
 }
 
+/**
+ * Price DNA per grade: where today sits against everything we hold. Powers the
+ * "Price records" section on the market pages.
+ *
+ * Honesty rules: percentile only with ≥30 readings; typical step only with ≥5
+ * real changes; 52-week range only with ≥4 readings inside the window. Grades
+ * with <8 readings are omitted entirely.
+ */
+function priceRecords(series, grades) {
+  const out = {};
+  const nowMs = Date.now();
+  for (const g of grades) {
+    const pts = [];
+    for (const p of series) {
+      const v = p.prices[g];
+      if (v != null && Number.isFinite(v) && v > 0) pts.push({ date: p.date, v });
+    }
+    if (pts.length < 8) continue;
+
+    const today = pts[pts.length - 1].v;
+    let hi = pts[0], lo = pts[0];
+    for (const p of pts) {
+      if (p.v > hi.v) hi = p;
+      if (p.v < lo.v) lo = p;
+    }
+
+    let percentile = null;
+    if (pts.length >= 30) {
+      const above = pts.filter((p) => p.v > today).length;
+      percentile = Math.round((above / pts.length) * 100);
+    }
+
+    const steps = [];
+    for (let i = 1; i < pts.length; i++) {
+      const d = Math.abs(pts[i].v - pts[i - 1].v);
+      if (d > 1e-9) steps.push(d);
+    }
+    steps.sort((a, b) => a - b);
+    const typicalStep = steps.length >= 5 ? steps[steps.length >> 1] : null;
+
+    const yearPts = pts.filter((p) => nowMs - Date.parse(p.date) <= 365 * 86400000);
+    const yearRange =
+      yearPts.length >= 4
+        ? {
+            min: Math.min(...yearPts.map((p) => p.v)),
+            max: Math.max(...yearPts.map((p) => p.v)),
+          }
+        : null;
+
+    out[g] = {
+      n: pts.length,
+      since: pts[0].date,
+      today,
+      percentile,
+      high: { v: hi.v, date: hi.date },
+      low: { v: lo.v, date: lo.date },
+      typicalStep,
+      yearRange,
+    };
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/**
+ * Soft "next update expected around" date: last publication + one cadence.
+ * Only when the cadence is regular enough to say anything (≤45d) and the feed
+ * isn't already overdue by more than one full cycle.
+ */
+function nextExpectedDate(series, cadence) {
+  if (!cadence || cadence > 45 || !series.length) return null;
+  const lastMs = Date.parse(series[series.length - 1].date);
+  if (!Number.isFinite(lastMs)) return null;
+  let next = lastMs + Math.round(cadence) * 86400000;
+  const now = Date.now();
+  if (next < now) next += Math.round(cadence) * 86400000; // roll one cycle forward
+  if (next < now || next - now > 2 * cadence * 86400000) return null;
+  return isoDate(next);
+}
+
 /** Percentage change for one grade over `days`, against the nearest earlier reading. */
 function changeOver(series, grade, days) {
   if (series.length < 2) return null;
@@ -596,6 +675,8 @@ export function buildMarkets(bundle, opts = {}) {
       cadenceDays: cadence,
       allowedAgeDays: allowedAge,
       historyPoints: series.length,
+      records: priceRecords(series, grades),
+      nextExpected: nextExpectedDate(series, cadence),
       grades,
       headlineGrade,
       // Market-specific grade names: { RON95: 'RON 95' } for Malaysia,

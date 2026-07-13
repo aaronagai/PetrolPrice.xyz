@@ -8,6 +8,24 @@
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
   <title>Petrol &amp; Diesel Prices in Liechtenstein — 6 July 2026</title>
   <meta name="description" content="Petrol (RON 95) is 1.89 CHF/L and diesel 2.07 CHF/L in Liechtenstein as of 6 July 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
   <link rel="canonical" href="https://petrolprice.xyz/fuel-prices/liechtenstein" />
@@ -98,7 +116,7 @@
       "name": "How much is petrol in Liechtenstein today?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "As of 6 July 2026, RON 95 petrol in Liechtenstein costs 1.89 CHF per litre — about $2.35 per litre, or $8.89 per US gallon."
+        "text": "As of 6 July 2026, RON 95 petrol in Liechtenstein costs 1.89 CHF per litre — about $2.32 per litre, or $8.79 per US gallon."
       }
     },
     {
@@ -221,23 +239,24 @@
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 95</span>
         <span class="mk-price-main"><span class="mk-price-value">1.89</span> <span class="mk-price-cur">CHF/L</span></span>
-        <span class="mk-price-sub">$2.35/L · $8.89/gal</span>
+        <span class="mk-price-sub">$2.32/L · $8.79/gal</span>
         <span class="mk-price-change mk-down">-1.6% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 98</span>
         <span class="mk-price-main"><span class="mk-price-value">2.08</span> <span class="mk-price-cur">CHF/L</span></span>
-        <span class="mk-price-sub">$2.58/L · $9.79/gal</span>
+        <span class="mk-price-sub">$2.56/L · $9.68/gal</span>
         <span class="mk-price-change mk-up">+3.0% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">Diesel</span>
         <span class="mk-price-main"><span class="mk-price-value">2.07</span> <span class="mk-price-cur">CHF/L</span></span>
-        <span class="mk-price-sub">$2.57/L · $9.74/gal</span>
+        <span class="mk-price-sub">$2.54/L · $9.63/gal</span>
         <span class="mk-price-change mk-down">-2.8% in 30 days</span>
       </li>
       </ul>
       
+      <p class="mk-section-note mk-next-update">Prices here typically update every ~14 days; the next update is expected around 20 July 2026.</p>
     </section>
 
     <section class="mk-section" aria-labelledby="mk-change-title">
@@ -255,6 +274,25 @@
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-records-title">
+      <h2 class="mk-section-title" id="mk-records-title">Price records for Liechtenstein</h2>
+      <p class="mk-section-note">Computed from every reading we hold for Liechtenstein, in CHF per litre.</p>
+      <ul class="mk-record-list">
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 95</span>
+        <span class="mk-record-stats">Record high <strong>2.20 CHF</strong> (4 July 2022) · record low <strong>1.06 CHF</strong> (4 May 2020) · 52-week range 1.75–1.98 · typical move ±0.230</span>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 98</span>
+        <span class="mk-record-stats">Record high <strong>2.30 CHF</strong> (4 July 2022) · record low <strong>1.16 CHF</strong> (4 May 2020) · 52-week range 1.85–2.08 · typical move ±0.230</span>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">Diesel</span>
+        <span class="mk-record-stats">Record high <strong>2.38 CHF</strong> (4 July 2022) · record low <strong>1.09 CHF</strong> (4 May 2020) · 52-week range 1.93–2.29 · typical move ±0.220</span>
+      </li>
+      </ul>
     </section>
 
 
@@ -313,7 +351,7 @@
       <div class="mk-faq">
         <details class="mk-faq-item">
           <summary>How much is petrol in Liechtenstein today?</summary>
-          <div class="mk-faq-body"><p>As of 6 July 2026, RON 95 petrol in Liechtenstein costs 1.89 CHF per litre — about $2.35 per litre, or $8.89 per US gallon.</p></div>
+          <div class="mk-faq-body"><p>As of 6 July 2026, RON 95 petrol in Liechtenstein costs 1.89 CHF per litre — about $2.32 per litre, or $8.79 per US gallon.</p></div>
         </details>
         <details class="mk-faq-item">
           <summary>What is the RON 95 price in Liechtenstein?</summary>

@@ -122,5 +122,16 @@
   "footer.rights": "© 2026 petrolprice.xyz. All rights reserved.",
   "settings.commaDecimals": "Use comma decimals",
   "forecast.noteCrude": "Dashed line: forecasted next prices — estimated from recent Brent crude moves and this market's historical pass-through.",
-  "forecast.accuracy": "Direction right {pct}% of the last {n} updates."
+  "forecast.accuracy": "Direction right {pct}% of the last {n} updates.",
+  "detail.nextUpdate": "Next update",
+  "detail.expected": "expected {date} · {rel}",
+  "detail.inDays": "in {n}d",
+  "detail.inHours": "in {n}h",
+  "detail.dueNow": "due now",
+  "settings.myCar": "My car",
+  "settings.tankSize": "Tank size (litres)",
+  "settings.fuelUse": "Fuel use (L/100 km) — optional",
+  "settings.myCarHint": "Used to show what a full tank and 100 km cost in every market. Stored only on this device.",
+  "detail.fullTank": "Full tank ({n} L)",
+  "detail.per100km": "Per 100 km"
 }

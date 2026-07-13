@@ -122,5 +122,16 @@
   "footer.rights": "© 2026 petrolprice.xyz. Все права защищены.",
   "settings.commaDecimals": "Запятая в десятичных",
   "forecast.noteCrude": "Пунктирная линия: прогноз следующих цен — на основе недавней динамики нефти Brent и исторической зависимости этого рынка.",
-  "forecast.accuracy": "Направление верно в {pct}% из последних {n} обновлений."
+  "forecast.accuracy": "Направление верно в {pct}% из последних {n} обновлений.",
+  "detail.nextUpdate": "Следующее обновление",
+  "detail.expected": "ожидается {date} · {rel}",
+  "detail.inDays": "через {n} дн.",
+  "detail.inHours": "через {n} ч",
+  "detail.dueNow": "скоро",
+  "settings.myCar": "Моя машина",
+  "settings.tankSize": "Бак (литры)",
+  "settings.fuelUse": "Расход (л/100 км) — необязательно",
+  "settings.myCarHint": "Показывает стоимость полного бака и 100 км на каждом рынке. Хранится только на этом устройстве.",
+  "detail.fullTank": "Полный бак ({n} л)",
+  "detail.per100km": "На 100 км"
 }

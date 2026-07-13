@@ -21,6 +21,9 @@ function initAppSettingsSheet(opts) {
   const closeBtn = document.getElementById('app-settings-close');
   const pages = document.getElementById('app-settings-pages');
   const decimalsChk = document.getElementById('app-settings-decimals');
+  const tankInput = document.getElementById('app-settings-tank');
+  const consumptionInput = document.getElementById('app-settings-consumption');
+  const carValueEl = document.getElementById('app-settings-car-value');
   const marketCcyChk = document.getElementById('app-settings-market-currency');
   const ccyOptionsEl = document.getElementById('app-settings-currency-options');
   const langValueEl = document.getElementById('app-settings-lang-value');
@@ -141,6 +144,15 @@ function initAppSettingsSheet(opts) {
       if (decimalsChk && typeof window.ppxCommaDecimals === 'function') {
         decimalsChk.checked = window.ppxCommaDecimals();
       }
+
+      /* My car: reflect the saved profile; the row shows the tank size. */
+      try {
+        const tank = localStorage.getItem('ppx:tank');
+        const cons = localStorage.getItem('ppx:consumption');
+        if (tankInput) tankInput.value = tank || '';
+        if (consumptionInput) consumptionInput.value = cons || '';
+        if (carValueEl) carValueEl.textContent = tank ? tank + ' L' : '';
+      } catch (_) {}
       if (marketCcyChk) marketCcyChk.checked = marketLocal;
     } catch (_) {}
   }
@@ -325,6 +337,26 @@ function initAppSettingsSheet(opts) {
     if (!onUsdToggle) return;
     try { onUsdToggle(); } catch (_) {}
   }
+
+  function saveCarField(input, key, min, max) {
+    if (!input) return;
+    input.addEventListener('change', function () {
+      try {
+        const v = parseFloat(input.value);
+        if (Number.isFinite(v) && v >= min && v <= max) {
+          localStorage.setItem(key, String(v));
+        } else {
+          localStorage.removeItem(key);
+          input.value = '';
+        }
+        const tank = localStorage.getItem('ppx:tank');
+        if (carValueEl) carValueEl.textContent = tank ? tank + ' L' : '';
+      } catch (_) {}
+      fireRepaint();
+    });
+  }
+  saveCarField(tankInput, 'ppx:tank', 1, 400);
+  saveCarField(consumptionInput, 'ppx:consumption', 1, 60);
 
   if (decimalsChk) {
     decimalsChk.addEventListener('change', function () {
