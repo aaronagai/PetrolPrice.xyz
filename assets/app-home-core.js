@@ -1210,8 +1210,8 @@ function ppxDisplayMult(storageSym) {
 /** Render an already-converted amount in the chosen display currency. */
 function ppxDisplayAmount(x, dec) {
   const d = Number.isFinite(dec) && dec >= 0 ? Math.min(20, Math.floor(dec)) : 2;
-  const v = formatNumberCommas(x, d, d);
   const pref = ppxCurrencyPref();
+  const v = formatCurrencyNumber(x, pref, d, d);
   return pref === 'USD' ? `$${v}` : `${pref} ${v}`;
 }
 
@@ -2229,7 +2229,7 @@ function homeDetailFmtBigPrice(sym, n, decimals, usdInfo, countryId) {
   if (countryId != null) x = homeConvertStoragePrice(x, countryId, sym);
   const dec = Number.isFinite(decimals) && decimals >= 0 ? Math.min(20, Math.floor(decimals)) : 2;
   const tag = sym ? `${sym} ` : '';
-  return `${tag}${formatNumberCommas(x, dec, dec)}`;
+  return `${tag}${formatCurrencyNumber(x, sym, dec, dec)}`;
 }
 
 // Big price count-up animation (detail sheet header price).
@@ -2724,20 +2724,26 @@ function homeDetailFmtDeltaLine(sym, curVal, prevVal, decimals, usdInfo, country
   const dRaw = cur - prev;
   if (Math.abs(dRaw) < 1e-12) return { text: '—', dir: 'flat' };
   const storageCcy = countryId != null ? homeSheetStorageCurrency(countryId) : sym;
-  const d =
-    usdInfo && usdInfo.usdMode
-      ? dRaw * (getAppUsdMultiplier(storageCcy || sym) || usdInfo.usdMult)
-      : dRaw;
+  /* usdMult already converts storage -> the CHOSEN display currency. The old
+     getAppUsdMultiplier(storage) only ever reached USD, so with EUR selected the
+     delta magnitude was computed in dollars. */
+  const d = usdInfo && usdInfo.usdMode ? dRaw * usdInfo.usdMult : dRaw;
   const pct = (dRaw / prev) * 100;
   const up = dRaw > 0;
   const dec = usdInfo && usdInfo.usdMode ? 2 : (Number.isFinite(decimals) && decimals >= 0 ? Math.min(20, Math.floor(decimals)) : 2);
-  const unit = usdInfo && usdInfo.usdMode ? '$' : (sym ? `${sym} ` : '');
+  const displayCcy = usdInfo && usdInfo.usdMode ? usdInfo.ccy : sym;
+  /* Was hardcoded to '$' whenever a display currency was active — it lied for
+     every currency except USD. */
+  const unit = usdInfo && usdInfo.usdMode
+    ? (usdInfo.ccy === 'USD' ? '$' : `${usdInfo.ccy} `)
+    : (sym ? `${sym} ` : '');
   const spec = {
     dir: up ? 'up' : 'down',
     absMag: Math.abs(d),
     pctMag: Math.abs(pct),
     dec: dec,
     unit: unit,
+    ccy: displayCcy,
   };
   spec.text = homeDetailFormatDeltaText(spec);
   return spec;
@@ -2747,8 +2753,8 @@ function homeDetailFormatDeltaText(spec) {
   if (!spec || spec.dir === 'flat' || !Number.isFinite(spec.absMag) || !Number.isFinite(spec.pctMag)) return '—';
   const up = spec.dir === 'up';
   const arrow = up ? '↑' : '↓';
-  const mag = formatNumberCommas(Math.abs(spec.absMag), spec.dec, spec.dec);
-  const pctStr = formatNumberCommas(Math.abs(spec.pctMag), 2, 2);
+  const mag = formatCurrencyNumber(Math.abs(spec.absMag), spec.ccy, spec.dec, spec.dec);
+  const pctStr = formatNumberCommas(Math.abs(spec.pctMag), 2, 2); /* percent: always a dot */
   const unit = spec.unit || '';
   return `${arrow} ${unit}${mag} (${up ? '+' : '-'}${pctStr}%)`;
 }
@@ -2809,6 +2815,7 @@ function homeDetailApplyChartDelta(el, delta, opts) {
       pctMag: delta.pctMag,
       dec: delta.dec,
       unit: delta.unit,
+      ccy: delta.ccy,
     };
     return;
   }
@@ -2943,7 +2950,7 @@ function homeFmtDeltaPerL(sym, currentVal, prevVal, decimals) {
   const dec = Number.isFinite(decimals) && decimals >= 0 ? Math.min(20, Math.floor(decimals)) : 2;
   if (cur.toFixed(dec) === prev.toFixed(dec)) return '-';
   const diff = cur - prev;
-  const mag = formatNumberCommas(Math.abs(diff), dec, dec);
+  const mag = formatCurrencyNumber(Math.abs(diff), sym, dec, dec);
   return diff > 0 ? `+${sym} ${mag}` : `-${sym} ${mag}`;
 }
 
@@ -3086,7 +3093,7 @@ function homeDetailRenderHiRows(rows) {
         const d = Number.isFinite(dec) && dec >= 0 ? Math.min(20, Math.floor(dec)) : 2;
         if (curD.toFixed(d) === prevD.toFixed(d)) return '—';
         const diffLocal = curD - prevD;
-        const mag = formatNumberCommas(Math.abs(diffLocal), d, d);
+        const mag = formatCurrencyNumber(Math.abs(diffLocal), sym, d, d);
         return diffLocal > 0 ? `+${sym} ${mag}` : `-${sym} ${mag}`;
       };
       const endDiff = homeDetailHiDeltaDiffNum(sym, r.priceRaw, r.prevRaw, r.countryId);

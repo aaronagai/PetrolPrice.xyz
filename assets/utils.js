@@ -1295,7 +1295,33 @@ function ppxIntlLocale() {
   return 'en-US-u-nu-latn';
 }
 
-function formatNumberCommas(n, minFractionDigits = 0, maxFractionDigits) {
+/**
+ * Number locale for a PRICE, chosen by its currency — not by the UI language.
+ *
+ * Product rule: only the euro uses a comma decimal separator; every other
+ * currency we display uses a dot. So a French speaker sees "MYR 3.37" but
+ * "EUR 0,59". (Standard i18n would key this off the reader's locale; this is a
+ * deliberate departure.)
+ */
+const PPX_COMMA_DECIMAL_CURRENCIES = { EUR: true };
+
+function ppxCurrencyNumberLocale(ccy) {
+  const c = String(ccy || '').trim().toUpperCase();
+  /* de-DE gives "1.234,56"; en-US gives "1,234.56". Latin digits pinned. */
+  return PPX_COMMA_DECIMAL_CURRENCIES[c] ? 'de-DE-u-nu-latn' : 'en-US-u-nu-latn';
+}
+
+/** Format a price amount using its currency's separator convention. */
+function formatCurrencyNumber(n, ccy, minFractionDigits = 0, maxFractionDigits) {
+  return formatNumberCommas(n, minFractionDigits, maxFractionDigits, ppxCurrencyNumberLocale(ccy));
+}
+
+/**
+ * Generic number formatting — dot decimal, comma grouping. Used for percentages,
+ * counts and anything that is not a currency amount, so those stay stable across
+ * languages. Price paths pass an explicit locale via formatCurrencyNumber().
+ */
+function formatNumberCommas(n, minFractionDigits = 0, maxFractionDigits, localeOverride) {
   try {
     if (!Number.isFinite(n)) return '';
     let min = Number(minFractionDigits);
@@ -1305,9 +1331,7 @@ function formatNumberCommas(n, minFractionDigits = 0, maxFractionDigits) {
     if (min > max) max = min;
     min = Math.min(20, Math.floor(min));
     max = Math.min(20, Math.floor(max));
-    /* Locale-aware: fr/ru/es expect "3,37", not "3.37". Hardcoding en-US here
-       silently mis-rendered every price for those users. */
-    return n.toLocaleString(ppxIntlLocale(), {
+    return n.toLocaleString(localeOverride || 'en-US-u-nu-latn', {
       minimumFractionDigits: min,
       maximumFractionDigits: max,
     });
@@ -1327,7 +1351,7 @@ function fmtPerL(sym, n, decimals = 2) {
   if (!Number.isFinite(x)) return '—';
   const dec =
     Number.isFinite(decimals) && decimals >= 0 ? Math.min(20, Math.floor(decimals)) : 2;
-  return `${sym} ${formatNumberCommas(x, dec, dec)}/L`;
+  return `${sym} ${formatCurrencyNumber(x, sym, dec, dec)}/L`;
 }
 
 /** US retail prices are shown per gallon (sheet is USD/gal; app stores USD/L internally). */

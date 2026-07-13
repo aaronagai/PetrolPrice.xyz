@@ -133,10 +133,9 @@ function initAppSettingsSheet(opts) {
     target.classList.add('is-active');
     activePage = name;
     sizeTo(name);
-    const first = target.querySelector('.app-settings-option:not([hidden])');
-    if (first) {
-      try { first.focus({ preventScroll: true }); } catch (_) {}
-    }
+    /* Deliberately do NOT focus the first option: on touch devices that paints a
+       :focus-visible ring around it, which reads as a selection box. Keyboard
+       users still get the ring by tabbing. */
   }
 
   if (pages) {
