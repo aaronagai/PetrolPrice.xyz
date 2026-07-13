@@ -4522,23 +4522,197 @@
     .app-settings-sheet-row + .app-settings-sheet-row{
       margin-top: 18px;
     }
-    /* Language + display-currency pickers. */
-    .app-settings-select{
-      flex-shrink: 0;
-      max-width: 62%;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--menu-hover);
+    /* --- Settings: iOS-style drill-down (row -> sub-page slides in) --- */
+    .app-settings-pages{
+      position: relative;
+      overflow: hidden;
+      /* JS sets this to the active page's height so the sheet grows/shrinks smoothly. */
+      transition: height 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .app-settings-page{
+      width: 100%;
+    }
+    /* Sub-pages stack over the root and are parked off to the right. */
+    .app-settings-page--sub{
+      position: absolute;
+      inset: 0;
+      transform: translateX(100%);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .app-settings-page--sub.is-active{
+      transform: translateX(0);
+    }
+    /* The root slides out to the left as the sub-page comes in. */
+    .app-settings-page[data-settings-page='root']{
+      transform: translateX(0);
+      opacity: 1;
+    }
+    .app-settings-pages.is-sub .app-settings-page[data-settings-page='root']{
+      transform: translateX(-24%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .app-settings-page{
+      transition:
+        transform 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+        opacity 0.22s ease;
+    }
+    .app-settings-page[hidden]{
+      display: none;
+    }
+
+    /* Row: [icon]  Label            Value  › */
+    .app-settings-nav-row{
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 14px 2px;
+      border: none;
+      background: transparent;
       color: var(--text);
       font: inherit;
-      font-size: 0.875rem;
+      text-align: start;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
     }
-    .app-settings-select:focus-visible{
+    .app-settings-nav-row + .app-settings-nav-row{
+      border-top: 1px solid var(--hairline, var(--line));
+    }
+    .app-settings-nav-row:active{
+      background: var(--menu-hover);
+    }
+    .app-settings-nav-row:focus-visible{
+      outline: 2px solid var(--orange);
+      outline-offset: -2px;
+      border-radius: 8px;
+    }
+    .app-settings-nav-icon{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      color: var(--icon-fg, var(--muted));
+    }
+    .app-settings-nav-label{
+      flex: 1;
+      min-width: 0;
+      font-size: 0.9375rem;
+      font-weight: 500;
+    }
+    .app-settings-nav-value{
+      flex-shrink: 0;
+      max-width: 46%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+    .app-settings-nav-chevron{
+      flex-shrink: 0;
+      color: var(--muted);
+      opacity: 0.7;
+    }
+
+    /* Sub-page header: ‹ back + title */
+    .app-settings-subhead{
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 6px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--hairline, var(--line));
+    }
+    .app-settings-back{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      margin-inline-start: -6px;
+      padding: 0;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-settings-back:active{
+      background: var(--menu-hover);
+    }
+    .app-settings-back:focus-visible{
       outline: 2px solid var(--orange);
       outline-offset: 2px;
+    }
+    .app-settings-subtitle{
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Option list: label + check on the selected one */
+    .app-settings-option{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 13px 2px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9375rem;
+      text-align: start;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-settings-option + .app-settings-option{
+      border-top: 1px solid var(--hairline, var(--line));
+    }
+    .app-settings-option:active{
+      background: var(--menu-hover);
+    }
+    .app-settings-option:focus-visible{
+      outline: 2px solid var(--orange);
+      outline-offset: -2px;
+      border-radius: 8px;
+    }
+    .app-settings-option[hidden]{
+      display: none;
+    }
+    .app-settings-option-label{
+      flex: 1;
+      min-width: 0;
+    }
+    .app-settings-option-check{
+      flex-shrink: 0;
+      color: var(--orange);
+      opacity: 0;
+      transform: scale(0.8);
+      transition:
+        opacity 0.15s ease,
+        transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1.4);
+    }
+    .app-settings-option[aria-checked='true'] .app-settings-option-check{
+      opacity: 1;
+      transform: scale(1);
+    }
+    .app-settings-option[aria-checked='true'] .app-settings-option-label{
+      font-weight: 600;
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .app-settings-pages,
+      .app-settings-page,
+      .app-settings-option-check{
+        transition: none;
+      }
     }
     .app-settings-sheet-copy{
       flex: 1;

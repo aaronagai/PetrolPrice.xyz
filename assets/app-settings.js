@@ -19,8 +19,9 @@ function initAppSettingsSheet(opts) {
   const backdrop = document.getElementById('app-settings-backdrop');
   const handle = document.getElementById('app-settings-sheet-handle');
   const closeBtn = document.getElementById('app-settings-close');
-  const langSel = document.getElementById('app-settings-lang');
-  const ccySel = document.getElementById('app-settings-currency');
+  const pages = document.getElementById('app-settings-pages');
+  const langValueEl = document.getElementById('app-settings-lang-value');
+  const ccyValueEl = document.getElementById('app-settings-currency-value');
   const trigger = document.getElementById('app-open-settings');
   const onUsdToggle = opts && typeof opts.onUsdToggle === 'function' ? opts.onUsdToggle : null;
   if (!sheet) return null;
@@ -35,22 +36,145 @@ function initAppSettingsSheet(opts) {
     } catch (_) {}
   }
 
-  function syncToggle() {
+  const LANG_NAMES = {
+    en: 'English', es: 'Español', fr: 'Français', ru: 'Русский', zh: '中文', ar: 'العربية',
+  };
+
+  function currentLang() {
+    try { return window.ppxI18n ? window.ppxI18n.getLocale() : 'en'; } catch (_) { return 'en'; }
+  }
+  function currentCcy() {
     try {
-      if (langSel && window.ppxI18n) langSel.value = window.ppxI18n.getLocale();
-      if (ccySel && typeof window.ppxCurrencyPref === 'function') {
-        /* Hide any currency we have no FX rate for — offering it would silently
-           fall back to local and look broken. Rates arrive from the Currency
-           sheet at runtime, so re-check every time the sheet opens. */
-        if (typeof window.ppxCurrenciesWithRates === 'function') {
-          const usable = window.ppxCurrenciesWithRates();
-          Array.prototype.forEach.call(ccySel.options, function (opt) {
-            opt.hidden = usable.indexOf(opt.value) === -1;
-          });
-        }
-        ccySel.value = window.ppxCurrencyPref();
+      return typeof window.ppxCurrencyPref === 'function' ? window.ppxCurrencyPref() : 'local';
+    } catch (_) { return 'local'; }
+  }
+
+  function optionLabel(btn) {
+    const el = btn.querySelector('.app-settings-option-label');
+    return el ? el.textContent.trim() : '';
+  }
+
+  /** Reflect the stored prefs onto the rows + option checkmarks. */
+  function syncToggle() {
+    if (!pages) return;
+    try {
+      const lang = currentLang();
+      const ccy = currentCcy();
+
+      /* Only offer currencies we can actually convert into — otherwise the pick
+         silently falls back to local and looks broken. Rates load from the
+         Currency sheet at runtime, so re-check on every open. */
+      let usable = null;
+      if (typeof window.ppxCurrenciesWithRates === 'function') {
+        usable = window.ppxCurrenciesWithRates();
       }
+
+      pages.querySelectorAll('[data-settings-lang]').forEach(function (btn) {
+        const on = btn.getAttribute('data-settings-lang') === lang;
+        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        if (on && langValueEl) langValueEl.textContent = optionLabel(btn);
+      });
+
+      pages.querySelectorAll('[data-settings-currency]').forEach(function (btn) {
+        const code = btn.getAttribute('data-settings-currency');
+        if (usable) btn.hidden = usable.indexOf(code) === -1;
+        const on = code === ccy;
+        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        if (on && ccyValueEl) ccyValueEl.textContent = optionLabel(btn);
+      });
+
+      if (langValueEl && !langValueEl.textContent) langValueEl.textContent = LANG_NAMES[lang] || lang;
     } catch (_) {}
+  }
+
+  /* --- Drill-down: sub-page slides in from the right, root slides out left --- */
+  let activePage = 'root';
+
+  function pageEl(name) {
+    return pages ? pages.querySelector('[data-settings-page="' + name + '"]') : null;
+  }
+
+  /** Height the sheet to whichever page is showing, so it grows/shrinks smoothly. */
+  function sizeTo(name) {
+    if (!pages) return;
+    const el = pageEl(name);
+    if (!el) return;
+    const prev = el.hidden;
+    el.hidden = false;
+    const h = el.scrollHeight;
+    el.hidden = prev;
+    pages.style.height = h + 'px';
+  }
+
+  function showPage(name) {
+    if (!pages || name === activePage) return;
+    const target = pageEl(name);
+    if (!target) return;
+
+    if (name === 'root') {
+      const sub = pageEl(activePage);
+      pages.classList.remove('is-sub');
+      if (sub) {
+        sub.classList.remove('is-active');
+        /* Keep it in the DOM through the slide-out, then hide it. */
+        setTimeout(function () {
+          if (activePage === 'root') sub.hidden = true;
+        }, 300);
+      }
+      activePage = 'root';
+      sizeTo('root');
+      return;
+    }
+
+    target.hidden = false;
+    /* Force layout so the transform transition actually runs from translateX(100%). */
+    void target.offsetWidth;
+    pages.classList.add('is-sub');
+    target.classList.add('is-active');
+    activePage = name;
+    sizeTo(name);
+    const first = target.querySelector('.app-settings-option:not([hidden])');
+    if (first) {
+      try { first.focus({ preventScroll: true }); } catch (_) {}
+    }
+  }
+
+  if (pages) {
+    pages.addEventListener('click', function (ev) {
+      const openBtn = ev.target.closest('[data-settings-open]');
+      if (openBtn) { showPage(openBtn.getAttribute('data-settings-open')); return; }
+
+      if (ev.target.closest('[data-settings-back]')) { showPage('root'); return; }
+
+      const langBtn = ev.target.closest('[data-settings-lang]');
+      if (langBtn) {
+        const code = langBtn.getAttribute('data-settings-lang');
+        try {
+          if (window.ppxI18n) {
+            window.ppxI18n.setLocale(code).then(function () {
+              syncToggle();
+              sizeTo(activePage);
+              fireRepaint();
+            });
+          }
+        } catch (_) { fireRepaint(); }
+        syncToggle();
+        showPage('root');
+        return;
+      }
+
+      const ccyBtn = ev.target.closest('[data-settings-currency]');
+      if (ccyBtn) {
+        try {
+          if (typeof window.ppxSetCurrencyPref === 'function') {
+            window.ppxSetCurrencyPref(ccyBtn.getAttribute('data-settings-currency'));
+          }
+        } catch (_) {}
+        syncToggle();
+        showPage('root');
+        fireRepaint();
+      }
+    });
   }
 
   function open() {
@@ -59,12 +183,31 @@ function initAppSettingsSheet(opts) {
         window.closeAllHomeBottomSheets('app-settings-sheet');
       }
     } catch (_) {}
+    if (pages) {
+      /* Always open on the root page, never mid-drill-down. */
+      pages.classList.remove('is-sub');
+      pages.querySelectorAll('.app-settings-page--sub').forEach(function (el) {
+        el.classList.remove('is-active');
+        el.hidden = true;
+      });
+      activePage = 'root';
+      pages.style.height = '';
+    }
     syncToggle();
     sheet.classList.remove('is-closing');
     sheet.hidden = false;
     sheet.setAttribute('aria-hidden', 'false');
     if (trigger) trigger.setAttribute('aria-expanded', 'true');
     syncBodyScroll();
+    /* scrollHeight is 0 while [hidden] — measure only now that it is laid out,
+       and skip the transition for this first sizing. */
+    if (pages) {
+      const t = pages.style.transition;
+      pages.style.transition = 'none';
+      sizeTo('root');
+      void pages.offsetWidth;
+      pages.style.transition = t;
+    }
   }
 
   function close() {
@@ -111,31 +254,6 @@ function initAppSettingsSheet(opts) {
   function fireRepaint() {
     if (!onUsdToggle) return;
     try { onUsdToggle(); } catch (_) {}
-  }
-
-  if (ccySel) {
-    ccySel.addEventListener('change', function () {
-      try {
-        if (typeof window.ppxSetCurrencyPref === 'function') {
-          window.ppxSetCurrencyPref(ccySel.value);
-        }
-      } catch (_) {}
-      fireRepaint();
-    });
-  }
-
-  if (langSel) {
-    langSel.addEventListener('change', function () {
-      try {
-        if (window.ppxI18n) {
-          /* Restamp the DOM, then repaint the price surfaces (country names and
-             number formats are locale-dependent too). */
-          window.ppxI18n.setLocale(langSel.value).then(fireRepaint);
-          return;
-        }
-      } catch (_) {}
-      fireRepaint();
-    });
   }
 
   syncToggle();
