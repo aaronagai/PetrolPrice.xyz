@@ -1919,6 +1919,33 @@ function homeForecastCanonKey(selectedKey) {
   return null;
 }
 
+/** Brent re-priced into `ccy` from the endpoint's fx series (forward-fill).
+    No fx for the ccy → USD Brent as-is, matching the backtester's fallback. */
+var _homeLocalCrudeCache = Object.create(null);
+function homeLocalCrudeSeries(ccy) {
+  const brent = window.__ppxBrentSeries;
+  if (!Array.isArray(brent) || !brent.length) return null;
+  const key = ccy || 'USD';
+  if (_homeLocalCrudeCache[key] && _homeLocalCrudeCache[key].src === brent) {
+    return _homeLocalCrudeCache[key].series;
+  }
+  const fx = key !== 'USD' && window.__ppxFxSeries ? window.__ppxFxSeries[key] : null;
+  let series = brent;
+  if (Array.isArray(fx) && fx.length) {
+    const out = [];
+    let j = 0;
+    let rate = null;
+    for (let i = 0; i < brent.length; i++) {
+      const t = brent[i][0];
+      while (j < fx.length && fx[j][0] <= t) rate = fx[j++][1];
+      if (rate != null) out.push([t, brent[i][1] * rate]);
+    }
+    if (out.length) series = out;
+  }
+  _homeLocalCrudeCache[key] = { src: brent, series: series };
+  return series;
+}
+
 /** The qualifying backtest entry for this market/fuel, or null. */
 function homeForecastModelEntry(countryId, selectedKey) {
   try {
@@ -1937,7 +1964,10 @@ function homeForecastModelEntry(countryId, selectedKey) {
     model exists for this market — its absence is the honest default. */
 function homeForecastNoteHtml(fcEntry, forecastPt) {
   const t = typeof window.ppxT === 'function' ? window.ppxT : function (k, v) { return k; };
-  const usedCrude = !!(fcEntry && fcEntry.model === 'crude' && forecastPt && forecastPt.method === 'crude');
+  const usedCrude = !!(
+    fcEntry && fcEntry.model !== 'trend' && forecastPt &&
+    (forecastPt.method === 'crude' || forecastPt.method === 'step')
+  );
   let html = usedCrude
     ? t('forecast.noteCrude')
     : 'Dashed line: forecasted next prices — estimates from a ' +
@@ -3873,6 +3903,31 @@ var _ppxDetailCrosshairPlugin = {
         ctx.rect(area.left, area.top, Math.max(0, fcClipRight - area.left), area.bottom - area.top);
         ctx.clip();
       }
+      /* Uncertainty band: walk-forward p10–p90 error quantiles around the
+         predicted path, tapering out of the last known point so the fan
+         visually communicates "the further out, the less certain". */
+      var band = fc.band;
+      if (band && band.lo && band.hi && yScale && typeof yScale.getPixelForValue === 'function') {
+        var clampY = function (v) {
+          var py = yScale.getPixelForValue(v);
+          if (!Number.isFinite(py)) py = last.y;
+          return Math.max(area.top + 2, Math.min(area.bottom - 2, py));
+        };
+        ctx.beginPath();
+        ctx.moveTo(xStart, last.y);
+        for (var bi = 0; bi < out.length && bi < band.hi.length; bi++) {
+          ctx.lineTo(out[bi].x, clampY(band.hi[bi]));
+        }
+        for (var bj = Math.min(out.length, band.lo.length) - 1; bj >= 0; bj--) {
+          ctx.lineTo(out[bj].x, clampY(band.lo[bj]));
+        }
+        ctx.closePath();
+        ctx.fillStyle = stroke;
+        ctx.globalAlpha = 0.1;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
       ctx.beginPath();
       ctx.setLineDash([4, 4]);
       ctx.lineCap = 'butt';
@@ -4405,6 +4460,15 @@ function homeDetailUpdateChart(payload) {
           .map(function (p) { return usdInfo.usdMode ? p.value * usdInfo.usdMult : p.value; })
           .filter(function (v) { return Number.isFinite(v); })
       : [];
+  const fcBand =
+    fc && Number.isFinite(fc.q10) && Number.isFinite(fc.q90) && fcChartVals.length
+      ? {
+          /* q10 is the (negative) low error, q90 the high: value*(1+q) brackets
+             where the actual landed 80% of the time in the backtest. */
+          lo: fcChartVals.map(function (v) { return v * (1 + Math.min(fc.q10, 0)); }),
+          hi: fcChartVals.map(function (v) { return v * (1 + Math.max(fc.q90, 0)); }),
+        }
+      : null;
   const fcActive = fcChartVals.length > 0;
   // Time-proportional gutter: the forecast steps get the same per-step pixel
   // spacing as the visible data, so 1W shows a wide horizon and 1Y a narrow
@@ -4428,7 +4492,7 @@ function homeDetailUpdateChart(payload) {
   const fcMin = fcActive ? Math.min.apply(null, fcChartVals) : null;
   const fcMax = fcActive ? Math.max.apply(null, fcChartVals) : null;
   const stashForecastRefs = function (chart) {
-    chart.$ppxForecast = fcActive ? { values: fcChartVals } : null;
+    chart.$ppxForecast = fcActive ? { values: fcChartVals, band: fcBand } : null;
     chart.$ppxForecastGutter = fcGutter;
     if (!fcActive) chart.$ppxForecastGeom = null;
     // Hidden by default on every (re)paint — card open, tab switch, fuel
@@ -4764,8 +4828,17 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
           flat: fcIsFlat,
           steps: HOME_DETAIL_FORECAST_MAX_STEPS,
           crude:
-            fcEntry && fcEntry.model === 'crude' && Array.isArray(window.__ppxBrentSeries)
-              ? { beta: fcEntry.beta, lagDays: fcEntry.lagDays, brent: window.__ppxBrentSeries }
+            fcEntry && fcEntry.model !== 'trend' && homeLocalCrudeSeries(fcEntry.ccy)
+              ? {
+                  model: fcEntry.model,
+                  beta: fcEntry.beta,
+                  betaUp: fcEntry.betaUp,
+                  betaDn: fcEntry.betaDn,
+                  theta: fcEntry.theta,
+                  size: fcEntry.size,
+                  lagDays: fcEntry.lagDays,
+                  brent: homeLocalCrudeSeries(fcEntry.ccy),
+                }
               : undefined,
         })
       : null;
@@ -4898,7 +4971,13 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     const finiteInWindow = homeDetailFinitePointCount(firstData);
     const forecastMeta =
       forecastPt && forecastDisplayPts && forecastDisplayPts.length
-        ? { points: forecastDisplayPts }
+        ? {
+            points: forecastDisplayPts,
+            /* Walk-forward error quantiles → honest uncertainty band. Only
+               when a backtested entry exists for this market. */
+            q10: fcEntry && Number.isFinite(fcEntry.q10) ? fcEntry.q10 : null,
+            q90: fcEntry && Number.isFinite(fcEntry.q90) ? fcEntry.q90 : null,
+          }
         : null;
     if (forecastNoteEl) {
       // Content is prepared eagerly, but the note itself (and the dashed line

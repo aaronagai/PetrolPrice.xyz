@@ -1,27 +1,32 @@
 /**
- * GET /api/v1/brent — daily Brent crude spot series (USD/bbl), last ~3 years.
+ * GET /api/v1/brent — daily Brent crude (USD/bbl, ~3y) plus recent USD→local
+ * FX rates for the currencies the forecast model uses.
  *
- * Feeds the crude-led price forecast: the client regresses each market's pump
- * changes on lagged Brent moves (see scripts/backtest-forecast.mjs for the
- * fitted parameters) and needs the recent series to compute the current signal.
+ * Feeds the crude-led price forecast: the client computes each market's signal
+ * from Brent × FX in the market's own currency (see scripts/backtest-forecast.mjs
+ * for the fitted parameters). FX covers the last ~120 days — enough for any
+ * signal window; the deep history lives only in the backtester.
  *
- * Upstream is FRED's keyless CSV export (series DCOILBRENTEU, official EIA
- * data). On upstream failure we serve the bundled break-glass snapshot
- * (data/brent-snapshot.json — committed once, refreshed only deliberately)
- * marked `stale: true`; this endpoint never 500s for a fetch failure.
+ * Upstreams: FRED (keyless CSV; blocks UA-less datacenter requests, hence the
+ * explicit user-agent) and Frankfurter/ECB. Each part falls back independently
+ * to its build-refreshed snapshot (api/_lib/*-snapshot.js) marked `stale`;
+ * this endpoint never 500s for a fetch failure.
  *
- * Response: { updated_at, source, stale?, series: [[isoDate, usdPerBbl], …] }
+ * Response: { updated_at, source, stale?, fx_stale?, series: [[iso, usd]…],
+ *             fx: { MYR: [[iso, rate]…], … } }
  */
 import { jsonResponse, preflightResponse } from '../_lib/v1-common.js';
-import snapshot from '../_lib/brent-snapshot.js';
+import brentSnapshot from '../_lib/brent-snapshot.js';
+import fxSnapshot from '../_lib/fx-snapshot.js';
 
 export const config = { runtime: 'edge' };
 
 const FRED_URL = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU';
+const FX_BASE = 'https://api.frankfurter.dev/v1';
 const WINDOW_MS = 3 * 365.25 * 86400000;
+const FX_DAYS = 120;
+const UA = 'Mozilla/5.0 (compatible; PetrolPriceBot/1.0; +https://petrolprice.xyz)';
 
-/* Brent settles once per weekday; 6h at the edge keeps us at most a few hours
-   behind while SWR absorbs FRED hiccups between revalidations. */
 const SUCCESS_CACHE = 'public, s-maxage=21600, stale-while-revalidate=604800';
 const FALLBACK_CACHE = 'public, s-maxage=1800, stale-while-revalidate=86400';
 const ERROR_CACHE = 'public, max-age=0, must-revalidate';
@@ -42,12 +47,50 @@ function parseFredCsv(csv) {
     if (!Number.isFinite(t) || t < cutoff) continue;
     series.push([date, v]);
   }
-  if (series.length < 100) return null; // truncated/garbled upstream — don't trust it
-  return {
-    updated_at: series[series.length - 1][0],
-    source: 'FRED DCOILBRENTEU',
-    series,
-  };
+  if (series.length < 100) return null;
+  return series;
+}
+
+async function loadBrent() {
+  try {
+    const res = await fetch(FRED_URL, {
+      headers: { accept: 'text/csv,text/plain,*/*', 'user-agent': UA },
+      signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined,
+    });
+    if (res.ok) {
+      const series = parseFredCsv(await res.text());
+      if (series) return { series, stale: false };
+    }
+  } catch (_) {}
+  return { series: brentSnapshot.series, stale: true };
+}
+
+async function loadFx() {
+  const symbols = Object.keys(fxSnapshot.fx || {});
+  if (!symbols.length) return { fx: {}, stale: false };
+  try {
+    const from = new Date(Date.now() - FX_DAYS * 86400000).toISOString().slice(0, 10);
+    const res = await fetch(`${FX_BASE}/${from}..?base=USD&symbols=${symbols.join(',')}`, {
+      headers: { accept: 'application/json', 'user-agent': UA },
+      signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined,
+    });
+    if (res.ok) {
+      const body = await res.json();
+      const dates = Object.keys(body.rates || {}).sort();
+      if (dates.length >= 20) {
+        const fx = {};
+        for (const sym of symbols) fx[sym] = [];
+        for (const d of dates) {
+          for (const sym of symbols) {
+            const v = body.rates[d][sym];
+            if (Number.isFinite(v) && v > 0) fx[sym].push([d, v]);
+          }
+        }
+        return { fx, stale: false };
+      }
+    }
+  } catch (_) {}
+  return { fx: fxSnapshot.fx || {}, stale: true };
 }
 
 export default async function handler(req) {
@@ -56,33 +99,19 @@ export default async function handler(req) {
     return jsonResponse(405, { error: 'method not allowed' }, { 'Cache-Control': ERROR_CACHE });
   }
 
-  try {
-    const res = await fetch(FRED_URL, {
-      headers: {
-        accept: 'text/csv,text/plain,*/*',
-        /* FRED appears to reject UA-less datacenter requests (edge fetches came
-           back failing while the same URL worked from build/dev machines). */
-        'user-agent':
-          'Mozilla/5.0 (compatible; PetrolPriceBot/1.0; +https://petrolprice.xyz)',
-      },
-      signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined,
-    });
-    if (res.ok) {
-      const parsed = parseFredCsv(await res.text());
-      if (parsed) {
-        return jsonResponse(200, parsed, {
-          'Cache-Control': SUCCESS_CACHE,
-          'Vary': 'Accept-Encoding',
-          'X-PetrolPrice-Api': 'v1',
-        });
-      }
-    }
-  } catch (_) {
-    /* fall through to snapshot */
-  }
+  const [brent, fx] = await Promise.all([loadBrent(), loadFx()]);
 
-  return jsonResponse(200, { ...snapshot, stale: true }, {
-    'Cache-Control': FALLBACK_CACHE,
+  const payload = {
+    updated_at: brent.series.length ? brent.series[brent.series.length - 1][0] : null,
+    source: 'FRED DCOILBRENTEU + ECB/Frankfurter',
+    series: brent.series,
+    fx: fx.fx,
+  };
+  if (brent.stale) payload.stale = true;
+  if (fx.stale) payload.fx_stale = true;
+
+  return jsonResponse(200, payload, {
+    'Cache-Control': brent.stale || fx.stale ? FALLBACK_CACHE : SUCCESS_CACHE,
     'Vary': 'Accept-Encoding',
     'X-PetrolPrice-Api': 'v1',
   });

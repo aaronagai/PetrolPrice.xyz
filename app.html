@@ -137,8 +137,8 @@
     })();
   </script>
   <link rel="preload" href="/assets/config.min.js?v=my-5y-2" as="script" />
-  <link rel="preload" href="/assets/utils.min.js?v=fc2-2" as="script" />
-  <link rel="preload" href="/assets/app-home-core.min.js?v=fc2-1" as="script" />
+  <link rel="preload" href="/assets/utils.min.js?v=fc3-1" as="script" />
+  <link rel="preload" href="/assets/app-home-core.min.js?v=fc3-1" as="script" />
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=my-5y-2" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
@@ -1502,8 +1502,8 @@
   </script>
   <script defer src="assets/config.min.js?v=my-5y-2"></script>
   <script defer src="assets/i18n.min.js?v=fc2-2"></script>
-  <script defer src="assets/utils.min.js?v=fc2-2"></script>
-  <script defer src="assets/app-home-core.min.js?v=fc2-1"></script>
+  <script defer src="assets/utils.min.js?v=fc3-1"></script>
+  <script defer src="assets/app-home-core.min.js?v=fc3-1"></script>
   <script defer src="assets/app-settings.min.js?v=dec-1"></script>
   <script defer src="assets/app-nav-menu.min.js?v=5"></script>
   <!-- NumberFlow (barvian) — self-contained ESM; registers the <number-flow>
@@ -1530,9 +1530,19 @@
               .then(function (r) { return r.ok ? r.json() : null; })
               .then(function (b) {
                 if (!b || !Array.isArray(b.series)) return;
-                window.__ppxBrentSeries = b.series
-                  .map(function (p) { return [Date.parse(p[0]), p[1]]; })
-                  .filter(function (p) { return Number.isFinite(p[0]) && Number.isFinite(p[1]); });
+                var toMs = function (pairs) {
+                  return pairs
+                    .map(function (p) { return [Date.parse(p[0]), p[1]]; })
+                    .filter(function (p) { return Number.isFinite(p[0]) && Number.isFinite(p[1]); });
+                };
+                window.__ppxBrentSeries = toMs(b.series);
+                if (b.fx) {
+                  var fx = {};
+                  Object.keys(b.fx).forEach(function (ccy) {
+                    if (Array.isArray(b.fx[ccy])) fx[ccy] = toMs(b.fx[ccy]);
+                  });
+                  window.__ppxFxSeries = fx;
+                }
               });
           })
           .catch(function () {});

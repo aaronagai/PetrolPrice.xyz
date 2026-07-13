@@ -1,29 +1,39 @@
 /**
  * Walk-forward backtest of next-price forecast models → assets/forecast-model.json
  *
- * For every country × canonical fuel (RON95 / RON97 / diesel) with enough
- * history, three candidates predict each of the newest ≤100 publishes using
- * only data available before that publish:
+ * v3. For every country × canonical fuel (RON95 / RON97 / diesel) with enough
+ * history, candidates predict each of the newest ≤100 publishes using only
+ * data available before that publish:
  *
- *   naive  — last price carries forward (the bar to beat)
- *   trend  — the damped weighted linear trend the app ships today
- *            (port of forecastNextPricePoint's maths in assets/utils.js)
- *   crude  — pass-through: pump %Δ = β × lagged Brent %Δ, with β fitted by
- *            OLS through the origin on the training slice only and the lag
- *            (0/7/14 days) picked on the first 60% of the sample
+ *   naive     — last price carries forward (the bar every model must beat)
+ *   trend     — the damped weighted linear trend the app shipped originally
+ *   crude     — pass-through in the market's OWN currency: pump %Δ = β ×
+ *               lagged %Δ of (Brent × USD→local FX). FX comes from the ECB
+ *               (Frankfurter, 30 currencies); uncovered currencies fall back
+ *               to fx≡1, i.e. plain USD Brent. Lag ∈ {0,7,14} picked on the
+ *               training slice; β by OLS through the origin, expanding-window
+ *               refits during scoring (no lookahead).
+ *   crudeAsym — "rockets & feathers": separate β↑/β↓ for rising vs falling
+ *               crude (retail prices famously rise faster than they fall).
+ *               Needs ≥10 training samples per side.
+ *   step      — for administered prices that hold flat then jump: predict a
+ *               change only when |crude drift since the last pump change|
+ *               exceeds a threshold θ (fit on the training slice); size is
+ *               the median historical step, direction follows the drift.
  *
  * A model entry is emitted ONLY where the champion beats naive on direction
- * hit-rate by ≥ GATE_PTS — the client changes behaviour solely for `crude`
- * entries and shows the accuracy badge for any entry. No entry → the app
- * behaves exactly as before. Absence of a badge is the honest signal.
+ * hit-rate by ≥ GATE_PTS (plus economic sanity on β). Entries carry p10/p90
+ * signed relative-error quantiles from the walk-forward so the client can draw
+ * an honest uncertainty band. No entry → the app behaves as before; the
+ * badge's absence is the honest signal.
  *
  * Series come through api/_lib/v1-common.js (`normalizedSheetRows` +
- * `historyCountrySeries`), i.e. exactly the parsing/aggregation the public
- * API uses. Brent comes from FRED with data/brent-snapshot.json as fallback.
+ * `historyCountrySeries`) — exactly the parsing/aggregation the public API
+ * uses. On every successful build this script also rewrites the edge
+ * functions' fallback snapshots (api/_lib/brent-snapshot.js, fx-snapshot.js).
  *
- * Conventions match build-market-pages.mjs: fetches the live bundle with the
- * committed snapshot as break-glass fallback, supports --dry-run, and NEVER
- * fails the build — on any error the previous forecast-model.json is kept.
+ * Conventions match build-market-pages.mjs: live fetches with committed
+ * fallbacks, --dry-run, and NEVER fails the build.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,17 +51,20 @@ const BUNDLE_SNAPSHOT = path.join(ROOT, 'data', 'prices-snapshot.json');
 const ORIGIN = process.env.PPX_ORIGIN || 'https://petrolprice.xyz';
 const BUNDLE_URL = process.env.PPX_BUNDLE_URL || `${ORIGIN}/api/home-bundle`;
 const FRED_URL = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU';
+const FX_BASE = 'https://api.frankfurter.dev/v1';
 
 const DRY = process.argv.includes('--dry-run');
 const VERBOSE = process.argv.includes('--verbose');
 
 const DAY = 86400000;
 const CANON_KEYS = ['RON95', 'RON97', 'diesel'];
-const MIN_OBS = 24;      // usable publishes before we evaluate at all
-const EVAL_MAX = 100;    // newest publishes scored in the walk-forward
-const LAGS = [0, 7, 14]; // days between the Brent window's end and the publish
-const GATE_PTS = 0.05;   // champion must beat naive direction hit-rate by this
-const CAP_FRAC = 0.08;   // same ±8% step cap the client applies
+const MIN_OBS = 24;
+const EVAL_MAX = 100;
+const LAGS = [0, 7, 14];
+const GATE_PTS = 0.05;
+const CAP_FRAC = 0.08;
+const ASYM_MIN_SIDE = 10;   // training samples needed per sign for β↑/β↓
+const FX_CLIENT_DAYS = 120; // recent window shipped to the client via the API
 
 /* ---------------------------------------------------------------- data --- */
 
@@ -83,7 +96,7 @@ async function loadBrent() {
       series.push([Date.parse(date), v]);
     }
     if (series.length < 500) throw new Error('suspiciously short');
-    console.log(`  brent: ${series.length} points from FRED (full history)`);
+    console.log(`  brent: ${series.length} points from FRED`);
     refreshBrentSnapshot(series);
     return series;
   } catch (err) {
@@ -93,12 +106,74 @@ async function loadBrent() {
   }
 }
 
+/** Daily USD→local rates for every supported currency we evaluate. */
+async function loadFx(currencies) {
+  const wanted = [...new Set(currencies)].filter((c) => c && c !== 'USD');
+  try {
+    const supRes = await fetch(`${FX_BASE}/currencies`);
+    if (!supRes.ok) throw new Error(`currencies HTTP ${supRes.status}`);
+    const supported = Object.keys(await supRes.json());
+    const symbols = wanted.filter((c) => supported.includes(c));
+    if (!symbols.length) return {};
+    const from = '2017-01-01';
+    const res = await fetch(`${FX_BASE}/${from}..?base=USD&symbols=${symbols.join(',')}`);
+    if (!res.ok) throw new Error(`range HTTP ${res.status}`);
+    const body = await res.json();
+    const out = {};
+    for (const sym of symbols) out[sym] = [];
+    const dates = Object.keys(body.rates || {}).sort();
+    for (const d of dates) {
+      const t = Date.parse(d);
+      for (const sym of symbols) {
+        const v = body.rates[d][sym];
+        if (Number.isFinite(v) && v > 0) out[sym].push([t, v]);
+      }
+    }
+    console.log(`  fx: ${symbols.length} currencies × ~${dates.length} days from ECB/Frankfurter`);
+    return out;
+  } catch (err) {
+    console.warn(`  fx: Frankfurter failed (${err.message}); trying snapshot`);
+    try {
+      const snap = (await import('../api/_lib/fx-snapshot.js')).default;
+      const out = {};
+      for (const [ccy, series] of Object.entries(snap.fx || {})) {
+        out[ccy] = series.map(([d, v]) => [Date.parse(d), v]);
+      }
+      return out;
+    } catch (_) {
+      return {};
+    }
+  }
+}
+
 /**
- * Keep the edge function's fallback fresh: every successful build rewrites
- * api/_lib/brent-snapshot.js with the newest 3y slice, so even if FRED blocks
- * Vercel's edge egress at runtime (it does, as of 2026-07: the endpoint serves
- * stale:true), the "snapshot" is at most one deploy old instead of frozen.
+ * Brent re-priced into a local currency: for each Brent day, multiply by the
+ * latest FX rate at-or-before it (forward-fill). ccy without FX → Brent as-is
+ * (fx≡1), which is exactly the v2 USD behaviour.
  */
+function buildLocalCrude(brent, fxSeries) {
+  if (!fxSeries || !fxSeries.length) return brent;
+  const out = [];
+  let j = 0;
+  let rate = null;
+  for (const [t, usd] of brent) {
+    while (j < fxSeries.length && fxSeries[j][0] <= t) rate = fxSeries[j++][1];
+    if (rate != null) out.push([t, usd * rate]);
+  }
+  return out.length >= 100 ? out : brent;
+}
+
+/* ------------------------------------------------------------ snapshots --- */
+
+function writeSnapshotModule(file, header, payload) {
+  const js =
+    '/**\n * ' + header + '\n * REGENERATED by scripts/backtest-forecast.mjs on every successful build;\n' +
+    ' * do not edit. Plain JS module (not a JSON import): import attributes are\n' +
+    ' * not supported by every edge bundler, and a failed function build fails\n' +
+    ' * the whole deployment.\n */\nexport default ' + JSON.stringify(payload) + ';\n';
+  fs.writeFileSync(file, js);
+}
+
 function refreshBrentSnapshot(seriesMs) {
   if (DRY) return;
   try {
@@ -106,38 +181,43 @@ function refreshBrentSnapshot(seriesMs) {
     const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
     const slice = seriesMs.filter(([ms]) => ms >= cutoff).map(([ms, v]) => [iso(ms), v]);
     if (slice.length < 100) return;
-    const payload = {
-      updated_at: slice[slice.length - 1][0],
-      source: 'FRED DCOILBRENTEU',
-      series: slice,
-    };
-    const js =
-      '/**\n * Break-glass Brent snapshot for /api/v1/brent — REGENERATED by\n' +
-      ' * scripts/backtest-forecast.mjs on every successful build; do not edit.\n' +
-      ' * Plain JS module (not a JSON import): import attributes are not\n' +
-      ' * supported by every edge bundler, and a failed function build fails\n' +
-      ' * the whole deployment.\n */\nexport default ' + JSON.stringify(payload) + ';\n';
-    fs.writeFileSync(path.join(ROOT, 'api', '_lib', 'brent-snapshot.js'), js);
-    console.log(`  brent: snapshot refreshed → api/_lib/brent-snapshot.js (${payload.updated_at})`);
+    writeSnapshotModule(
+      path.join(ROOT, 'api', '_lib', 'brent-snapshot.js'),
+      'Break-glass Brent snapshot for /api/v1/brent.',
+      { updated_at: slice[slice.length - 1][0], source: 'FRED DCOILBRENTEU', series: slice },
+    );
+    console.log(`  brent: snapshot refreshed (${slice[slice.length - 1][0]})`);
   } catch (err) {
     console.warn(`  brent: snapshot refresh skipped (${err.message})`);
   }
 }
 
-/** Latest Brent point ([ms, usd]) at-or-before t (looks back ≤16 days —
-    mirrors the client so training and serving see the same windows). */
-function brentAt(brent, t) {
-  let lo = 0, hi = brent.length - 1, ans = -1;
-  while (lo <= hi) {
-    const mid = (lo + hi) >> 1;
-    if (brent[mid][0] <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+function refreshFxSnapshot(fxAll, usedCcys) {
+  if (DRY) return;
+  try {
+    const cutoff = Date.now() - FX_CLIENT_DAYS * DAY;
+    const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+    const fx = {};
+    let latest = null;
+    for (const ccy of usedCcys) {
+      const s = fxAll[ccy];
+      if (!s || !s.length) continue;
+      fx[ccy] = s.filter(([ms]) => ms >= cutoff).map(([ms, v]) => [iso(ms), v]);
+      const last = fx[ccy][fx[ccy].length - 1];
+      if (last && (!latest || last[0] > latest)) latest = last[0];
+    }
+    writeSnapshotModule(
+      path.join(ROOT, 'api', '_lib', 'fx-snapshot.js'),
+      'Break-glass USD→local FX snapshot for /api/v1/brent (ECB via Frankfurter).',
+      { updated_at: latest, source: 'ECB/Frankfurter', fx },
+    );
+    console.log(`  fx: snapshot refreshed (${Object.keys(fx).length} currencies)`);
+  } catch (err) {
+    console.warn(`  fx: snapshot refresh skipped (${err.message})`);
   }
-  if (ans === -1) return null;
-  if (t - brent[ans][0] > 16 * DAY) return null;
-  return brent[ans];
 }
 
-/* -------------------------------------------------------------- models --- */
+/* -------------------------------------------------------------- helpers --- */
 
 function median(nums) {
   if (!nums.length) return NaN;
@@ -146,7 +226,14 @@ function median(nums) {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
-/** Median publish interval (days) of the last few gaps before index i. */
+function quantile(sorted, q) {
+  if (!sorted.length) return null;
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+}
+
 function cadenceDays(obs, i) {
   const gaps = [];
   for (let j = Math.max(1, i - 4); j <= i - 1; j++) {
@@ -157,7 +244,36 @@ function cadenceDays(obs, i) {
   return Math.max(1, median(gaps));
 }
 
-/** Port of the shipped damped-trend model, predicting obs[i] from obs[<i]. */
+/** Latest [ms, value] at-or-before t (≤16d back — mirrors the client). */
+function seriesAt(series, t) {
+  let lo = 0, hi = series.length - 1, ans = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (series[mid][0] <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  if (ans === -1) return null;
+  if (t - series[ans][0] > 16 * DAY) return null;
+  return series[ans];
+}
+
+/** Log crude move over one cadence window, end-anchored at available data. */
+function crudeSignal(local, publishMs, lagDays, cadDays) {
+  const end = seriesAt(local, publishMs - lagDays * DAY);
+  const start = end ? seriesAt(local, end[0] - cadDays * DAY) : null;
+  if (!end || !start || start[1] <= 0) return null;
+  return Math.log(end[1] / start[1]);
+}
+
+/** Log crude drift between two publish timestamps (for the step model). */
+function crudeDrift(local, fromMs, toMs, lagDays) {
+  const end = seriesAt(local, toMs - lagDays * DAY);
+  const start = end ? seriesAt(local, fromMs - lagDays * DAY) : null;
+  if (!end || !start || start[1] <= 0) return null;
+  return Math.log(end[1] / start[1]);
+}
+
+/* --------------------------------------------------------------- models --- */
+
 function predictTrend(obs, i) {
   const lastMs = obs[i - 1][0];
   const lastVal = obs[i - 1][1];
@@ -179,52 +295,67 @@ function predictTrend(obs, i) {
     den += w * dx * dx;
   });
   const slope = den > 1e-9 ? num / den : 0;
-  const stepDays = (obs[i][0] - lastMs) / DAY;
-  const raw = lastVal + 0.6 * slope * stepDays;
+  const raw = lastVal + 0.6 * slope * ((obs[i][0] - lastMs) / DAY);
   const cap = CAP_FRAC * Math.abs(lastVal);
   const v = Math.max(lastVal - cap, Math.min(lastVal + cap, raw));
   return Number.isFinite(v) && v > 0 ? v : lastVal;
 }
 
-/** Log Brent move over one cadence window ending `lag` days before publish t. */
-function brentSignal(brent, publishMs, lagDays, cadDays) {
-  const end = brentAt(brent, publishMs - lagDays * DAY);
-  const start = end ? brentAt(brent, end[0] - cadDays * DAY) : null;
-  if (!end || !start || start[1] <= 0) return null;
-  return Math.log(end[1] / start[1]);
-}
-
-/** OLS-through-origin β on samples (x = brent log move, y = pump log change). */
-function fitBeta(obs, brent, lagDays, from, to) {
-  let sxy = 0, sxx = 0, n = 0;
+/** OLS through origin; asym=true fits x>0 / x<0 separately. */
+function fitBeta(obs, local, lagDays, from, to, asym) {
+  const acc = { up: { sxy: 0, sxx: 0, n: 0 }, dn: { sxy: 0, sxx: 0, n: 0 } };
   for (let i = Math.max(1, from); i < to; i++) {
     const cad = cadenceDays(obs, i);
     if (cad == null) continue;
-    const x = brentSignal(brent, obs[i][0], lagDays, cad);
+    const x = crudeSignal(local, obs[i][0], lagDays, cad);
     if (x == null) continue;
     const y = Math.log(obs[i][1] / obs[i - 1][1]);
     if (!Number.isFinite(y)) continue;
-    sxy += x * y; sxx += x * x; n++;
+    const side = x >= 0 ? acc.up : acc.dn;
+    side.sxy += x * y; side.sxx += x * x; side.n++;
   }
-  if (n < 12 || sxx < 1e-9) return null;
-  return { beta: sxy / sxx, n };
+  if (!asym) {
+    const sxy = acc.up.sxy + acc.dn.sxy;
+    const sxx = acc.up.sxx + acc.dn.sxx;
+    const n = acc.up.n + acc.dn.n;
+    if (n < 12 || sxx < 1e-9) return null;
+    return { beta: sxy / sxx, n };
+  }
+  if (acc.up.n < ASYM_MIN_SIDE || acc.dn.n < ASYM_MIN_SIDE) return null;
+  if (acc.up.sxx < 1e-9 || acc.dn.sxx < 1e-9) return null;
+  return {
+    betaUp: acc.up.sxy / acc.up.sxx,
+    betaDn: acc.dn.sxy / acc.dn.sxx,
+    n: acc.up.n + acc.dn.n,
+  };
 }
 
-function predictCrude(obs, i, brent, beta, lagDays) {
-  const lastVal = obs[i - 1][1];
-  const cad = cadenceDays(obs, i);
-  if (cad == null) return lastVal;
-  const x = brentSignal(brent, obs[i][0], lagDays, cad);
-  if (x == null) return lastVal;
-  const raw = lastVal * Math.exp(beta * x);
+function applyCap(lastVal, raw) {
   const cap = CAP_FRAC * Math.abs(lastVal);
   const v = Math.max(lastVal - cap, Math.min(lastVal + cap, raw));
   return Number.isFinite(v) && v > 0 ? v : lastVal;
 }
 
-/* ------------------------------------------------------------- scoring --- */
+function predictCrude(obs, i, local, beta, lagDays) {
+  const lastVal = obs[i - 1][1];
+  const cad = cadenceDays(obs, i);
+  if (cad == null) return lastVal;
+  const x = crudeSignal(local, obs[i][0], lagDays, cad);
+  if (x == null) return lastVal;
+  return applyCap(lastVal, lastVal * Math.exp(beta * x));
+}
 
-/** up / down / flat with a tolerance of max(one display tick, 0.1%). */
+function predictCrudeAsym(obs, i, local, fitA, lagDays) {
+  const lastVal = obs[i - 1][1];
+  const cad = cadenceDays(obs, i);
+  if (cad == null) return lastVal;
+  const x = crudeSignal(local, obs[i][0], lagDays, cad);
+  if (x == null) return lastVal;
+  const beta = x >= 0 ? fitA.betaUp : fitA.betaDn;
+  return applyCap(lastVal, lastVal * Math.exp(beta * x));
+}
+
+/** up/down/flat with a tolerance of max(half display tick, 0.1%). */
 function dirClass(prev, next) {
   const tol = Math.max(0.005, 0.001 * Math.abs(prev));
   const d = next - prev;
@@ -232,77 +363,165 @@ function dirClass(prev, next) {
   return d > 0 ? 1 : -1;
 }
 
-function evaluate(obs, brent) {
+/** Index of the last real change strictly before i (or 0). */
+function lastChangeIdx(obs, i) {
+  for (let j = i - 1; j >= 1; j--) {
+    if (dirClass(obs[j - 1][1], obs[j][1]) !== 0) return j;
+  }
+  return 0;
+}
+
+/** Fit the step model's θ + step size on the training slice. */
+function fitStep(obs, local, lagDays, from, to) {
+  const sizes = [];
+  for (let i = Math.max(1, from); i < to; i++) {
+    const rel = Math.abs(obs[i][1] / obs[i - 1][1] - 1);
+    if (dirClass(obs[i - 1][1], obs[i][1]) !== 0) sizes.push(rel);
+  }
+  if (sizes.length < 4) return null;
+  const size = Math.min(CAP_FRAC, median(sizes));
+
+  let best = null;
+  for (const theta of [0.02, 0.04, 0.06, 0.09, 0.13]) {
+    let hit = 0, m = 0;
+    for (let i = Math.max(2, from); i < to; i++) {
+      const li = lastChangeIdx(obs, i);
+      const drift = crudeDrift(local, obs[li][0], obs[i][0], lagDays);
+      if (drift == null) continue;
+      const fire = Math.abs(drift) > theta;
+      const pred = fire ? obs[i - 1][1] * (1 + Math.sign(drift) * size) : obs[i - 1][1];
+      if (dirClass(obs[i - 1][1], pred) === dirClass(obs[i - 1][1], obs[i][1])) hit++;
+      m++;
+    }
+    if (m >= 10 && (!best || hit / m > best.hit)) best = { theta, size, hit: hit / m };
+  }
+  return best ? { theta: best.theta, size } : null;
+}
+
+function predictStep(obs, i, local, params, lagDays) {
+  const prev = obs[i - 1][1];
+  const li = lastChangeIdx(obs, i);
+  const drift = crudeDrift(local, obs[li][0], obs[i][0], lagDays);
+  if (drift == null || Math.abs(drift) <= params.theta) return prev;
+  return applyCap(prev, prev * (1 + Math.sign(drift) * params.size));
+}
+
+/* -------------------------------------------------------------- scoring --- */
+
+function evaluate(obs, local) {
   const n = obs.length;
   if (n < MIN_OBS) return null;
 
-  // Choose the crude lag on the first 60% only (never on scored data).
   const trainEnd = Math.floor(n * 0.6);
-  let bestLag = null, bestFit = null, bestSse = Infinity;
+
+  // Lag chosen once, on the training slice, from the symmetric crude fit.
+  let bestLag = null, bestSse = Infinity;
   for (const lag of LAGS) {
-    const fit = fitBeta(obs, brent, lag, 1, trainEnd);
+    const fit = fitBeta(obs, local, lag, 1, trainEnd, false);
     if (!fit) continue;
     let sse = 0, m = 0;
     for (let i = Math.max(1, trainEnd - 40); i < trainEnd; i++) {
       const cad = cadenceDays(obs, i);
       if (cad == null) continue;
-      const x = brentSignal(brent, obs[i][0], lag, cad);
+      const x = crudeSignal(local, obs[i][0], lag, cad);
       if (x == null) continue;
       const e = Math.log(obs[i][1] / obs[i - 1][1]) - fit.beta * x;
       sse += e * e; m++;
     }
-    if (m >= 8 && sse / m < bestSse) { bestSse = sse / m; bestLag = lag; bestFit = fit; }
+    if (m >= 8 && sse / m < bestSse) { bestSse = sse / m; bestLag = lag; }
   }
 
+  const stepParams = bestLag != null ? fitStep(obs, local, bestLag, 1, trainEnd) : null;
+
   const start = Math.max(trainEnd, n - EVAL_MAX, 8);
-  const score = { naive: { hit: 0 }, trend: { hit: 0, mae: 0 }, crude: { hit: 0, mae: 0 } };
+  const models = ['trend', 'crude', 'crudeAsym', 'step'];
+  const score = { naive: { hit: 0 } };
+  const errs = {};
+  for (const m of models) { score[m] = { hit: 0 }; errs[m] = []; }
   let scored = 0;
 
   for (let i = start; i < n; i++) {
     const prev = obs[i - 1][1];
     const actual = obs[i][1];
     const actualDir = dirClass(prev, actual);
-
-    // naive predicts "no change"
     if (actualDir === 0) score.naive.hit++;
 
-    const pTrend = predictTrend(obs, i);
-    if (dirClass(prev, pTrend) === actualDir) score.trend.hit++;
-    score.trend.mae += Math.abs(pTrend - actual) / Math.max(1e-9, actual);
-
+    const preds = { trend: predictTrend(obs, i) };
     if (bestLag != null) {
-      // β refit on an expanding window ending just before i (walk-forward honest)
-      const fit = fitBeta(obs, brent, bestLag, 1, i);
-      const pCrude = fit ? predictCrude(obs, i, brent, fit.beta, bestLag) : prev;
-      if (dirClass(prev, pCrude) === actualDir) score.crude.hit++;
-      score.crude.mae += Math.abs(pCrude - actual) / Math.max(1e-9, actual);
+      const fitS = fitBeta(obs, local, bestLag, 1, i, false);
+      preds.crude = fitS ? predictCrude(obs, i, local, fitS.beta, bestLag) : prev;
+      const fitA = fitBeta(obs, local, bestLag, 1, i, true);
+      preds.crudeAsym = fitA ? predictCrudeAsym(obs, i, local, fitA, bestLag) : prev;
+      preds.step = stepParams ? predictStep(obs, i, local, stepParams, bestLag) : prev;
+    } else {
+      preds.crude = prev; preds.crudeAsym = prev; preds.step = prev;
     }
 
+    for (const m of models) {
+      if (dirClass(prev, preds[m]) === actualDir) score[m].hit++;
+      errs[m].push((preds[m] - actual) / Math.max(1e-9, actual));
+    }
     scored++;
   }
   if (scored < 12) return null;
 
-  const finalFit = bestLag != null ? fitBeta(obs, brent, bestLag, 1, n) : null;
+  const finalSym = bestLag != null ? fitBeta(obs, local, bestLag, 1, n, false) : null;
+  const finalAsym = bestLag != null ? fitBeta(obs, local, bestLag, 1, n, true) : null;
+
+  const hits = {};
+  for (const m of models) hits[m] = score[m].hit / scored;
   return {
     scored,
     naiveHit: score.naive.hit / scored,
-    trendHit: score.trend.hit / scored,
-    trendMae: score.trend.mae / scored,
-    crudeHit: bestLag != null ? score.crude.hit / scored : null,
-    crudeMae: bestLag != null ? score.crude.mae / scored : null,
+    hits,
+    errs,
     lagDays: bestLag,
-    beta: finalFit ? finalFit.beta : null,
+    beta: finalSym ? finalSym.beta : null,
+    betaUp: finalAsym ? finalAsym.betaUp : null,
+    betaDn: finalAsym ? finalAsym.betaDn : null,
+    stepParams,
   };
+}
+
+const saneBeta = (b) => b != null && b > 0 && b <= 1.5;
+
+/** Champion under the gate + sanity rules; ties go to the simpler model. */
+function chooseChampion(res) {
+  const gate = res.naiveHit + GATE_PTS;
+  const candidates = [];
+  if (saneBeta(res.beta)) candidates.push(['crude', res.hits.crude]);
+  if (saneBeta(res.betaUp) && saneBeta(res.betaDn)) candidates.push(['crudeAsym', res.hits.crudeAsym]);
+  if (res.stepParams) candidates.push(['step', res.hits.step]);
+  candidates.push(['trend', res.hits.trend]);
+  let best = null;
+  for (const [m, hit] of candidates) {
+    if (hit < gate) continue;
+    if (!best || hit > best[1] + 1e-9) best = [m, hit];
+  }
+  return best;
+}
+
+function errsSorted(arr) {
+  return (arr || []).slice().sort((a, b) => a - b);
 }
 
 /* ---------------------------------------------------------------- main --- */
 
 async function main() {
-  console.log('backtest-forecast:');
-  const [bundle, brent] = await Promise.all([loadBundle(), loadBrent()]);
+  console.log('backtest-forecast v3:');
+  const bundle = await loadBundle();
+  const brent = await loadBrent();
+  const fxAll = await loadFx(COUNTRIES.map((c) => c.currency));
+
+  const localByCcy = new Map();
+  const localFor = (ccy) => {
+    if (!localByCcy.has(ccy)) localByCcy.set(ccy, buildLocalCrude(brent, fxAll[ccy]));
+    return localByCcy.get(ccy);
+  };
 
   const entries = {};
   const report = [];
+  const usedCcys = new Set();
 
   for (const country of COUNTRIES) {
     let rows;
@@ -315,66 +534,80 @@ async function main() {
         if (typeof csv !== 'string' || !csv) continue;
         rows = normalizedSheetRows(country, csv);
       }
-    } catch (_) {
-      continue;
-    }
+    } catch (_) { continue; }
+
+    const fxCcy = fxAll[country.currency] ? country.currency : null;
+    const local = localFor(fxCcy || 'USD');
 
     for (const canon of CANON_KEYS) {
       let res = null;
       try {
-        const obs = historyCountrySeries(country, rows, canon);
-        res = evaluate(obs, brent);
-      } catch (_) {
-        continue;
-      }
+        res = evaluate(historyCountrySeries(country, rows, canon), local);
+      } catch (_) { continue; }
       if (!res) continue;
 
-      let champion = null;
-      /* Economic sanity: pump follows crude, never opposes it, and pass-through
-         can't plausibly exceed ~1.5× per window. A β outside (0, 1.5] is a
-         spurious fit (e.g. Mongolia's -0.84 on 23 points) — never ship it. */
-      const betaSane = res.beta != null && res.beta > 0 && res.beta <= 1.5;
-      if (res.crudeHit != null && betaSane && res.crudeHit >= res.trendHit && res.crudeHit >= res.naiveHit + GATE_PTS) {
-        champion = { model: 'crude', beta: +res.beta.toFixed(4), lagDays: res.lagDays, dirHit: +res.crudeHit.toFixed(3), n: res.scored };
-      } else if (res.trendHit >= res.naiveHit + GATE_PTS) {
-        champion = { model: 'trend', dirHit: +res.trendHit.toFixed(3), n: res.scored };
-      }
-
+      const champ = chooseChampion(res);
       report.push({
         key: `${country.iso2}|${canon}`,
         n: res.scored,
         naive: +(res.naiveHit * 100).toFixed(1),
-        trend: +(res.trendHit * 100).toFixed(1),
-        crude: res.crudeHit != null ? +(res.crudeHit * 100).toFixed(1) : null,
-        beta: res.beta != null ? +res.beta.toFixed(3) : null,
-        lag: res.lagDays,
-        champion: champion ? champion.model : '—',
+        trend: +(res.hits.trend * 100).toFixed(1),
+        crude: +(res.hits.crude * 100).toFixed(1),
+        asym: +(res.hits.crudeAsym * 100).toFixed(1),
+        step: +(res.hits.step * 100).toFixed(1),
+        champion: champ ? champ[0] : '—',
       });
-      if (champion) entries[`${country.iso2}|${canon}`] = champion;
+      if (!champ) continue;
+
+      const [model, hit] = champ;
+      const sortedErrs = errsSorted(res.errs[model]);
+      const entry = {
+        model,
+        dirHit: +hit.toFixed(3),
+        n: res.scored,
+        lagDays: res.lagDays,
+        q10: +quantile(sortedErrs, 0.1).toFixed(4),
+        q90: +quantile(sortedErrs, 0.9).toFixed(4),
+      };
+      if (fxCcy) entry.ccy = fxCcy;
+      if (model === 'crude') entry.beta = +res.beta.toFixed(4);
+      if (model === 'crudeAsym') {
+        entry.betaUp = +res.betaUp.toFixed(4);
+        entry.betaDn = +res.betaDn.toFixed(4);
+      }
+      if (model === 'step') {
+        entry.theta = res.stepParams.theta;
+        entry.size = +res.stepParams.size.toFixed(4);
+      }
+      entries[`${country.iso2}|${canon}`] = entry;
+      if (fxCcy && model !== 'trend') usedCcys.add(fxCcy);
     }
   }
 
-  report.sort((a, b) => (b.crude ?? -1) - (a.crude ?? -1));
+  refreshFxSnapshot(fxAll, usedCcys);
+
+  report.sort((a, b) => Math.max(b.crude, b.asym, b.step) - Math.max(a.crude, a.asym, a.step));
   const shown = VERBOSE ? report : report.slice(0, 25);
-  console.log('  key            n   naive  trend  crude   beta  lag  champion');
+  console.log('  key            n  naive  trend  crude   asym   step  champion');
   for (const r of shown) {
     console.log(
-      `  ${r.key.padEnd(13)}${String(r.n).padStart(4)}  ${String(r.naive).padStart(5)}  ${String(r.trend).padStart(5)}  ${String(r.crude ?? '—').padStart(5)}  ${String(r.beta ?? '—').padStart(6)}  ${String(r.lag ?? '—').padStart(3)}  ${r.champion}`,
+      `  ${r.key.padEnd(13)}${String(r.n).padStart(3)}  ${String(r.naive).padStart(5)}  ${String(r.trend).padStart(5)}  ${String(r.crude).padStart(5)}  ${String(r.asym).padStart(5)}  ${String(r.step).padStart(5)}  ${r.champion}`,
     );
   }
-  console.log(`  evaluated ${report.length} series → ${Object.keys(entries).length} qualifying entries`);
+  const byModel = {};
+  for (const e of Object.values(entries)) byModel[e.model] = (byModel[e.model] || 0) + 1;
+  console.log(`  evaluated ${report.length} series → ${Object.keys(entries).length} entries`, byModel);
 
-  if (DRY) {
-    console.log('  --dry-run: not writing assets/forecast-model.json');
-    return;
-  }
-  const out = { generated_at: new Date().toISOString().slice(0, 10), gate_pts: GATE_PTS, entries };
-  fs.writeFileSync(OUT, JSON.stringify(out));
-  console.log(`  wrote ${OUT} (${Object.keys(entries).length} entries)`);
+  if (DRY) { console.log('  --dry-run: not writing'); return; }
+  fs.writeFileSync(OUT, JSON.stringify({
+    generated_at: new Date().toISOString().slice(0, 10),
+    gate_pts: GATE_PTS,
+    entries,
+  }));
+  console.log(`  wrote ${OUT}`);
 }
 
 main().catch((err) => {
-  // Never fail the build: keep whatever forecast-model.json already exists.
   console.warn(`backtest-forecast: FAILED (${err.message}); keeping previous forecast-model.json`);
   if (!fs.existsSync(OUT)) {
     try { fs.writeFileSync(OUT, JSON.stringify({ generated_at: null, entries: {} })); } catch (_) {}

@@ -1758,11 +1758,12 @@ function forecastNextPricePoint(seriesAsc, priceKey, opts) {
      one-window signal). Any lookup gap falls back to the trend maths. */
   let crudeStepValue = null;
   if (method === 'trend' && opts && opts.crude && Array.isArray(opts.crude.brent)) {
-    const brent = opts.crude.brent;
-    /* Latest Brent point at-or-before t. Tolerance is generous (16d): FRED's
-       series itself publishes about a week behind, and the window is anchored
-       at the newest AVAILABLE point so a lagging feed shifts the window back
-       rather than killing the signal. */
+    const spec = opts.crude; /* {model, beta|betaUp/betaDn|theta/size, lagDays, brent} */
+    const brent = spec.brent; /* Brent × FX in the market's own currency */
+    /* Latest point at-or-before t. Tolerance is generous (16d): the upstream
+       series publish about a week behind, and the window anchors at the newest
+       AVAILABLE point so a lagging feed shifts the window back rather than
+       killing the signal. Mirrors the backtester exactly. */
     const at = function (t, tolDays) {
       let lo = 0, hi = brent.length - 1, ans = -1;
       while (lo <= hi) {
@@ -1772,16 +1773,46 @@ function forecastNextPricePoint(seriesAsc, priceKey, opts) {
       if (ans === -1 || t - brent[ans][0] > tolDays * dayMs) return null;
       return brent[ans];
     };
-    const lag = Number.isFinite(opts.crude.lagDays) ? opts.crude.lagDays : 0;
-    const beta = Number(opts.crude.beta);
-    const endPt = at(nextMs - lag * dayMs, 16);
-    const startPt = endPt ? at(endPt[0] - median * dayMs, 16) : null;
-    if (Number.isFinite(beta) && beta > 0 && endPt && startPt && startPt[1] > 0) {
-      const raw = lastVal * Math.exp(beta * Math.log(endPt[1] / startPt[1]));
+    const lag = Number.isFinite(spec.lagDays) ? spec.lagDays : 0;
+    const saneB = function (b) { return Number.isFinite(b) && b > 0 && b <= 1.5; };
+    let raw = null;
+
+    if (spec.model === 'step' && Number.isFinite(spec.theta) && Number.isFinite(spec.size)) {
+      /* Administered prices: fire only when crude has drifted more than θ since
+         the last real pump change; direction follows the drift. */
+      let lastChangeMs = obs[0][0];
+      for (let j = obs.length - 1; j >= 1; j--) {
+        const tol = Math.max(0.005, 0.001 * Math.abs(obs[j - 1][1]));
+        if (Math.abs(obs[j][1] - obs[j - 1][1]) > tol) { lastChangeMs = obs[j][0]; break; }
+      }
+      const endPt = at(nextMs - lag * dayMs, 16);
+      const startPt = at(lastChangeMs - lag * dayMs, 16 + 45);
+      if (endPt && startPt && startPt[1] > 0) {
+        const drift = Math.log(endPt[1] / startPt[1]);
+        raw = Math.abs(drift) > spec.theta
+          ? lastVal * (1 + Math.sign(drift) * spec.size)
+          : lastVal;
+      }
+    } else {
+      const endPt = at(nextMs - lag * dayMs, 16);
+      const startPt = endPt ? at(endPt[0] - median * dayMs, 16) : null;
+      if (endPt && startPt && startPt[1] > 0) {
+        const x = Math.log(endPt[1] / startPt[1]);
+        let beta = null;
+        if (spec.model === 'crudeAsym') {
+          beta = x >= 0 ? Number(spec.betaUp) : Number(spec.betaDn);
+        } else {
+          beta = Number(spec.beta);
+        }
+        if (saneB(beta)) raw = lastVal * Math.exp(beta * x);
+      }
+    }
+
+    if (raw != null) {
       const v = Math.max(lastVal - cap, Math.min(lastVal + cap, raw));
       if (Number.isFinite(v) && v > 0) {
         crudeStepValue = v;
-        method = 'crude';
+        method = spec.model === 'step' ? 'step' : 'crude';
       }
     }
   }
@@ -1790,7 +1821,7 @@ function forecastNextPricePoint(seriesAsc, priceKey, opts) {
   for (let k = 0; k < steps; k++) {
     const ms = nextMs + k * step * dayMs;
     let value = lastVal;
-    if (method === 'crude') {
+    if (method === 'crude' || method === 'step') {
       value = crudeStepValue;
     } else if (method === 'trend') {
       const raw = lastVal + 0.6 * slope * ((ms - lastMs) / dayMs);
