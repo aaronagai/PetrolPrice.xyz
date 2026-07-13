@@ -1750,11 +1750,45 @@ function forecastNextPricePoint(seriesAsc, priceKey, opts) {
       ? Math.min(6, Math.floor(opts.steps))
       : 1;
   const cap = 0.08 * Math.abs(lastVal);
+
+  /* Crude-led pass-through (opts.crude = {beta, lagDays, brent:[[ms,usd],…]}).
+     Fitted per market by scripts/backtest-forecast.mjs and shipped only where
+     it beat naive persistence in a walk-forward backtest. The Brent signal
+     informs the NEXT publish; steps after it hold that level (no compounding a
+     one-window signal). Any lookup gap falls back to the trend maths. */
+  let crudeStepValue = null;
+  if (method === 'trend' && opts && opts.crude && Array.isArray(opts.crude.brent)) {
+    const brent = opts.crude.brent;
+    const at = function (t) {
+      let lo = 0, hi = brent.length - 1, ans = -1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (brent[mid][0] <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+      }
+      if (ans === -1 || t - brent[ans][0] > 10 * dayMs) return null;
+      return brent[ans][1];
+    };
+    const lag = Number.isFinite(opts.crude.lagDays) ? opts.crude.lagDays : 0;
+    const beta = Number(opts.crude.beta);
+    const end = at(nextMs - lag * dayMs);
+    const start = at(nextMs - (lag + median) * dayMs);
+    if (Number.isFinite(beta) && beta > 0 && end != null && start != null && start > 0) {
+      const raw = lastVal * Math.exp(beta * Math.log(end / start));
+      const v = Math.max(lastVal - cap, Math.min(lastVal + cap, raw));
+      if (Number.isFinite(v) && v > 0) {
+        crudeStepValue = v;
+        method = 'crude';
+      }
+    }
+  }
+
   const points = [];
   for (let k = 0; k < steps; k++) {
     const ms = nextMs + k * step * dayMs;
     let value = lastVal;
-    if (method === 'trend') {
+    if (method === 'crude') {
+      value = crudeStepValue;
+    } else if (method === 'trend') {
       const raw = lastVal + 0.6 * slope * ((ms - lastMs) / dayMs);
       value = Math.max(lastVal - cap, Math.min(lastVal + cap, raw));
       if (!Number.isFinite(value) || value <= 0) value = lastVal;

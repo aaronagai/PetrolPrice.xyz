@@ -116,5 +116,7 @@
   "aria.marketsInYourCountry": "Markets in your country",
   "aria.yourCountryMarkets": "Your country markets",
   "footer.rights": "© 2026 petrolprice.xyz. All rights reserved.",
-  "settings.commaDecimals": "Use comma decimals"
+  "settings.commaDecimals": "Use comma decimals",
+  "forecast.noteCrude": "Dashed line: forecasted next prices — estimated from recent Brent crude moves and this market's historical pass-through.",
+  "forecast.accuracy": "Direction right {pct}% of the last {n} updates."
 }

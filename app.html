@@ -137,8 +137,8 @@
     })();
   </script>
   <link rel="preload" href="/assets/config.min.js?v=my-5y-2" as="script" />
-  <link rel="preload" href="/assets/utils.min.js?v=dec-1" as="script" />
-  <link rel="preload" href="/assets/app-home-core.min.js?v=dec-1" as="script" />
+  <link rel="preload" href="/assets/utils.min.js?v=fc2-1" as="script" />
+  <link rel="preload" href="/assets/app-home-core.min.js?v=fc2-1" as="script" />
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=my-5y-2" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
@@ -1502,8 +1502,8 @@
   </script>
   <script defer src="assets/config.min.js?v=my-5y-2"></script>
   <script defer src="assets/i18n.min.js?v=dec-1"></script>
-  <script defer src="assets/utils.min.js?v=dec-1"></script>
-  <script defer src="assets/app-home-core.min.js?v=dec-1"></script>
+  <script defer src="assets/utils.min.js?v=fc2-1"></script>
+  <script defer src="assets/app-home-core.min.js?v=fc2-1"></script>
   <script defer src="assets/app-settings.min.js?v=dec-1"></script>
   <script defer src="assets/app-nav-menu.min.js?v=5"></script>
   <!-- NumberFlow (barvian) — self-contained ESM; registers the <number-flow>
@@ -1511,6 +1511,35 @@
   <script type="module" src="assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
+      /* Forecast data, loaded off the critical path: the per-market model file
+         (small, static) and — only because crude entries exist — the recent
+         Brent series. Both must be resident BEFORE a detail chart renders for
+         the crude-led forecast to engage; a miss silently falls back to the
+         built-in trend model. */
+      var loadForecastData = function () {
+        fetch('/assets/forecast-model.json')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (m) {
+            if (!m || !m.entries) return;
+            window.__ppxForecastModel = m;
+            var hasCrude = Object.keys(m.entries).some(function (k) {
+              return m.entries[k] && m.entries[k].model === 'crude';
+            });
+            if (!hasCrude) return;
+            return fetch('/api/v1/brent')
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (b) {
+                if (!b || !Array.isArray(b.series)) return;
+                window.__ppxBrentSeries = b.series
+                  .map(function (p) { return [Date.parse(p[0]), p[1]]; })
+                  .filter(function (p) { return Number.isFinite(p[0]) && Number.isFinite(p[1]); });
+              });
+          })
+          .catch(function () {});
+      };
+      if ('requestIdleCallback' in window) requestIdleCallback(loadForecastData, { timeout: 6000 });
+      else setTimeout(loadForecastData, 2500);
+
       /* Boot i18n first: it stamps [data-i18n] and sets <html lang>. Prices are
          repainted afterwards because number formats and country names are both
          locale-dependent. */

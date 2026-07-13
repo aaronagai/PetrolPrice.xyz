@@ -792,6 +792,38 @@ function pickCell(row, selectors) {
 }
 
 /**
+ * Full-history country series for one canonical fuel key: per publish date, the
+ * same aggregation `aggregateCountryRows` applies to the latest date (mean across
+ * regions/providers, gallon→litre for the US). Returns ascending
+ * `[[dateMs, value], …]`. Consumed by scripts/backtest-forecast.mjs so the
+ * forecast model is fitted on exactly the series the public API reports.
+ */
+function historyCountrySeries(country, rows, canonKey) {
+  const selectors = (country.map || {})[canonKey];
+  if (!selectors || !selectors.length) return [];
+  const byDate = new Map(); // dateMs -> number[]
+  for (const r of rows || []) {
+    if (!r || !r.date) continue;
+    const t = parseRowDateMs(r.date);
+    if (!Number.isFinite(t)) continue;
+    const v = pickCell(r, selectors);
+    if (v == null) continue;
+    let arr = byDate.get(t);
+    if (!arr) byDate.set(t, (arr = []));
+    arr.push(v);
+  }
+  const out = [];
+  for (const [t, nums] of byDate.entries()) {
+    let v = avg(nums);
+    if (v == null) continue;
+    if (country.unit === 'gal') v = v / US_GALLON_LITERS;
+    out.push([t, roundTo(v, 4)]);
+  }
+  out.sort((a, b) => a[0] - b[0]);
+  return out;
+}
+
+/**
  * Build an aggregated `{ updated_at, prices }` snapshot for one country from already-parsed rows.
  * Rows must all be objects keyed by `canonHeader` (i.e. output of `parseSheetCsv`).
  */
@@ -955,6 +987,7 @@ export {
   parseRowDateMs,
   isRowDateWithinCutoff,
   aggregateCountryRows,
+  historyCountrySeries,
   normalizedSheetRows,
   normalizedMyRows,
   fetchCountrySnapshot,

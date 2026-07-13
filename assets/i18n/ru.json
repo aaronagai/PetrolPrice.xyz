@@ -116,5 +116,7 @@
   "aria.marketsInYourCountry": "Рынки в вашей стране",
   "aria.yourCountryMarkets": "Рынки вашей страны",
   "footer.rights": "© 2026 petrolprice.xyz. Все права защищены.",
-  "settings.commaDecimals": "Запятая в десятичных"
+  "settings.commaDecimals": "Запятая в десятичных",
+  "forecast.noteCrude": "Пунктирная линия: прогноз следующих цен — на основе недавней динамики нефти Brent и исторической зависимости этого рынка.",
+  "forecast.accuracy": "Направление верно в {pct}% из последних {n} обновлений."
 }
