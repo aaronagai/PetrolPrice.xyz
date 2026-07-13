@@ -38,7 +38,6 @@ import {
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'assets', 'forecast-model.json');
 const BUNDLE_SNAPSHOT = path.join(ROOT, 'data', 'prices-snapshot.json');
-const BRENT_SNAPSHOT = path.join(ROOT, 'data', 'brent-snapshot.json');
 const ORIGIN = process.env.PPX_ORIGIN || 'https://petrolprice.xyz';
 const BUNDLE_URL = process.env.PPX_BUNDLE_URL || `${ORIGIN}/api/home-bundle`;
 const FRED_URL = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU';
@@ -88,7 +87,7 @@ async function loadBrent() {
     return series;
   } catch (err) {
     console.warn(`  brent: FRED failed (${err.message}); using snapshot`);
-    const snap = JSON.parse(fs.readFileSync(BRENT_SNAPSHOT, 'utf8'));
+    const snap = (await import('../api/_lib/brent-snapshot.js')).default;
     return snap.series.map(([d, v]) => [Date.parse(d), v]);
   }
 }

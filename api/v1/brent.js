@@ -13,7 +13,7 @@
  * Response: { updated_at, source, stale?, series: [[isoDate, usdPerBbl], …] }
  */
 import { jsonResponse, preflightResponse } from '../_lib/v1-common.js';
-import snapshot from '../../data/brent-snapshot.json' with { type: 'json' };
+import snapshot from '../_lib/brent-snapshot.js';
 
 export const config = { runtime: 'edge' };
 
