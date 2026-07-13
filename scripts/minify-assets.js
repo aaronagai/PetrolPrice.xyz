@@ -20,6 +20,7 @@ const JS_PAIRS = [
   ['app-settings.js', 'app-settings.min.js'],
   ['app-nav-menu.js', 'app-nav-menu.min.js'],
   ['posthog.js', 'posthog.min.js'],
+  ['i18n.js', 'i18n.min.js'],
   ['a2hs.js', 'a2hs.min.js'],
 ];
 

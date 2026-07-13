@@ -1143,12 +1143,76 @@ async function buildSearchRegionsList(caches) {
   });
 }
 
-function appHighlightUsdOn() {
+/* ---------------------------------------------------------------------------
+   Display currency
+   Preference is 'local' (each market's own currency) or an ISO code. It used to
+   be a USD on/off boolean — migrated on read so nobody loses their setting.
+--------------------------------------------------------------------------- */
+
+const PPX_CURRENCY_KEY = 'ppx:currency';
+/** Curated picker — every one of these has a live FX rate in USD_RATES. */
+const PPX_CURRENCIES = Object.freeze([
+  'local', 'USD', 'EUR', 'GBP', 'CNY', 'JPY', 'RUB', 'AED', 'SAR', 'MXN', 'MYR', 'SGD',
+]);
+
+/** Only offer currencies we can actually convert into right now. */
+function ppxCurrenciesWithRates() {
+  return PPX_CURRENCIES.filter(function (c) {
+    if (c === 'local' || c === 'USD') return true;
+    const m = getAppUsdMultiplier(c);
+    return m != null && Number.isFinite(m) && m > 0;
+  });
+}
+
+function ppxCurrencyPref() {
   try {
-    return localStorage.getItem('app_highlight_usd') === '1';
-  } catch (_) {
-    return false;
-  }
+    const v = localStorage.getItem(PPX_CURRENCY_KEY);
+    if (v && PPX_CURRENCIES.indexOf(v) !== -1) return v;
+    /* Migrate the old boolean. */
+    if (localStorage.getItem('app_highlight_usd') === '1') return 'USD';
+  } catch (_) {}
+  return 'local';
+}
+
+function ppxSetCurrencyPref(code) {
+  const c = PPX_CURRENCIES.indexOf(code) !== -1 ? code : 'local';
+  try {
+    localStorage.setItem(PPX_CURRENCY_KEY, c);
+    /* Keep the legacy key in step so any un-migrated reader stays consistent. */
+    if (c === 'USD') localStorage.setItem('app_highlight_usd', '1');
+    else localStorage.removeItem('app_highlight_usd');
+  } catch (_) {}
+}
+
+/**
+ * True when a fixed display currency is active (i.e. not each market's own).
+ * Named for history: every call site branches on "should I convert?".
+ */
+function appHighlightUsdOn() {
+  return ppxCurrencyPref() !== 'local';
+}
+
+/**
+ * Multiplier converting a market's STORAGE currency into the chosen display
+ * currency, cross-rated through USD. null when no conversion applies.
+ */
+function ppxDisplayMult(storageSym) {
+  const pref = ppxCurrencyPref();
+  if (pref === 'local') return null;
+  const mFrom = getAppUsdMultiplier(storageSym); /* storage → USD */
+  if (mFrom == null || !Number.isFinite(mFrom) || mFrom <= 0) return null;
+  if (pref === 'USD') return mFrom;
+  const mTo = getAppUsdMultiplier(pref); /* target → USD */
+  if (mTo == null || !Number.isFinite(mTo) || mTo <= 0) return null;
+  return mFrom / mTo;
+}
+
+/** Render an already-converted amount in the chosen display currency. */
+function ppxDisplayAmount(x, dec) {
+  const d = Number.isFinite(dec) && dec >= 0 ? Math.min(20, Math.floor(dec)) : 2;
+  const v = formatNumberCommas(x, d, d);
+  const pref = ppxCurrencyPref();
+  return pref === 'USD' ? `$${v}` : `${pref} ${v}`;
 }
 
 function getAppUsdMultiplier(sym) {
@@ -2135,18 +2199,24 @@ function homeDetailTrendDirFromValues(data) {
   return d > 0 ? 'up' : 'down';
 }
 
+/**
+ * Display-currency info for the detail sheet. `usdMode` now means "a fixed
+ * display currency is active" (not necessarily USD); `ccy` is the code to show.
+ */
 function homeDetailUsdInfo(countryId, isoCurrency) {
-  const ccy = isoCurrency || (countryId != null ? homeCurrencyForCountryId(countryId) : null);
-  const storageCcy =
-    countryId != null ? homeSheetStorageCurrency(countryId) : null;
+  const localCcy = isoCurrency || (countryId != null ? homeCurrencyForCountryId(countryId) : null);
+  const storageCcy = countryId != null ? homeSheetStorageCurrency(countryId) : null;
+  let ccy = localCcy;
   let usdMult = 1;
   let usdMode = false;
-  if (ccy && appHighlightUsdOn()) {
-    const m = getAppUsdMultiplier(storageCcy || ccy);
-    if (m != null && Number.isFinite(m) && m > 0) {
+  if (localCcy) {
+    const m = ppxDisplayMult(storageCcy || localCcy);
+    if (m != null) {
       usdMult = m;
       usdMode = true;
-      if (+countryId === 840) usdMult *= ppxUsGallonLiters();
+      ccy = ppxCurrencyPref();
+      /* US pump prices are quoted per gallon — only meaningful in USD. */
+      if (+countryId === 840 && ccy === 'USD') usdMult *= ppxUsGallonLiters();
     }
   }
   return { ccy: ccy, usdMult: usdMult, usdMode: usdMode };
@@ -2155,7 +2225,7 @@ function homeDetailUsdInfo(countryId, isoCurrency) {
 function homeDetailFmtBigPrice(sym, n, decimals, usdInfo, countryId) {
   let x = parseFloat(String(n == null ? '' : n).replace(/,/g, '').trim());
   if (!Number.isFinite(x)) return '—';
-  if (usdInfo && usdInfo.usdMode) return `$${formatNumberCommas(x * usdInfo.usdMult, 2, 2)}`;
+  if (usdInfo && usdInfo.usdMode) return ppxDisplayAmount(x * usdInfo.usdMult, 2);
   if (countryId != null) x = homeConvertStoragePrice(x, countryId, sym);
   const dec = Number.isFinite(decimals) && decimals >= 0 ? Math.min(20, Math.floor(decimals)) : 2;
   const tag = sym ? `${sym} ` : '';
@@ -2849,12 +2919,11 @@ function homeConvertStoragePrice(value, countryId, targetSym) {
 }
 
 function homeFmtHiPerL(sym, n, decimals) {
-  if (appHighlightUsdOn()) {
-    const mult = getAppUsdMultiplier(sym);
+  const mult = ppxDisplayMult(sym);
+  if (mult != null) {
     const x = parseFloat(String(n == null ? '' : n).replace(/,/g, '').trim());
-    if (!Number.isFinite(x) || mult == null) return 'Unavailable';
-    const usd = x * mult;
-    return `$${formatNumberCommas(usd, 2, 2)}/L`;
+    if (!Number.isFinite(x)) return 'Unavailable';
+    return `${ppxDisplayAmount(x * mult, 2)}/L`;
   }
   const s = fmtPerL(sym, n, decimals);
   return s === '—' ? 'Unavailable' : s;
@@ -2864,13 +2933,12 @@ function homeFmtDeltaPerL(sym, currentVal, prevVal, decimals) {
   const cur = parseFloat(String(currentVal).replace(/,/g, ''));
   const prev = parseFloat(String(prevVal).replace(/,/g, ''));
   if (!Number.isFinite(cur) || !Number.isFinite(prev)) return '-';
-  if (appHighlightUsdOn()) {
-    const mult = getAppUsdMultiplier(sym);
-    if (mult == null) return '-';
-    const diff = cur * mult - prev * mult;
+  const dispMult = ppxDisplayMult(sym);
+  if (dispMult != null) {
+    const diff = cur * dispMult - prev * dispMult;
     if (Math.abs(diff) < 1e-9) return '-';
-    const mag = formatNumberCommas(Math.abs(diff), 2, 2);
-    return diff > 0 ? `+$${mag}` : `-$${mag}`;
+    const mag = ppxDisplayAmount(Math.abs(diff), 2);
+    return diff > 0 ? `+${mag}` : `-${mag}`;
   }
   const dec = Number.isFinite(decimals) && decimals >= 0 ? Math.min(20, Math.floor(decimals)) : 2;
   if (cur.toFixed(dec) === prev.toFixed(dec)) return '-';
@@ -2889,11 +2957,11 @@ function homeDetailHiDeltaDiffNum(sym, curVal, prevVal, countryId) {
   let cur = parseFloat(String(curVal == null ? '' : curVal).replace(/,/g, '').trim());
   let prev = parseFloat(String(prevVal == null ? '' : prevVal).replace(/,/g, '').trim());
   if (!Number.isFinite(cur) || !Number.isFinite(prev)) return NaN;
-  if (appHighlightUsdOn()) {
+  {
     const storage = countryId != null ? homeSheetStorageCurrency(countryId) : sym;
-    const mult = getAppUsdMultiplier(storage || sym);
-    if (mult == null) return NaN;
-    return cur * mult - prev * mult;
+    const mult = ppxDisplayMult(storage || sym);
+    if (mult != null) return cur * mult - prev * mult;
+    /* no rate → fall through to the market's own currency below */
   }
   if (countryId != null) {
     cur = homeConvertStoragePrice(cur, countryId, sym);
@@ -3001,15 +3069,15 @@ function homeDetailRenderHiRows(rows) {
         const cur = parseFloat(String(r.priceRaw == null ? '' : r.priceRaw).replace(/,/g, '').trim());
         const prev = parseFloat(String(r.prevRaw == null ? '' : r.prevRaw).replace(/,/g, '').trim());
         if (!Number.isFinite(cur) || !Number.isFinite(prev)) return '—';
-        if (appHighlightUsdOn()) {
+        {
           const storage = r.countryId != null ? homeSheetStorageCurrency(r.countryId) : sym;
-          const mult = getAppUsdMultiplier(storage || sym);
-          if (mult == null) return '—';
-          const prevUsd = prev * mult;
-          const curUsd = cur * mult;
-          if (Math.abs(curUsd - prevUsd) < 1e-9) return '—';
-          const mag = formatNumberCommas(Math.abs(diff), 2, 2);
-          return diff > 0 ? `+$${mag}` : `-$${mag}`;
+          const mult = ppxDisplayMult(storage || sym);
+          if (mult != null) {
+            if (Math.abs(cur * mult - prev * mult) < 1e-9) return '—';
+            const mag = ppxDisplayAmount(Math.abs(diff), 2);
+            return diff > 0 ? `+${mag}` : `-${mag}`;
+          }
+          /* no rate → fall through to the market's own currency below */
         }
         const curD =
           r.countryId != null ? homeConvertStoragePrice(cur, r.countryId, sym) : cur;
@@ -4216,7 +4284,7 @@ function homeDetailUpdateChart(payload) {
           ? parseRowDateMs(raw)
           : Number.isFinite(Date.parse(String(raw))) ? Date.parse(String(raw)) : NaN;
       if (!Number.isFinite(t)) return String(raw == null ? '' : raw);
-      return new Date(t).toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
+      return new Date(t).toLocaleDateString(ppxIntlLocale(), { month: 'short', day: 'numeric' });
     } catch (_) {
       return String(raw == null ? '' : raw);
     }
@@ -6645,9 +6713,21 @@ function wireAppHomeSortSelect() {
   applyHomeSort(readStoredHomeSort() || 'recency');
 }
 
+/**
+ * Country name in the active language. Intl.DisplayNames gives us all 197 names
+ * in every locale for free, so we never hand-translate them — the English name
+ * in COUNTRIES stays the fallback (and covers ids with no ISO-3166 code).
+ */
 function homeCountryName(cid) {
   const c = typeof COUNTRIES !== 'undefined' && COUNTRIES[+cid];
-  return (c && c.name) || `Country ${cid}`;
+  const english = (c && c.name) || `Country ${cid}`;
+  try {
+    if (window.ppxI18n && window.ppxI18n.getLocale() !== 'en') {
+      const iso2 = homeFlagIso2ForCountryId(cid);
+      if (iso2) return window.ppxI18n.countryName(iso2, english);
+    }
+  } catch (_) {}
+  return english;
 }
 
 /**
@@ -7762,7 +7842,23 @@ function buildHomeNearYouRowsForPreset(preset) {
   });
 }
 
+/**
+ * Near You card title. These are stamped by JS *after* i18n walks the DOM, so
+ * they must translate here or they stay English in every locale.
+ */
 function homeHighlightNearYouTitle(preset) {
+  const keys = {
+    entry: 'card.entryNearYou',
+    mid: 'card.regularNearYou',
+    premium: 'card.premiumNearYou',
+    diesel: 'card.dieselNearYou',
+    premium_diesel: 'card.dieselPlusNearYou',
+  };
+  const key = keys[preset];
+  if (key && typeof window.ppxT === 'function') {
+    const s = window.ppxT(key);
+    if (s && s !== key) return s;
+  }
   const label = homeDetailFuelLabel(preset) || preset;
   return `${label} Near You`;
 }
@@ -10831,30 +10927,41 @@ function homeFormatSpot(sym, value, decimals, countryId) {
   const x = parseFloat(String(value == null ? '' : value).replace(/,/g, '').trim());
   if (!Number.isFinite(x)) return '—';
 
-  if (!appHighlightUsdOn()) {
+  const storage = countryId != null ? homeSheetStorageCurrency(countryId) : sym;
+  const m = ppxDisplayMult(storage || sym);
+
+  /* No multiplier → show the market's own currency. This covers both 'local'
+     AND a chosen currency with no FX rate: degrade to a real price rather than
+     blanking the whole column. */
+  if (m == null) {
     const dec = Number.isFinite(decimals) ? decimals : 2;
     return typeof fmtPerL === 'function' ? fmtPerL(sym, x, dec) : `${sym} ${x}/L`;
   }
 
-  const storage = countryId != null ? homeSheetStorageCurrency(countryId) : sym;
-  const m = getAppUsdMultiplier(storage || sym);
-  if (m == null) return '—';
-  if (typeof formatUsdSpotDisplay === 'function') {
+  /* USD keeps the US per-gallon convention via the existing helper. */
+  if (ppxCurrencyPref() === 'USD' && typeof formatUsdSpotDisplay === 'function') {
     return formatUsdSpotDisplay(x * m, countryId, 2, 2);
   }
-  return `$${formatNumberCommas(x * m, 2, 2)}/L`;
+  return `${ppxDisplayAmount(x * m, 2)}/L`;
 }
 
+/**
+ * Price column header. Named for the ACTIVE display currency — it used to be
+ * hardcoded to USD, which lied once any other currency could be chosen.
+ */
 function syncHomePriceColumnHeader(_countryFilterIds, _enriched) {
   const col = document.getElementById('app-home-th-price-col');
   const btn = document.getElementById('app-home-th-price');
-  const usd = appHighlightUsdOn();
+  const pref = ppxCurrencyPref();
+  const label =
+    typeof window.ppxT === 'function' ? window.ppxT('table.price') : 'Price';
   if (col) {
-    col.title = usd
-      ? 'Price in USD per litre (USA per gallon)'
-      : "Price in each market's own currency, per litre";
+    col.title =
+      pref === 'local'
+        ? "Price in each market's own currency, per litre"
+        : `Price in ${pref} per litre` + (pref === 'USD' ? ' (USA per gallon)' : '');
   }
-  if (btn) btn.textContent = usd ? 'Price (USD)' : 'Price';
+  if (btn) btn.textContent = pref === 'local' ? label : `${label} (${pref})`;
 }
 
 function homeDynSheetCacheKey(countryId) {

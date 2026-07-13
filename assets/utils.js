@@ -1260,7 +1260,7 @@ function fmtDateFromRow(r) {
   if (!r || r.date == null || String(r.date).trim() === '') return '—';
   const t = parseRowDateMs(r.date);
   if (Number.isFinite(t)) {
-    return new Date(t).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+    return new Date(t).toLocaleDateString(ppxIntlLocale(), { year: 'numeric', month: 'short', day: 'numeric' });
   }
   return fmtDate(r.date);
 }
@@ -1269,7 +1269,7 @@ function fmtDate(d) {
   if (!d) return '—';
   const dt = new Date(d);
   if (isNaN(dt.getTime())) return String(d);
-  return dt.toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+  return dt.toLocaleDateString(ppxIntlLocale(), { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 /**
@@ -1279,6 +1279,22 @@ function fmtDate(d) {
  * @param {number} [minFractionDigits=0]
  * @param {number} [maxFractionDigits] defaults to minFractionDigits
  */
+/**
+ * The active Intl locale, with Latin digits pinned. Falls back to en-US before
+ * i18n boots (or on pages that don't load it).
+ *
+ * `-u-nu-latn` matters: several locales (notably Arabic) otherwise render
+ * Arabic-Indic digits, and a price should always read "3.37", never "٣٫٣٧".
+ */
+function ppxIntlLocale() {
+  try {
+    if (window.ppxI18n && typeof window.ppxI18n.intlLocale === 'function') {
+      return window.ppxI18n.intlLocale();
+    }
+  } catch (_) {}
+  return 'en-US-u-nu-latn';
+}
+
 function formatNumberCommas(n, minFractionDigits = 0, maxFractionDigits) {
   try {
     if (!Number.isFinite(n)) return '';
@@ -1289,8 +1305,9 @@ function formatNumberCommas(n, minFractionDigits = 0, maxFractionDigits) {
     if (min > max) max = min;
     min = Math.min(20, Math.floor(min));
     max = Math.min(20, Math.floor(max));
-    /* Omit useGrouping — en-US still groups thousands; avoids rare engine issues. */
-    return n.toLocaleString('en-US', {
+    /* Locale-aware: fr/ru/es expect "3,37", not "3.37". Hardcoding en-US here
+       silently mis-rendered every price for those users. */
+    return n.toLocaleString(ppxIntlLocale(), {
       minimumFractionDigits: min,
       maximumFractionDigits: max,
     });

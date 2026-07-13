@@ -7,10 +7,11 @@
  *   #app-settings-backdrop          — backdrop <button> that closes on click
  *   #app-settings-sheet-handle      — top drag-handle strip that closes on click
  *   #app-settings-close             — explicit × close button
- *   #app-settings-usd               — checkbox for "Highlight prices in USD"
+ *   #app-settings-lang              — <select> for UI language
+ *   #app-settings-currency          — <select> for display currency
  *   #app-open-settings              — optional legacy opener; menu uses #app-nav-open-settings
  *
- * @param {{ onUsdToggle?: () => void }} [opts]
+ * @param {{ onUsdToggle?: () => void }} [opts] - called after language/currency changes
  * @returns {{ open: () => void, close: () => void } | null}
  */
 function initAppSettingsSheet(opts) {
@@ -18,10 +19,11 @@ function initAppSettingsSheet(opts) {
   const backdrop = document.getElementById('app-settings-backdrop');
   const handle = document.getElementById('app-settings-sheet-handle');
   const closeBtn = document.getElementById('app-settings-close');
-  const chk = document.getElementById('app-settings-usd');
+  const langSel = document.getElementById('app-settings-lang');
+  const ccySel = document.getElementById('app-settings-currency');
   const trigger = document.getElementById('app-open-settings');
   const onUsdToggle = opts && typeof opts.onUsdToggle === 'function' ? opts.onUsdToggle : null;
-  if (!sheet || !chk) return null;
+  if (!sheet) return null;
 
   function syncBodyScroll() {
     try {
@@ -35,10 +37,20 @@ function initAppSettingsSheet(opts) {
 
   function syncToggle() {
     try {
-      chk.checked = localStorage.getItem('app_highlight_usd') === '1';
-    } catch (_) {
-      chk.checked = false;
-    }
+      if (langSel && window.ppxI18n) langSel.value = window.ppxI18n.getLocale();
+      if (ccySel && typeof window.ppxCurrencyPref === 'function') {
+        /* Hide any currency we have no FX rate for — offering it would silently
+           fall back to local and look broken. Rates arrive from the Currency
+           sheet at runtime, so re-check every time the sheet opens. */
+        if (typeof window.ppxCurrenciesWithRates === 'function') {
+          const usable = window.ppxCurrenciesWithRates();
+          Array.prototype.forEach.call(ccySel.options, function (opt) {
+            opt.hidden = usable.indexOf(opt.value) === -1;
+          });
+        }
+        ccySel.value = window.ppxCurrencyPref();
+      }
+    } catch (_) {}
   }
 
   function open() {
@@ -96,16 +108,35 @@ function initAppSettingsSheet(opts) {
     if (ev.key === 'Escape' && !sheet.hidden) close();
   });
 
-  chk.addEventListener('change', function () {
-    try {
-      localStorage.setItem('app_highlight_usd', chk.checked ? '1' : '0');
-    } catch (_) {}
-    if (onUsdToggle) {
+  function fireRepaint() {
+    if (!onUsdToggle) return;
+    try { onUsdToggle(); } catch (_) {}
+  }
+
+  if (ccySel) {
+    ccySel.addEventListener('change', function () {
       try {
-        onUsdToggle();
+        if (typeof window.ppxSetCurrencyPref === 'function') {
+          window.ppxSetCurrencyPref(ccySel.value);
+        }
       } catch (_) {}
-    }
-  });
+      fireRepaint();
+    });
+  }
+
+  if (langSel) {
+    langSel.addEventListener('change', function () {
+      try {
+        if (window.ppxI18n) {
+          /* Restamp the DOM, then repaint the price surfaces (country names and
+             number formats are locale-dependent too). */
+          window.ppxI18n.setLocale(langSel.value).then(fireRepaint);
+          return;
+        }
+      } catch (_) {}
+      fireRepaint();
+    });
+  }
 
   syncToggle();
 

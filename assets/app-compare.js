@@ -104,7 +104,7 @@
             ? Date.parse(String(raw))
             : NaN;
       if (!Number.isFinite(t)) return String(raw == null ? '' : raw);
-      return new Date(t).toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
+      return new Date(t).toLocaleDateString(ppxIntlLocale(), { month: 'short', day: 'numeric' });
     } catch (_) {
       return String(raw == null ? '' : raw);
     }
