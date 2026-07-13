@@ -3462,6 +3462,9 @@ var _ppxDetailCrosshairPlugin = {
   },
   _prefersDarkScheme: function () {
     try {
+      if (typeof window !== 'undefined' && typeof window.ppxResolvedTheme === 'function') {
+        return window.ppxResolvedTheme() === 'dark';
+      }
       return typeof window !== 'undefined' && window.matchMedia &&
         window.matchMedia('(prefers-color-scheme: dark)').matches;
     } catch (_) {
@@ -9376,7 +9379,9 @@ function homeWireSearchClearDissolve(input) {
   const buildGlow = function (text) {
     const ics = getComputedStyle(input);
     measure.font = ics.font && ics.font.trim() ? ics.font : ics.fontSize + ' ' + ics.fontFamily;
-    const dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const dark = (typeof window.ppxResolvedTheme === 'function')
+      ? window.ppxResolvedTheme() === 'dark'
+      : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     const rgb = dark ? '255,255,255' : '0,0,0';
     const w = wrap.clientWidth || 280;
     const padLeft = input.offsetLeft || 0;

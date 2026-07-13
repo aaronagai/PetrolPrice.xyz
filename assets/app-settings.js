@@ -25,6 +25,7 @@ function initAppSettingsSheet(opts) {
   const ccyOptionsEl = document.getElementById('app-settings-currency-options');
   const langValueEl = document.getElementById('app-settings-lang-value');
   const ccyValueEl = document.getElementById('app-settings-currency-value');
+  const themeValueEl = document.getElementById('app-settings-theme-value');
   const trigger = document.getElementById('app-open-settings');
   const onUsdToggle = opts && typeof opts.onUsdToggle === 'function' ? opts.onUsdToggle : null;
   if (!sheet) return null;
@@ -55,6 +56,11 @@ function initAppSettingsSheet(opts) {
     try {
       return typeof window.ppxCurrencyFixedPref === 'function' ? window.ppxCurrencyFixedPref() : 'USD';
     } catch (_) { return 'USD'; }
+  }
+  function currentTheme() {
+    try {
+      return typeof window.ppxThemePref === 'function' ? window.ppxThemePref() : 'system';
+    } catch (_) { return 'system'; }
   }
   function t(key, fallback) {
     try {
@@ -116,6 +122,21 @@ function initAppSettingsSheet(opts) {
       }
 
       if (langValueEl && !langValueEl.textContent) langValueEl.textContent = LANG_NAMES[lang] || lang;
+
+      const theme = currentTheme();
+      let themeLabel = '';
+      pages.querySelectorAll('[data-settings-theme]').forEach(function (btn) {
+        const on = btn.getAttribute('data-settings-theme') === theme;
+        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        if (on) themeLabel = optionLabel(btn);
+      });
+      if (themeValueEl) {
+        themeValueEl.textContent = themeLabel || (
+          theme === 'light' ? t('settings.themeLight', 'Light')
+            : theme === 'dark' ? t('settings.themeDark', 'Dark')
+              : t('settings.themeDevice', 'Device')
+        );
+      }
 
       if (decimalsChk && typeof window.ppxCommaDecimals === 'function') {
         decimalsChk.checked = window.ppxCommaDecimals();
@@ -195,7 +216,7 @@ function initAppSettingsSheet(opts) {
           }
         } catch (_) { fireRepaint(); }
         syncToggle();
-        showPage('root');
+        sizeTo(activePage);
         return;
       }
 
@@ -208,8 +229,20 @@ function initAppSettingsSheet(opts) {
           }
         } catch (_) {}
         syncToggle();
-        showPage('root');
+        sizeTo(activePage);
         fireRepaint();
+        return;
+      }
+
+      const themeBtn = ev.target.closest('[data-settings-theme]');
+      if (themeBtn) {
+        try {
+          if (typeof window.ppxSetThemePref === 'function') {
+            window.ppxSetThemePref(themeBtn.getAttribute('data-settings-theme'));
+          }
+        } catch (_) {}
+        syncToggle();
+        sizeTo(activePage);
       }
     });
   }
@@ -319,6 +352,26 @@ function initAppSettingsSheet(opts) {
       fireRepaint();
     });
   }
+
+  /* Keep Device mode in sync when OS theme flips while the sheet is open. */
+  try {
+    if (window.matchMedia) {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const onScheme = function () {
+        try {
+          if (currentTheme() === 'system' && typeof window.ppxApplyTheme === 'function') {
+            window.ppxApplyTheme('system');
+          }
+        } catch (_) {}
+      };
+      if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onScheme);
+      else if (typeof mq.addListener === 'function') mq.addListener(onScheme);
+    }
+  } catch (_) {}
+
+  try {
+    if (typeof window.ppxApplyTheme === 'function') window.ppxApplyTheme();
+  } catch (_) {}
 
   syncToggle();
 

@@ -27,6 +27,38 @@
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0c0c" />
+  <script>
+    /* Apply stored appearance before CSS paints (avoids light→dark flash).
+       Mirrors assets/utils.js ppxThemePref / ppxApplyTheme. Default: system. */
+    (function () {
+      try {
+        var KEY = 'ppx:theme';
+        var LEGACY = ['ppx_theme', 'app_theme', 'theme'];
+        function norm(raw) {
+          if (!raw) return null;
+          var v = String(raw).trim().toLowerCase();
+          if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+          if (v === 'light' || v === 'dark' || v === 'system') return v;
+          return null;
+        }
+        var pref = norm(localStorage.getItem(KEY));
+        if (!pref) {
+          for (var i = 0; i < LEGACY.length; i++) {
+            pref = norm(localStorage.getItem(LEGACY[i]));
+            if (pref) break;
+          }
+        }
+        if (!pref) pref = 'system';
+        var resolved = pref;
+        if (pref === 'system') {
+          resolved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+            ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', resolved);
+        document.documentElement.style.colorScheme = resolved;
+      } catch (_) {}
+    })();
+  </script>
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
   <script>
@@ -137,12 +169,12 @@
     })();
   </script>
   <link rel="preload" href="/assets/config.min.js?v=my-5y-2" as="script" />
-  <link rel="preload" href="/assets/utils.min.js?v=fc3-1" as="script" />
+  <link rel="preload" href="/assets/utils.min.js?v=theme-1" as="script" />
   <link rel="preload" href="/assets/app-home-core.min.js?v=ccy-1" as="script" />
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=my-5y-2" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=ccy-1" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=theme-1" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -184,7 +216,7 @@
       }
     }
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
         --ppx-bg: #0c0c0c;
         --ppx-fg: #ececec;
         --ppx-muted: rgba(255, 255, 255, 0.55);
@@ -192,6 +224,14 @@
         --ppx-surface: #161616;
         --ppx-home-canvas: #0c0c0c;
       }
+    }
+    :root[data-theme="dark"] {
+      --ppx-bg: #0c0c0c;
+      --ppx-fg: #ececec;
+      --ppx-muted: rgba(255, 255, 255, 0.55);
+      --ppx-line: rgba(255, 255, 255, 0.1);
+      --ppx-surface: #161616;
+      --ppx-home-canvas: #0c0c0c;
     }
     @media (max-width: 639px) {
       :root {
@@ -587,8 +627,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=ccy-1" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=ccy-1" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=theme-1" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=theme-1" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -1404,6 +1444,12 @@
               <span class="app-settings-nav-value" id="app-settings-currency-value"></span>
               <svg class="app-settings-nav-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg>
             </button>
+            <button type="button" class="app-settings-nav-row" data-settings-open="appearance" aria-haspopup="true">
+              <span class="app-settings-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></span>
+              <span class="app-settings-nav-label" data-i18n="settings.appearance">Appearance</span>
+              <span class="app-settings-nav-value" id="app-settings-theme-value"></span>
+              <svg class="app-settings-nav-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg>
+            </button>
           </div>
 
           <div class="app-settings-page app-settings-page--sub" data-settings-page="lang" hidden>
@@ -1452,6 +1498,18 @@
               <button type="button" class="app-settings-option" role="radio" aria-checked="false" data-settings-currency="MXN"><span class="app-settings-option-label">MXN — Mexican Peso</span><svg class="app-settings-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></button>
               <button type="button" class="app-settings-option" role="radio" aria-checked="false" data-settings-currency="MYR"><span class="app-settings-option-label">MYR — Malaysian Ringgit</span><svg class="app-settings-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></button>
               <button type="button" class="app-settings-option" role="radio" aria-checked="false" data-settings-currency="SGD"><span class="app-settings-option-label">SGD — Singapore Dollar</span><svg class="app-settings-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></button>
+            </div>
+          </div>
+
+          <div class="app-settings-page app-settings-page--sub" data-settings-page="appearance" hidden>
+            <div class="app-settings-subhead">
+              <button type="button" class="app-settings-back" data-settings-back data-i18n-attr="aria-label:aria.close" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
+              <h3 class="app-settings-subtitle" data-i18n="settings.appearance">Appearance</h3>
+            </div>
+            <div class="app-settings-options" role="radiogroup" data-i18n-attr="aria-label:settings.appearance" aria-label="Appearance">
+              <button type="button" class="app-settings-option" role="radio" aria-checked="false" data-settings-theme="light"><span class="app-settings-option-label" data-i18n="settings.themeLight">Light</span><svg class="app-settings-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></button>
+              <button type="button" class="app-settings-option" role="radio" aria-checked="false" data-settings-theme="dark"><span class="app-settings-option-label" data-i18n="settings.themeDark">Dark</span><svg class="app-settings-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></button>
+              <button type="button" class="app-settings-option" role="radio" aria-checked="false" data-settings-theme="system"><span class="app-settings-option-label" data-i18n="settings.themeDevice">Device</span><svg class="app-settings-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></button>
             </div>
           </div>
 
@@ -1508,9 +1566,9 @@
   </script>
   <script defer src="assets/config.min.js?v=my-5y-2"></script>
   <script defer src="assets/i18n.min.js?v=dec-2"></script>
-  <script defer src="assets/utils.min.js?v=fc3-1"></script>
+  <script defer src="assets/utils.min.js?v=theme-1"></script>
   <script defer src="assets/app-home-core.min.js?v=ccy-1"></script>
-  <script defer src="assets/app-settings.min.js?v=ccy-1"></script>
+  <script defer src="assets/app-settings.min.js?v=theme-1"></script>
   <script defer src="assets/app-nav-menu.min.js?v=5"></script>
   <!-- NumberFlow (barvian) — self-contained ESM; registers the <number-flow>
        custom element on import for the detail-sheet big price. -->

@@ -1320,6 +1320,102 @@ function ppxSetCommaDecimals(on) {
   } catch (_) {}
 }
 
+/**
+ * Appearance preference: light | dark | system (Device / prefers-color-scheme).
+ * Storage key `ppx:theme`. Also accepts legacy keys/values if already set.
+ */
+const PPX_THEME_KEY = 'ppx:theme';
+const PPX_THEME_LEGACY_KEYS = ['ppx_theme', 'app_theme', 'theme'];
+
+function ppxNormalizeThemePref(raw) {
+  if (!raw) return null;
+  var v = String(raw).trim().toLowerCase();
+  if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+  if (v === 'light' || v === 'dark' || v === 'system') return v;
+  return null;
+}
+
+function ppxThemePref() {
+  try {
+    var n = ppxNormalizeThemePref(localStorage.getItem(PPX_THEME_KEY));
+    if (n) return n;
+    for (var i = 0; i < PPX_THEME_LEGACY_KEYS.length; i++) {
+      n = ppxNormalizeThemePref(localStorage.getItem(PPX_THEME_LEGACY_KEYS[i]));
+      if (n) return n;
+    }
+  } catch (_) {}
+  return 'system';
+}
+
+function ppxResolvedTheme(pref) {
+  var p = pref || ppxThemePref();
+  if (p === 'light' || p === 'dark') return p;
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
+    }
+  } catch (_) {}
+  return 'light';
+}
+
+function ppxApplyTheme(pref) {
+  var p = pref || ppxThemePref();
+  var resolved = ppxResolvedTheme(p);
+  try {
+    var root = document.documentElement;
+    root.setAttribute('data-theme', resolved);
+    root.style.colorScheme = resolved;
+  } catch (_) {}
+  try {
+    var metas = document.querySelectorAll('meta[name="theme-color"]');
+    if (metas.length) {
+      var color = resolved === 'dark' ? '#0c0c0c' : '#ffffff';
+      metas.forEach(function (m) {
+        m.removeAttribute('media');
+        m.setAttribute('content', color);
+      });
+    }
+  } catch (_) {}
+  return resolved;
+}
+
+function ppxSetThemePref(pref) {
+  var n = ppxNormalizeThemePref(pref) || 'system';
+  try {
+    localStorage.setItem(PPX_THEME_KEY, n);
+  } catch (_) {}
+  ppxApplyTheme(n);
+  try {
+    if (typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('ppx:theme', { detail: { pref: n } }));
+    }
+  } catch (_) {}
+  return n;
+}
+
+if (typeof window !== 'undefined') {
+  window.ppxThemePref = ppxThemePref;
+  window.ppxResolvedTheme = ppxResolvedTheme;
+  window.ppxApplyTheme = ppxApplyTheme;
+  window.ppxSetThemePref = ppxSetThemePref;
+  window.ppxCommaDecimals = ppxCommaDecimals;
+  window.ppxSetCommaDecimals = ppxSetCommaDecimals;
+  try {
+    if (window.matchMedia) {
+      var _ppxThemeMq = window.matchMedia('(prefers-color-scheme: dark)');
+      var _ppxThemeOnScheme = function () {
+        if (ppxThemePref() === 'system') ppxApplyTheme('system');
+      };
+      if (typeof _ppxThemeMq.addEventListener === 'function') {
+        _ppxThemeMq.addEventListener('change', _ppxThemeOnScheme);
+      } else if (typeof _ppxThemeMq.addListener === 'function') {
+        _ppxThemeMq.addListener(_ppxThemeOnScheme);
+      }
+    }
+    ppxApplyTheme();
+  } catch (_) {}
+}
+
 /** de-DE → "1.234,56"; en-US → "1,234.56". Latin digits pinned in both. */
 function ppxNumberLocale() {
   return ppxCommaDecimals() ? 'de-DE-u-nu-latn' : 'en-US-u-nu-latn';

@@ -33,7 +33,15 @@ const OPENFREEMAP_STYLE_URL_DARK = 'assets/openfreemap-dark-landwater.json';
 
 function getOpenFreeMapStyleUrl() {
   try {
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    var dark = false;
+    if (typeof window !== 'undefined') {
+      if (typeof window.ppxResolvedTheme === 'function') {
+        dark = window.ppxResolvedTheme() === 'dark';
+      } else if (window.matchMedia) {
+        dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      }
+    }
+    if (dark) {
       const d = typeof OPENFREEMAP_STYLE_URL_DARK === 'string' ? OPENFREEMAP_STYLE_URL_DARK.trim() : '';
       if (d) return d;
     }
