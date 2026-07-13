@@ -1759,21 +1759,25 @@ function forecastNextPricePoint(seriesAsc, priceKey, opts) {
   let crudeStepValue = null;
   if (method === 'trend' && opts && opts.crude && Array.isArray(opts.crude.brent)) {
     const brent = opts.crude.brent;
-    const at = function (t) {
+    /* Latest Brent point at-or-before t. Tolerance is generous (16d): FRED's
+       series itself publishes about a week behind, and the window is anchored
+       at the newest AVAILABLE point so a lagging feed shifts the window back
+       rather than killing the signal. */
+    const at = function (t, tolDays) {
       let lo = 0, hi = brent.length - 1, ans = -1;
       while (lo <= hi) {
         const mid = (lo + hi) >> 1;
         if (brent[mid][0] <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1;
       }
-      if (ans === -1 || t - brent[ans][0] > 10 * dayMs) return null;
-      return brent[ans][1];
+      if (ans === -1 || t - brent[ans][0] > tolDays * dayMs) return null;
+      return brent[ans];
     };
     const lag = Number.isFinite(opts.crude.lagDays) ? opts.crude.lagDays : 0;
     const beta = Number(opts.crude.beta);
-    const end = at(nextMs - lag * dayMs);
-    const start = at(nextMs - (lag + median) * dayMs);
-    if (Number.isFinite(beta) && beta > 0 && end != null && start != null && start > 0) {
-      const raw = lastVal * Math.exp(beta * Math.log(end / start));
+    const endPt = at(nextMs - lag * dayMs, 16);
+    const startPt = endPt ? at(endPt[0] - median * dayMs, 16) : null;
+    if (Number.isFinite(beta) && beta > 0 && endPt && startPt && startPt[1] > 0) {
+      const raw = lastVal * Math.exp(beta * Math.log(endPt[1] / startPt[1]));
       const v = Math.max(lastVal - cap, Math.min(lastVal + cap, raw));
       if (Number.isFinite(v) && v > 0) {
         crudeStepValue = v;

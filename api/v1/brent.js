@@ -58,7 +58,13 @@ export default async function handler(req) {
 
   try {
     const res = await fetch(FRED_URL, {
-      headers: { accept: 'text/csv' },
+      headers: {
+        accept: 'text/csv,text/plain,*/*',
+        /* FRED appears to reject UA-less datacenter requests (edge fetches came
+           back failing while the same URL worked from build/dev machines). */
+        'user-agent':
+          'Mozilla/5.0 (compatible; PetrolPriceBot/1.0; +https://petrolprice.xyz)',
+      },
       signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined,
     });
     if (res.ok) {
