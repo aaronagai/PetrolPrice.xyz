@@ -8,15 +8,15 @@
   <meta name="theme-color" content="#131314" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/png" href="../assets/favicon-64.png" />
   <script>
-    /* Dev-only favicon: grey on localhost so a local tab is never mistaken
-       for the live orange-icon production site. Never runs in production
-       (only fires when hostname is localhost/127.0.0.1). */
+    /* Non-prod favicon: monochrome mark on localhost and staging so tabs
+       are never mistaken for the live orange-icon production site. */
     (function () {
       try {
         var h = window.location.hostname;
-        if (h !== 'localhost' && h !== '127.0.0.1') return;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
         var link = document.querySelector('link[rel="icon"]');
-        if (link) link.href = '/assets/favicon-dev-64.png';
+        if (link) link.href = '/assets/favicon-mono-64.png';
       } catch (_) {}
     })();
   </script>

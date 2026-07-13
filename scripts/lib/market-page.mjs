@@ -109,6 +109,19 @@ function head({ title, description, canonical, noindex, extraLd = [] }) {
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod favicon: monochrome mark on localhost and staging so tabs
+       are never mistaken for the live orange-icon production site. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var link = document.querySelector('link[rel="icon"]');
+        if (link) link.href = '/assets/favicon-mono-64.png';
+      } catch (_) {}
+    })();
+  </script>
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
 ${noindex ? '  <meta name="robots" content="noindex,follow" />\n' : ''}  <link rel="canonical" href="${esc(canonical)}" />
