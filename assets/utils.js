@@ -2646,7 +2646,11 @@ function applyOpenFreeMapOrangeLand(map) {
 
   let dark = false;
   try {
-    dark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (typeof window !== 'undefined' && typeof window.ppxResolvedTheme === 'function') {
+      dark = window.ppxResolvedTheme() === 'dark';
+    } else {
+      dark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
   } catch (_) {}
 
   const C = dark

@@ -391,8 +391,9 @@
       cursor: pointer;
     }
     @media (prefers-color-scheme: dark) {
-      .app-home-near-you-skeleton { background: rgba(255, 255, 255, 0.08); }
+      html:not([data-theme="light"]) .app-home-near-you-skeleton { background: rgba(255, 255, 255, 0.08); }
     }
+    html[data-theme="dark"] .app-home-near-you-skeleton { background: rgba(255, 255, 255, 0.08); }
     .app-home-toolbar {
       display: flex;
       flex-wrap: nowrap;
@@ -577,8 +578,9 @@
       background: rgba(0, 0, 0, 0.08);
     }
     @media (prefers-color-scheme: dark) {
-      .app-home-flag--skeleton { background: rgba(255, 255, 255, 0.12); }
+      html:not([data-theme="light"]) .app-home-flag--skeleton { background: rgba(255, 255, 255, 0.12); }
     }
+    html[data-theme="dark"] .app-home-flag--skeleton { background: rgba(255, 255, 255, 0.12); }
     .app-home-td--price .ppx-skel-bar,
     .app-home-td--chg .ppx-skel-bar {
       width: 52px;
@@ -603,10 +605,14 @@
       animation: ppx-skel-shine 1.4s ease-in-out infinite;
     }
     @media (prefers-color-scheme: dark) {
-      .ppx-skel-bar { background: rgba(255, 255, 255, 0.1); }
-      .ppx-skel-bar::after {
+      html:not([data-theme="light"]) .ppx-skel-bar { background: rgba(255, 255, 255, 0.1); }
+      html:not([data-theme="light"]) .ppx-skel-bar::after {
         background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
       }
+    }
+    html[data-theme="dark"] .ppx-skel-bar { background: rgba(255, 255, 255, 0.1); }
+    html[data-theme="dark"] .ppx-skel-bar::after {
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
     }
     @keyframes ppx-skel-shine {
       100% { transform: translateX(100%); }
