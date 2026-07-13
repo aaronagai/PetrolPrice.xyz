@@ -134,13 +134,19 @@
    * Stamp translations onto the DOM.
    *   data-i18n="key"                           → textContent
    *   data-i18n-attr="aria-label:key,title:key" → attributes
+   *
+   * If a key is missing from the loaded dictionaries (common while a day-long
+   * browser/CDN cache still holds a pre-key JSON), leave the authored HTML
+   * fallback alone instead of painting the raw key into the UI.
    */
   function applyDom(root) {
     var scope = root || document;
     try {
       scope.querySelectorAll('[data-i18n]').forEach(function (el) {
         var key = el.getAttribute('data-i18n');
-        if (key) el.textContent = t(key);
+        if (!key) return;
+        var s = t(key);
+        if (s !== key || !(el.textContent || '').trim()) el.textContent = s;
       });
       scope.querySelectorAll('[data-i18n-attr]').forEach(function (el) {
         var spec = el.getAttribute('data-i18n-attr') || '';
@@ -149,7 +155,10 @@
           if (bits.length !== 2) return;
           var attr = bits[0].trim();
           var key = bits[1].trim();
-          if (attr && key) el.setAttribute(attr, t(key));
+          if (!attr || !key) return;
+          var s = t(key);
+          var cur = el.getAttribute(attr);
+          if (s !== key || !cur || !String(cur).trim()) el.setAttribute(attr, s);
         });
       });
     } catch (_) {}
@@ -170,7 +179,7 @@
   /* Bump whenever dictionary keys change: the JSONs are browser-cached for a
      day (vercel.json), so an unversioned URL leaks raw keys for up to 24h
      after a deploy that adds strings. */
-  var DICT_V = 'fc2';
+  var DICT_V = 'dec-2';
 
   function dictUrl(loc) {
     return '/assets/i18n/' + loc + '.json?v=' + DICT_V;
