@@ -21,33 +21,6 @@ body.ppx-shell--compare {
 
 /* Light-mode: replicate home's .app-home slate/white palette so the fuel
    table renders identically to /home (compare has no .app-home ancestor). */
-html[data-theme="light"]:not([data-theme="dark"]) body.ppx-shell--compare {
-    --text: #0f172a;
-    --muted: #64748b;
-    --bg: #ffffff;
-    --line: #e2e8f0;
-    --hairline: #f1f5f9;
-    --surface: #ffffff;
-    --metric-k: #64748b;
-    --icon-fg: #475569;
-    --menu-hover: rgba(15, 23, 42, 0.04);
-    --scroll-thumb: rgba(100, 116, 139, 0.35);
-    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-  
-    }
-
-    html[data-theme="light"]:not([data-theme="dark"]) body.ppx-shell--compare .ppx-compare-fuels .app-home-td {
-    border-bottom-color: #f1f5f9;
-    padding-top: 7px;
-    padding-bottom: 7px;
-  
-    }
-
-    html[data-theme="light"]:not([data-theme="dark"]) body.ppx-shell--compare .ppx-compare-fuels .app-dsh-pct--up { color: #16a34a; 
-    }
-
-    html[data-theme="light"]:not([data-theme="dark"]) body.ppx-shell--compare .ppx-compare-fuels .app-dsh-pct--down { color: #dc2626; 
-    }
 html[data-theme="light"] body.ppx-shell--compare {
     --text: #0f172a;
     --muted: #64748b;
@@ -60,14 +33,21 @@ html[data-theme="light"] body.ppx-shell--compare {
     --menu-hover: rgba(15, 23, 42, 0.04);
     --scroll-thumb: rgba(100, 116, 139, 0.35);
     --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-  }
-html[data-theme="light"] body.ppx-shell--compare .ppx-compare-fuels .app-home-td {
+  
+    }
+
+    html[data-theme="light"] body.ppx-shell--compare .ppx-compare-fuels .app-home-td {
     border-bottom-color: #f1f5f9;
     padding-top: 7px;
     padding-bottom: 7px;
-  }
-html[data-theme="light"] body.ppx-shell--compare .ppx-compare-fuels .app-dsh-pct--up { color: #16a34a; }
-html[data-theme="light"] body.ppx-shell--compare .ppx-compare-fuels .app-dsh-pct--down { color: #dc2626; }
+  
+    }
+
+    html[data-theme="light"] body.ppx-shell--compare .ppx-compare-fuels .app-dsh-pct--up { color: #16a34a; 
+    }
+
+    html[data-theme="light"] body.ppx-shell--compare .ppx-compare-fuels .app-dsh-pct--down { color: #dc2626; 
+    }
 
 /* Match /home's mobile table typography (.app-home overrides these tokens).
    NOTE: do NOT shrink the header lockup tokens here — /home keeps the wordmark
@@ -106,15 +86,11 @@ body.ppx-shell--compare .app-home-region-search-sheet {
   --ppx-dsh-flag-size: var(--ppx-compare-flag-size);
 }
 
-html[data-theme="dark"]:not([data-theme="light"]) body.ppx-shell--compare {
+html[data-theme="dark"] body.ppx-shell--compare {
     --ppx-compare-good: color-mix(in srgb, #16a34a 92%, var(--text));
     --ppx-compare-bad: color-mix(in srgb, #dc2626 88%, var(--text));
   
     }
-html[data-theme="dark"] body.ppx-shell--compare {
-    --ppx-compare-good: color-mix(in srgb, #16a34a 92%, var(--text));
-    --ppx-compare-bad: color-mix(in srgb, #dc2626 88%, var(--text));
-  }
 
 html:has(body.ppx-shell--compare) {
   height: auto;
@@ -123,15 +99,11 @@ html:has(body.ppx-shell--compare) {
   background: var(--ppx-home-canvas);
 }
 
-html[data-theme="dark"]:not([data-theme="light"]):has(body.ppx-shell--compare) {
+html[data-theme="dark"]:has(body.ppx-shell--compare) {
     --ppx-home-canvas: #0c0c0c;
     background: var(--ppx-home-canvas);
   
     }
-html[data-theme="dark"]:has(body.ppx-shell--compare) {
-    --ppx-home-canvas: #0c0c0c;
-    background: var(--ppx-home-canvas);
-  }
 
 /* Match /home: lock page scroll while the shared region search sheet is open.
    Lock both html (defensive) and the body (actual scroller on /compare). */
@@ -281,13 +253,10 @@ body.ppx-shell.ppx-shell--compare {
   overflow: visible;
 }
 
-html[data-theme="dark"]:not([data-theme="light"]) .ppx-compare-card {
+html[data-theme="dark"] .ppx-compare-card {
     border-color: color-mix(in srgb, var(--line) 85%, transparent);
   
     }
-html[data-theme="dark"] .ppx-compare-card {
-    border-color: color-mix(in srgb, var(--line) 85%, transparent);
-  }
 
 /* ── Market pickers ── */
 .ppx-compare-pickers {

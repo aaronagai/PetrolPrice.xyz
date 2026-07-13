@@ -132,17 +132,18 @@
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.16);
 }
-@media (prefers-color-scheme: dark) {
-  .a2hs-card{
+html[data-theme="dark"] .a2hs-card {
     background: rgba(16, 16, 18, 0.92);
     color: rgba(255, 255, 255, 0.92);
     box-shadow: 0 24px 90px rgba(0, 0, 0, 0.58);
     border-color: rgba(255, 255, 255, 0.12);
-  }
-  .a2hs-card::before{
+  
+    }
+
+    html[data-theme="dark"] .a2hs-card::before {
     background: rgba(255, 255, 255, 0.18);
-  }
-}
+  
+    }
 .a2hs-row{
   display: flex;
   align-items: flex-start;
@@ -200,16 +201,17 @@
   color: #2563eb;
   vertical-align: middle;
 }
-@media (prefers-color-scheme: dark) {
-  .a2hs-icon{
+html[data-theme="dark"] .a2hs-icon {
     background: rgba(255, 255, 255, 0.06);
     border-color: rgba(255, 255, 255, 0.12);
-  }
-  .a2hs-share{
+  
+    }
+
+    html[data-theme="dark"] .a2hs-share {
     background: rgba(59, 130, 246, 0.18);
     color: #60a5fa;
-  }
-}
+  
+    }
 .a2hs-close{
   flex-shrink: 0;
   border: none;
@@ -772,9 +774,8 @@ body > header .logo-block .site-wordmark-lockup > span {
   opacity: 0.9;
 }
 
-@media (prefers-color-scheme: dark) {
-  .site-footer {
+html[data-theme="dark"] .site-footer {
     --footer-muted: rgba(255, 255, 255, 0.48);
     --footer-muted-hover: rgba(255, 255, 255, 0.78);
-  }
-}
+  
+    }
