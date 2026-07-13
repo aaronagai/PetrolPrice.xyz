@@ -1147,9 +1147,12 @@ async function buildSearchRegionsList(caches) {
    Display currency
    Preference is 'local' (each market's own currency) or an ISO code. It used to
    be a USD on/off boolean — migrated on read so nobody loses their setting.
+   Default when unset is USD. `ppx:currencyFixed` remembers the last ISO pick so
+   the Settings list checkmark survives while "Market's own currency" is on.
 --------------------------------------------------------------------------- */
 
 const PPX_CURRENCY_KEY = 'ppx:currency';
+const PPX_CURRENCY_FIXED_KEY = 'ppx:currencyFixed';
 /** Curated picker — every one of these has a live FX rate in USD_RATES. */
 const PPX_CURRENCIES = Object.freeze([
   'local', 'USD', 'EUR', 'GBP', 'CNY', 'JPY', 'RUB', 'AED', 'SAR', 'MXN', 'MYR', 'SGD',
@@ -1171,13 +1174,27 @@ function ppxCurrencyPref() {
     /* Migrate the old boolean. */
     if (localStorage.getItem('app_highlight_usd') === '1') return 'USD';
   } catch (_) {}
-  return 'local';
+  return 'USD';
+}
+
+/** Last fixed ISO currency for the Settings list (never 'local'). */
+function ppxCurrencyFixedPref() {
+  try {
+    const fixed = localStorage.getItem(PPX_CURRENCY_FIXED_KEY);
+    if (fixed && fixed !== 'local' && PPX_CURRENCIES.indexOf(fixed) !== -1) return fixed;
+    const cur = localStorage.getItem(PPX_CURRENCY_KEY);
+    if (cur && cur !== 'local' && PPX_CURRENCIES.indexOf(cur) !== -1) return cur;
+  } catch (_) {}
+  return 'USD';
 }
 
 function ppxSetCurrencyPref(code) {
-  const c = PPX_CURRENCIES.indexOf(code) !== -1 ? code : 'local';
+  const c = PPX_CURRENCIES.indexOf(code) !== -1 ? code : 'USD';
   try {
     localStorage.setItem(PPX_CURRENCY_KEY, c);
+    if (c !== 'local') {
+      localStorage.setItem(PPX_CURRENCY_FIXED_KEY, c);
+    }
     /* Keep the legacy key in step so any un-migrated reader stays consistent. */
     if (c === 'USD') localStorage.setItem('app_highlight_usd', '1');
     else localStorage.removeItem('app_highlight_usd');

@@ -21,6 +21,8 @@ function initAppSettingsSheet(opts) {
   const closeBtn = document.getElementById('app-settings-close');
   const pages = document.getElementById('app-settings-pages');
   const decimalsChk = document.getElementById('app-settings-decimals');
+  const marketCcyChk = document.getElementById('app-settings-market-currency');
+  const ccyOptionsEl = document.getElementById('app-settings-currency-options');
   const langValueEl = document.getElementById('app-settings-lang-value');
   const ccyValueEl = document.getElementById('app-settings-currency-value');
   const trigger = document.getElementById('app-open-settings');
@@ -46,8 +48,22 @@ function initAppSettingsSheet(opts) {
   }
   function currentCcy() {
     try {
-      return typeof window.ppxCurrencyPref === 'function' ? window.ppxCurrencyPref() : 'local';
-    } catch (_) { return 'local'; }
+      return typeof window.ppxCurrencyPref === 'function' ? window.ppxCurrencyPref() : 'USD';
+    } catch (_) { return 'USD'; }
+  }
+  function currentFixedCcy() {
+    try {
+      return typeof window.ppxCurrencyFixedPref === 'function' ? window.ppxCurrencyFixedPref() : 'USD';
+    } catch (_) { return 'USD'; }
+  }
+  function t(key, fallback) {
+    try {
+      if (typeof window.ppxT === 'function') {
+        const s = window.ppxT(key);
+        if (s && s !== key) return s;
+      }
+    } catch (_) {}
+    return fallback;
   }
 
   function optionLabel(btn) {
@@ -61,6 +77,9 @@ function initAppSettingsSheet(opts) {
     try {
       const lang = currentLang();
       const ccy = currentCcy();
+      const marketLocal = ccy === 'local';
+      /* List checkmark tracks the fixed ISO pick even while market-local is on. */
+      const listCcy = marketLocal ? currentFixedCcy() : ccy;
 
       /* Only offer currencies we can actually convert into — otherwise the pick
          silently falls back to local and looks broken. Rates load from the
@@ -76,19 +95,32 @@ function initAppSettingsSheet(opts) {
         if (on && langValueEl) langValueEl.textContent = optionLabel(btn);
       });
 
+      if (ccyOptionsEl) {
+        ccyOptionsEl.classList.toggle('is-dimmed', marketLocal);
+        ccyOptionsEl.setAttribute('aria-disabled', marketLocal ? 'true' : 'false');
+      }
+
+      let listLabel = '';
       pages.querySelectorAll('[data-settings-currency]').forEach(function (btn) {
         const code = btn.getAttribute('data-settings-currency');
         if (usable) btn.hidden = usable.indexOf(code) === -1;
-        const on = code === ccy;
+        const on = code === listCcy;
         btn.setAttribute('aria-checked', on ? 'true' : 'false');
-        if (on && ccyValueEl) ccyValueEl.textContent = optionLabel(btn);
+        if (on) listLabel = optionLabel(btn);
       });
+
+      if (ccyValueEl) {
+        ccyValueEl.textContent = marketLocal
+          ? t('settings.currencyLocal', "Market's own currency")
+          : (listLabel || listCcy);
+      }
 
       if (langValueEl && !langValueEl.textContent) langValueEl.textContent = LANG_NAMES[lang] || lang;
 
       if (decimalsChk && typeof window.ppxCommaDecimals === 'function') {
         decimalsChk.checked = window.ppxCommaDecimals();
       }
+      if (marketCcyChk) marketCcyChk.checked = marketLocal;
     } catch (_) {}
   }
 
@@ -171,6 +203,7 @@ function initAppSettingsSheet(opts) {
       if (ccyBtn) {
         try {
           if (typeof window.ppxSetCurrencyPref === 'function') {
+            /* Picking a fixed currency always exits market-local mode. */
             window.ppxSetCurrencyPref(ccyBtn.getAttribute('data-settings-currency'));
           }
         } catch (_) {}
@@ -267,6 +300,22 @@ function initAppSettingsSheet(opts) {
           window.ppxSetCommaDecimals(decimalsChk.checked);
         }
       } catch (_) {}
+      fireRepaint();
+    });
+  }
+
+  if (marketCcyChk) {
+    marketCcyChk.addEventListener('change', function () {
+      try {
+        if (typeof window.ppxSetCurrencyPref === 'function') {
+          if (marketCcyChk.checked) {
+            window.ppxSetCurrencyPref('local');
+          } else {
+            window.ppxSetCurrencyPref(currentFixedCcy());
+          }
+        }
+      } catch (_) {}
+      syncToggle();
       fireRepaint();
     });
   }

@@ -4721,6 +4721,11 @@
     .app-settings-option[aria-checked='true'] .app-settings-option-label{
       font-weight: 600;
     }
+    /* Fixed-currency list while "Market's own currency" is on — still
+       tappable (picking one turns the toggle off). */
+    .app-settings-options.is-dimmed{
+      opacity: 0.45;
+    }
 
     @media (prefers-reduced-motion: reduce){
       .app-settings-pages,
