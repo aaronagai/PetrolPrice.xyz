@@ -4656,6 +4656,21 @@
       color: var(--text);
     }
 
+    /* Toggle row inside a sub-page (e.g. "Use comma decimals"). */
+    .app-settings-toggle-row{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 2px;
+      border-bottom: 1px solid var(--hairline, var(--line));
+      margin-bottom: 2px;
+    }
+    .app-settings-toggle-label{
+      font-size: 0.9375rem;
+      color: var(--text);
+    }
+
     /* Option list: label + check on the selected one */
     .app-settings-option{
       display: flex;

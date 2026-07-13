@@ -8,7 +8,6 @@
   "nav.investors": "المستثمرون",
   "nav.api": "واجهة البرمجة",
   "nav.learnMore": "اعرف المزيد عنا",
-
   "section.highlights": "أبرز الأسعار",
   "section.pinned": "المثبتة",
   "section.nearYou": "بالقرب منك",
@@ -16,7 +15,6 @@
   "section.marketDetails": "تفاصيل السوق",
   "section.matchingMarkets": "الأسواق المطابقة",
   "section.featured": "أسواق مختارة",
-
   "card.entryNearYou": "بنزين أساسي بالقرب منك",
   "card.regularNearYou": "بنزين عادي بالقرب منك",
   "card.premiumNearYou": "بنزين ممتاز بالقرب منك",
@@ -29,7 +27,6 @@
   "card.fillHereOrThere": "أتزوّد هنا أم هناك؟",
   "card.compareTankSavings": "قارن التوفير لكل خزان ←",
   "card.meetNigel": "تعرّف على نايجل، وكيل الذكاء الاصطناعي الذي يجلب الأسعار الحية بينما ينام مطورونا…",
-
   "fuel.all": "كل الأنواع",
   "fuel.entry": "أساسي",
   "fuel.entryBand": "أساسي (87-92)",
@@ -41,7 +38,6 @@
   "fuel.dieselPlus": "ديزل+",
   "fuel.petrolType": "نوع الوقود",
   "fuel.multiSelectHint": "اضغط مطولاً على تبويب أعلاه للاختيار المتعدد ونطاقات الأوكتان.",
-
   "table.market": "السوق",
   "table.price": "السعر",
   "table.priceUsd": "السعر (دولار)",
@@ -54,24 +50,20 @@
   "table.recencyRecent": "التحديث (الأحدث أولاً)",
   "table.recencyOldest": "التحديث (الأقدم أولاً)",
   "table.loading": "جارٍ التحميل…",
-
   "settings.title": "الإعدادات",
   "settings.displayCurrency": "العرض والعملة",
   "settings.showUsd": "عرض الأسعار بالدولار",
   "settings.language": "اللغة",
   "settings.currency": "العملة",
   "settings.currencyLocal": "عملة السوق المحلية",
-
   "detail.findForecast": "عرض الأسعار المتوقعة",
   "detail.compareWith": "مقارنة مع…",
-
   "a2hs.title": "تثبيت تطبيق الويب على iOS",
   "a2hs.step1": "اضغط هذا الزر في أسفل الشاشة",
   "a2hs.step2": "اضغط هذا الزر من القائمة",
   "a2hs.step3": "اضغط هذا الزر في الزاوية العلوية اليمنى",
   "a2hs.addToHome": "إضافة إلى الشاشة الرئيسية",
   "a2hs.add": "إضافة",
-
   "aria.close": "إغلاق",
   "aria.closeDetails": "إغلاق التفاصيل",
   "aria.closeSettings": "إغلاق الإعدادات",
@@ -123,6 +115,6 @@
   "aria.dieselPlusNearYou": "ديزل بلس بالقرب منك",
   "aria.marketsInYourCountry": "الأسواق في دولتك",
   "aria.yourCountryMarkets": "أسواق دولتك",
-
-  "footer.rights": "© 2026 petrolprice.xyz. جميع الحقوق محفوظة."
+  "footer.rights": "© 2026 petrolprice.xyz. جميع الحقوق محفوظة.",
+  "settings.commaDecimals": "استخدام الفاصلة العشرية"
 }

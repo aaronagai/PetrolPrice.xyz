@@ -20,6 +20,7 @@ function initAppSettingsSheet(opts) {
   const handle = document.getElementById('app-settings-sheet-handle');
   const closeBtn = document.getElementById('app-settings-close');
   const pages = document.getElementById('app-settings-pages');
+  const decimalsChk = document.getElementById('app-settings-decimals');
   const langValueEl = document.getElementById('app-settings-lang-value');
   const ccyValueEl = document.getElementById('app-settings-currency-value');
   const trigger = document.getElementById('app-open-settings');
@@ -84,6 +85,10 @@ function initAppSettingsSheet(opts) {
       });
 
       if (langValueEl && !langValueEl.textContent) langValueEl.textContent = LANG_NAMES[lang] || lang;
+
+      if (decimalsChk && typeof window.ppxCommaDecimals === 'function') {
+        decimalsChk.checked = window.ppxCommaDecimals();
+      }
     } catch (_) {}
   }
 
@@ -253,6 +258,17 @@ function initAppSettingsSheet(opts) {
   function fireRepaint() {
     if (!onUsdToggle) return;
     try { onUsdToggle(); } catch (_) {}
+  }
+
+  if (decimalsChk) {
+    decimalsChk.addEventListener('change', function () {
+      try {
+        if (typeof window.ppxSetCommaDecimals === 'function') {
+          window.ppxSetCommaDecimals(decimalsChk.checked);
+        }
+      } catch (_) {}
+      fireRepaint();
+    });
   }
 
   syncToggle();

@@ -8,7 +8,6 @@
   "nav.investors": "投资者",
   "nav.api": "API",
   "nav.learnMore": "了解更多",
-
   "section.highlights": "精选",
   "section.pinned": "已固定",
   "section.nearYou": "附近",
@@ -16,7 +15,6 @@
   "section.marketDetails": "市场详情",
   "section.matchingMarkets": "匹配的市场",
   "section.featured": "推荐市场",
-
   "card.entryNearYou": "附近的基础油",
   "card.regularNearYou": "附近的普通油",
   "card.premiumNearYou": "附近的高级油",
@@ -29,7 +27,6 @@
   "card.fillHereOrThere": "在这里还是那里加油？",
   "card.compareTankSavings": "比较每箱可省 →",
   "card.meetNigel": "认识 Nigel——我们的开发者睡觉时，抓取实时油价的 AI 智能体…",
-
   "fuel.all": "所有类型",
   "fuel.entry": "基础",
   "fuel.entryBand": "基础 (87-92)",
@@ -41,7 +38,6 @@
   "fuel.dieselPlus": "柴油+",
   "fuel.petrolType": "汽油类型",
   "fuel.multiSelectHint": "长按上方标签可多选并查看辛烷值区间。",
-
   "table.market": "市场",
   "table.price": "价格",
   "table.priceUsd": "价格（美元）",
@@ -54,24 +50,20 @@
   "table.recencyRecent": "更新时间（最新优先）",
   "table.recencyOldest": "更新时间（最早优先）",
   "table.loading": "加载中…",
-
   "settings.title": "设置",
   "settings.displayCurrency": "显示与货币",
   "settings.showUsd": "以美元显示价格",
   "settings.language": "语言",
   "settings.currency": "货币",
   "settings.currencyLocal": "市场当地货币",
-
   "detail.findForecast": "查看预测价格",
   "detail.compareWith": "与…比较",
-
   "a2hs.title": "安装 iOS 网页应用",
   "a2hs.step1": "点击屏幕底部的此按钮",
   "a2hs.step2": "在菜单中点击此按钮",
   "a2hs.step3": "点击右上角的此按钮",
   "a2hs.addToHome": "添加到主屏幕",
   "a2hs.add": "添加",
-
   "aria.close": "关闭",
   "aria.closeDetails": "关闭详情",
   "aria.closeSettings": "关闭设置",
@@ -123,6 +115,6 @@
   "aria.dieselPlusNearYou": "附近的柴油 Plus",
   "aria.marketsInYourCountry": "您所在国家的市场",
   "aria.yourCountryMarkets": "您国家的市场",
-
-  "footer.rights": "© 2026 petrolprice.xyz. 保留所有权利。"
+  "footer.rights": "© 2026 petrolprice.xyz. 保留所有权利。",
+  "settings.commaDecimals": "使用逗号作为小数点"
 }

@@ -9898,7 +9898,9 @@ function homePctCellHtml(p) {
   const down = p < -0.0001;
   const arrow = up ? '▲' : down ? '▼' : '';
   const cls = up ? 'app-dsh-pct app-dsh-pct--up' : down ? 'app-dsh-pct app-dsh-pct--down' : 'app-dsh-pct app-dsh-pct--flat';
-  const s = `${Math.abs(p).toFixed(1)}%`;
+  /* toFixed() always emits a dot — route through the formatter so percentages
+     honour the comma-decimals setting like every other number. */
+  const s = `${formatNumberCommas(Math.abs(p), 1, 1)}%`;
   return `<span class="${cls}">${arrow} ${s}</span>`;
 }
 

@@ -137,12 +137,12 @@
     })();
   </script>
   <link rel="preload" href="/assets/config.min.js?v=my-5y-2" as="script" />
-  <link rel="preload" href="/assets/utils.min.js?v=eur-1" as="script" />
-  <link rel="preload" href="/assets/app-home-core.min.js?v=eur-1" as="script" />
+  <link rel="preload" href="/assets/utils.min.js?v=dec-1" as="script" />
+  <link rel="preload" href="/assets/app-home-core.min.js?v=dec-1" as="script" />
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=my-5y-2" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=drill-1" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=dec-1" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -587,8 +587,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=drill-1" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=drill-1" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=dec-1" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=dec-1" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -1426,6 +1426,13 @@
               <button type="button" class="app-settings-back" data-settings-back data-i18n-attr="aria-label:aria.close" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
               <h3 class="app-settings-subtitle" data-i18n="settings.currency">Currency</h3>
             </div>
+            <div class="app-settings-toggle-row">
+              <span class="app-settings-toggle-label" data-i18n="settings.commaDecimals">Use comma decimals</span>
+              <label class="app-settings-switch">
+                <input type="checkbox" id="app-settings-decimals" />
+                <span class="app-settings-switch-ui" aria-hidden="true"></span>
+              </label>
+            </div>
             <div class="app-settings-options" role="radiogroup" data-i18n-attr="aria-label:settings.currency" aria-label="Currency">
               <button type="button" class="app-settings-option" role="radio" aria-checked="false" data-settings-currency="local"><span class="app-settings-option-label" data-i18n="settings.currencyLocal">Market’s own currency</span><svg class="app-settings-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></button>
               <button type="button" class="app-settings-option" role="radio" aria-checked="false" data-settings-currency="USD"><span class="app-settings-option-label">USD — US Dollar</span><svg class="app-settings-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></button>
@@ -1494,10 +1501,10 @@
     })();
   </script>
   <script defer src="assets/config.min.js?v=my-5y-2"></script>
-  <script defer src="assets/i18n.min.js?v=ltr-ar-1"></script>
-  <script defer src="assets/utils.min.js?v=eur-1"></script>
-  <script defer src="assets/app-home-core.min.js?v=eur-1"></script>
-  <script defer src="assets/app-settings.min.js?v=drill-2"></script>
+  <script defer src="assets/i18n.min.js?v=dec-1"></script>
+  <script defer src="assets/utils.min.js?v=dec-1"></script>
+  <script defer src="assets/app-home-core.min.js?v=dec-1"></script>
+  <script defer src="assets/app-settings.min.js?v=dec-1"></script>
   <script defer src="assets/app-nav-menu.min.js?v=5"></script>
   <!-- NumberFlow (barvian) — self-contained ESM; registers the <number-flow>
        custom element on import for the detail-sheet big price. -->

@@ -8,7 +8,6 @@
   "nav.investors": "Inversores",
   "nav.api": "API",
   "nav.learnMore": "Conoce más sobre nosotros",
-
   "section.highlights": "Destacados",
   "section.pinned": "Fijados",
   "section.nearYou": "Cerca de ti",
@@ -16,7 +15,6 @@
   "section.marketDetails": "Detalles del mercado",
   "section.matchingMarkets": "Mercados coincidentes",
   "section.featured": "Mercados destacados",
-
   "card.entryNearYou": "Básica cerca de ti",
   "card.regularNearYou": "Regular cerca de ti",
   "card.premiumNearYou": "Premium cerca de ti",
@@ -29,7 +27,6 @@
   "card.fillHereOrThere": "¿Repostar aquí o allá?",
   "card.compareTankSavings": "Comparar ahorro por depósito →",
   "card.meetNigel": "Conoce a Nigel, el agente de IA que obtiene precios en vivo mientras dormimos…",
-
   "fuel.all": "Todos los tipos",
   "fuel.entry": "Básica",
   "fuel.entryBand": "Básica (87-92)",
@@ -41,7 +38,6 @@
   "fuel.dieselPlus": "Diésel+",
   "fuel.petrolType": "Tipo de gasolina",
   "fuel.multiSelectHint": "Mantén pulsada una pestaña para selección múltiple y bandas de octanaje.",
-
   "table.market": "Mercado",
   "table.price": "Precio",
   "table.priceUsd": "Precio (USD)",
@@ -54,24 +50,20 @@
   "table.recencyRecent": "Actualización (más recientes)",
   "table.recencyOldest": "Actualización (más antiguos)",
   "table.loading": "Cargando…",
-
   "settings.title": "Ajustes",
   "settings.displayCurrency": "Pantalla y moneda",
   "settings.showUsd": "Mostrar precios en USD",
   "settings.language": "Idioma",
   "settings.currency": "Moneda",
   "settings.currencyLocal": "Moneda local del mercado",
-
   "detail.findForecast": "Ver precios previstos",
   "detail.compareWith": "Comparar con…",
-
   "a2hs.title": "Instalar la app web en iOS",
   "a2hs.step1": "Pulsa este botón en la parte inferior de la pantalla",
   "a2hs.step2": "Pulsa este botón en el menú",
   "a2hs.step3": "Pulsa este botón en la esquina superior derecha",
   "a2hs.addToHome": "Añadir a pantalla de inicio",
   "a2hs.add": "Añadir",
-
   "aria.close": "Cerrar",
   "aria.closeDetails": "Cerrar detalles",
   "aria.closeSettings": "Cerrar ajustes",
@@ -123,6 +115,6 @@
   "aria.dieselPlusNearYou": "Diésel Plus cerca de ti",
   "aria.marketsInYourCountry": "Mercados de tu país",
   "aria.yourCountryMarkets": "Mercados de tu país",
-
-  "footer.rights": "© 2026 petrolprice.xyz. Todos los derechos reservados."
+  "footer.rights": "© 2026 petrolprice.xyz. Todos los derechos reservados.",
+  "settings.commaDecimals": "Usar coma decimal"
 }

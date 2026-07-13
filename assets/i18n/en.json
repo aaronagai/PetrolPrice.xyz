@@ -8,7 +8,6 @@
   "nav.investors": "Investors",
   "nav.api": "API",
   "nav.learnMore": "Learn more about us",
-
   "section.highlights": "Highlights",
   "section.pinned": "Pinned",
   "section.nearYou": "Near You",
@@ -16,7 +15,6 @@
   "section.marketDetails": "Market details",
   "section.matchingMarkets": "Matching markets",
   "section.featured": "Featured markets",
-
   "card.entryNearYou": "Entry Near You",
   "card.regularNearYou": "Regular Near You",
   "card.premiumNearYou": "Premium Near You",
@@ -29,7 +27,6 @@
   "card.fillHereOrThere": "Fill here or there?",
   "card.compareTankSavings": "Compare tank savings →",
   "card.meetNigel": "Meet Nigel, the AI-agent fetching live rates while our devs sleep…",
-
   "fuel.all": "All types",
   "fuel.entry": "Entry",
   "fuel.entryBand": "Entry (87-92)",
@@ -41,7 +38,6 @@
   "fuel.dieselPlus": "Diesel+",
   "fuel.petrolType": "Petrol type",
   "fuel.multiSelectHint": "Long-press a tab above for multi-select and octane bands.",
-
   "table.market": "Market",
   "table.price": "Price",
   "table.priceUsd": "Price (USD)",
@@ -54,24 +50,20 @@
   "table.recencyRecent": "Recency (recent first)",
   "table.recencyOldest": "Recency (oldest first)",
   "table.loading": "Loading…",
-
   "settings.title": "Settings",
   "settings.displayCurrency": "Display & currency",
   "settings.showUsd": "Show prices in USD",
   "settings.language": "Language",
   "settings.currency": "Currency",
   "settings.currencyLocal": "Market's own currency",
-
   "detail.findForecast": "Find forecasted prices",
   "detail.compareWith": "Compare with…",
-
   "a2hs.title": "Install iOS web app",
   "a2hs.step1": "Press this button at the bottom of the screen",
   "a2hs.step2": "Press this button from the menu",
   "a2hs.step3": "Press this button at the top right corner",
   "a2hs.addToHome": "Add to Home Screen",
   "a2hs.add": "Add",
-
   "aria.close": "Close",
   "aria.closeDetails": "Close details",
   "aria.closeSettings": "Close settings",
@@ -123,6 +115,6 @@
   "aria.dieselPlusNearYou": "Diesel Plus near you",
   "aria.marketsInYourCountry": "Markets in your country",
   "aria.yourCountryMarkets": "Your country markets",
-
-  "footer.rights": "© 2026 petrolprice.xyz. All rights reserved."
+  "footer.rights": "© 2026 petrolprice.xyz. All rights reserved.",
+  "settings.commaDecimals": "Use comma decimals"
 }

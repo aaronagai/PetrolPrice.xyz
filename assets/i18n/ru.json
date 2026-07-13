@@ -8,7 +8,6 @@
   "nav.investors": "Инвесторам",
   "nav.api": "API",
   "nav.learnMore": "Подробнее о нас",
-
   "section.highlights": "Главное",
   "section.pinned": "Закреплённые",
   "section.nearYou": "Рядом с вами",
@@ -16,7 +15,6 @@
   "section.marketDetails": "Сведения о рынке",
   "section.matchingMarkets": "Подходящие рынки",
   "section.featured": "Избранные рынки",
-
   "card.entryNearYou": "Базовый рядом с вами",
   "card.regularNearYou": "Обычный рядом с вами",
   "card.premiumNearYou": "Премиум рядом с вами",
@@ -29,7 +27,6 @@
   "card.fillHereOrThere": "Заправиться здесь или там?",
   "card.compareTankSavings": "Сравнить экономию на бак →",
   "card.meetNigel": "Знакомьтесь, Nigel — ИИ-агент, который собирает цены, пока наши разработчики спят…",
-
   "fuel.all": "Все виды",
   "fuel.entry": "Базовый",
   "fuel.entryBand": "Базовый (87-92)",
@@ -41,7 +38,6 @@
   "fuel.dieselPlus": "Дизель+",
   "fuel.petrolType": "Вид топлива",
   "fuel.multiSelectHint": "Удерживайте вкладку для множественного выбора и октановых диапазонов.",
-
   "table.market": "Рынок",
   "table.price": "Цена",
   "table.priceUsd": "Цена (USD)",
@@ -54,24 +50,20 @@
   "table.recencyRecent": "Актуальность (сначала новые)",
   "table.recencyOldest": "Актуальность (сначала старые)",
   "table.loading": "Загрузка…",
-
   "settings.title": "Настройки",
   "settings.displayCurrency": "Отображение и валюта",
   "settings.showUsd": "Показывать цены в USD",
   "settings.language": "Язык",
   "settings.currency": "Валюта",
   "settings.currencyLocal": "Местная валюта рынка",
-
   "detail.findForecast": "Показать прогноз цен",
   "detail.compareWith": "Сравнить с…",
-
   "a2hs.title": "Установить веб-приложение на iOS",
   "a2hs.step1": "Нажмите эту кнопку внизу экрана",
   "a2hs.step2": "Нажмите эту кнопку в меню",
   "a2hs.step3": "Нажмите эту кнопку в правом верхнем углу",
   "a2hs.addToHome": "На экран «Домой»",
   "a2hs.add": "Добавить",
-
   "aria.close": "Закрыть",
   "aria.closeDetails": "Закрыть сведения",
   "aria.closeSettings": "Закрыть настройки",
@@ -123,6 +115,6 @@
   "aria.dieselPlusNearYou": "Дизель Плюс рядом с вами",
   "aria.marketsInYourCountry": "Рынки в вашей стране",
   "aria.yourCountryMarkets": "Рынки вашей страны",
-
-  "footer.rights": "© 2026 petrolprice.xyz. Все права защищены."
+  "footer.rights": "© 2026 petrolprice.xyz. Все права защищены.",
+  "settings.commaDecimals": "Запятая в десятичных"
 }

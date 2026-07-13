@@ -1296,30 +1296,43 @@ function ppxIntlLocale() {
 }
 
 /**
- * Number locale for a PRICE, chosen by its currency — not by the UI language.
+ * Decimal separator is a user choice, not a locale or currency one.
  *
- * Product rule: only the euro uses a comma decimal separator; every other
- * currency we display uses a dot. So a French speaker sees "MYR 3.37" but
- * "EUR 0,59". (Standard i18n would key this off the reader's locale; this is a
- * deliberate departure.)
+ * Default is a dot ("3.37"). Users who want the continental convention flip
+ * "Use comma decimals" in Settings → Currency, which switches every number to
+ * "3,37" (and grouping to "1.234,56"). Deliberately NOT keyed off the UI
+ * language: a French speaker reading Malaysian prices may well still want dots.
  */
-const PPX_COMMA_DECIMAL_CURRENCIES = { EUR: true };
+const PPX_DECIMALS_KEY = 'ppx:decimals';
 
-function ppxCurrencyNumberLocale(ccy) {
-  const c = String(ccy || '').trim().toUpperCase();
-  /* de-DE gives "1.234,56"; en-US gives "1,234.56". Latin digits pinned. */
-  return PPX_COMMA_DECIMAL_CURRENCIES[c] ? 'de-DE-u-nu-latn' : 'en-US-u-nu-latn';
+function ppxCommaDecimals() {
+  try {
+    return localStorage.getItem(PPX_DECIMALS_KEY) === 'comma';
+  } catch (_) {
+    return false;
+  }
 }
 
-/** Format a price amount using its currency's separator convention. */
-function formatCurrencyNumber(n, ccy, minFractionDigits = 0, maxFractionDigits) {
-  return formatNumberCommas(n, minFractionDigits, maxFractionDigits, ppxCurrencyNumberLocale(ccy));
+function ppxSetCommaDecimals(on) {
+  try {
+    if (on) localStorage.setItem(PPX_DECIMALS_KEY, 'comma');
+    else localStorage.removeItem(PPX_DECIMALS_KEY);
+  } catch (_) {}
+}
+
+/** de-DE → "1.234,56"; en-US → "1,234.56". Latin digits pinned in both. */
+function ppxNumberLocale() {
+  return ppxCommaDecimals() ? 'de-DE-u-nu-latn' : 'en-US-u-nu-latn';
+}
+
+/** Kept for the price call sites; the currency no longer decides the separator. */
+function formatCurrencyNumber(n, _ccy, minFractionDigits = 0, maxFractionDigits) {
+  return formatNumberCommas(n, minFractionDigits, maxFractionDigits);
 }
 
 /**
- * Generic number formatting — dot decimal, comma grouping. Used for percentages,
- * counts and anything that is not a currency amount, so those stay stable across
- * languages. Price paths pass an explicit locale via formatCurrencyNumber().
+ * Every number in the app — prices, deltas, percentages, counts — so the
+ * separator is consistent everywhere and never shifts with the UI language.
  */
 function formatNumberCommas(n, minFractionDigits = 0, maxFractionDigits, localeOverride) {
   try {
@@ -1331,7 +1344,7 @@ function formatNumberCommas(n, minFractionDigits = 0, maxFractionDigits, localeO
     if (min > max) max = min;
     min = Math.min(20, Math.floor(min));
     max = Math.min(20, Math.floor(max));
-    return n.toLocaleString(localeOverride || 'en-US-u-nu-latn', {
+    return n.toLocaleString(localeOverride || ppxNumberLocale(), {
       minimumFractionDigits: min,
       maximumFractionDigits: max,
     });
