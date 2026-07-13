@@ -81,7 +81,7 @@ body.ldg-mistral > header .logo-block {
 }
 
 body.ldg-mistral > header .logo-block-lockup-row {
-  margin-right: clamp(8px, 1.5vw, 16px);
+  margin-inline-end: clamp(8px, 1.5vw, 16px);
 }
 
 /* Primary nav lives inside the Learn more dropdown. The <nav> landmark wrapper
@@ -95,7 +95,7 @@ body.ldg-mistral > header .logo-block-lockup-row {
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .ldg-learn-more {
@@ -549,7 +549,7 @@ html.ldg-js .ldg-hero-title-char.is-in {
   flex-shrink: 0;
   padding: 0 14px;
   height: 100%;
-  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.14);
   color: #fff;
   font-weight: 500;
 }

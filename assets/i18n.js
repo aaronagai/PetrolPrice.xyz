@@ -14,9 +14,29 @@
 
   var STORAGE_KEY = 'ppx:lang';
   var DEFAULT = 'en';
-  /* Arabic ships in phase 2 (needs RTL); keep it out of the picker until then. */
-  var SUPPORTED = ['en', 'es', 'fr', 'ru', 'zh'];
+  var SUPPORTED = ['en', 'es', 'fr', 'ru', 'zh', 'ar'];
   var RTL = { ar: true };
+
+  /* DM Sans / Inter are Latin-only. Pull a script-specific face on demand — never
+     ship all of them to everyone. */
+  var SCRIPT_FONTS = {
+    ar: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap',
+    zh: 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap',
+  };
+
+  function ensureScriptFont(loc) {
+    var href = SCRIPT_FONTS[loc];
+    if (!href) return;
+    var id = 'ppx-font-' + loc;
+    if (document.getElementById(id)) return;
+    try {
+      var link = document.createElement('link');
+      link.id = id;
+      link.rel = 'stylesheet';
+      link.href = href;
+      document.head.appendChild(link);
+    } catch (_) {}
+  }
 
   var _locale = null;
   var _dicts = Object.create(null); /* locale -> {key: string} */
@@ -127,8 +147,12 @@
   function applyDocumentLocale() {
     try {
       var loc = getLocale();
-      document.documentElement.setAttribute('lang', loc);
-      document.documentElement.setAttribute('dir', isRtl(loc) ? 'rtl' : 'ltr');
+      var root = document.documentElement;
+      root.setAttribute('lang', loc);
+      root.setAttribute('dir', isRtl(loc) ? 'rtl' : 'ltr');
+      /* Lets CSS target a script without re-reading lang (e.g. font stacks). */
+      root.setAttribute('data-ppx-lang', loc);
+      ensureScriptFont(loc);
     } catch (_) {}
   }
 

@@ -437,7 +437,7 @@
       transform: rotate(-180deg);
     }
     .search-item-nested{
-      padding-left: 22px;
+      padding-inline-start: 22px;
       font-size: 0.9rem;
     }
     .search-item-dropdown-icon{
@@ -516,7 +516,7 @@
       font-weight: 400;
       font-variant-numeric: tabular-nums;
       color: var(--text-muted);
-      text-align: right;
+      text-align: end;
       max-width: 42%;
     }
     .search-item-suggest .search-suggest-metric .app-dsh-pct{
@@ -643,10 +643,6 @@
       background: transparent;
     }
 
-    /* Light mode: CoinGecko-style list — white canvas, slate chrome, cool gray controls */
-    @media (prefers-color-scheme: light) {
-      .app-home{
-        --text: #0f172a;
     .app-home.app-home--page::-webkit-scrollbar{
       width: 6px;
     }
@@ -678,8 +674,8 @@
         --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
       }
       .app-home .app-home-table-outer{
-        margin-left: var(--ppx-dsh-page-inset);
-        margin-right: var(--ppx-dsh-page-inset);
+        margin-inline-start: var(--ppx-dsh-page-inset);
+        margin-inline-end: var(--ppx-dsh-page-inset);
         border: none;
         background: #ffffff;
         box-shadow: none;
@@ -741,8 +737,8 @@
       justify-content: flex-start;
       gap: 10px;
       padding: var(--ppx-header-top-pad) var(--ppx-dsh-page-inset) 16px;
-      padding-left: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
-      padding-right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
+      padding-inline-start: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
+      padding-inline-end: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
       background: var(--bg);
     }
     .app-home-top .app-topbar-icon-btn{
@@ -788,7 +784,7 @@
     .app-nav-menu-anchor{
       position: relative;
       flex-shrink: 0;
-      margin-left: auto;
+      margin-inline-start: auto;
     }
     .app-home-top.is-nav-open,
     .ppx-compare-top.is-nav-open{
@@ -882,7 +878,7 @@
       font-size: 0.9375rem;
       font-weight: 600;
       line-height: 1.3;
-      text-align: left;
+      text-align: start;
       text-decoration: none;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
@@ -1175,8 +1171,8 @@
       flex-shrink: 0;
       margin-top: 8px;
       padding: 32px var(--ppx-dsh-page-inset) max(24px, env(safe-area-inset-bottom, 0px));
-      padding-left: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
-      padding-right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
+      padding-inline-start: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
+      padding-inline-end: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
       background: var(--bg);
       box-sizing: border-box;
       width: 100%;
@@ -1186,8 +1182,8 @@
       flex-shrink: 0;
       margin-top: 8px;
       padding: 32px var(--ppx-dsh-page-inset) max(24px, env(safe-area-inset-bottom, 0px));
-      padding-left: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
-      padding-right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
+      padding-inline-start: max(var(--ppx-dsh-page-inset), env(safe-area-inset-left, 0px));
+      padding-inline-end: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
       background: var(--ppx-home-canvas, var(--surface, #ffffff));
       box-sizing: border-box;
       width: 100%;
@@ -1268,7 +1264,7 @@
       border-radius: 8px;
       background: transparent;
       color: inherit;
-      text-align: left;
+      text-align: start;
       cursor: pointer;
       font-family: var(--font);
       font-size: var(--ppx-dsh-fs-suggest);
@@ -1289,7 +1285,7 @@
     .app-home-search-suggest-item.is-selected[aria-selected='true'] .app-home-search-suggest-selected-mark,
     .app-home-search-suggest-selected-mark{
       flex-shrink: 0;
-      margin-left: 2px;
+      margin-inline-start: 2px;
       font-size: 0.95em;
       line-height: 1;
       color: color-mix(in srgb, var(--muted) 75%, var(--text));
@@ -1325,7 +1321,7 @@
     }
     .app-home-search-suggest-value{
       flex-shrink: 0;
-      text-align: right;
+      text-align: end;
       font-variant-numeric: tabular-nums;
       font-weight: 500;
       font-size: var(--ppx-dsh-fs-suggest-val);
@@ -1831,7 +1827,7 @@
     }
     @media (min-width: 640px) {
       .app-home-fuel-tabs .app-home-fuel-tabs-actions{
-        margin-left: auto;
+        margin-inline-start: auto;
       }
     }
     .app-home-fuel-tabs .app-home-country-dropdown,
@@ -1858,7 +1854,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: flex-start;
-      text-align: left;
+      text-align: start;
     }
     /* Carousell-style fuel tier tabs: text-only, scrollable. */
     .app-home-fuel-tabs{
@@ -2005,7 +2001,7 @@
       border: 0;
     }
     .app-home-country-tabs-trigger .app-home-country-trigger-icon{
-      margin-right: 0;
+      margin-inline-end: 0;
     }
     .app-home-country-tabs-trigger .app-home-country-trigger-icon svg{
       width: 14px;
@@ -2116,7 +2112,7 @@
       flex-shrink: 0;
       align-items: center;
       justify-content: center;
-      margin-right: 5px;
+      margin-inline-end: 5px;
       color: var(--metric-k);
     }
     .app-home-country-trigger-icon svg{
@@ -2127,7 +2123,7 @@
       height: 18px;
       min-width: 18px;
       min-height: 18px;
-      margin-right: 5px;
+      margin-inline-end: 5px;
       border-radius: 50%;
       overflow: hidden;
       flex-shrink: 0;
@@ -2150,7 +2146,7 @@
     .app-home-country-trigger::after{
       content: '▾';
       flex-shrink: 0;
-      margin-left: 4px;
+      margin-inline-start: 4px;
       font-size: 0.65em;
       opacity: 0.5;
       line-height: 1;
@@ -2186,8 +2182,8 @@
       right: 0;
       width: 100%;
       max-width: none;
-      margin-left: 0;
-      margin-right: 0;
+      margin-inline-start: 0;
+      margin-inline-end: 0;
       z-index: 1;
       display: flex;
       flex-direction: column;
@@ -2413,7 +2409,7 @@
       font-family: var(--font);
       font-size: var(--ppx-dsh-fs-sheet);
       font-weight: 600;
-      text-align: left;
+      text-align: start;
       letter-spacing: 0.01em;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
@@ -2426,7 +2422,7 @@
     .app-home-fuel-option-label{
       flex: 1 1 auto;
       min-width: 0;
-      text-align: left;
+      text-align: start;
     }
     .app-home-fuel-option-checkmark,
     .app-home-fuel-trigger-checkmark{
@@ -2435,7 +2431,7 @@
       flex: 0 0 auto;
     }
     .app-home-fuel-trigger-checkmark{
-      margin-right: 2px;
+      margin-inline-end: 2px;
     }
     .app-home-country-option{
       display: flex;
@@ -2452,7 +2448,7 @@
       font-family: var(--font);
       font-size: var(--ppx-dsh-fs-sheet);
       font-weight: 400;
-      text-align: left;
+      text-align: start;
       letter-spacing: 0.01em;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
@@ -2466,7 +2462,7 @@
     .app-home-country-option-label{
       flex: 1 1 auto;
       min-width: 0;
-      text-align: left;
+      text-align: start;
     }
     .app-home-country-option-flag{
       flex-shrink: 0;
@@ -2636,8 +2632,8 @@
       right: 0;
       width: 100%;
       max-width: none;
-      margin-left: 0;
-      margin-right: 0;
+      margin-inline-start: 0;
+      margin-inline-end: 0;
       border-radius: 20px 20px 0 0;
       /* Slide-in keyframes fight inline pull-down transform — open via one-shot class instead. */
       animation: none;
@@ -2720,12 +2716,12 @@
       overscroll-behavior-y: contain;
       -webkit-overflow-scrolling: touch;
       padding-top: 0;
-      padding-right: max(12px, env(safe-area-inset-right, 0px));
+      padding-inline-end: max(12px, env(safe-area-inset-right, 0px));
       /* --ppx-kb-inset: on-screen keyboard overlap (JS) — keeps the tail of
          the results list scrollable above the keyboard instead of under it. */
       padding-bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + var(--ppx-kb-inset, 0px));
       scroll-padding-bottom: calc(var(--ppx-kb-inset, 0px) + 16px);
-      padding-left: max(12px, env(safe-area-inset-left, 0px));
+      padding-inline-start: max(12px, env(safe-area-inset-left, 0px));
     }
     .app-home-search-filtered-wrap{
       margin-top: 4px;
@@ -2767,8 +2763,8 @@
       }
     }
     .app-country-search-sheet .app-home-bottom-sheet-panel{
-      padding-left: 0;
-      padding-right: 0;
+      padding-inline-start: 0;
+      padding-inline-end: 0;
     }
 
     /* Row-detail pull-up sheet — native in-page price cards. */
@@ -2916,7 +2912,7 @@
        instead of sliding underneath it. Left-aligned text, so short names are
        visually unchanged. */
     .app-home-detail-sheet .app-home-detail-chart-title{
-      padding-right: 136px;
+      padding-inline-end: 136px;
     }
     .app-home-detail-action{
       display: inline-flex;
@@ -3176,8 +3172,8 @@
     .app-home-detail-sheet .hi-row--selectable{
       cursor: pointer;
       margin: 0 -10px;
-      padding-left: 10px;
-      padding-right: 10px;
+      padding-inline-start: 10px;
+      padding-inline-end: 10px;
       border-radius: 8px;
       transition: background-color 140ms ease;
       -webkit-tap-highlight-color: transparent;
@@ -3209,12 +3205,12 @@
       font-weight: 750;
       font-variant-numeric: tabular-nums;
       color: var(--hi-value);
-      text-align: right;
+      text-align: end;
       white-space: nowrap;
     }
     .app-home-detail-sheet .hi-v--alone{
       grid-column: 2;
-      text-align: right;
+      text-align: end;
       justify-self: end;
       min-width: 0;
       max-width: 100%;
@@ -3227,7 +3223,7 @@
       font-variant-numeric: tabular-nums;
       color: var(--hi-delta, var(--muted));
       white-space: nowrap;
-      text-align: right;
+      text-align: end;
       width: max-content;
     }
     .app-home-detail-sheet .app-home-detail-chart-head{
@@ -3258,7 +3254,7 @@
     }
     .app-home-detail-sheet .app-home-detail-chart-sub{
       margin-top: 0;
-      padding-left: 0;
+      padding-inline-start: 0;
       font-size: 0.6875rem;
       font-weight: 450;
       letter-spacing: 0.05em;
@@ -3639,7 +3635,7 @@
       background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 88%, transparent), transparent);
     }
     .app-home-th{
-      text-align: left;
+      text-align: start;
       padding: 6px 3px;
       font-weight: 600;
       font-size: var(--ppx-dsh-fs-th);
@@ -3654,10 +3650,10 @@
     }
     .app-home-th--rank{
       width: 1.65rem;
-      text-align: left;
+      text-align: start;
       font-size: var(--ppx-dsh-fs-th-rank);
-      padding-left: 2px;
-      padding-right: 2px;
+      padding-inline-start: 2px;
+      padding-inline-end: 2px;
       font-variant-numeric: tabular-nums;
     }
     .app-home-th--name{
@@ -3683,13 +3679,13 @@
       -webkit-tap-highlight-color: transparent;
     }
     .app-home-th--sortable.app-home-th--name .app-home-col-head-btn{
-      text-align: left;
+      text-align: start;
     }
     .app-home-th--sortable.app-home-th--price .app-home-col-head-btn{
-      text-align: right;
+      text-align: end;
     }
     .app-home-th--sortable.app-home-th--chg .app-home-col-head-btn{
-      text-align: right;
+      text-align: end;
       display: inline-flex;
       align-items: center;
       justify-content: flex-end;
@@ -3702,7 +3698,7 @@
       font-weight: 700;
     }
     .app-home-th--sortable.app-home-th--name .app-home-col-head-btn::after{
-      margin-left: 3px;
+      margin-inline-start: 3px;
     }
     .app-home-th--sortable[aria-sort="ascending"] .app-home-col-head-btn::after,
     .app-home-th--sortable[aria-sort="descending"] .app-home-col-head-btn::after{
@@ -3730,15 +3726,15 @@
       border-radius: 4px;
     }
     .app-home-th--price{
-      text-align: right;
+      text-align: end;
       width: 24%;
       font-variant-numeric: tabular-nums;
     }
     .app-home-th--chg{
-      text-align: right;
+      text-align: end;
       min-width: 0;
       width: 30%;
-      padding-right: 6px;
+      padding-inline-end: 6px;
       font-variant-numeric: tabular-nums;
     }
     .app-home-th--chg.app-home-th--period .app-home-period-head{
@@ -3746,7 +3742,7 @@
       justify-content: flex-end;
     }
     .app-home-th--chg.app-home-th--period .app-home-period-dropdown{
-      margin-left: auto;
+      margin-inline-start: auto;
     }
     .app-home-table tbody{
       position: relative;
@@ -3869,7 +3865,7 @@
       font-family: var(--font);
       font-size: var(--ppx-dsh-fs-sheet);
       font-weight: 600;
-      text-align: left;
+      text-align: start;
       letter-spacing: 0.02em;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
@@ -3889,7 +3885,7 @@
       font-variant-numeric: tabular-nums;
     }
     .app-home-td--rank{
-      text-align: left;
+      text-align: start;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
       font-size: var(--ppx-dsh-fs-rank);
@@ -4003,7 +3999,7 @@
       height: 15px;
       flex: 0 0 auto;
       display: block;
-      margin-left: 3px;
+      margin-inline-start: 3px;
       object-fit: contain;
     }
     .app-home-region-place-row .app-home-fuel-checkmark{
@@ -4022,22 +4018,22 @@
       line-height: 1.15;
     }
     .app-home-td--price{
-      text-align: right;
+      text-align: end;
       font-variant-numeric: tabular-nums;
       font-weight: 500;
       white-space: nowrap;
       min-width: 3.5rem;
     }
     .app-home-td--chg{
-      text-align: right;
-      padding-right: 6px;
+      text-align: end;
+      padding-inline-end: 6px;
     }
 
     /* Freshness meta next to prices (e.g. "3d", "today").
        Per DESIGN.md: muted, small meta text, data-first. No decorative dot. */
     .ppx-freshness {
       font-size: 0.68em;
-      margin-left: 4px;
+      margin-inline-start: 4px;
       color: var(--muted);
       font-weight: 400;
       white-space: nowrap;
@@ -4070,7 +4066,7 @@
       flex: 0 0 auto;
       width: 14px;
       height: 14px;
-      margin-left: 3px;
+      margin-inline-start: 3px;
       padding: 0;
       border: none;
       background: none;
@@ -4083,7 +4079,7 @@
     .ppx-subsidized-badge--compact {
       width: 12px;
       height: 12px;
-      margin-left: 2px;
+      margin-inline-start: 2px;
     }
     .ppx-subsidized-badge__surface {
       position: absolute;
@@ -4167,7 +4163,7 @@
       }
     }
     .app-home-region-place-row .ppx-subsidized-badge {
-      margin-left: 2px;
+      margin-inline-start: 2px;
     }
 
     /* High craft price display: value bold/tabular, meta small muted for age/subsidized context */
@@ -4184,7 +4180,7 @@
     .app-home-td--chg .app-dsh-pct{
       display: block;
       width: 100%;
-      text-align: right;
+      text-align: end;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
@@ -4355,7 +4351,7 @@
       }
       .ppx-freshness {
         display: block;
-        margin-left: 0;
+        margin-inline-start: 0;
         font-size: 0.6em;
         margin-top: 1px;
       }
@@ -4429,7 +4425,7 @@
       }
       .app-home-th--chg{
         width: auto;
-        padding-right: 4px;
+        padding-inline-end: 4px;
       }
       .app-home-td{
         padding: 9px 3px;
@@ -4487,7 +4483,7 @@
     }
     .app-settings-sheet-header .app-settings-sheet-title{
       padding: 0;
-      text-align: left;
+      text-align: start;
     }
     .app-settings-close{
       flex-shrink: 0;
@@ -4602,3 +4598,83 @@
       outline: 2px solid var(--orange);
       outline-offset: 3px;
     }
+
+/* ---------------------------------------------------------------------------
+   RTL (Arabic)
+   Logical properties handle padding/margin/text-align automatically. What is
+   left is absolutely-positioned chrome, which is anchored to a physical edge
+   and must be flipped by hand. Symmetric rules (left:0; right:0) and the
+   JS-driven sliding indicators are deliberately NOT touched.
+--------------------------------------------------------------------------- */
+
+[dir='rtl'] .app-home-scroll-top {
+  right: auto;
+  left: max(12px, env(safe-area-inset-left, 0px));
+}
+@media (min-width: 640px) {
+  [dir='rtl'] .app-home-scroll-top {
+    right: auto;
+    left: max(20px, env(safe-area-inset-left, 0px));
+  }
+}
+
+[dir='rtl'] .app-home-country-tabs-trigger--filtered::before {
+  right: auto;
+  left: 8px;
+}
+[dir='rtl'] .app-home-fuel-tabs--multi::after {
+  right: auto;
+  left: 76px;
+}
+/* Selected-option checkmarks sit on the trailing edge. */
+[dir='rtl'] .app-home-fuel-option[aria-selected='true']::after,
+[dir='rtl'] .app-home-country-option[aria-selected='true']::after {
+  right: auto;
+  left: 16px;
+}
+/* Detail sheet: close + pin/share cluster move to the opposite corner. */
+[dir='rtl'] .app-home-detail-sheet .app-home-detail-sheet-close {
+  right: auto;
+  left: 12px;
+}
+[dir='rtl'] .app-home-detail-sheet .app-home-detail-actions {
+  right: auto;
+  left: 58px;
+}
+/* The title reserves room for that cluster — reserve it on the other side. */
+[dir='rtl'] .app-home-detail-sheet .app-home-detail-chart-title {
+  padding-inline-start: 0;
+  padding-inline-end: 136px;
+}
+
+/* Prices, currency codes and percentages are Latin/numeric. Inside RTL text the
+   bidi algorithm reorders them ("MYR 1.99/L" -> "L/1.99 MYR"), so isolate them. */
+.ppx-price-val,
+.app-home-td--price,
+.app-home-td--rank,
+.app-home-td--chg,
+.app-home-near-you-price,
+.app-home-near-you-pct,
+.app-home-detail-chart-price,
+.app-home-detail-chart-delta,
+.hi-v,
+.hi-delta {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Charts stay LTR in every locale — time flows left→right on a time series. */
+[dir='rtl'] .chart-wrap,
+[dir='rtl'] #app-home-detail-chart {
+  direction: ltr;
+}
+
+/* Arabic needs a face that actually has the glyphs. */
+[data-ppx-lang='ar'] body,
+[data-ppx-lang='ar'] .app-home {
+  font-family: 'Noto Sans Arabic', 'DM Sans', system-ui, sans-serif;
+}
+[data-ppx-lang='zh'] body,
+[data-ppx-lang='zh'] .app-home {
+  font-family: 'Noto Sans SC', 'DM Sans', system-ui, sans-serif;
+}

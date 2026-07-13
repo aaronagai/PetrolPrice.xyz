@@ -4428,7 +4428,7 @@ function homeDetailUpdateChart(payload) {
               return formatPriceChartYTick(v, {
                 usdMode: !!usdInfo.usdMode,
                 countryId: countryId != null ? +countryId : null,
-                isoCurrency: usdInfo && usdInfo.usdMode ? 'USD' : (usdInfo && usdInfo.ccy ? usdInfo.ccy : null),
+                isoCurrency: usdInfo && usdInfo.ccy ? usdInfo.ccy : null,
               });
             }
             return v;
@@ -4495,7 +4495,7 @@ function homeDetailUpdateChart(payload) {
                 return formatPriceChartYTick(v, {
                   usdMode: !!usdInfo.usdMode,
                   countryId: countryId != null ? +countryId : null,
-                  isoCurrency: usdInfo && usdInfo.usdMode ? 'USD' : (usdInfo && usdInfo.ccy ? usdInfo.ccy : null),
+                  isoCurrency: usdInfo && usdInfo.ccy ? usdInfo.ccy : null,
                 });
               }
               return v;
@@ -4657,7 +4657,9 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
   const wCur = wDelta && wDelta.curRow ? wDelta.curRow : rSel;
   const wPrev = wDelta && wDelta.prevRow ? wDelta.prevRow : null;
   const regionLabel = homeDetailTitleCaseSubtitleRegion(String(spec.title || parts.region || 'National').trim());
-  const ccyLabel = usdInfo && usdInfo.usdMode ? 'USD' : (displaySpec && displaySpec.sym ? displaySpec.sym : (usdInfo && usdInfo.ccy ? usdInfo.ccy : ''));
+  const ccyLabel = usdInfo && usdInfo.usdMode
+    ? usdInfo.ccy
+    : (displaySpec && displaySpec.sym ? displaySpec.sym : (usdInfo && usdInfo.ccy ? usdInfo.ccy : ''));
   if (chartTitleEl) chartTitleEl.textContent = parts.country || spec.countryName || '—';
   if (chartSubEl) {
     const chunks = [regionLabel, fuelLabel ? fuelLabel : null, ccyLabel ? ccyLabel : null].filter(Boolean);
@@ -7870,8 +7872,14 @@ function ensureHomeCarouselDefaultScroll() {
   const firstSlide = first ? document.getElementById(first.cardId) : null;
   if (!carousel || !firstSlide || firstSlide.hidden) return;
   try {
-    carousel.scrollLeft = 0;
-  } catch (_) {}
+    /* scrollLeft = 0 is the LEFT edge, which in RTL is the *end* of the strip —
+       it would open the carousel on the last card. Overshoot instead: the
+       browser clamps to the inline-start in both RTL scroll models. */
+    const rtl = getComputedStyle(carousel).direction === 'rtl';
+    carousel.scrollLeft = rtl ? carousel.scrollWidth : 0;
+  } catch (_) {
+    try { carousel.scrollLeft = 0; } catch (__) {}
+  }
   _homeCarouselDefaultScrollDone = true;
 }
 function buildHomeNearYouTableRows() {
