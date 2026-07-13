@@ -15,7 +15,18 @@
   var STORAGE_KEY = 'ppx:lang';
   var DEFAULT = 'en';
   var SUPPORTED = ['en', 'es', 'fr', 'ru', 'zh', 'ar'];
-  var RTL = { ar: true };
+
+  /**
+   * Product decision: Arabic ships TRANSLATED but NOT MIRRORED — the layout
+   * stays left-to-right. Arabic glyphs still shape and run right-to-left within
+   * each line (that is intrinsic to the script), but blocks, columns and
+   * controls keep their LTR positions.
+   *
+   * To turn true RTL back on, set `{ ar: true }` here — nothing else is needed:
+   * the [dir='rtl'] overrides in app.css and the logical properties are already
+   * in place and simply lie dormant.
+   */
+  var RTL = {};
 
   /* DM Sans / Inter are Latin-only. Pull a script-specific face on demand — never
      ship all of them to everyone. */
