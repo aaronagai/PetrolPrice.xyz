@@ -61,20 +61,25 @@
   </script>
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <script>
-    /* Non-prod favicon: monochrome mark on localhost and staging so tabs
-       are never mistaken for the live orange-icon production site. */
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
     (function () {
       try {
         var h = window.location.hostname;
         var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
         if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
-        var link = document.querySelector('link[rel="icon"]');
-        if (link) link.href = '/assets/favicon-mono-64.png';
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
       } catch (_) {}
     })();
   </script>
-  <link rel="manifest" href="manifest.webmanifest" />
   <title>Live petrol and diesel prices in 196 markets | PetrolPrice</title>
   <meta name="description" content="Live petrol and diesel prices for 196 markets worldwide, updated daily from official government and open data sources. Filter by market, fuel type, and sort by price or monthly change." />
   <link rel="canonical" href="https://app.petrolprice.xyz/" />
