@@ -4709,12 +4709,15 @@
       color: var(--text);
     }
 
-    /* My Car on the country card: text tabs → model · plate → two cost columns.
+    /* My Car on the country card: bordered card (tabs → model · plate → costs).
        Selected tab is bright --text (white in dark); inactive is muted — not orange. */
     .app-home-detail-mycar{
       margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid var(--hairline, var(--line));
+      padding: 14px 16px 16px;
+      border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+      border-radius: 20px;
+      background: var(--surface);
+      box-sizing: border-box;
     }
     .app-home-detail-mycar[hidden]{
       display: none;
