@@ -1911,6 +1911,34 @@
     .app-home-fuel-tabs-scroll::-webkit-scrollbar{
       display: none;
     }
+    /* The strip is narrow on phones (the search/country/sort actions share the
+       row), so the trailing tab used to be sliced mid-glyph and read as a
+       rendering bug. Fade whichever edge has more tabs behind it — JS toggles
+       these classes from the scroll position. */
+    .app-home-fuel-tabs-scroll.is-overflow-end{
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+      mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+    }
+    .app-home-fuel-tabs-scroll.is-overflow-start{
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px);
+      mask-image: linear-gradient(to right, transparent 0, #000 28px);
+    }
+    .app-home-fuel-tabs-scroll.is-overflow-start.is-overflow-end{
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 28px,
+        #000 calc(100% - 28px),
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 28px,
+        #000 calc(100% - 28px),
+        transparent 100%
+      );
+    }
     .app-home-fuel-tab{
       flex: 0 0 auto;
       scroll-snap-align: start;
@@ -3042,6 +3070,15 @@
         var(--sheet-scroll-pad-left);
       scrollbar-width: thin;
       scrollbar-color: var(--scroll-thumb) transparent;
+    }
+    /* Scroll-driven top fade: the pin/share/close cluster floats over the top
+       of the scroll area, so scrolled content dissolves before sliding under
+       it. --sheet-top-fade stays 0 at rest (JS grows it with scrollTop), so
+       the resting layout is untouched. */
+    .app-home-detail-sheet .app-home-detail-scroll{
+      --sheet-top-fade: 0px;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--sheet-top-fade));
+      mask-image: linear-gradient(to bottom, transparent 0, #000 var(--sheet-top-fade));
     }
     .app-home-detail-sheet .app-home-detail-scroll::-webkit-scrollbar{
       width: 5px;
@@ -5049,6 +5086,7 @@
       padding-bottom: max(20px, env(safe-area-inset-bottom));
     }
     .app-vsheet-head{
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -5087,11 +5125,31 @@
       outline-offset: 2px;
       border-radius: 8px;
     }
+    /* The panel is capped at min(72vh, 560px); the form is taller than that on
+       short viewports, so the body scrolls rather than clipping its tail (the
+       delete button used to be unreachable). */
     .app-vsheet-body{
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
       padding: 8px 20px 4px;
       display: flex;
       flex-direction: column;
       gap: 26px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+    .app-vsheet-body::-webkit-scrollbar{
+      width: 5px;
+    }
+    .app-vsheet-body::-webkit-scrollbar-thumb{
+      background: var(--scroll-thumb);
+      border-radius: 999px;
+    }
+    .app-vsheet-body::-webkit-scrollbar-track{
+      background: transparent;
     }
 
     .app-vfield{

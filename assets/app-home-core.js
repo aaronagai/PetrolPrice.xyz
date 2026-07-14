@@ -5687,6 +5687,22 @@ function wireAppHomeDetailSheet() {
   const forecastToggleBtn = document.getElementById('app-home-detail-forecast-toggle');
   const forecastNoteEl = document.getElementById('app-home-detail-forecast-note');
   const panel = sheet.querySelector('.app-home-detail-sheet-panel');
+  if (scrollEl) {
+    // Drives the top fade mask (--sheet-top-fade in app.css) so scrolled
+    // content dissolves before it slides under the pinned pin/share/close
+    // cluster instead of colliding with it.
+    let lastFade = -1;
+    scrollEl.addEventListener(
+      'scroll',
+      function () {
+        const fade = Math.min(Math.round(scrollEl.scrollTop || 0), 56);
+        if (fade === lastFade) return;
+        lastFade = fade;
+        scrollEl.style.setProperty('--sheet-top-fade', fade + 'px');
+      },
+      { passive: true }
+    );
+  }
   if (forecastToggleBtn) {
     forecastToggleBtn.addEventListener('click', function (ev) {
       ev.preventDefault();
@@ -5921,6 +5937,12 @@ function homeOpenDetailSheet(item) {
   if (panel) homeDetailSetSnap(2, panel, sheet, { instant: true });
   sheet.hidden = false;
   sheet.setAttribute('aria-hidden', 'false');
+  // Every market opens at the top — don't inherit the previous sheet's scroll.
+  const detailScrollEl = document.getElementById('app-home-detail-scroll');
+  if (detailScrollEl) {
+    detailScrollEl.scrollTop = 0;
+    detailScrollEl.style.setProperty('--sheet-top-fade', '0px');
+  }
   // Sheet just became visible: place the range-tabs pill without a tween.
   try {
     const pillEl = sheet.querySelector('.app-home-detail-chart-tabs-pill');
@@ -7048,6 +7070,17 @@ function wireAppHomeFuelSelect() {
   const tabs = wrap ? wrap.querySelectorAll('.app-home-fuel-tab') : [];
   if (!wrap || !sheet || !backdrop || !menu || !tabScroll || !tabs.length || _homeFuelBound) return;
   _homeFuelBound = true;
+  homeSyncFuelTabsOverflow(tabScroll);
+  tabScroll.addEventListener('scroll', function () { homeSyncFuelTabsOverflow(tabScroll); }, {
+    passive: true,
+  });
+  if (typeof ResizeObserver === 'function') {
+    try {
+      new ResizeObserver(function () { homeSyncFuelTabsOverflow(tabScroll); }).observe(tabScroll);
+    } catch (_) {}
+  } else {
+    window.addEventListener('resize', function () { homeSyncFuelTabsOverflow(tabScroll); });
+  }
   homeDecorateFuelFilterOptions(menu);
   wrap.setAttribute('aria-haspopup', 'dialog');
   wrap.setAttribute('aria-controls', 'app-home-fuel-sheet');
@@ -8467,21 +8500,28 @@ function homeHighlightNearYouTitle(preset) {
   return `${label} Near You`;
 }
 
+/* Park the strip on its first slide.
+   scrollLeft = 0 is the LEFT edge, which in RTL is the *end* of the strip — it
+   would open the carousel on the last card. Overshoot instead: the browser
+   clamps to the inline-start in both RTL scroll models. */
+function homeCarouselScrollToStart() {
+  const carousel = document.getElementById('app-home-cards-carousel');
+  if (!carousel) return;
+  try {
+    const rtl = getComputedStyle(carousel).direction === 'rtl';
+    carousel.scrollLeft = rtl ? carousel.scrollWidth : 0;
+  } catch (_) {
+    try { carousel.scrollLeft = 0; } catch (__) {}
+  }
+}
+
 function ensureHomeCarouselDefaultScroll() {
   if (_homeCarouselDefaultScrollDone) return;
   const carousel = document.getElementById('app-home-cards-carousel');
   const first = HOME_HIGHLIGHT_NEAR_YOU_SLIDES[0];
   const firstSlide = first ? document.getElementById(first.cardId) : null;
   if (!carousel || !firstSlide || firstSlide.hidden) return;
-  try {
-    /* scrollLeft = 0 is the LEFT edge, which in RTL is the *end* of the strip —
-       it would open the carousel on the last card. Overshoot instead: the
-       browser clamps to the inline-start in both RTL scroll models. */
-    const rtl = getComputedStyle(carousel).direction === 'rtl';
-    carousel.scrollLeft = rtl ? carousel.scrollWidth : 0;
-  } catch (_) {
-    try { carousel.scrollLeft = 0; } catch (__) {}
-  }
+  homeCarouselScrollToStart();
   _homeCarouselDefaultScrollDone = true;
 }
 function buildHomeNearYouTableRows() {
@@ -8779,6 +8819,7 @@ function renderHomePinnedSlide() {
   const listEl = document.getElementById('app-home-card-pinned-list');
   if (!card || !listEl) return;
 
+  const wasHidden = card.hidden;
   const keys = homePinnedGet();
   if (!keys.length || !_homeDataCache) {
     card.hidden = true;
@@ -8812,6 +8853,11 @@ function renderHomePinnedSlide() {
     }),
   );
   ensureHomeCarouselDefaultScroll();
+  /* Pinned is the first slide. Revealing it grows the strip at the inline start,
+     and scroll-snap re-snaps to whatever was snapped before (Entry Near You) —
+     leaving Pinned chopped off at the left edge. Send the strip back to the
+     start once layout has settled. */
+  if (wasHidden) requestAnimationFrame(homeCarouselScrollToStart);
 }
 
 /* ---------------------------------------------------------------------------
@@ -10161,12 +10207,34 @@ function wireAppHomeScrollTopBtn() {
     return dash || doc;
   }
 
+  /* The button is fixed over the right-hand price column, so it can't simply
+     live on top of the table: it shows only while the user is scrolling *up*
+     (the gesture that means "take me back"), and stays out of the way while
+     they read down. It also ducks near the end of the page so it never sits on
+     the footer links. */
+  let lastY = null;
+  let shown = false;
+  const DIR_THRESHOLD = 6; /* ignore sub-pixel/rubber-band jitter */
+  const FOOTER_GAP = 160;
+
   function sync() {
     const scroller = resolveScroller();
     const y = (scroller && scroller.scrollTop) || 0;
-    const show = y > 120;
-    btn.classList.toggle('is-visible', show);
-    btn.hidden = !show;
+    const max = scroller ? scroller.scrollHeight - scroller.clientHeight : 0;
+    const nearBottom = max > 0 && max - y < FOOTER_GAP;
+    const delta = lastY == null ? 0 : y - lastY;
+
+    if (y <= 120 || nearBottom) {
+      shown = false;
+    } else if (delta < -DIR_THRESHOLD) {
+      shown = true;
+    } else if (delta > DIR_THRESHOLD) {
+      shown = false;
+    }
+    if (lastY == null || Math.abs(delta) > DIR_THRESHOLD) lastY = y;
+
+    btn.classList.toggle('is-visible', shown);
+    btn.hidden = !shown;
   }
 
   if (dash) dash.addEventListener('scroll', sync, { passive: true });
@@ -11441,6 +11509,17 @@ function homeDecorateFuelFilterOptions(menu) {
   });
 }
 
+/** Fade the tab strip's edges while there are tabs scrolled out of view. */
+function homeSyncFuelTabsOverflow(scrollEl) {
+  if (!scrollEl) return;
+  const max = scrollEl.scrollWidth - scrollEl.clientWidth;
+  /* RTL scrollLeft is negative in the standards model; the distance from each
+     edge is what matters, not the sign. */
+  const left = Math.abs(scrollEl.scrollLeft);
+  scrollEl.classList.toggle('is-overflow-start', max > 1 && left > 1);
+  scrollEl.classList.toggle('is-overflow-end', max > 1 && left < max - 1);
+}
+
 function homePositionFuelTabIndicator(scrollEl, animate) {
   if (!scrollEl) return;
   const indicator = scrollEl.querySelector('.app-home-fuel-tabs-indicator');
@@ -11492,6 +11571,7 @@ function homeSyncFuelTabsUi(presets) {
     );
   }
   homePositionFuelTabIndicator(scrollEl, true);
+  homeSyncFuelTabsOverflow(scrollEl);
   if (singleKey && scrollEl) {
     const activeTab = scrollEl.querySelector('.app-home-fuel-tab[aria-selected="true"]');
     if (activeTab && typeof activeTab.scrollIntoView === 'function') {

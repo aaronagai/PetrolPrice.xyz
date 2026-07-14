@@ -650,7 +650,7 @@ function initAppSettingsSheet(opts) {
     return field;
   }
 
-  function buildVehicleSheet(car, index) {
+  function buildVehicleSheet(car, index, isNew) {
     vBody.textContent = '';
 
     vBody.appendChild(
@@ -675,6 +675,8 @@ function initAppSettingsSheet(opts) {
     vBody.appendChild(sheetSlider('garage.tank', 'Tank capacity', TANK_RANGE, car.tank, 'tank'));
     vBody.appendChild(sheetSlider('garage.consumption', 'Fuel consumption', USE_RANGE, car.consumption, 'consumption'));
 
+    /* Nothing to delete until the vehicle has been saved once. */
+    if (isNew) return;
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'app-vdelete';
@@ -710,7 +712,16 @@ function initAppSettingsSheet(opts) {
       consumption: car.consumption,
     };
 
-    buildVehicleSheet(car, idx >= 0 ? idx : list.length);
+    const isNew = idx < 0;
+    buildVehicleSheet(car, isNew ? list.length : idx, isNew);
+    /* Title tracks the mode: a brand-new vehicle is being added, not edited. */
+    const vTitle = document.getElementById('app-vsheet-title');
+    if (vTitle) {
+      const titleKey = isNew ? 'garage.addVehicle' : 'garage.editVehicle';
+      const titleText = T(titleKey);
+      vTitle.setAttribute('data-i18n', titleKey);
+      vTitle.textContent = titleText === titleKey ? (isNew ? 'Add Vehicle' : 'Edit Vehicle') : titleText;
+    }
     /* Baseline after sliders paint — they may coerce null consumption to the
        default thumb position, and dirty must compare against what the UI shows. */
     vBaseline = {
