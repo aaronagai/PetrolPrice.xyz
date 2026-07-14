@@ -147,5 +147,16 @@
   "settings.unitAuto": "按市场惯例",
   "settings.unitLitres": "升",
   "settings.unitGallons": "美制加仑",
-  "settings.unitsHint": "“按市场惯例”按各国公布价格的方式显示：美国按加仑，其他国家按升。"
+  "settings.unitsHint": "“按市场惯例”按各国公布价格的方式显示：美国按加仑，其他国家按升。",
+  "settings.myGarage": "我的车库",
+  "garage.addVehicle": "添加车辆",
+  "garage.editVehicle": "编辑车辆",
+  "garage.name": "名称",
+  "garage.tank": "油箱容量",
+  "garage.consumption": "油耗",
+  "garage.delete": "删除车辆",
+  "garage.done": "完成",
+  "garage.active": "使用中",
+  "garage.empty": "还没有车辆。添加一辆，即可查看在各个市场加满一箱油的花费。",
+  "garage.nVehicles": "{n} 辆车"
 }

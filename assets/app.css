@@ -2249,7 +2249,8 @@
     }
     .app-home-fuel-sheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging),
     .app-home-period-sheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging),
-    .app-settings-sheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging){
+    .app-settings-sheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging),
+    .app-vsheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging){
       transform: translateY(0);
       opacity: 1;
       will-change: transform, opacity;
@@ -2259,12 +2260,14 @@
     }
     .app-home-fuel-sheet.is-closing,
     .app-home-period-sheet.is-closing,
-    .app-settings-sheet.is-closing{
+    .app-settings-sheet.is-closing,
+    .app-vsheet.is-closing{
       pointer-events: none;
     }
     .app-home-fuel-sheet.is-closing .app-home-bottom-sheet-panel,
     .app-home-period-sheet.is-closing .app-home-bottom-sheet-panel,
-    .app-settings-sheet.is-closing .app-home-bottom-sheet-panel{
+    .app-settings-sheet.is-closing .app-home-bottom-sheet-panel,
+    .app-vsheet.is-closing .app-home-bottom-sheet-panel{
       animation: none;
       transform: translateY(24px);
       opacity: 0;
@@ -2275,7 +2278,8 @@
       .app-settings-sheet .app-home-bottom-sheet-backdrop,
       .app-home-fuel-sheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging),
       .app-home-period-sheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging),
-      .app-settings-sheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging){
+      .app-settings-sheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging),
+      .app-vsheet .app-home-bottom-sheet-panel:not(.is-sheet-dragging){
         transition: none;
       }
       .app-home-fuel-sheet.is-closing .app-home-bottom-sheet-panel,
@@ -4746,80 +4750,267 @@
       outline-offset: 2px;
     }
 
-    /* My cars editor: one block per car. */
-    .app-settings-car{
-      padding: 12px 0;
-      border-bottom: 1px solid var(--hairline, var(--line));
+    /* -----------------------------------------------------------------------
+       My Garage
+       Deliberate deviation from the 12px/16px card scale in DESIGN.md: this
+       surface is consumer-facing and was approved for a softer, larger,
+       Wallet/Flighty-style treatment (radius 20–24px, generous whitespace,
+       elevation instead of borders). Logged in the DESIGN.md decisions table.
+    ----------------------------------------------------------------------- */
+    .app-garage{
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
     }
-    .app-settings-car-head{
+    .app-garage-empty{
+      margin: 6px 2px 2px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    /* Vehicle card — tap to edit. */
+    .app-vcard{
+      appearance: none;
+      display: block;
+      width: 100%;
+      text-align: start;
+      padding: 18px 18px 16px;
+      border: 0;
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.05),
+        0 6px 18px -8px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      font: inherit;
+      color: var(--text);
+      transition: transform 180ms cubic-bezier(.32,.72,0,1), box-shadow 180ms ease;
+    }
+    .app-vcard:active{
+      transform: scale(0.982);
+    }
+    .app-vcard:focus-visible{
+      outline: 2px solid var(--orange);
+      outline-offset: 3px;
+    }
+    .app-vcard.is-active{
+      box-shadow:
+        0 0 0 1.5px var(--orange),
+        0 6px 18px -8px rgba(255, 106, 0, 0.3);
+    }
+    .app-vcard-top{
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .app-settings-car-name{
+    .app-vcard-name{
       flex: 1 1 auto;
       min-width: 0;
-      font-weight: 600;
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .app-settings-car-remove{
+    .app-vcard-active{
       flex: 0 0 auto;
-      appearance: none;
-      border: 1px solid var(--line);
-      background: transparent;
+      font-size: 0.6875rem;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--orange);
+    }
+    .app-vcard-chev{
+      flex: 0 0 auto;
       color: var(--muted);
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+      opacity: 0.7;
+    }
+    .app-vcard-stats{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin-top: 12px;
+    }
+    .app-vcard-stat{
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       font-size: 0.875rem;
-      line-height: 1;
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .app-vcard-stat svg{
+      flex: 0 0 auto;
+      opacity: 0.75;
+    }
+
+    /* Add Vehicle — the one prominent action on the page. */
+    .app-garage-add{
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 18px;
+      padding: 15px 16px;
+      border: 0;
+      border-radius: 18px;
+      background: var(--orange);
+      color: #fff;
+      font: inherit;
+      font-size: 0.9375rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 6px 18px -8px rgba(255, 106, 0, 0.55);
+      transition: transform 180ms cubic-bezier(.32,.72,0,1), filter 180ms ease;
+    }
+    .app-garage-add:active{
+      transform: scale(0.985);
+      filter: brightness(0.95);
+    }
+    .app-garage-add[hidden]{
+      display: none;
+    }
+    .app-garage-add:focus-visible{
+      outline: 2px solid var(--orange);
+      outline-offset: 3px;
+    }
+
+    /* Dark mode: shadows read as mud on near-black. Elevate with a lifted
+       surface + a hairline top edge instead (Linear/Arc approach). */
+    html[data-theme="dark"] .app-vcard{
+      background: rgba(255, 255, 255, 0.045);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    html[data-theme="dark"] .app-vcard.is-active{
+      background: rgba(255, 106, 0, 0.07);
+      box-shadow: 0 0 0 1.5px var(--orange), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    html[data-theme="dark"] .app-vinput{
+      background: rgba(255, 255, 255, 0.06);
+    }
+    @media (prefers-color-scheme: dark){
+      html:not([data-theme="light"]) .app-vcard{
+        background: rgba(255, 255, 255, 0.045);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      }
+      html:not([data-theme="light"]) .app-vcard.is-active{
+        background: rgba(255, 106, 0, 0.07);
+        box-shadow: 0 0 0 1.5px var(--orange), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      }
+      html:not([data-theme="light"]) .app-vinput{
+        background: rgba(255, 255, 255, 0.06);
+      }
+    }
+
+    /* ---- Vehicle edit sheet ---- */
+    .app-vsheet{
+      /* Shared .app-home-bottom-sheet base is z-index 200 (the settings sheet
+         sits there); the top bar is 220. 210 stacks this above settings without
+         covering the chrome. */
+      z-index: 210;
+    }
+    .app-vsheet-panel{
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
+    }
+    .app-vsheet-head{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 20px 6px;
+    }
+    .app-vsheet-title{
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .app-vsheet-done{
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 8px 2px;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 650;
+      color: var(--orange);
       cursor: pointer;
     }
-    .app-settings-car-remove:hover{
-      color: var(--text);
-      background: var(--menu-hover);
+    .app-vsheet-done:focus-visible{
+      outline: 2px solid var(--orange);
+      outline-offset: 2px;
+      border-radius: 8px;
     }
-    .app-settings-car-fields{
+    .app-vsheet-body{
+      padding: 8px 20px 4px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      margin-top: 14px;
+      gap: 26px;
     }
-    .app-settings-car-field{
+
+    .app-vfield{
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      min-width: 0;
+      gap: 10px;
     }
-    .app-settings-car-field-head{
+    .app-vfield-head{
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
-    .app-settings-car-field-label{
-      font-size: 0.75rem;
+    .app-vfield-label{
+      font-size: 0.8125rem;
+      font-weight: 550;
       color: var(--muted);
     }
-    .app-settings-car-field-value{
-      font-size: 0.8125rem;
-      font-weight: 650;
+    .app-vfield-value{
+      font-size: 1.0625rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       color: var(--text);
       font-variant-numeric: tabular-nums;
     }
+    .app-vinput{
+      width: 100%;
+      padding: 14px 16px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--menu-hover);
+      color: var(--text);
+      font: inherit;
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+    .app-vinput::placeholder{
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .app-vinput:focus-visible{
+      outline: 2px solid var(--orange);
+      outline-offset: 1px;
+    }
 
-    /* Range slider. Track fill uses --fill, set from JS (WebKit has no
-       ::-moz-range-progress equivalent). */
-    .app-settings-car-slider{
+    /* Slider — thicker track, larger thumb: finger-first. */
+    .app-vslider{
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 22px;
+      height: 28px;
       margin: 0;
       background: transparent;
       cursor: pointer;
     }
-    .app-settings-car-slider::-webkit-slider-runnable-track{
-      height: 4px;
+    .app-vslider::-webkit-slider-runnable-track{
+      height: 6px;
       border-radius: 999px;
       background: linear-gradient(
         to right,
@@ -4829,93 +5020,66 @@
         var(--line) 100%
       );
     }
-    .app-settings-car-slider::-webkit-slider-thumb{
+    .app-vslider::-webkit-slider-thumb{
       -webkit-appearance: none;
       appearance: none;
-      width: 20px;
-      height: 20px;
-      margin-top: -8px;
+      width: 26px;
+      height: 26px;
+      margin-top: -10px;
       border: 0;
       border-radius: 50%;
-      background: var(--orange);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22), 0 3px 10px -2px rgba(0, 0, 0, 0.22);
     }
-    .app-settings-car-slider::-moz-range-track{
-      height: 4px;
+    .app-vslider::-moz-range-track{
+      height: 6px;
       border-radius: 999px;
       background: var(--line);
     }
-    .app-settings-car-slider::-moz-range-progress{
-      height: 4px;
+    .app-vslider::-moz-range-progress{
+      height: 6px;
       border-radius: 999px;
       background: var(--orange);
     }
-    .app-settings-car-slider::-moz-range-thumb{
-      width: 20px;
-      height: 20px;
+    .app-vslider::-moz-range-thumb{
+      width: 26px;
+      height: 26px;
       border: 0;
       border-radius: 50%;
-      background: var(--orange);
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
     }
-    .app-settings-car-slider:focus-visible{
+    .app-vslider:focus-visible{
       outline: 2px solid var(--orange);
-      outline-offset: 4px;
+      outline-offset: 6px;
       border-radius: 999px;
     }
-    .app-settings-car-foot{
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 10px;
-    }
-    .app-settings-car-save{
+
+    .app-vdelete{
       appearance: none;
+      width: 100%;
+      margin-top: 2px;
+      padding: 15px 16px;
       border: 0;
-      border-radius: 8px;
-      background: var(--orange);
-      color: #fff;
+      border-radius: 16px;
+      background: color-mix(in srgb, #dc2626 10%, transparent);
+      color: #dc2626;
       font: inherit;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      line-height: 1;
-      padding: 9px 16px;
+      font-size: 0.9375rem;
+      font-weight: 650;
       cursor: pointer;
-      transition: opacity 140ms ease, background 140ms ease;
     }
-    .app-settings-car-save:disabled{
-      cursor: default;
-      opacity: 0.4;
+    .app-vdelete:active{
+      filter: brightness(0.96);
     }
-    /* Saved: stays disabled but reads as confirmation, not as a dead button. */
-    .app-settings-car-save.is-saved{
-      background: transparent;
-      color: var(--muted);
-      opacity: 1;
-      font-weight: 500;
-    }
-    .app-settings-car-save:focus-visible{
-      outline: 2px solid var(--orange);
+    .app-vdelete:focus-visible{
+      outline: 2px solid #dc2626;
       outline-offset: 2px;
     }
 
-    .app-settings-add-car{
-      appearance: none;
-      width: 100%;
-      margin-top: 12px;
-      padding: 11px 12px;
-      border: 1px dashed var(--line);
-      border-radius: 10px;
-      background: transparent;
-      color: var(--text);
-      font: inherit;
-      font-size: 0.875rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .app-settings-add-car:hover{
-      background: var(--menu-hover);
-    }
-    .app-settings-add-car[hidden]{
-      display: none;
+    @media (prefers-reduced-motion: reduce){
+      .app-vcard, .app-garage-add{ transition: none; }
+      .app-vcard:active, .app-garage-add:active{ transform: none; }
     }
 
     /* Sub-section heading inside the Overview card (e.g. "My car"). */

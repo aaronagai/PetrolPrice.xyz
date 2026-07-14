@@ -22,8 +22,6 @@ function initAppSettingsSheet(opts) {
   const pages = document.getElementById('app-settings-pages');
   const decimalsChk = document.getElementById('app-settings-decimals');
   const unitValueEl = document.getElementById('app-settings-unit-value');
-  const carsListEl = document.getElementById('app-settings-cars-list');
-  const addCarBtn = document.getElementById('app-settings-add-car');
   const carValueEl = document.getElementById('app-settings-car-value');
   const marketCcyChk = document.getElementById('app-settings-market-currency');
   const ccyOptionsEl = document.getElementById('app-settings-currency-options');
@@ -157,7 +155,7 @@ function initAppSettingsSheet(opts) {
       }
 
       /* My cars: paint the garage; the root row names the active car. */
-      renderCars();
+      renderGarage();
       if (marketCcyChk) marketCcyChk.checked = marketLocal;
     } catch (_) {}
   }
@@ -356,18 +354,19 @@ function initAppSettingsSheet(opts) {
     try { onUsdToggle(); } catch (_) {}
   }
 
-  /* ---- My cars (garage) --------------------------------------------------
-     The store lives in app-home-core.js (ppxCarsList / ppxCarsSave / …) so the
-     card and settings share one source of truth. Rows are built with DOM APIs:
-     car names are user input. */
+  /* ---- My Garage ---------------------------------------------------------
+     Vehicles render as read-only cards; tapping one opens the vehicle bottom
+     sheet (name + two sliders + Delete + Done). No inline forms, no per-card
+     Save: the sheet autosaves on Done / dismiss.
+
+     Store lives in app-home-core.js (ppxCarsList / ppxCarsSave / …) so the
+     market card and settings share one source of truth. Everything is built
+     with DOM APIs — vehicle names are user input. */
 
   const T = function (k, v) {
     return typeof window.ppxT === 'function' ? window.ppxT(k, v) : k;
   };
 
-  /* Slider ranges. Tank spans a scooter (10 L) to a large 4x4 (150 L); fuel use
-     spans a hybrid (3 L/100km) to a thirsty truck (25). Defaults are the
-     starting position for a brand-new car. */
   const TANK_RANGE = {
     min: 10, max: 150, step: 1, def: 45,
     fmt: function (v) { return Math.round(v) + ' L'; },
@@ -377,233 +376,291 @@ function initAppSettingsSheet(opts) {
     fmt: function (v) { return v.toFixed(1) + ' L/100 km'; },
   };
 
+  const garageEl = document.getElementById('app-garage-list');
+  const garageAddBtn = document.getElementById('app-garage-add');
+  const vSheet = document.getElementById('app-vehicle-sheet');
+  const vBody = document.getElementById('app-vsheet-body');
+  const vDone = document.getElementById('app-vsheet-done');
+  const vBackdrop = document.getElementById('app-vsheet-backdrop');
+
   function carsRead() {
     return typeof window.ppxCarsList === 'function' ? window.ppxCarsList() : [];
   }
-
   function carsWrite(list) {
     if (typeof window.ppxCarsSave === 'function') window.ppxCarsSave(list);
   }
-
-  /** One editor block → a car, or null when the tank is missing/invalid. */
-  function readBlock(block) {
-    if (!block) return null;
-    const tank = parseFloat(block.querySelector('[data-car-tank]').value);
-    if (!Number.isFinite(tank) || tank <= 0) return null;
-    const cons = parseFloat(block.querySelector('[data-car-consumption]').value);
-    return {
-      id: block.getAttribute('data-car-id'),
-      name: block.querySelector('[data-car-name]').value.trim(),
-      tank: tank,
-      consumption: Number.isFinite(cons) && cons > 0 ? cons : null,
-    };
+  function carLabel(car, i) {
+    return typeof window.ppxCarLabel === 'function' ? window.ppxCarLabel(car, i) : '';
   }
 
-  /**
-   * Save ONE car. Deliberately not a save-everything: it merges just this
-   * block into the stored list, so pressing Save on one car never commits a
-   * half-typed edit sitting in another block.
-   */
-  function saveCar(block) {
-    const car = readBlock(block);
-    if (!car) return;
-    const list = carsRead();
-    const i = list.findIndex(function (c) { return c.id === car.id; });
-    if (i >= 0) list[i] = car;
-    else list.push(car);
-    carsWrite(list);
-    markSaved(block);
-    syncCarRowValue();
-    fireRepaint();
+  function svg(paths, size) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    el.setAttribute('viewBox', '0 0 24 24');
+    el.setAttribute('width', String(size || 17));
+    el.setAttribute('height', String(size || 17));
+    el.setAttribute('fill', 'none');
+    el.setAttribute('stroke', 'currentColor');
+    el.setAttribute('stroke-width', '1.7');
+    el.setAttribute('stroke-linecap', 'round');
+    el.setAttribute('stroke-linejoin', 'round');
+    el.setAttribute('aria-hidden', 'true');
+    paths.forEach(function (d) {
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', d);
+      el.appendChild(p);
+    });
+    return el;
   }
 
-  /** Remove a car from the store immediately (removal is already explicit). */
-  function removeCar(block) {
-    const id = block.getAttribute('data-car-id');
-    carsWrite(carsRead().filter(function (c) { return c.id !== id; }));
-    syncCarRowValue();
-    fireRepaint();
+  /* SF-Symbols-alike: fuelpump, gauge, chevron.right */
+  const ICON_PUMP = ['M5 21V6a2 2 0 012-2h5a2 2 0 012 2v15', 'M4 21h11', 'M8 9h5', 'M16 8l2.5 2.2a2 2 0 01.7 1.5V17a1.8 1.8 0 003.6 0v-6'];
+  const ICON_GAUGE = ['M12 14l4-4', 'M20.5 16a9 9 0 10-17 0'];
+  const ICON_CHEV = ['M9 18l6-6-6-6'];
+
+  function statEl(icon, text) {
+    const wrap = document.createElement('span');
+    wrap.className = 'app-vcard-stat';
+    wrap.appendChild(svg(icon, 16));
+    const t = document.createElement('span');
+    t.textContent = text;
+    wrap.appendChild(t);
+    return wrap;
   }
 
-  /* Save button state: enabled only when the block has unsaved edits AND a
-     valid tank — the one field the maths cannot do without. */
-  function refreshSaveBtn(block) {
-    const btn = block.querySelector('[data-car-save]');
-    if (!btn) return;
-    const dirty = block.dataset.dirty === '1';
-    btn.disabled = !dirty || !readBlock(block);
-    if (dirty) {
-      btn.classList.remove('is-saved');
-      btn.textContent = T('settings.save');
+  function vehicleCard(car, i, activeId) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'app-vcard' + (car.id === activeId ? ' is-active' : '');
+    card.setAttribute('data-vehicle-id', car.id);
+
+    const top = document.createElement('div');
+    top.className = 'app-vcard-top';
+    const name = document.createElement('span');
+    name.className = 'app-vcard-name';
+    name.textContent = carLabel(car, i);
+    top.appendChild(name);
+    if (car.id === activeId) {
+      const dot = document.createElement('span');
+      dot.className = 'app-vcard-active';
+      dot.textContent = T('garage.active');
+      top.appendChild(dot);
     }
+    const chev = svg(ICON_CHEV, 16);
+    chev.classList.add('app-vcard-chev');
+    top.appendChild(chev);
+    card.appendChild(top);
+
+    const stats = document.createElement('div');
+    stats.className = 'app-vcard-stats';
+    stats.appendChild(statEl(ICON_PUMP, TANK_RANGE.fmt(car.tank)));
+    stats.appendChild(statEl(ICON_GAUGE, car.consumption ? USE_RANGE.fmt(car.consumption) : '—'));
+    card.appendChild(stats);
+
+    card.addEventListener('click', function () { openVehicleSheet(car.id); });
+    return card;
   }
 
-  function markDirty(block) {
-    block.dataset.dirty = '1';
-    refreshSaveBtn(block);
-  }
+  function renderGarage() {
+    if (!garageEl) return;
+    const list = carsRead();
+    const active =
+      typeof window.ppxActiveCar === 'function' ? window.ppxActiveCar() : null;
+    const activeId = active ? active.id : null;
 
-  function markSaved(block) {
-    block.dataset.dirty = '0';
-    const btn = block.querySelector('[data-car-save]');
-    if (!btn) return;
-    btn.disabled = true;
-    btn.classList.add('is-saved');
-    btn.textContent = T('settings.saved');
+    garageEl.textContent = '';
+    if (!list.length) {
+      const empty = document.createElement('p');
+      empty.className = 'app-garage-empty';
+      empty.textContent = T('garage.empty');
+      garageEl.appendChild(empty);
+    } else {
+      list.forEach(function (car, i) {
+        garageEl.appendChild(vehicleCard(car, i, activeId));
+      });
+    }
+    if (garageAddBtn) garageAddBtn.hidden = list.length >= 6;
+    syncCarRowValue();
+    sizeTo(activePage);
   }
 
   function syncCarRowValue() {
     if (!carValueEl) return;
-    const active =
-      typeof window.ppxActiveCar === 'function' ? window.ppxActiveCar() : null;
-    if (!active) {
+    const list = carsRead();
+    if (!list.length) {
       carValueEl.textContent = '';
       return;
     }
-    const list = carsRead();
-    const idx = list.findIndex(function (c) { return c.id === active.id; });
-    carValueEl.textContent =
-      typeof window.ppxCarLabel === 'function' ? window.ppxCarLabel(active, idx) : '';
+    const active =
+      typeof window.ppxActiveCar === 'function' ? window.ppxActiveCar() : null;
+    const idx = active ? list.findIndex(function (c) { return c.id === active.id; }) : 0;
+    carValueEl.textContent = active
+      ? carLabel(active, idx)
+      : T('garage.nVehicles', { n: String(list.length) });
   }
 
-  /**
-   * A labelled slider with a live readout. Sliders always carry a value, so
-   * every car has a tank and a consumption — there is no "blank" state to
-   * design around (see CAR_DEFAULTS).
-   */
-  function slider(labelKey, fallback, opts, value, marker) {
-    const wrap = document.createElement('div');
-    wrap.className = 'app-settings-car-field';
+  /* ---- Vehicle bottom sheet ---- */
+
+  let vEditingId = null;   /* null = a brand-new vehicle */
+  let vDraft = null;
+
+  function sheetSlider(labelKey, fallback, opts, value, key) {
+    const field = document.createElement('div');
+    field.className = 'app-vfield';
 
     const head = document.createElement('div');
-    head.className = 'app-settings-car-field-head';
+    head.className = 'app-vfield-head';
     const lab = document.createElement('label');
-    lab.className = 'app-settings-car-field-label';
+    lab.className = 'app-vfield-label';
     lab.setAttribute('data-i18n', labelKey);
     lab.textContent = T(labelKey) === labelKey ? fallback : T(labelKey);
-    const out = document.createElement('span');
-    out.className = 'app-settings-car-field-value';
+    const out = document.createElement('output');
+    out.className = 'app-vfield-value';
 
     const input = document.createElement('input');
     input.type = 'range';
-    input.className = 'app-settings-car-slider';
+    input.className = 'app-vslider';
     input.min = String(opts.min);
     input.max = String(opts.max);
     input.step = String(opts.step);
-    input.setAttribute(marker, '');
     const v = Number.isFinite(parseFloat(value)) ? parseFloat(value) : opts.def;
     input.value = String(Math.min(opts.max, Math.max(opts.min, v)));
-
-    const id = 'sl-' + marker.replace(/[^a-z]/g, '') + '-' + Math.random().toString(36).slice(2, 7);
+    const id = 'v-' + key;
     input.id = id;
     lab.setAttribute('for', id);
 
     const paint = function () {
-      out.textContent = opts.fmt(parseFloat(input.value));
-      /* Fill the track up to the thumb (no ::-moz-range-progress on WebKit). */
-      const pct = ((parseFloat(input.value) - opts.min) / (opts.max - opts.min)) * 100;
-      input.style.setProperty('--fill', pct + '%');
+      const n = parseFloat(input.value);
+      out.textContent = opts.fmt(n);
+      input.style.setProperty('--fill', ((n - opts.min) / (opts.max - opts.min)) * 100 + '%');
+      vDraft[key] = n;
     };
     paint();
-    input.addEventListener('input', function () {
-      paint();
-      markDirty(wrap.closest('.app-settings-car'));
-    });
+    input.addEventListener('input', paint);
 
     head.appendChild(lab);
     head.appendChild(out);
-    wrap.appendChild(head);
-    wrap.appendChild(input);
-    return wrap;
+    field.appendChild(head);
+    field.appendChild(input);
+    return field;
   }
 
-  function carBlock(car, index) {
-    const block = document.createElement('div');
-    block.className = 'app-settings-car';
-    block.setAttribute('data-car-id', car.id);
+  function buildVehicleSheet(car, index) {
+    vBody.textContent = '';
 
-    const head = document.createElement('div');
-    head.className = 'app-settings-car-head';
-
-    const name = document.createElement('input');
-    name.className = 'app-settings-field-input app-settings-car-name';
-    name.type = 'text';
-    name.maxLength = 24;
-    name.placeholder = T('settings.carN', { n: String(index + 1) });
-    name.setAttribute('data-car-name', '');
-    if (car.name) name.value = car.name;
-    name.addEventListener('input', function () { markDirty(block); });
-
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'app-settings-car-remove';
-    remove.setAttribute('aria-label', T('aria.removeCar'));
-    remove.textContent = '✕';
-    remove.addEventListener('click', function () {
-      removeCar(block);
-      renderCars();
+    const nameField = document.createElement('div');
+    nameField.className = 'app-vfield';
+    const nameLab = document.createElement('label');
+    nameLab.className = 'app-vfield-label';
+    nameLab.setAttribute('for', 'v-name');
+    nameLab.setAttribute('data-i18n', 'garage.name');
+    nameLab.textContent = T('garage.name');
+    const nameInput = document.createElement('input');
+    nameInput.id = 'v-name';
+    nameInput.type = 'text';
+    nameInput.className = 'app-vinput';
+    nameInput.maxLength = 24;
+    nameInput.autocomplete = 'off';
+    nameInput.placeholder = T('settings.carN', { n: String(index + 1) });
+    if (car.name) nameInput.value = car.name;
+    nameInput.addEventListener('input', function () {
+      vDraft.name = nameInput.value.slice(0, 24);
     });
+    nameField.appendChild(nameLab);
+    nameField.appendChild(nameInput);
+    vBody.appendChild(nameField);
 
-    head.appendChild(name);
-    head.appendChild(remove);
-    block.appendChild(head);
+    vBody.appendChild(sheetSlider('garage.tank', 'Tank capacity', TANK_RANGE, car.tank, 'tank'));
+    vBody.appendChild(sheetSlider('garage.consumption', 'Fuel consumption', USE_RANGE, car.consumption, 'consumption'));
 
-    const fields = document.createElement('div');
-    fields.className = 'app-settings-car-fields';
-    fields.appendChild(
-      slider('settings.tankShort', 'Tank size', TANK_RANGE, car.tank, 'data-car-tank'),
-    );
-    fields.appendChild(
-      slider('settings.useShort', 'Fuel use', USE_RANGE, car.consumption, 'data-car-consumption'),
-    );
-    block.appendChild(fields);
-
-    const footer = document.createElement('div');
-    footer.className = 'app-settings-car-foot';
-    const save = document.createElement('button');
-    save.type = 'button';
-    save.className = 'app-settings-car-save';
-    save.setAttribute('data-car-save', '');
-    save.textContent = T('settings.save');
-    save.disabled = true;
-    save.addEventListener('click', function () { saveCar(block); });
-    footer.appendChild(save);
-    block.appendChild(footer);
-
-    block.dataset.dirty = '0';
-    return block;
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'app-vdelete';
+    del.textContent = T('garage.delete');
+    del.addEventListener('click', function () { deleteVehicle(); });
+    vBody.appendChild(del);
   }
 
-  function renderCars() {
-    if (!carsListEl) return;
+  function openVehicleSheet(id) {
+    if (!vSheet || !vBody) return;
     const list = carsRead();
-    carsListEl.textContent = '';
-    list.forEach(function (car, i) { carsListEl.appendChild(carBlock(car, i)); });
-    /* Empty garage: show one blank block so the page is never a dead end. */
-    if (!list.length) {
-      carsListEl.appendChild(
-        carBlock({ id: window.ppxCarNewId ? window.ppxCarNewId() : 'c0', name: '', tank: TANK_RANGE.def, consumption: USE_RANGE.def }, 0),
-      );
+    const idx = id ? list.findIndex(function (c) { return c.id === id; }) : -1;
+    const car =
+      idx >= 0
+        ? list[idx]
+        : {
+            id: window.ppxCarNewId ? window.ppxCarNewId() : String(Date.now()),
+            name: '',
+            tank: TANK_RANGE.def,
+            consumption: USE_RANGE.def,
+          };
+    vEditingId = idx >= 0 ? car.id : null;
+    vDraft = { id: car.id, name: car.name, tank: car.tank, consumption: car.consumption };
+
+    buildVehicleSheet(car, idx >= 0 ? idx : list.length);
+    if (window.ppxI18n && typeof window.ppxI18n.applyDom === 'function') {
+      window.ppxI18n.applyDom(vSheet);
     }
-    syncCarRowValue();
-    if (addCarBtn) addCarBtn.hidden = list.length >= 6;
-    sizeTo(activePage);
+    vSheet.classList.remove('is-closing');
+    vSheet.hidden = false;
+    vSheet.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('ppx-sheet-open');
   }
 
-  if (addCarBtn) {
-    addCarBtn.addEventListener('click', function () {
-      const shown = carsListEl.querySelectorAll('[data-car-id]').length;
-      if (shown >= 6) return;
-      carsListEl.appendChild(
-        carBlock({ id: window.ppxCarNewId ? window.ppxCarNewId() : String(Date.now()), name: '', tank: TANK_RANGE.def, consumption: USE_RANGE.def }, shown),
-      );
-      const fresh = carsListEl.querySelector('.app-settings-car:last-child');
-      if (fresh) markDirty(fresh); /* defaults are already valid — let them Save */
-      sizeTo(activePage);
-      const nameEl = fresh && fresh.querySelector('[data-car-name]');
-      if (nameEl) nameEl.focus({ preventScroll: true });
-    });
+  /** Autosave: Done, backdrop and Esc all commit the draft. */
+  function closeVehicleSheet(save) {
+    if (!vSheet || vSheet.hidden) return;
+    if (save && vDraft && Number.isFinite(vDraft.tank) && vDraft.tank > 0) {
+      const list = carsRead();
+      const i = list.findIndex(function (c) { return c.id === vDraft.id; });
+      const car = {
+        id: vDraft.id,
+        name: String(vDraft.name || '').trim(),
+        tank: vDraft.tank,
+        consumption: vDraft.consumption,
+      };
+      if (i >= 0) list[i] = car;
+      else list.push(car);
+      carsWrite(list);
+      fireRepaint();
+    }
+    vSheet.classList.add('is-closing');
+    const finalize = function () {
+      vSheet.classList.remove('is-closing');
+      vSheet.hidden = true;
+      vSheet.setAttribute('aria-hidden', 'true');
+      vEditingId = null;
+      vDraft = null;
+      renderGarage();
+    };
+    const panel = vSheet.querySelector('.app-home-bottom-sheet-panel');
+    if (!panel || typeof panel.addEventListener !== 'function') return finalize();
+    let done = false;
+    const onEnd = function () {
+      if (done) return;
+      done = true;
+      panel.removeEventListener('transitionend', onEnd);
+      finalize();
+    };
+    panel.addEventListener('transitionend', onEnd);
+    setTimeout(onEnd, 320);
   }
+
+  function deleteVehicle() {
+    const id = vDraft ? vDraft.id : null;
+    if (id) {
+      carsWrite(carsRead().filter(function (c) { return c.id !== id; }));
+      fireRepaint();
+    }
+    vDraft = null;              /* nothing to autosave on the way out */
+    closeVehicleSheet(false);
+  }
+
+  if (vDone) vDone.addEventListener('click', function () { closeVehicleSheet(true); });
+  if (vBackdrop) vBackdrop.addEventListener('click', function () { closeVehicleSheet(true); });
+  if (garageAddBtn) garageAddBtn.addEventListener('click', function () { openVehicleSheet(null); });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && vSheet && !vSheet.hidden) closeVehicleSheet(true);
+  });
 
   if (decimalsChk) {
     decimalsChk.addEventListener('change', function () {

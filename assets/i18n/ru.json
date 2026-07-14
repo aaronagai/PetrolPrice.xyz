@@ -147,5 +147,16 @@
   "settings.unitAuto": "Как на рынке",
   "settings.unitLitres": "Литры",
   "settings.unitGallons": "Галлоны (США)",
-  "settings.unitsHint": "«Как на рынке» показывает цены так, как их публикует страна: за галлон в США, за литр в остальных."
+  "settings.unitsHint": "«Как на рынке» показывает цены так, как их публикует страна: за галлон в США, за литр в остальных.",
+  "settings.myGarage": "Мой гараж",
+  "garage.addVehicle": "Добавить машину",
+  "garage.editVehicle": "Изменить машину",
+  "garage.name": "Название",
+  "garage.tank": "Объём бака",
+  "garage.consumption": "Расход",
+  "garage.delete": "Удалить машину",
+  "garage.done": "Готово",
+  "garage.active": "Активна",
+  "garage.empty": "Машин пока нет. Добавьте одну, чтобы видеть стоимость полного бака на каждом рынке.",
+  "garage.nVehicles": "{n} машин"
 }

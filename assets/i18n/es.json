@@ -147,5 +147,16 @@
   "settings.unitAuto": "Según el mercado",
   "settings.unitLitres": "Litros",
   "settings.unitGallons": "Galones (EE. UU.)",
-  "settings.unitsHint": "«Según el mercado» muestra cada país como cotiza sus precios: por galón en EE. UU., por litro en el resto."
+  "settings.unitsHint": "«Según el mercado» muestra cada país como cotiza sus precios: por galón en EE. UU., por litro en el resto.",
+  "settings.myGarage": "Mi garaje",
+  "garage.addVehicle": "Añadir vehículo",
+  "garage.editVehicle": "Editar vehículo",
+  "garage.name": "Nombre",
+  "garage.tank": "Capacidad del depósito",
+  "garage.consumption": "Consumo",
+  "garage.delete": "Eliminar vehículo",
+  "garage.done": "Listo",
+  "garage.active": "Activo",
+  "garage.empty": "Aún no hay vehículos. Añade uno para ver cuánto cuesta llenar el depósito en cada mercado.",
+  "garage.nVehicles": "{n} vehículos"
 }

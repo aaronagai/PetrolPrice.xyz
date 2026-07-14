@@ -147,5 +147,16 @@
   "settings.unitAuto": "Market default",
   "settings.unitLitres": "Litres",
   "settings.unitGallons": "US gallons",
-  "settings.unitsHint": "Market default shows each market the way it quotes prices — per gallon in the US, per litre everywhere else."
+  "settings.unitsHint": "Market default shows each market the way it quotes prices — per gallon in the US, per litre everywhere else.",
+  "settings.myGarage": "My Garage",
+  "garage.addVehicle": "Add Vehicle",
+  "garage.editVehicle": "Edit Vehicle",
+  "garage.name": "Name",
+  "garage.tank": "Tank capacity",
+  "garage.consumption": "Fuel consumption",
+  "garage.delete": "Delete Vehicle",
+  "garage.done": "Done",
+  "garage.active": "Active",
+  "garage.empty": "No vehicles yet. Add one to see what a full tank costs in every market.",
+  "garage.nVehicles": "{n} vehicles"
 }

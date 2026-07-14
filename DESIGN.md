@@ -79,3 +79,4 @@ CSS variables live in `assets/app.css` (`--bg`, `--text`, `--muted`, `--line`, `
 | 2026-06-15 | Keep Wise *layout*, drop Wise *palette* | User wanted familiar compare UX without breaking brand |
 | 2026-07-04 | Adopt 4 transitions.dev patterns (tabs slide, skeleton reveal, number pop-in, accordion) | User approved; upgrades existing moments without adding decorative motion |
 | 2026-07-05 | Add 6 more transitions.dev patterns (icon swap, dropdown, text swap, shimmer, shake, input clear); skip card tilt / plus-morph / badge | User approved 2–6 from audit; decorative ones clash with industrial mood |
+| 2026-07-14 | My Garage uses a softer card scale (radius 20–24px, elevation over borders, 18px card titles) than the 12px/industrial default | User-approved consumer-facing surface (Flighty / Apple Wallet reference); scoped to the garage + vehicle sheet only — the data surfaces keep the industrial system |

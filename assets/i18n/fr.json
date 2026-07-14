@@ -147,5 +147,16 @@
   "settings.unitAuto": "Selon le marché",
   "settings.unitLitres": "Litres",
   "settings.unitGallons": "Gallons US",
-  "settings.unitsHint": "« Selon le marché » affiche chaque pays comme il cote ses prix : au gallon aux États-Unis, au litre ailleurs."
+  "settings.unitsHint": "« Selon le marché » affiche chaque pays comme il cote ses prix : au gallon aux États-Unis, au litre ailleurs.",
+  "settings.myGarage": "Mon garage",
+  "garage.addVehicle": "Ajouter un véhicule",
+  "garage.editVehicle": "Modifier le véhicule",
+  "garage.name": "Nom",
+  "garage.tank": "Capacité du réservoir",
+  "garage.consumption": "Consommation",
+  "garage.delete": "Supprimer le véhicule",
+  "garage.done": "OK",
+  "garage.active": "Actif",
+  "garage.empty": "Aucun véhicule pour l’instant. Ajoutez-en un pour voir le prix d’un plein sur chaque marché.",
+  "garage.nVehicles": "{n} véhicules"
 }
