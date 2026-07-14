@@ -140,5 +140,7 @@
   "settings.tankShort": "Бак (л)",
   "settings.useShort": "л/100 км",
   "aria.removeCar": "Удалить машину",
-  "aria.chooseCar": "Выбрать машину"
+  "aria.chooseCar": "Выбрать машину",
+  "settings.save": "Сохранить",
+  "settings.saved": "Сохранено ✓"
 }

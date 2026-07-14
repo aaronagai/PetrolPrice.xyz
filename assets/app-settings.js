@@ -349,28 +349,71 @@ function initAppSettingsSheet(opts) {
     if (typeof window.ppxCarsSave === 'function') window.ppxCarsSave(list);
   }
 
-  /** Read every editor block back into a car list (blank tank = dropped). */
-  function collectCars() {
-    if (!carsListEl) return [];
-    return [...carsListEl.querySelectorAll('[data-car-id]')]
-      .map(function (block) {
-        const tank = parseFloat(block.querySelector('[data-car-tank]').value);
-        if (!Number.isFinite(tank) || tank <= 0) return null;
-        const cons = parseFloat(block.querySelector('[data-car-consumption]').value);
-        return {
-          id: block.getAttribute('data-car-id'),
-          name: block.querySelector('[data-car-name]').value.trim(),
-          tank: tank,
-          consumption: Number.isFinite(cons) && cons > 0 ? cons : null,
-        };
-      })
-      .filter(Boolean);
+  /** One editor block → a car, or null when the tank is missing/invalid. */
+  function readBlock(block) {
+    if (!block) return null;
+    const tank = parseFloat(block.querySelector('[data-car-tank]').value);
+    if (!Number.isFinite(tank) || tank <= 0 || tank > 400) return null;
+    const cons = parseFloat(block.querySelector('[data-car-consumption]').value);
+    return {
+      id: block.getAttribute('data-car-id'),
+      name: block.querySelector('[data-car-name]').value.trim(),
+      tank: tank,
+      consumption: Number.isFinite(cons) && cons > 0 && cons <= 60 ? cons : null,
+    };
   }
 
-  function commitCars() {
-    carsWrite(collectCars());
+  /**
+   * Save ONE car. Deliberately not a save-everything: it merges just this
+   * block into the stored list, so pressing Save on one car never commits a
+   * half-typed edit sitting in another block.
+   */
+  function saveCar(block) {
+    const car = readBlock(block);
+    if (!car) return;
+    const list = carsRead();
+    const i = list.findIndex(function (c) { return c.id === car.id; });
+    if (i >= 0) list[i] = car;
+    else list.push(car);
+    carsWrite(list);
+    markSaved(block);
     syncCarRowValue();
     fireRepaint();
+  }
+
+  /** Remove a car from the store immediately (removal is already explicit). */
+  function removeCar(block) {
+    const id = block.getAttribute('data-car-id');
+    carsWrite(carsRead().filter(function (c) { return c.id !== id; }));
+    syncCarRowValue();
+    fireRepaint();
+  }
+
+  /* Save button state: enabled only when the block has unsaved edits AND a
+     valid tank — the one field the maths cannot do without. */
+  function refreshSaveBtn(block) {
+    const btn = block.querySelector('[data-car-save]');
+    if (!btn) return;
+    const dirty = block.dataset.dirty === '1';
+    btn.disabled = !dirty || !readBlock(block);
+    if (dirty) {
+      btn.classList.remove('is-saved');
+      btn.textContent = T('settings.save');
+    }
+  }
+
+  function markDirty(block) {
+    block.dataset.dirty = '1';
+    refreshSaveBtn(block);
+  }
+
+  function markSaved(block) {
+    block.dataset.dirty = '0';
+    const btn = block.querySelector('[data-car-save]');
+    if (!btn) return;
+    btn.disabled = true;
+    btn.classList.add('is-saved');
+    btn.textContent = T('settings.saved');
   }
 
   function syncCarRowValue() {
@@ -399,7 +442,7 @@ function initAppSettingsSheet(opts) {
     Object.keys(attrs).forEach(function (k) { input.setAttribute(k, attrs[k]); });
     input.setAttribute(marker, '');
     if (value != null && value !== '') input.value = String(value);
-    input.addEventListener('change', commitCars);
+    input.addEventListener('input', function () { markDirty(wrap.closest('.app-settings-car')); });
     wrap.appendChild(lab);
     wrap.appendChild(input);
     return wrap;
@@ -420,7 +463,7 @@ function initAppSettingsSheet(opts) {
     name.placeholder = T('settings.carN', { n: String(index + 1) });
     name.setAttribute('data-car-name', '');
     if (car.name) name.value = car.name;
-    name.addEventListener('change', commitCars);
+    name.addEventListener('input', function () { markDirty(block); });
 
     const remove = document.createElement('button');
     remove.type = 'button';
@@ -428,8 +471,7 @@ function initAppSettingsSheet(opts) {
     remove.setAttribute('aria-label', T('aria.removeCar'));
     remove.textContent = '✕';
     remove.addEventListener('click', function () {
-      block.remove();
-      commitCars();
+      removeCar(block);
       renderCars();
     });
 
@@ -450,6 +492,20 @@ function initAppSettingsSheet(opts) {
         car.consumption, 'data-car-consumption'),
     );
     block.appendChild(fields);
+
+    const footer = document.createElement('div');
+    footer.className = 'app-settings-car-foot';
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'app-settings-car-save';
+    save.setAttribute('data-car-save', '');
+    save.textContent = T('settings.save');
+    save.disabled = true;
+    save.addEventListener('click', function () { saveCar(block); });
+    footer.appendChild(save);
+    block.appendChild(footer);
+
+    block.dataset.dirty = '0';
     return block;
   }
 
@@ -471,10 +527,10 @@ function initAppSettingsSheet(opts) {
 
   if (addCarBtn) {
     addCarBtn.addEventListener('click', function () {
-      const list = collectCars();
-      if (list.length >= 6) return;
+      const shown = carsListEl.querySelectorAll('[data-car-id]').length;
+      if (shown >= 6) return;
       carsListEl.appendChild(
-        carBlock({ id: window.ppxCarNewId ? window.ppxCarNewId() : String(Date.now()), name: '', tank: '', consumption: '' }, list.length),
+        carBlock({ id: window.ppxCarNewId ? window.ppxCarNewId() : String(Date.now()), name: '', tank: '', consumption: '' }, shown),
       );
       sizeTo(activePage);
       const last = carsListEl.querySelector('.app-settings-car:last-child [data-car-tank]');

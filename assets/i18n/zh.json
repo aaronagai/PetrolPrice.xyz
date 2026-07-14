@@ -140,5 +140,7 @@
   "settings.tankShort": "油箱（升）",
   "settings.useShort": "升/100公里",
   "aria.removeCar": "删除车辆",
-  "aria.chooseCar": "选择车辆"
+  "aria.chooseCar": "选择车辆",
+  "settings.save": "保存",
+  "settings.saved": "已保存 ✓"
 }

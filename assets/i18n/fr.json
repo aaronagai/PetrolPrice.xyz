@@ -140,5 +140,7 @@
   "settings.tankShort": "Réservoir (L)",
   "settings.useShort": "L/100 km",
   "aria.removeCar": "Supprimer la voiture",
-  "aria.chooseCar": "Choisir une voiture"
+  "aria.chooseCar": "Choisir une voiture",
+  "settings.save": "Enregistrer",
+  "settings.saved": "Enregistré ✓"
 }

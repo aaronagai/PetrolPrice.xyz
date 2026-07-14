@@ -140,5 +140,7 @@
   "settings.tankShort": "الخزان (لتر)",
   "settings.useShort": "لتر/100 كم",
   "aria.removeCar": "حذف السيارة",
-  "aria.chooseCar": "اختيار السيارة"
+  "aria.chooseCar": "اختيار السيارة",
+  "settings.save": "حفظ",
+  "settings.saved": "تم الحفظ ✓"
 }

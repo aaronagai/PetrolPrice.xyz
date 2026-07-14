@@ -140,5 +140,7 @@
   "settings.tankShort": "Tank (L)",
   "settings.useShort": "L/100 km",
   "aria.removeCar": "Remove car",
-  "aria.chooseCar": "Choose car"
+  "aria.chooseCar": "Choose car",
+  "settings.save": "Save",
+  "settings.saved": "Saved ✓"
 }

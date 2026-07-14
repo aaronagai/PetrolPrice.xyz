@@ -3106,6 +3106,18 @@
     .app-home-detail-sheet .hi-highlight-label{
       flex: 0 1 auto;
       min-width: 0;
+      /* Section titles, not captions. The inherited kicker style (11.5px,
+         uppercase, 55% muted) rendered SMALLER and dimmer than the rows it
+         heads, so it read as a footnote. DESIGN.md: typography carries
+         hierarchy; section titles are DM Sans 600–800. */
+      font-size: 0.9375rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-transform: none;
+      color: var(--text);
+    }
+    .app-home-detail-sheet .hi-highlight-kicker{
+      margin-bottom: 10px;
     }
     .app-home-detail-sheet .hi-highlight-link{
       flex: 0 0 auto;
@@ -4767,6 +4779,41 @@
       font-size: 0.75rem;
       color: var(--muted);
     }
+    .app-settings-car-foot{
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+    .app-settings-car-save{
+      appearance: none;
+      border: 0;
+      border-radius: 8px;
+      background: var(--orange);
+      color: #fff;
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1;
+      padding: 9px 16px;
+      cursor: pointer;
+      transition: opacity 140ms ease, background 140ms ease;
+    }
+    .app-settings-car-save:disabled{
+      cursor: default;
+      opacity: 0.4;
+    }
+    /* Saved: stays disabled but reads as confirmation, not as a dead button. */
+    .app-settings-car-save.is-saved{
+      background: transparent;
+      color: var(--muted);
+      opacity: 1;
+      font-weight: 500;
+    }
+    .app-settings-car-save:focus-visible{
+      outline: 2px solid var(--orange);
+      outline-offset: 2px;
+    }
+
     .app-settings-add-car{
       appearance: none;
       width: 100%;
