@@ -1167,7 +1167,28 @@ function ppxCurrenciesWithRates() {
   });
 }
 
+/**
+ * `?currency=` from the link that opened this view, read once (this runs on every
+ * formatted price). Cleared the moment the user picks a currency themselves — an
+ * explicit choice beats the link they arrived on.
+ */
+let _ppxUrlCurrency;
+function ppxUrlCurrencyOverride() {
+  if (_ppxUrlCurrency === undefined) {
+    let v = null;
+    try {
+      const raw = new URLSearchParams(window.location.search || '').get('currency');
+      const code = raw == null ? '' : String(raw).trim();
+      if (code && PPX_CURRENCIES.indexOf(code) !== -1) v = code;
+    } catch (_) {}
+    _ppxUrlCurrency = v;
+  }
+  return _ppxUrlCurrency;
+}
+
 function ppxCurrencyPref() {
+  const fromUrl = ppxUrlCurrencyOverride();
+  if (fromUrl) return fromUrl;
   try {
     const v = localStorage.getItem(PPX_CURRENCY_KEY);
     if (v && PPX_CURRENCIES.indexOf(v) !== -1) return v;
@@ -1190,6 +1211,8 @@ function ppxCurrencyFixedPref() {
 
 function ppxSetCurrencyPref(code) {
   const c = PPX_CURRENCIES.indexOf(code) !== -1 ? code : 'USD';
+  /* Their own choice now — stop deferring to the ?currency= they arrived with. */
+  _ppxUrlCurrency = null;
   try {
     localStorage.setItem(PPX_CURRENCY_KEY, c);
     if (c !== 'local') {
@@ -1198,6 +1221,9 @@ function ppxSetCurrencyPref(code) {
     /* Keep the legacy key in step so any un-migrated reader stays consistent. */
     if (c === 'USD') localStorage.setItem('app_highlight_usd', '1');
     else localStorage.removeItem('app_highlight_usd');
+  } catch (_) {}
+  try {
+    if (typeof homeSyncUrlState === 'function') homeSyncUrlState();
   } catch (_) {}
 }
 
@@ -1794,7 +1820,12 @@ function homeCloseDetailSheetIfOpen() {
         const forecastNoteElClose = document.getElementById('app-home-detail-forecast-note');
         if (forecastNoteElClose) forecastNoteElClose.hidden = true;
         homeSheetsSyncBodyScroll();
-        homeDetailSyncUrl(null);
+        /* A user-driven close unwinds the history entry we pushed (Back and the
+           × button then mean the same thing). A close that CAME from Back has
+           already been unwound by the browser — just tidy the URL. */
+        if (_homeDetailClosingFromPopstate || !homeDetailPopOwnHistoryEntry()) {
+          homeDetailSyncUrl(null);
+        }
       } catch (_) {}
     };
 
@@ -1842,6 +1873,10 @@ function homeSyncActiveRowHighlight() {
 }
 
 let _homeDetailBound = false;
+/** History entries the detail sheet has pushed (0 or 1) — see homeDetailSyncUrl. */
+let _homeDetailHistoryDepth = 0;
+/** True while a popstate is driving the sheet, so we don't fight the browser. */
+let _homeDetailClosingFromPopstate = false;
 let _homeDetailSnapIndex = 0;
 
 /** Detail sheet height stops: ~¼, ~½, expanded. */
@@ -2221,6 +2256,78 @@ function buildMyCarCosts(rSel, displaySpec, usdInfo, row) {
    the whole sheet (the chart would otherwise replay its reveal animation). */
 var _homeDetailCarCtx = null;
 var _homeDetailCarChipsWired = false;
+
+/**
+ * Named sources, where we genuinely know one. Keep this in step with
+ * `sourceLine()` in scripts/lib/market-page.mjs — the published market page and
+ * the app must not claim different provenance for the same number. Anything not
+ * listed gets the honest generic line rather than an invented citation.
+ */
+const HOME_MARKET_SOURCES = Object.freeze({
+  458: { label: 'data.gov.my', href: 'https://data.gov.my/data-catalogue/fuelprice' },
+});
+
+/**
+ * Provenance under the Overview list: what date this price is, where it came
+ * from, and a way through to the full history. A data site that won't say where
+ * its numbers come from is asking to be taken on faith.
+ */
+function homeDetailRenderSource(row, latestMs) {
+  const el = document.getElementById('app-home-detail-source');
+  if (!el) return;
+  el.textContent = '';
+  const cid = row && row.countryId != null ? +row.countryId : null;
+  if (cid == null) {
+    el.hidden = true;
+    return;
+  }
+
+  const parts = [];
+  if (Number.isFinite(latestMs)) {
+    let asOf = '';
+    try {
+      asOf = new Date(latestMs).toLocaleDateString(ppxIntlLocale(), {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    } catch (_) {}
+    if (asOf) parts.push(document.createTextNode('As of ' + asOf));
+  }
+
+  const src = HOME_MARKET_SOURCES[cid];
+  const srcWrap = document.createElement('span');
+  if (src) {
+    srcWrap.appendChild(document.createTextNode('Source: '));
+    const a = document.createElement('a');
+    a.href = src.href;
+    a.target = '_blank';
+    a.rel = 'noopener nofollow';
+    a.textContent = src.label;
+    srcWrap.appendChild(a);
+  } else {
+    srcWrap.appendChild(document.createTextNode('Official and open-data publications'));
+  }
+  parts.push(srcWrap);
+
+  /* Through to the static market page: it carries the full history, the source
+     line, and the API link — and it gives the app a route into the pages search
+     engines can actually read. */
+  const name = typeof COUNTRIES !== 'undefined' && COUNTRIES[cid] ? COUNTRIES[cid].name : null;
+  const slug = name ? homeCountrySlug(name) : null;
+  if (slug) {
+    const link = document.createElement('a');
+    link.href = 'https://petrolprice.xyz/fuel-prices/' + slug;
+    link.textContent = 'Full history';
+    parts.push(link);
+  }
+
+  parts.forEach(function (node, i) {
+    if (i) el.appendChild(document.createTextNode(' · '));
+    el.appendChild(node);
+  });
+  el.hidden = !parts.length;
+}
 
 /** Chips to pick which garage vehicle THIS market card costs. Only with 2+ cars. */
 function homeDetailRenderCarChips() {
@@ -3113,7 +3220,15 @@ function homeDetailBigPriceLayers(el) {
    currency prefix so NumberFlow reproduces the exact same string. */
 function homeDetailBigPriceNfSpec(sym, x, dec, usdInfo, countryId) {
   if (usdInfo && usdInfo.usdMode) {
-    return { value: x * usdInfo.usdMult, prefix: '$', dec: 2 };
+    /* `usdMode` means "converted to the chosen display currency" — it is not
+       always USD. Hardcoding '$' here printed "$0.90" above a card that said EUR
+       everywhere else. Prefix the way every other price on the site does. */
+    var code = (usdInfo.ccy || 'USD').toString();
+    return {
+      value: x * usdInfo.usdMult,
+      prefix: code === 'USD' ? '$' : code + ' ',
+      dec: 2,
+    };
   }
   var value = countryId != null ? homeConvertStoragePrice(x, countryId, sym) : x;
   return { value: value, prefix: sym ? sym + ' ' : '', dec: dec };
@@ -5505,6 +5620,7 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
   }
 
   homeDetailRenderHiRows(hiRows);
+  homeDetailRenderSource(row, latestMsForDetail);
   /* My Car: the price as money, in its own sub-section so it never reads as
      more fuel prices. Hidden entirely without a saved profile. */
   homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row);
@@ -5747,6 +5863,7 @@ function wireAppHomeDetailSheet() {
   const sheet = document.getElementById('app-home-detail-sheet');
   if (!sheet) return;
   _homeDetailBound = true;
+  wireHomeDetailHistory();
   const backdrop = document.getElementById('app-home-detail-backdrop');
   const handle = document.getElementById('app-home-detail-sheet-handle');
   const closeBtn = document.getElementById('app-home-detail-sheet-close');
@@ -5978,7 +6095,19 @@ function wireAppHomeDetailSheet() {
  * Uses replaceState (not pushState) so the back button keeps its normal
  * page-navigation meaning instead of toggling the sheet.
  */
-function homeDetailSyncUrl(rowKey) {
+/**
+ * Reflect the open market in the address bar.
+ *
+ * Opening a market PUSHES a history entry, so the browser Back button closes the
+ * sheet — the reflex every web user has for an overlay. It used to replaceState,
+ * which meant Back left the site entirely. Closing the sheet ourselves pops that
+ * entry back off (see homeDetailPopOwnHistoryEntry) so Back/Forward and the ×
+ * button never disagree about where you are.
+ *
+ * `_homeDetailHistoryDepth` counts entries WE pushed, so we only ever go back
+ * over our own.
+ */
+function homeDetailSyncUrl(rowKey, opts) {
   try {
     if (typeof window === 'undefined' || typeof history === 'undefined' || !history.replaceState) return;
     const params = new URLSearchParams(window.location.search || '');
@@ -5986,10 +6115,31 @@ function homeDetailSyncUrl(rowKey) {
     else params.delete('market');
     const qs = params.toString();
     const next = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
-    if (window.location.pathname + window.location.search + window.location.hash !== next) {
-      history.replaceState(null, '', next);
+    const current = window.location.pathname + window.location.search + window.location.hash;
+    if (current === next) return;
+    /* Push only when a market opens from a state that had none — switching
+       straight from one market to another replaces, so Back doesn't have to walk
+       through every card you glanced at. */
+    const canPush = !!(rowKey && opts && opts.push && history.pushState && !_homeDetailHistoryDepth);
+    if (canPush) {
+      history.pushState({ ppxMarket: rowKey }, '', next);
+      _homeDetailHistoryDepth += 1;
+    } else {
+      history.replaceState(rowKey ? { ppxMarket: rowKey } : null, '', next);
     }
   } catch (_) {}
+}
+
+/** Close came from us (× / backdrop / Esc): unwind the entry we pushed. */
+function homeDetailPopOwnHistoryEntry() {
+  if (!_homeDetailHistoryDepth) return false;
+  _homeDetailHistoryDepth = 0;
+  try {
+    history.back();
+    return true;
+  } catch (_) {
+    return false;
+  }
 }
 
 /**
@@ -6007,7 +6157,9 @@ function homeOpenDetailSheet(item) {
     const rowKey = item.row ? homeEnrichedRowKey({ row: item.row, priceKey: item.priceKey }) : null;
     window.__ppxDashboardActiveRowKey = rowKey;
     homeSyncActiveRowHighlight();
-    homeDetailSyncUrl(rowKey);
+    /* Not a push when the sheet is being restored FROM the URL (deep link or
+       Back/Forward) — the history entry already exists. */
+    homeDetailSyncUrl(rowKey, { push: !(item && item.fromHistory) });
     wireHomeDetailActions();
     wireHomeDetailSwipe();
     homeSyncDetailPinButton();
@@ -6506,6 +6658,8 @@ function persistHomeCountryId(id) {
 }
 
 function readStoredHomeCountryIds() {
+  const fromUrl = homeUrlCountryIds();
+  if (fromUrl) return fromUrl;
   try {
     const raw = localStorage.getItem('app_home_countries');
     if (raw == null || raw === '') return null;
@@ -6607,6 +6761,9 @@ function applyHomeCountryFilterIds(ids, opts) {
   try {
     localStorage.removeItem('app_home_country');
   } catch (_) {}
+  /* `persist: false` means we're only reflecting stored/URL state into the UI —
+     don't rewrite the address for that. */
+  if (persist) homeSyncUrlState();
   if (_homeDataCache) renderAppHomeTbody();
 }
 
@@ -7128,7 +7285,178 @@ function getHomeFuelSelectEl() {
   return document.getElementById('app-home-fuel');
 }
 
+/* ---------------------------------------------------------------------------
+   URL state — the view IS the address.
+
+   Fuel tab, country filter, sort, currency and units used to live only in
+   localStorage, so a link always opened in the recipient's last-used view and
+   nobody could share "diesel in Germany", bookmark it, or have it crawled.
+
+   Precedence on read: URL → localStorage → default. Changing anything rewrites
+   the query string (replaceState — filter changes shouldn't pile up in history;
+   only opening a market pushes, see homeDetailSyncUrl). Params that match the
+   default are left out, so a plain view keeps a clean URL.
+--------------------------------------------------------------------------- */
+
+/** Fuel preset ↔ URL token. 'mid' is an internal name; the URL says 'regular'. */
+const HOME_FUEL_URL_TOKENS = Object.freeze({
+  all: 'all',
+  entry: 'entry',
+  mid: 'regular',
+  premium: 'premium',
+  diesel: 'diesel',
+  premium_diesel: 'diesel-plus',
+});
+
+function homeFuelPresetFromUrlToken(token) {
+  const t = String(token || '').trim().toLowerCase();
+  const keys = Object.keys(HOME_FUEL_URL_TOKENS);
+  for (let i = 0; i < keys.length; i++) {
+    if (HOME_FUEL_URL_TOKENS[keys[i]] === t) return keys[i];
+  }
+  return null;
+}
+
+/** Same slug rule the market pages publish under (scripts/lib/market-data.mjs). */
+const HOME_COUNTRY_SLUG_OVERRIDES = Object.freeze({ "Côte d'Ivoire": 'ivory-coast' });
+
+function homeCountrySlug(name) {
+  const n = String(name || '');
+  if (HOME_COUNTRY_SLUG_OVERRIDES[n]) return HOME_COUNTRY_SLUG_OVERRIDES[n];
+  return n
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+let _homeCountrySlugToId = null;
+function homeCountryIdFromSlug(slug) {
+  const s = String(slug || '').trim().toLowerCase();
+  if (!s) return null;
+  if (!_homeCountrySlugToId) {
+    _homeCountrySlugToId = {};
+    if (typeof COUNTRIES !== 'undefined') {
+      Object.keys(COUNTRIES).forEach(function (idStr) {
+        const id = +idStr;
+        const meta = COUNTRIES[id];
+        if (!Number.isFinite(id) || !meta || !meta.name) return;
+        _homeCountrySlugToId[homeCountrySlug(meta.name)] = id;
+      });
+    }
+  }
+  const id = _homeCountrySlugToId[s];
+  return Number.isFinite(id) ? id : null;
+}
+
+function homeCountrySlugFromId(id) {
+  if (typeof COUNTRIES === 'undefined') return null;
+  const meta = COUNTRIES[+id];
+  return meta && meta.name ? homeCountrySlug(meta.name) : null;
+}
+
+function homeUrlParam(name) {
+  try {
+    const v = new URLSearchParams(window.location.search || '').get(name);
+    return v == null || String(v).trim() === '' ? null : String(v).trim();
+  } catch (_) {
+    return null;
+  }
+}
+
+/** Fuel presets named in the URL, or null. */
+function homeUrlFuelPresets() {
+  const raw = homeUrlParam('fuel');
+  if (!raw) return null;
+  const presets = raw
+    .split(',')
+    .map(function (t) { return homeFuelPresetFromUrlToken(t); })
+    .filter(function (p) { return p && HOME_FUEL_KEYS.has(p); });
+  if (!presets.length) return null;
+  const uniq = Array.from(new Set(presets));
+  return uniq.includes('all') ? ['all'] : uniq;
+}
+
+/** Country ids named in the URL, or null. `country=all` means the whole world. */
+function homeUrlCountryIds() {
+  const raw = homeUrlParam('country');
+  if (!raw) return null;
+  if (raw.toLowerCase() === 'all') return [];
+  const ids = raw
+    .split(',')
+    .map(function (s) { return homeCountryIdFromSlug(s); })
+    .filter(function (id) { return id != null && isHomeSelectableCountryId(id); });
+  return ids.length ? normalizeHomeCountryFilterIds(ids) : null;
+}
+
+function homeUrlSortMode() {
+  const raw = homeUrlParam('sort');
+  if (!raw) return null;
+  const mode = raw.replace(/-/g, '_').toLowerCase();
+  return HOME_SORT_MODES.has(mode) ? mode : null;
+}
+
+/**
+ * Boot writes are suppressed until every control has read the URL. Wiring runs in
+ * an arbitrary order, and the first control to apply its state would otherwise
+ * rewrite the query string from a half-initialised view — deleting the very
+ * params the controls after it were about to read.
+ */
+let _homeUrlStateReady = false;
+function homeMarkUrlStateReady() {
+  _homeUrlStateReady = true;
+}
+
+/** Write the current view back into the query string. */
+function homeSyncUrlState() {
+  if (!_homeUrlStateReady) return;
+  try {
+    if (typeof window === 'undefined' || typeof history === 'undefined' || !history.replaceState) return;
+    const params = new URLSearchParams(window.location.search || '');
+
+    const fuels = getHomeFuelPresets() || [];
+    const defaultFuels = HOME_DEFAULT_FUEL_PRESETS || [];
+    const fuelSame =
+      fuels.length === defaultFuels.length && fuels.every(function (f, i) { return f === defaultFuels[i]; });
+    if (fuels.length && !fuelSame) {
+      params.set('fuel', fuels.map(function (f) { return HOME_FUEL_URL_TOKENS[f] || f; }).join(','));
+    } else {
+      params.delete('fuel');
+    }
+
+    const countryIds = getHomeCountryFilterIds() || [];
+    const slugs = countryIds.map(homeCountrySlugFromId).filter(Boolean);
+    if (slugs.length) params.set('country', slugs.join(','));
+    else params.delete('country');
+
+    const sort = getHomeSortMode();
+    if (sort && sort !== 'price_low') params.set('sort', sort.replace(/_/g, '-'));
+    else params.delete('sort');
+
+    const ccy = typeof ppxCurrencyPref === 'function' ? ppxCurrencyPref() : null;
+    if (ccy && ccy !== 'USD') params.set('currency', ccy);
+    else params.delete('currency');
+
+    const unit = typeof ppxUnitPref === 'function' ? ppxUnitPref() : 'auto';
+    if (unit === 'L' || unit === 'gal') params.set('unit', unit === 'L' ? 'l' : 'gal');
+    else params.delete('unit');
+
+    const qs = params.toString();
+    const next = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
+    if (window.location.pathname + window.location.search + window.location.hash !== next) {
+      history.replaceState(history.state || null, '', next);
+    }
+  } catch (_) {}
+}
+
+/* Settings (currency / units) live in another file — let it nudge the URL. */
+if (typeof window !== 'undefined') window.ppxSyncUrlState = homeSyncUrlState;
+
 function readStoredHomeFuelPresets() {
+  const fromUrl = homeUrlFuelPresets();
+  if (fromUrl) return fromUrl;
   try {
     const raw = localStorage.getItem('app_home_fuels');
     if (raw == null || raw === '') return null;
@@ -7220,6 +7548,7 @@ function wireAppHomeFuelSelect() {
     wrap.setAttribute('data-fuels', uniq.join(','));
     homeSyncFuelTabsUi(uniq);
     persistHomeFuelPresets(uniq);
+    homeSyncUrlState();
     try {
       localStorage.removeItem('app_home_fuel');
     } catch (_) {}
@@ -7230,7 +7559,12 @@ function wireAppHomeFuelSelect() {
   }
 
   function syncFromStorage() {
-    applyFuels(getHomeFuelPresets() || [...HOME_DEFAULT_FUEL_PRESETS]);
+    /* Resolve explicitly — getHomeFuelPresets() reads the wrapper's data-fuels
+       first, and that attribute ships with a default in the HTML, so it would
+       shadow both the URL and the saved preference on a cold load. */
+    const fromUrl = homeUrlFuelPresets();
+    const stored = readStoredHomeFuelPresets();
+    applyFuels(fromUrl || stored || [...HOME_DEFAULT_FUEL_PRESETS]);
   }
 
   function openMenu() {
@@ -7345,6 +7679,8 @@ function wireAppHomeFuelSelect() {
 }
 
 function readStoredHomeSort() {
+  const fromUrl = homeUrlSortMode();
+  if (fromUrl) return fromUrl;
   try {
     const s = localStorage.getItem('app_home_sort');
     if (s && HOME_SORT_MODES.has(s)) return s;
@@ -7441,6 +7777,7 @@ function applyHomeSort(mode) {
   homeSortState.mode = mode;
   wrap.setAttribute('data-sort', mode);
   persistHomeSort(mode);
+  homeSyncUrlState();
   syncHomeColumnHeaderSortState(mode);
   if (mode === 'recency' || mode === 'recency_desc') {
     syncHomePeriodSheetSelection(mode);
@@ -8574,15 +8911,62 @@ let _homeMarketUrlOpenAttempted = false;
 function homeOpenDetailSheetFromUrlIfPresent() {
   if (_homeMarketUrlOpenAttempted) return;
   _homeMarketUrlOpenAttempted = true;
+  homeOpenDetailSheetForUrl();
+}
+
+/** Open (or leave open) whichever market `?market=` names. Safe to call repeatedly. */
+function homeOpenDetailSheetForUrl(opts) {
   try {
     const params = new URLSearchParams(window.location.search || '');
     const rowKey = params.get('market');
-    if (!rowKey) return;
+    if (!rowKey) return false;
     const hit = homeFindEnrichedRowByFullKey(rowKey);
-    if (!hit) return;
-    homeOpenDetailSheet({ row: hit.row, st: hit.st, displayLabel: hit.displayLabel, priceKey: hit.priceKey });
-  } catch (_) {}
+    if (!hit) return false;
+    homeOpenDetailSheet({
+      row: hit.row,
+      st: hit.st,
+      displayLabel: hit.displayLabel,
+      priceKey: hit.priceKey,
+      fromHistory: !!(opts && opts.fromHistory),
+    });
+    return true;
+  } catch (_) {
+    return false;
+  }
 }
+
+/**
+ * Back / Forward drive the sheet. The URL is the truth: a `?market=` means the
+ * sheet is open on that market, its absence means closed. Without this, Back on
+ * an open card walked the user off the site.
+ */
+function wireHomeDetailHistory() {
+  if (_homeDetailHistoryBound) return;
+  _homeDetailHistoryBound = true;
+  window.addEventListener('popstate', function () {
+    const params = new URLSearchParams(window.location.search || '');
+    const rowKey = params.get('market');
+    const sheet = document.getElementById('app-home-detail-sheet');
+    const isOpen = !!(sheet && !sheet.hidden);
+    /* The browser has already unwound whatever we pushed. */
+    _homeDetailHistoryDepth = 0;
+    if (!rowKey) {
+      if (isOpen) {
+        _homeDetailClosingFromPopstate = true;
+        try {
+          homeCloseDetailSheetIfOpen();
+        } finally {
+          _homeDetailClosingFromPopstate = false;
+        }
+      }
+      return;
+    }
+    if (!isOpen || window.__ppxDashboardActiveRowKey !== rowKey) {
+      homeOpenDetailSheetForUrl({ fromHistory: true });
+    }
+  });
+}
+let _homeDetailHistoryBound = false;
 
 function buildHomeNearYouRowsForPreset(preset) {
   return buildHomeNearYouRowsFromBase(function (norm) {
@@ -13483,6 +13867,8 @@ async function loadAndRenderAppHome() {
   try {
     populateAppHomeCountryMenu();
   } catch (_) {}
+  /* Every control has now read the URL — from here on, changes write back to it. */
+  homeMarkUrlStateReady();
   hideHomeSearchSuggestions();
   syncHomeCardsCarouselVisibility();
 

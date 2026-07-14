@@ -4125,6 +4125,30 @@
       padding-inline-end: 6px;
     }
 
+    /* No-JS fallback: readable on its own, and it hides the skeleton dashboard
+       behind it so the page isn't a wall of grey bars. */
+    .ppx-noscript{
+      max-width: 46rem;
+      margin: 0 auto;
+      padding: 48px var(--ppx-dsh-page-inset, 20px);
+      font-family: var(--font);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .ppx-noscript h1{
+      font-family: var(--font-display, var(--font));
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0 0 12px;
+    }
+    .ppx-noscript p{
+      margin: 0 0 12px;
+      color: var(--muted);
+    }
+    .ppx-noscript a{
+      color: var(--orange);
+    }
+
     /* Freshness meta next to prices (e.g. "3d", "today").
        Per DESIGN.md: muted, small meta text, data-first. No decorative dot. */
     .ppx-freshness {
@@ -4815,6 +4839,27 @@
     .app-home-detail-mycar[hidden]{
       display: none;
     }
+    /* Provenance line under the Overview list — quiet, but always there. */
+    .app-home-detail-source{
+      margin: 14px 0 0;
+      font-family: var(--font);
+      font-size: 0.72rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .app-home-detail-source[hidden]{
+      display: none;
+    }
+    .app-home-detail-source a{
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .app-home-detail-source a:hover,
+    .app-home-detail-source a:focus-visible{
+      color: var(--text);
+    }
+
     /* Empty-garage prompt: same soft card as My Garage (radius 20, elevation
        over borders), sized as an invitation rather than a primary action. */
     .app-home-detail-car-cta{

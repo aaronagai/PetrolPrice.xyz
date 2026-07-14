@@ -3,26 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
-  <script>
-    /* iOS Safari auto-zooms the page when focusing the search input (it
-       measures the input mid-sheet-animation) and leaves the page zoomed —
-       normal users don't know to pinch back out. maximum-scale=1 suppresses
-       the AUTOMATIC focus zoom only: iOS has ignored maximum-scale for
-       user-initiated pinch zoom since iOS 10, so accessibility zoom still
-       works. Gated to iOS because Android honors maximum-scale literally
-       and would genuinely block pinch zoom there. */
-    (function () {
-      try {
-        var ua = navigator.userAgent || '';
-        var isIOS = /iPhone|iPad|iPod/.test(ua) || (ua.indexOf('Mac') !== -1 && navigator.maxTouchPoints > 1);
-        if (!isIOS) return;
-        var meta = document.querySelector('meta[name="viewport"]');
-        if (meta && meta.content.indexOf('maximum-scale') === -1) {
-          meta.content += ', maximum-scale=1';
-        }
-      } catch (_) {}
-    })();
-  </script>
+  <!-- No maximum-scale hack: iOS only auto-zooms a focused input when its
+       font-size is under 16px, and every input here is 16px+ (.app-home-search-input,
+       .app-vinput). Suppressing zoom would cost accessibility for nothing. -->
   <meta name="application-name" content="PetrolPrice" />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
@@ -174,12 +157,12 @@
     })();
   </script>
   <link rel="preload" href="/assets/config.min.js?v=ps-1" as="script" />
-  <link rel="preload" href="/assets/utils.min.js?v=polish-2" as="script" />
-  <link rel="preload" href="/assets/app-home-core.min.js?v=polish-7" as="script" />
+  <link rel="preload" href="/assets/utils.min.js?v=url-1" as="script" />
+  <link rel="preload" href="/assets/app-home-core.min.js?v=url-1" as="script" />
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=polish-5" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=url-1" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -626,8 +609,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=polish-5" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=polish-5" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=url-1" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=url-1" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -648,6 +631,25 @@
   </script>
 </head>
 <body class="ppx-shell ppx-shell--home">
+  <!-- The dashboard is client-rendered: without JS it is a page of skeletons.
+       Send those visitors (and crawlers that don't execute scripts) to the static
+       market pages, which carry the same prices as real HTML. -->
+  <noscript>
+    <div class="ppx-noscript">
+      <h1>Live petrol and diesel prices</h1>
+      <p>
+        The dashboard needs JavaScript. The prices themselves don't — every market
+        is published as a plain page:
+      </p>
+      <p>
+        <a href="/fuel-prices">Browse fuel prices in 196 markets</a> ·
+        <a href="/fuel-prices/malaysia">Malaysia</a> ·
+        <a href="/fuel-prices/singapore">Singapore</a> ·
+        <a href="/fuel-prices/united-states">United States</a> ·
+        <a href="/api">JSON API</a>
+      </p>
+    </div>
+  </noscript>
   <div class="app-home app-home--page" id="app-home" aria-hidden="false">
     <header class="app-home-top" aria-label="Petrol prices">
       <div class="app-home-top-brand-row">
@@ -1388,6 +1390,7 @@
                   hidden
                   data-i18n="garage.detailPrompt"
                 >Add your car to see what a full tank costs here</button>
+                <p class="app-home-detail-source" id="app-home-detail-source" hidden></p>
               </div>
             </div>
           </div>
@@ -1657,8 +1660,8 @@
   </script>
   <script defer src="assets/config.min.js?v=ps-1"></script>
   <script defer src="assets/i18n.min.js?v=polish-2"></script>
-  <script defer src="assets/utils.min.js?v=polish-2"></script>
-  <script defer src="assets/app-home-core.min.js?v=polish-7"></script>
+  <script defer src="assets/utils.min.js?v=url-1"></script>
+  <script defer src="assets/app-home-core.min.js?v=url-1"></script>
   <script defer src="assets/app-settings.min.js?v=polish-4"></script>
   <script defer src="assets/app-nav-menu.min.js?v=polish-2"></script>
   <!-- NumberFlow (barvian) — self-contained ESM; registers the <number-flow>

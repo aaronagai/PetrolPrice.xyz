@@ -1483,7 +1483,29 @@ function ppxUsGallonLiters() {
  */
 const PPX_UNIT_KEY = 'ppx:unit';
 
+/**
+ * `?unit=l|gal` from the link that opened this view, read once (this is on the
+ * hot path for every price). Cleared as soon as the user picks a unit — their own
+ * choice beats the link they arrived on.
+ */
+let _ppxUrlUnit;
+function ppxUrlUnitOverride() {
+  if (_ppxUrlUnit === undefined) {
+    let v = null;
+    try {
+      const raw = new URLSearchParams(window.location.search || '').get('unit');
+      const t = raw == null ? '' : String(raw).trim().toLowerCase();
+      if (t === 'l' || t === 'litre' || t === 'liter') v = 'L';
+      else if (t === 'gal' || t === 'gallon') v = 'gal';
+    } catch (_) {}
+    _ppxUrlUnit = v;
+  }
+  return _ppxUrlUnit;
+}
+
 function ppxUnitPref() {
+  const fromUrl = ppxUrlUnitOverride();
+  if (fromUrl) return fromUrl;
   try {
     const v = localStorage.getItem(PPX_UNIT_KEY);
     return v === 'L' || v === 'gal' ? v : 'auto';
@@ -1493,9 +1515,15 @@ function ppxUnitPref() {
 }
 
 function ppxSetUnitPref(v) {
+  _ppxUrlUnit = null;
   try {
     if (v === 'L' || v === 'gal') localStorage.setItem(PPX_UNIT_KEY, v);
     else localStorage.removeItem(PPX_UNIT_KEY);
+  } catch (_) {}
+  try {
+    if (typeof window !== 'undefined' && typeof window.ppxSyncUrlState === 'function') {
+      window.ppxSyncUrlState();
+    }
   } catch (_) {}
 }
 
