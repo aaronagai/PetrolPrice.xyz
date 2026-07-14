@@ -1882,8 +1882,12 @@ let _homeDetailTimelineRange = HOME_DETAIL_DEFAULT_TIMELINE_RANGE;
 let _homeDetailActiveRow = null;
 let _homeDetailActiveSeriesAsc = null;
 
-const HOME_DETAIL_DELTA_POS_COLOR = '#16a34a';
-const HOME_DETAIL_DELTA_NEG_COLOR = '#dc2626';
+/* Detail-chart line, coloured by the trend of the window. Same reading as every
+   other delta on the site (--pct-up / --pct-down): a price that ROSE is bad news
+   for the driver (red), one that FELL is good (green). "Pos"/"Neg" here are the
+   sign of the change, not a verdict — a positive change is the red one. */
+const HOME_DETAIL_DELTA_POS_COLOR = '#dc2626';
+const HOME_DETAIL_DELTA_NEG_COLOR = '#16a34a';
 const HOME_DETAIL_DELTA_NEUTRAL_COLOR = '#9ca3af';
 let _homeDetailDeltaAnimRaf = 0;
 let _homeDetailDeltaAnimKey = '';
@@ -9441,8 +9445,12 @@ function homeBuildFuelTableRow(e, displayIdx, opts) {
   wrap.appendChild(flagEl);
   const textWrap = document.createElement('div');
   textWrap.className = 'app-home-search-suggest-text app-home-near-table-text';
+  /* This table lists every fuel tier for one country, so the rows differ ONLY by
+     grade — "Malaysia · West Malaysia" twelve times over. Name the grade; a
+     coloured badge alone told a new visitor nothing. */
   textWrap.appendChild(
     homeBuildRegionLabelEl(country, region, e.preset, {
+      fuelLabel: homeEnrichedRowFuelLabel(e) || undefined,
       subsidized: e.isSubsidized || isSubsidizedCountry(e.row && e.row.countryId, e.preset),
       subsidizedCompact: true,
     }),
@@ -10517,6 +10525,27 @@ async function renderAppHomeTbody() {
     enriched.some(function (e) { return e && e.st && e.st.spotPerLitre; }) &&
     enriched.some(function (e) { return e && e.st && !e.st.spotPerLitre && e.st.spot !== '—'; });
 
+  /* Fuel grade in the row text, because a badge colour alone told a new visitor
+     nothing. Two cases need it:
+       - a multi-grade view (All, or a multi-select), where every row is a
+         different grade and only the badge distinguished them;
+       - a single-grade tab where a market's grade is NOT what the tab says —
+         Malaysia's "Regular" is BUDI95, which is a different (subsidised) fuel
+         at a different price, and used to look like a duplicate Malaysia row.
+     A row that simply *is* the grade you asked for stays clean. */
+  const selectedFuels = getHomeFuelPresets() || [];
+  const multiGradeView = selectedFuels.includes('all') || selectedFuels.length > 1;
+  const tabFuelLabel =
+    !multiGradeView && selectedFuels.length === 1
+      ? homeDetailFuelLabel(selectedFuels[0]) || ''
+      : '';
+  const rowFuelLabel = function (item) {
+    const lab = homeEnrichedRowFuelLabel(item) || '';
+    if (!lab) return undefined;
+    if (multiGradeView) return lab;
+    return tabFuelLabel && lab !== tabFuelLabel ? lab : undefined;
+  };
+
   function appendHomeTbodyRow(frag, item, displayIdx) {
     const { row, st, displayCountry, displayRegion, displayLabel } = item;
     const tr = document.createElement('tr');
@@ -10564,6 +10593,7 @@ async function renderAppHomeTbody() {
     regionWrap.appendChild(flagEl);
     regionWrap.appendChild(
       homeBuildRegionLabelEl(country, region, item.preset, {
+        fuelLabel: rowFuelLabel(item),
         subsidized: item.isSubsidized || isSubsidizedCountry(row.countryId, item.preset),
       }),
     );
@@ -11604,7 +11634,13 @@ function homeCreateFuelCheckmarkEl(preset, sizePx) {
   const ck = document.createElement('img');
   ck.className = 'app-home-fuel-checkmark';
   ck.src = ckSrc;
-  ck.alt = homeFuelCheckmarkAlt(preset);
+  const alt = homeFuelCheckmarkAlt(preset);
+  ck.alt = alt;
+  /* The badge encodes the grade in colour alone. Screen readers had the alt text;
+     sighted users had nothing to hover. Diesel and Diesel+ also share one icon,
+     so the tooltip is the only thing telling them apart until Diesel+ gets its
+     own artwork. */
+  if (alt) ck.title = alt;
   ck.width = size;
   ck.height = size;
   ck.decoding = 'async';
@@ -11722,7 +11758,9 @@ function homeBuildRegionLabelEl(country, region, preset, opts) {
   const placeParts = [region || '', fuelLabel].filter(Boolean);
   regionEl.textContent = placeParts.length > 1 ? placeParts.join(' · ') : placeParts[0] || '';
   placeRow.appendChild(regionEl);
-  const hideCheckmark = !!(opts && opts.hideCheckmark) || !!fuelLabel;
+  /* Only hide the badge when the caller says so. The grade text and the badge
+     are complementary — the text carries the meaning, the badge is the glance. */
+  const hideCheckmark = !!(opts && opts.hideCheckmark);
   if (!hideCheckmark) {
     const ck = homeCreateFuelCheckmarkEl(preset, 15);
     if (ck) placeRow.appendChild(ck);
