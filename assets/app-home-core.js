@@ -5371,7 +5371,7 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     };
   });
 
-  /* Overview subtitle: Last updated / Next update on two muted rows (no middot).
+  /* Overview subtitle: single muted line — "Updated 5d ago · Next update ~Jul 16".
      Rides on the same forecastPt honesty guards as the old meta rows — irregular
      cadence / stale feed / too little history → no next-update clause. */
   const t = typeof window.ppxT === 'function' ? window.ppxT : function (k) { return k; };
@@ -5386,7 +5386,6 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     let dateStr = forecastPt.dateIso;
     try {
       dateStr = new Date(forecastPt.dateMs).toLocaleDateString(ppxIntlLocale(), {
-        weekday: 'short',
         day: 'numeric',
         month: 'short',
       });
@@ -5394,17 +5393,7 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     overviewSubParts.push(t('detail.nextUpdateExpected', { date: dateStr }));
   }
   if (subEl) {
-    if (!overviewSubParts.length) {
-      subEl.textContent = '—';
-    } else {
-      subEl.textContent = '';
-      overviewSubParts.forEach(function (part) {
-        const line = document.createElement('span');
-        line.className = 'app-home-detail-hi-sub-line';
-        line.textContent = part;
-        subEl.appendChild(line);
-      });
-    }
+    subEl.textContent = overviewSubParts.length ? overviewSubParts.join(' · ') : '—';
   }
 
   if (isSubsidizedCountry(row.countryId, displaySpec && displaySpec.preset)) {
