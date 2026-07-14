@@ -154,7 +154,7 @@ function initAppSettingsSheet(opts) {
         decimalsChk.checked = window.ppxCommaDecimals();
       }
 
-      /* My cars: paint the garage; the root row names the active car. */
+      /* My Garage: paint vehicle cards; root row shows count (or the only name). */
       renderGarage();
       if (marketCcyChk) marketCcyChk.checked = marketLocal;
     } catch (_) {}
@@ -356,12 +356,13 @@ function initAppSettingsSheet(opts) {
 
   /* ---- My Garage ---------------------------------------------------------
      Vehicles render as read-only cards; tapping one opens the vehicle bottom
-     sheet (name + two sliders + Delete + Done). No inline forms, no per-card
-     Save: the sheet autosaves on Done / dismiss.
+     sheet (name + two sliders + Delete + Save). No inline forms. Save is
+     explicit: the header Save commits; backdrop / Esc dismiss without saving.
 
      Store lives in app-home-core.js (ppxCarsList / ppxCarsSave / …) so the
      market card and settings share one source of truth. Everything is built
-     with DOM APIs — vehicle names are user input. */
+     with DOM APIs — vehicle names are user input. There is no global “active”
+     vehicle; the market card owns the pick. */
 
   const T = function (k, v) {
     return typeof window.ppxT === 'function' ? window.ppxT(k, v) : k;
@@ -427,10 +428,10 @@ function initAppSettingsSheet(opts) {
     return wrap;
   }
 
-  function vehicleCard(car, i, activeId) {
+  function vehicleCard(car, i) {
     const card = document.createElement('button');
     card.type = 'button';
-    card.className = 'app-vcard' + (car.id === activeId ? ' is-active' : '');
+    card.className = 'app-vcard';
     card.setAttribute('data-vehicle-id', car.id);
 
     const top = document.createElement('div');
@@ -439,12 +440,6 @@ function initAppSettingsSheet(opts) {
     name.className = 'app-vcard-name';
     name.textContent = carLabel(car, i);
     top.appendChild(name);
-    if (car.id === activeId) {
-      const dot = document.createElement('span');
-      dot.className = 'app-vcard-active';
-      dot.textContent = T('garage.active');
-      top.appendChild(dot);
-    }
     const chev = svg(ICON_CHEV, 16);
     chev.classList.add('app-vcard-chev');
     top.appendChild(chev);
@@ -463,9 +458,6 @@ function initAppSettingsSheet(opts) {
   function renderGarage() {
     if (!garageEl) return;
     const list = carsRead();
-    const active =
-      typeof window.ppxActiveCar === 'function' ? window.ppxActiveCar() : null;
-    const activeId = active ? active.id : null;
 
     garageEl.textContent = '';
     if (!list.length) {
@@ -475,7 +467,7 @@ function initAppSettingsSheet(opts) {
       garageEl.appendChild(empty);
     } else {
       list.forEach(function (car, i) {
-        garageEl.appendChild(vehicleCard(car, i, activeId));
+        garageEl.appendChild(vehicleCard(car, i));
       });
     }
     if (garageAddBtn) garageAddBtn.hidden = list.length >= 6;
@@ -490,18 +482,18 @@ function initAppSettingsSheet(opts) {
       carValueEl.textContent = '';
       return;
     }
-    const active =
-      typeof window.ppxActiveCar === 'function' ? window.ppxActiveCar() : null;
-    const idx = active ? list.findIndex(function (c) { return c.id === active.id; }) : 0;
-    carValueEl.textContent = active
-      ? carLabel(active, idx)
-      : T('garage.nVehicles', { n: String(list.length) });
+    if (list.length === 1) {
+      carValueEl.textContent = carLabel(list[0], 0);
+      return;
+    }
+    carValueEl.textContent = T('garage.nVehicles', { n: String(list.length) });
   }
 
   /* ---- Vehicle bottom sheet ---- */
 
   let vEditingId = null;   /* null = a brand-new vehicle */
   let vDraft = null;
+  let vBaseline = null;
 
   function sheetSlider(labelKey, fallback, opts, value, key) {
     const field = document.createElement('div');
@@ -597,31 +589,79 @@ function initAppSettingsSheet(opts) {
     vDraft = { id: car.id, name: car.name, tank: car.tank, consumption: car.consumption };
 
     buildVehicleSheet(car, idx >= 0 ? idx : list.length);
+    /* Baseline after sliders paint — they may coerce null consumption to the
+       default thumb position, and dirty must compare against what the UI shows. */
+    vBaseline = {
+      id: vDraft.id,
+      name: String(vDraft.name || ''),
+      tank: vDraft.tank,
+      consumption: vDraft.consumption,
+    };
     if (window.ppxI18n && typeof window.ppxI18n.applyDom === 'function') {
       window.ppxI18n.applyDom(vSheet);
     }
+    resetSaveBtn();
     vSheet.classList.remove('is-closing');
     vSheet.hidden = false;
     vSheet.setAttribute('aria-hidden', 'false');
     document.body.classList.add('ppx-sheet-open');
   }
 
-  /** Autosave: Done, backdrop and Esc all commit the draft. */
+  function draftDirty() {
+    if (!vDraft || !vBaseline) return false;
+    return (
+      String(vDraft.name || '') !== String(vBaseline.name || '') ||
+      Number(vDraft.tank) !== Number(vBaseline.tank) ||
+      Number(vDraft.consumption || 0) !== Number(vBaseline.consumption || 0) ||
+      vEditingId == null
+    );
+  }
+
+  function resetSaveBtn() {
+    if (!vDone) return;
+    vDone.disabled = !draftDirty() || !(vDraft && Number.isFinite(vDraft.tank) && vDraft.tank > 0);
+    vDone.classList.remove('is-saved');
+    vDone.textContent = T('settings.save');
+    vDone.setAttribute('data-i18n', 'settings.save');
+  }
+
+  function markSavedBtn() {
+    if (!vDone) return;
+    vDone.disabled = true;
+    vDone.classList.add('is-saved');
+    vDone.textContent = T('settings.saved');
+    vDone.removeAttribute('data-i18n');
+  }
+
+  function commitDraft() {
+    if (!vDraft || !Number.isFinite(vDraft.tank) || vDraft.tank <= 0) return false;
+    const list = carsRead();
+    const i = list.findIndex(function (c) { return c.id === vDraft.id; });
+    const car = {
+      id: vDraft.id,
+      name: String(vDraft.name || '').trim(),
+      tank: vDraft.tank,
+      consumption: vDraft.consumption,
+    };
+    if (i >= 0) list[i] = car;
+    else list.push(car);
+    carsWrite(list);
+    vEditingId = car.id;
+    vBaseline = {
+      id: car.id,
+      name: String(vDraft.name || ''),
+      tank: car.tank,
+      consumption: car.consumption,
+    };
+    fireRepaint();
+    return true;
+  }
+
+  /** Save commits the draft. Backdrop / Esc dismiss without saving. */
   function closeVehicleSheet(save) {
     if (!vSheet || vSheet.hidden) return;
-    if (save && vDraft && Number.isFinite(vDraft.tank) && vDraft.tank > 0) {
-      const list = carsRead();
-      const i = list.findIndex(function (c) { return c.id === vDraft.id; });
-      const car = {
-        id: vDraft.id,
-        name: String(vDraft.name || '').trim(),
-        tank: vDraft.tank,
-        consumption: vDraft.consumption,
-      };
-      if (i >= 0) list[i] = car;
-      else list.push(car);
-      carsWrite(list);
-      fireRepaint();
+    if (save) {
+      if (!commitDraft()) return;
     }
     vSheet.classList.add('is-closing');
     const finalize = function () {
@@ -630,6 +670,7 @@ function initAppSettingsSheet(opts) {
       vSheet.setAttribute('aria-hidden', 'true');
       vEditingId = null;
       vDraft = null;
+      vBaseline = null;
       renderGarage();
     };
     const panel = vSheet.querySelector('.app-home-bottom-sheet-panel');
@@ -651,15 +692,30 @@ function initAppSettingsSheet(opts) {
       carsWrite(carsRead().filter(function (c) { return c.id !== id; }));
       fireRepaint();
     }
-    vDraft = null;              /* nothing to autosave on the way out */
+    vDraft = null;
+    vBaseline = null;
     closeVehicleSheet(false);
   }
 
-  if (vDone) vDone.addEventListener('click', function () { closeVehicleSheet(true); });
-  if (vBackdrop) vBackdrop.addEventListener('click', function () { closeVehicleSheet(true); });
+  /* Enable Save as the user edits (name + range inputs bubble `input`). */
+  if (vBody) {
+    vBody.addEventListener('input', function () {
+      if (vDraft) resetSaveBtn();
+    });
+  }
+
+  if (vDone) {
+    vDone.addEventListener('click', function () {
+      if (!commitDraft()) return;
+      markSavedBtn();
+      /* Brief Saved ✓ then close — matches the old per-car Save confirmation. */
+      setTimeout(function () { closeVehicleSheet(false); }, 450);
+    });
+  }
+  if (vBackdrop) vBackdrop.addEventListener('click', function () { closeVehicleSheet(false); });
   if (garageAddBtn) garageAddBtn.addEventListener('click', function () { openVehicleSheet(null); });
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && vSheet && !vSheet.hidden) closeVehicleSheet(true);
+    if (ev.key === 'Escape' && vSheet && !vSheet.hidden) closeVehicleSheet(false);
   });
 
   if (decimalsChk) {

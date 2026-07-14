@@ -1937,13 +1937,15 @@ function homeForecastCanonKey(selectedKey) {
 }
 
 /* ---------------------------------------------------------------------------
-   My cars — the price as money
-   A garage of up to 6 cars (name, tank litres, optional L/100km) lives in
-   Settings → My cars. The market card costs the ACTIVE car and, with 2+ cars,
-   shows chips to switch between them. No cars → nothing renders.
+   My Garage — the price as money
+   A garage of up to 6 vehicles (name, tank litres, optional L/100km) lives in
+   Settings → My Garage. The market card costs the vehicle picked FOR THAT
+   MARKET (chips when 2+ cars). No global "active" vehicle. No cars → nothing.
 --------------------------------------------------------------------------- */
 
 const PPX_CARS_KEY = 'ppx:cars';
+const PPX_CAR_BY_COUNTRY_KEY = 'ppx:carByCountry';
+/** Legacy global pick — read as fallback only; new writes go per-country. */
 const PPX_CAR_ACTIVE_KEY = 'ppx:carActive';
 const PPX_CARS_MAX = 6;
 
@@ -1998,29 +2000,79 @@ function ppxCarsSave(list) {
     const clean = (list || []).map(ppxCarNormalize).filter(Boolean).slice(0, PPX_CARS_MAX);
     if (clean.length) localStorage.setItem(PPX_CARS_KEY, JSON.stringify(clean));
     else localStorage.removeItem(PPX_CARS_KEY);
-    /* Drop a dangling active id so the fallback (first car) kicks in. */
+    const ids = {};
+    clean.forEach(function (c) { ids[c.id] = true; });
+    /* Drop dangling legacy active id. */
     const active = localStorage.getItem(PPX_CAR_ACTIVE_KEY);
-    if (active && !clean.some((c) => c.id === active)) localStorage.removeItem(PPX_CAR_ACTIVE_KEY);
+    if (active && !ids[active]) localStorage.removeItem(PPX_CAR_ACTIVE_KEY);
+    /* Prune per-country picks that point at deleted cars. */
+    const map = ppxCarByCountryMap();
+    let dirty = false;
+    Object.keys(map).forEach(function (k) {
+      if (!ids[map[k]]) {
+        delete map[k];
+        dirty = true;
+      }
+    });
+    if (dirty) {
+      if (Object.keys(map).length) localStorage.setItem(PPX_CAR_BY_COUNTRY_KEY, JSON.stringify(map));
+      else localStorage.removeItem(PPX_CAR_BY_COUNTRY_KEY);
+    }
   } catch (_) {}
 }
 
-/** The car the card is costing right now — the stored pick, else the first. */
-function ppxActiveCar() {
+function ppxCarByCountryMap() {
+  try {
+    const raw = localStorage.getItem(PPX_CAR_BY_COUNTRY_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+    }
+  } catch (_) {}
+  return {};
+}
+
+/**
+ * The car a market card costs — per-country pick, else legacy global
+ * ppx:carActive (migration), else the first garage vehicle.
+ */
+function ppxCarForCountry(countryId) {
   const list = ppxCarsList();
   if (!list.length) return null;
   try {
-    const id = localStorage.getItem(PPX_CAR_ACTIVE_KEY);
-    const hit = list.find((c) => c.id === id);
-    if (hit) return hit;
+    const key = countryId != null ? String(countryId) : '';
+    if (key) {
+      const map = ppxCarByCountryMap();
+      const id = map[key];
+      if (id) {
+        const hit = list.find((c) => c.id === id);
+        if (hit) return hit;
+      }
+    }
+    const legacy = localStorage.getItem(PPX_CAR_ACTIVE_KEY);
+    if (legacy) {
+      const hit = list.find((c) => c.id === legacy);
+      if (hit) return hit;
+    }
   } catch (_) {}
   return list[0];
 }
 
-function ppxSetActiveCar(id) {
+function ppxSetCarForCountry(countryId, carId) {
+  if (countryId == null) return;
   try {
-    if (id) localStorage.setItem(PPX_CAR_ACTIVE_KEY, String(id));
-    else localStorage.removeItem(PPX_CAR_ACTIVE_KEY);
+    const map = ppxCarByCountryMap();
+    const key = String(countryId);
+    if (carId) map[key] = String(carId);
+    else delete map[key];
+    if (Object.keys(map).length) localStorage.setItem(PPX_CAR_BY_COUNTRY_KEY, JSON.stringify(map));
+    else localStorage.removeItem(PPX_CAR_BY_COUNTRY_KEY);
   } catch (_) {}
+}
+
+/** @deprecated Prefer ppxCarForCountry — no global "active" vehicle any more. */
+function ppxActiveCar() {
+  return ppxCarForCountry(null);
 }
 
 /** Display name, falling back to "Car 1" / "Car 2" by position. */
@@ -2057,10 +2109,10 @@ function homeCarFmtMoney(x, usdInfo, displaySpec) {
   return (sym ? sym + ' ' : '') + formatCurrencyNumber(x, sym, 2, 2);
 }
 
-/** "Full tank (45 L)" / "Per 100 km" rows for the ACTIVE car and chart fuel. */
+/** "Full tank (45 L)" / "Per 100 km" rows for the country-card car and fuel. */
 function buildMyCarRows(rSel, displaySpec, usdInfo, row) {
   try {
-    const car = ppxActiveCar();
+    const car = row ? ppxCarForCountry(row.countryId) : null;
     if (!car || !rSel || !row) return [];
     const key = homeDetailResolveSelectedKey(row);
     if (!key) return [];
@@ -2089,7 +2141,7 @@ function buildMyCarRows(rSel, displaySpec, usdInfo, row) {
 var _homeDetailCarCtx = null;
 var _homeDetailCarChipsWired = false;
 
-/** Chips to pick which car the card is costing. Only shown with 2+ cars. */
+/** Chips to pick which garage vehicle THIS market card costs. Only with 2+ cars. */
 function homeDetailRenderCarChips() {
   const el = document.getElementById('app-home-detail-car-chips');
   if (!el) return;
@@ -2099,17 +2151,19 @@ function homeDetailRenderCarChips() {
     el.innerHTML = '';
     return;
   }
-  const active = ppxActiveCar();
-  const activeId = active ? active.id : null;
+  const ctx = _homeDetailCarCtx;
+  const countryId = ctx && ctx.row ? ctx.row.countryId : null;
+  const selected = ppxCarForCountry(countryId);
+  const selectedId = selected ? selected.id : null;
   /* Built with DOM APIs, not innerHTML: car names are user input, and this file
      has no HTML-escaping helper (its other list builders only ever interpolate
      internal tokens). textContent makes injection impossible by construction. */
   el.textContent = '';
   cars.forEach(function (c, i) {
-    const on = c.id === activeId;
+    const on = c.id === selectedId;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'app-home-car-chip' + (on ? ' is-active' : '');
+    btn.className = 'app-home-car-chip' + (on ? ' is-selected' : '');
     btn.setAttribute('data-car-pick', c.id);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     btn.textContent = ppxCarLabel(c, i);
@@ -2122,8 +2176,9 @@ function homeDetailRenderCarChips() {
     el.addEventListener('click', function (ev) {
       const btn = ev.target && ev.target.closest ? ev.target.closest('[data-car-pick]') : null;
       if (!btn) return;
-      ppxSetActiveCar(btn.getAttribute('data-car-pick'));
       const c = _homeDetailCarCtx;
+      const cid = c && c.row ? c.row.countryId : null;
+      ppxSetCarForCountry(cid, btn.getAttribute('data-car-pick'));
       if (c) homeDetailRenderMyCar(c.rSel, c.displaySpec, c.usdInfo, c.row);
     });
   }
