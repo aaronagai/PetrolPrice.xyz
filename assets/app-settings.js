@@ -356,8 +356,9 @@ function initAppSettingsSheet(opts) {
 
   /* ---- My Garage ---------------------------------------------------------
      Vehicles render as read-only cards; tapping one opens the vehicle bottom
-     sheet (name + two sliders + Delete + Save). No inline forms. Save is
-     explicit: the header Save commits; backdrop / Esc dismiss without saving.
+     sheet (name + model + plate + two sliders + Delete + Save). No inline
+     forms. Save is explicit: the header Save commits; backdrop / Esc dismiss
+     without saving.
 
      Store lives in app-home-core.js (ppxCarsList / ppxCarsSave / …) so the
      market card and settings share one source of truth. Everything is built
@@ -376,6 +377,9 @@ function initAppSettingsSheet(opts) {
     min: 3, max: 25, step: 0.1, def: 7,
     fmt: function (v) { return v.toFixed(1) + ' L/100 km'; },
   };
+  const NAME_MAX = 24;
+  const MODEL_MAX = 40;
+  const PLATE_MAX = 20;
 
   const garageEl = document.getElementById('app-garage-list');
   const garageAddBtn = document.getElementById('app-garage-add');
@@ -436,10 +440,25 @@ function initAppSettingsSheet(opts) {
 
     const top = document.createElement('div');
     top.className = 'app-vcard-top';
+    const title = document.createElement('div');
+    title.className = 'app-vcard-title';
     const name = document.createElement('span');
     name.className = 'app-vcard-name';
     name.textContent = carLabel(car, i);
-    top.appendChild(name);
+    title.appendChild(name);
+    const subText =
+      typeof window.ppxCarSubtitle === 'function'
+        ? window.ppxCarSubtitle(car)
+        : [String(car.model || '').trim(), String(car.plate || '').trim()]
+            .filter(Boolean)
+            .join(' · ');
+    if (subText) {
+      const sub = document.createElement('span');
+      sub.className = 'app-vcard-sub';
+      sub.textContent = subText;
+      title.appendChild(sub);
+    }
+    top.appendChild(title);
     const chev = svg(ICON_CHEV, 16);
     chev.classList.add('app-vcard-chev');
     top.appendChild(chev);
@@ -536,30 +555,50 @@ function initAppSettingsSheet(opts) {
     return field;
   }
 
+  function sheetText(labelKey, fallback, id, maxLen, value, draftKey, placeholder) {
+    const field = document.createElement('div');
+    field.className = 'app-vfield';
+    const lab = document.createElement('label');
+    lab.className = 'app-vfield-label';
+    lab.setAttribute('for', id);
+    lab.setAttribute('data-i18n', labelKey);
+    lab.textContent = T(labelKey) === labelKey ? fallback : T(labelKey);
+    const input = document.createElement('input');
+    input.id = id;
+    input.type = 'text';
+    input.className = 'app-vinput';
+    input.maxLength = maxLen;
+    input.autocomplete = 'off';
+    if (placeholder) input.placeholder = placeholder;
+    if (value) input.value = value;
+    input.addEventListener('input', function () {
+      vDraft[draftKey] = input.value.slice(0, maxLen);
+    });
+    field.appendChild(lab);
+    field.appendChild(input);
+    return field;
+  }
+
   function buildVehicleSheet(car, index) {
     vBody.textContent = '';
 
-    const nameField = document.createElement('div');
-    nameField.className = 'app-vfield';
-    const nameLab = document.createElement('label');
-    nameLab.className = 'app-vfield-label';
-    nameLab.setAttribute('for', 'v-name');
-    nameLab.setAttribute('data-i18n', 'garage.name');
-    nameLab.textContent = T('garage.name');
-    const nameInput = document.createElement('input');
-    nameInput.id = 'v-name';
-    nameInput.type = 'text';
-    nameInput.className = 'app-vinput';
-    nameInput.maxLength = 24;
-    nameInput.autocomplete = 'off';
-    nameInput.placeholder = T('settings.carN', { n: String(index + 1) });
-    if (car.name) nameInput.value = car.name;
-    nameInput.addEventListener('input', function () {
-      vDraft.name = nameInput.value.slice(0, 24);
-    });
-    nameField.appendChild(nameLab);
-    nameField.appendChild(nameInput);
-    vBody.appendChild(nameField);
+    vBody.appendChild(
+      sheetText(
+        'garage.name',
+        'Name',
+        'v-name',
+        NAME_MAX,
+        car.name,
+        'name',
+        T('settings.carN', { n: String(index + 1) })
+      )
+    );
+    vBody.appendChild(
+      sheetText('garage.model', 'Car model', 'v-model', MODEL_MAX, car.model, 'model', '')
+    );
+    vBody.appendChild(
+      sheetText('garage.plate', 'Plate number', 'v-plate', PLATE_MAX, car.plate, 'plate', '')
+    );
 
     vBody.appendChild(sheetSlider('garage.tank', 'Tank capacity', TANK_RANGE, car.tank, 'tank'));
     vBody.appendChild(sheetSlider('garage.consumption', 'Fuel consumption', USE_RANGE, car.consumption, 'consumption'));
@@ -582,11 +621,20 @@ function initAppSettingsSheet(opts) {
         : {
             id: window.ppxCarNewId ? window.ppxCarNewId() : String(Date.now()),
             name: '',
+            model: '',
+            plate: '',
             tank: TANK_RANGE.def,
             consumption: USE_RANGE.def,
           };
     vEditingId = idx >= 0 ? car.id : null;
-    vDraft = { id: car.id, name: car.name, tank: car.tank, consumption: car.consumption };
+    vDraft = {
+      id: car.id,
+      name: car.name || '',
+      model: car.model || '',
+      plate: car.plate || '',
+      tank: car.tank,
+      consumption: car.consumption,
+    };
 
     buildVehicleSheet(car, idx >= 0 ? idx : list.length);
     /* Baseline after sliders paint — they may coerce null consumption to the
@@ -594,6 +642,8 @@ function initAppSettingsSheet(opts) {
     vBaseline = {
       id: vDraft.id,
       name: String(vDraft.name || ''),
+      model: String(vDraft.model || ''),
+      plate: String(vDraft.plate || ''),
       tank: vDraft.tank,
       consumption: vDraft.consumption,
     };
@@ -611,6 +661,8 @@ function initAppSettingsSheet(opts) {
     if (!vDraft || !vBaseline) return false;
     return (
       String(vDraft.name || '') !== String(vBaseline.name || '') ||
+      String(vDraft.model || '') !== String(vBaseline.model || '') ||
+      String(vDraft.plate || '') !== String(vBaseline.plate || '') ||
       Number(vDraft.tank) !== Number(vBaseline.tank) ||
       Number(vDraft.consumption || 0) !== Number(vBaseline.consumption || 0) ||
       vEditingId == null
@@ -640,6 +692,8 @@ function initAppSettingsSheet(opts) {
     const car = {
       id: vDraft.id,
       name: String(vDraft.name || '').trim(),
+      model: String(vDraft.model || '').trim(),
+      plate: String(vDraft.plate || '').trim(),
       tank: vDraft.tank,
       consumption: vDraft.consumption,
     };
@@ -650,6 +704,8 @@ function initAppSettingsSheet(opts) {
     vBaseline = {
       id: car.id,
       name: String(vDraft.name || ''),
+      model: String(vDraft.model || ''),
+      plate: String(vDraft.plate || ''),
       tank: car.tank,
       consumption: car.consumption,
     };

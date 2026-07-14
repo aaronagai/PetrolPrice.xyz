@@ -1938,9 +1938,10 @@ function homeForecastCanonKey(selectedKey) {
 
 /* ---------------------------------------------------------------------------
    My Garage — the price as money
-   A garage of up to 6 vehicles (name, tank litres, optional L/100km) lives in
-   Settings → My Garage. The market card costs the vehicle picked FOR THAT
-   MARKET (chips when 2+ cars). No global "active" vehicle. No cars → nothing.
+   A garage of up to 6 vehicles (name, optional model/plate, tank litres,
+   optional L/100km) lives in Settings → My Garage. The market card costs the
+   vehicle picked FOR THAT MARKET (chips when 2+ cars). No global "active"
+   vehicle. No cars → nothing.
 --------------------------------------------------------------------------- */
 
 const PPX_CARS_KEY = 'ppx:cars';
@@ -1948,6 +1949,9 @@ const PPX_CAR_BY_COUNTRY_KEY = 'ppx:carByCountry';
 /** Legacy global pick — read as fallback only; new writes go per-country. */
 const PPX_CAR_ACTIVE_KEY = 'ppx:carActive';
 const PPX_CARS_MAX = 6;
+const PPX_CAR_NAME_MAX = 24;
+const PPX_CAR_MODEL_MAX = 40;
+const PPX_CAR_PLATE_MAX = 20;
 
 function ppxCarNewId() {
   return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -1960,7 +1964,9 @@ function ppxCarNormalize(c) {
   const cons = parseFloat(c.consumption);
   return {
     id: String(c.id || ppxCarNewId()),
-    name: String(c.name || '').slice(0, 24),
+    name: String(c.name || '').slice(0, PPX_CAR_NAME_MAX),
+    model: String(c.model || '').slice(0, PPX_CAR_MODEL_MAX),
+    plate: String(c.plate || '').slice(0, PPX_CAR_PLATE_MAX),
     tank: tank,
     consumption: Number.isFinite(cons) && cons > 0 && cons <= 60 ? cons : null,
   };
@@ -2083,6 +2089,37 @@ function ppxCarLabel(car, index) {
   return t('settings.carN', { n: String((index != null ? index : 0) + 1) });
 }
 
+/** model · plate for garage cards; empty when neither is set. */
+function ppxCarSubtitle(car) {
+  if (!car) return '';
+  const parts = [];
+  const model = String(car.model || '').trim();
+  const plate = String(car.plate || '').trim();
+  if (model) parts.push(model);
+  if (plate) parts.push(plate);
+  return parts.join(' · ');
+}
+
+/**
+ * Chip label: nickname, plus plate (or model) when two cars share the same
+ * display name so the market-card pick stays unambiguous.
+ */
+function ppxCarChipLabel(car, index, cars) {
+  const base = ppxCarLabel(car, index);
+  if (!Array.isArray(cars) || cars.length < 2) return base;
+  let dupes = 0;
+  for (let i = 0; i < cars.length; i++) {
+    if (ppxCarLabel(cars[i], i) === base) dupes++;
+    if (dupes > 1) break;
+  }
+  if (dupes < 2) return base;
+  const plate = car && car.plate ? String(car.plate).trim() : '';
+  if (plate) return base + ' · ' + plate;
+  const model = car && car.model ? String(car.model).trim() : '';
+  if (model) return base + ' · ' + model;
+  return base;
+}
+
 /**
  * Per-LITRE price of the active fuel in the active display currency.
  *
@@ -2109,30 +2146,36 @@ function homeCarFmtMoney(x, usdInfo, displaySpec) {
   return (sym ? sym + ' ' : '') + formatCurrencyNumber(x, sym, 2, 2);
 }
 
-/** "Full tank (45 L)" / "Per 100 km" rows for the country-card car and fuel. */
-function buildMyCarRows(rSel, displaySpec, usdInfo, row) {
+/**
+ * Cost metrics for the country-card My Car block.
+ * Returns { car, fullTank, per100km } or null when the section should hide.
+ */
+function buildMyCarCosts(rSel, displaySpec, usdInfo, row) {
   try {
     const car = row ? ppxCarForCountry(row.countryId) : null;
-    if (!car || !rSel || !row) return [];
+    if (!car || !rSel || !row) return null;
     const key = homeDetailResolveSelectedKey(row);
-    if (!key) return [];
+    if (!key) return null;
     const perL = homeCarPerLitrePrice(rSel[key], row.countryId, displaySpec, usdInfo);
-    if (perL == null || !Number.isFinite(perL) || perL <= 0) return [];
+    if (perL == null || !Number.isFinite(perL) || perL <= 0) return null;
     const t = typeof window.ppxT === 'function' ? window.ppxT : function (k) { return k; };
-
-    const rows = [{
-      label: t('detail.fullTank', { n: String(car.tank) }),
-      status: homeCarFmtMoney(perL * car.tank, usdInfo, displaySpec),
-    }];
+    const out = {
+      car: car,
+      fullTank: {
+        label: t('detail.fullTankShort'),
+        value: homeCarFmtMoney(perL * car.tank, usdInfo, displaySpec),
+      },
+      per100km: null,
+    };
     if (car.consumption) {
-      rows.push({
+      out.per100km = {
         label: t('detail.per100km'),
-        status: homeCarFmtMoney(perL * car.consumption, usdInfo, displaySpec),
-      });
+        value: homeCarFmtMoney(perL * car.consumption, usdInfo, displaySpec),
+      };
     }
-    return rows;
+    return out;
   } catch (_) {
-    return [];
+    return null;
   }
 }
 
@@ -2166,7 +2209,7 @@ function homeDetailRenderCarChips() {
     btn.className = 'app-home-car-chip' + (on ? ' is-selected' : '');
     btn.setAttribute('data-car-pick', c.id);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    btn.textContent = ppxCarLabel(c, i);
+    btn.textContent = ppxCarChipLabel(c, i, cars);
     el.appendChild(btn);
   });
   el.hidden = false;
@@ -2184,22 +2227,60 @@ function homeDetailRenderCarChips() {
   }
 }
 
-/** Render the My car sub-section (heading + chips + rows); hides without a car. */
+/** Append one Full Tank / Per 100 km column to the costs grid. */
+function homeDetailAppendCarCostCol(parent, metric) {
+  if (!parent || !metric) return;
+  const col = document.createElement('div');
+  col.className = 'app-home-detail-car-cost';
+  const lab = document.createElement('div');
+  lab.className = 'app-home-detail-car-cost-label';
+  lab.textContent = metric.label;
+  const val = document.createElement('div');
+  val.className = 'app-home-detail-car-cost-value';
+  val.textContent = metric.value;
+  col.appendChild(lab);
+  col.appendChild(val);
+  parent.appendChild(col);
+}
+
+/**
+ * Render the My Car block: car tabs → model · plate → Full Tank | Per 100 km.
+ * Hides entirely without a garage vehicle that can be costed for this fuel.
+ */
 function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row) {
-  const kicker = document.getElementById('app-home-detail-car-kicker');
-  const lines = document.getElementById('app-home-detail-car-lines');
-  if (!kicker || !lines) return;
+  const wrap = document.getElementById('app-home-detail-mycar');
+  const subEl = document.getElementById('app-home-detail-car-sub');
+  const costsEl = document.getElementById('app-home-detail-car-costs');
+  if (!wrap || !subEl || !costsEl) return;
   _homeDetailCarCtx = { rSel: rSel, displaySpec: displaySpec, usdInfo: usdInfo, row: row };
-  const rows = buildMyCarRows(rSel, displaySpec, usdInfo, row);
-  const on = rows.length > 0;
-  kicker.hidden = !on;
-  lines.hidden = !on;
-  homeDetailRenderCarChips();
-  if (!on) {
+  const costs = buildMyCarCosts(rSel, displaySpec, usdInfo, row);
+  if (!costs) {
+    wrap.hidden = true;
     const chips = document.getElementById('app-home-detail-car-chips');
-    if (chips) chips.hidden = true;
+    if (chips) {
+      chips.hidden = true;
+      chips.innerHTML = '';
+    }
+    subEl.hidden = true;
+    subEl.textContent = '';
+    costsEl.textContent = '';
+    return;
   }
-  homeDetailRenderHiRows(on ? rows : [], 'app-home-detail-car-lines');
+  wrap.hidden = false;
+  homeDetailRenderCarChips();
+  const subText = ppxCarSubtitle(costs.car);
+  if (subText) {
+    subEl.hidden = false;
+    subEl.textContent = subText;
+  } else {
+    subEl.hidden = true;
+    subEl.textContent = '';
+  }
+  /* DOM APIs only: formatted money is ours, but keep parity with chip builder. */
+  costsEl.textContent = '';
+  costsEl.classList.toggle('app-home-detail-car-costs--solo', !costs.per100km);
+  homeDetailAppendCarCostCol(costsEl, costs.fullTank);
+  homeDetailAppendCarCostCol(costsEl, costs.per100km);
 }
 
 /** Brent re-priced into `ccy` from the endpoint's fx series (forward-fill).

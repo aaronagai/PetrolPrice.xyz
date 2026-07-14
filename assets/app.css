@@ -4711,44 +4711,102 @@
       color: var(--text);
     }
 
-    /* Car picker chips in the market card (only shown with 2+ cars). */
+    /* My Car on the country card: text tabs → model · plate → two cost columns.
+       Selected tab is bright --text (white in dark); inactive is muted — not orange. */
+    .app-home-detail-mycar{
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline, var(--line));
+    }
+    .app-home-detail-mycar[hidden]{
+      display: none;
+    }
     .app-home-detail-car-chips{
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin: 10px 0 2px;
+      align-items: baseline;
+      gap: 14px 18px;
+      margin: 0 0 8px;
     }
     .app-home-detail-car-chips[hidden]{
       display: none;
     }
     .app-home-car-chip{
       appearance: none;
-      border: 1px solid var(--line);
+      border: 0;
       background: transparent;
       color: var(--muted);
       font: inherit;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      line-height: 1;
-      padding: 7px 12px;
-      border-radius: 999px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      padding: 0;
+      border-radius: 0;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+      transition: color 140ms ease;
+      -webkit-tap-highlight-color: transparent;
     }
     .app-home-car-chip:hover{
-      background: var(--menu-hover);
       color: var(--text);
     }
-    /* Selected-for-this-market: neutral fill — not the orange “active vehicle” tint. */
     .app-home-car-chip.is-selected{
-      background: var(--text);
-      border-color: var(--text);
-      color: var(--bg);
+      background: transparent;
+      border-color: transparent;
+      color: var(--text);
+      font-weight: 700;
     }
     .app-home-car-chip:focus-visible{
       outline: 2px solid var(--orange);
-      outline-offset: 2px;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+    .app-home-detail-car-sub{
+      margin: 0 0 4px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .app-home-detail-car-sub[hidden]{
+      display: none;
+    }
+    .app-home-detail-car-costs{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 20px;
+      margin-top: 22px;
+    }
+    .app-home-detail-car-costs--solo{
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .app-home-detail-car-cost{
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .app-home-detail-car-cost-label{
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--muted);
+    }
+    .app-home-detail-car-cost-value{
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* -----------------------------------------------------------------------
@@ -4800,13 +4858,29 @@
       align-items: center;
       gap: 8px;
     }
-    .app-vcard-name{
+    .app-vcard-title{
       flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .app-vcard-name{
       min-width: 0;
       font-size: 1.125rem;
       font-weight: 700;
       letter-spacing: -0.015em;
       color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .app-vcard-sub{
+      min-width: 0;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--muted);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -5071,7 +5145,7 @@
       .app-vcard:active, .app-garage-add:active{ transform: none; }
     }
 
-    /* Sub-section heading inside the Overview card (e.g. "My car"). */
+    /* Sub-section divider for legacy kickers (My Car now uses .app-home-detail-mycar). */
     .hi-highlight-kicker--sub{
       margin-top: 18px;
       padding-top: 14px;
