@@ -2244,7 +2244,7 @@ function homeDetailAppendCarCostCol(parent, metric) {
 }
 
 /**
- * Render the My Car block: car tabs → model · plate → Full Tank | Per 100 km.
+ * Render the My Car block: car tabs → model · plate → photo frame → Full Tank | Per 100 km.
  * Hides entirely without a garage vehicle that can be costed for this fuel.
  */
 function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row) {

@@ -4709,14 +4709,16 @@
       color: var(--text);
     }
 
-    /* My Car on the country card: bordered card (tabs → model · plate → costs).
-       Selected tab is bright --text (white in dark); inactive is muted — not orange. */
+    /* My Car on the country card: border-only card
+       (tabs → model · plate → photo frame → Full Tank | Per 100km).
+       No --surface fill — parent background shows through; only the border
+       defines the card. Selected tab is --text (white in dark); inactive muted. */
     .app-home-detail-mycar{
       margin-top: 18px;
       padding: 14px 16px 16px;
       border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
       border-radius: 20px;
-      background: var(--surface);
+      background: transparent;
       box-sizing: border-box;
     }
     .app-home-detail-mycar[hidden]{
@@ -4764,7 +4766,7 @@
       border-radius: 4px;
     }
     .app-home-detail-car-sub{
-      margin: 0 0 4px;
+      margin: 0 0 12px;
       font-size: 0.8125rem;
       font-weight: 500;
       letter-spacing: -0.01em;
@@ -4777,11 +4779,23 @@
     .app-home-detail-car-sub[hidden]{
       display: none;
     }
+    /* Empty photo frame — reserved for a future car photo. Keep even when
+       upload is not implemented; the empty rectangle is intentional. */
+    .app-home-detail-mycar-photo{
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      margin: 0 0 16px;
+      border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+      border-radius: 12px;
+      background: transparent;
+      box-sizing: border-box;
+    }
     .app-home-detail-car-costs{
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px 20px;
-      margin-top: 22px;
+      margin-top: 0;
     }
     .app-home-detail-car-costs--solo{
       grid-template-columns: minmax(0, 1fr);
