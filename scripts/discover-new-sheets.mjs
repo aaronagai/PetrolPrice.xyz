@@ -31,6 +31,7 @@ const SLUG_TAB = {
   malaysia: null,
   hongkong: 'hong_kong',
   'north korea': null,
+  // Overview `live=Skip`; no gviz Palestine fuel tab (gviz falls back to overview).
   palestine: null,
   usa: 'USA',
   uk: 'UK',
@@ -42,6 +43,7 @@ const SLUG_ISO = {
   malaysia: 458,
   macau: 446,
   syria: 760,
+  palestine: 275,
   turkey: 792,
   cyprus: 196,
   armenia: 51,

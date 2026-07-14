@@ -3,7 +3,7 @@
  * Loaded via importScripts(config + utils) — same parse path as ensureSheetRows.
  */
 importScripts(
-  'config.min.js?v=my-5y-1',
+  'config.min.js?v=ps-1',
   'utils.min.js?v=my-5y-1',
 );
 

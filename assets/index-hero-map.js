@@ -112,7 +112,7 @@
     const NAMES = {
       36: 'Australia', 4: 'Afghanistan', 48: 'Bahrain', 50: 'Bangladesh', 64: 'Bhutan', 96: 'Brunei', 104: 'Myanmar',
       116: 'Cambodia', 144: 'Sri Lanka', 156: 'China', 158: 'Taiwan',
-      364: 'Iran', 368: 'Iraq', 376: 'Israel', 398: 'Kazakhstan', 400: 'Jordan', 417: 'Kyrgyzstan', 422: 'Lebanon',
+      364: 'Iran', 368: 'Iraq', 376: 'Israel', 275: 'Palestine', 398: 'Kazakhstan', 400: 'Jordan', 417: 'Kyrgyzstan', 422: 'Lebanon',
       462: 'Maldives', 512: 'Oman', 626: 'Timor-Leste', 634: 'Qatar', 682: 'Saudi Arabia', 762: 'Tajikistan',
       784: 'United Arab Emirates', 795: 'Turkmenistan', 860: 'Uzbekistan', 887: 'Yemen',
       414: 'Kuwait', 840: 'United States', 124: 'Canada', 484: 'Mexico',

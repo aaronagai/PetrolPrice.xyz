@@ -448,6 +448,7 @@ const COUNTRY_ISO2_BY_ID = Object.freeze({
   728: 'ss',
   729: 'sd',
   740: 'sr',
+  275: 'ps',
   760: 'sy',
   834: 'tz',
   768: 'tg',
@@ -530,6 +531,7 @@ const COUNTRY_CURRENCY_BY_ID = Object.freeze({
   266: 'XAF',
   268: 'GEL',
   270: 'GMD',
+  275: 'ILS',
   276: 'EUR',
   288: 'GHS',
   296: 'AUD',
@@ -733,6 +735,11 @@ const COUNTRIES = {
   626: { name: 'Timor-Leste' },
   /** Israel — tab `Israel` (ILS/L). ISO numeric 376. */
   376: { name: 'Israel' },
+  /**
+   * Palestine — ISO numeric 275 / PS. Overview FX uses ILS; `live=Skip` and no
+   * workbook fuel tab yet — selectable in the dashboard, no invented prices.
+   */
+  275: { name: 'Palestine' },
   /** Jordan — tab `Jordan` (JOD/L). ISO numeric 400. */
   400: { name: 'Jordan' },
   /** Lebanon — tab `Lebanon` (LBP/L). ISO numeric 422. */
@@ -1115,9 +1122,10 @@ const DASHBOARD_COUNTRY_NEIGHBORS = Object.freeze({
   608: [764, 360, 458, 702, 96, 704, 116, 36],
   704: [764, 608, 116, 418, 104, 458, 360, 156, 702, 96],
   626: [360, 764, 608, 704, 418, 116],
-  376: [400, 422, 682, 784, 634, 414, 48, 512, 368, 364],
-  400: [376, 422, 682, 784, 368, 364, 887],
-  422: [376, 400, 368, 364],
+  376: [275, 400, 422, 682, 784, 634, 414, 48, 512, 368, 364],
+  275: [376, 400, 422, 760, 818],
+  400: [275, 376, 422, 682, 784, 368, 364, 887],
+  422: [275, 376, 400, 368, 364],
   368: [376, 400, 422, 682, 784, 634, 364, 887],
   364: [368, 422, 376, 400, 586, 4, 356],
   887: [368, 364, 682, 784],
