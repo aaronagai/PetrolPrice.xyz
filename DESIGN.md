@@ -18,9 +18,10 @@ Extracted from the live `/home` dashboard (June 2026). Use these tokens for any 
 ## Typography
 
 - **Wordmark (header / footer lockup):** DM Sans 600–800 — logo lockup only
-- **Body / UI (app dashboard):** SF Pro Rounded via `ui-rounded, 'SF Pro Rounded', system-ui, …` in `--font` (`app.html` / `app.css`). Legitimate CSS only — do not self-host or hotlink SF Pro files. Apple Safari/macOS/iOS get SF Pro Rounded; other platforms fall back to system UI. Marketing pages keep Inter.
-- **Data / prices:** tabular-nums, semi-bold (600) weights (same `--font` stack on app)
-- **Scale:** Page title ~22px (1.375rem), card titles 15–17px, body 14–15px, meta 12–13px
+- **Body / UI (app dashboard):** SF Pro Rounded via `ui-rounded, 'SF Pro Rounded', system-ui, …` in `--font` (`app.html` / `app.css`) — labels, meta, list rows, nav (except brand), subtitles, kickers. Legitimate CSS only — do not self-host or hotlink SF Pro files. Apple Safari/macOS/iOS get SF Pro Rounded; other platforms fall back to system UI. Marketing pages keep Inter.
+- **Display / large type (app):** normal SF Pro via `--font-display` (`ui-sans-serif, system-ui, -apple-system, 'SF Pro Text', 'SF Pro', …` — no `ui-rounded`). Used for prominently large sizes (~>24–28px), e.g. detail chart price and My Car cost values. Weight stays 600.
+- **Data / prices:** tabular-nums, semi-bold (600); small table/row prices stay on `--font` (Rounded), large display prices use `--font-display`
+- **Scale:** Page title ~22px (1.375rem), card titles 15–17px, body 14–15px, meta 12–13px; big detail price 2rem
 
 ## Color
 
@@ -82,3 +83,4 @@ CSS variables live in `assets/app.css` (`--bg`, `--text`, `--muted`, `--line`, `
 | 2026-07-14 | My Garage uses a softer card scale (radius 20–24px, elevation over borders, 18px card titles) than the 12px/industrial default | User-approved consumer-facing surface (Flighty / Apple Wallet reference); scoped to the garage + vehicle sheet only — the data surfaces keep the industrial system |
 | 2026-07-14 | No global “active” vehicle / orange tint; market card owns the vehicle pick (neutral selected chips; `ppx:carByCountry`) | User feedback: keep explicit Save; remove active hierarchy; pick which garage vehicle costs on each country card |
 | 2026-07-14 | Try SF Pro Rounded for home body/UI via `ui-rounded` (DM Sans stays on header/footer) | User request; no self-hosting of Apple fonts — non-Apple devices get system-ui |
+| 2026-07-15 | Split app fonts: Rounded for small UI; normal SF Pro (`--font-display`) for large display numbers | Rounded reads well small; large display looks better non-rounded |

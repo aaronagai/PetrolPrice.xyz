@@ -2,6 +2,8 @@
       color-scheme: light dark;
       /* App body/UI — SF Pro Rounded via ui-rounded on Apple; system-ui elsewhere. Header/footer stay DM Sans. */
       --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      /* Large display type (~>24–28px): normal SF Pro (no ui-rounded). */
+      --font-display: ui-sans-serif, system-ui, -apple-system, 'SF Pro Text', 'SF Pro', 'Segoe UI', Roboto, sans-serif;
       --bg: #f1f1f0;
       --panel: rgba(247,247,246,0.92);
       --text: #0f0f0f;
@@ -2795,7 +2797,7 @@
       z-index: 130;
       --home-sheet-top-chrome: 48px;
     }
-    /* Home typography: data/UI uses ui-rounded / SF Pro Rounded (var(--font)). Header/footer: DM Sans. */
+    /* Home typography: small UI = var(--font) Rounded; large display = var(--font-display). Header/footer: DM Sans. */
     .app-home-detail-sheet{
       font-family: var(--font);
     }
@@ -3328,7 +3330,7 @@
       display: block;
     }
     .app-home-detail-sheet .app-home-detail-chart-price{
-      font-family: var(--font);
+      font-family: var(--font-display);
       font-size: 2rem;
       font-weight: 600;
       letter-spacing: -0.03em;
@@ -4825,6 +4827,7 @@
       color: var(--muted);
     }
     .app-home-detail-car-cost-value{
+      font-family: var(--font-display);
       font-size: 1.375rem;
       font-weight: 600;
       letter-spacing: -0.02em;
@@ -5439,7 +5442,7 @@
   direction: ltr;
 }
 
-/* Arabic needs a face that actually has the glyphs. Latin UI fallback: ui-rounded stack. */
+/* Arabic needs a face that actually has the glyphs. Latin UI fallback: ui-rounded stack (display sizes override via --font-display). */
 [data-ppx-lang='ar'] body,
 [data-ppx-lang='ar'] .app-home {
   font-family: 'Noto Sans Arabic', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
