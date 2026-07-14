@@ -2222,13 +2222,48 @@ function homeDetailRenderCarChips() {
       const c = _homeDetailCarCtx;
       const cid = c && c.row ? c.row.countryId : null;
       ppxSetCarForCountry(cid, btn.getAttribute('data-car-pick'));
-      if (c) homeDetailRenderMyCar(c.rSel, c.displaySpec, c.usdInfo, c.row);
+      if (c) homeDetailRenderMyCar(c.rSel, c.displaySpec, c.usdInfo, c.row, { animate: true });
     });
   }
 }
 
+/**
+ * Paint a Full Tank / Per 100 km value. On car-chip switches, reuse the chart
+ * digit pop-in (blur + scale stagger) so currency-prefixed strings animate
+ * like transitions.dev; unchanged sheet opens stay static.
+ */
+function homeDetailApplyMyCarCostValue(el, newText, opts) {
+  if (!el) return;
+  var text = String(newText == null ? '' : newText);
+  var animate = !!(opts && opts.animate);
+  var prevText = String((opts && opts.prevText) || '');
+  var reduced = homeDetailPrefersReducedMotion();
+  if (!animate || reduced || !prevText || prevText === text) {
+    homeCancelDigitFinalize(el);
+    el.classList.remove('is-animating');
+    el.textContent = text;
+    try { el.dataset.ppxCostText = text; } catch (_) {}
+    return;
+  }
+  var prevN = parseFloat(String(prevText).replace(/[^0-9.\-]/g, ''));
+  var nextN = parseFloat(String(text).replace(/[^0-9.\-]/g, ''));
+  var dirY = 1;
+  if (Number.isFinite(prevN) && Number.isFinite(nextN) && nextN < prevN) dirY = -1;
+  var popDur = 480;
+  el.classList.add('t-digit-group', 'is-animating');
+  el.style.setProperty('--digit-dur', popDur + 'ms');
+  homeRenderDigitSpans(el, prevText, text, {
+    durationMs: popDur,
+    dirY: dirY,
+    blurPx: 8,
+    staggerAll: true,
+    staggerMs: 28,
+  });
+  try { el.dataset.ppxCostText = text; } catch (_) {}
+}
+
 /** Append one Full Tank / Per 100 km column to the costs grid. */
-function homeDetailAppendCarCostCol(parent, metric) {
+function homeDetailAppendCarCostCol(parent, metric, opts) {
   if (!parent || !metric) return;
   const col = document.createElement('div');
   col.className = 'app-home-detail-car-cost';
@@ -2237,7 +2272,8 @@ function homeDetailAppendCarCostCol(parent, metric) {
   lab.textContent = metric.label;
   const val = document.createElement('div');
   val.className = 'app-home-detail-car-cost-value';
-  val.textContent = metric.value;
+  if (opts && opts.metric) val.setAttribute('data-mycar-metric', opts.metric);
+  homeDetailApplyMyCarCostValue(val, metric.value, opts);
   col.appendChild(lab);
   col.appendChild(val);
   parent.appendChild(col);
@@ -2246,8 +2282,9 @@ function homeDetailAppendCarCostCol(parent, metric) {
 /**
  * Render the My Car block: car tabs → model · plate → photo frame → Full Tank | Per 100 km.
  * Hides entirely without a garage vehicle that can be costed for this fuel.
+ * Pass `{ animate: true }` when a car chip changes so cost figures pop in.
  */
-function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row) {
+function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row, opts) {
   const wrap = document.getElementById('app-home-detail-mycar');
   const subEl = document.getElementById('app-home-detail-car-sub');
   const costsEl = document.getElementById('app-home-detail-car-costs');
@@ -2276,11 +2313,29 @@ function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row) {
     subEl.hidden = true;
     subEl.textContent = '';
   }
+  /* Capture previous figures before wipe so car switches can pop-in deltas. */
+  var prevFullEl = costsEl.querySelector('[data-mycar-metric="fullTank"]');
+  var prevPerEl = costsEl.querySelector('[data-mycar-metric="per100km"]');
+  var prevFull = prevFullEl
+    ? String(prevFullEl.dataset.ppxCostText || prevFullEl.textContent || '')
+    : '';
+  var prevPer = prevPerEl
+    ? String(prevPerEl.dataset.ppxCostText || prevPerEl.textContent || '')
+    : '';
+  var animate = !!(opts && opts.animate);
   /* DOM APIs only: formatted money is ours, but keep parity with chip builder. */
   costsEl.textContent = '';
   costsEl.classList.toggle('app-home-detail-car-costs--solo', !costs.per100km);
-  homeDetailAppendCarCostCol(costsEl, costs.fullTank);
-  homeDetailAppendCarCostCol(costsEl, costs.per100km);
+  homeDetailAppendCarCostCol(costsEl, costs.fullTank, {
+    animate: animate,
+    prevText: prevFull,
+    metric: 'fullTank',
+  });
+  homeDetailAppendCarCostCol(costsEl, costs.per100km, {
+    animate: animate,
+    prevText: prevPer,
+    metric: 'per100km',
+  });
 }
 
 /** Brent re-priced into `ccy` from the endpoint's fx series (forward-fill).
@@ -2911,8 +2966,13 @@ function homeRenderDigitSpans(el, prevText, newText, opts) {
       }
       // Stagger reads nicely on one-off updates but adds a laggy tail when
       // every scrub tick re-triggers it — skip while scrubbing.
+      // staggerAll (My Car chip switch): left-to-right delay like the landing
+      // hero title, so every glyph — currency prefix included — pops in.
       if (changed && !scrubbing) {
-        if (ci === chars.length - 2) spanEl.dataset.stagger = '1';
+        if (opts && opts.staggerAll) {
+          var step = Number.isFinite(opts.staggerMs) ? opts.staggerMs : 28;
+          spanEl.style.animationDelay = (ci * step) + 'ms';
+        } else if (ci === chars.length - 2) spanEl.dataset.stagger = '1';
         else if (ci === chars.length - 1) spanEl.dataset.stagger = '2';
       }
       frag.appendChild(spanEl);
@@ -2929,12 +2989,17 @@ function homeRenderDigitSpans(el, prevText, newText, opts) {
   el._ppxDigitTargetText = newText;
   if (el._ppxDigitFinalizeTimer) clearTimeout(el._ppxDigitFinalizeTimer);
   var finalizeDur = opts && Number.isFinite(opts.durationMs) ? opts.durationMs : 500;
+  var staggerTail = 260; /* default: last-2 stagger (140ms) + buffer */
+  if (opts && opts.staggerAll) {
+    var stepMs = Number.isFinite(opts.staggerMs) ? opts.staggerMs : 28;
+    staggerTail = chars.length * stepMs + 80;
+  }
   el._ppxDigitFinalizeTimer = setTimeout(function () {
     el._ppxDigitFinalizeTimer = null;
     if (el._ppxDigitTargetText !== newText) return;
     el.classList.remove('is-animating');
     el.textContent = newText;
-  }, finalizeDur + 260); /* + stagger tail (140ms) + buffer */
+  }, finalizeDur + staggerTail);
 }
 
 /* Whether the vendored NumberFlow custom element (assets/vendor/number-flow)
@@ -5826,25 +5891,6 @@ function homeOpenDetailSheet(item) {
     const pillEl = sheet.querySelector('.app-home-detail-chart-tabs-pill');
     if (pillEl) delete pillEl.dataset.ppxPlaced;
     homeDetailSyncTimelineTabsUi();
-  } catch (_) {}
-  try {
-    const cmpBtn = document.getElementById('app-home-detail-compare-btn');
-    if (cmpBtn) {
-      const loc = homePriceLocationIdFromRow(row);
-      const fuel = getHomeFuelPreset();
-      let href = '/compare';
-      if (typeof PpxCompareEngine !== 'undefined' && PpxCompareEngine.buildCompareQuery) {
-        href += PpxCompareEngine.buildCompareQuery({
-          sideA: loc,
-          fuel: fuel && HOME_FUEL_KEYS.has(fuel) ? fuel : undefined,
-        });
-      } else if (loc) {
-        href += '?compare=' + encodeURIComponent(loc);
-        if (fuel && HOME_FUEL_KEYS.has(fuel)) href += '&fuel=' + encodeURIComponent(fuel);
-      }
-      cmpBtn.href = href;
-      cmpBtn.hidden = false;
-    }
   } catch (_) {}
   homeSheetsSyncBodyScroll();
   requestAnimationFrame(function () {

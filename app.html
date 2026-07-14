@@ -175,11 +175,11 @@
   </script>
   <link rel="preload" href="/assets/config.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/utils.min.js?v=units-1" as="script" />
-  <link rel="preload" href="/assets/app-home-core.min.js?v=garage-6" as="script" />
+  <link rel="preload" href="/assets/app-home-core.min.js?v=garage-7" as="script" />
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=garage-9" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=garage-10" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -379,21 +379,6 @@
       font-size: 13px;
       color: var(--ppx-muted);
       line-height: 1.35;
-    }
-    .app-home-detail-compare-btn {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid color-mix(in srgb, var(--ppx-line) 85%, transparent);
-      background: var(--ppx-surface);
-      color: var(--ppx-fg);
-      font-size: 14px;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
     }
     @media (prefers-color-scheme: dark) {
       html:not([data-theme="light"]) .app-home-near-you-skeleton { background: rgba(255, 255, 255, 0.08); }
@@ -638,8 +623,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=garage-9" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=garage-9" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=garage-10" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=garage-10" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -1392,7 +1377,6 @@
                   <div class="app-home-detail-mycar-photo" aria-hidden="true"></div>
                   <div class="app-home-detail-car-costs" id="app-home-detail-car-costs"></div>
                 </div>
-                <a href="/compare" class="app-home-detail-compare-btn" id="app-home-detail-compare-btn" hidden data-i18n="detail.compareWith">Compare with…</a>
               </div>
             </div>
           </div>
@@ -1657,9 +1641,9 @@
     })();
   </script>
   <script defer src="assets/config.min.js?v=ps-1"></script>
-  <script defer src="assets/i18n.min.js?v=garage-6"></script>
+  <script defer src="assets/i18n.min.js?v=garage-7"></script>
   <script defer src="assets/utils.min.js?v=units-1"></script>
-  <script defer src="assets/app-home-core.min.js?v=garage-6"></script>
+  <script defer src="assets/app-home-core.min.js?v=garage-7"></script>
   <script defer src="assets/app-settings.min.js?v=garage-5"></script>
   <script defer src="assets/app-nav-menu.min.js?v=5"></script>
   <!-- NumberFlow (barvian) — self-contained ESM; registers the <number-flow>
