@@ -1364,7 +1364,7 @@
       padding: 0 var(--ppx-dsh-page-inset);
       font-family: var(--font);
       font-size: var(--ppx-dsh-fs-highlights, 1.375rem);
-      font-weight: 800;
+      font-weight: 500;
       line-height: 1.15;
       letter-spacing: -0.01em;
       color: var(--text);
@@ -1442,7 +1442,7 @@
     .app-home-near-you-title{
       margin: 0;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 500;
       line-height: 1.2;
       letter-spacing: -0.01em;
       color: var(--text);
@@ -1934,7 +1934,7 @@
     .app-home-fuel-tab--active,
     .app-home-fuel-tab[aria-selected='true']{
       color: var(--text);
-      font-weight: 700;
+      font-weight: 500;
     }
     /* transitions.dev tabs-sliding: JS writes width + translateX of the active tab. */
     .app-home-fuel-tabs-indicator{
@@ -3091,7 +3091,7 @@
       margin: 0;
       padding-top: 0;
       font-size: 1.125rem;
-      font-weight: 750;
+      font-weight: 500;
       letter-spacing: -0.01em;
       line-height: 1.15;
       color: var(--text);
@@ -3118,9 +3118,9 @@
       /* Section titles, not captions. The inherited kicker style (11.5px,
          uppercase, 55% muted) rendered SMALLER and dimmer than the rows it
          heads, so it read as a footnote. DESIGN.md: typography carries
-         hierarchy; section titles are ui-rounded 600–800. */
+         hierarchy; section titles are ui-rounded medium (500). */
       font-size: 0.9375rem;
-      font-weight: 700;
+      font-weight: 500;
       letter-spacing: -0.01em;
       text-transform: none;
       color: var(--text);
@@ -3253,7 +3253,7 @@
       justify-self: end;
     }
     .app-home-detail-sheet .hi-v{
-      font-weight: 750;
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
       color: var(--hi-value);
       text-align: end;
@@ -3330,7 +3330,7 @@
     .app-home-detail-sheet .app-home-detail-chart-price{
       font-family: var(--font);
       font-size: 2rem;
-      font-weight: 800;
+      font-weight: 500;
       letter-spacing: -0.03em;
       line-height: 1.02;
       font-variant-numeric: tabular-nums;
@@ -3538,7 +3538,7 @@
       color: var(--muted);
       font-family: var(--font);
       font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 500;
       letter-spacing: 0.02em;
       padding: 8px 10px;
       border-radius: 999px;
@@ -3613,7 +3613,7 @@
       margin: 0 var(--ppx-dsh-page-inset) 8px;
       font-family: var(--font);
       font-size: var(--ppx-dsh-fs-country, 1.25rem);
-      font-weight: 700;
+      font-weight: 500;
       line-height: 1.15;
       letter-spacing: -0.01em;
       color: var(--text);
@@ -3746,7 +3746,7 @@
       content: none;
       font-size: 0.72em;
       line-height: 1;
-      font-weight: 700;
+      font-weight: 500;
     }
     .app-home-th--sortable.app-home-th--name .app-home-col-head-btn::after{
       margin-inline-start: 3px;
@@ -3769,7 +3769,7 @@
     .app-home-th--sortable .app-home-col-head-btn--active,
     .app-home-th--sortable .app-home-col-head-btn--active:hover{
       color: var(--text);
-      font-weight: 700;
+      font-weight: 500;
     }
     .app-home-col-head-btn:focus-visible{
       outline: 2px solid rgba(255, 106, 0, 0.45);
@@ -3892,7 +3892,7 @@
     .app-home-period-btn--active,
     .app-home-period-btn--active:hover{
       color: var(--text);
-      font-weight: 700;
+      font-weight: 500;
     }
     .app-home-period-btn::after{
       content: '▾';
@@ -4770,7 +4770,7 @@
       background: transparent;
       border-color: transparent;
       color: var(--text);
-      font-weight: 700;
+      font-weight: 500;
     }
     .app-home-car-chip:focus-visible{
       outline: 2px solid var(--orange);
@@ -4826,7 +4826,7 @@
     }
     .app-home-detail-car-cost-value{
       font-size: 1.375rem;
-      font-weight: 700;
+      font-weight: 500;
       letter-spacing: -0.02em;
       line-height: 1.15;
       color: var(--text);
@@ -4926,7 +4926,7 @@
     .app-vcard-name{
       min-width: 0;
       font-size: 1.125rem;
-      font-weight: 700;
+      font-weight: 500;
       letter-spacing: -0.015em;
       color: var(--text);
       overflow: hidden;
@@ -4984,7 +4984,7 @@
       color: #fff;
       font: inherit;
       font-size: 0.9375rem;
-      font-weight: 650;
+      font-weight: 500;
       letter-spacing: -0.01em;
       cursor: pointer;
       box-shadow: 0 6px 18px -8px rgba(255, 106, 0, 0.55);
@@ -5041,7 +5041,7 @@
     .app-vsheet-title{
       margin: 0;
       font-size: 1.25rem;
-      font-weight: 750;
+      font-weight: 500;
       letter-spacing: -0.02em;
       color: var(--text);
     }
@@ -5052,7 +5052,7 @@
       padding: 8px 2px;
       font: inherit;
       font-size: 1rem;
-      font-weight: 650;
+      font-weight: 500;
       color: var(--orange);
       cursor: pointer;
     }
@@ -5095,7 +5095,7 @@
     }
     .app-vfield-value{
       font-size: 1.0625rem;
-      font-weight: 700;
+      font-weight: 500;
       letter-spacing: -0.01em;
       color: var(--text);
       font-variant-numeric: tabular-nums;
@@ -5187,7 +5187,7 @@
       color: #dc2626;
       font: inherit;
       font-size: 0.9375rem;
-      font-weight: 650;
+      font-weight: 500;
       cursor: pointer;
     }
     .app-vdelete:active{
