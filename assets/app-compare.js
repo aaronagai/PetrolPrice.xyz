@@ -330,7 +330,42 @@
     return sawFinite;
   }
 
-  function renderCompareHistoryLegendN(items) {
+  /** Same numbers at every point (nulls line up too)? */
+  function compareSeriesMatches(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length || !a.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      var x = a[i] == null || a[i] === '' ? null : +a[i];
+      var y = b[i] == null || b[i] === '' ? null : +b[i];
+      if (x === null && y === null) continue;
+      if (x === null || y === null) return false;
+      if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x - y) > 1e-9) return false;
+    }
+    return true;
+  }
+
+  /**
+   * Index of the earlier series each series duplicates, or -1.
+   * Two markets quoting one national price (East/West Malaysia) produce identical
+   * histories, and Chart.js then draws the second line exactly under the first —
+   * it simply disappears, with nothing telling the reader why.
+   */
+  function compareDuplicateFlags(merged) {
+    var series = (merged && merged.series) || [];
+    var out = [];
+    for (var i = 0; i < series.length; i++) {
+      var dupOf = -1;
+      for (var j = 0; j < i; j++) {
+        if (compareSeriesMatches(series[i], series[j])) {
+          dupOf = j;
+          break;
+        }
+      }
+      out.push(dupOf);
+    }
+    return out;
+  }
+
+  function renderCompareHistoryLegendN(items, dupOf) {
     var legendEl = document.getElementById('ppx-compare-history-legend');
     if (!legendEl) return;
     if (!Array.isArray(items) || !items.length) {
@@ -344,19 +379,23 @@
       var label = it.label || '';
       var fuelLabel = it.fuelLabel || '';
       var txt = fuelLabel ? label + ' · ' + fuelLabel : label;
+      var dup = Array.isArray(dupOf) && dupOf[idx] >= 0;
       html +=
         '<span class="ppx-compare-history-legend-item">' +
-        '<span class="ppx-compare-history-legend-swatch" style="background:' +
+        '<span class="ppx-compare-history-legend-swatch' +
+        (dup ? ' is-dashed' : '') +
+        '" style="' +
+        (dup ? '--swatch-color:' : 'background:') +
         colors[idx] +
         '"></span>' +
-        '<span>' +
+        '<span class="ppx-compare-history-legend-text">' +
         (txt || 'Market') +
         '</span></span>';
     });
     legendEl.innerHTML = html;
   }
 
-  function paintCompareChartN(merged, labels) {
+  function paintCompareChartN(merged, labels, dupOf) {
     var canvas = document.getElementById('ppx-compare-history-chart');
     if (!canvas || typeof window.Chart === 'undefined') return;
     var ctx = canvas.getContext('2d');
@@ -368,12 +407,20 @@
     var colors = compareHistoryPalette(n);
     var datasets = [];
     for (var i = 0; i < n; i++) {
+      /* A series identical to an earlier one is drawn dashed: the two lines sit
+         on exactly the same pixels, so a solid one would be invisible.
+         `order: -1` is what makes the dashes actually show — Chart.js paints
+         datasets in reverse index order, so without it the earlier (solid) line
+         is drawn last and covers the dashed one completely. */
+      var dup = Array.isArray(dupOf) && dupOf[i] >= 0;
       datasets.push({
         label: (labels && labels[i]) || 'Market',
         data: merged.series[i],
         borderColor: colors[i],
         backgroundColor: 'transparent',
         borderWidth: 2,
+        borderDash: dup ? [6, 4] : undefined,
+        order: dup ? -1 : 0,
         pointRadius: 0,
         pointHitRadius: 8,
         showLine: true,
@@ -549,11 +596,24 @@
 
     if (wrapEl) wrapEl.hidden = false;
     if (emptyEl) emptyEl.hidden = true;
-    renderCompareHistoryLegendN(histories);
+    var dupOf = compareDuplicateFlags(merged);
+    renderCompareHistoryLegendN(histories, dupOf);
     if (noteEl) {
+      var notes = [];
       if (chosen.length > visible.length) {
+        notes.push('Chart shows ' + visible.length + ' of ' + chosen.length + ' selected markets.');
+      }
+      /* Say it outright: an invisible line that turns out to be a perfect overlap
+         is otherwise indistinguishable from a broken chart. */
+      dupOf.forEach(function (src, idx) {
+        if (src < 0) return;
+        var a = histories[idx] && histories[idx].label ? histories[idx].label : 'This market';
+        var bLbl = histories[src] && histories[src].label ? histories[src].label : 'the other market';
+        notes.push(a + ' matches ' + bLbl + ' over this range — shown dashed.');
+      });
+      if (notes.length) {
         noteEl.hidden = false;
-        noteEl.textContent = 'Chart shows ' + visible.length + ' of ' + chosen.length + ' selected markets.';
+        noteEl.textContent = notes.join(' ');
       } else {
         noteEl.hidden = true;
       }
@@ -571,7 +631,8 @@
           merged,
           histories.map(function (h) {
             return h && h.label ? h.label : 'Market';
-          })
+          }),
+          dupOf
         );
         scheduleCompareChartResize();
       })

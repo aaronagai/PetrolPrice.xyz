@@ -18,6 +18,11 @@
          stock-market convention — the two surfaces must agree. */
       --pct-up: #b91c1c;
       --pct-down: #15803d;
+      /* Freshness bands (see homeFreshness + CLAUDE.md): fresh ≤7d stays muted —
+         most feeds sit there and tinting them would be noise. Warn (8–14d) and
+         stale (>14d) escalate so age is visible without reading the number. */
+      --fresh-warn: #b45309;
+      --fresh-stale: #b91c1c;
       /* Pull-up sheet only — overview glass */
       --sheet-frost-fill: rgba(255, 255, 255, 0.22);
       --sheet-frost-stroke: rgba(255, 255, 255, 0.62);
@@ -144,6 +149,8 @@
         --surface: #1a1a1a;
         --pct-up: #f87171;
         --pct-down: #4ade80;
+        --fresh-warn: #fbbf24;
+        --fresh-stale: #f87171;
         --sheet-frost-fill: rgba(32, 32, 32, 0.48);
         --sheet-frost-stroke: rgba(255, 255, 255, 0.18);
         --glass-stroke: rgba(255, 255, 255, 0.12);
@@ -3305,6 +3312,14 @@
       text-align: end;
       width: max-content;
     }
+    /* No change to report: say nothing rather than print "—" under every price.
+       The slot keeps its height so the fuel rows stay the same size. */
+    .app-home-detail-sheet .hi-delta:empty{
+      min-height: 1.15em;
+    }
+    .app-home-detail-sheet .hi-delta:empty::before{
+      content: '\200b';
+    }
     .app-home-detail-sheet .app-home-detail-chart-head{
       padding: 8px var(--sheet-card-pad-x, 14px) 4px;
       --ppx-dsh-flag-size: 28px;
@@ -3736,11 +3751,17 @@
     .app-home-th--sortable{
       padding: 4px 3px;
     }
+    /* Flex, not a plain block: mobile gives this button a 44px touch target, and
+       a block would leave its label pinned to the top of that box — a band of
+       dead space under the header, with the (vertically centred) "#" stranded
+       below the other labels. Centring keeps every header label on one line. */
     .app-home-col-head-btn{
       margin: 0;
       padding: 2px 0;
       width: 100%;
       box-sizing: border-box;
+      display: flex;
+      align-items: center;
       border: none;
       background: transparent;
       font: inherit;
@@ -3754,9 +3775,11 @@
     }
     .app-home-th--sortable.app-home-th--name .app-home-col-head-btn{
       text-align: start;
+      justify-content: flex-start;
     }
     .app-home-th--sortable.app-home-th--price .app-home-col-head-btn{
       text-align: end;
+      justify-content: flex-end;
     }
     .app-home-th--sortable.app-home-th--chg .app-home-col-head-btn{
       text-align: end;
@@ -4118,14 +4141,23 @@
       font-size: 0.72em;
       color: var(--muted);
     }
+    /* Age is only worth colouring once the data is behind: fresh stays muted,
+       warn (8–14d) and stale (>14d) carry a tint so a price that has not moved
+       in weeks does not read like a live one. */
+    .ppx-freshness--warn {
+      color: var(--fresh-warn);
+    }
+    .ppx-freshness--stale {
+      color: var(--fresh-stale);
+      font-weight: 600;
+    }
     .ppx-freshness--dead {
       opacity: 0.5;
     }
 
-    html[data-theme="dark"] .ppx-freshness {
-        color: var(--muted);
-      
-    }
+    /* No dark override for the base chip: --muted, --fresh-warn and --fresh-stale
+       are already theme-aware, and a blanket dark rule here would out-specify the
+       band tints and repaint them grey. */
 
     html[data-theme="dark"] .ppx-freshness--dead {
         opacity: 0.5;
@@ -4366,6 +4398,18 @@
       .app-home-col-head-btn{
         min-height: 44px;
         padding: 6px 2px;
+      }
+      /* The button already carries the 44px touch target — cell padding on top of
+         it just pads the header row out with empty space. */
+      .app-home-th--sortable{
+        padding-top: 0;
+        padding-bottom: 0;
+      }
+      /* Keep the rank cell's label on the same line as the others. */
+      .app-home-th--rank{
+        padding-top: 0;
+        padding-bottom: 0;
+        vertical-align: middle;
       }
       .app-home-table-outer{
         overflow-x: auto;
@@ -4705,6 +4749,12 @@
       padding-bottom: 6px;
       margin-bottom: 4px;
       border-bottom: 1px solid var(--hairline, var(--line));
+    }
+    /* Standalone (My Garage opened from the menu): the sheet title already names
+       the page, and there is no Settings list to go back to — so drop the
+       drill-down header entirely. */
+    .app-settings-sheet--standalone .app-settings-subhead{
+      display: none;
     }
     .app-settings-back{
       display: inline-flex;

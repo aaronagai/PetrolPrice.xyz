@@ -3651,15 +3651,17 @@ function homeDetailRenderHiRows(rows, targetId) {
       );
     }
     if (deltaEl && r.prevRaw != null && String(r.prevRaw).trim() !== '') {
+      /* An empty string, not "—": a dash under every price is noise, and the row
+         keeps its height from the empty slot (.hi-delta:empty in app.css). */
       const diffFmt = function (diff) {
         const cur = parseFloat(String(r.priceRaw == null ? '' : r.priceRaw).replace(/,/g, '').trim());
         const prev = parseFloat(String(r.prevRaw == null ? '' : r.prevRaw).replace(/,/g, '').trim());
-        if (!Number.isFinite(cur) || !Number.isFinite(prev)) return '—';
+        if (!Number.isFinite(cur) || !Number.isFinite(prev)) return '';
         {
           const storage = r.countryId != null ? homeSheetStorageCurrency(r.countryId) : sym;
           const mult = ppxDisplayMult(storage || sym);
           if (mult != null) {
-            if (Math.abs(cur * mult - prev * mult) < 1e-9) return '—';
+            if (Math.abs(cur * mult - prev * mult) < 1e-9) return '';
             const mag = ppxDisplayAmount(Math.abs(diff), 2);
             return diff > 0 ? `+${mag}` : `-${mag}`;
           }
@@ -3670,7 +3672,7 @@ function homeDetailRenderHiRows(rows, targetId) {
         const prevD =
           r.countryId != null ? homeConvertStoragePrice(prev, r.countryId, sym) : prev;
         const d = Number.isFinite(dec) && dec >= 0 ? Math.min(20, Math.floor(dec)) : 2;
-        if (curD.toFixed(d) === prevD.toFixed(d)) return '—';
+        if (curD.toFixed(d) === prevD.toFixed(d)) return '';
         const diffLocal = curD - prevD;
         const mag = formatCurrencyNumber(Math.abs(diffLocal), sym, d, d);
         return diffLocal > 0 ? `+${sym} ${mag}` : `-${sym} ${mag}`;
@@ -3680,12 +3682,12 @@ function homeDetailRenderHiRows(rows, targetId) {
         deltaEl,
         endDiff,
         diffFmt,
-        { animate: animateHi && Number.isFinite(endDiff), durationMs: 300, fallback: '—' }
+        { animate: animateHi && Number.isFinite(endDiff), durationMs: 300, fallback: '' }
       );
     } else if (deltaEl) {
-      // Fuel row with no prior value (e.g. BudiDiesel) — keep the delta slot so
-      // the row matches the height of the others.
-      deltaEl.textContent = '—';
+      // Fuel row with no prior value (e.g. BudiDiesel) — leave the slot empty
+      // (it still holds its height) rather than printing a dash.
+      deltaEl.textContent = '';
     }
   });
 
@@ -4510,6 +4512,13 @@ var _homeDetailScrubPendingEv = null;
 var _homeDetailScrubCtx = null;
 var _homeDetailScrubLastIndex = null;
 var _homeDetailScrubLastHapticAt = 0;
+/* Where the mouse was when the sheet opened. Chrome fires a synthetic
+   pointermove when the sheet slides under a stationary cursor, which used to
+   engage the hover scrub on its own — the card opened with a crosshair parked
+   on whatever date happened to be under the mouse. Hover only takes over once
+   the pointer has actually moved. */
+var _homeDetailLastMousePt = null;
+var _homeDetailHoverOrigin = null;
 
 function homeDetailScrubMaybeHapticTick() {
   if (!_homeDetailScrubActive) return;
@@ -4992,8 +5001,33 @@ function homeDetailUpdateChart(payload) {
     fcGutter = Math.max(52, Math.min(84, Math.round((cv.clientWidth || 400) * 0.16)));
   }
   const chartPad = { top: 14, bottom: 6, left: 0, right: fcGutter };
-  const fcMin = fcActive ? Math.min.apply(null, fcChartVals) : null;
-  const fcMax = fcActive ? Math.max.apply(null, fcChartVals) : null;
+  let fcMin = fcActive ? Math.min.apply(null, fcChartVals) : null;
+  let fcMax = fcActive ? Math.max.apply(null, fcChartVals) : null;
+
+  /* A price that never moved over the window (common: regulated markets, short
+     ranges) has zero spread, and Chart.js then fits the axis from 0 to the value
+     — the line pins itself to the very top of the card and the fill below it
+     reads as an empty grey box. Give a flat series its own band so the line sits
+     in the middle and looks like the deliberately-flat price it is. */
+  const plotted = [];
+  nextDs.forEach(function (ds) {
+    (ds.data || []).forEach(function (v) {
+      if (typeof v === 'number' && Number.isFinite(v)) plotted.push(v);
+    });
+  });
+  if (plotted.length) {
+    const dataMin = Math.min.apply(null, plotted);
+    const dataMax = Math.max.apply(null, plotted);
+    const spread = dataMax - dataMin;
+    const mid = (dataMax + dataMin) / 2;
+    /* "Flat enough" is relative: a 0.001 wiggle on a $1 price is still a flat
+       line to the eye, and would otherwise be stretched to fill the card. */
+    if (spread <= Math.abs(mid) * 0.002) {
+      const halfBand = Math.max(Math.abs(mid) * 0.08, 0.01);
+      fcMin = fcMin != null ? Math.min(fcMin, mid - halfBand) : mid - halfBand;
+      fcMax = fcMax != null ? Math.max(fcMax, mid + halfBand) : mid + halfBand;
+    }
+  }
   const stashForecastRefs = function (chart) {
     chart.$ppxForecast = fcActive ? { values: fcChartVals, band: fcBand } : null;
     chart.$ppxForecastGutter = fcGutter;
@@ -5855,6 +5889,18 @@ function wireAppHomeDetailSheet() {
   if (chartCanvas && chartCanvas.dataset.ppxScrubWired !== '1') {
     chartCanvas.dataset.ppxScrubWired = '1';
 
+    /* Remember where the mouse is, so an opening sheet can tell a real hover
+       from the cursor merely being where the chart landed. */
+    window.addEventListener(
+      'pointermove',
+      function (ev) {
+        if (ev && ev.pointerType === 'mouse') {
+          _homeDetailLastMousePt = { x: ev.clientX, y: ev.clientY };
+        }
+      },
+      { passive: true, capture: true }
+    );
+
     chartCanvas.addEventListener('pointerdown', function (ev) {
       if (!ev || ev.button != null && ev.button !== 0) return;
       if (!_homeDetailScrubCtx || !_homeDetailScrubCtx.chart) return;
@@ -5874,6 +5920,17 @@ function wireAppHomeDetailSheet() {
       // Desktop: hover previews values without click/drag.
       if (!_homeDetailScrubActive) {
         if (ev && ev.pointerType === 'mouse') {
+          // The sheet opening under a stationary cursor is not a hover: wait for
+          // the pointer to actually move before taking over the chart header.
+          if (_homeDetailHoverOrigin) {
+            if (
+              Math.abs(ev.clientX - _homeDetailHoverOrigin.x) < 3 &&
+              Math.abs(ev.clientY - _homeDetailHoverOrigin.y) < 3
+            ) {
+              return;
+            }
+            _homeDetailHoverOrigin = null;
+          }
           // Coalesce: always keep the newest event for the pending frame,
           // otherwise the final position of a fast move gets dropped.
           _homeDetailScrubPendingEv = ev;
@@ -5983,6 +6040,11 @@ function homeOpenDetailSheet(item) {
     detailScrollEl.scrollTop = 0;
     detailScrollEl.style.setProperty('--sheet-top-fade', '0px');
   }
+  /* Arm the hover guard: the chart is about to appear under wherever the mouse
+     already is, and that must not read as a scrub. */
+  _homeDetailHoverOrigin = _homeDetailLastMousePt
+    ? { x: _homeDetailLastMousePt.x, y: _homeDetailLastMousePt.y }
+    : null;
   // Sheet just became visible: place the range-tabs pill without a tween.
   try {
     const pillEl = sheet.querySelector('.app-home-detail-chart-tabs-pill');

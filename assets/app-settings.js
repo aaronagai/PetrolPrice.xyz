@@ -275,13 +275,22 @@ function initAppSettingsSheet(opts) {
     });
   }
 
-  /** @param {string} [page] Drill straight into a sub-page (e.g. 'car' for My Garage). */
-  function open(page) {
+  /**
+   * @param {string} [page] Drill straight into a sub-page (e.g. 'car' for My Garage).
+   * @param {{standalone?: boolean}} [opts] Standalone presents the page as a card in
+   *   its own right — sheet titled for the page, no Settings chrome or back arrow.
+   *   My Garage is a feature, not a preference; reached from the menu it should not
+   *   look like somewhere you wandered into inside Settings.
+   */
+  function open(page, opts) {
+    const standalone = !!(opts && opts.standalone) && !!page && page !== 'root';
     try {
       if (typeof window.closeAllHomeBottomSheets === 'function') {
         window.closeAllHomeBottomSheets('app-settings-sheet');
       }
     } catch (_) {}
+    sheet.classList.toggle('app-settings-sheet--standalone', standalone);
+    setSheetTitle(standalone ? page : null);
     if (pages) {
       /* Always open on the root page, never mid-drill-down. */
       pages.classList.remove('is-sub');
@@ -303,13 +312,38 @@ function initAppSettingsSheet(opts) {
     if (pages) {
       const t = pages.style.transition;
       pages.style.transition = 'none';
-      sizeTo('root');
+      /* Standalone opens ON the page: sizing to root first would flash the
+         Settings list behind it. */
+      if (standalone) showPageInstant(page);
+      else sizeTo('root');
       void pages.offsetWidth;
       pages.style.transition = t;
     }
-    /* Deep link (e.g. the menu's My Garage): the sheet is laid out now, so the
+    /* Deep link into Settings (not standalone): the sheet is laid out now, so the
        drill-down animates from root exactly as a tap would. */
-    if (page && page !== 'root' && pageEl(page)) showPage(page);
+    if (!standalone && page && page !== 'root' && pageEl(page)) showPage(page);
+  }
+
+  /** Present a sub-page with no slide-in from root — used by standalone opens. */
+  function showPageInstant(name) {
+    const target = pageEl(name);
+    if (!pages || !target) return;
+    target.hidden = false;
+    pages.classList.add('is-sub');
+    target.classList.add('is-active');
+    activePage = name;
+    sizeTo(name);
+  }
+
+  /** Sheet title: the page's own name when standalone, otherwise "Settings". */
+  function setSheetTitle(page) {
+    const titleEl = document.getElementById('app-settings-sheet-title');
+    if (!titleEl) return;
+    const key = page === 'car' ? 'settings.myGarage' : 'settings.title';
+    const fallback = page === 'car' ? 'My Garage' : 'Settings';
+    const s = T(key);
+    titleEl.setAttribute('data-i18n', key);
+    titleEl.textContent = s === key ? fallback : s;
   }
 
   function close() {
@@ -934,8 +968,9 @@ function initAppSettingsSheet(opts) {
   window.__appOpenSettingsSheet = open;
   window.__appCloseSettingsSheet = close;
   /* My Garage has its own entry points (nav menu, detail-sheet prompt) — it is
-     a feature, not a display preference, and nobody finds it under Settings. */
-  window.__appOpenGarage = function () { open('car'); };
+     a feature, not a display preference, and nobody finds it under Settings.
+     Standalone: its own card, not a drill-down inside Settings. */
+  window.__appOpenGarage = function () { open('car', { standalone: true }); };
 
   return { open: open, close: close };
 }

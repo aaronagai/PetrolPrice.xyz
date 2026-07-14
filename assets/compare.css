@@ -521,13 +521,21 @@ html[data-theme="dark"] .ppx-compare-card {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  max-width: 11rem;
+  max-width: 14rem;
+  min-width: 0;
   font-size: var(--ppx-dsh-fs-rank, 0.875rem);
   font-weight: 600;
   color: var(--chart-legend, var(--muted));
   white-space: nowrap;
+}
+
+/* The ellipsis has to live on the text itself: text-overflow on the flex
+   container never fires, so long market names were sliced mid-word. */
+.ppx-compare-history-legend-text {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ppx-compare-history-legend-swatch {
@@ -535,6 +543,17 @@ html[data-theme="dark"] .ppx-compare-card {
   width: 10px;
   height: 3px;
   border-radius: 999px;
+}
+
+/* Matches an earlier market exactly — its line is drawn dashed, so say so here. */
+.ppx-compare-history-legend-swatch.is-dashed {
+  width: 12px;
+  border-radius: 0;
+  background: repeating-linear-gradient(
+    to right,
+    var(--swatch-color) 0 3px,
+    transparent 3px 5px
+  );
 }
 
 .ppx-compare-history-chart-wrap {
