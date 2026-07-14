@@ -123,6 +123,8 @@
   "settings.commaDecimals": "Use comma decimals",
   "forecast.noteCrude": "Dashed line: forecasted next prices — estimated from recent Brent crude moves and this market's historical pass-through.",
   "forecast.accuracy": "Direction right {pct}% of the last {n} updates.",
+  "detail.lastUpdated": "Last updated {rel}",
+  "detail.nextUpdateExpected": "Next update expected {date}",
   "detail.nextUpdate": "Next update",
   "detail.expected": "expected {date} · {rel}",
   "detail.inDays": "in {n}d",

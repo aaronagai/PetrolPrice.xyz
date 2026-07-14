@@ -3217,10 +3217,8 @@
       color: var(--hi-label);
       min-width: 0;
     }
-    /* Provenance rows (Last updated / Next update): same weight class as the
-       "As of …" subtitle above them, not the price rows below. They were
-       rendering at 600/750 weight in full-strength colours, which made feed
-       metadata compete with the actual prices. */
+    /* Optional muted row style (kept for any remaining non-price rows). Last/next
+       update live in the Overview subtitle now — not as list rows. */
     .app-home-detail-sheet .hi-row--meta{
       padding-block: 7px;
     }

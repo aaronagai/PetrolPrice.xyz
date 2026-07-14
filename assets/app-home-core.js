@@ -3458,8 +3458,8 @@ function homeDetailRenderHiRows(rows, targetId) {
         const hasDelta = r.prevRaw != null && String(r.prevRaw).trim() !== '';
         // Rows with a fuel key are clickable — selecting one drives the chart/header.
         const selectable = r.fuelKey != null && String(r.fuelKey).trim() !== '';
-        /* Meta rows (Last updated / Next update) are provenance, not data: they
-           sit at the same level as the "As of …" subtitle, not the price rows. */
+        /* Optional muted class for non-price rows (hi-row--meta). Last/next update
+           now live in the Overview subtitle, not as list rows. */
         let attrs = `class="hi-row${selectable ? ' hi-row--selectable' : ''}${r.meta ? ' hi-row--meta' : ''}${r.selected ? ' is-selected' : ''}" data-hi-idx="${i}"`;
         if (selectable) {
           // Fuel keys and labels are controlled internal tokens (no user input).
@@ -5121,19 +5121,10 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
   const chartDeltaEl = document.getElementById('app-home-detail-chart-delta');
   homeDetailSyncChartFlag(row && row.countryId);
   if (titleEl) titleEl.textContent = spec.title;
-  let subText = `As of ${fmtDateFromRow(rSel)}`;
-  const latestMsLocal = parseRowDateMs(rSel.date);
-  if (Number.isFinite(latestMsLocal)) {
-    const days = Math.max(0, Math.floor((Date.now() - latestMsLocal) / 86400000));
-    subText += days === 0 ? ' (today)' : ` (${days}d ago)`;
-  }
-  subText += ` · ${spec.countryName}`;
+  /* Overview subtitle (last/next update) is painted after forecastPt below. */
+  if (subEl) subEl.textContent = '—';
   const selectedKey = homeDetailResolveSelectedKey(row);
   const displaySpec = homeDetailResolveFuelSpec(row, spec, selectedKey);
-  if (isSubsidizedCountry(row && row.countryId, displaySpec && displaySpec.preset)) {
-    subText += ' · subsidized';
-  }
-  if (subEl) subEl.textContent = subText;
   const selectedChartKey = selectedKey ? (spec.chartKeys || []).find(function (k) { return k.key === selectedKey; }) : null;
   const parts = homeRowDisplayParts(row);
   const fuelLabelRaw =
@@ -5315,23 +5306,18 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     };
   });
 
-  // High impact credibility in detail (Benji: make truth obvious)
+  /* Overview subtitle: "Last updated 5d ago · Next update expected Thu, 16 Jul".
+     Rides on the same forecastPt honesty guards as the old meta rows — irregular
+     cadence / stale feed / too little history → no next-update clause. */
+  const t = typeof window.ppxT === 'function' ? window.ppxT : function (k) { return k; };
+  const overviewSubParts = [];
   const latestMsForDetail = parseRowDateMs(rSel.date);
-  /* "Next update — expected Thu, 17 Jul · in 3d". Rides on forecastPt, so every
-     forecast honesty guard applies: irregular cadence, stale feed or too little
-     history → forecastPt is null → no row, no guess. Inserted BEFORE the
-     unshift below so "Last updated" stays the first row. */
+  if (Number.isFinite(latestMsForDetail)) {
+    const days = Math.max(0, Math.floor((Date.now() - latestMsForDetail) / 86400000));
+    const ageLabel = days === 0 ? 'today' : days + 'd ago';
+    overviewSubParts.push(t('detail.lastUpdated', { rel: ageLabel }));
+  }
   if (forecastPt && Number.isFinite(forecastPt.dateMs)) {
-    const msLeft = forecastPt.dateMs - Date.now();
-    const t = typeof window.ppxT === 'function' ? window.ppxT : function (k, v) { return k; };
-    let rel;
-    if (msLeft <= 0) {
-      rel = t('detail.dueNow');
-    } else if (msLeft < 86400000) {
-      rel = t('detail.inHours', { n: String(Math.max(1, Math.round(msLeft / 3600000))) });
-    } else {
-      rel = t('detail.inDays', { n: String(Math.round(msLeft / 86400000)) });
-    }
     let dateStr = forecastPt.dateIso;
     try {
       dateStr = new Date(forecastPt.dateMs).toLocaleDateString(ppxIntlLocale(), {
@@ -5340,17 +5326,10 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
         month: 'short',
       });
     } catch (_) {}
-    hiRows.unshift({
-      label: t('detail.nextUpdate'),
-      status: t('detail.expected', { date: dateStr, rel: rel }),
-      meta: true,
-    });
+    overviewSubParts.push(t('detail.nextUpdateExpected', { date: dateStr }));
   }
-  if (Number.isFinite(latestMsForDetail)) {
-    const days = Math.max(0, Math.floor((Date.now() - latestMsForDetail) / 86400000));
-    const ageLabel = days === 0 ? 'today' : days + 'd ago';
-    hiRows.unshift({ label: 'Last updated', status: ageLabel, meta: true });
-  }
+  if (subEl) subEl.textContent = overviewSubParts.length ? overviewSubParts.join(' · ') : '—';
+
   if (isSubsidizedCountry(row.countryId, displaySpec && displaySpec.preset)) {
     hiRows.push({ label: 'Context', status: 'Government subsidized — not market rate' });
   }

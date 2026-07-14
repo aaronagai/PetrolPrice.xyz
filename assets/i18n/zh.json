@@ -123,6 +123,8 @@
   "settings.commaDecimals": "使用逗号作为小数点",
   "forecast.noteCrude": "虚线：预测的下次价格——基于近期布伦特原油走势和该市场的历史传导关系估算。",
   "forecast.accuracy": "最近 {n} 次更新中方向正确率为 {pct}%。",
+  "detail.lastUpdated": "上次更新 {rel}",
+  "detail.nextUpdateExpected": "预计下次更新 {date}",
   "detail.nextUpdate": "下次更新",
   "detail.expected": "预计 {date} · {rel}",
   "detail.inDays": "{n} 天后",

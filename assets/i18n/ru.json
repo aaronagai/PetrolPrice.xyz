@@ -123,6 +123,8 @@
   "settings.commaDecimals": "Запятая в десятичных",
   "forecast.noteCrude": "Пунктирная линия: прогноз следующих цен — на основе недавней динамики нефти Brent и исторической зависимости этого рынка.",
   "forecast.accuracy": "Направление верно в {pct}% из последних {n} обновлений.",
+  "detail.lastUpdated": "Обновлено {rel}",
+  "detail.nextUpdateExpected": "Следующее обновление ожидается {date}",
   "detail.nextUpdate": "Следующее обновление",
   "detail.expected": "ожидается {date} · {rel}",
   "detail.inDays": "через {n} дн.",
