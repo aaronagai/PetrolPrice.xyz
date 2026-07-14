@@ -5371,7 +5371,7 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     };
   });
 
-  /* Overview subtitle: "Last updated 5d ago · Next update expected Thu, 16 Jul".
+  /* Overview subtitle: Last updated / Next update on two muted rows (no middot).
      Rides on the same forecastPt honesty guards as the old meta rows — irregular
      cadence / stale feed / too little history → no next-update clause. */
   const t = typeof window.ppxT === 'function' ? window.ppxT : function (k) { return k; };
@@ -5393,7 +5393,19 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     } catch (_) {}
     overviewSubParts.push(t('detail.nextUpdateExpected', { date: dateStr }));
   }
-  if (subEl) subEl.textContent = overviewSubParts.length ? overviewSubParts.join(' · ') : '—';
+  if (subEl) {
+    if (!overviewSubParts.length) {
+      subEl.textContent = '—';
+    } else {
+      subEl.textContent = '';
+      overviewSubParts.forEach(function (part) {
+        const line = document.createElement('span');
+        line.className = 'app-home-detail-hi-sub-line';
+        line.textContent = part;
+        subEl.appendChild(line);
+      });
+    }
+  }
 
   if (isSubsidizedCountry(row.countryId, displaySpec && displaySpec.preset)) {
     hiRows.push({ label: 'Context', status: 'Government subsidized — not market rate' });
