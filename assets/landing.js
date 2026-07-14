@@ -26,16 +26,18 @@
   }
 
   /** Pick the market's headline fuel. /api/v1/prices normalizes keys to
-      RON95/RON97/diesel across all markets, so prefer RON95 and label it by
-      octane ("95") — "RON95" reads oddly outside Southeast Asia. */
+      RON95/RON97/diesel across all markets. Name the grade in full ("RON95") —
+      a bare octane number next to a price reads as noise, not as a fuel. */
   function headlineFuel(prices) {
     var keys = Object.keys(prices || {});
     if (!keys.length) return null;
     var key = keys.indexOf('RON95') !== -1
       ? 'RON95'
       : keys.find(function (k) { return k.toLowerCase().indexOf('diesel') === -1; }) || keys[0];
-    var m = key.match(/(\d{2,3})/);
-    var label = m ? m[1] : key.toUpperCase().replace(/_/g, ' ').slice(0, 7);
+    var label =
+      key.toLowerCase().indexOf('diesel') !== -1
+        ? 'Diesel'
+        : key.toUpperCase().replace(/_/g, ' ').slice(0, 8);
     return { key: key, label: label, value: prices[key] };
   }
 

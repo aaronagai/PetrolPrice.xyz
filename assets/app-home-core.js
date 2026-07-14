@@ -2336,6 +2336,11 @@ function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row, opts) {
     subEl.hidden = true;
     subEl.textContent = '';
     costsEl.textContent = '';
+    const nameElHide = document.getElementById('app-home-detail-car-name');
+    if (nameElHide) {
+      nameElHide.hidden = true;
+      nameElHide.textContent = '';
+    }
     /* An empty garage is the one case worth advertising: the sheet has a real
        price on screen, which is the moment "what would a tank cost me?" lands.
        Cars that merely can't be costed for this fuel stay silent. */
@@ -2349,6 +2354,23 @@ function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row, opts) {
   if (ctaEl) ctaEl.hidden = true;
   wrap.hidden = false;
   homeDetailRenderCarChips();
+  /* Name the vehicle the costs belong to. With 2+ cars the chips already carry
+     the names (the selected one is highlighted), so the title would just repeat
+     them — a single car has no chips, and used to show model · plate with
+     nothing saying which car it was. */
+  const nameEl = document.getElementById('app-home-detail-car-name');
+  if (nameEl) {
+    const cars = typeof ppxCarsList === 'function' ? ppxCarsList() : [];
+    if (cars.length < 2) {
+      const idx = cars.findIndex(function (c) { return c && c.id === costs.car.id; });
+      const nameText = ppxCarLabel(costs.car, idx >= 0 ? idx : 0);
+      nameEl.textContent = nameText;
+      nameEl.hidden = !nameText;
+    } else {
+      nameEl.hidden = true;
+      nameEl.textContent = '';
+    }
+  }
   const subText = ppxCarSubtitle(costs.car);
   if (subText) {
     subEl.hidden = false;
@@ -6987,7 +7009,11 @@ function wireAppHomeCountryFilter() {
     const raw = btn.getAttribute('data-country');
     const v = raw != null ? String(raw).trim() : '';
     if (v === '') {
+      /* "All countries" clears the filter — a terminal choice, unlike the
+         country rows, which toggle and invite further picks. Dismiss so the
+         result is visible instead of leaving the sheet parked over it. */
       applyCountries([]);
+      closeMenu();
       return;
     }
     const id = +v;
