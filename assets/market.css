@@ -584,7 +584,13 @@ body > header .logo-block { justify-content: space-between; }
   display: block;
   font-size: 0.875rem;
   line-height: 1.55;
-  color: var(--muted, rgba(0, 0, 0, 0.55));
+  /* market.css names this token --text-muted; --muted (the app token) does not
+     exist here, and its black-alpha fallback was invisible in dark mode. */
+  color: var(--text-muted);
+}
+.mk-record-stats strong {
+  color: var(--text);
+  font-weight: 600;
 }
 .mk-record-prose {
   margin: 8px 0 0;

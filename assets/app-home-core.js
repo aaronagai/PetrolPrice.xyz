@@ -1983,29 +1983,45 @@ function homeCarFmtMoney(x, usdInfo, displaySpec) {
   return (sym ? sym + ' ' : '') + formatCurrencyNumber(x, sym, 2, 2);
 }
 
-/** Append "Full tank (45 L)" and "Per 100 km" rows for the active chart fuel. */
-function appendMyCarRows(hiRows, rSel, displaySpec, usdInfo, row) {
+/** "Full tank (45 L)" / "Per 100 km" rows for the active chart fuel — its own
+    "My car" sub-section under Overview, so it never reads as more fuel prices. */
+function buildMyCarRows(rSel, displaySpec, usdInfo, row) {
   try {
     const tank = ppxCarTankLiters();
-    if (!tank || !rSel || !row) return;
+    if (!tank || !rSel || !row) return [];
     const key = homeDetailResolveSelectedKey(row);
-    if (!key) return;
+    if (!key) return [];
     const perL = homeCarPerLitrePrice(rSel[key], row.countryId, displaySpec, usdInfo);
-    if (perL == null || !Number.isFinite(perL) || perL <= 0) return;
+    if (perL == null || !Number.isFinite(perL) || perL <= 0) return [];
     const t = typeof window.ppxT === 'function' ? window.ppxT : function (k) { return k; };
 
-    hiRows.push({
+    const rows = [{
       label: t('detail.fullTank', { n: String(tank) }),
       status: homeCarFmtMoney(perL * tank, usdInfo, displaySpec),
-    });
+    }];
     const per100 = ppxCarConsumption();
     if (per100) {
-      hiRows.push({
+      rows.push({
         label: t('detail.per100km'),
         status: homeCarFmtMoney(perL * per100, usdInfo, displaySpec),
       });
     }
-  } catch (_) {}
+    return rows;
+  } catch (_) {
+    return [];
+  }
+}
+
+/** Render the My car sub-section (heading + rows); hides itself with no profile. */
+function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row) {
+  const kicker = document.getElementById('app-home-detail-car-kicker');
+  const lines = document.getElementById('app-home-detail-car-lines');
+  if (!kicker || !lines) return;
+  const rows = buildMyCarRows(rSel, displaySpec, usdInfo, row);
+  const on = rows.length > 0;
+  kicker.hidden = !on;
+  lines.hidden = !on;
+  homeDetailRenderHiRows(on ? rows : [], 'app-home-detail-car-lines');
 }
 
 /** Brent re-priced into `ccy` from the endpoint's fx series (forward-fill).
@@ -3145,8 +3161,8 @@ function homeDetailHiDeltaDiffNum(sym, curVal, prevVal, countryId) {
   return cur - prev;
 }
 
-function homeDetailRenderHiRows(rows) {
-  const el = document.getElementById('app-home-detail-hi-lines');
+function homeDetailRenderHiRows(rows, targetId) {
+  const el = document.getElementById(targetId || 'app-home-detail-hi-lines');
   if (!el) return;
   const list = rows || [];
   if (!list.length) {
@@ -5074,11 +5090,10 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     hiRows.push({ label: 'Context', status: 'Government subsidized — not market rate' });
   }
 
-  /* My Car: the price as money. Tank size (and optional consumption) come from
-     Settings → My car; nothing renders unless the user set them. */
-  appendMyCarRows(hiRows, rSel, displaySpec, usdInfo, row);
-
   homeDetailRenderHiRows(hiRows);
+  /* My Car: the price as money, in its own sub-section so it never reads as
+     more fuel prices. Hidden entirely without a saved profile. */
+  homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row);
   void homeEnsureChartJs().then(function () {
     if (epoch != null && epoch !== _homeDetailRenderEpoch) return;
     const sliceRows = sliceRowsEarly;

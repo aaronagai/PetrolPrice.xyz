@@ -4680,6 +4680,16 @@
       color: var(--text);
     }
 
+    /* Sub-section heading inside the Overview card (e.g. "My car"). */
+    .hi-highlight-kicker--sub{
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline, var(--line));
+    }
+    .hi-highlight-kicker--sub[hidden]{
+      display: none;
+    }
+
     /* My car sub-page: labelled numeric fields. */
     .app-settings-field-row{
       display: flex;

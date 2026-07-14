@@ -18,7 +18,7 @@ import {
 } from './market-data.mjs';
 
 const SHARED_CSS_V = 269;
-const MARKET_CSS_V = 1;
+const MARKET_CSS_V = 2;
 
 export function esc(s) {
   return String(s == null ? '' : s)
