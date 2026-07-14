@@ -12,6 +12,12 @@
       --shadow: 0 18px 54px rgba(0,0,0,0.12);
       --orange: #ff6a00;
       --surface: #ffffff;
+      /* Price deltas read from the driver's side, not a trader's: a price that
+         FELL is good news (green), a price that ROSE is bad (red). Same mapping
+         as the market pages (`market.css` --up/--down). Never swap these to the
+         stock-market convention — the two surfaces must agree. */
+      --pct-up: #b91c1c;
+      --pct-down: #15803d;
       /* Pull-up sheet only — overview glass */
       --sheet-frost-fill: rgba(255, 255, 255, 0.22);
       --sheet-frost-stroke: rgba(255, 255, 255, 0.62);
@@ -136,6 +142,8 @@
         --line: rgba(255, 255, 255, 0.12);
         --shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
         --surface: #1a1a1a;
+        --pct-up: #f87171;
+        --pct-down: #4ade80;
         --sheet-frost-fill: rgba(32, 32, 32, 0.48);
         --sheet-frost-stroke: rgba(255, 255, 255, 0.18);
         --glass-stroke: rgba(255, 255, 255, 0.12);
@@ -702,10 +710,10 @@
       
     }
 
-    html[data-theme="light"] .app-home .app-dsh-pct--up { color: #16a34a; 
+    html[data-theme="light"] .app-home .app-dsh-pct--up { color: var(--pct-up);
     }
 
-    html[data-theme="light"] .app-home .app-dsh-pct--down { color: #dc2626; 
+    html[data-theme="light"] .app-home .app-dsh-pct--down { color: var(--pct-down);
     }
 
     html[data-theme="light"] .app-home .app-home-td--err {
@@ -913,20 +921,12 @@
         transform 200ms cubic-bezier(0.32, 0.72, 0, 1),
         background 120ms ease;
     }
-    .app-nav-overlay.is-open .app-nav-menu-item:nth-child(1){
+    /* Stagger delays are set per item from JS (app-nav-menu.js) — they used to be
+       nth-child(1..3) rules here, so a fourth menu item silently stayed at
+       opacity 0. Keep these index-agnostic. */
+    .app-nav-overlay.is-open .app-nav-menu-item{
       opacity: 1;
       transform: translateY(0);
-      transition-delay: 0ms;
-    }
-    .app-nav-overlay.is-open .app-nav-menu-item:nth-child(2){
-      opacity: 1;
-      transform: translateY(0);
-      transition-delay: 50ms;
-    }
-    .app-nav-overlay.is-open .app-nav-menu-item:nth-child(3){
-      opacity: 1;
-      transform: translateY(0);
-      transition-delay: 100ms;
     }
     .app-nav-overlay.is-closing .app-nav-overlay-scrim{
       opacity: 0;
@@ -939,20 +939,9 @@
         opacity var(--dropdown-close-dur) var(--dropdown-ease),
         transform var(--dropdown-close-dur) var(--dropdown-ease);
     }
-    .app-nav-overlay.is-closing .app-nav-menu-item:nth-child(1){
+    .app-nav-overlay.is-closing .app-nav-menu-item{
       opacity: 0;
       transform: translateY(6px);
-      transition-delay: 100ms;
-    }
-    .app-nav-overlay.is-closing .app-nav-menu-item:nth-child(2){
-      opacity: 0;
-      transform: translateY(6px);
-      transition-delay: 50ms;
-    }
-    .app-nav-overlay.is-closing .app-nav-menu-item:nth-child(3){
-      opacity: 0;
-      transform: translateY(6px);
-      transition-delay: 0ms;
     }
     /* transitions.dev icon-swap: hamburger ⇄ close cross-fade with blur + scale.
        JS flips data-state a/b on the wrapper alongside aria-expanded. */
@@ -3406,15 +3395,10 @@
       white-space: nowrap;
     }
     .app-home-detail-sheet .app-home-detail-chart-delta.is-up{
-      color: color-mix(in srgb, #16a34a 92%, var(--text));
+      color: var(--pct-up);
     }
     .app-home-detail-sheet .app-home-detail-chart-delta.is-down{
-      color: color-mix(in srgb, #dc2626 88%, var(--text));
-    }
-    html[data-theme="dark"] .app-home-detail-sheet .app-home-detail-chart-delta.is-up { color: #4ade80; 
-    }
-
-    html[data-theme="dark"] .app-home-detail-sheet .app-home-detail-chart-delta.is-down { color: #f87171; 
+      color: var(--pct-down);
     }
     .app-home-detail-sheet .chart-wrap{
       height: 300px;
@@ -4261,6 +4245,17 @@
       font-variant-numeric: tabular-nums;
       font-weight: 600;
     }
+    /* The market's native quote, shown under the comparable one when a ranked
+       table has to mix per-litre and per-gallon markets. */
+    .app-home-price-native {
+      display: block;
+      margin-top: 1px;
+      font-size: 0.72em;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      white-space: nowrap;
+    }
     html[data-theme="dark"] .ppx-subsidized-badge__surface {
         border-color: rgba(255, 255, 255, 0.16);
         background: rgba(255, 255, 255, 0.06);
@@ -4273,15 +4268,10 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    .app-dsh-pct--up{ color: #15803d; }
-    .app-dsh-pct--down{ color: #b91c1c; }
+    .app-dsh-pct--up{ color: var(--pct-up); }
+    .app-dsh-pct--down{ color: var(--pct-down); }
     .app-dsh-pct--flat{ color: var(--muted); }
     .app-dsh-pct--na{ color: var(--muted); }
-    html[data-theme="dark"] .app-dsh-pct--up { color: #4ade80; 
-    }
-
-    html[data-theme="dark"] .app-dsh-pct--down { color: #f87171; 
-    }
     .app-home-td--err{
       text-align: center;
       padding: 24px;
@@ -4774,6 +4764,43 @@
     }
     .app-home-detail-mycar[hidden]{
       display: none;
+    }
+    /* Empty-garage prompt: same soft card as My Garage (radius 20, elevation
+       over borders), sized as an invitation rather than a primary action. */
+    .app-home-detail-car-cta{
+      display: block;
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border: 1px dashed color-mix(in srgb, var(--line) 90%, transparent);
+      border-radius: 20px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .app-home-detail-car-cta[hidden]{
+      display: none;
+    }
+    .app-home-detail-car-cta:hover,
+    .app-home-detail-car-cta:focus-visible{
+      color: var(--text);
+      border-color: var(--orange);
+    }
+    .app-home-detail-car-cta:focus-visible{
+      outline: 2px solid rgba(255, 106, 0, 0.45);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce){
+      .app-home-detail-car-cta{
+        transition: none;
+      }
     }
     .app-home-detail-car-chips{
       display: flex;

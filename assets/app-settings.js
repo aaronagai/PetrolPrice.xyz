@@ -275,7 +275,8 @@ function initAppSettingsSheet(opts) {
     });
   }
 
-  function open() {
+  /** @param {string} [page] Drill straight into a sub-page (e.g. 'car' for My Garage). */
+  function open(page) {
     try {
       if (typeof window.closeAllHomeBottomSheets === 'function') {
         window.closeAllHomeBottomSheets('app-settings-sheet');
@@ -306,6 +307,9 @@ function initAppSettingsSheet(opts) {
       void pages.offsetWidth;
       pages.style.transition = t;
     }
+    /* Deep link (e.g. the menu's My Garage): the sheet is laid out now, so the
+       drill-down animates from root exactly as a tap would. */
+    if (page && page !== 'root' && pageEl(page)) showPage(page);
   }
 
   function close() {
@@ -929,6 +933,9 @@ function initAppSettingsSheet(opts) {
 
   window.__appOpenSettingsSheet = open;
   window.__appCloseSettingsSheet = close;
+  /* My Garage has its own entry points (nav menu, detail-sheet prompt) — it is
+     a feature, not a display preference, and nobody finds it under Settings. */
+  window.__appOpenGarage = function () { open('car'); };
 
   return { open: open, close: close };
 }

@@ -2322,6 +2322,7 @@ function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row, opts) {
   const wrap = document.getElementById('app-home-detail-mycar');
   const subEl = document.getElementById('app-home-detail-car-sub');
   const costsEl = document.getElementById('app-home-detail-car-costs');
+  const ctaEl = document.getElementById('app-home-detail-car-cta');
   if (!wrap || !subEl || !costsEl) return;
   _homeDetailCarCtx = { rSel: rSel, displaySpec: displaySpec, usdInfo: usdInfo, row: row };
   const costs = buildMyCarCosts(rSel, displaySpec, usdInfo, row);
@@ -2335,8 +2336,17 @@ function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row, opts) {
     subEl.hidden = true;
     subEl.textContent = '';
     costsEl.textContent = '';
+    /* An empty garage is the one case worth advertising: the sheet has a real
+       price on screen, which is the moment "what would a tank cost me?" lands.
+       Cars that merely can't be costed for this fuel stay silent. */
+    if (ctaEl) {
+      const noCars =
+        typeof window.ppxCarsList !== 'function' || !(window.ppxCarsList() || []).length;
+      ctaEl.hidden = !noCars;
+    }
     return;
   }
+  if (ctaEl) ctaEl.hidden = true;
   wrap.hidden = false;
   homeDetailRenderCarChips();
   const subText = ppxCarSubtitle(costs.car);
@@ -5718,6 +5728,14 @@ function wireAppHomeDetailSheet() {
       _ppxDetailCrosshairPlugin.startForecastReveal(chart, { reducedMotion: prefersReducedMotion });
     });
   }
+  const carCta = document.getElementById('app-home-detail-car-cta');
+  if (carCta) {
+    carCta.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (typeof window.__appOpenGarage === 'function') window.__appOpenGarage();
+    });
+  }
   if (backdrop) {
     backdrop.addEventListener('click', function (ev) {
       ev.stopPropagation();
@@ -6108,12 +6126,19 @@ function homePeriodAriaLabel(key) {
 function syncHomePeriodLabels(key) {
   const trigger = document.getElementById('app-home-period-trigger');
   if (trigger) trigger.setAttribute('aria-label', homePeriodAriaLabel(key));
+  homeSyncChangeColLabel(key);
+}
+
+/** The change column names what it shows ("1M %"), not the fact that it sorts —
+    except under a recency sort, where it carries the recency direction. */
+function homeSyncChangeColLabel(periodKey) {
   const mode = getHomeSortMode();
+  const key = periodKey != null ? periodKey : getHomePeriodKey();
   document.querySelectorAll('.app-home-th-change-label').forEach(function (el) {
     if (mode === 'recency' || mode === 'recency_desc') {
       el.textContent = mode === 'recency' ? 'Recent ↑' : 'Oldest ↓';
     } else {
-      el.textContent = 'Sort';
+      el.textContent = homePeriodLabel(key);
     }
   });
 }
@@ -7302,13 +7327,7 @@ function syncHomeColumnHeaderSortState(mode) {
   });
 
   // Make the change/% column act as generic sort for recency too
-  document.querySelectorAll('.app-home-th-change-label').forEach(function (el) {
-    if (mode === 'recency' || mode === 'recency_desc') {
-      el.textContent = mode === 'recency' ? 'Recent ↑' : 'Oldest ↓';
-    } else {
-      el.textContent = 'Sort';
-    }
-  });
+  homeSyncChangeColLabel();
 
   // Update the change button aria-label for current sort type
   const changeBtn = document.getElementById('app-home-th-change');
@@ -10400,6 +10419,16 @@ async function renderAppHomeTbody() {
   if (tableOuter) tableOuter.style.setProperty('--ppx-dsh-visible-rows', String(reserveRows));
   tbody.setAttribute('aria-busy', 'true');
 
+  /* A sorted price column that interleaves "$0.90/L" with "$3.44/gal" reads as a
+     broken ranking, even though the sort (always USD per litre) is correct. When
+     the visible rows actually mix the two conventions, show every price in the
+     comparable unit and demote each market's native quote to a subline. A
+     single-convention table (one country, or a forced unit preference) is left
+     exactly as it was. */
+  const mixedUnits =
+    enriched.some(function (e) { return e && e.st && e.st.spotPerLitre; }) &&
+    enriched.some(function (e) { return e && e.st && !e.st.spotPerLitre && e.st.spot !== '—'; });
+
   function appendHomeTbodyRow(frag, item, displayIdx) {
     const { row, st, displayCountry, displayRegion, displayLabel } = item;
     const tr = document.createElement('tr');
@@ -10453,7 +10482,8 @@ async function renderAppHomeTbody() {
     tdName.appendChild(regionWrap);
     const tdPrice = document.createElement('td');
     tdPrice.className = 'app-home-td app-home-td--price';
-    const priceText = st.spot != null ? String(st.spot) : '—';
+    const normalized = mixedUnits && st.spotPerLitre ? String(st.spotPerLitre) : null;
+    const priceText = normalized || (st.spot != null ? String(st.spot) : '—');
     const priceVal = document.createElement('span');
     priceVal.className = 'ppx-price-val';
     const prevPriceText = _homePrevPriceTextByRowKey.get(tr.dataset.homeRowKey);
@@ -10470,6 +10500,14 @@ async function renderAppHomeTbody() {
     tdPrice.appendChild(priceVal);
     const f = item.freshness || homeFreshness(st);
     appendFreshnessTo(tdPrice, f);
+    if (normalized) {
+      /* The market's own quote, under the comparable one — a US driver still
+         thinks in gallons. */
+      const native = document.createElement('span');
+      native.className = 'app-home-price-native';
+      native.textContent = String(st.spot);
+      tdPrice.appendChild(native);
+    }
     const tdChg = document.createElement('td');
     tdChg.className = 'app-home-td app-home-td--chg';
     tdChg.innerHTML = homePctCellHtml(homePctForPeriod(st, period));
@@ -11618,7 +11656,7 @@ function homeBuildRegionLabelEl(country, region, preset, opts) {
  * detail sheet already does — otherwise the same market reads "$0.50/L" in the
  * list but "MYR 1.99/L" when you open it.
  */
-function homeFormatSpot(sym, value, decimals, countryId) {
+function homeFormatSpot(sym, value, decimals, countryId, unitOverride) {
   const x = parseFloat(String(value == null ? '' : value).replace(/,/g, '').trim());
   if (!Number.isFinite(x)) return '—';
 
@@ -11630,14 +11668,16 @@ function homeFormatSpot(sym, value, decimals, countryId) {
      blanking the whole column. */
   if (m == null) {
     const dec = Number.isFinite(decimals) ? decimals : 2;
-    return typeof fmtPerL === 'function' ? fmtPerL(sym, x, dec, countryId) : `${sym} ${x}/L`;
+    return typeof fmtPerL === 'function'
+      ? fmtPerL(sym, x, dec, countryId, unitOverride)
+      : `${sym} ${x}/L`;
   }
 
   /* USD keeps the US per-gallon convention via the existing helper. */
   if (ppxCurrencyPref() === 'USD' && typeof formatUsdSpotDisplay === 'function') {
-    return formatUsdSpotDisplay(x * m, countryId, 2, 2);
+    return formatUsdSpotDisplay(x * m, countryId, 2, 2, unitOverride);
   }
-  return `${ppxDisplayAmount(x * m * ppxUnitMult(countryId), 2)}${ppxUnitSuffix(countryId)}`;
+  return `${ppxDisplayAmount(x * m * ppxUnitMult(countryId, unitOverride), 2)}${ppxUnitSuffix(countryId, unitOverride)}`;
 }
 
 /**
@@ -11651,10 +11691,12 @@ function syncHomePriceColumnHeader(_countryFilterIds, _enriched) {
   const label =
     typeof window.ppxT === 'function' ? window.ppxT('table.price') : 'Price';
   if (col) {
+    /* Markets that quote per gallon show that figure as a subline; the column
+       itself is always per litre so the ranking compares like with like. */
     col.title =
       pref === 'local'
         ? "Price in each market's own currency, per litre"
-        : `Price in ${pref} per litre` + (pref === 'USD' ? ' (USA per gallon)' : '');
+        : `Price in ${pref} per litre`;
   }
   if (btn) btn.textContent = pref === 'local' ? label : `${label} (${pref})`;
 }
@@ -11973,8 +12015,17 @@ function homeRowStats(seriesAsc, priceKey, sym, dec, countryId) {
   const mo3Past = homeFindValueAtOrBefore(seriesAsc, priceKey, latestMs - 90 * MS_PER_DAY);
   const ytdPast = homeFindValueAtOrBefore(seriesAsc, priceKey, homeYearStartUtcMs(latestMs));
   const yPast = homeFindValueAtOrBefore(seriesAsc, priceKey, latestMs - 365 * MS_PER_DAY);
+  /* Markets that quote per gallon (the US, under the default 'auto' unit) also
+     carry a per-litre rendering, so a table mixing them with per-litre markets
+     can show one comparable unit and keep the native figure as a subline. */
+  const quotesPerGallon =
+    typeof ppxUnitPref === 'function' &&
+    ppxUnitPref() === 'auto' &&
+    typeof ppxCountryUsesUsdPerGallon === 'function' &&
+    ppxCountryUsesUsdPerGallon(countryId);
   return {
     spot: homeFormatSpot(sym, latestVal, dec, countryId),
+    spotPerLitre: quotesPerGallon ? homeFormatSpot(sym, latestVal, dec, countryId, 'L') : null,
     w: homePctChange(latestVal, wPast),
     m: homePctChange(latestVal, mPast),
     mo3: homePctChange(latestVal, mo3Past),

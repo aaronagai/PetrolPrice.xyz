@@ -31,7 +31,7 @@ Extracted from the live `/home` dashboard (June 2026). Use these tokens for any 
 - **Text (light):** `#0f0f0f`; muted `rgba(0,0,0,0.55)`
 - **Text (dark):** `#ececec`; muted `rgba(255,255,255,0.55)`
 - **Accent:** `#ff6a00` (`--orange`) — map selection, active pills, best-offer dot on compare
-- **Semantic up/down:** `#16a34a` / `#dc2626` (price deltas only)
+- **Semantic up/down (price deltas only):** read from the **driver's** side, not a trader's — a price that **fell is good news (green `#15803d` / dark `#4ade80`)**, one that **rose is bad (red `#b91c1c` / dark `#f87171`)`**. Tokens `--pct-up` / `--pct-down` in `assets/app.css`; the market pages use the same mapping (`--up` / `--down` in `market.css`). Never re-map these per surface.
 - **Lines:** `rgba(0,0,0,0.10)` light / `rgba(255,255,255,0.12)` dark
 
 CSS variables live in `assets/app.css` (`--bg`, `--text`, `--muted`, `--line`, `--surface`, `--orange`).
@@ -84,3 +84,6 @@ CSS variables live in `assets/app.css` (`--bg`, `--text`, `--muted`, `--line`, `
 | 2026-07-14 | No global “active” vehicle / orange tint; market card owns the vehicle pick (neutral selected chips; `ppx:carByCountry`) | User feedback: keep explicit Save; remove active hierarchy; pick which garage vehicle costs on each country card |
 | 2026-07-14 | Try SF Pro Rounded for home body/UI via `ui-rounded` (DM Sans stays on header/footer) | User request; no self-hosting of Apple fonts — non-Apple devices get system-ui |
 | 2026-07-15 | Split app fonts: Rounded for small UI; normal SF Pro (`--font-display`) for large display numbers | Rounded reads well small; large display looks better non-rounded |
+| 2026-07-15 | Price deltas: **down = green, up = red** everywhere (`--pct-up` / `--pct-down`) | Dashboard used the stock-market mapping, market pages the driver's. Cheaper fuel is good news — the two surfaces now agree |
+| 2026-07-15 | Ranked tables show one comparable unit (per litre) when the visible rows mix conventions; the market's native quote drops to a subline | A sorted column interleaving `$0.90/L` with `$3.44/gal` reads as a broken ranking. Single-convention views (one country, or a forced Units pref) are untouched |
+| 2026-07-15 | My Garage gets top-level entry points (nav menu + empty-garage prompt in the detail sheet) | It was buried three taps deep under Settings despite being a flagship feature |

@@ -10,6 +10,7 @@ function initAppNavMenu() {
   const scrim = overlay ? overlay.querySelector('[data-nav-dismiss]') : null;
   const menu = document.getElementById('app-nav-menu');
   const settingsBtn = document.getElementById('app-nav-open-settings');
+  const garageBtn = document.getElementById('app-nav-open-garage');
   const homeLink = document.getElementById('app-nav-home-link');
   const compareLink = document.getElementById('app-nav-compare-link');
   const header = document.querySelector('.app-home-top, .ppx-compare-top');
@@ -86,6 +87,9 @@ function initAppNavMenu() {
     overlay.setAttribute('aria-hidden', 'true');
     if (header) header.classList.remove('is-nav-open');
     setTriggerOpen(false);
+    getMenuItems().forEach(function (el) {
+      el.style.transitionDelay = '';
+    });
     state = 'closed';
     try {
       trigger.focus({ preventScroll: true });
@@ -122,6 +126,7 @@ function initAppNavMenu() {
     }
 
     state = 'closing';
+    setStagger(true);
     overlay.classList.remove('is-open');
     overlay.classList.add('is-closing');
     setTriggerOpen(false);
@@ -147,7 +152,22 @@ function initAppNavMenu() {
     });
   }
 
+  /**
+   * Stagger the items in DOM order on open, and in reverse on close. Done here
+   * rather than with nth-child rules in CSS so the menu can grow an item
+   * without the new one silently staying invisible.
+   */
+  function setStagger(closing) {
+    const items = getMenuItems();
+    const step = 50;
+    items.forEach(function (el, i) {
+      const idx = closing ? items.length - 1 - i : i;
+      el.style.transitionDelay = idx * step + 'ms';
+    });
+  }
+
   function activateOpen() {
+    setStagger(false);
     overlay.classList.add('is-open');
     if (header) header.classList.add('is-nav-open');
     setTriggerOpen(true);
@@ -227,6 +247,18 @@ function initAppNavMenu() {
           window.__appOpenSettingsSheet();
         } else {
           window.location.href = '/?settings=1';
+        }
+      });
+    });
+  }
+
+  if (garageBtn) {
+    garageBtn.addEventListener('click', function () {
+      close().then(function () {
+        if (typeof window.__appOpenGarage === 'function') {
+          window.__appOpenGarage();
+        } else if (typeof window.__appOpenSettingsSheet === 'function') {
+          window.__appOpenSettingsSheet();
         }
       });
     });

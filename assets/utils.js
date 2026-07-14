@@ -1455,13 +1455,13 @@ function formatNumberCommas(n, minFractionDigits = 0, maxFractionDigits, localeO
   }
 }
 
-function fmtPerL(sym, n, decimals = 2, countryId) {
+function fmtPerL(sym, n, decimals = 2, countryId, unitOverride) {
   const x = parseFloat(String(n == null ? '' : n).replace(/,/g, '').trim());
   if (!Number.isFinite(x)) return '—';
   const dec =
     Number.isFinite(decimals) && decimals >= 0 ? Math.min(20, Math.floor(decimals)) : 2;
-  const v = x * ppxUnitMult(countryId);
-  return `${sym} ${formatCurrencyNumber(v, sym, dec, dec)}${ppxUnitSuffix(countryId)}`;
+  const v = x * ppxUnitMult(countryId, unitOverride);
+  return `${sym} ${formatCurrencyNumber(v, sym, dec, dec)}${ppxUnitSuffix(countryId, unitOverride)}`;
 }
 
 /** US retail prices are shown per gallon (sheet is USD/gal; app stores USD/L internally). */
@@ -1507,13 +1507,24 @@ function ppxCountryUsesUsdPerGallon(countryId) {
   return +countryId === 840;
 }
 
-/** Multiplier from a per-litre value to the displayed unit, and its suffix. */
-function ppxUnitMult(countryId) {
-  return ppxCountryUsesUsdPerGallon(countryId) ? ppxUsGallonLiters() : 1;
+/**
+ * Same question, but a caller may force the answer. Ranked tables pass 'L' so a
+ * sorted column can't interleave /L and /gal figures — the order looks wrong
+ * even when it isn't. `unitOverride` unset ⇒ the market's own convention.
+ */
+function ppxUsesGallon(countryId, unitOverride) {
+  if (unitOverride === 'gal') return true;
+  if (unitOverride === 'L') return false;
+  return ppxCountryUsesUsdPerGallon(countryId);
 }
 
-function ppxUnitSuffix(countryId) {
-  return ppxCountryUsesUsdPerGallon(countryId) ? '/gal' : '/L';
+/** Multiplier from a per-litre value to the displayed unit, and its suffix. */
+function ppxUnitMult(countryId, unitOverride) {
+  return ppxUsesGallon(countryId, unitOverride) ? ppxUsGallonLiters() : 1;
+}
+
+function ppxUnitSuffix(countryId, unitOverride) {
+  return ppxUsesGallon(countryId, unitOverride) ? '/gal' : '/L';
 }
 
 /**
@@ -1521,12 +1532,12 @@ function ppxUnitSuffix(countryId) {
  * @param {number|string} usdPerLiter
  * @param {number|null|undefined} countryId
  */
-function formatUsdSpotDisplay(usdPerLiter, countryId, minDec = 2, maxDec = 2) {
+function formatUsdSpotDisplay(usdPerLiter, countryId, minDec = 2, maxDec = 2, unitOverride) {
   const x = parseFloat(String(usdPerLiter == null ? '' : usdPerLiter).replace(/,/g, '').trim());
   if (!Number.isFinite(x)) return '—';
   const min = Number.isFinite(minDec) ? Math.min(20, Math.floor(minDec)) : 2;
   const max = Number.isFinite(maxDec) ? Math.min(20, Math.floor(maxDec)) : min;
-  if (ppxCountryUsesUsdPerGallon(countryId)) {
+  if (ppxUsesGallon(countryId, unitOverride)) {
     return `$${formatNumberCommas(x * ppxUsGallonLiters(), min, max)}/gal`;
   }
   return `$${formatNumberCommas(x, min, max)}/L`;

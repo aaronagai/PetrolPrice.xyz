@@ -43,10 +43,12 @@ html[data-theme="light"] body.ppx-shell--compare {
   
     }
 
-    html[data-theme="light"] body.ppx-shell--compare .ppx-compare-fuels .app-dsh-pct--up { color: #16a34a; 
+    /* Delta colours are semantic, not per-surface: --pct-up / --pct-down come
+       from app.css (price fell = green). Don't re-map them here. */
+    html[data-theme="light"] body.ppx-shell--compare .ppx-compare-fuels .app-dsh-pct--up { color: var(--pct-up);
     }
 
-    html[data-theme="light"] body.ppx-shell--compare .ppx-compare-fuels .app-dsh-pct--down { color: #dc2626; 
+    html[data-theme="light"] body.ppx-shell--compare .ppx-compare-fuels .app-dsh-pct--down { color: var(--pct-down);
     }
 
 /* Match /home's mobile table typography (.app-home overrides these tokens).
