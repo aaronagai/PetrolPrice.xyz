@@ -2522,8 +2522,10 @@ function homeDetailUsdInfo(countryId, isoCurrency) {
       usdMult = m;
       usdMode = true;
       ccy = ppxCurrencyPref();
-      /* US pump prices are quoted per gallon — only meaningful in USD. */
-      if (+countryId === 840 && ccy === 'USD') usdMult *= ppxUsGallonLiters();
+      /* Volume unit follows the user's Units setting (default: the market's own
+         convention, i.e. per gallon in the US). Applies in any currency — a
+         EUR + gallons user gets EUR/gal. */
+      if (ppxCountryUsesUsdPerGallon(countryId)) usdMult *= ppxUsGallonLiters();
     }
   }
   return { ccy: ccy, usdMult: usdMult, usdMode: usdMode };
@@ -2534,6 +2536,7 @@ function homeDetailFmtBigPrice(sym, n, decimals, usdInfo, countryId) {
   if (!Number.isFinite(x)) return '—';
   if (usdInfo && usdInfo.usdMode) return ppxDisplayAmount(x * usdInfo.usdMult, 2);
   if (countryId != null) x = homeConvertStoragePrice(x, countryId, sym);
+  x *= ppxUnitMult(countryId);
   const dec = Number.isFinite(decimals) && decimals >= 0 ? Math.min(20, Math.floor(decimals)) : 2;
   const tag = sym ? `${sym} ` : '';
   return `${tag}${formatCurrencyNumber(x, sym, dec, dec)}`;
@@ -3232,14 +3235,14 @@ function homeConvertStoragePrice(value, countryId, targetSym) {
   return (x * mFrom) / mTo;
 }
 
-function homeFmtHiPerL(sym, n, decimals) {
+function homeFmtHiPerL(sym, n, decimals, countryId) {
   const mult = ppxDisplayMult(sym);
   if (mult != null) {
     const x = parseFloat(String(n == null ? '' : n).replace(/,/g, '').trim());
     if (!Number.isFinite(x)) return 'Unavailable';
-    return `${ppxDisplayAmount(x * mult, 2)}/L`;
+    return `${ppxDisplayAmount(x * mult * ppxUnitMult(countryId), 2)}${ppxUnitSuffix(countryId)}`;
   }
-  const s = fmtPerL(sym, n, decimals);
+  const s = fmtPerL(sym, n, decimals, countryId);
   return s === '—' ? 'Unavailable' : s;
 }
 
@@ -3263,7 +3266,7 @@ function homeFmtDeltaPerL(sym, currentVal, prevVal, decimals) {
 
 function homeDetailHiFmtPrice(sym, n, dec, countryId) {
   const v = countryId != null ? homeConvertStoragePrice(n, countryId, sym) : n;
-  const s = homeFmtHiPerL(sym, v, dec);
+  const s = homeFmtHiPerL(sym, v, dec, countryId);
   return s === 'Unavailable' ? '—' : s;
 }
 
@@ -3319,7 +3322,9 @@ function homeDetailRenderHiRows(rows, targetId) {
         const hasDelta = r.prevRaw != null && String(r.prevRaw).trim() !== '';
         // Rows with a fuel key are clickable — selecting one drives the chart/header.
         const selectable = r.fuelKey != null && String(r.fuelKey).trim() !== '';
-        let attrs = `class="hi-row${selectable ? ' hi-row--selectable' : ''}${r.selected ? ' is-selected' : ''}" data-hi-idx="${i}"`;
+        /* Meta rows (Last updated / Next update) are provenance, not data: they
+           sit at the same level as the "As of …" subtitle, not the price rows. */
+        let attrs = `class="hi-row${selectable ? ' hi-row--selectable' : ''}${r.meta ? ' hi-row--meta' : ''}${r.selected ? ' is-selected' : ''}" data-hi-idx="${i}"`;
         if (selectable) {
           // Fuel keys and labels are controlled internal tokens (no user input).
           attrs +=
@@ -5202,12 +5207,13 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     hiRows.unshift({
       label: t('detail.nextUpdate'),
       status: t('detail.expected', { date: dateStr, rel: rel }),
+      meta: true,
     });
   }
   if (Number.isFinite(latestMsForDetail)) {
     const days = Math.max(0, Math.floor((Date.now() - latestMsForDetail) / 86400000));
     const ageLabel = days === 0 ? 'today' : days + 'd ago';
-    hiRows.unshift({ label: 'Last updated', status: ageLabel });
+    hiRows.unshift({ label: 'Last updated', status: ageLabel, meta: true });
   }
   if (isSubsidizedCountry(row.countryId, displaySpec && displaySpec.preset)) {
     hiRows.push({ label: 'Context', status: 'Government subsidized — not market rate' });
@@ -11347,14 +11353,14 @@ function homeFormatSpot(sym, value, decimals, countryId) {
      blanking the whole column. */
   if (m == null) {
     const dec = Number.isFinite(decimals) ? decimals : 2;
-    return typeof fmtPerL === 'function' ? fmtPerL(sym, x, dec) : `${sym} ${x}/L`;
+    return typeof fmtPerL === 'function' ? fmtPerL(sym, x, dec, countryId) : `${sym} ${x}/L`;
   }
 
   /* USD keeps the US per-gallon convention via the existing helper. */
   if (ppxCurrencyPref() === 'USD' && typeof formatUsdSpotDisplay === 'function') {
     return formatUsdSpotDisplay(x * m, countryId, 2, 2);
   }
-  return `${ppxDisplayAmount(x * m, 2)}/L`;
+  return `${ppxDisplayAmount(x * m * ppxUnitMult(countryId), 2)}${ppxUnitSuffix(countryId)}`;
 }
 
 /**

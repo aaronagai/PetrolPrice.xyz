@@ -142,5 +142,10 @@
   "aria.removeCar": "Remove car",
   "aria.chooseCar": "Choose car",
   "settings.save": "Save",
-  "settings.saved": "Saved ✓"
+  "settings.saved": "Saved ✓",
+  "settings.units": "Units",
+  "settings.unitAuto": "Market default",
+  "settings.unitLitres": "Litres",
+  "settings.unitGallons": "US gallons",
+  "settings.unitsHint": "Market default shows each market the way it quotes prices — per gallon in the US, per litre everywhere else."
 }

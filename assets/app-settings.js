@@ -21,6 +21,7 @@ function initAppSettingsSheet(opts) {
   const closeBtn = document.getElementById('app-settings-close');
   const pages = document.getElementById('app-settings-pages');
   const decimalsChk = document.getElementById('app-settings-decimals');
+  const unitValueEl = document.getElementById('app-settings-unit-value');
   const carsListEl = document.getElementById('app-settings-cars-list');
   const addCarBtn = document.getElementById('app-settings-add-car');
   const carValueEl = document.getElementById('app-settings-car-value');
@@ -125,6 +126,16 @@ function initAppSettingsSheet(opts) {
       }
 
       if (langValueEl && !langValueEl.textContent) langValueEl.textContent = LANG_NAMES[lang] || lang;
+
+      const unit =
+        typeof window.ppxUnitPref === 'function' ? window.ppxUnitPref() : 'auto';
+      let unitLabel = '';
+      pages.querySelectorAll('[data-settings-unit]').forEach(function (btn) {
+        const on = btn.getAttribute('data-settings-unit') === unit;
+        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        if (on) unitLabel = optionLabel(btn);
+      });
+      if (unitValueEl) unitValueEl.textContent = unitLabel;
 
       const theme = currentTheme();
       let themeLabel = '';
@@ -240,6 +251,19 @@ function initAppSettingsSheet(opts) {
         return;
       }
 
+      const unitBtn = ev.target.closest('[data-settings-unit]');
+      if (unitBtn) {
+        try {
+          if (typeof window.ppxSetUnitPref === 'function') {
+            window.ppxSetUnitPref(unitBtn.getAttribute('data-settings-unit'));
+          }
+        } catch (_) {}
+        syncToggle();
+        sizeTo(activePage);
+        fireRepaint();
+        return;
+      }
+
       const themeBtn = ev.target.closest('[data-settings-theme]');
       if (themeBtn) {
         try {
@@ -341,6 +365,18 @@ function initAppSettingsSheet(opts) {
     return typeof window.ppxT === 'function' ? window.ppxT(k, v) : k;
   };
 
+  /* Slider ranges. Tank spans a scooter (10 L) to a large 4x4 (150 L); fuel use
+     spans a hybrid (3 L/100km) to a thirsty truck (25). Defaults are the
+     starting position for a brand-new car. */
+  const TANK_RANGE = {
+    min: 10, max: 150, step: 1, def: 45,
+    fmt: function (v) { return Math.round(v) + ' L'; },
+  };
+  const USE_RANGE = {
+    min: 3, max: 25, step: 0.1, def: 7,
+    fmt: function (v) { return v.toFixed(1) + ' L/100 km'; },
+  };
+
   function carsRead() {
     return typeof window.ppxCarsList === 'function' ? window.ppxCarsList() : [];
   }
@@ -353,13 +389,13 @@ function initAppSettingsSheet(opts) {
   function readBlock(block) {
     if (!block) return null;
     const tank = parseFloat(block.querySelector('[data-car-tank]').value);
-    if (!Number.isFinite(tank) || tank <= 0 || tank > 400) return null;
+    if (!Number.isFinite(tank) || tank <= 0) return null;
     const cons = parseFloat(block.querySelector('[data-car-consumption]').value);
     return {
       id: block.getAttribute('data-car-id'),
       name: block.querySelector('[data-car-name]').value.trim(),
       tank: tank,
-      consumption: Number.isFinite(cons) && cons > 0 && cons <= 60 ? cons : null,
+      consumption: Number.isFinite(cons) && cons > 0 ? cons : null,
     };
   }
 
@@ -430,20 +466,53 @@ function initAppSettingsSheet(opts) {
       typeof window.ppxCarLabel === 'function' ? window.ppxCarLabel(active, idx) : '';
   }
 
-  function field(labelKey, fallback, attrs, value, marker) {
-    const wrap = document.createElement('label');
+  /**
+   * A labelled slider with a live readout. Sliders always carry a value, so
+   * every car has a tank and a consumption — there is no "blank" state to
+   * design around (see CAR_DEFAULTS).
+   */
+  function slider(labelKey, fallback, opts, value, marker) {
+    const wrap = document.createElement('div');
     wrap.className = 'app-settings-car-field';
-    const lab = document.createElement('span');
+
+    const head = document.createElement('div');
+    head.className = 'app-settings-car-field-head';
+    const lab = document.createElement('label');
     lab.className = 'app-settings-car-field-label';
     lab.setAttribute('data-i18n', labelKey);
     lab.textContent = T(labelKey) === labelKey ? fallback : T(labelKey);
+    const out = document.createElement('span');
+    out.className = 'app-settings-car-field-value';
+
     const input = document.createElement('input');
-    input.className = 'app-settings-field-input';
-    Object.keys(attrs).forEach(function (k) { input.setAttribute(k, attrs[k]); });
+    input.type = 'range';
+    input.className = 'app-settings-car-slider';
+    input.min = String(opts.min);
+    input.max = String(opts.max);
+    input.step = String(opts.step);
     input.setAttribute(marker, '');
-    if (value != null && value !== '') input.value = String(value);
-    input.addEventListener('input', function () { markDirty(wrap.closest('.app-settings-car')); });
-    wrap.appendChild(lab);
+    const v = Number.isFinite(parseFloat(value)) ? parseFloat(value) : opts.def;
+    input.value = String(Math.min(opts.max, Math.max(opts.min, v)));
+
+    const id = 'sl-' + marker.replace(/[^a-z]/g, '') + '-' + Math.random().toString(36).slice(2, 7);
+    input.id = id;
+    lab.setAttribute('for', id);
+
+    const paint = function () {
+      out.textContent = opts.fmt(parseFloat(input.value));
+      /* Fill the track up to the thumb (no ::-moz-range-progress on WebKit). */
+      const pct = ((parseFloat(input.value) - opts.min) / (opts.max - opts.min)) * 100;
+      input.style.setProperty('--fill', pct + '%');
+    };
+    paint();
+    input.addEventListener('input', function () {
+      paint();
+      markDirty(wrap.closest('.app-settings-car'));
+    });
+
+    head.appendChild(lab);
+    head.appendChild(out);
+    wrap.appendChild(head);
     wrap.appendChild(input);
     return wrap;
   }
@@ -482,14 +551,10 @@ function initAppSettingsSheet(opts) {
     const fields = document.createElement('div');
     fields.className = 'app-settings-car-fields';
     fields.appendChild(
-      field('settings.tankShort', 'Tank (L)',
-        { type: 'number', inputmode: 'decimal', min: '1', max: '400', step: '1', placeholder: '45' },
-        car.tank, 'data-car-tank'),
+      slider('settings.tankShort', 'Tank size', TANK_RANGE, car.tank, 'data-car-tank'),
     );
     fields.appendChild(
-      field('settings.useShort', 'L/100 km',
-        { type: 'number', inputmode: 'decimal', min: '1', max: '60', step: '0.1', placeholder: '6.5' },
-        car.consumption, 'data-car-consumption'),
+      slider('settings.useShort', 'Fuel use', USE_RANGE, car.consumption, 'data-car-consumption'),
     );
     block.appendChild(fields);
 
@@ -517,7 +582,7 @@ function initAppSettingsSheet(opts) {
     /* Empty garage: show one blank block so the page is never a dead end. */
     if (!list.length) {
       carsListEl.appendChild(
-        carBlock({ id: window.ppxCarNewId ? window.ppxCarNewId() : 'c0', name: '', tank: '', consumption: '' }, 0),
+        carBlock({ id: window.ppxCarNewId ? window.ppxCarNewId() : 'c0', name: '', tank: TANK_RANGE.def, consumption: USE_RANGE.def }, 0),
       );
     }
     syncCarRowValue();
@@ -530,11 +595,13 @@ function initAppSettingsSheet(opts) {
       const shown = carsListEl.querySelectorAll('[data-car-id]').length;
       if (shown >= 6) return;
       carsListEl.appendChild(
-        carBlock({ id: window.ppxCarNewId ? window.ppxCarNewId() : String(Date.now()), name: '', tank: '', consumption: '' }, shown),
+        carBlock({ id: window.ppxCarNewId ? window.ppxCarNewId() : String(Date.now()), name: '', tank: TANK_RANGE.def, consumption: USE_RANGE.def }, shown),
       );
+      const fresh = carsListEl.querySelector('.app-settings-car:last-child');
+      if (fresh) markDirty(fresh); /* defaults are already valid — let them Save */
       sizeTo(activePage);
-      const last = carsListEl.querySelector('.app-settings-car:last-child [data-car-tank]');
-      if (last) last.focus({ preventScroll: true });
+      const nameEl = fresh && fresh.querySelector('[data-car-name]');
+      if (nameEl) nameEl.focus({ preventScroll: true });
     });
   }
 

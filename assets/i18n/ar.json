@@ -142,5 +142,10 @@
   "aria.removeCar": "حذف السيارة",
   "aria.chooseCar": "اختيار السيارة",
   "settings.save": "حفظ",
-  "settings.saved": "تم الحفظ ✓"
+  "settings.saved": "تم الحفظ ✓",
+  "settings.units": "الوحدات",
+  "settings.unitAuto": "حسب السوق",
+  "settings.unitLitres": "لتر",
+  "settings.unitGallons": "غالون أمريكي",
+  "settings.unitsHint": "«حسب السوق» يعرض كل بلد بالطريقة التي يعلن بها أسعاره: بالغالون في الولايات المتحدة، وباللتر في غيرها."
 }

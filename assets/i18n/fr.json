@@ -142,5 +142,10 @@
   "aria.removeCar": "Supprimer la voiture",
   "aria.chooseCar": "Choisir une voiture",
   "settings.save": "Enregistrer",
-  "settings.saved": "Enregistré ✓"
+  "settings.saved": "Enregistré ✓",
+  "settings.units": "Unités",
+  "settings.unitAuto": "Selon le marché",
+  "settings.unitLitres": "Litres",
+  "settings.unitGallons": "Gallons US",
+  "settings.unitsHint": "« Selon le marché » affiche chaque pays comme il cote ses prix : au gallon aux États-Unis, au litre ailleurs."
 }

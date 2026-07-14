@@ -1455,12 +1455,13 @@ function formatNumberCommas(n, minFractionDigits = 0, maxFractionDigits, localeO
   }
 }
 
-function fmtPerL(sym, n, decimals = 2) {
+function fmtPerL(sym, n, decimals = 2, countryId) {
   const x = parseFloat(String(n == null ? '' : n).replace(/,/g, '').trim());
   if (!Number.isFinite(x)) return '—';
   const dec =
     Number.isFinite(decimals) && decimals >= 0 ? Math.min(20, Math.floor(decimals)) : 2;
-  return `${sym} ${formatCurrencyNumber(x, sym, dec, dec)}/L`;
+  const v = x * ppxUnitMult(countryId);
+  return `${sym} ${formatCurrencyNumber(v, sym, dec, dec)}${ppxUnitSuffix(countryId)}`;
 }
 
 /** US retail prices are shown per gallon (sheet is USD/gal; app stores USD/L internally). */
@@ -1468,8 +1469,51 @@ function ppxUsGallonLiters() {
   return typeof US_GALLON_LITERS === 'number' && US_GALLON_LITERS > 0 ? US_GALLON_LITERS : 3.785411784;
 }
 
+/**
+ * Volume unit for DISPLAY. Storage is always per litre; this decides what the
+ * user sees.
+ *
+ *   'auto' (default) — each market's own convention: the US quotes per gallon,
+ *                      everyone else per litre. This is the behaviour that
+ *                      shipped before the setting existed.
+ *   'L' / 'gal'      — force one unit everywhere, including the US.
+ *
+ * Every price path already asks ppxCountryUsesUsdPerGallon(countryId), so this
+ * single function flips the whole app.
+ */
+const PPX_UNIT_KEY = 'ppx:unit';
+
+function ppxUnitPref() {
+  try {
+    const v = localStorage.getItem(PPX_UNIT_KEY);
+    return v === 'L' || v === 'gal' ? v : 'auto';
+  } catch (_) {
+    return 'auto';
+  }
+}
+
+function ppxSetUnitPref(v) {
+  try {
+    if (v === 'L' || v === 'gal') localStorage.setItem(PPX_UNIT_KEY, v);
+    else localStorage.removeItem(PPX_UNIT_KEY);
+  } catch (_) {}
+}
+
+/** True when prices for this market should be shown per US gallon. */
 function ppxCountryUsesUsdPerGallon(countryId) {
+  const pref = ppxUnitPref();
+  if (pref === 'gal') return true;
+  if (pref === 'L') return false;
   return +countryId === 840;
+}
+
+/** Multiplier from a per-litre value to the displayed unit, and its suffix. */
+function ppxUnitMult(countryId) {
+  return ppxCountryUsesUsdPerGallon(countryId) ? ppxUsGallonLiters() : 1;
+}
+
+function ppxUnitSuffix(countryId) {
+  return ppxCountryUsesUsdPerGallon(countryId) ? '/gal' : '/L';
 }
 
 /**

@@ -142,5 +142,10 @@
   "aria.removeCar": "Eliminar coche",
   "aria.chooseCar": "Elegir coche",
   "settings.save": "Guardar",
-  "settings.saved": "Guardado ✓"
+  "settings.saved": "Guardado ✓",
+  "settings.units": "Unidades",
+  "settings.unitAuto": "Según el mercado",
+  "settings.unitLitres": "Litros",
+  "settings.unitGallons": "Galones (EE. UU.)",
+  "settings.unitsHint": "«Según el mercado» muestra cada país como cotiza sus precios: por galón en EE. UU., por litro en el resto."
 }

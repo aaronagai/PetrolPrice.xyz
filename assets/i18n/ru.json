@@ -142,5 +142,10 @@
   "aria.removeCar": "Удалить машину",
   "aria.chooseCar": "Выбрать машину",
   "settings.save": "Сохранить",
-  "settings.saved": "Сохранено ✓"
+  "settings.saved": "Сохранено ✓",
+  "settings.units": "Единицы",
+  "settings.unitAuto": "Как на рынке",
+  "settings.unitLitres": "Литры",
+  "settings.unitGallons": "Галлоны (США)",
+  "settings.unitsHint": "«Как на рынке» показывает цены так, как их публикует страна: за галлон в США, за литр в остальных."
 }
