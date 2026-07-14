@@ -4786,7 +4786,7 @@
       width: 100%;
       aspect-ratio: 16 / 9;
       margin: 0 0 16px;
-      border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+      border: none;
       border-radius: 12px;
       background: transparent;
       box-sizing: border-box;
