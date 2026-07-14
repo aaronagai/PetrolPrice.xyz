@@ -8877,7 +8877,7 @@ function homeShareRenderCard(snap) {
       c.lineWidth = 2;
       c.strokeRect(PAD / 2, PAD / 2, W - PAD, H - PAD);
 
-      const sans = "'DM Sans','Inter',system-ui,sans-serif";
+      const sans = "'Manrope',system-ui,sans-serif";
       const mono = "'DM Mono',ui-monospace,monospace";
 
       c.textAlign = 'left';

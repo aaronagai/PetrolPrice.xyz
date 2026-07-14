@@ -17,9 +17,9 @@ Extracted from the live `/home` dashboard (June 2026). Use these tokens for any 
 
 ## Typography
 
-- **Wordmark / section titles:** DM Sans 600–800 — lockup, carousel headings, compare titles
-- **Body / UI:** system-ui stack (Inter loaded on marketing pages; home uses system-ui in `app.css`)
-- **Data / prices:** tabular-nums, medium–bold weights
+- **Wordmark (header / footer lockup):** DM Sans 600–800 — logo lockup only
+- **Body / UI (app dashboard):** Manrope 400–800 via `--font` in `app.html` / `app.css` (marketing pages keep Inter)
+- **Data / prices:** tabular-nums, medium–bold weights (Manrope on app)
 - **Scale:** Page title ~22px (1.375rem), card titles 15–17px, body 14–15px, meta 12–13px
 
 ## Color

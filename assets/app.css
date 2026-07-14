@@ -1,5 +1,7 @@
     :root{
       color-scheme: light dark;
+      /* App body/UI — header/footer wordmark stays on --font-wordmark (DM Sans via shared.css). */
+      --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       --bg: #f1f1f0;
       --panel: rgba(247,247,246,0.92);
       --text: #0f0f0f;
@@ -564,7 +566,7 @@
       --ppx-dsh-table-outer-min-h: calc(
         var(--ppx-dsh-table-thead-h) + var(--ppx-dsh-visible-rows) * var(--ppx-dsh-row-min-h)
       );
-      font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--font);
       position: fixed;
       inset: 0;
       z-index: 120;
@@ -1198,6 +1200,8 @@
       box-sizing: border-box;
       width: 100%;
       --footer-rule: color-mix(in srgb, var(--line) 72%, var(--bg));
+      /* Keep footer face as today (DM Sans) — do not inherit app Manrope. */
+      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
     }
     body.ppx-shell--compare .site-footer.site-footer--home{
       flex-shrink: 0;
@@ -1209,6 +1213,7 @@
       box-sizing: border-box;
       width: 100%;
       --footer-rule: color-mix(in srgb, var(--line) 72%, var(--ppx-home-canvas, #ffffff));
+      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
     }
     body.ppx-shell--home .app-home.app-home--page{
       background: var(--ppx-home-canvas, var(--bg, #ffffff));
@@ -1357,7 +1362,7 @@
     .app-home-highlights-heading{
       margin: 0 0 10px;
       padding: 0 var(--ppx-dsh-page-inset);
-      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
+      font-family: var(--font);
       font-size: var(--ppx-dsh-fs-highlights, 1.375rem);
       font-weight: 800;
       line-height: 1.15;
@@ -2790,9 +2795,9 @@
       z-index: 130;
       --home-sheet-top-chrome: 48px;
     }
-    /* Home typography: data/UI uses Inter (var(--font)). */
+    /* Home typography: data/UI uses Manrope (var(--font)). Header/footer wordmark: DM Sans. */
     .app-home-detail-sheet{
-      font-family: var(--font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+      font-family: var(--font);
     }
     .app-home-detail-sheet .app-home-bottom-sheet-backdrop{
       background: rgba(0, 0, 0, 0.4);
@@ -3060,7 +3065,7 @@
     }
     .app-home-detail-sheet .card .pad{
       padding: 14px var(--sheet-card-pad-x, 14px);
-      font-family: var(--font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+      font-family: var(--font);
     }
     .app-home-detail-sheet #app-home-detail-region-sticky{
       display: none;
@@ -3100,7 +3105,7 @@
       justify-content: flex-start;
       gap: 4px;
       margin: 0 0 6px;
-      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
+      font-family: var(--font);
       font-weight: 600;
       font-size: 0.72rem;
       letter-spacing: 0.08em;
@@ -3113,7 +3118,7 @@
       /* Section titles, not captions. The inherited kicker style (11.5px,
          uppercase, 55% muted) rendered SMALLER and dimmer than the rows it
          heads, so it read as a footnote. DESIGN.md: typography carries
-         hierarchy; section titles are DM Sans 600–800. */
+         hierarchy; section titles are Manrope 600–800. */
       font-size: 0.9375rem;
       font-weight: 700;
       letter-spacing: -0.01em;
@@ -3290,7 +3295,7 @@
       padding-top: 0;
     }
     .app-home-detail-sheet .app-home-detail-chart-title{
-      font-family: var(--font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+      font-family: var(--font);
       font-size: 0.875rem;
       font-weight: 600;
       letter-spacing: -0.02em;
@@ -3323,7 +3328,7 @@
       display: block;
     }
     .app-home-detail-sheet .app-home-detail-chart-price{
-      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
+      font-family: var(--font);
       font-size: 2rem;
       font-weight: 800;
       letter-spacing: -0.03em;
@@ -3353,7 +3358,7 @@
       display: none !important;
     }
     .app-home-detail-sheet .app-home-detail-chart-delta{
-      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
+      font-family: var(--font);
       font-size: 0.75rem;
       font-weight: 600;
       letter-spacing: -0.01em;
@@ -3390,7 +3395,7 @@
       touch-action: none;
     }
     .app-home-detail-sheet .app-home-detail-chart-footer{
-      font-family: var(--font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+      font-family: var(--font);
       padding: 10px var(--sheet-card-pad-x, 14px) 2px;
       display: flex;
       flex-direction: column;
@@ -3606,7 +3611,7 @@
     }
     .app-home-near-table-title{
       margin: 0 var(--ppx-dsh-page-inset) 8px;
-      font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
+      font-family: var(--font);
       font-size: var(--ppx-dsh-fs-country, 1.25rem);
       font-weight: 700;
       line-height: 1.15;
@@ -3648,7 +3653,7 @@
       max-width: 100%;
       table-layout: fixed;
       min-width: 0;
-      font-family: var(--font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+      font-family: var(--font);
       /* `collapse` breaks sticky header backgrounds in WebKit/Blink — rows bleed through. */
       border-collapse: separate;
       border-spacing: 0;
@@ -5434,12 +5439,12 @@
   direction: ltr;
 }
 
-/* Arabic needs a face that actually has the glyphs. */
+/* Arabic needs a face that actually has the glyphs. Latin UI fallback: Manrope. */
 [data-ppx-lang='ar'] body,
 [data-ppx-lang='ar'] .app-home {
-  font-family: 'Noto Sans Arabic', 'DM Sans', system-ui, sans-serif;
+  font-family: 'Noto Sans Arabic', 'Manrope', system-ui, sans-serif;
 }
 [data-ppx-lang='zh'] body,
 [data-ppx-lang='zh'] .app-home {
-  font-family: 'Noto Sans SC', 'DM Sans', system-ui, sans-serif;
+  font-family: 'Noto Sans SC', 'Manrope', system-ui, sans-serif;
 }

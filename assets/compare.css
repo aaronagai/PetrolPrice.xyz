@@ -219,7 +219,7 @@ body.ppx-shell.ppx-shell--compare {
 
 .ppx-compare-title {
   margin: 0 0 10px;
-  font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
+  font-family: var(--font);
   font-size: var(--ppx-dsh-fs-highlights, 1.375rem);
   font-weight: 800;
   line-height: 1.15;
@@ -644,7 +644,10 @@ body.ppx-shell--compare .ppx-compare-row-remove:focus-visible {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ppx-ring, #2563eb) 22%, transparent);
 }
 
-/* Wordmark font on compare footer (mirrors home critical CSS). */
+/* Wordmark font on compare footer (mirrors home — whole footer stays DM Sans). */
+body.ppx-shell--compare .site-footer--home {
+  font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
+}
 body.ppx-shell--compare .site-footer--home .footer-brand.site-wordmark {
   font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
 }

@@ -28,8 +28,8 @@
    */
   var RTL = {};
 
-  /* DM Sans / Inter are Latin-only. Pull a script-specific face on demand — never
-     ship all of them to everyone. */
+  /* DM Sans (wordmark) / Manrope (app UI) / Inter (marketing) are Latin-only. Pull a
+     script-specific face on demand — never ship all of them to everyone. */
   var SCRIPT_FONTS = {
     ar: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap',
     zh: 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap',
