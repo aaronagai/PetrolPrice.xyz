@@ -1364,7 +1364,7 @@
     .app-home-highlights-heading{
       margin: 0 0 10px;
       padding: 0 var(--ppx-dsh-page-inset);
-      font-family: var(--font);
+      font-family: var(--font-display);
       font-size: var(--ppx-dsh-fs-highlights, 1.375rem);
       font-weight: 600;
       line-height: 1.15;
@@ -3613,7 +3613,7 @@
     }
     .app-home-near-table-title{
       margin: 0 var(--ppx-dsh-page-inset) 8px;
-      font-family: var(--font);
+      font-family: var(--font-display);
       font-size: var(--ppx-dsh-fs-country, 1.25rem);
       font-weight: 600;
       line-height: 1.15;

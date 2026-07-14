@@ -19,7 +19,7 @@ Extracted from the live `/home` dashboard (June 2026). Use these tokens for any 
 
 - **Wordmark (header / footer lockup):** DM Sans 600–800 — logo lockup only
 - **Body / UI (app dashboard):** SF Pro Rounded via `ui-rounded, 'SF Pro Rounded', system-ui, …` in `--font` (`app.html` / `app.css`) — labels, meta, list rows, nav (except brand), subtitles, kickers. Legitimate CSS only — do not self-host or hotlink SF Pro files. Apple Safari/macOS/iOS get SF Pro Rounded; other platforms fall back to system UI. Marketing pages keep Inter.
-- **Display / large type (app):** normal SF Pro via `--font-display` (`ui-sans-serif, system-ui, -apple-system, 'SF Pro Text', 'SF Pro', …` — no `ui-rounded`). Used for prominently large sizes (~>24–28px), e.g. detail chart price and My Car cost values. Weight stays 600.
+- **Display / large type (app):** normal SF Pro via `--font-display` (`ui-sans-serif, system-ui, -apple-system, 'SF Pro Text', 'SF Pro', …` — no `ui-rounded`). Used for prominently large sizes (~>24–28px), e.g. detail chart price and My Car cost values, plus home section titles (Highlights, country group headings like Malaysia). Weight stays 600. Card titles (Entry Near You, ~15px) and list-row labels stay on `--font` (Rounded).
 - **Data / prices:** tabular-nums, semi-bold (600); small table/row prices stay on `--font` (Rounded), large display prices use `--font-display`
 - **Scale:** Page title ~22px (1.375rem), card titles 15–17px, body 14–15px, meta 12–13px; big detail price 2rem
 
