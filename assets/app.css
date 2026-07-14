@@ -1,7 +1,7 @@
     :root{
       color-scheme: light dark;
-      /* App body/UI — header/footer wordmark stays on --font-wordmark (DM Sans via shared.css). */
-      --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      /* App body/UI — SF Pro Rounded via ui-rounded on Apple; system-ui elsewhere. Header/footer stay DM Sans. */
+      --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       --bg: #f1f1f0;
       --panel: rgba(247,247,246,0.92);
       --text: #0f0f0f;
@@ -1200,7 +1200,7 @@
       box-sizing: border-box;
       width: 100%;
       --footer-rule: color-mix(in srgb, var(--line) 72%, var(--bg));
-      /* Keep footer face as today (DM Sans) — do not inherit app Manrope. */
+      /* Keep footer face as today (DM Sans) — do not inherit app ui-rounded. */
       font-family: var(--font-wordmark, 'DM Sans', system-ui, sans-serif);
     }
     body.ppx-shell--compare .site-footer.site-footer--home{
@@ -2795,7 +2795,7 @@
       z-index: 130;
       --home-sheet-top-chrome: 48px;
     }
-    /* Home typography: data/UI uses Manrope (var(--font)). Header/footer wordmark: DM Sans. */
+    /* Home typography: data/UI uses ui-rounded / SF Pro Rounded (var(--font)). Header/footer: DM Sans. */
     .app-home-detail-sheet{
       font-family: var(--font);
     }
@@ -3118,7 +3118,7 @@
       /* Section titles, not captions. The inherited kicker style (11.5px,
          uppercase, 55% muted) rendered SMALLER and dimmer than the rows it
          heads, so it read as a footnote. DESIGN.md: typography carries
-         hierarchy; section titles are Manrope 600–800. */
+         hierarchy; section titles are ui-rounded 600–800. */
       font-size: 0.9375rem;
       font-weight: 700;
       letter-spacing: -0.01em;
@@ -5439,12 +5439,12 @@
   direction: ltr;
 }
 
-/* Arabic needs a face that actually has the glyphs. Latin UI fallback: Manrope. */
+/* Arabic needs a face that actually has the glyphs. Latin UI fallback: ui-rounded stack. */
 [data-ppx-lang='ar'] body,
 [data-ppx-lang='ar'] .app-home {
-  font-family: 'Noto Sans Arabic', 'Manrope', system-ui, sans-serif;
+  font-family: 'Noto Sans Arabic', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
 }
 [data-ppx-lang='zh'] body,
 [data-ppx-lang='zh'] .app-home {
-  font-family: 'Noto Sans SC', 'Manrope', system-ui, sans-serif;
+  font-family: 'Noto Sans SC', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
 }
