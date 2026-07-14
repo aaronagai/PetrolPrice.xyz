@@ -1952,9 +1952,35 @@ const PPX_CARS_MAX = 6;
 const PPX_CAR_NAME_MAX = 24;
 const PPX_CAR_MODEL_MAX = 40;
 const PPX_CAR_PLATE_MAX = 20;
+/** Practical body styles for My Garage (no existing taxonomy in repo). */
+const PPX_CAR_TYPES = ['car', 'suv', 'hatchback', 'pickup', 'van', 'motorcycle', 'other'];
+const PPX_CAR_TYPE_DEFAULT = 'car';
+const PPX_CAR_TYPE_I18N = {
+  car: 'garage.typeCar',
+  suv: 'garage.typeSuv',
+  hatchback: 'garage.typeHatchback',
+  pickup: 'garage.typePickup',
+  van: 'garage.typeVan',
+  motorcycle: 'garage.typeMotorcycle',
+  other: 'garage.typeOther',
+};
 
 function ppxCarNewId() {
   return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function ppxCarNormalizeType(raw) {
+  const t = String(raw || '').trim().toLowerCase();
+  return PPX_CAR_TYPES.indexOf(t) >= 0 ? t : PPX_CAR_TYPE_DEFAULT;
+}
+
+/** Localized label for a stored vehicle type id. */
+function ppxCarTypeLabel(type) {
+  const t = typeof window.ppxT === 'function' ? window.ppxT : function (k) { return k; };
+  const id = ppxCarNormalizeType(type);
+  const key = PPX_CAR_TYPE_I18N[id] || PPX_CAR_TYPE_I18N[PPX_CAR_TYPE_DEFAULT];
+  const s = t(key);
+  return s === key ? id : s;
 }
 
 function ppxCarNormalize(c) {
@@ -1967,6 +1993,7 @@ function ppxCarNormalize(c) {
     name: String(c.name || '').slice(0, PPX_CAR_NAME_MAX),
     model: String(c.model || '').slice(0, PPX_CAR_MODEL_MAX),
     plate: String(c.plate || '').slice(0, PPX_CAR_PLATE_MAX),
+    type: ppxCarNormalizeType(c.type),
     tank: tank,
     consumption: Number.isFinite(cons) && cons > 0 && cons <= 60 ? cons : null,
   };
@@ -2089,10 +2116,17 @@ function ppxCarLabel(car, index) {
   return t('settings.carN', { n: String((index != null ? index : 0) + 1) });
 }
 
-/** model · plate for garage cards; empty when neither is set. */
-function ppxCarSubtitle(car) {
+/**
+ * Subtitle for garage / My Car. Default: model · plate.
+ * Pass `{ includeType: true }` for type · model · plate (garage list cards).
+ */
+function ppxCarSubtitle(car, opts) {
   if (!car) return '';
   const parts = [];
+  if (opts && opts.includeType) {
+    const typeLbl = ppxCarTypeLabel(car.type);
+    if (typeLbl) parts.push(typeLbl);
+  }
   const model = String(car.model || '').trim();
   const plate = String(car.plate || '').trim();
   if (model) parts.push(model);

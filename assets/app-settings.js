@@ -356,9 +356,9 @@ function initAppSettingsSheet(opts) {
 
   /* ---- My Garage ---------------------------------------------------------
      Vehicles render as read-only cards; tapping one opens the vehicle bottom
-     sheet (name + model + plate + two sliders + Delete + Save). No inline
-     forms. Save is explicit: the header Save commits; backdrop / Esc dismiss
-     without saving.
+     sheet (name + type + model + plate + two sliders + Delete + Save). No
+     inline forms. Save is explicit: the header Save commits; backdrop / Esc
+     dismiss without saving.
 
      Store lives in app-home-core.js (ppxCarsList / ppxCarsSave / …) so the
      market card and settings share one source of truth. Everything is built
@@ -380,6 +380,44 @@ function initAppSettingsSheet(opts) {
   const NAME_MAX = 24;
   const MODEL_MAX = 40;
   const PLATE_MAX = 20;
+  const CAR_TYPES =
+    Array.isArray(window.PPX_CAR_TYPES) && window.PPX_CAR_TYPES.length
+      ? window.PPX_CAR_TYPES
+      : ['car', 'suv', 'hatchback', 'pickup', 'van', 'motorcycle', 'other'];
+  const CAR_TYPE_DEFAULT =
+    typeof window.PPX_CAR_TYPE_DEFAULT === 'string' ? window.PPX_CAR_TYPE_DEFAULT : 'car';
+  const CAR_TYPE_KEYS = {
+    car: 'garage.typeCar',
+    suv: 'garage.typeSuv',
+    hatchback: 'garage.typeHatchback',
+    pickup: 'garage.typePickup',
+    van: 'garage.typeVan',
+    motorcycle: 'garage.typeMotorcycle',
+    other: 'garage.typeOther',
+  };
+  const CAR_TYPE_FALLBACK = {
+    car: 'Car / Sedan',
+    suv: 'SUV / Crossover',
+    hatchback: 'Hatchback',
+    pickup: 'Pickup / Truck',
+    van: 'Van / MPV',
+    motorcycle: 'Motorcycle',
+    other: 'Other',
+  };
+
+  function normalizeCarType(raw) {
+    if (typeof window.ppxCarNormalizeType === 'function') return window.ppxCarNormalizeType(raw);
+    const t = String(raw || '').trim().toLowerCase();
+    return CAR_TYPES.indexOf(t) >= 0 ? t : CAR_TYPE_DEFAULT;
+  }
+
+  function carTypeLabel(type) {
+    if (typeof window.ppxCarTypeLabel === 'function') return window.ppxCarTypeLabel(type);
+    const id = normalizeCarType(type);
+    const key = CAR_TYPE_KEYS[id] || CAR_TYPE_KEYS[CAR_TYPE_DEFAULT];
+    const s = T(key);
+    return s === key ? (CAR_TYPE_FALLBACK[id] || id) : s;
+  }
 
   const garageEl = document.getElementById('app-garage-list');
   const garageAddBtn = document.getElementById('app-garage-add');
@@ -448,8 +486,8 @@ function initAppSettingsSheet(opts) {
     title.appendChild(name);
     const subText =
       typeof window.ppxCarSubtitle === 'function'
-        ? window.ppxCarSubtitle(car)
-        : [String(car.model || '').trim(), String(car.plate || '').trim()]
+        ? window.ppxCarSubtitle(car, { includeType: true })
+        : [carTypeLabel(car.type), String(car.model || '').trim(), String(car.plate || '').trim()]
             .filter(Boolean)
             .join(' · ');
     if (subText) {
@@ -579,6 +617,39 @@ function initAppSettingsSheet(opts) {
     return field;
   }
 
+  function sheetTypeSelect(value) {
+    const field = document.createElement('div');
+    field.className = 'app-vfield';
+    const lab = document.createElement('label');
+    lab.className = 'app-vfield-label';
+    lab.setAttribute('for', 'v-type');
+    lab.setAttribute('data-i18n', 'garage.type');
+    lab.textContent = T('garage.type') === 'garage.type' ? 'Vehicle type' : T('garage.type');
+    const sel = document.createElement('select');
+    sel.id = 'v-type';
+    sel.className = 'app-vinput app-vselect';
+    sel.setAttribute('autocomplete', 'off');
+    const current = normalizeCarType(value);
+    CAR_TYPES.forEach(function (id) {
+      const opt = document.createElement('option');
+      opt.value = id;
+      const key = CAR_TYPE_KEYS[id];
+      opt.setAttribute('data-i18n', key);
+      const fb = CAR_TYPE_FALLBACK[id] || id;
+      const label = T(key);
+      opt.textContent = label === key ? fb : label;
+      if (id === current) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', function () {
+      vDraft.type = normalizeCarType(sel.value);
+      resetSaveBtn();
+    });
+    field.appendChild(lab);
+    field.appendChild(sel);
+    return field;
+  }
+
   function buildVehicleSheet(car, index) {
     vBody.textContent = '';
 
@@ -593,6 +664,7 @@ function initAppSettingsSheet(opts) {
         T('settings.carN', { n: String(index + 1) })
       )
     );
+    vBody.appendChild(sheetTypeSelect(car.type));
     vBody.appendChild(
       sheetText('garage.model', 'Car model', 'v-model', MODEL_MAX, car.model, 'model', '')
     );
@@ -623,6 +695,7 @@ function initAppSettingsSheet(opts) {
             name: '',
             model: '',
             plate: '',
+            type: CAR_TYPE_DEFAULT,
             tank: TANK_RANGE.def,
             consumption: USE_RANGE.def,
           };
@@ -632,6 +705,7 @@ function initAppSettingsSheet(opts) {
       name: car.name || '',
       model: car.model || '',
       plate: car.plate || '',
+      type: normalizeCarType(car.type),
       tank: car.tank,
       consumption: car.consumption,
     };
@@ -644,6 +718,7 @@ function initAppSettingsSheet(opts) {
       name: String(vDraft.name || ''),
       model: String(vDraft.model || ''),
       plate: String(vDraft.plate || ''),
+      type: normalizeCarType(vDraft.type),
       tank: vDraft.tank,
       consumption: vDraft.consumption,
     };
@@ -663,6 +738,7 @@ function initAppSettingsSheet(opts) {
       String(vDraft.name || '') !== String(vBaseline.name || '') ||
       String(vDraft.model || '') !== String(vBaseline.model || '') ||
       String(vDraft.plate || '') !== String(vBaseline.plate || '') ||
+      normalizeCarType(vDraft.type) !== normalizeCarType(vBaseline.type) ||
       Number(vDraft.tank) !== Number(vBaseline.tank) ||
       Number(vDraft.consumption || 0) !== Number(vBaseline.consumption || 0) ||
       vEditingId == null
@@ -694,6 +770,7 @@ function initAppSettingsSheet(opts) {
       name: String(vDraft.name || '').trim(),
       model: String(vDraft.model || '').trim(),
       plate: String(vDraft.plate || '').trim(),
+      type: normalizeCarType(vDraft.type),
       tank: vDraft.tank,
       consumption: vDraft.consumption,
     };
@@ -706,6 +783,7 @@ function initAppSettingsSheet(opts) {
       name: String(vDraft.name || ''),
       model: String(vDraft.model || ''),
       plate: String(vDraft.plate || ''),
+      type: car.type,
       tank: car.tank,
       consumption: car.consumption,
     };

@@ -5014,6 +5014,13 @@
     html[data-theme="dark"] .app-vinput{
       background: rgba(255, 255, 255, 0.06);
     }
+    html[data-theme="dark"] .app-vselect{
+      background-color: rgba(255, 255, 255, 0.06);
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px 16px;
+    }
     @media (prefers-color-scheme: dark){
       html:not([data-theme="light"]) .app-vcard{
         background: rgba(255, 255, 255, 0.045);
@@ -5021,6 +5028,13 @@
       }
       html:not([data-theme="light"]) .app-vinput{
         background: rgba(255, 255, 255, 0.06);
+      }
+      html:not([data-theme="light"]) .app-vselect{
+        background-color: rgba(255, 255, 255, 0.06);
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        background-size: 16px 16px;
       }
     }
 
@@ -5121,6 +5135,21 @@
     .app-vinput:focus-visible{
       outline: 2px solid var(--orange);
       outline-offset: 1px;
+    }
+
+    /* Native select — same surface as .app-vinput, custom chevron. */
+    .app-vselect{
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+      padding-inline-end: 40px;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px 16px;
+    }
+    html[dir='rtl'] .app-vselect{
+      background-position: left 14px center;
     }
 
     /* Slider — thicker track, larger thumb: finger-first. */
