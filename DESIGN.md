@@ -19,7 +19,7 @@ Extracted from the live `/home` dashboard (June 2026). Use these tokens for any 
 
 - **Wordmark (header / footer lockup):** DM Sans 600–800 — logo lockup only
 - **Body / UI (app dashboard):** SF Pro Rounded via `ui-rounded, 'SF Pro Rounded', system-ui, …` in `--font` (`app.html` / `app.css`). Legitimate CSS only — do not self-host or hotlink SF Pro files. Apple Safari/macOS/iOS get SF Pro Rounded; other platforms fall back to system UI. Marketing pages keep Inter.
-- **Data / prices:** tabular-nums, medium (500) weights (same `--font` stack on app)
+- **Data / prices:** tabular-nums, semi-bold (600) weights (same `--font` stack on app)
 - **Scale:** Page title ~22px (1.375rem), card titles 15–17px, body 14–15px, meta 12–13px
 
 ## Color
