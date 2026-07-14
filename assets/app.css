@@ -3178,9 +3178,10 @@
       max-width: 100%;
       min-width: 0;
       box-sizing: border-box;
-      overflow-x: auto;
+      /* Do not scroll sideways — rows must fit the card. Negative-margin
+         selectable row bleed is clipped here instead of expanding the sheet. */
+      overflow-x: hidden;
       overflow-y: visible;
-      scrollbar-width: thin;
     }
     .app-home-detail-sheet .hi-row{
       display: grid;
@@ -3191,7 +3192,10 @@
       border-bottom: 1px solid var(--hairline);
       font-family: var(--font);
       font-size: 0.84rem;
-      min-width: min-content;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
     }
     .app-home-detail-sheet .hi-row:last-child{
       border-bottom: none;
@@ -3219,6 +3223,7 @@
       letter-spacing: 0.04em;
       color: var(--hi-label);
       min-width: 0;
+      overflow-wrap: anywhere;
     }
     /* Optional muted row style (kept for any remaining non-price rows). Last/next
        update live in the Overview subtitle now — not as list rows. */
@@ -3239,9 +3244,11 @@
       align-items: flex-end;
       justify-content: center;
       gap: 3px;
+      /* Right column stays intrinsic width so prices stay end-aligned;
+         the label column (minmax(0,1fr)) absorbs any squeeze. */
       width: max-content;
-      min-width: max-content;
       flex-shrink: 0;
+      justify-self: end;
     }
     .app-home-detail-sheet .hi-v{
       font-weight: 750;
