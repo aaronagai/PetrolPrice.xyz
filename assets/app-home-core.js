@@ -1937,24 +1937,98 @@ function homeForecastCanonKey(selectedKey) {
 }
 
 /* ---------------------------------------------------------------------------
-   My Car — the price as money
-   Tank size (litres) and optional consumption (L/100km) live in Settings →
-   My car. When set, the market card shows "Full tank" / "Per 100 km" rows in
-   the active display currency. Absent profile → nothing renders.
+   My cars — the price as money
+   A garage of up to 6 cars (name, tank litres, optional L/100km) lives in
+   Settings → My cars. The market card costs the ACTIVE car and, with 2+ cars,
+   shows chips to switch between them. No cars → nothing renders.
 --------------------------------------------------------------------------- */
 
-function ppxCarTankLiters() {
-  try {
-    const v = parseFloat(localStorage.getItem('ppx:tank'));
-    return Number.isFinite(v) && v > 0 && v <= 400 ? v : null;
-  } catch (_) { return null; }
+const PPX_CARS_KEY = 'ppx:cars';
+const PPX_CAR_ACTIVE_KEY = 'ppx:carActive';
+const PPX_CARS_MAX = 6;
+
+function ppxCarNewId() {
+  return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 
-function ppxCarConsumption() {
+function ppxCarNormalize(c) {
+  if (!c || typeof c !== 'object') return null;
+  const tank = parseFloat(c.tank);
+  if (!Number.isFinite(tank) || tank <= 0 || tank > 400) return null;
+  const cons = parseFloat(c.consumption);
+  return {
+    id: String(c.id || ppxCarNewId()),
+    name: String(c.name || '').slice(0, 24),
+    tank: tank,
+    consumption: Number.isFinite(cons) && cons > 0 && cons <= 60 ? cons : null,
+  };
+}
+
+/**
+ * The garage. Migrates the original single-car keys (ppx:tank / ppx:consumption)
+ * into a one-car list on first read, then removes them so there is exactly one
+ * source of truth.
+ */
+function ppxCarsList() {
   try {
-    const v = parseFloat(localStorage.getItem('ppx:consumption'));
-    return Number.isFinite(v) && v > 0 && v <= 60 ? v : null;
-  } catch (_) { return null; }
+    const raw = localStorage.getItem(PPX_CARS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.map(ppxCarNormalize).filter(Boolean).slice(0, PPX_CARS_MAX);
+      }
+    }
+    const legacy = ppxCarNormalize({
+      name: '',
+      tank: localStorage.getItem('ppx:tank'),
+      consumption: localStorage.getItem('ppx:consumption'),
+    });
+    if (legacy) {
+      ppxCarsSave([legacy]);
+      localStorage.removeItem('ppx:tank');
+      localStorage.removeItem('ppx:consumption');
+      return [legacy];
+    }
+  } catch (_) {}
+  return [];
+}
+
+function ppxCarsSave(list) {
+  try {
+    const clean = (list || []).map(ppxCarNormalize).filter(Boolean).slice(0, PPX_CARS_MAX);
+    if (clean.length) localStorage.setItem(PPX_CARS_KEY, JSON.stringify(clean));
+    else localStorage.removeItem(PPX_CARS_KEY);
+    /* Drop a dangling active id so the fallback (first car) kicks in. */
+    const active = localStorage.getItem(PPX_CAR_ACTIVE_KEY);
+    if (active && !clean.some((c) => c.id === active)) localStorage.removeItem(PPX_CAR_ACTIVE_KEY);
+  } catch (_) {}
+}
+
+/** The car the card is costing right now — the stored pick, else the first. */
+function ppxActiveCar() {
+  const list = ppxCarsList();
+  if (!list.length) return null;
+  try {
+    const id = localStorage.getItem(PPX_CAR_ACTIVE_KEY);
+    const hit = list.find((c) => c.id === id);
+    if (hit) return hit;
+  } catch (_) {}
+  return list[0];
+}
+
+function ppxSetActiveCar(id) {
+  try {
+    if (id) localStorage.setItem(PPX_CAR_ACTIVE_KEY, String(id));
+    else localStorage.removeItem(PPX_CAR_ACTIVE_KEY);
+  } catch (_) {}
+}
+
+/** Display name, falling back to "Car 1" / "Car 2" by position. */
+function ppxCarLabel(car, index) {
+  const t = typeof window.ppxT === 'function' ? window.ppxT : function (k, v) { return k; };
+  const name = car && car.name ? String(car.name).trim() : '';
+  if (name) return name;
+  return t('settings.carN', { n: String((index != null ? index : 0) + 1) });
 }
 
 /**
@@ -1983,12 +2057,11 @@ function homeCarFmtMoney(x, usdInfo, displaySpec) {
   return (sym ? sym + ' ' : '') + formatCurrencyNumber(x, sym, 2, 2);
 }
 
-/** "Full tank (45 L)" / "Per 100 km" rows for the active chart fuel — its own
-    "My car" sub-section under Overview, so it never reads as more fuel prices. */
+/** "Full tank (45 L)" / "Per 100 km" rows for the ACTIVE car and chart fuel. */
 function buildMyCarRows(rSel, displaySpec, usdInfo, row) {
   try {
-    const tank = ppxCarTankLiters();
-    if (!tank || !rSel || !row) return [];
+    const car = ppxActiveCar();
+    if (!car || !rSel || !row) return [];
     const key = homeDetailResolveSelectedKey(row);
     if (!key) return [];
     const perL = homeCarPerLitrePrice(rSel[key], row.countryId, displaySpec, usdInfo);
@@ -1996,14 +2069,13 @@ function buildMyCarRows(rSel, displaySpec, usdInfo, row) {
     const t = typeof window.ppxT === 'function' ? window.ppxT : function (k) { return k; };
 
     const rows = [{
-      label: t('detail.fullTank', { n: String(tank) }),
-      status: homeCarFmtMoney(perL * tank, usdInfo, displaySpec),
+      label: t('detail.fullTank', { n: String(car.tank) }),
+      status: homeCarFmtMoney(perL * car.tank, usdInfo, displaySpec),
     }];
-    const per100 = ppxCarConsumption();
-    if (per100) {
+    if (car.consumption) {
       rows.push({
         label: t('detail.per100km'),
-        status: homeCarFmtMoney(perL * per100, usdInfo, displaySpec),
+        status: homeCarFmtMoney(perL * car.consumption, usdInfo, displaySpec),
       });
     }
     return rows;
@@ -2012,15 +2084,66 @@ function buildMyCarRows(rSel, displaySpec, usdInfo, row) {
   }
 }
 
-/** Render the My car sub-section (heading + rows); hides itself with no profile. */
+/* Last render context, so a chip tap can recost the section without re-rendering
+   the whole sheet (the chart would otherwise replay its reveal animation). */
+var _homeDetailCarCtx = null;
+var _homeDetailCarChipsWired = false;
+
+/** Chips to pick which car the card is costing. Only shown with 2+ cars. */
+function homeDetailRenderCarChips() {
+  const el = document.getElementById('app-home-detail-car-chips');
+  if (!el) return;
+  const cars = ppxCarsList();
+  if (cars.length < 2) {
+    el.hidden = true;
+    el.innerHTML = '';
+    return;
+  }
+  const active = ppxActiveCar();
+  const activeId = active ? active.id : null;
+  /* Built with DOM APIs, not innerHTML: car names are user input, and this file
+     has no HTML-escaping helper (its other list builders only ever interpolate
+     internal tokens). textContent makes injection impossible by construction. */
+  el.textContent = '';
+  cars.forEach(function (c, i) {
+    const on = c.id === activeId;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'app-home-car-chip' + (on ? ' is-active' : '');
+    btn.setAttribute('data-car-pick', c.id);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.textContent = ppxCarLabel(c, i);
+    el.appendChild(btn);
+  });
+  el.hidden = false;
+
+  if (!_homeDetailCarChipsWired) {
+    _homeDetailCarChipsWired = true;
+    el.addEventListener('click', function (ev) {
+      const btn = ev.target && ev.target.closest ? ev.target.closest('[data-car-pick]') : null;
+      if (!btn) return;
+      ppxSetActiveCar(btn.getAttribute('data-car-pick'));
+      const c = _homeDetailCarCtx;
+      if (c) homeDetailRenderMyCar(c.rSel, c.displaySpec, c.usdInfo, c.row);
+    });
+  }
+}
+
+/** Render the My car sub-section (heading + chips + rows); hides without a car. */
 function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row) {
   const kicker = document.getElementById('app-home-detail-car-kicker');
   const lines = document.getElementById('app-home-detail-car-lines');
   if (!kicker || !lines) return;
+  _homeDetailCarCtx = { rSel: rSel, displaySpec: displaySpec, usdInfo: usdInfo, row: row };
   const rows = buildMyCarRows(rSel, displaySpec, usdInfo, row);
   const on = rows.length > 0;
   kicker.hidden = !on;
   lines.hidden = !on;
+  homeDetailRenderCarChips();
+  if (!on) {
+    const chips = document.getElementById('app-home-detail-car-chips');
+    if (chips) chips.hidden = true;
+  }
   homeDetailRenderHiRows(on ? rows : [], 'app-home-detail-car-lines');
 }
 

@@ -4680,6 +4680,114 @@
       color: var(--text);
     }
 
+    /* Car picker chips in the market card (only shown with 2+ cars). */
+    .app-home-detail-car-chips{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 2px;
+    }
+    .app-home-detail-car-chips[hidden]{
+      display: none;
+    }
+    .app-home-car-chip{
+      appearance: none;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      line-height: 1;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .app-home-car-chip:hover{
+      background: var(--menu-hover);
+      color: var(--text);
+    }
+    .app-home-car-chip.is-active{
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+    }
+    .app-home-car-chip:focus-visible{
+      outline: 2px solid var(--orange);
+      outline-offset: 2px;
+    }
+
+    /* My cars editor: one block per car. */
+    .app-settings-car{
+      padding: 12px 0;
+      border-bottom: 1px solid var(--hairline, var(--line));
+    }
+    .app-settings-car-head{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .app-settings-car-name{
+      flex: 1 1 auto;
+      min-width: 0;
+      font-weight: 600;
+    }
+    .app-settings-car-remove{
+      flex: 0 0 auto;
+      appearance: none;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      font-size: 0.875rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .app-settings-car-remove:hover{
+      color: var(--text);
+      background: var(--menu-hover);
+    }
+    .app-settings-car-fields{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .app-settings-car-field{
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .app-settings-car-field-label{
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .app-settings-add-car{
+      appearance: none;
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .app-settings-add-car:hover{
+      background: var(--menu-hover);
+    }
+    .app-settings-add-car[hidden]{
+      display: none;
+    }
+
     /* Sub-section heading inside the Overview card (e.g. "My car"). */
     .hi-highlight-kicker--sub{
       margin-top: 18px;

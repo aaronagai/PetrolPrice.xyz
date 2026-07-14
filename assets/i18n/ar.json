@@ -131,7 +131,14 @@
   "settings.myCar": "سيارتي",
   "settings.tankSize": "سعة الخزان (لتر)",
   "settings.fuelUse": "الاستهلاك (لتر/100 كم) — اختياري",
-  "settings.myCarHint": "يُستخدم لعرض تكلفة الخزان الكامل و100 كم في كل سوق. يُحفظ على هذا الجهاز فقط.",
+  "settings.myCarHint": "احفظ عدة سيارات واختر واحدة في أي سوق لمعرفة تكلفة الخزان الكامل و100 كم. يُحفظ على هذا الجهاز فقط.",
   "detail.fullTank": "خزان كامل ({n} لتر)",
-  "detail.per100km": "لكل 100 كم"
+  "detail.per100km": "لكل 100 كم",
+  "settings.myCars": "سياراتي",
+  "settings.addCar": "+ إضافة سيارة",
+  "settings.carN": "سيارة {n}",
+  "settings.tankShort": "الخزان (لتر)",
+  "settings.useShort": "لتر/100 كم",
+  "aria.removeCar": "حذف السيارة",
+  "aria.chooseCar": "اختيار السيارة"
 }

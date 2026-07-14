@@ -131,7 +131,14 @@
   "settings.myCar": "我的车",
   "settings.tankSize": "油箱容量（升）",
   "settings.fuelUse": "油耗（升/100公里）— 可选",
-  "settings.myCarHint": "用于显示每个市场加满一箱油和行驶100公里的花费。仅保存在本设备上。",
+  "settings.myCarHint": "保存多辆车，在任意市场中选择一辆，即可查看加满一箱油和行驶100公里的花费。仅保存在本设备上。",
   "detail.fullTank": "加满一箱（{n} 升）",
-  "detail.per100km": "每 100 公里"
+  "detail.per100km": "每 100 公里",
+  "settings.myCars": "我的车",
+  "settings.addCar": "+ 添加车辆",
+  "settings.carN": "车辆 {n}",
+  "settings.tankShort": "油箱（升）",
+  "settings.useShort": "升/100公里",
+  "aria.removeCar": "删除车辆",
+  "aria.chooseCar": "选择车辆"
 }

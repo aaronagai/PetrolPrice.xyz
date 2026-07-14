@@ -21,8 +21,8 @@ function initAppSettingsSheet(opts) {
   const closeBtn = document.getElementById('app-settings-close');
   const pages = document.getElementById('app-settings-pages');
   const decimalsChk = document.getElementById('app-settings-decimals');
-  const tankInput = document.getElementById('app-settings-tank');
-  const consumptionInput = document.getElementById('app-settings-consumption');
+  const carsListEl = document.getElementById('app-settings-cars-list');
+  const addCarBtn = document.getElementById('app-settings-add-car');
   const carValueEl = document.getElementById('app-settings-car-value');
   const marketCcyChk = document.getElementById('app-settings-market-currency');
   const ccyOptionsEl = document.getElementById('app-settings-currency-options');
@@ -145,14 +145,8 @@ function initAppSettingsSheet(opts) {
         decimalsChk.checked = window.ppxCommaDecimals();
       }
 
-      /* My car: reflect the saved profile; the row shows the tank size. */
-      try {
-        const tank = localStorage.getItem('ppx:tank');
-        const cons = localStorage.getItem('ppx:consumption');
-        if (tankInput) tankInput.value = tank || '';
-        if (consumptionInput) consumptionInput.value = cons || '';
-        if (carValueEl) carValueEl.textContent = tank ? tank + ' L' : '';
-      } catch (_) {}
+      /* My cars: paint the garage; the root row names the active car. */
+      renderCars();
       if (marketCcyChk) marketCcyChk.checked = marketLocal;
     } catch (_) {}
   }
@@ -338,25 +332,155 @@ function initAppSettingsSheet(opts) {
     try { onUsdToggle(); } catch (_) {}
   }
 
-  function saveCarField(input, key, min, max) {
-    if (!input) return;
-    input.addEventListener('change', function () {
-      try {
-        const v = parseFloat(input.value);
-        if (Number.isFinite(v) && v >= min && v <= max) {
-          localStorage.setItem(key, String(v));
-        } else {
-          localStorage.removeItem(key);
-          input.value = '';
-        }
-        const tank = localStorage.getItem('ppx:tank');
-        if (carValueEl) carValueEl.textContent = tank ? tank + ' L' : '';
-      } catch (_) {}
-      fireRepaint();
+  /* ---- My cars (garage) --------------------------------------------------
+     The store lives in app-home-core.js (ppxCarsList / ppxCarsSave / …) so the
+     card and settings share one source of truth. Rows are built with DOM APIs:
+     car names are user input. */
+
+  const T = function (k, v) {
+    return typeof window.ppxT === 'function' ? window.ppxT(k, v) : k;
+  };
+
+  function carsRead() {
+    return typeof window.ppxCarsList === 'function' ? window.ppxCarsList() : [];
+  }
+
+  function carsWrite(list) {
+    if (typeof window.ppxCarsSave === 'function') window.ppxCarsSave(list);
+  }
+
+  /** Read every editor block back into a car list (blank tank = dropped). */
+  function collectCars() {
+    if (!carsListEl) return [];
+    return [...carsListEl.querySelectorAll('[data-car-id]')]
+      .map(function (block) {
+        const tank = parseFloat(block.querySelector('[data-car-tank]').value);
+        if (!Number.isFinite(tank) || tank <= 0) return null;
+        const cons = parseFloat(block.querySelector('[data-car-consumption]').value);
+        return {
+          id: block.getAttribute('data-car-id'),
+          name: block.querySelector('[data-car-name]').value.trim(),
+          tank: tank,
+          consumption: Number.isFinite(cons) && cons > 0 ? cons : null,
+        };
+      })
+      .filter(Boolean);
+  }
+
+  function commitCars() {
+    carsWrite(collectCars());
+    syncCarRowValue();
+    fireRepaint();
+  }
+
+  function syncCarRowValue() {
+    if (!carValueEl) return;
+    const active =
+      typeof window.ppxActiveCar === 'function' ? window.ppxActiveCar() : null;
+    if (!active) {
+      carValueEl.textContent = '';
+      return;
+    }
+    const list = carsRead();
+    const idx = list.findIndex(function (c) { return c.id === active.id; });
+    carValueEl.textContent =
+      typeof window.ppxCarLabel === 'function' ? window.ppxCarLabel(active, idx) : '';
+  }
+
+  function field(labelKey, fallback, attrs, value, marker) {
+    const wrap = document.createElement('label');
+    wrap.className = 'app-settings-car-field';
+    const lab = document.createElement('span');
+    lab.className = 'app-settings-car-field-label';
+    lab.setAttribute('data-i18n', labelKey);
+    lab.textContent = T(labelKey) === labelKey ? fallback : T(labelKey);
+    const input = document.createElement('input');
+    input.className = 'app-settings-field-input';
+    Object.keys(attrs).forEach(function (k) { input.setAttribute(k, attrs[k]); });
+    input.setAttribute(marker, '');
+    if (value != null && value !== '') input.value = String(value);
+    input.addEventListener('change', commitCars);
+    wrap.appendChild(lab);
+    wrap.appendChild(input);
+    return wrap;
+  }
+
+  function carBlock(car, index) {
+    const block = document.createElement('div');
+    block.className = 'app-settings-car';
+    block.setAttribute('data-car-id', car.id);
+
+    const head = document.createElement('div');
+    head.className = 'app-settings-car-head';
+
+    const name = document.createElement('input');
+    name.className = 'app-settings-field-input app-settings-car-name';
+    name.type = 'text';
+    name.maxLength = 24;
+    name.placeholder = T('settings.carN', { n: String(index + 1) });
+    name.setAttribute('data-car-name', '');
+    if (car.name) name.value = car.name;
+    name.addEventListener('change', commitCars);
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'app-settings-car-remove';
+    remove.setAttribute('aria-label', T('aria.removeCar'));
+    remove.textContent = '✕';
+    remove.addEventListener('click', function () {
+      block.remove();
+      commitCars();
+      renderCars();
+    });
+
+    head.appendChild(name);
+    head.appendChild(remove);
+    block.appendChild(head);
+
+    const fields = document.createElement('div');
+    fields.className = 'app-settings-car-fields';
+    fields.appendChild(
+      field('settings.tankShort', 'Tank (L)',
+        { type: 'number', inputmode: 'decimal', min: '1', max: '400', step: '1', placeholder: '45' },
+        car.tank, 'data-car-tank'),
+    );
+    fields.appendChild(
+      field('settings.useShort', 'L/100 km',
+        { type: 'number', inputmode: 'decimal', min: '1', max: '60', step: '0.1', placeholder: '6.5' },
+        car.consumption, 'data-car-consumption'),
+    );
+    block.appendChild(fields);
+    return block;
+  }
+
+  function renderCars() {
+    if (!carsListEl) return;
+    const list = carsRead();
+    carsListEl.textContent = '';
+    list.forEach(function (car, i) { carsListEl.appendChild(carBlock(car, i)); });
+    /* Empty garage: show one blank block so the page is never a dead end. */
+    if (!list.length) {
+      carsListEl.appendChild(
+        carBlock({ id: window.ppxCarNewId ? window.ppxCarNewId() : 'c0', name: '', tank: '', consumption: '' }, 0),
+      );
+    }
+    syncCarRowValue();
+    if (addCarBtn) addCarBtn.hidden = list.length >= 6;
+    sizeTo(activePage);
+  }
+
+  if (addCarBtn) {
+    addCarBtn.addEventListener('click', function () {
+      const list = collectCars();
+      if (list.length >= 6) return;
+      carsListEl.appendChild(
+        carBlock({ id: window.ppxCarNewId ? window.ppxCarNewId() : String(Date.now()), name: '', tank: '', consumption: '' }, list.length),
+      );
+      sizeTo(activePage);
+      const last = carsListEl.querySelector('.app-settings-car:last-child [data-car-tank]');
+      if (last) last.focus({ preventScroll: true });
     });
   }
-  saveCarField(tankInput, 'ppx:tank', 1, 400);
-  saveCarField(consumptionInput, 'ppx:consumption', 1, 60);
 
   if (decimalsChk) {
     decimalsChk.addEventListener('change', function () {

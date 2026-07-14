@@ -131,7 +131,14 @@
   "settings.myCar": "Моя машина",
   "settings.tankSize": "Бак (литры)",
   "settings.fuelUse": "Расход (л/100 км) — необязательно",
-  "settings.myCarHint": "Показывает стоимость полного бака и 100 км на каждом рынке. Хранится только на этом устройстве.",
+  "settings.myCarHint": "Сохраните несколько машин и выберите одну на любом рынке, чтобы увидеть стоимость полного бака и 100 км. Хранится только на этом устройстве.",
   "detail.fullTank": "Полный бак ({n} л)",
-  "detail.per100km": "На 100 км"
+  "detail.per100km": "На 100 км",
+  "settings.myCars": "Мои машины",
+  "settings.addCar": "+ Добавить машину",
+  "settings.carN": "Машина {n}",
+  "settings.tankShort": "Бак (л)",
+  "settings.useShort": "л/100 км",
+  "aria.removeCar": "Удалить машину",
+  "aria.chooseCar": "Выбрать машину"
 }
