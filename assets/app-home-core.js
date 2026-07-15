@@ -5543,8 +5543,9 @@ function homeDetailUpdateChart(payload) {
     // toggle (icon + wrapped label) that now lives in this gutter when collapsed.
     fcGutter = Math.max(96, Math.min(Math.round(fcW * 0.42), fcGutter));
   } else {
-    // No forecast: keep the previous static inset so cards stay aligned.
-    fcGutter = Math.max(52, Math.min(84, Math.round((cv.clientWidth || 400) * 0.16)));
+    // No forecast (by design or missing): full chart width — do not reserve a
+    // runway that reads as empty deadspace past the last real point.
+    fcGutter = 0;
   }
   const chartPad = { top: 14, bottom: 6, left: 0, right: fcGutter };
   let fcMin = fcActive ? Math.min.apply(null, fcChartVals) : null;
