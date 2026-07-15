@@ -3928,208 +3928,6 @@ function homeDetailHiDeltaDiffNum(sym, curVal, prevVal, countryId) {
   return cur - prev;
 }
 
-/* ---------------------------------------------------------------------------
-   Overview = "same grade across providers/regions" (where the market splits)
-   Instead of listing every grade for one seller, list the *selected* grade
-   across the market's sub-markets (SG/HK by station, MY by region, ID by city,
-   …), cheapest first. Tapping a row repoints the whole sheet to that seller.
-   National (single-price) markets keep the full grade list (homeDetailRenderHiRows).
---------------------------------------------------------------------------- */
-const HOME_DETAIL_PEER_CAP = 8;
-let _homeDetailPeers = null;
-let _homeDetailPeersExpanded = false;
-
-/** Noun for the market's sub-market dimension, from whichever region field is set. */
-function homeDetailSubMarketNoun(row) {
-  if (!row) return 'market';
-  if (row.sgProvider || row.hkProvider) return 'station';
-  if (row.idCity) return 'city';
-  if (row.usState || row.caProvince || row.mxState || row.auState) return 'state';
-  if (row.myRegion || row.mmRegion || row.inRegion || row.vnArea || row.laProvince || row.nzRegion) return 'region';
-  return 'market';
-}
-
-/** Adaptive kicker text, e.g. "Regular by station" / "Diesel by region". */
-function homeDetailPeerKickerText(displaySpec, row) {
-  const grade = displaySpec && displaySpec.label ? displaySpec.label : 'Prices';
-  const dim = homeDetailSubMarketNoun(row);
-  const t = typeof window.ppxT === 'function' ? window.ppxT : null;
-  if (t) {
-    const s = t('detail.gradeByDim', { grade: grade, dim: dim });
-    if (s && s !== 'detail.gradeByDim') return s;
-  }
-  return grade + ' by ' + dim;
-}
-
-/** Set the Overview kicker; null resets it to the localized "Overview". */
-function homeDetailSetOverviewKicker(text) {
-  const el = document.getElementById('app-home-detail-hi-kicker');
-  if (!el) return;
-  if (text) { el.textContent = text; return; }
-  const t = typeof window.ppxT === 'function' ? window.ppxT : null;
-  const s = t ? t('section.overview') : 'Overview';
-  el.textContent = s && s !== 'section.overview' ? s : 'Overview';
-}
-
-/** Latest finite price for `priceKey` in an ascending series, or null. */
-function homeDetailLatestFinite(seriesAsc, priceKey) {
-  if (!Array.isArray(seriesAsc)) return null;
-  for (let i = seriesAsc.length - 1; i >= 0; i--) {
-    const v = typeof asNum === 'function' ? asNum(seriesAsc[i][priceKey]) : parseFloat(seriesAsc[i][priceKey]);
-    if (v != null && Number.isFinite(v)) return v;
-  }
-  return null;
-}
-
-/**
- * The selected grade priced across every sub-market of this country, cheapest
- * first. Each peer carries its own `row` + `priceKey` so a tap repoints the
- * sheet without re-deriving anything.
- */
-function homeDetailPeerRows(row, priceKey, displaySpec) {
-  if (!row || !priceKey || !_homeDataCache) return [];
-  const caches = _homeDataCache.caches;
-  const list = _homeDataCache.list || [];
-  const cid = +row.countryId;
-  const curTag = String(homeRowRegionTag(row) || '').trim();
-  const sym = displaySpec && displaySpec.sym ? displaySpec.sym : null;
-  const dec = displaySpec && displaySpec.dec != null ? displaySpec.dec : 2;
-  const seen = new Set();
-  const peers = [];
-  list.forEach(function (r) {
-    if (+r.countryId !== cid) return;
-    const tag = String(homeRowRegionTag(r) || '').trim();
-    if (seen.has(tag)) return;
-    const series = caches ? homeFilterSeries(r, caches) : [];
-    if (!series || !series.length) return;
-    const raw = homeDetailLatestFinite(series, priceKey);
-    if (raw == null) return;
-    seen.add(tag);
-    const usd = homeLatestUsdForSort(series, priceKey, sym, cid);
-    peers.push({
-      rowKey: homeEnrichedRowKey({ row: r, priceKey: priceKey }),
-      row: r,
-      priceKey: priceKey,
-      label: homeRegionOrProviderPart(r),
-      priceRaw: raw,
-      sym: sym,
-      dec: dec,
-      countryId: cid,
-      selected: tag === curTag,
-      sortVal: Number.isFinite(usd) ? usd : raw,
-    });
-  });
-  peers.sort(function (a, b) { return a.sortVal - b.sortVal; });
-  return peers;
-}
-
-/**
- * Stable grade chip set for peer-compare mode: union of grades priced by any
- * sub-market in this country (not only the currently selected provider/region).
- * Order follows the country highlight-spec candidate list so chips don't jump
- * when hopping peers.
- */
-function homeDetailMarketGradeUniverse(row) {
-  if (!row || !_homeDataCache) return [];
-  const caches = _homeDataCache.caches;
-  const list = _homeDataCache.list || [];
-  const cid = +row.countryId;
-  const candidates = homeDetailHighlightSpec(row, null);
-  const fuels = candidates && Array.isArray(candidates.fuels) ? candidates.fuels : [];
-  if (!fuels.length) return [];
-  return fuels.filter(function (f) {
-    if (!f || !f.key) return false;
-    for (let i = 0; i < list.length; i++) {
-      const r = list[i];
-      if (+r.countryId !== cid) continue;
-      const series = caches ? homeFilterSeries(r, caches) : [];
-      if (homeDetailLatestFinite(series, f.key) != null) return true;
-    }
-    return false;
-  });
-}
-
-/** Grade chips (the fuel switcher, since the list is now providers). Hidden with <2 grades.
- *  `fuelsOrSpec` may be a fuels array (market universe) or a highlight spec with `.fuels`. */
-function homeDetailRenderGradeChips(row, fuelsOrSpec, activeKey) {
-  const el = document.getElementById('app-home-detail-grade-chips');
-  if (!el) return;
-  const fuels = Array.isArray(fuelsOrSpec)
-    ? fuelsOrSpec.filter(function (f) { return f && f.key; })
-    : (fuelsOrSpec && Array.isArray(fuelsOrSpec.fuels)
-      ? fuelsOrSpec.fuels.filter(function (f) { return f && f.key; })
-      : []);
-  if (!row || fuels.length < 2) {
-    el.hidden = true;
-    el.textContent = '';
-    return;
-  }
-  el.textContent = '';
-  el.hidden = false;
-  fuels.forEach(function (f) {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    const on = f.key === activeKey;
-    chip.className = 'app-home-detail-grade-chip' + (on ? ' is-active' : '');
-    chip.setAttribute('data-grade-key', f.key);
-    chip.setAttribute('aria-pressed', on ? 'true' : 'false');
-    chip.textContent = f.label || f.key;
-    el.appendChild(chip);
-  });
-}
-
-/** Render the peer list (cheapest first) into the Overview body; caps at HOME_DETAIL_PEER_CAP + "see all". */
-function homeDetailRenderPeerRows(peers, expanded, contextNote) {
-  const el = document.getElementById('app-home-detail-hi-lines');
-  if (!el) return;
-  try { delete el.dataset.ppxHiStruct; delete el.dataset.ppxHiInit; } catch (_) {}
-  el.textContent = '';
-  const list = peers || [];
-  const showAll = !!expanded || list.length <= HOME_DETAIL_PEER_CAP;
-  const shown = showAll ? list : list.slice(0, HOME_DETAIL_PEER_CAP);
-  shown.forEach(function (p) {
-    const rowEl = document.createElement('div');
-    rowEl.className = 'hi-row hi-row--selectable hi-row--peer' + (p.selected ? ' is-selected' : '');
-    rowEl.setAttribute('role', 'button');
-    rowEl.setAttribute('tabindex', '0');
-    rowEl.setAttribute('aria-pressed', p.selected ? 'true' : 'false');
-    rowEl.setAttribute('data-hi-rowkey', p.rowKey);
-    rowEl.setAttribute('aria-label', 'Show ' + p.label + ' prices');
-    const k = document.createElement('span');
-    k.className = 'hi-k';
-    k.textContent = p.label;
-    const v = document.createElement('span');
-    v.className = 'hi-v hi-v--alone';
-    v.textContent = homeDetailHiFmtPrice(p.sym, p.priceRaw, p.dec, p.countryId);
-    rowEl.appendChild(k);
-    rowEl.appendChild(v);
-    el.appendChild(rowEl);
-  });
-  if (!showAll) {
-    const t = typeof window.ppxT === 'function' ? window.ppxT : null;
-    const s = t ? t('detail.seeAllN', { n: String(list.length) }) : '';
-    const more = document.createElement('button');
-    more.type = 'button';
-    more.className = 'hi-peers-more';
-    more.setAttribute('data-hi-peers-more', '');
-    more.textContent = s && s !== 'detail.seeAllN' ? s : 'See all ' + list.length;
-    el.appendChild(more);
-  }
-  if (contextNote) {
-    const note = document.createElement('div');
-    note.className = 'hi-row hi-row--meta';
-    const k = document.createElement('span');
-    k.className = 'hi-k';
-    k.textContent = 'Context';
-    const v = document.createElement('span');
-    v.className = 'hi-v hi-v--alone';
-    v.textContent = contextNote;
-    note.appendChild(k);
-    note.appendChild(v);
-    el.appendChild(note);
-  }
-}
-
 function homeDetailRenderHiRows(rows, targetId) {
   const el = document.getElementById(targetId || 'app-home-detail-hi-lines');
   if (!el) return;
@@ -6105,43 +5903,8 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     hiRows.push({ label: 'Context', status: subsidizedNote });
   }
 
-  /* Peer mode: same grade across the market's sub-markets, cheapest first —
-     only where the market actually splits and 2+ sellers price this grade.
-     Otherwise the full grade list (national markets, single-seller grades). */
-  const subMarketCount = _homeDataCache
-    ? homeCountSubMarketsForCountry(row.countryId, _homeDataCache.list)
-    : 0;
-  const peers = subMarketCount > 1 && activeChartKey
-    ? homeDetailPeerRows(row, activeChartKey, displaySpec)
-    : [];
-  if (peers.length > 1) {
-    /* Selected grade missing on this provider (e.g. Caltex + Premium) — remount
-       onto the cheapest peer that prices it so chart/header stay coherent. */
-    const hasLocal =
-      seriesAsc && activeChartKey
-        ? homeDetailLatestFinite(seriesAsc, activeChartKey) != null
-        : false;
-    if (!hasLocal && peers[0] && peers[0].row) {
-      const curTag = String(homeRowRegionTag(row) || '').trim();
-      const peerTag = String(homeRowRegionTag(peers[0].row) || '').trim();
-      if (peerTag !== curTag) {
-        homeOpenDetailSheet({ row: peers[0].row, priceKey: activeChartKey });
-        return;
-      }
-    }
-    _homeDetailPeers = peers;
-    _homeDetailPeersExpanded = false;
-    homeDetailSetOverviewKicker(homeDetailPeerKickerText(displaySpec, row));
-    /* Stable chip set = union across peers, not this provider's subset. */
-    const gradeUniverse = homeDetailMarketGradeUniverse(row);
-    homeDetailRenderGradeChips(row, gradeUniverse.length ? gradeUniverse : spec, activeChartKey);
-    homeDetailRenderPeerRows(peers, false, subsidizedNote);
-  } else {
-    _homeDetailPeers = null;
-    homeDetailSetOverviewKicker(null);
-    homeDetailRenderGradeChips(null);
-    homeDetailRenderHiRows(hiRows);
-  }
+  /* Overview lists this market's fuel grades (tap a row to drive the chart). */
+  homeDetailRenderHiRows(hiRows);
   homeDetailRenderSource(row, latestMsForDetail);
   /* My Car: the price as money, in its own sub-section so it never reads as
      more fuel prices. Hidden entirely without a saved profile. */
@@ -6518,25 +6281,12 @@ function wireAppHomeDetailSheet() {
       }
     };
     const activateHiTarget = function (target) {
-      const moreBtn = target && target.closest && target.closest('[data-hi-peers-more]');
-      if (moreBtn) {
-        _homeDetailPeersExpanded = true;
-        homeDetailRenderPeerRows(_homeDetailPeers || [], true);
-        return;
-      }
       const rowEl = target && target.closest && target.closest('.hi-row--selectable');
       if (!rowEl) return;
-      // Peer rows repoint the whole sheet to that seller; grade rows just switch the fuel.
-      const peerKey = rowEl.getAttribute('data-hi-rowkey');
-      if (peerKey) {
-        const peer = (_homeDetailPeers || []).find(function (p) { return p.rowKey === peerKey; });
-        if (peer && peer.row) homeOpenDetailSheet({ row: peer.row, priceKey: peer.priceKey });
-        return;
-      }
       selectFuelFromRow(rowEl);
     };
     const hiTargetFromEvent = function (t) {
-      return t && t.closest && (t.closest('.hi-row--selectable') || t.closest('[data-hi-peers-more]'));
+      return t && t.closest && t.closest('.hi-row--selectable');
     };
     hiLines.addEventListener('click', function (ev) {
       if (!hiTargetFromEvent(ev.target)) return;
@@ -6550,33 +6300,6 @@ function wireAppHomeDetailSheet() {
       ev.preventDefault();
       ev.stopPropagation();
       activateHiTarget(ev.target);
-    });
-  }
-  // Grade chips (peer mode's fuel switcher): swap the grade; if the current
-  // sub-market lacks it, jump to the cheapest peer that prices that grade.
-  const gradeChips = document.getElementById('app-home-detail-grade-chips');
-  if (gradeChips) {
-    gradeChips.addEventListener('click', function (ev) {
-      const chip = ev.target && ev.target.closest && ev.target.closest('[data-grade-key]');
-      if (!chip) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      const key = chip.getAttribute('data-grade-key');
-      if (!key || _homeDetailSelectedPriceKey === key) return;
-      const row = _homeDetailActiveRow;
-      const series = _homeDetailActiveSeriesAsc;
-      const hasLocal = row && series && homeDetailLatestFinite(series, key) != null;
-      if (hasLocal) {
-        _homeDetailSelectedPriceKey = key;
-        homeDetailPaintFromSeries(row, series, ++_homeDetailRenderEpoch);
-        return;
-      }
-      if (!row) return;
-      const fuelSpec = homeDetailResolveFuelSpec(row, homeDetailHighlightSpec(row, null), key);
-      const peers = homeDetailPeerRows(row, key, fuelSpec || {});
-      if (peers.length && peers[0] && peers[0].row) {
-        homeOpenDetailSheet({ row: peers[0].row, priceKey: key });
-      }
     });
   }
   document.addEventListener('keydown', function (ev) {
