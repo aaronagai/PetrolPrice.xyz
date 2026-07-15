@@ -1934,10 +1934,29 @@ let _homeDetailDeltaAnimKey = '';
 let _homeDetailLastDeltaNums = null;
 let _homeDetailNumAnimEpoch = -1;
 
-/** Detail chart ranges. 5Y is Malaysia-only (countryId 458) — deeper data.gov.my history. */
-function homeDetailAllowedTimelineRanges(countryId) {
+/** Days the active detail series spans (last − first), or null if unknown. */
+function homeDetailActiveSpanDays() {
+  const s = _homeDetailActiveSeriesAsc;
+  if (!Array.isArray(s) || s.length < 2) return null;
+  let first = NaN;
+  for (let i = 0; i < s.length; i++) { const t = parseRowDateMs(s[i].date); if (Number.isFinite(t)) { first = t; break; } }
+  let last = NaN;
+  for (let i = s.length - 1; i >= 0; i--) { const t = parseRowDateMs(s[i].date); if (Number.isFinite(t)) { last = t; break; } }
+  if (!Number.isFinite(first) || !Number.isFinite(last) || last <= first) return null;
+  return (last - first) / 86400000;
+}
+
+/**
+ * Detail chart ranges. 5Y shows once a market actually has more than a year of
+ * history to show — the sheet feeds now go back years, so this is no longer
+ * Malaysia-only. Malaysia stays always-on: its bundle seed is ~1y and the deep
+ * data.gov.my history is fetched on demand (homeDetailUpgradeMalaysiaDepth), so
+ * the span isn't there yet when the tabs first sync.
+ */
+function homeDetailAllowedTimelineRanges(countryId, spanDays) {
   const ranges = ['1w', '1m', '1y'];
-  if (+countryId === 458) ranges.push('5y');
+  const span = spanDays == null ? homeDetailActiveSpanDays() : spanDays;
+  if (+countryId === 458 || (Number.isFinite(span) && span > 400)) ranges.push('5y');
   return ranges;
 }
 
