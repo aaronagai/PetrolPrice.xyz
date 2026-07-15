@@ -554,14 +554,17 @@
         <span class="api-method">GET</span>
         <span class="api-endpoint-path" id="ep-geo">/api/v1/geo</span>
       </div>
-      <p class="api-endpoint-desc">Returns the request country as ISO 3166-1 alpha-2. On Vercel this uses the platform IP country header; responses are not cached. The dashboard uses this to suggest a default country filter.</p>
+      <p class="api-endpoint-desc">Returns the request country as ISO 3166-1 alpha-2, plus optional IP latitude/longitude. When the client is in Malaysia and geo clearly maps to Peninsular vs Sabah/Sarawak/Labuan, also returns <span class="api-cell-mono">my_region</span> (<span class="api-cell-mono">Semenanjung</span> or <span class="api-cell-mono">SabahSarawak</span>) for Near You filtering. On Vercel this uses platform IP headers; responses are not cached.</p>
 
       <span class="api-code-block-label">Example request</span>
       <pre class="api-code"><code>curl https://petrolprice.xyz/api/v1/geo</code></pre>
 
       <span class="api-code-block-label">Example response (200)</span>
       <pre class="api-code"><code>{
-  "country_code": "MY"
+  "country_code": "MY",
+  "latitude": 3.14,
+  "longitude": 101.69,
+  "my_region": "Semenanjung"
 }</code></pre>
     </section>
 

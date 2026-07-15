@@ -1593,16 +1593,32 @@ function formatUsdDeltaDisplay(curPerLiter, prevPerLiter, countryId, minDec = 2,
 /**
  * Returns MY region key 'Semenanjung' (West Malaysia) or 'SabahSarawak' (East Malaysia) from click coordinates.
  * Uses rough bounding boxes; good enough for map-click UX.
+ * Always picks one side (lon tiebreaker) — for IP Near You prefer
+ * {@link malaysiaRegionFromLngLatStrict} which returns null when ambiguous.
  */
 function malaysiaRegionFromLngLat(lon, lat) {
-  const PEN  = { minLon: 99.5,  maxLon: 104.95, minLat: 0.75, maxLat: 6.95 };
-  const EAST = { minLon: 108.8, maxLon: 119.6,  minLat: 0.45, maxLat: 7.55 };
-  const inPen  = lon >= PEN.minLon  && lon <= PEN.maxLon  && lat >= PEN.minLat  && lat <= PEN.maxLat;
-  const inEast = lon >= EAST.minLon && lon <= EAST.maxLon && lat >= EAST.minLat && lat <= EAST.maxLat;
+  const strict = malaysiaRegionFromLngLatStrict(lon, lat);
+  if (strict) return strict;
+  // Overlap or neither: use longitude as tiebreaker (map-click UX)
+  return lon >= 106.5 ? 'SabahSarawak' : 'Semenanjung';
+}
+
+/**
+ * Clear West vs East only — null when ambiguous (South China Sea gap / outside).
+ * Used by Near You so unclear IP geo keeps both Malaysia sub-markets.
+ * @returns {'Semenanjung'|'SabahSarawak'|null}
+ */
+function malaysiaRegionFromLngLatStrict(lon, lat) {
+  if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
+  const PEN = { minLon: 99.5, maxLon: 104.95, minLat: 0.75, maxLat: 6.95 };
+  const EAST = { minLon: 108.8, maxLon: 119.6, minLat: 0.45, maxLat: 7.55 };
+  const inPen =
+    lon >= PEN.minLon && lon <= PEN.maxLon && lat >= PEN.minLat && lat <= PEN.maxLat;
+  const inEast =
+    lon >= EAST.minLon && lon <= EAST.maxLon && lat >= EAST.minLat && lat <= EAST.maxLat;
   if (inEast && !inPen) return 'SabahSarawak';
   if (inPen && !inEast) return 'Semenanjung';
-  // Overlap or neither: use longitude as tiebreaker
-  return lon >= 106.5 ? 'SabahSarawak' : 'Semenanjung';
+  return null;
 }
 
 /**

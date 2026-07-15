@@ -1454,6 +1454,8 @@ var _homePullToRefreshPulled = false;
 var _homePullToRefreshActive = false;
 var _homeGeoSuggestedIds = null;
 var _homeGeoCountryId = null;
+/** Malaysia Near You: 'Semenanjung' | 'SabahSarawak' | null (null = show both). */
+var _homeGeoMyRegion = null;
 var _homeGeoFetchPromise = null;
 var _homeGeoResolved = false;
 var _homeNearYouBound = false;
@@ -7401,17 +7403,48 @@ function getHomeSuggestedCountryIds(countryId) {
   return out.slice(0, 8);
 }
 
-async function fetchHomeGeoIso2FromApi() {
+/**
+ * Normalize `/api/v1/geo` or ipapi.co JSON into { iso2, myRegion, lat, lon }.
+ * myRegion is only Semenanjung/SabahSarawak when clearly West or East Malaysia.
+ */
+function homeNormalizeGeoPayload(data) {
+  if (!data || typeof data !== 'object') return null;
+  const iso2 = String(data.country_code || data.country || '')
+    .trim()
+    .toUpperCase();
+  if (iso2.length !== 2) return null;
+  const lat = parseFloat(data.latitude != null ? data.latitude : data.lat);
+  const lon = parseFloat(data.longitude != null ? data.longitude : data.lon);
+  let myRegion = null;
+  const rawMy = String(data.my_region || data.myRegion || '').trim();
+  if (rawMy === 'Semenanjung' || rawMy === 'SabahSarawak') myRegion = rawMy;
+  if (!myRegion && iso2 === 'MY' && typeof malaysiaRegionFromLngLatStrict === 'function') {
+    myRegion = malaysiaRegionFromLngLatStrict(lon, lat);
+  }
+  return {
+    iso2: iso2,
+    myRegion: myRegion || null,
+    lat: Number.isFinite(lat) ? lat : null,
+    lon: Number.isFinite(lon) ? lon : null,
+  };
+}
+
+function homeApplyDashboardGeo(geo) {
+  if (!geo || !geo.iso2) return null;
+  window.__ppxDashboardGeoIso2 = geo.iso2;
+  if (geo.iso2 === 'MY' && geo.myRegion) {
+    _homeGeoMyRegion = geo.myRegion;
+    window.__ppxDashboardGeoMyRegion = geo.myRegion;
+  }
+  return geo.iso2;
+}
+
+async function fetchHomeGeoFromApi() {
   try {
     var pre = (typeof window !== 'undefined' && window.__ppxGeoApiFetch) ? window.__ppxGeoApiFetch : null;
     if (pre) {
       try { window.__ppxGeoApiFetch = null; } catch (_) {}
-      const data = await pre;
-      if (data) {
-        const iso2 = String(data.country_code || '').trim().toUpperCase();
-        if (iso2.length === 2) return iso2;
-      }
-      return null;
+      return homeNormalizeGeoPayload(await pre);
     }
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const t = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2500) : null;
@@ -7421,26 +7454,17 @@ async function fetchHomeGeoIso2FromApi() {
     });
     if (t) clearTimeout(t);
     if (!res.ok) return null;
-    const data = await res.json();
-    const iso2 = String(data.country_code || '')
-      .trim()
-      .toUpperCase();
-    if (iso2.length === 2) return iso2;
+    return homeNormalizeGeoPayload(await res.json());
   } catch (_) {}
   return null;
 }
 
-async function fetchHomeGeoIso2FromIpapi() {
+async function fetchHomeGeoFromIpapi() {
   try {
     var pre = (typeof window !== 'undefined' && window.__ppxGeoIpapiFetch) ? window.__ppxGeoIpapiFetch : null;
     if (pre) {
       try { window.__ppxGeoIpapiFetch = null; } catch (_) {}
-      const data = await pre;
-      if (data) {
-        const iso2 = String(data.country_code || data.country || '').trim().toUpperCase();
-        if (iso2.length === 2) return iso2;
-      }
-      return null;
+      return homeNormalizeGeoPayload(await pre);
     }
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const t = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 3500) : null;
@@ -7450,40 +7474,74 @@ async function fetchHomeGeoIso2FromIpapi() {
     });
     if (t) clearTimeout(t);
     if (!res.ok) return null;
-    const data = await res.json();
-    const iso2 = String(data.country_code || data.country || '')
-      .trim()
-      .toUpperCase();
-    if (iso2.length === 2) return iso2;
+    return homeNormalizeGeoPayload(await res.json());
+  } catch (_) {}
+  return null;
+}
+
+/** @deprecated Prefer detectHomeUserGeo — kept for callers that only need ISO2. */
+async function fetchHomeGeoIso2FromApi() {
+  const g = await fetchHomeGeoFromApi();
+  return g ? g.iso2 : null;
+}
+
+async function fetchHomeGeoIso2FromIpapi() {
+  const g = await fetchHomeGeoFromIpapi();
+  return g ? g.iso2 : null;
+}
+
+async function detectHomeUserGeo() {
+  try {
+    if (window.__ppxDashboardGeoIso2) {
+      const cached = {
+        iso2: window.__ppxDashboardGeoIso2,
+        myRegion: window.__ppxDashboardGeoMyRegion || _homeGeoMyRegion || null,
+        lat: null,
+        lon: null,
+      };
+      if (cached.iso2 === 'MY' && !cached.myRegion) {
+        /* Cached ISO2 only — try a fresh API read for my_region without blocking on ipapi. */
+        const fromApi = await fetchHomeGeoFromApi();
+        if (fromApi && fromApi.iso2 === 'MY' && fromApi.myRegion) {
+          homeApplyDashboardGeo(fromApi);
+          return fromApi;
+        }
+      }
+      return cached;
+    }
+    const fromApi = await fetchHomeGeoFromApi();
+    if (fromApi) {
+      /* Vercel often labels Malaysian IPs as SG; second opinion before locking filter. */
+      if (fromApi.iso2 === 'SG') {
+        const fromIpapi = await fetchHomeGeoFromIpapi();
+        if (fromIpapi && fromIpapi.iso2 === 'MY') {
+          homeApplyDashboardGeo(fromIpapi);
+          return fromIpapi;
+        }
+      }
+      homeApplyDashboardGeo(fromApi);
+      /* API said MY but no clear region — try ipapi lat/lon for West/East. */
+      if (fromApi.iso2 === 'MY' && !fromApi.myRegion) {
+        const fromIpapi = await fetchHomeGeoFromIpapi();
+        if (fromIpapi && fromIpapi.iso2 === 'MY' && fromIpapi.myRegion) {
+          homeApplyDashboardGeo(fromIpapi);
+          return fromIpapi;
+        }
+      }
+      return fromApi;
+    }
+    const fromIpapi = await fetchHomeGeoFromIpapi();
+    if (fromIpapi) {
+      homeApplyDashboardGeo(fromIpapi);
+      return fromIpapi;
+    }
   } catch (_) {}
   return null;
 }
 
 async function detectHomeUserCountryIso2() {
-  try {
-    if (window.__ppxDashboardGeoIso2) return window.__ppxDashboardGeoIso2;
-    const fromApi = await fetchHomeGeoIso2FromApi();
-    if (fromApi) {
-      /* Vercel often labels Malaysian IPs as SG; second opinion before locking filter. */
-      if (fromApi === 'SG') {
-        const fromIpapi = await fetchHomeGeoIso2FromIpapi();
-        if (fromIpapi === 'MY') {
-          window.__ppxDashboardGeoIso2 = fromIpapi;
-          return fromIpapi;
-        }
-      }
-      window.__ppxDashboardGeoIso2 = fromApi;
-      return fromApi;
-    }
-    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const t = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 3500) : null;
-    const fromIpapi = await fetchHomeGeoIso2FromIpapi();
-    if (fromIpapi) {
-      window.__ppxDashboardGeoIso2 = fromIpapi;
-      return fromIpapi;
-    }
-  } catch (_) {}
-  return null;
+  const geo = await detectHomeUserGeo();
+  return geo && geo.iso2 ? geo.iso2 : null;
 }
 
 function homeCountryIdFromIso2(iso2) {
@@ -7507,11 +7565,17 @@ function restartHomeGeoCountryFilter() {
 function startHomeGeoDetection() {
   if (!_homeGeoFetchPromise) {
     _homeGeoFetchPromise = (async function () {
-      const iso2 = await detectHomeUserCountryIso2();
+      const geo = await detectHomeUserGeo();
+      const iso2 = geo && geo.iso2 ? geo.iso2 : null;
       const id = homeCountryIdFromIso2(iso2);
       if (id != null) {
         _homeGeoCountryId = id;
         _homeGeoSuggestedIds = getHomeSuggestedCountryIds(id);
+        if (id === 458 && geo && geo.myRegion) {
+          _homeGeoMyRegion = geo.myRegion;
+        } else if (id !== 458) {
+          _homeGeoMyRegion = null;
+        }
         /* Auto-select from IP only before the user has saved any country filter
            (including an explicit "All countries"). */
         if (!hasUserSetHomeCountryFilter()) {
@@ -9329,11 +9393,39 @@ function homeNearYouSubMarketKey(e) {
   return tag || '__national__';
 }
 
+/**
+ * When IP geo clearly places the user in Peninsular or East Malaysia, Near You
+ * keeps only that sub-market. Null / unknown → both (legacy behavior).
+ * @returns {'Semenanjung'|'SabahSarawak'|null}
+ */
+function homeGeoPreferredMyRegion() {
+  if (_homeGeoCountryId != null && +_homeGeoCountryId !== 458) return null;
+  const r = _homeGeoMyRegion || (typeof window !== 'undefined' && window.__ppxDashboardGeoMyRegion) || null;
+  if (r === 'Semenanjung' || r === 'SabahSarawak') return r;
+  return null;
+}
+
+/** Drop the non-matching Malaysia sub-market from Near You enriched rows. */
+function homeFilterNearYouByMyRegion(rows) {
+  const prefer = homeGeoPreferredMyRegion();
+  if (!prefer || !rows || !rows.length) return rows || [];
+  return rows.filter(function (e) {
+    if (!e || !e.row || +e.row.countryId !== 458) return true;
+    const tag = String(e.row.myRegion || '').trim();
+    /* National / untagged MY rows still pass; only drop the opposite region. */
+    if (!tag) return true;
+    return tag === prefer;
+  });
+}
+
 function homeCountSubMarketsForCountry(countryId, listRows) {
   const tags = new Set();
+  const prefer = +countryId === 458 ? homeGeoPreferredMyRegion() : null;
   (listRows || []).forEach(function (r) {
     if (+r.countryId !== +countryId) return;
-    tags.add(String(homeRowRegionTag(r) || '').trim());
+    const tag = String(homeRowRegionTag(r) || '').trim();
+    if (prefer && tag && tag !== prefer) return;
+    tags.add(tag);
   });
   return tags.size;
 }
@@ -9347,15 +9439,16 @@ function buildHomeNearYouRowsFromBase(getBaseRows, limit) {
   const cap = Number.isFinite(+limit) && +limit > 0 ? +limit : HOME_NEAR_YOU_ROW_COUNT;
   const countryIds = getHomeNearYouCountryIds();
   if (!countryIds.length || !_homeDataCache) return [];
-  const base = getBaseRows('');
+  const base = homeFilterNearYouByMyRegion(getBaseRows(''));
   const userCid =
     _homeGeoCountryId != null && Number.isFinite(+_homeGeoCountryId)
       ? +_homeGeoCountryId
       : +countryIds[0];
   const listRows = _homeDataCache.list || [];
   const subMarketCount = homeCountSubMarketsForCountry(userCid, listRows);
+  const preferMy = userCid === 458 ? homeGeoPreferredMyRegion() : null;
 
-  if (subMarketCount > 1) {
+  if (subMarketCount > 1 || preferMy) {
     const byKey = new Map();
     base.forEach(function (e) {
       if (+e.row.countryId !== userCid) return;
@@ -9369,7 +9462,7 @@ function buildHomeNearYouRowsFromBase(getBaseRows, limit) {
     });
 
     /* Pad from neighbors when local sub-markets don't fill the cap (e.g.
-       Malaysia diesel: West Malaysia + East MY only ⇒ add Singapore). */
+       Malaysia diesel with one region ⇒ add Singapore). */
     if (out.length < cap) {
       const present = new Set(out.map(homeEnrichedRowKey));
       const neighborAllow = new Set(countryIds.map(function (id) { return +id; }));
@@ -9445,7 +9538,7 @@ function buildHomeSearchNearYouRows(limit) {
   const seen = new Set();
   orderedIds.forEach(function (cid) {
     const countryRows = [];
-    buildHomeCountryAllFuelEnrichedRows(+cid).forEach(function (e) {
+    homeFilterNearYouByMyRegion(buildHomeCountryAllFuelEnrichedRows(+cid)).forEach(function (e) {
       if (e.usdSort == null || !Number.isFinite(e.usdSort)) return;
       const k = homeEnrichedRowKey(e);
       if (seen.has(k)) return;
@@ -9630,8 +9723,9 @@ function buildHomeNearYouTableRows() {
   if (userCid == null) return [];
   const sortMode = getHomeSortMode();
   /* Always show every fuel tier for the detected country — the toolbar fuel
-     filter only applies to the main table below. */
-  const rows = buildHomeCountryAllFuelEnrichedRows(userCid);
+     filter only applies to the main table below. Malaysia West/East is
+     geo-filtered when IP clearly lands in one region. */
+  const rows = homeFilterNearYouByMyRegion(buildHomeCountryAllFuelEnrichedRows(userCid));
   return rows.slice().sort(function (a, b) {
     return compareHomeSortRows(a, b, sortMode);
   });
@@ -10629,13 +10723,18 @@ function renderHomeNearYouTable() {
     return;
   }
 
-  const countryName = homeCountryName(userCid);
+  let titleName = homeCountryName(userCid);
+  if (userCid === 458) {
+    const prefer = homeGeoPreferredMyRegion();
+    if (prefer === 'SabahSarawak') titleName = 'East Malaysia';
+    else if (prefer === 'Semenanjung') titleName = 'West Malaysia';
+  }
   if (titleEl) {
     homeClearShimmerText(titleEl);
-    titleEl.textContent = countryName;
+    titleEl.textContent = titleName;
   }
-  section.setAttribute('aria-label', countryName);
-  if (tableEl) tableEl.setAttribute('aria-label', countryName);
+  section.setAttribute('aria-label', titleName);
+  if (tableEl) tableEl.setAttribute('aria-label', titleName);
 
   if (!_homeDataCache) {
     section.hidden = false;
