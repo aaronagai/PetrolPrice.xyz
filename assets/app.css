@@ -4851,6 +4851,64 @@
        (tabs → model · plate → photo frame → Full Tank | Per 100km).
        No --surface fill — parent background shows through; only the border
        defines the card. Selected tab is --text (white in dark); inactive muted. */
+    /* Grade chips — the fuel switcher shown above the peer list (provider mode). */
+    .app-home-detail-grade-chips{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 2px 0 12px;
+    }
+    .app-home-detail-grade-chips[hidden]{ display: none; }
+    .app-home-detail-grade-chip{
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+    .app-home-detail-grade-chip:hover{
+      color: color-mix(in srgb, var(--text) 78%, var(--muted));
+      border-color: color-mix(in srgb, var(--line) 60%, var(--text));
+    }
+    .app-home-detail-grade-chip.is-active{
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+    .app-home-detail-grade-chip:focus-visible{
+      outline: 2px solid color-mix(in srgb, var(--orange) 55%, transparent);
+      outline-offset: 2px;
+    }
+    /* "See all N" expander under a capped peer list. */
+    .hi-peers-more{
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--orange);
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      padding: 12px 0 2px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hi-peers-more:focus-visible{
+      outline: 2px solid color-mix(in srgb, var(--orange) 55%, transparent);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
     /* Section title above the My Car cost card — matches the home section
        titles (Highlights / country groups): normal SF Pro display, weight 600. */
     .app-home-detail-mycar-heading{

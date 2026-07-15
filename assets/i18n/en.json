@@ -126,6 +126,8 @@
   "forecast.noteCrude": "Dashed line: forecasted next prices — estimated from recent Brent crude moves and this market's historical pass-through.",
   "forecast.accuracy": "Direction right {pct}% of the last {n} updates.",
   "forecast.accuracyShort": "{pct}% accurate",
+  "detail.gradeByDim": "{grade} by {dim}",
+  "detail.seeAllN": "See all {n}",
   "detail.lastUpdated": "Updated {rel}",
   "detail.nextUpdateExpected": "Next update ~{date}",
   "detail.nextUpdate": "Next update",

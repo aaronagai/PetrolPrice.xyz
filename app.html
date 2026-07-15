@@ -167,11 +167,11 @@
   </script>
   <link rel="preload" href="/assets/config.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/utils.min.js?v=url-1" as="script" />
-  <link rel="preload" href="/assets/app-home-core.min.js?v=garage-2" as="script" />
+  <link rel="preload" href="/assets/app-home-core.min.js?v=peers-1" as="script" />
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=garage-2" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=peers-1" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -618,8 +618,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=garage-2" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=garage-2" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=peers-1" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=peers-1" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -1359,7 +1359,7 @@
             <div class="card" id="app-home-detail-hi-card">
               <div class="pad">
                 <div class="hi-highlight-kicker">
-                  <span class="hi-highlight-label" data-i18n="section.overview">Overview</span>
+                  <span class="hi-highlight-label" id="app-home-detail-hi-kicker" data-i18n="section.overview">Overview</span>
                   <button
                     type="button"
                     class="hi-highlight-link"
@@ -1385,6 +1385,7 @@
                   </button>
                 </div>
                 <div class="sub" id="app-home-detail-hi-sub">—</div>
+                <div class="app-home-detail-grade-chips" id="app-home-detail-grade-chips" hidden role="group" data-i18n-attr="aria-label:aria.chooseGrade" aria-label="Choose fuel grade"></div>
                 <div class="lines hi-lines" id="app-home-detail-hi-lines"></div>
                 <div class="app-home-detail-mycar-heading" id="app-home-detail-mycar-heading" data-i18n="garage.estimateHeading" hidden>Estimate my pump</div>
                 <div class="app-home-detail-mycar" id="app-home-detail-mycar" hidden>
@@ -1684,9 +1685,9 @@
     })();
   </script>
   <script defer src="assets/config.min.js?v=ps-1"></script>
-  <script defer src="assets/i18n.min.js?v=mycar-1"></script>
+  <script defer src="assets/i18n.min.js?v=peers-1"></script>
   <script defer src="assets/utils.min.js?v=url-1"></script>
-  <script defer src="assets/app-home-core.min.js?v=garage-2"></script>
+  <script defer src="assets/app-home-core.min.js?v=peers-1"></script>
   <script defer src="assets/app-settings.min.js?v=garage-2"></script>
   <script defer src="assets/app-nav-menu.min.js?v=fills-2"></script>
   <!-- NumberFlow (barvian) — self-contained ESM; registers the <number-flow>
