@@ -3189,28 +3189,13 @@ function homeDetailPrefersReducedMotion() {
   }
 }
 
-function homeDetailResetHiRowNumAnim(container) {
-  if (!container || !container.querySelectorAll) return;
-  container.querySelectorAll('.hi-v, .hi-delta').forEach(function (node) {
-    homeDetailCancelElNumAnim(node);
-    try { delete node.dataset.ppxNumInit; } catch (_) {}
-    try { delete node.dataset.ppxNumLast; } catch (_) {}
-  });
-}
-
-/** Reset price/delta/hi init flags when a new detail open epoch starts (no count-up on first paint). */
+/** Reset price/delta init flags when a new detail open epoch starts (no count-up on first paint). */
 function homeDetailSyncNumAnimEpoch(epoch, chartPriceEl, chartDeltaEl) {
   if (epoch == null || !Number.isFinite(epoch)) return;
   if (epoch === _homeDetailNumAnimEpoch) return;
   _homeDetailNumAnimEpoch = epoch;
   if (chartPriceEl) homeDetailResetPriceAnimState(chartPriceEl);
   homeDetailResetDeltaAnimState();
-  const hiEl = document.getElementById('app-home-detail-hi-lines');
-  if (hiEl) {
-    homeDetailResetHiRowNumAnim(hiEl);
-    try { delete hiEl.dataset.ppxHiStruct; } catch (_) {}
-    try { delete hiEl.dataset.ppxHiInit; } catch (_) {}
-  }
 }
 
 function homeDetailDeltaScrubAnimKey(idleAnimKey) {
@@ -3874,198 +3859,6 @@ function homeConvertStoragePrice(value, countryId, targetSym) {
     return x;
   }
   return (x * mFrom) / mTo;
-}
-
-function homeFmtHiPerL(sym, n, decimals, countryId) {
-  const mult = ppxDisplayMult(sym);
-  if (mult != null) {
-    const x = parseFloat(String(n == null ? '' : n).replace(/,/g, '').trim());
-    if (!Number.isFinite(x)) return 'Unavailable';
-    return `${ppxDisplayAmount(x * mult * ppxUnitMult(countryId), 2)}${ppxUnitSuffix(countryId)}`;
-  }
-  const s = fmtPerL(sym, n, decimals, countryId);
-  return s === '—' ? 'Unavailable' : s;
-}
-
-function homeFmtDeltaPerL(sym, currentVal, prevVal, decimals) {
-  const cur = parseFloat(String(currentVal).replace(/,/g, ''));
-  const prev = parseFloat(String(prevVal).replace(/,/g, ''));
-  if (!Number.isFinite(cur) || !Number.isFinite(prev)) return '-';
-  const dispMult = ppxDisplayMult(sym);
-  if (dispMult != null) {
-    const diff = cur * dispMult - prev * dispMult;
-    if (Math.abs(diff) < 1e-9) return '-';
-    const mag = ppxDisplayAmount(Math.abs(diff), 2);
-    return diff > 0 ? `+${mag}` : `-${mag}`;
-  }
-  const dec = Number.isFinite(decimals) && decimals >= 0 ? Math.min(20, Math.floor(decimals)) : 2;
-  if (cur.toFixed(dec) === prev.toFixed(dec)) return '-';
-  const diff = cur - prev;
-  const mag = formatCurrencyNumber(Math.abs(diff), sym, dec, dec);
-  return diff > 0 ? `+${sym} ${mag}` : `-${sym} ${mag}`;
-}
-
-function homeDetailHiFmtPrice(sym, n, dec, countryId) {
-  const v = countryId != null ? homeConvertStoragePrice(n, countryId, sym) : n;
-  const s = homeFmtHiPerL(sym, v, dec, countryId);
-  return s === 'Unavailable' ? '—' : s;
-}
-
-function homeDetailHiDeltaDiffNum(sym, curVal, prevVal, countryId) {
-  let cur = parseFloat(String(curVal == null ? '' : curVal).replace(/,/g, '').trim());
-  let prev = parseFloat(String(prevVal == null ? '' : prevVal).replace(/,/g, '').trim());
-  if (!Number.isFinite(cur) || !Number.isFinite(prev)) return NaN;
-  {
-    const storage = countryId != null ? homeSheetStorageCurrency(countryId) : sym;
-    const mult = ppxDisplayMult(storage || sym);
-    if (mult != null) return cur * mult - prev * mult;
-    /* no rate → fall through to the market's own currency below */
-  }
-  if (countryId != null) {
-    cur = homeConvertStoragePrice(cur, countryId, sym);
-    prev = homeConvertStoragePrice(prev, countryId, sym);
-  }
-  return cur - prev;
-}
-
-function homeDetailRenderHiRows(rows, targetId) {
-  const el = document.getElementById(targetId || 'app-home-detail-hi-lines');
-  if (!el) return;
-  const list = rows || [];
-  if (!list.length) {
-    el.innerHTML = '';
-    return;
-  }
-
-  // Status rows (loading / unavailable).
-  if (list.length === 1 && list[0] && list[0].status != null) {
-    try { delete el.dataset.ppxHiStruct; } catch (_) {}
-    try { delete el.dataset.ppxHiInit; } catch (_) {}
-    const msg = String(list[0].status);
-    el.innerHTML =
-      `<div class="hi-row"><span class="hi-k">${list[0].label || 'Prices'}</span><span class="hi-v hi-v--alone">${msg}</span></div>`;
-    return;
-  }
-
-  const structKey = list
-    .map(function (r) {
-      return r && r.label != null ? String(r.label) : '';
-    })
-    .join('\0');
-  const sameStruct = el.dataset.ppxHiStruct === structKey;
-  if (!sameStruct) {
-    el.dataset.ppxHiStruct = structKey;
-    try { delete el.dataset.ppxHiInit; } catch (_) {}
-    homeDetailResetHiRowNumAnim(el);
-    el.innerHTML = list
-      .map(function (r, i) {
-        const k = r.label || '—';
-        const hasDelta = r.prevRaw != null && String(r.prevRaw).trim() !== '';
-        // Rows with a fuel key are clickable — selecting one drives the chart/header.
-        const selectable = r.fuelKey != null && String(r.fuelKey).trim() !== '';
-        /* Optional muted class for non-price rows (hi-row--meta). Last/next update
-           now live in the Overview subtitle, not as list rows. */
-        let attrs = `class="hi-row${selectable ? ' hi-row--selectable' : ''}${r.meta ? ' hi-row--meta' : ''}${r.selected ? ' is-selected' : ''}" data-hi-idx="${i}"`;
-        if (selectable) {
-          // Fuel keys and labels are controlled internal tokens (no user input).
-          attrs +=
-            ` data-hi-key="${String(r.fuelKey)}"` +
-            ' role="button" tabindex="0"' +
-            ` aria-pressed="${r.selected ? 'true' : 'false'}"` +
-            ` aria-label="Show ${String(r.label || '')} on the chart"`;
-        }
-        // Fuel rows always use the two-line price+delta layout (delta shows "—"
-        // when there's no prior value) so every fuel row has the same height.
-        if (hasDelta || selectable) {
-          return (
-            `<div ${attrs}>` +
-            `<span class="hi-k">${k}</span>` +
-            `<div class="hi-price-block">` +
-            `<span class="hi-v"></span>` +
-            `<span class="hi-delta" aria-label="Change vs previous update"></span>` +
-            `</div></div>`
-          );
-        }
-        return (
-          `<div ${attrs}>` +
-          `<span class="hi-k">${k}</span>` +
-          `<span class="hi-v hi-v--alone"></span>` +
-          `</div>`
-        );
-      })
-      .join('');
-  }
-
-  const hiInit = el.dataset.ppxHiInit === '1';
-  const animateHi = hiInit && !homeDetailPrefersReducedMotion();
-
-  list.forEach(function (r, i) {
-    const rowEl = el.querySelector(`.hi-row[data-hi-idx="${i}"]`);
-    if (!rowEl) return;
-    // Keep the selected fuel highlighted even when the row structure is cached.
-    if (r.fuelKey != null && String(r.fuelKey).trim() !== '') {
-      rowEl.classList.toggle('is-selected', !!r.selected);
-      rowEl.setAttribute('aria-pressed', r.selected ? 'true' : 'false');
-    }
-    const priceEl = rowEl.querySelector('.hi-v');
-    const deltaEl = rowEl.querySelector('.hi-delta');
-    const sym = r.sym;
-    const dec = r.dec;
-    if (priceEl && r.priceRaw == null && r.status != null) {
-      // Text-only rows (Last updated, Next update, Context) carry a status string.
-      priceEl.textContent = String(r.status);
-    } else if (priceEl) {
-      homeDetailAnimateNumber(
-        priceEl,
-        r.priceRaw,
-        function (v) {
-          return homeDetailHiFmtPrice(sym, v, dec, r.countryId);
-        },
-        { animate: animateHi, durationMs: 300, fallback: '—' }
-      );
-    }
-    if (deltaEl && r.prevRaw != null && String(r.prevRaw).trim() !== '') {
-      /* An empty string, not "—": a dash under every price is noise, and the row
-         keeps its height from the empty slot (.hi-delta:empty in app.css). */
-      const diffFmt = function (diff) {
-        const cur = parseFloat(String(r.priceRaw == null ? '' : r.priceRaw).replace(/,/g, '').trim());
-        const prev = parseFloat(String(r.prevRaw == null ? '' : r.prevRaw).replace(/,/g, '').trim());
-        if (!Number.isFinite(cur) || !Number.isFinite(prev)) return '';
-        {
-          const storage = r.countryId != null ? homeSheetStorageCurrency(r.countryId) : sym;
-          const mult = ppxDisplayMult(storage || sym);
-          if (mult != null) {
-            if (Math.abs(cur * mult - prev * mult) < 1e-9) return '';
-            const mag = ppxDisplayAmount(Math.abs(diff), 2);
-            return diff > 0 ? `+${mag}` : `-${mag}`;
-          }
-          /* no rate → fall through to the market's own currency below */
-        }
-        const curD =
-          r.countryId != null ? homeConvertStoragePrice(cur, r.countryId, sym) : cur;
-        const prevD =
-          r.countryId != null ? homeConvertStoragePrice(prev, r.countryId, sym) : prev;
-        const d = Number.isFinite(dec) && dec >= 0 ? Math.min(20, Math.floor(dec)) : 2;
-        if (curD.toFixed(d) === prevD.toFixed(d)) return '';
-        const diffLocal = curD - prevD;
-        const mag = formatCurrencyNumber(Math.abs(diffLocal), sym, d, d);
-        return diffLocal > 0 ? `+${sym} ${mag}` : `-${sym} ${mag}`;
-      };
-      const endDiff = homeDetailHiDeltaDiffNum(sym, r.priceRaw, r.prevRaw, r.countryId);
-      homeDetailAnimateNumber(
-        deltaEl,
-        endDiff,
-        diffFmt,
-        { animate: animateHi && Number.isFinite(endDiff), durationMs: 300, fallback: '' }
-      );
-    } else if (deltaEl) {
-      // Fuel row with no prior value (e.g. BudiDiesel) — leave the slot empty
-      // (it still holds its height) rather than printing a dash.
-      deltaEl.textContent = '';
-    }
-  });
-
-  try { el.dataset.ppxHiInit = '1'; } catch (_) {}
 }
 
 function homeRowUsesPerProviderFuelTiers(row) {
@@ -5602,7 +5395,6 @@ function homeDetailShowShell(row) {
   if (forecastToggleBtn) forecastToggleBtn.hidden = true;
   const forecastNoteElShell = document.getElementById('app-home-detail-forecast-note');
   if (forecastNoteElShell) forecastNoteElShell.hidden = true;
-  homeDetailRenderHiRows([{ label: 'Prices', status: 'Loading…' }]);
 }
 
 function homeDetailSyncChartFlag(countryId) {
@@ -5662,12 +5454,11 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
   const chartDeltaElEarly = document.getElementById('app-home-detail-chart-delta');
   homeDetailSyncNumAnimEpoch(epoch, chartPriceElEarly, chartDeltaElEarly);
   if (!seriesAsc || !seriesAsc.length) {
-    homeDetailRenderHiRows([{ label: 'Prices', status: 'Unavailable' }]);
     homeDetailEmptyChart();
     return;
   }
   const spec = homeDetailHighlightSpec(row, seriesAsc);
-  const { row: rSel, prev: rPrev } = selectLatestHighlightRow(seriesAsc);
+  const { row: rSel } = selectLatestHighlightRow(seriesAsc);
   const titleEl = document.getElementById('app-home-detail-hi-title');
   const subEl = document.getElementById('app-home-detail-hi-sub');
   const chartTitleEl = document.getElementById('app-home-detail-chart-title');
@@ -5856,20 +5647,6 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     homeDetailApplyChartDelta(chartDeltaEl, delta, { animate: true, animKey: animKey, from: from });
   }
   homeDetailSyncTimelineTabsUi();
-  const activeChartKey = displaySpec && displaySpec.key ? displaySpec.key : selectedKey;
-  const hiRows = spec.fuels.map(function (f) {
-    return {
-      label: f.label,
-      sym: f.sym,
-      dec: f.dec,
-      countryId: row.countryId,
-      priceRaw: rSel[f.key],
-      prevRaw: rPrev ? rPrev[f.key] : null,
-      // Fuel key so the row is clickable — selecting it drives the chart/header.
-      fuelKey: f.key,
-      selected: activeChartKey != null && f.key === activeChartKey,
-    };
-  });
 
   /* Overview subtitle: single muted line — "Updated 5d ago · Next update ~Jul 16".
      Rides on the same forecastPt honesty guards as the old meta rows — irregular
@@ -5896,15 +5673,7 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     subEl.textContent = overviewSubParts.length ? overviewSubParts.join(' · ') : '—';
   }
 
-  const subsidizedNote = isSubsidizedCountry(row.countryId, displaySpec && displaySpec.preset)
-    ? 'Government subsidized — not market rate'
-    : null;
-  if (subsidizedNote) {
-    hiRows.push({ label: 'Context', status: subsidizedNote });
-  }
-
-  /* Overview lists this market's fuel grades (tap a row to drive the chart). */
-  homeDetailRenderHiRows(hiRows);
+  /* Overview is heading + subtitle only (fuel grade list removed). */
   homeDetailRenderSource(row, latestMsForDetail);
   /* My Car: the price as money, in its own sub-section so it never reads as
      more fuel prices. Hidden entirely without a saved profile. */
@@ -6084,7 +5853,7 @@ async function homeDetailPaintWhenReady(item, epoch) {
     }
     homeDetailPaintFromSeries(item.row, seriesAsc, epoch);
   } catch (_) {
-    if (epoch === _homeDetailRenderEpoch) homeDetailRenderHiRows([{ label: 'Prices', status: 'Unavailable' }]);
+    /* Detail paint failed — chart/header stay on shell placeholders. */
   }
 }
 
@@ -6261,45 +6030,6 @@ function wireAppHomeDetailSheet() {
           void homeDetailUpgradeMalaysiaDepth(_homeDetailActiveRow, _homeDetailRenderEpoch);
         }
       }
-    });
-  }
-  // Clicking a fuel row in the overview list drives the chart + header to that fuel.
-  const hiLines = document.getElementById('app-home-detail-hi-lines');
-  if (hiLines) {
-    const selectFuelFromRow = function (rowEl) {
-      const key = rowEl && rowEl.getAttribute('data-hi-key');
-      if (!key) return;
-      if (_homeDetailSelectedPriceKey === key) return;
-      _homeDetailSelectedPriceKey = key;
-      if (_homeDetailActiveRow && _homeDetailActiveSeriesAsc) {
-        // Fresh epoch so the header price/delta re-animate to the new fuel
-        // (reusing the current epoch makes the number animation treat it as a no-op).
-        homeDetailPaintFromSeries(_homeDetailActiveRow, _homeDetailActiveSeriesAsc, ++_homeDetailRenderEpoch);
-        try {
-          if (chartCard) chartCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } catch (_) {}
-      }
-    };
-    const activateHiTarget = function (target) {
-      const rowEl = target && target.closest && target.closest('.hi-row--selectable');
-      if (!rowEl) return;
-      selectFuelFromRow(rowEl);
-    };
-    const hiTargetFromEvent = function (t) {
-      return t && t.closest && t.closest('.hi-row--selectable');
-    };
-    hiLines.addEventListener('click', function (ev) {
-      if (!hiTargetFromEvent(ev.target)) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      activateHiTarget(ev.target);
-    });
-    hiLines.addEventListener('keydown', function (ev) {
-      if (ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') return;
-      if (!hiTargetFromEvent(ev.target)) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      activateHiTarget(ev.target);
     });
   }
   document.addEventListener('keydown', function (ev) {

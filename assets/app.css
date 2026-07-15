@@ -39,9 +39,6 @@
       --menu-hover: rgba(0, 0, 0, 0.04);
       --menu-shadow: rgba(0, 0, 0, 0.1);
       --hairline: rgba(0, 0, 0, 0.08);
-      --hi-label: rgba(0, 0, 0, 0.72);
-      --hi-value: rgba(0, 0, 0, 0.88);
-      --hi-delta: rgba(0, 0, 0, 0.55);
       --oil: rgba(0, 0, 0, 0.78);
       --metric-k: rgba(0, 0, 0, 0.52);
       --metric-v: rgba(0, 0, 0, 0.88);
@@ -165,9 +162,6 @@
         --menu-hover: rgba(255, 255, 255, 0.06);
         --menu-shadow: rgba(0, 0, 0, 0.45);
         --hairline: rgba(255, 255, 255, 0.1);
-        --hi-label: rgba(255, 255, 255, 0.72);
-        --hi-value: rgba(255, 255, 255, 0.95);
-        --hi-delta: rgba(255, 255, 255, 0.55);
         --oil: rgba(255, 255, 255, 0.82);
         --metric-k: rgba(255, 255, 255, 0.52);
         --metric-v: rgba(255, 255, 255, 0.92);
@@ -3219,120 +3213,6 @@
       font-size: 0.8rem;
       color: var(--muted);
     }
-    .app-home-detail-sheet .lines.hi-lines{
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-      margin-top: 14px;
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      box-sizing: border-box;
-      /* Do not scroll sideways — rows must fit the card. Negative-margin
-         selectable row bleed is clipped here instead of expanding the sheet. */
-      overflow-x: hidden;
-      overflow-y: visible;
-    }
-    .app-home-detail-sheet .hi-row{
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) max-content;
-      column-gap: 12px;
-      align-items: center;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--hairline);
-      font-family: var(--font);
-      font-size: 0.84rem;
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      box-sizing: border-box;
-    }
-    .app-home-detail-sheet .hi-row:last-child{
-      border-bottom: none;
-      padding-bottom: 2px;
-    }
-    /* Clickable fuel rows: selecting one drives the chart + header. */
-    .app-home-detail-sheet .hi-row--selectable{
-      cursor: pointer;
-      margin: 0 -10px;
-      padding-inline-start: 10px;
-      padding-inline-end: 10px;
-      border-radius: 8px;
-      transition: background-color 140ms ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .app-home-detail-sheet .hi-row--selectable:hover{
-      background: color-mix(in srgb, var(--line) 45%, transparent);
-    }
-    .app-home-detail-sheet .hi-row--selectable:focus-visible{
-      outline: 2px solid var(--line);
-      outline-offset: -2px;
-    }
-    .app-home-detail-sheet .hi-k{
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: var(--hi-label);
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-    /* Optional muted row style (kept for any remaining non-price rows). Last/next
-       update live in the Overview subtitle now — not as list rows. */
-    .app-home-detail-sheet .hi-row--meta{
-      padding-block: 7px;
-    }
-    .app-home-detail-sheet .hi-row--meta .hi-k,
-    .app-home-detail-sheet .hi-row--meta .hi-v{
-      font-size: 0.8rem;
-      font-weight: 450;
-      letter-spacing: normal;
-      color: var(--muted);
-    }
-
-    .app-home-detail-sheet .hi-price-block{
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 3px;
-      /* Right column stays intrinsic width so prices stay end-aligned;
-         the label column (minmax(0,1fr)) absorbs any squeeze. */
-      width: max-content;
-      flex-shrink: 0;
-      justify-self: end;
-    }
-    .app-home-detail-sheet .hi-v{
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--hi-value);
-      text-align: end;
-      white-space: nowrap;
-    }
-    .app-home-detail-sheet .hi-v--alone{
-      grid-column: 2;
-      text-align: end;
-      justify-self: end;
-      min-width: 0;
-      max-width: 100%;
-      white-space: normal;
-      overflow-wrap: break-word;
-    }
-    .app-home-detail-sheet .hi-delta{
-      font-size: 0.78em;
-      font-weight: 400;
-      font-variant-numeric: tabular-nums;
-      color: var(--hi-delta, var(--muted));
-      white-space: nowrap;
-      text-align: end;
-      width: max-content;
-    }
-    /* No change to report: say nothing rather than print "—" under every price.
-       The slot keeps its height so the fuel rows stay the same size. */
-    .app-home-detail-sheet .hi-delta:empty{
-      min-height: 1.15em;
-    }
-    .app-home-detail-sheet .hi-delta:empty::before{
-      content: '\200b';
-    }
     .app-home-detail-sheet .app-home-detail-chart-head{
       padding: 8px var(--sheet-card-pad-x, 14px) 4px;
       --ppx-dsh-flag-size: 28px;
@@ -4883,7 +4763,7 @@
     .app-home-detail-mycar[hidden]{
       display: none;
     }
-    /* Provenance line under the Overview list — quiet, but always there. */
+    /* Provenance line under Overview — quiet, but always there. */
     .app-home-detail-source{
       margin: 14px 0 0;
       font-family: var(--font);
@@ -5605,15 +5485,6 @@
     }
 
     /* Sub-section divider for legacy kickers (My Car now uses .app-home-detail-mycar). */
-    .hi-highlight-kicker--sub{
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid var(--hairline, var(--line));
-    }
-    .hi-highlight-kicker--sub[hidden]{
-      display: none;
-    }
-
     /* My car sub-page: labelled numeric fields. */
     .app-settings-field-row{
       display: flex;
@@ -5827,9 +5698,7 @@
 .app-home-near-you-price,
 .app-home-near-you-pct,
 .app-home-detail-chart-price,
-.app-home-detail-chart-delta,
-.hi-v,
-.hi-delta {
+.app-home-detail-chart-delta {
   direction: ltr;
   unicode-bidi: isolate;
 }
