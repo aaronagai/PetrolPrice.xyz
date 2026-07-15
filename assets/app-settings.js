@@ -309,6 +309,8 @@ function initAppSettingsSheet(opts) {
     syncBodyScroll();
     /* scrollHeight is 0 while [hidden] — measure only now that it is laid out,
        and skip the transition for this first sizing. */
+    /* Fill dynamic standalone pages before they're measured/shown. */
+    if (standalone && page === 'fuellog') renderFuelLogPage();
     if (pages) {
       const t = pages.style.transition;
       pages.style.transition = 'none';
@@ -339,8 +341,10 @@ function initAppSettingsSheet(opts) {
   function setSheetTitle(page) {
     const titleEl = document.getElementById('app-settings-sheet-title');
     if (!titleEl) return;
-    const key = page === 'car' ? 'settings.myGarage' : 'settings.title';
-    const fallback = page === 'car' ? 'My Garage' : 'Settings';
+    let key = 'settings.title';
+    let fallback = 'Settings';
+    if (page === 'car') { key = 'settings.myGarage'; fallback = 'My Garage'; }
+    else if (page === 'fuellog') { key = 'garage.fuelLog'; fallback = 'Fuel log'; }
     const s = T(key);
     titleEl.setAttribute('data-i18n', key);
     titleEl.textContent = s === key ? fallback : s;
@@ -713,10 +717,9 @@ function initAppSettingsSheet(opts) {
     vBody.appendChild(sheetSlider('garage.tank', 'Tank capacity', TANK_RANGE, car.tank, 'tank'));
     vBody.appendChild(sheetSlider('garage.consumption', 'Fuel consumption', USE_RANGE, car.consumption, 'consumption'));
 
-    /* Nothing to delete — or log against — until the vehicle has been saved once
-       (the fill log is keyed by the car's id). */
+    /* Nothing to delete until the vehicle has been saved once. The fill log lives
+       in its own top-level "Fuel log" sheet (opened from the menu), not here. */
     if (isNew) return;
-    vBody.appendChild(buildFuelLog(car.id));
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'app-vdelete';
@@ -743,6 +746,9 @@ function initAppSettingsSheet(opts) {
   /** The whole log block for one vehicle. Fills save immediately (not via the
       sheet's Save, which is for the vehicle's own fields). */
   function buildFuelLog(carId) {
+    /* Lives in the settings-page height-animated container — re-measure whenever
+       content grows or shrinks. */
+    function resize() { try { sizeTo(activePage); } catch (_) {} }
     const wrap = document.createElement('div');
     wrap.className = 'app-vlog';
 
@@ -858,6 +864,7 @@ function initAppSettingsSheet(opts) {
           rm.addEventListener('click', function () {
             if (typeof window.ppxFillDelete === 'function') window.ppxFillDelete(carId, f.id);
             render();
+            resize();
           });
           row.appendChild(left);
           row.appendChild(rm);
@@ -875,11 +882,13 @@ function initAppSettingsSheet(opts) {
       var last = fillsStats(carId).fills[0];
       if (last && Number.isFinite(last.odometer)) fOdo.querySelector('input').placeholder = '> ' + fmtNum(last.odometer, 0);
       fLitres.querySelector('input').focus();
+      resize();
     }
     function closeForm() {
       form.hidden = true;
       addBtn.hidden = false;
       [fOdo, fLitres, fPrice, fStation].forEach(function (el) { el.querySelector('input').value = ''; });
+      resize();
     }
 
     addBtn.addEventListener('click', openForm);
@@ -900,10 +909,65 @@ function initAppSettingsSheet(opts) {
       if (typeof window.ppxFillAdd === 'function') window.ppxFillAdd(carId, fill);
       closeForm();
       render();
+      resize();
     });
 
     render();
     return wrap;
+  }
+
+  /* Standalone Fuel log page (opened from the menu): pick a vehicle, see and add
+     its fills. One vehicle needs no picker; none prompts you to the garage. */
+  let fuelLogCarId = null;
+  function renderFuelLogPage() {
+    const body = document.getElementById('app-fuellog-body');
+    if (!body) return;
+    body.textContent = '';
+    const cars = carsRead();
+
+    if (!cars.length) {
+      const empty = document.createElement('p');
+      empty.className = 'app-vlog-empty';
+      empty.style.marginBottom = '14px';
+      empty.textContent = T('garage.fuelLogNoCars') === 'garage.fuelLogNoCars'
+        ? 'Add a vehicle first, then log its fill-ups here.'
+        : T('garage.fuelLogNoCars');
+      body.appendChild(empty);
+      const toGarage = document.createElement('button');
+      toGarage.type = 'button';
+      toGarage.className = 'app-garage-add';
+      toGarage.textContent = T('garage.addVehicle') === 'garage.addVehicle' ? 'Add Vehicle' : T('garage.addVehicle');
+      toGarage.addEventListener('click', function () { open('car', { standalone: true }); });
+      body.appendChild(toGarage);
+      return;
+    }
+
+    if (!fuelLogCarId || !cars.some(function (c) { return c.id === fuelLogCarId; })) {
+      fuelLogCarId = cars[0].id;
+    }
+
+    if (cars.length > 1) {
+      const picker = document.createElement('div');
+      picker.className = 'app-fuellog-veh';
+      picker.setAttribute('role', 'group');
+      cars.forEach(function (c, i) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'app-fuellog-veh-chip' + (c.id === fuelLogCarId ? ' is-selected' : '');
+        chip.setAttribute('aria-pressed', c.id === fuelLogCarId ? 'true' : 'false');
+        chip.textContent = carLabel(c, i);
+        chip.addEventListener('click', function () {
+          if (fuelLogCarId === c.id) return;
+          fuelLogCarId = c.id;
+          renderFuelLogPage();
+          sizeTo(activePage);
+        });
+        picker.appendChild(chip);
+      });
+      body.appendChild(picker);
+    }
+
+    body.appendChild(buildFuelLog(fuelLogCarId));
   }
 
   function openVehicleSheet(id) {
@@ -1154,6 +1218,9 @@ function initAppSettingsSheet(opts) {
      a feature, not a display preference, and nobody finds it under Settings.
      Standalone: its own card, not a drill-down inside Settings. */
   window.__appOpenGarage = function () { open('car', { standalone: true }); };
+  /* Fuel log is its own top-level surface too — reached from the menu, not buried
+     in a vehicle's edit sheet. */
+  window.__appOpenFuelLog = function () { open('fuellog', { standalone: true }); };
 
   return { open: open, close: close };
 }

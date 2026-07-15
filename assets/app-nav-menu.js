@@ -11,6 +11,7 @@ function initAppNavMenu() {
   const menu = document.getElementById('app-nav-menu');
   const settingsBtn = document.getElementById('app-nav-open-settings');
   const garageBtn = document.getElementById('app-nav-open-garage');
+  const fuelLogBtn = document.getElementById('app-nav-open-fuellog');
   const homeLink = document.getElementById('app-nav-home-link');
   const compareLink = document.getElementById('app-nav-compare-link');
   const header = document.querySelector('.app-home-top, .ppx-compare-top');
@@ -260,6 +261,14 @@ function initAppNavMenu() {
         } else if (typeof window.__appOpenSettingsSheet === 'function') {
           window.__appOpenSettingsSheet();
         }
+      });
+    });
+  }
+
+  if (fuelLogBtn) {
+    fuelLogBtn.addEventListener('click', function () {
+      close().then(function () {
+        if (typeof window.__appOpenFuelLog === 'function') window.__appOpenFuelLog();
       });
     });
   }
