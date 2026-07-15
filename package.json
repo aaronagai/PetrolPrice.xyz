@@ -1,7 +1,7 @@
 {
   "name": "petrolprice-xyz",
   "version": "1.0.0",
-  "description": "A live fuel price tracker for Southeast Asia \u2014 real-time data sourced from official open government portals.",
+  "description": "A live fuel price tracker for Southeast Asia — real-time data sourced from official open government portals.",
   "main": "index.js",
   "scripts": {
     "postinstall": "node scripts/copy-flag-icons.js",
@@ -14,8 +14,10 @@
     "build:forecast": "node scripts/backtest-forecast.mjs"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "2.6",
     "clean-css": "^5.3.3",
     "number-flow": "^0.6.1",
+    "satori": "^0.12.2",
     "terser": "^5.39.0"
   },
   "repository": {

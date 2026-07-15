@@ -26,6 +26,10 @@ import { renderMarketPage, renderRegionHub, renderIndex } from './lib/market-pag
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'fuel-prices');
+/* Per-market OG cards. Generated at build (served from outputDirectory ".") and
+   gitignored — 196 binaries don't belong in git, and every deploy re-renders
+   them from that day's prices. */
+const OG_DIR = path.join(ROOT, 'og');
 const SNAPSHOT = path.join(ROOT, 'data', 'prices-snapshot.json');
 
 const BUNDLE_URL = process.env.PPX_BUNDLE_URL || `${ORIGIN}/api/home-bundle`;
@@ -183,6 +187,35 @@ async function main() {
   }
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
+
+  /* OG share cards first, so a page only points at a card that actually
+     rendered (market.ogCard). The renderer is imported lazily and inside a
+     try/catch: satori + @resvg/resvg-js is a native dep, and if it can't load on
+     the build platform the pages must still ship on the generic brand image —
+     never a broken build. */
+  let renderOgCardPng = null;
+  try {
+    ({ renderOgCardPng } = await import('./lib/og-card.mjs'));
+  } catch (err) {
+    console.warn(`  ! OG card renderer unavailable, using fallback image: ${err && err.message ? err.message : err}`);
+  }
+  if (renderOgCardPng) {
+    fs.mkdirSync(OG_DIR, { recursive: true });
+    let ogOk = 0;
+    let ogFail = 0;
+    for (const m of published) {
+      try {
+        const png = await renderOgCardPng(m);
+        fs.writeFileSync(path.join(OG_DIR, `${m.slug}.png`), png);
+        m.ogCard = true;
+        ogOk += 1;
+      } catch (err) {
+        ogFail += 1;
+        if (ogFail <= 3) console.warn(`  ! og card ${m.iso2} ${m.name}: ${err && err.message ? err.message : err}`);
+      }
+    }
+    console.log(`  wrote ${ogOk} OG cards → og/${ogFail ? ` (${ogFail} failed, using fallback image)` : ''}`);
+  }
 
   for (const m of published) {
     writePage(m.slug, renderMarketPage(m, neighboursFor(m, published)));

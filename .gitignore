@@ -27,3 +27,6 @@ token.pickle
 
 # Local price-refresh run history (pp-refresh.py)
 refresh-log.txt
+
+# Generated per-market OG cards (built on deploy, served from outputDirectory)
+/og/

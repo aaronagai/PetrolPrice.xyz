@@ -98,7 +98,14 @@ function changeClass(n) {
    Shared chrome
 --------------------------------------------------------------------------- */
 
-function head({ title, description, canonical, noindex, extraLd = [] }) {
+function head({
+  title,
+  description,
+  canonical,
+  noindex,
+  extraLd = [],
+  ogImage = `${ORIGIN}/assets/og-image.jpg?v=3`,
+}) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -134,12 +141,14 @@ ${noindex ? '  <meta name="robots" content="noindex,follow" />\n' : ''}  <link r
   <meta property="og:url" content="${esc(canonical)}" />
   <meta property="og:title" content="${esc(title)}" />
   <meta property="og:description" content="${esc(description)}" />
-  <meta property="og:image" content="${ORIGIN}/assets/og-image.jpg?v=3" />
+  <meta property="og:image" content="${esc(ogImage)}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${esc(title)}" />
   <meta name="twitter:description" content="${esc(description)}" />
-  <meta name="twitter:image" content="${ORIGIN}/assets/og-image.jpg?v=3" />
+  <meta name="twitter:image" content="${esc(ogImage)}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -586,6 +595,13 @@ export function renderMarketPage(market, neighbours) {
       : `Current fuel prices`;
   const description = `${priceBit} in ${theName(market)} as of ${when}. Live prices in local currency and USD, 30-day and 1-year change, and full price history.`;
 
+  /* Per-market share card, cache-busted by the price date so scrapers refetch
+     when the price moves. `market.ogCard` is set by the build only for cards it
+     actually rendered; anything else keeps the generic brand image. */
+  const ogImage = market.ogCard
+    ? `${ORIGIN}/og/${market.slug}.png?d=${market.latest.date}`
+    : `${ORIGIN}/assets/og-image.jpg?v=3`;
+
   const faq = faqEntries(market);
 
   const datasetLd = {
@@ -652,7 +668,7 @@ export function renderMarketPage(market, neighbours) {
         We publish it because it is the most recent officially available figure for ${esc(theName(market))}, but it may no longer reflect the price at the pump. This page is excluded from search results until the source updates.
       </div>`;
 
-  return `${head({ title, description, canonical, noindex: !market.indexable, extraLd: [datasetLd, faqLd, breadcrumbLd] })}
+  return `${head({ title, description, canonical, noindex: !market.indexable, extraLd: [datasetLd, faqLd, breadcrumbLd], ogImage })}
 ${siteHeader('Fuel prices')}
 
   <main class="mk-main">
