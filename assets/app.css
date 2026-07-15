@@ -4851,6 +4851,24 @@
        (tabs → model · plate → photo frame → Full Tank | Per 100km).
        No --surface fill — parent background shows through; only the border
        defines the card. Selected tab is --text (white in dark); inactive muted. */
+    /* Section title above the My Car cost card — matches the home section
+       titles (Highlights / country groups): normal SF Pro display, weight 600. */
+    .app-home-detail-mycar-heading{
+      margin: 22px 0 0;
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .app-home-detail-mycar-heading[hidden]{
+      display: none;
+    }
+    /* When the heading is present it owns the top gap; the card tucks under it. */
+    .app-home-detail-mycar-heading + .app-home-detail-mycar{
+      margin-top: 12px;
+    }
     .app-home-detail-mycar{
       margin-top: 18px;
       padding: 14px 16px 16px;
@@ -4994,16 +5012,6 @@
     }
     /* Empty photo frame — reserved for a future car photo. Keep even when
        upload is not implemented; the empty rectangle is intentional. */
-    .app-home-detail-mycar-photo{
-      display: block;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      margin: 0 0 16px;
-      border: none;
-      border-radius: 12px;
-      background: transparent;
-      box-sizing: border-box;
-    }
     .app-home-detail-car-costs{
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));

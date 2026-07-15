@@ -2506,17 +2506,6 @@ function homeDetailRenderSource(row, latestMs) {
   }
 
   const parts = [];
-  if (Number.isFinite(latestMs)) {
-    let asOf = '';
-    try {
-      asOf = new Date(latestMs).toLocaleDateString(ppxIntlLocale(), {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
-    } catch (_) {}
-    if (asOf) parts.push(document.createTextNode('As of ' + asOf));
-  }
 
   const src = HOME_MARKET_SOURCES[cid];
   const srcWrap = document.createElement('span');
@@ -2657,11 +2646,13 @@ function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row, opts) {
   const subEl = document.getElementById('app-home-detail-car-sub');
   const costsEl = document.getElementById('app-home-detail-car-costs');
   const ctaEl = document.getElementById('app-home-detail-car-cta');
+  const headingEl = document.getElementById('app-home-detail-mycar-heading');
   if (!wrap || !subEl || !costsEl) return;
   _homeDetailCarCtx = { rSel: rSel, displaySpec: displaySpec, usdInfo: usdInfo, row: row };
   const costs = buildMyCarCosts(rSel, displaySpec, usdInfo, row);
   if (!costs) {
     wrap.hidden = true;
+    if (headingEl) headingEl.hidden = true;
     const chips = document.getElementById('app-home-detail-car-chips');
     if (chips) {
       chips.hidden = true;
@@ -2687,6 +2678,7 @@ function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row, opts) {
   }
   if (ctaEl) ctaEl.hidden = true;
   wrap.hidden = false;
+  if (headingEl) headingEl.hidden = false;
   homeDetailRenderCarChips();
   /* Name the vehicle the costs belong to. With 2+ cars the chips already carry
      the names (the selected one is highlighted), so the title would just repeat

@@ -156,6 +156,7 @@
   "settings.unitsHint": "Market default shows each market the way it quotes prices — per gallon in the US, per litre everywhere else.",
   "settings.myGarage": "My Garage",
   "garage.detailPrompt": "Add your car to see what a full tank costs here",
+  "garage.estimateHeading": "Estimate my pump",
   "garage.fuelLog": "Fuel log",
   "garage.fuelLogNoCars": "Add a vehicle first, then log its fill-ups here.",
   "garage.logFill": "+ Log a fill-up",
