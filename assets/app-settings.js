@@ -1143,6 +1143,8 @@ function initAppSettingsSheet(opts) {
     });
   }
   if (vBackdrop) vBackdrop.addEventListener('click', function () { closeVehicleSheet(false); });
+  const vBack = document.getElementById('app-vsheet-back');
+  if (vBack) vBack.addEventListener('click', function () { closeVehicleSheet(false); });
   if (garageAddBtn) garageAddBtn.addEventListener('click', function () { openVehicleSheet(null); });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && vSheet && !vSheet.hidden) closeVehicleSheet(false);

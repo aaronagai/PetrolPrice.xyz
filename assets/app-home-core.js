@@ -2095,6 +2095,13 @@ function ppxCarTypeLabel(type) {
   return s === key ? id : s;
 }
 
+/** Capitalise the first letter of each word; leave existing caps (e.g. BMW, GT-R) intact. */
+function ppxTitleCaseWords(s) {
+  return String(s || '').replace(/(^|\s)([a-z])/g, function (m, sp, ch) {
+    return sp + ch.toUpperCase();
+  });
+}
+
 function ppxCarNormalize(c) {
   if (!c || typeof c !== 'object') return null;
   const tank = parseFloat(c.tank);
@@ -2103,8 +2110,8 @@ function ppxCarNormalize(c) {
   return {
     id: String(c.id || ppxCarNewId()),
     name: String(c.name || '').slice(0, PPX_CAR_NAME_MAX),
-    model: String(c.model || '').slice(0, PPX_CAR_MODEL_MAX),
-    plate: String(c.plate || '').slice(0, PPX_CAR_PLATE_MAX),
+    model: ppxTitleCaseWords(String(c.model || '').slice(0, PPX_CAR_MODEL_MAX)),
+    plate: String(c.plate || '').slice(0, PPX_CAR_PLATE_MAX).toUpperCase(),
     type: ppxCarNormalizeType(c.type),
     tank: tank,
     consumption: Number.isFinite(cons) && cons > 0 && cons <= 60 ? cons : null,

@@ -5263,6 +5263,18 @@
       gap: 12px;
       padding: 2px 20px 6px;
     }
+    /* Back chevron + title grouped on the left; Save stays on the right. */
+    .app-vsheet-head-lead{
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    /* Plate reads as a registration (all caps); model title-cases live as typed.
+       Both are also normalised in storage (ppxCarNormalize) so they stay
+       consistent on the garage and country cards. */
+    #v-plate{ text-transform: uppercase; }
+    #v-model{ text-transform: capitalize; }
     .app-vsheet-title{
       margin: 0;
       font-size: 1.25rem;

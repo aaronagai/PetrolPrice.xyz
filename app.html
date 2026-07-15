@@ -167,11 +167,11 @@
   </script>
   <link rel="preload" href="/assets/config.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/utils.min.js?v=url-1" as="script" />
-  <link rel="preload" href="/assets/app-home-core.min.js?v=mycar-1" as="script" />
+  <link rel="preload" href="/assets/app-home-core.min.js?v=garage-2" as="script" />
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=mycar-1" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=garage-2" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -618,8 +618,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=mycar-1" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=mycar-1" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=garage-2" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=garage-2" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -1458,7 +1458,10 @@
         <span class="app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
       </div>
       <div class="app-vsheet-head">
-        <h2 id="app-vsheet-title" class="app-vsheet-title" data-i18n="garage.editVehicle">Edit Vehicle</h2>
+        <div class="app-vsheet-head-lead">
+          <button type="button" class="app-settings-back app-vsheet-back" id="app-vsheet-back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
+          <h2 id="app-vsheet-title" class="app-vsheet-title" data-i18n="garage.editVehicle">Edit Vehicle</h2>
+        </div>
         <button type="button" class="app-vsheet-done" id="app-vsheet-done" data-i18n="settings.save" disabled>Save</button>
       </div>
       <div class="app-vsheet-body" id="app-vsheet-body"></div>
@@ -1683,8 +1686,8 @@
   <script defer src="assets/config.min.js?v=ps-1"></script>
   <script defer src="assets/i18n.min.js?v=mycar-1"></script>
   <script defer src="assets/utils.min.js?v=url-1"></script>
-  <script defer src="assets/app-home-core.min.js?v=mycar-1"></script>
-  <script defer src="assets/app-settings.min.js?v=fills-2"></script>
+  <script defer src="assets/app-home-core.min.js?v=garage-2"></script>
+  <script defer src="assets/app-settings.min.js?v=garage-2"></script>
   <script defer src="assets/app-nav-menu.min.js?v=fills-2"></script>
   <!-- NumberFlow (barvian) — self-contained ESM; registers the <number-flow>
        custom element on import for the detail-sheet big price. -->
