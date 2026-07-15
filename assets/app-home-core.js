@@ -2013,12 +2013,56 @@ function homeDetailRangeFiniteCount(seriesAsc, priceKey, rangeDays) {
 }
 
 /**
+ * Median days between this market's recent price observations for `priceKey` —
+ * its publish rhythm — or null when there are too few points to judge. Dedupes
+ * to one observation per day and uses only the recent tail, so old yearly
+ * seed/backfill rows don't inflate the gap for a market that now prints weekly.
+ */
+function homeDetailSeriesCadenceDays(seriesAsc, priceKey) {
+  const key = String(priceKey || '').trim();
+  if (!key || !Array.isArray(seriesAsc) || !seriesAsc.length) return null;
+  let rows;
+  try {
+    rows = typeof rowsWithinSheetPublishWindow === 'function'
+      ? rowsWithinSheetPublishWindow(seriesAsc)
+      : seriesAsc;
+  } catch (_) {
+    rows = seriesAsc;
+  }
+  const days = [];
+  const seen = Object.create(null);
+  for (let i = 0; i < rows.length; i++) {
+    const t = parseRowDateMs(rows[i] && rows[i].date);
+    if (!Number.isFinite(t) || !homeDetailHasFinitePrice(rows[i], key)) continue;
+    const d = Math.floor(t / 86400000);
+    if (seen[d]) continue;
+    seen[d] = 1;
+    days.push(d);
+  }
+  days.sort(function (a, b) { return a - b; });
+  if (days.length < 3) return null;
+  const gaps = [];
+  for (let i = 1; i < days.length; i++) {
+    const g = days[i] - days[i - 1];
+    if (g > 0) gaps.push(g);
+  }
+  if (gaps.length < 2) return null;
+  const recent = gaps.slice(-6).sort(function (a, b) { return a - b; });
+  const mid = recent.length >> 1;
+  const median = recent.length % 2 ? recent[mid] : (recent[mid - 1] + recent[mid]) / 2;
+  return median > 0 ? median : null;
+}
+
+/**
  * Timeline ranges to actually show: the structurally-allowed set (1W/1M/1Y +
- * span-gated 5Y) minus any short range with nothing to plot. The range windows
- * are nested, so empty ranges are always the shortest — this trims a clean
- * prefix and a weekly market whose latest point is weeks old opens on 1Y rather
- * than a blank 1W/1M. If every range is empty (nothing to plot at all) the full
- * structural set is kept, so a card never ends up with zero tabs.
+ * span-gated 5Y) minus (a) any short range with nothing to plot and (b) any
+ * range whose lookback is shorter than the market's own publish cadence — a 1W
+ * tab on a market that only prints monthly is a lone dot, not a chart, so a
+ * quarterly market opens straight on 1Y and Samoa (twice a year) on 1Y/5Y.
+ * The range windows are nested, so trimmed ranges are always the shortest.
+ * Fallbacks keep a card from ever ending up with zero tabs: if the cadence gate
+ * empties the set, the data-only set is kept; if that is empty too (nothing to
+ * plot at all), the full structural set is kept.
  */
 function homeDetailVisibleTimelineRanges(countryId, seriesAsc, priceKey) {
   const structural = homeDetailAllowedTimelineRanges(countryId);
@@ -2030,7 +2074,13 @@ function homeDetailVisibleTimelineRanges(countryId, seriesAsc, priceKey) {
   const withData = structural.filter(function (r) {
     return homeDetailRangeFiniteCount(series, key, homeDetailRangeLookbackDays(r)) > 0;
   });
-  return withData.length ? withData : structural;
+  if (!withData.length) return structural;
+  const cadence = homeDetailSeriesCadenceDays(series, key);
+  if (cadence == null) return withData;
+  const cadenceFit = withData.filter(function (r) {
+    return homeDetailRangeLookbackDays(r) >= cadence;
+  });
+  return cadenceFit.length ? cadenceFit : withData;
 }
 
 /* ---------------------------------------------------------------------------
@@ -2095,6 +2145,30 @@ function ppxCarTypeLabel(type) {
   const key = PPX_CAR_TYPE_I18N[id] || PPX_CAR_TYPE_I18N[PPX_CAR_TYPE_DEFAULT];
   const s = t(key);
   return s === key ? id : s;
+}
+
+/**
+ * Vehicle-type glyphs (reicon.dev, recoloured to currentColor). Keyed by the
+ * stored garage type; hatchback / other reuse the plain car. Filled 24px art.
+ */
+const PPX_CAR_TYPE_ICON_INNER = {
+  car:
+    '<path d="M10 12.75C9.58579 12.75 9.25 13.0858 9.25 13.5C9.25 13.9142 9.58579 14.25 10 14.25H14C14.4142 14.25 14.75 13.9142 14.75 13.5C14.75 13.0858 14.4142 12.75 14 12.75H10Z" fill="currentColor"/><path d="M5 13.5C5 12.9477 5.44772 12.5 6 12.5C6.55229 12.5 7.0001 12.9477 7.0001 13.5C7.0001 14.0523 6.55239 14.5 6.0001 14.5C5.44782 14.5 5 14.0523 5 13.5Z" fill="currentColor"/><path d="M18 12.5C17.4477 12.5 17 12.9477 17 13.5C17 14.0523 17.4477 14.5 18 14.5C18.5523 14.5 19.0001 14.0523 19.0001 13.5C19.0001 12.9477 18.5523 12.5 18 12.5Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M2.84256 9.10064L3.29277 7.75H2C1.58579 7.75 1.25 7.41421 1.25 7C1.25 6.58579 1.58579 6.25 2 6.25H3.79277L3.92091 5.86542C4.205 5.01133 4.41169 4.38994 4.80879 3.91509C5.15782 3.49771 5.60606 3.17464 6.11239 2.9755C6.68845 2.74894 7.34332 2.74936 8.24341 2.74993H15.7566C16.6567 2.74936 17.3116 2.74894 17.8876 2.9755C18.394 3.17464 18.8422 3.49771 19.1912 3.91509C19.5883 4.38994 19.795 5.01134 20.0791 5.86542L20.2073 6.25H22C22.4142 6.25 22.75 6.58579 22.75 7C22.75 7.41421 22.4142 7.75 22 7.75H20.7073L21.1575 9.10066C21.7011 9.38946 22.1432 9.83879 22.423 10.388C22.6085 10.752 22.6824 11.1396 22.7169 11.5611C22.75 11.967 22.75 12.4653 22.75 13.069V13.931C22.75 14.5347 22.75 15.033 22.7169 15.4389C22.6824 15.8604 22.6085 16.248 22.423 16.612C22.2536 16.9444 22.0248 17.2403 21.75 17.4861V19.75C21.75 20.5784 21.0784 21.25 20.25 21.25H18.75C17.9216 21.25 17.25 20.5784 17.25 19.75V18.25H6.75V19.75C6.75 20.5784 6.07843 21.25 5.25 21.25H3.75C2.92157 21.25 2.25 20.5784 2.25 19.75V17.4861C1.97519 17.2403 1.74638 16.9444 1.57698 16.612C1.39151 16.248 1.31759 15.8604 1.28315 15.4389C1.24998 15.033 1.24999 14.5347 1.25 13.931V13.069C1.24999 12.4653 1.24998 11.967 1.28315 11.5611C1.31759 11.1396 1.39151 10.752 1.57698 10.388C1.85684 9.83878 2.2989 9.38945 2.84256 9.10064ZM6.6614 4.37142C6.9381 4.2626 7.28233 4.24999 8.38305 4.24999H15.617C16.7177 4.24999 17.0619 4.2626 17.3386 4.37142C17.6113 4.47865 17.8526 4.65261 18.0406 4.87735C18.2313 5.10544 18.3521 5.42802 18.7002 6.47225L19.4623 8.7586C19.4244 8.75753 19.3857 8.75659 19.3464 8.75576C19.1106 8.75081 18.8505 8.75011 18.5648 8.75001L5.31858 8.75009C5.10525 8.75035 4.90685 8.75126 4.72276 8.75444C4.65939 8.75554 4.59771 8.7569 4.53771 8.75861L5.29983 6.47225C5.64791 5.42802 5.76872 5.10544 5.95946 4.87735C6.1474 4.65261 6.38876 4.47865 6.6614 4.37142ZM19.8167 16.7218C19.4792 16.7494 19.0424 16.75 18.4 16.75H5.6C4.95757 16.75 4.52085 16.7494 4.18328 16.7218C3.85447 16.695 3.68631 16.6463 3.56902 16.5865C3.28677 16.4427 3.0573 16.2132 2.91349 15.931C2.85372 15.8137 2.80503 15.6455 2.77816 15.3167C2.75058 14.9792 2.75 14.5424 2.75 13.9V13.1C2.75 12.4576 2.75058 12.0208 2.77816 11.6833C2.80503 11.3545 2.85372 11.1863 2.91349 11.069C3.0573 10.7868 3.28677 10.5573 3.56902 10.4135C3.60191 10.3967 3.63881 10.3808 3.68213 10.3661L3.68735 10.3643C3.7094 10.3569 3.73293 10.3499 3.75826 10.3431C3.83097 10.3238 3.91943 10.3071 4.03067 10.2935C4.11676 10.283 4.21648 10.2745 4.33336 10.268C4.43528 10.2624 4.5452 10.2585 4.66529 10.2558C4.92105 10.2502 5.22559 10.25 5.6 10.25H18.4C18.7429 10.25 19.0272 10.2502 19.2691 10.2545C19.3299 10.2556 19.3882 10.257 19.4442 10.2587C19.5226 10.2611 19.5966 10.2641 19.6667 10.268C19.763 10.2733 19.8476 10.2801 19.9225 10.2881C20.183 10.3162 20.327 10.3605 20.431 10.4135C20.7132 10.5573 20.9427 10.7868 21.0865 11.069C21.1463 11.1863 21.195 11.3545 21.2218 11.6833C21.2494 12.0208 21.25 12.4576 21.25 13.1V13.9C21.25 14.5424 21.2494 14.9792 21.2218 15.3167C21.195 15.6455 21.1463 15.8137 21.0865 15.931C20.9427 16.2132 20.7132 16.4427 20.431 16.5865C20.3137 16.6463 20.1455 16.695 19.8167 16.7218ZM3.75 18.246V19.75H5.25V18.25L4.55821 18.25C4.26511 18.25 3.99624 18.25 3.75 18.246ZM19.4427 18.25L18.75 18.25V19.75H20.25V18.246C20.004 18.25 19.7354 18.25 19.4427 18.25Z" fill="currentColor"/>',
+  suv:
+    '<path d="M15.51 2.82996H8.49C6 2.82996 5.45 4.06996 5.13 5.58996L4 11H20L18.87 5.58996C18.55 4.06996 18 2.82996 15.51 2.82996Z" stroke="#e4e4e7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.99 19.82C22.1 20.99 21.16 22 19.96 22H18.08C17 22 16.85 21.54 16.66 20.97L16.46 20.37C16.18 19.55 16 19 14.56 19H9.43998C7.99998 19 7.78998 19.62 7.53998 20.37L7.33998 20.97C7.14998 21.54 6.99998 22 5.91998 22H4.03998C2.83998 22 1.89998 20.99 2.00998 19.82L2.56998 13.73C2.70998 12.23 2.99998 11 5.61998 11H18.38C21 11 21.29 12.23 21.43 13.73L21.99 19.82Z" stroke="#e4e4e7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 8H3" stroke="#e4e4e7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 8H20" stroke="#e4e4e7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3V5" stroke="#e4e4e7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 5H13.5" stroke="#e4e4e7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15H9" stroke="#e4e4e7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 15H18" stroke="#e4e4e7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  van:
+    '<path fill-rule="evenodd" clip-rule="evenodd" d="M1.25 5.5C1.25 3.70508 2.70507 2.25 4.5 2.25H12.5C14.2949 2.25 15.75 3.70507 15.75 5.5V5.75H18.5341C19.4165 5.75 20.2173 6.26571 20.5825 7.06894L22.6828 11.6896C22.7271 11.7871 22.75 11.8929 22.75 12V16.5C22.75 17.7426 21.7426 18.75 20.5 18.75H19.7388C19.7462 18.8323 19.75 18.9157 19.75 19C19.75 20.5188 18.5188 21.75 17 21.75C15.4812 21.75 14.25 20.5188 14.25 19C14.25 18.9157 14.2538 18.8323 14.2612 18.75H9.73879C9.74621 18.8323 9.75 18.9157 9.75 19C9.75 20.5188 8.51878 21.75 7 21.75C5.48122 21.75 4.25 20.5188 4.25 19C4.25 18.9157 4.25379 18.8323 4.26121 18.75H3.5C2.25736 18.75 1.25 17.7426 1.25 16.5V5.5ZM4.87858 17.25C5.38298 16.6392 6.14603 16.25 7 16.25C7.85397 16.25 8.61702 16.6392 9.12142 17.25H14.25V5.5C14.25 4.5335 13.4665 3.75 12.5 3.75H4.5C3.5335 3.75 2.75 4.5335 2.75 5.5V16.5C2.75 16.9142 3.08579 17.25 3.5 17.25H4.87858ZM15.75 7.25V11.25H20.8352L19.2169 7.68965C19.0952 7.4219 18.8282 7.25 18.5341 7.25H15.75ZM21.25 12.75H15.75V16.5499C16.125 16.3581 16.5499 16.25 17 16.25C17.854 16.25 18.617 16.6392 19.1214 17.25H20.5C20.9142 17.25 21.25 16.9142 21.25 16.5V12.75ZM7 17.75C6.30964 17.75 5.75 18.3096 5.75 19C5.75 19.6904 6.30964 20.25 7 20.25C7.69036 20.25 8.25 19.6904 8.25 19C8.25 18.3096 7.69036 17.75 7 17.75ZM17 17.75C16.3096 17.75 15.75 18.3096 15.75 19C15.75 19.6904 16.3096 20.25 17 20.25C17.6904 20.25 18.25 19.6904 18.25 19C18.25 18.3096 17.6904 17.75 17 17.75Z" fill="currentColor"/>',
+  pickup:
+    '<path d="M15 2V12C15 13.1 14.1 14 13 14H2V6C2 3.79 3.79 2 6 2H15Z" stroke="#e4e4e7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 14V17C22 18.66 20.66 20 19 20H18C18 18.9 17.1 18 16 18C14.9 18 14 18.9 14 20H10C10 18.9 9.1 18 8 18C6.9 18 6 18.9 6 20H5C3.34 20 2 18.66 2 17V14H13C14.1 14 15 13.1 15 12V5H16.84C17.56 5 18.22 5.39001 18.58 6.01001L20.29 9H19C18.45 9 18 9.45 18 10V13C18 13.55 18.45 14 19 14H22Z" stroke="#e4e4e7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 22C9.10457 22 10 21.1046 10 20C10 18.8954 9.10457 18 8 18C6.89543 18 6 18.8954 6 20C6 21.1046 6.89543 22 8 22Z" stroke="#e4e4e7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 22C17.1046 22 18 21.1046 18 20C18 18.8954 17.1046 18 16 18C14.8954 18 14 18.8954 14 20C14 21.1046 14.8954 22 16 22Z" stroke="#e4e4e7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 12V14H19C18.45 14 18 13.55 18 13V10C18 9.45 18.45 9 19 9H20.29L22 12Z" stroke="#e4e4e7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  motorcycle:
+    '<path fill-rule="evenodd" clip-rule="evenodd" d="M13.8643 5.78336C13.5506 5.75093 13.1447 5.75 12.5279 5.75H12C11.5858 5.75 11.25 5.41422 11.25 5C11.25 4.58579 11.5858 4.25 12 4.25L12.5648 4.25C13.1347 4.24998 13.6187 4.24997 14.0186 4.29132C14.4444 4.33534 14.8379 4.43094 15.2097 4.66071C15.5815 4.89048 15.843 5.19971 16.0728 5.56088C16.2754 5.87933 16.4785 6.2803 16.7135 6.75L17.8682 6.75C18.1521 6.74998 18.4127 6.74996 18.6298 6.76947C18.8645 6.79055 19.1203 6.83898 19.3679 6.98039C19.6395 7.13549 19.8645 7.36052 20.0196 7.63209C20.161 7.87968 20.2095 8.13549 20.2306 8.37017C20.2501 8.58733 20.25 8.84795 20.25 9.13178V9.16072L20.2501 9.22526C20.2507 9.48503 20.2514 9.76315 20.167 10.0271C20.1106 10.2039 20.0263 10.3706 19.9175 10.521C19.755 10.7454 19.5307 10.9098 19.3212 11.0634L19.2691 11.1016L18.9916 11.3061L19.4787 12.2803C21.3237 12.5153 22.75 14.0911 22.75 16C22.75 18.0711 21.0711 19.75 19 19.75C17.1858 19.75 15.6725 18.4617 15.325 16.75H10.175C9.82755 18.4617 8.31423 19.75 6.50002 19.75C4.68264 19.75 3.16722 18.4572 2.82323 16.7411C1.98372 16.6561 1.32191 15.9823 1.25541 15.1373C1.24992 15.0675 1.24996 14.992 1.25001 14.9193L1.25002 14.9L1.25001 14.8619C1.24999 14.5269 1.24998 14.3138 1.26466 14.1273C1.44798 11.798 3.29805 9.94796 5.62733 9.76464C5.81382 9.74997 6.02687 9.74998 6.36191 9.75L6.40002 9.75L7.05201 9.75C7.95049 9.74997 8.69971 9.74995 9.29449 9.82991C9.92229 9.91432 10.4891 10.1 10.9446 10.5555C11.4 11.0109 11.5857 11.5777 11.6701 12.2055C11.7501 12.8003 11.75 13.5495 11.75 14.448L11.75 15.25H15.325C15.5973 13.9089 16.5851 12.8277 17.8727 12.4224L15.4348 7.54656C15.1589 6.99487 14.9766 6.6322 14.8073 6.36612C14.6473 6.1147 14.5326 6.00562 14.4211 5.93669C14.3096 5.86776 14.1608 5.81401 13.8643 5.78336ZM10.25 15.25V14.5C10.25 13.536 10.2484 12.8884 10.1835 12.4054C10.1214 11.9439 10.0142 11.7464 9.8839 11.6161C9.75358 11.4858 9.55609 11.3786 9.09462 11.3165C8.61159 11.2516 7.96403 11.25 7.00002 11.25H6.40002C6.01431 11.25 5.86492 11.2506 5.74502 11.26C4.1513 11.3854 2.88546 12.6513 2.76003 14.245C2.7506 14.3649 2.75002 14.5143 2.75002 14.9C2.75002 14.9485 2.75003 14.9773 2.75033 14.9991C2.76033 15.121 2.879 15.2397 3.00093 15.2497L10.25 15.25ZM4.37804 16.75C4.68692 17.6239 5.52035 18.25 6.50002 18.25C7.47968 18.25 8.31311 17.6239 8.62199 16.75H4.37804ZM16.75 16C16.75 14.7574 17.7574 13.75 19 13.75C20.2427 13.75 21.25 14.7574 21.25 16C21.25 17.2426 20.2427 18.25 19 18.25C17.7574 18.25 16.75 17.2426 16.75 16ZM18.3108 9.94453L18.3795 9.89396C18.5178 9.79207 18.5955 9.73441 18.6517 9.68765C18.6864 9.65883 18.6993 9.645 18.7026 9.64114C18.7181 9.61969 18.7301 9.59591 18.7382 9.5707C18.7362 9.57695 18.7416 9.56642 18.7454 9.50229C18.7497 9.42932 18.75 9.3325 18.75 9.16072C18.75 8.83832 18.7493 8.64622 18.7366 8.50439C18.7289 8.41867 18.7188 8.38291 18.7154 8.3731C18.6939 8.33658 18.6634 8.30612 18.6269 8.2846C18.6171 8.28121 18.5813 8.27115 18.4956 8.26345C18.3538 8.25071 18.1617 8.25 17.8393 8.25H17.4635L18.3108 9.94453Z" fill="currentColor"/>',
+};
+
+/** Full inline SVG for a vehicle type — falls back to the plain car glyph. */
+function ppxCarTypeIconSvg(type) {
+  const id = ppxCarNormalizeType(type);
+  const inner = PPX_CAR_TYPE_ICON_INNER[id] || PPX_CAR_TYPE_ICON_INNER.car;
+  return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + inner + '</svg>';
 }
 
 /** Capitalise the first letter of each word; leave existing caps (e.g. BMW, GT-R) intact. */
@@ -2574,6 +2648,15 @@ function homeDetailBuildCarRow(car, index, costs, opts) {
   row.setAttribute('data-car-id', car.id);
   row.setAttribute('aria-label', ppxCarLabel(car, index));
 
+  const lead = document.createElement('div');
+  lead.className = 'app-home-detail-car-lead';
+
+  const icon = document.createElement('span');
+  icon.className = 'app-home-detail-car-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.innerHTML = ppxCarTypeIconSvg(car && car.type);
+  lead.appendChild(icon);
+
   const meta = document.createElement('div');
   meta.className = 'app-home-detail-car-row-meta';
 
@@ -2590,7 +2673,8 @@ function homeDetailBuildCarRow(car, index, costs, opts) {
   subEl.textContent = subText;
   subEl.hidden = !subText;
   meta.appendChild(subEl);
-  row.appendChild(meta);
+  lead.appendChild(meta);
+  row.appendChild(lead);
 
   const costsEl = document.createElement('div');
   costsEl.className = 'app-home-detail-car-costs';
