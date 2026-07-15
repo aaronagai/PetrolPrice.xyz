@@ -167,11 +167,11 @@
   </script>
   <link rel="preload" href="/assets/config.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/utils.min.js?v=my-geo-1" as="script" />
-  <link rel="preload" href="/assets/app-home-core.min.js?v=swipe-07160154" as="script" />
+  <link rel="preload" href="/assets/app-home-core.min.js?v=list-07160255" as="script" />
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=swipe-07160154" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=list-07160255" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -618,8 +618,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=swipe-07160154" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=swipe-07160154" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=list-07160255" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=list-07160255" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -1361,22 +1361,11 @@
                 <div class="sub" id="app-home-detail-hi-sub">—</div>
                 <div class="app-home-detail-mycar-heading" id="app-home-detail-mycar-heading" data-i18n="garage.estimateHeading" hidden>Estimate my pump</div>
                 <div class="app-home-detail-mycar" id="app-home-detail-mycar" hidden>
-                  <div class="app-home-detail-car-carousel" id="app-home-detail-car-carousel" hidden>
-                    <div
-                      class="app-home-detail-car-track"
-                      id="app-home-detail-car-track"
-                      tabindex="0"
-                      role="region"
-                      data-i18n-attr="aria-label:aria.chooseCar"
-                      aria-label="Choose car"
-                    ></div>
-                    <div class="app-home-detail-car-dots" id="app-home-detail-car-dots" hidden role="tablist" aria-label="Choose car" data-i18n-attr="aria-label:aria.chooseCar"></div>
-                  </div>
-                  <div class="app-home-detail-car-static" id="app-home-detail-car-static">
-                    <div class="app-home-detail-car-name" id="app-home-detail-car-name" hidden></div>
-                    <div class="app-home-detail-car-sub" id="app-home-detail-car-sub" hidden></div>
-                    <div class="app-home-detail-car-costs" id="app-home-detail-car-costs"></div>
-                  </div>
+                  <div
+                    class="app-home-detail-car-list"
+                    id="app-home-detail-car-list"
+                    role="list"
+                  ></div>
                 </div>
                 <button
                   type="button"
@@ -1671,7 +1660,7 @@
   <script defer src="assets/config.min.js?v=ps-1"></script>
   <script defer src="assets/i18n.min.js?v=swipe-07160154"></script>
   <script defer src="assets/utils.min.js?v=my-geo-1"></script>
-  <script defer src="assets/app-home-core.min.js?v=swipe-07160154"></script>
+  <script defer src="assets/app-home-core.min.js?v=list-07160255"></script>
   <script defer src="assets/app-settings.min.js?v=swipe-07160154"></script>
   <script defer src="assets/app-nav-menu.min.js?v=fills-2"></script>
   <!-- NumberFlow (barvian) — self-contained ESM; registers the <number-flow>
