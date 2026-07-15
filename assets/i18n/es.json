@@ -170,5 +170,7 @@
   "garage.done": "Listo",
   "garage.active": "Activo",
   "garage.empty": "Aún no hay vehículos. Añade uno para ver cuánto cuesta llenar el depósito en cada mercado.",
-  "garage.nVehicles": "{n} vehículos"
+  "garage.nVehicles": "{n} vehículos",
+  "nav.fuelLogSub": "Registra cargas y gasto",
+  "garage.fillEmpty": "Aún no hay cargas. Registra una para seguir el gasto."
 }

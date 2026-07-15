@@ -170,5 +170,7 @@
   "garage.done": "تم",
   "garage.active": "نشطة",
   "garage.empty": "لا توجد مركبات بعد. أضف واحدة لمعرفة تكلفة خزان كامل في كل سوق.",
-  "garage.nVehicles": "{n} مركبات"
+  "garage.nVehicles": "{n} مركبات",
+  "nav.fuelLogSub": "تتبع التعبئة والإنفاق",
+  "garage.fillEmpty": "لا تعبئة بعد. سجّل واحدة لتتبع الإنفاق."
 }

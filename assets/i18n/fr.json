@@ -170,5 +170,7 @@
   "garage.done": "OK",
   "garage.active": "Actif",
   "garage.empty": "Aucun véhicule pour l’instant. Ajoutez-en un pour voir le prix d’un plein sur chaque marché.",
-  "garage.nVehicles": "{n} véhicules"
+  "garage.nVehicles": "{n} véhicules",
+  "nav.fuelLogSub": "Suivre pleins et dépenses",
+  "garage.fillEmpty": "Aucun plein pour l’instant. Enregistrez-en un pour suivre vos dépenses."
 }

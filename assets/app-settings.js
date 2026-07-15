@@ -789,7 +789,7 @@ function initAppSettingsSheet(opts) {
     }
 
     const fDate = field(T('garage.fillDate') === 'garage.fillDate' ? 'Date' : T('garage.fillDate'), 'vlog-date', 'date');
-    const fOdo = field(T('garage.fillOdometer') === 'garage.fillOdometer' ? 'Odometer' : T('garage.fillOdometer'), 'vlog-odo', 'text', 'for L/100km');
+    const fOdo = field(T('garage.fillOdometer') === 'garage.fillOdometer' ? 'Odometer' : T('garage.fillOdometer'), 'vlog-odo', 'text');
     const fLitres = field(T('garage.fillLitres') === 'garage.fillLitres' ? 'Litres' : T('garage.fillLitres'), 'vlog-litres', 'text');
     const fPrice = field(T('garage.fillPrice') === 'garage.fillPrice' ? 'Price / litre' : T('garage.fillPrice'), 'vlog-price', 'text');
     const fStation = field(T('garage.fillStation') === 'garage.fillStation' ? 'Station (optional)' : T('garage.fillStation'), 'vlog-station', 'text');
@@ -819,7 +819,6 @@ function initAppSettingsSheet(opts) {
       // Summary.
       const parts = [];
       if (stats.monthSpend != null) parts.push(T('garage.thisMonth') === 'garage.thisMonth' ? 'This month ' + fmtNum(stats.monthSpend, 0) : fmtNum(stats.monthSpend, 0));
-      if (stats.avgL100 != null) parts.push(fmtNum(stats.avgL100, 1) + ' L/100km avg');
       summary.textContent = parts.join(' · ');
       summary.hidden = !parts.length;
 
@@ -829,7 +828,7 @@ function initAppSettingsSheet(opts) {
         const empty = document.createElement('p');
         empty.className = 'app-vlog-empty';
         empty.textContent = T('garage.fillEmpty') === 'garage.fillEmpty'
-          ? 'No fills yet. Log one to track spend and real consumption.'
+          ? 'No fills yet. Log one to track spend.'
           : T('garage.fillEmpty');
         list.appendChild(empty);
       } else {
@@ -845,7 +844,6 @@ function initAppSettingsSheet(opts) {
           meta.className = 'app-vlog-row-meta';
           const bits = [fmtNum(f.litres, 1) + ' L'];
           if (f.total != null) bits.push(fmtNum(f.total, 2));
-          if (Number.isFinite(f.l100)) bits.push(fmtNum(f.l100, 1) + ' L/100km');
           meta.textContent = bits.join(' · ');
           left.appendChild(d);
           left.appendChild(meta);
