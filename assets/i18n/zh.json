@@ -136,7 +136,7 @@
   "settings.tankSize": "油箱容量（升）",
   "settings.fuelUse": "油耗（升/100公里）— 可选",
   "settings.myCarHint": "保存多辆车，在任意市场中选择一辆，即可查看加满一箱油和行驶100公里的花费。仅保存在本设备上。",
-  "detail.fullTank": "加满一箱（{n} 升）",
+  "detail.fullTank": "加满一箱（{n}{unit}）",
   "detail.fullTankShort": "加满一箱",
   "detail.per100km": "每 100 公里",
   "settings.myCars": "我的车",

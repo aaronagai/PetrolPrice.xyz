@@ -136,7 +136,7 @@
   "settings.tankSize": "Бак (литры)",
   "settings.fuelUse": "Расход (л/100 км) — необязательно",
   "settings.myCarHint": "Сохраните несколько машин и выберите одну на любом рынке, чтобы увидеть стоимость полного бака и 100 км. Хранится только на этом устройстве.",
-  "detail.fullTank": "Полный бак ({n} л)",
+  "detail.fullTank": "Полный бак ({n}{unit})",
   "detail.fullTankShort": "Полный бак",
   "detail.per100km": "На 100 км",
   "settings.myCars": "Мои машины",

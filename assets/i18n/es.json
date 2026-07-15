@@ -136,7 +136,7 @@
   "settings.tankSize": "Depósito (litros)",
   "settings.fuelUse": "Consumo (L/100 km) — opcional",
   "settings.myCarHint": "Guarda varios coches y elige uno en cualquier mercado para ver cuánto cuestan un depósito lleno y 100 km. Se guarda solo en este dispositivo.",
-  "detail.fullTank": "Depósito lleno ({n} L)",
+  "detail.fullTank": "Depósito lleno ({n}{unit})",
   "detail.fullTankShort": "Depósito lleno",
   "detail.per100km": "Por 100 km",
   "settings.myCars": "Mis coches",

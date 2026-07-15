@@ -139,7 +139,7 @@
   "settings.tankSize": "Tank size (litres)",
   "settings.fuelUse": "Fuel use (L/100 km) — optional",
   "settings.myCarHint": "Save a few cars and pick one on any market to see what a full tank and 100 km cost. Stored only on this device.",
-  "detail.fullTank": "Full tank ({n} L)",
+  "detail.fullTank": "Full Tank ({n}{unit})",
   "detail.fullTankShort": "Full Tank",
   "detail.per100km": "Per 100 km",
   "settings.myCars": "My cars",

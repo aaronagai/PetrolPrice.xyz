@@ -136,7 +136,7 @@
   "settings.tankSize": "سعة الخزان (لتر)",
   "settings.fuelUse": "الاستهلاك (لتر/100 كم) — اختياري",
   "settings.myCarHint": "احفظ عدة سيارات واختر واحدة في أي سوق لمعرفة تكلفة الخزان الكامل و100 كم. يُحفظ على هذا الجهاز فقط.",
-  "detail.fullTank": "خزان كامل ({n} لتر)",
+  "detail.fullTank": "خزان كامل ({n}{unit})",
   "detail.fullTankShort": "خزان كامل",
   "detail.per100km": "لكل 100 كم",
   "settings.myCars": "سياراتي",

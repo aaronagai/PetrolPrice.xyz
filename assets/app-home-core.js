@@ -2450,6 +2450,33 @@ function homeCarFmtMoney(x, usdInfo, displaySpec) {
 }
 
 /**
+ * Tank capacity for the Full Tank label. Storage is always litres; display
+ * follows the same L/gal preference as prices for this market.
+ * Returns { n, unit } e.g. { n: '50', unit: 'L' } or { n: '13.2', unit: 'gal' }.
+ */
+function homeCarFmtTankVolume(litres, countryId) {
+  const L = parseFloat(litres);
+  if (!Number.isFinite(L) || L <= 0) return { n: '', unit: 'L' };
+  const useGal =
+    typeof ppxCountryUsesUsdPerGallon === 'function' &&
+    ppxCountryUsesUsdPerGallon(countryId);
+  let n = L;
+  let unit = 'L';
+  if (useGal) {
+    const gal =
+      typeof ppxUsGallonLiters === 'function' ? ppxUsGallonLiters() : 3.785411784;
+    n = L / (gal > 0 ? gal : 3.785411784);
+    unit = 'gal';
+  }
+  const rounded = Math.round(n * 10) / 10;
+  const text =
+    Math.abs(rounded - Math.round(rounded)) < 1e-9
+      ? String(Math.round(rounded))
+      : rounded.toFixed(1);
+  return { n: text, unit: unit };
+}
+
+/**
  * Cost metrics for the country-card My Car block.
  * Returns { car, fullTank, per100km } or null when the section should hide.
  */
@@ -2461,11 +2488,12 @@ function buildMyCarCosts(rSel, displaySpec, usdInfo, row) {
     if (!key) return null;
     const perL = homeCarPerLitrePrice(rSel[key], row.countryId, displaySpec, usdInfo);
     if (perL == null || !Number.isFinite(perL) || perL <= 0) return null;
-    const t = typeof window.ppxT === 'function' ? window.ppxT : function (k) { return k; };
+    const t = typeof window.ppxT === 'function' ? window.ppxT : function (k, v) { return k; };
+    const tankVol = homeCarFmtTankVolume(car.tank, row.countryId);
     const out = {
       car: car,
       fullTank: {
-        label: t('detail.fullTankShort'),
+        label: t('detail.fullTank', { n: tankVol.n, unit: tankVol.unit }),
         value: homeCarFmtMoney(perL * car.tank, usdInfo, displaySpec),
       },
       per100km: null,
