@@ -110,6 +110,7 @@ function buildSitemap(published) {
   const staticPages = [
     { loc: `${ORIGIN}/`, priority: null },
     { loc: `${ORIGIN}/fuel-prices`, priority: null },
+    { loc: `${ORIGIN}/tools/fuel-surcharge`, priority: null },
     { loc: `${ORIGIN}/about`, priority: null },
     { loc: `${ORIGIN}/faq`, priority: null },
     { loc: `${ORIGIN}/api`, priority: null },
@@ -225,6 +226,32 @@ async function main() {
   }
   fs.writeFileSync(path.join(OUT_DIR, 'index.html'), renderIndex(byRegion, published.length, indexable.length));
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), buildSitemap(published));
+
+  /* Diesel index for the public surcharge calculator (/tools/fuel-surcharge).
+     Built from the fully-resolved bundle so it's complete and stable, unlike the
+     live-aggregating /api/v1/prices which drops markets under load. Daily-fresh,
+     tiny, CDN-cached — same reliability story as the market pages. */
+  {
+    const dieselMarkets = published
+      .map((m) => {
+        const d = m.latest && m.latest.prices ? m.latest.prices.diesel : null;
+        if (d == null || !Number.isFinite(+d)) return null;
+        return {
+          code: m.iso2,
+          name: m.name,
+          currency: m.currency,
+          diesel: +(+d).toFixed(4),
+          asOf: m.latest.date,
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    fs.writeFileSync(
+      path.join(ROOT, 'assets', 'fuel-surcharge-data.json'),
+      JSON.stringify({ updated_at: bundle.updated_at || null, markets: dieselMarkets }),
+    );
+    console.log(`  wrote assets/fuel-surcharge-data.json (${dieselMarkets.length} diesel markets)`);
+  }
 
   console.log(`\n  wrote ${published.length} market pages → fuel-prices/`);
   console.log(`  wrote ${Object.keys(byRegion).length} region hubs`);

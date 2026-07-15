@@ -30,3 +30,4 @@ refresh-log.txt
 
 # Generated per-market OG cards (built on deploy, served from outputDirectory)
 /og/
+/assets/fuel-surcharge-data.json

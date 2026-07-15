@@ -22,6 +22,7 @@ const JS_PAIRS = [
   ['posthog.js', 'posthog.min.js'],
   ['i18n.js', 'i18n.min.js'],
   ['a2hs.js', 'a2hs.min.js'],
+  ['fuel-surcharge.js', 'fuel-surcharge.min.js'],
 ];
 
 const CSS_PAIRS = [

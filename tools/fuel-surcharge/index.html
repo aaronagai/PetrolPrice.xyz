@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#131314" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/apple-touch-icon-mono.png';
+        });
+      } catch (_) {}
+    })();
+  </script>
+  <title>Fuel surcharge calculator — live diesel index | PetrolPrice.xyz</title>
+  <meta name="description" content="Free fuel surcharge calculator for freight and haulage contracts. Enter your baseline, pick a country, and get the diesel surcharge from live prices — peg-table or straight pass-through." />
+  <link rel="canonical" href="https://petrolprice.xyz/tools/fuel-surcharge" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://petrolprice.xyz/tools/fuel-surcharge" />
+  <meta property="og:title" content="Fuel surcharge calculator — live diesel index" />
+  <meta property="og:description" content="Work out the diesel fuel surcharge on a freight contract from live prices. Peg-table or pass-through, any of 196 markets." />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.jpg?v=3" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Fuel surcharge calculator — live diesel index" />
+  <meta name="twitter:description" content="Work out the diesel fuel surcharge on a freight contract from live prices." />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.jpg?v=3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
+  </noscript>
+  <link rel="stylesheet" href="../../assets/shared.css?v=5" />
+  <link rel="stylesheet" href="../../assets/careers.css?v=4" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Fuel surcharge calculator",
+    "url": "https://petrolprice.xyz/tools/fuel-surcharge",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Calculate the diesel fuel surcharge on a freight or haulage contract from live prices, using a peg table or straight pass-through model.",
+    "provider": { "@type": "Organization", "name": "petrolprice.xyz", "url": "https://petrolprice.xyz" }
+  }
+  </script>
+  <style>
+    /* Calculator UI — chrome (header/footer/wordmark) comes from shared.css;
+       tokens (--text, --text-muted, --border, --bg) from careers.css. */
+    .fsc-accent { --fsc-orange: #ff6a00; --fsc-good: #15803d; --fsc-bad: #b91c1c; }
+    @media (prefers-color-scheme: dark) {
+      .fsc-accent { --fsc-good: #4ade80; --fsc-bad: #f87171; }
+    }
+    .fsc-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin: 0 0 28px;
+      background: color-mix(in srgb, var(--text) 2%, transparent);
+    }
+    .fsc-row { display: flex; flex-wrap: wrap; gap: 18px 24px; }
+    .fsc-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .fsc-field--grow { flex: 1 1 160px; }
+    .fsc-label {
+      font-family: var(--font); font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-muted);
+    }
+    .fsc-input, .fsc-select {
+      font: inherit; font-size: 1rem; color: var(--text);
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 12px; width: 100%; box-sizing: border-box; min-height: 44px;
+      -webkit-appearance: none; appearance: none;
+    }
+    .fsc-input:focus, .fsc-select:focus { outline: 2px solid var(--fsc-orange); outline-offset: 1px; }
+    .fsc-select { background-image: none; }
+    .fsc-current {
+      font-family: var(--font-mono); font-size: 1rem; color: var(--text);
+      display: flex; align-items: baseline; gap: 8px; padding-top: 4px;
+    }
+    .fsc-current small { font-family: var(--font); color: var(--text-muted); font-size: 0.75rem; }
+    .fsc-current-delta { font-family: var(--font); font-weight: 600; font-size: 0.82rem; }
+    .fsc-up { color: var(--fsc-bad); }
+    .fsc-down { color: var(--fsc-good); }
+    .fsc-models { display: inline-flex; gap: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .fsc-model-btn {
+      font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--text-muted);
+      background: transparent; border: 0; padding: 10px 16px; min-height: 44px; cursor: pointer;
+    }
+    .fsc-model-btn[aria-pressed="true"] { background: var(--fsc-orange); color: #fff; }
+    .fsc-peg-params { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text-muted); font-size: 0.85rem; }
+    .fsc-peg-params .fsc-input { width: 96px; min-height: 40px; }
+    .fsc-peg-params[hidden] { display: none; }
+    .fsc-result {
+      margin-top: 22px; border-top: 1px solid var(--border); padding-top: 22px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .fsc-result-value {
+      font-family: var(--font-wordmark); font-weight: 600; letter-spacing: -0.02em;
+      font-size: clamp(2.4rem, 8vw, 3.4rem); line-height: 1; color: var(--text);
+    }
+    .fsc-result-value .fsc-unit { font-size: 0.42em; color: var(--text-muted); font-weight: 600; }
+    .fsc-result-note { font-family: var(--font); color: var(--text-muted); font-size: 0.85rem; }
+    .fsc-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .fsc-btn {
+      font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: transparent; color: var(--text);
+      border-radius: 999px; padding: 9px 16px; min-height: 40px;
+      display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+    }
+    .fsc-btn--primary { background: var(--fsc-orange); border-color: var(--fsc-orange); color: #fff; }
+    .fsc-copied { color: var(--fsc-good); font-size: 0.8rem; font-weight: 600; align-self: center; }
+    .fsc-copied[hidden] { display: none; }
+    .fsc-cta {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; border: 1px solid var(--border); border-radius: 16px; padding: 18px 22px; margin: 4px 0 40px;
+    }
+    .fsc-cta-text { font-family: var(--font); }
+    .fsc-cta-text strong { color: var(--text); font-weight: 600; }
+    .fsc-cta-text span { display: block; color: var(--text-muted); font-size: 0.85rem; margin-top: 2px; }
+    .fsc-how { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+    .fsc-how h3 { font-family: var(--font); font-size: 0.95rem; font-weight: 600; margin: 0 0 6px; color: var(--text); }
+    .fsc-how p { font-family: var(--font); font-size: 0.85rem; color: var(--text-muted); margin: 0; line-height: 1.55; }
+  </style>
+</head>
+<body class="fsc-accent">
+  <header>
+    <div class="logo-block">
+      <div class="logo-block-lockup-row">
+        <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
+          <img src="../../assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <span>petrolprice.xyz</span>
+        </a>
+        <span class="header-context-sep" aria-hidden="true">|</span>
+        <span class="header-context-label" aria-current="page">Fuel surcharge</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="careers-main">
+    <h1 class="careers-title">Fuel surcharge calculator</h1>
+    <p class="careers-page-lede">
+      Freight and haulage contracts peg a surcharge to the price of diesel. Enter your
+      contract baseline, pick a market, and get the surcharge from today's live price —
+      no login, no spreadsheet.
+    </p>
+
+    <div class="fsc-card" id="fsc-card">
+      <div class="fsc-row">
+        <div class="fsc-field fsc-field--grow">
+          <label class="fsc-label" for="fsc-country">Market</label>
+          <select class="fsc-select" id="fsc-country" aria-label="Market"></select>
+        </div>
+        <div class="fsc-field fsc-field--grow">
+          <label class="fsc-label" for="fsc-baseline">Baseline diesel (per litre)</label>
+          <input class="fsc-input" id="fsc-baseline" type="text" inputmode="decimal" autocomplete="off" aria-describedby="fsc-current" />
+        </div>
+        <div class="fsc-field fsc-field--grow">
+          <span class="fsc-label">Current diesel (live)</span>
+          <div class="fsc-current" id="fsc-current">
+            <span id="fsc-current-price">—</span>
+            <span class="fsc-current-delta" id="fsc-current-delta"></span>
+          </div>
+          <small id="fsc-current-asof" style="font-family:var(--font);color:var(--text-muted);font-size:0.72rem"></small>
+        </div>
+      </div>
+
+      <div class="fsc-row" style="margin-top:18px;align-items:flex-end">
+        <div class="fsc-field">
+          <span class="fsc-label">Model</span>
+          <div class="fsc-models" role="group" aria-label="Surcharge model">
+            <button type="button" class="fsc-model-btn" id="fsc-model-peg" aria-pressed="true">Peg table</button>
+            <button type="button" class="fsc-model-btn" id="fsc-model-pass" aria-pressed="false">Pass-through</button>
+          </div>
+        </div>
+        <div class="fsc-field fsc-field--grow">
+          <span class="fsc-label" id="fsc-peg-label">Peg</span>
+          <div class="fsc-peg-params" id="fsc-peg-params">
+            every
+            <input class="fsc-input" id="fsc-step" type="text" inputmode="decimal" autocomplete="off" aria-label="Price step" />
+            over baseline &rarr; add
+            <input class="fsc-input" id="fsc-pct" type="text" inputmode="decimal" autocomplete="off" aria-label="Percent per step" />%
+          </div>
+        </div>
+      </div>
+
+      <div class="fsc-result" aria-live="polite">
+        <span class="fsc-label">Surcharge this period</span>
+        <div class="fsc-result-value" id="fsc-result-value">—</div>
+        <div class="fsc-result-note" id="fsc-result-note"></div>
+      </div>
+
+      <div class="fsc-actions">
+        <button type="button" class="fsc-btn" id="fsc-share">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>
+          Copy shareable link
+        </button>
+        <span class="fsc-copied" id="fsc-copied" hidden>Link copied</span>
+      </div>
+    </div>
+
+    <div class="fsc-cta">
+      <div class="fsc-cta-text">
+        <strong>Running more than one vehicle?</strong>
+        <span>Track fuel spend and surcharge across every vehicle, automatically.</span>
+      </div>
+      <a class="fsc-btn fsc-btn--primary" href="https://app.petrolprice.xyz/">
+        Open the dashboard
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+
+    <hr class="careers-rule" aria-hidden="true" />
+
+    <h2 class="careers-section-title">How a fuel surcharge works</h2>
+    <div class="fsc-how">
+      <div>
+        <h3>Peg table (indexed)</h3>
+        <p>The classic freight model. You agree a baseline diesel price. For every fixed step the current price rises above it, the surcharge on the linehaul goes up by a set percentage — so the carrier is covered when fuel climbs, and the rate falls back when it eases.</p>
+      </div>
+      <div>
+        <h3>Straight pass-through</h3>
+        <p>Simpler: the surcharge is just the difference between today's diesel and your baseline, per litre burned. Multiply by the fuel a job uses and you have the extra to invoice. Common in Europe and Asia.</p>
+      </div>
+      <div>
+        <h3>Where the price comes from</h3>
+        <p>The current diesel figure is our live price for the market you pick, in its own currency, per litre — the same feed behind our <a href="/fuel-prices">196 country pages</a> and <a href="/api">free API</a>. Set your own baseline to match your contract.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-row footer-row-top">
+      <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+      <nav class="footer-nav-primary" aria-label="Footer">
+        <a href="/fuel-prices">Fuel prices</a>
+        <a href="/about">About</a>
+        <a href="/faq">FAQ</a>
+        <a href="/api">API</a>
+      </nav>
+    </div>
+    <div class="footer-divider" aria-hidden="true"></div>
+    <div class="footer-row footer-row-bottom">
+      <div class="footer-legal">
+        <span class="footer-copyright">© 2026 petrolprice.xyz. <br class="footer-copyright-break" aria-hidden="true">All rights reserved.</span>
+        <span class="footer-legal-sep" aria-hidden="true">·</span>
+        <a href="/privacy">Privacy Policy</a>
+        <span class="footer-legal-sep" aria-hidden="true">·</span>
+        <a href="/terms">Terms of Service</a>
+      </div>
+      <div class="footer-contact">
+        <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="/assets/fuel-surcharge.min.js?v=1"></script>
+</body>
+</html>
