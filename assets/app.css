@@ -4856,7 +4856,8 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin: 2px 0 12px;
+      /* 12px top: clear air under Overview “Updated · Next update” (DESIGN section gap). */
+      margin: 12px 0 12px;
     }
     .app-home-detail-grade-chips[hidden]{ display: none; }
     .app-home-detail-grade-chip{
