@@ -1972,14 +1972,63 @@ function homeDetailSetTimelineRange(range, countryId) {
   _homeDetailTimelineRange = ok.has(r) ? r : HOME_DETAIL_DEFAULT_TIMELINE_RANGE;
 }
 
-function homeDetailLookbackDays() {
-  switch (_homeDetailTimelineRange) {
+/** Lookback (days) for an explicit timeline range token. */
+function homeDetailRangeLookbackDays(range) {
+  switch (range) {
     case '1w': return 7;
     case '1m': return 30;
     case '1y': return 365;
     case '5y': return 1825; // 5 * 365
     default: return 365;
   }
+}
+
+function homeDetailLookbackDays() {
+  return homeDetailRangeLookbackDays(_homeDetailTimelineRange);
+}
+
+/**
+ * Finite plottable points for `priceKey` inside a range's window — mirrors the
+ * exact slice the chart draws (rowsForPriceChart), so a count of 0 here means
+ * the chart would show its "No price history for this period" empty state for
+ * that range.
+ */
+function homeDetailRangeFiniteCount(seriesAsc, priceKey, rangeDays) {
+  if (!priceKey || !Array.isArray(seriesAsc) || !seriesAsc.length) return 0;
+  let rows;
+  try {
+    rows = rangeDays == null
+      ? (typeof rowsWithinSheetPublishWindow === 'function' ? rowsWithinSheetPublishWindow(seriesAsc) : seriesAsc)
+      : (typeof rowsForPriceChart === 'function' ? rowsForPriceChart(seriesAsc, rangeDays) : seriesAsc);
+  } catch (_) {
+    rows = seriesAsc;
+  }
+  let n = 0;
+  for (let i = 0; i < rows.length; i++) {
+    if (homeDetailHasFinitePrice(rows[i], priceKey)) n++;
+  }
+  return n;
+}
+
+/**
+ * Timeline ranges to actually show: the structurally-allowed set (1W/1M/1Y +
+ * span-gated 5Y) minus any short range with nothing to plot. The range windows
+ * are nested, so empty ranges are always the shortest — this trims a clean
+ * prefix and a weekly market whose latest point is weeks old opens on 1Y rather
+ * than a blank 1W/1M. If every range is empty (nothing to plot at all) the full
+ * structural set is kept, so a card never ends up with zero tabs.
+ */
+function homeDetailVisibleTimelineRanges(countryId, seriesAsc, priceKey) {
+  const structural = homeDetailAllowedTimelineRanges(countryId);
+  const series = seriesAsc || _homeDetailActiveSeriesAsc;
+  const key = priceKey != null
+    ? priceKey
+    : (_homeDetailActiveRow ? homeDetailResolveSelectedKey(_homeDetailActiveRow) : null);
+  if (!key || !Array.isArray(series) || !series.length) return structural;
+  const withData = structural.filter(function (r) {
+    return homeDetailRangeFiniteCount(series, key, homeDetailRangeLookbackDays(r)) > 0;
+  });
+  return withData.length ? withData : structural;
 }
 
 /* ---------------------------------------------------------------------------
@@ -2923,10 +2972,13 @@ function homeDetailSyncTimelineTabsUi() {
     _homeDetailActiveRow && _homeDetailActiveRow.countryId != null
       ? +_homeDetailActiveRow.countryId
       : null;
-  const allowed = new Set(homeDetailAllowedTimelineRanges(cid));
-  // Stay on a visible range if 5Y was active then user opens a non-MY card.
+  const visList = homeDetailVisibleTimelineRanges(cid);
+  const allowed = new Set(visList);
+  // Keep the active range valid: a hidden 5Y (non-MY card) or an empty short
+  // range (weekly market / stale grade) falls back to the shortest range that
+  // still has data to plot.
   if (!allowed.has(_homeDetailTimelineRange)) {
-    _homeDetailTimelineRange = HOME_DETAIL_DEFAULT_TIMELINE_RANGE;
+    _homeDetailTimelineRange = visList.length ? visList[0] : HOME_DETAIL_DEFAULT_TIMELINE_RANGE;
   }
   tabs.forEach(function (btn) {
     const range = String(btn.getAttribute('data-range') || '').toLowerCase();
@@ -5597,6 +5649,16 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
   /* Overview subtitle (last/next update) is painted after forecastPt below. */
   if (subEl) subEl.textContent = '—';
   const selectedKey = homeDetailResolveSelectedKey(row);
+  // If the current range has nothing to plot for this fuel (e.g. a weekly SG
+  // grade whose latest point predates the 1W/1M window), open on the shortest
+  // range that does — the chart never mounts on an empty window, and the tab
+  // for that empty range is dropped by homeDetailSyncTimelineTabsUi.
+  {
+    const _visRanges = homeDetailVisibleTimelineRanges(row && row.countryId, seriesAsc, selectedKey);
+    if (_visRanges.length && _visRanges.indexOf(_homeDetailTimelineRange) === -1) {
+      _homeDetailTimelineRange = _visRanges[0];
+    }
+  }
   const displaySpec = homeDetailResolveFuelSpec(row, spec, selectedKey);
   const selectedChartKey = selectedKey ? (spec.chartKeys || []).find(function (k) { return k.key === selectedKey; }) : null;
   const parts = homeRowDisplayParts(row);
