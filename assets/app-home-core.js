@@ -3993,11 +3993,42 @@ function homeDetailPeerRows(row, priceKey, displaySpec) {
   return peers;
 }
 
-/** Grade chips (the fuel switcher, since the list is now providers). Hidden with <2 grades. */
-function homeDetailRenderGradeChips(row, spec, activeKey) {
+/**
+ * Stable grade chip set for peer-compare mode: union of grades priced by any
+ * sub-market in this country (not only the currently selected provider/region).
+ * Order follows the country highlight-spec candidate list so chips don't jump
+ * when hopping peers.
+ */
+function homeDetailMarketGradeUniverse(row) {
+  if (!row || !_homeDataCache) return [];
+  const caches = _homeDataCache.caches;
+  const list = _homeDataCache.list || [];
+  const cid = +row.countryId;
+  const candidates = homeDetailHighlightSpec(row, null);
+  const fuels = candidates && Array.isArray(candidates.fuels) ? candidates.fuels : [];
+  if (!fuels.length) return [];
+  return fuels.filter(function (f) {
+    if (!f || !f.key) return false;
+    for (let i = 0; i < list.length; i++) {
+      const r = list[i];
+      if (+r.countryId !== cid) continue;
+      const series = caches ? homeFilterSeries(r, caches) : [];
+      if (homeDetailLatestFinite(series, f.key) != null) return true;
+    }
+    return false;
+  });
+}
+
+/** Grade chips (the fuel switcher, since the list is now providers). Hidden with <2 grades.
+ *  `fuelsOrSpec` may be a fuels array (market universe) or a highlight spec with `.fuels`. */
+function homeDetailRenderGradeChips(row, fuelsOrSpec, activeKey) {
   const el = document.getElementById('app-home-detail-grade-chips');
   if (!el) return;
-  const fuels = spec && Array.isArray(spec.fuels) ? spec.fuels.filter(function (f) { return f && f.key; }) : [];
+  const fuels = Array.isArray(fuelsOrSpec)
+    ? fuelsOrSpec.filter(function (f) { return f && f.key; })
+    : (fuelsOrSpec && Array.isArray(fuelsOrSpec.fuels)
+      ? fuelsOrSpec.fuels.filter(function (f) { return f && f.key; })
+      : []);
   if (!row || fuels.length < 2) {
     el.hidden = true;
     el.textContent = '';
@@ -6053,10 +6084,26 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     ? homeDetailPeerRows(row, activeChartKey, displaySpec)
     : [];
   if (peers.length > 1) {
+    /* Selected grade missing on this provider (e.g. Caltex + Premium) — remount
+       onto the cheapest peer that prices it so chart/header stay coherent. */
+    const hasLocal =
+      seriesAsc && activeChartKey
+        ? homeDetailLatestFinite(seriesAsc, activeChartKey) != null
+        : false;
+    if (!hasLocal && peers[0] && peers[0].row) {
+      const curTag = String(homeRowRegionTag(row) || '').trim();
+      const peerTag = String(homeRowRegionTag(peers[0].row) || '').trim();
+      if (peerTag !== curTag) {
+        homeOpenDetailSheet({ row: peers[0].row, priceKey: activeChartKey });
+        return;
+      }
+    }
     _homeDetailPeers = peers;
     _homeDetailPeersExpanded = false;
     homeDetailSetOverviewKicker(homeDetailPeerKickerText(displaySpec, row));
-    homeDetailRenderGradeChips(row, spec, activeChartKey);
+    /* Stable chip set = union across peers, not this provider's subset. */
+    const gradeUniverse = homeDetailMarketGradeUniverse(row);
+    homeDetailRenderGradeChips(row, gradeUniverse.length ? gradeUniverse : spec, activeChartKey);
     homeDetailRenderPeerRows(peers, false, subsidizedNote);
   } else {
     _homeDetailPeers = null;
@@ -6474,7 +6521,8 @@ function wireAppHomeDetailSheet() {
       activateHiTarget(ev.target);
     });
   }
-  // Grade chips (peer mode's fuel switcher): keep the sub-market, swap the grade.
+  // Grade chips (peer mode's fuel switcher): swap the grade; if the current
+  // sub-market lacks it, jump to the cheapest peer that prices that grade.
   const gradeChips = document.getElementById('app-home-detail-grade-chips');
   if (gradeChips) {
     gradeChips.addEventListener('click', function (ev) {
@@ -6484,9 +6532,19 @@ function wireAppHomeDetailSheet() {
       ev.stopPropagation();
       const key = chip.getAttribute('data-grade-key');
       if (!key || _homeDetailSelectedPriceKey === key) return;
-      _homeDetailSelectedPriceKey = key;
-      if (_homeDetailActiveRow && _homeDetailActiveSeriesAsc) {
-        homeDetailPaintFromSeries(_homeDetailActiveRow, _homeDetailActiveSeriesAsc, ++_homeDetailRenderEpoch);
+      const row = _homeDetailActiveRow;
+      const series = _homeDetailActiveSeriesAsc;
+      const hasLocal = row && series && homeDetailLatestFinite(series, key) != null;
+      if (hasLocal) {
+        _homeDetailSelectedPriceKey = key;
+        homeDetailPaintFromSeries(row, series, ++_homeDetailRenderEpoch);
+        return;
+      }
+      if (!row) return;
+      const fuelSpec = homeDetailResolveFuelSpec(row, homeDetailHighlightSpec(row, null), key);
+      const peers = homeDetailPeerRows(row, key, fuelSpec || {});
+      if (peers.length && peers[0] && peers[0].row) {
+        homeOpenDetailSheet({ row: peers[0].row, priceKey: key });
       }
     });
   }
