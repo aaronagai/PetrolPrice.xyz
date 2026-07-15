@@ -4768,49 +4768,75 @@
         transition: none;
       }
     }
-    .app-home-detail-car-chips{
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 14px 18px;
-      margin: 0 0 8px;
+    .app-home-detail-car-carousel{
+      margin: 0;
+      min-width: 0;
     }
-    .app-home-detail-car-chips[hidden]{
+    .app-home-detail-car-carousel[hidden]{
       display: none;
     }
-    .app-home-car-chip{
-      appearance: none;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font: inherit;
-      font-size: 0.9375rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      line-height: 1.2;
+    .app-home-detail-car-track{
+      display: flex;
+      flex-flow: row nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      margin: 0 -2px;
+      padding: 0 2px;
+    }
+    .app-home-detail-car-track::-webkit-scrollbar{
+      display: none;
+    }
+    .app-home-detail-car-slide{
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 100%;
+      box-sizing: border-box;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding: 0 2px;
+    }
+    .app-home-detail-car-dots{
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 0;
       padding: 0;
-      border-radius: 0;
+    }
+    .app-home-detail-car-dots[hidden]{
+      display: none;
+    }
+    .app-home-detail-car-dot{
+      appearance: none;
+      width: 7px;
+      height: 7px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--muted) 45%, transparent);
       cursor: pointer;
-      white-space: nowrap;
-      transition: color 140ms ease;
+      transition: background-color 140ms ease, transform 140ms ease;
       -webkit-tap-highlight-color: transparent;
     }
-    .app-home-car-chip:hover{
-      color: var(--text);
+    .app-home-detail-car-dot.is-active{
+      background: var(--text);
+      transform: scale(1.15);
     }
-    .app-home-car-chip.is-selected{
-      background: transparent;
-      border-color: transparent;
-      color: var(--text);
-      font-weight: 600;
-    }
-    .app-home-car-chip:focus-visible{
+    .app-home-detail-car-dot:focus-visible{
       outline: 2px solid var(--orange);
       outline-offset: 3px;
-      border-radius: 4px;
     }
-    /* Vehicle name — the title of the My Car block when there are no picker
-       chips to carry it. Sits above the model · plate line. */
+    .app-home-detail-car-static[hidden]{
+      display: none;
+    }
+    /* Vehicle name — title of the My Car block (static or per carousel slide). */
     .app-home-detail-car-name{
       margin: 0 0 2px;
       font-family: var(--font);

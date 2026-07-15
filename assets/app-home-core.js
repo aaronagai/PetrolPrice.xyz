@@ -2479,12 +2479,13 @@ function homeCarFmtTankVolume(litres, countryId) {
 }
 
 /**
- * Cost metrics for the country-card My Car block.
+ * Cost metrics for one garage vehicle on the country-card My Car block.
+ * Pass `car` to cost a specific vehicle; otherwise uses the per-country pick.
  * Returns { car, fullTank } or null when the section should hide.
  */
-function buildMyCarCosts(rSel, displaySpec, usdInfo, row) {
+function buildMyCarCosts(rSel, displaySpec, usdInfo, row, carOpt) {
   try {
-    const car = row ? ppxCarForCountry(row.countryId) : null;
+    const car = carOpt || (row ? ppxCarForCountry(row.countryId) : null);
     if (!car || !rSel || !row) return null;
     const key = homeDetailResolveSelectedKey(row);
     if (!key) return null;
@@ -2504,10 +2505,12 @@ function buildMyCarCosts(rSel, displaySpec, usdInfo, row) {
   }
 }
 
-/* Last render context, so a chip tap can recost the section without re-rendering
+/* Last render context, so a carousel swipe can recost without re-rendering
    the whole sheet (the chart would otherwise replay its reveal animation). */
 var _homeDetailCarCtx = null;
-var _homeDetailCarChipsWired = false;
+var _homeDetailCarCarouselWired = false;
+var _homeDetailCarScrollTimer = null;
+var _homeDetailCarCarouselQuiet = false;
 
 /**
  * Named sources, where we genuinely know one. Keep this in step with
@@ -2570,51 +2573,208 @@ function homeDetailRenderSource(row, latestMs) {
   el.hidden = !parts.length;
 }
 
-/** Chips to pick which garage vehicle THIS market card costs. Only with 2+ cars. */
-function homeDetailRenderCarChips() {
-  const el = document.getElementById('app-home-detail-car-chips');
-  if (!el) return;
+/** Build one carousel slide: name → model · plate → Full Tank. */
+function homeDetailBuildCarSlide(car, index, costs, opts) {
+  const slide = document.createElement('div');
+  slide.className = 'app-home-detail-car-slide';
+  slide.setAttribute('data-car-id', car.id);
+  slide.setAttribute('role', 'group');
+  slide.setAttribute('aria-label', ppxCarLabel(car, index));
+
+  const nameEl = document.createElement('div');
+  nameEl.className = 'app-home-detail-car-name';
+  const nameText = ppxCarLabel(car, index);
+  nameEl.textContent = nameText;
+  nameEl.hidden = !nameText;
+  slide.appendChild(nameEl);
+
+  const subEl = document.createElement('div');
+  subEl.className = 'app-home-detail-car-sub';
+  const subText = ppxCarSubtitle(car);
+  subEl.textContent = subText;
+  subEl.hidden = !subText;
+  slide.appendChild(subEl);
+
+  const costsEl = document.createElement('div');
+  costsEl.className = 'app-home-detail-car-costs';
+  if (costs && costs.fullTank) {
+    homeDetailAppendCarCostCol(costsEl, costs.fullTank, {
+      animate: !!(opts && opts.animate && opts.activeId === car.id),
+      prevText: (opts && opts.prevFull) || '',
+      metric: 'fullTank',
+    });
+  }
+  slide.appendChild(costsEl);
+  return slide;
+}
+
+function homeDetailCarTrackIndex(track) {
+  if (!track) return 0;
+  const w = track.clientWidth || 1;
+  return Math.max(0, Math.round((track.scrollLeft || 0) / w));
+}
+
+function homeDetailScrollCarTrackTo(track, index, smooth) {
+  if (!track) return;
+  const w = track.clientWidth || 0;
+  if (w < 1) return;
+  const left = Math.max(0, index) * w;
+  try {
+    if (smooth && typeof track.scrollTo === 'function') {
+      track.scrollTo({ left: left, behavior: 'smooth' });
+      return;
+    }
+  } catch (_) {}
+  track.scrollLeft = left;
+}
+
+function homeDetailSyncCarDots(dotsEl, index, count) {
+  if (!dotsEl) return;
+  const buttons = dotsEl.querySelectorAll('[data-car-dot]');
+  for (let i = 0; i < buttons.length; i++) {
+    const on = i === index;
+    buttons[i].classList.toggle('is-active', on);
+    buttons[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    buttons[i].tabIndex = on ? 0 : -1;
+  }
+  dotsEl.hidden = count < 2;
+}
+
+/**
+ * Commit the carousel's snapped car as this market's pick, then refresh
+ * costs for the active slide (digit pop when the pick actually changed).
+ */
+function homeDetailCommitCarouselPick(index) {
+  const c = _homeDetailCarCtx;
+  if (!c || !c.row) return;
   const cars = ppxCarsList();
-  if (cars.length < 2) {
-    el.hidden = true;
-    el.innerHTML = '';
+  if (!cars.length) return;
+  const i = Math.max(0, Math.min(cars.length - 1, index | 0));
+  const car = cars[i];
+  if (!car) return;
+  const prev = ppxCarForCountry(c.row.countryId);
+  const changed = !(prev && prev.id === car.id);
+  ppxSetCarForCountry(c.row.countryId, car.id);
+  if (changed) {
+    homeDetailRenderMyCar(c.rSel, c.displaySpec, c.usdInfo, c.row, {
+      animate: true,
+      keepScroll: true,
+    });
+  } else {
+    const dots = document.getElementById('app-home-detail-car-dots');
+    homeDetailSyncCarDots(dots, i, cars.length);
+  }
+}
+
+/** Multi-car swipe carousel (scroll-snap) + dots. Hidden with fewer than 2 cars. */
+function homeDetailRenderCarCarousel(opts) {
+  const carousel = document.getElementById('app-home-detail-car-carousel');
+  const track = document.getElementById('app-home-detail-car-track');
+  const dots = document.getElementById('app-home-detail-car-dots');
+  const staticEl = document.getElementById('app-home-detail-car-static');
+  if (!carousel || !track || !dots) return;
+
+  const c = _homeDetailCarCtx;
+  const cars = ppxCarsList();
+  if (cars.length < 2 || !c || !c.row) {
+    carousel.hidden = true;
+    track.textContent = '';
+    dots.textContent = '';
+    dots.hidden = true;
+    if (staticEl) staticEl.hidden = false;
     return;
   }
-  const ctx = _homeDetailCarCtx;
-  const countryId = ctx && ctx.row ? ctx.row.countryId : null;
-  const selected = ppxCarForCountry(countryId);
-  const selectedId = selected ? selected.id : null;
-  /* Built with DOM APIs, not innerHTML: car names are user input, and this file
-     has no HTML-escaping helper (its other list builders only ever interpolate
-     internal tokens). textContent makes injection impossible by construction. */
-  el.textContent = '';
-  cars.forEach(function (c, i) {
-    const on = c.id === selectedId;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'app-home-car-chip' + (on ? ' is-selected' : '');
-    btn.setAttribute('data-car-pick', c.id);
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    btn.textContent = ppxCarChipLabel(c, i, cars);
-    el.appendChild(btn);
-  });
-  el.hidden = false;
+  if (staticEl) staticEl.hidden = true;
+  carousel.hidden = false;
 
-  if (!_homeDetailCarChipsWired) {
-    _homeDetailCarChipsWired = true;
-    el.addEventListener('click', function (ev) {
-      const btn = ev.target && ev.target.closest ? ev.target.closest('[data-car-pick]') : null;
+  const selected = ppxCarForCountry(c.row.countryId);
+  const selectedId = selected ? selected.id : cars[0].id;
+  let activeIdx = cars.findIndex(function (car) { return car && car.id === selectedId; });
+  if (activeIdx < 0) activeIdx = 0;
+
+  const keepScroll = !!(opts && opts.keepScroll);
+  const prevScrollIdx = keepScroll ? homeDetailCarTrackIndex(track) : activeIdx;
+  const prevFullEl = track.querySelector(
+    '.app-home-detail-car-slide[data-car-id="' + selectedId + '"] [data-mycar-metric="fullTank"]'
+  );
+  const prevFull = prevFullEl
+    ? String(prevFullEl.dataset.ppxCostText || prevFullEl.textContent || '')
+    : '';
+
+  track.textContent = '';
+  dots.textContent = '';
+  cars.forEach(function (car, i) {
+    const costs = buildMyCarCosts(c.rSel, c.displaySpec, c.usdInfo, c.row, car);
+    track.appendChild(
+      homeDetailBuildCarSlide(car, i, costs, {
+        animate: !!(opts && opts.animate),
+        activeId: selectedId,
+        prevFull: prevFull,
+      })
+    );
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'app-home-detail-car-dot' + (i === activeIdx ? ' is-active' : '');
+    dot.setAttribute('data-car-dot', String(i));
+    dot.setAttribute('data-car-id', car.id);
+    dot.setAttribute('role', 'tab');
+    dot.setAttribute('aria-selected', i === activeIdx ? 'true' : 'false');
+    dot.setAttribute('aria-label', ppxCarLabel(car, i));
+    dot.tabIndex = i === activeIdx ? 0 : -1;
+    dots.appendChild(dot);
+  });
+  dots.hidden = false;
+
+  const snapIdx = keepScroll ? prevScrollIdx : activeIdx;
+  /* Layout must settle before scrollLeft is meaningful. Ignore scroll
+     events while we jump to the active slide so we do not re-commit index 0. */
+  _homeDetailCarCarouselQuiet = true;
+  requestAnimationFrame(function () {
+    homeDetailScrollCarTrackTo(track, snapIdx, false);
+    homeDetailSyncCarDots(dots, snapIdx, cars.length);
+    requestAnimationFrame(function () {
+      _homeDetailCarCarouselQuiet = false;
+    });
+  });
+
+  if (!_homeDetailCarCarouselWired) {
+    _homeDetailCarCarouselWired = true;
+    var settling = false;
+    function onSettled() {
+      if (settling || _homeDetailCarCarouselQuiet) return;
+      settling = true;
+      try {
+        homeDetailCommitCarouselPick(homeDetailCarTrackIndex(track));
+      } finally {
+        settling = false;
+      }
+    }
+    track.addEventListener('scroll', function () {
+      const idx = homeDetailCarTrackIndex(track);
+      homeDetailSyncCarDots(dots, idx, ppxCarsList().length);
+      if (_homeDetailCarScrollTimer) clearTimeout(_homeDetailCarScrollTimer);
+      _homeDetailCarScrollTimer = setTimeout(onSettled, 120);
+    }, { passive: true });
+    track.addEventListener('scrollend', function () {
+      if (_homeDetailCarScrollTimer) {
+        clearTimeout(_homeDetailCarScrollTimer);
+        _homeDetailCarScrollTimer = null;
+      }
+      onSettled();
+    });
+    dots.addEventListener('click', function (ev) {
+      const btn = ev.target && ev.target.closest ? ev.target.closest('[data-car-dot]') : null;
       if (!btn) return;
-      const c = _homeDetailCarCtx;
-      const cid = c && c.row ? c.row.countryId : null;
-      ppxSetCarForCountry(cid, btn.getAttribute('data-car-pick'));
-      if (c) homeDetailRenderMyCar(c.rSel, c.displaySpec, c.usdInfo, c.row, { animate: true });
+      const i = parseInt(btn.getAttribute('data-car-dot'), 10);
+      if (!Number.isFinite(i)) return;
+      homeDetailScrollCarTrackTo(track, i, true);
+      homeDetailCommitCarouselPick(i);
     });
   }
 }
 
 /**
- * Paint a Full Tank value. On car-chip switches, reuse the chart digit pop-in
+ * Paint a Full Tank value. On car switches, reuse the chart digit pop-in
  * (blur + scale stagger) so currency-prefixed strings animate like
  * transitions.dev; unchanged sheet opens stay static.
  */
@@ -2666,9 +2826,10 @@ function homeDetailAppendCarCostCol(parent, metric, opts) {
 }
 
 /**
- * Render the My Car block: car tabs → model · plate → photo frame → Full Tank.
- * Hides entirely without a garage vehicle that can be costed for this fuel.
- * Pass `{ animate: true }` when a car chip changes so cost figures pop in.
+ * Render the My Car block: name → model · plate → Full Tank.
+ * With 2+ garage vehicles, content lives in a horizontal swipe carousel
+ * (scroll-snap + dots); a single car uses the static block with no chrome.
+ * Pass `{ animate: true }` when the pick changes so cost figures pop in.
  */
 function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row, opts) {
   const wrap = document.getElementById('app-home-detail-mycar');
@@ -2676,17 +2837,25 @@ function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row, opts) {
   const costsEl = document.getElementById('app-home-detail-car-costs');
   const ctaEl = document.getElementById('app-home-detail-car-cta');
   const headingEl = document.getElementById('app-home-detail-mycar-heading');
+  const staticEl = document.getElementById('app-home-detail-car-static');
+  const carousel = document.getElementById('app-home-detail-car-carousel');
   if (!wrap || !subEl || !costsEl) return;
   _homeDetailCarCtx = { rSel: rSel, displaySpec: displaySpec, usdInfo: usdInfo, row: row };
   const costs = buildMyCarCosts(rSel, displaySpec, usdInfo, row);
   if (!costs) {
     wrap.hidden = true;
     if (headingEl) headingEl.hidden = true;
-    const chips = document.getElementById('app-home-detail-car-chips');
-    if (chips) {
-      chips.hidden = true;
-      chips.innerHTML = '';
+    if (carousel) {
+      carousel.hidden = true;
+      const track = document.getElementById('app-home-detail-car-track');
+      const dots = document.getElementById('app-home-detail-car-dots');
+      if (track) track.textContent = '';
+      if (dots) {
+        dots.textContent = '';
+        dots.hidden = true;
+      }
     }
+    if (staticEl) staticEl.hidden = false;
     subEl.hidden = true;
     subEl.textContent = '';
     costsEl.textContent = '';
@@ -2708,23 +2877,32 @@ function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row, opts) {
   if (ctaEl) ctaEl.hidden = true;
   wrap.hidden = false;
   if (headingEl) headingEl.hidden = false;
-  homeDetailRenderCarChips();
-  /* Name the vehicle the costs belong to. With 2+ cars the chips already carry
-     the names (the selected one is highlighted), so the title would just repeat
-     them — a single car has no chips, and used to show model · plate with
-     nothing saying which car it was. */
+
+  const cars = typeof ppxCarsList === 'function' ? ppxCarsList() : [];
+  if (cars.length >= 2) {
+    homeDetailRenderCarCarousel(opts);
+    return;
+  }
+
+  /* Single car — static block, no carousel chrome. */
+  if (carousel) {
+    carousel.hidden = true;
+    const track = document.getElementById('app-home-detail-car-track');
+    const dots = document.getElementById('app-home-detail-car-dots');
+    if (track) track.textContent = '';
+    if (dots) {
+      dots.textContent = '';
+      dots.hidden = true;
+    }
+  }
+  if (staticEl) staticEl.hidden = false;
+
   const nameEl = document.getElementById('app-home-detail-car-name');
   if (nameEl) {
-    const cars = typeof ppxCarsList === 'function' ? ppxCarsList() : [];
-    if (cars.length < 2) {
-      const idx = cars.findIndex(function (c) { return c && c.id === costs.car.id; });
-      const nameText = ppxCarLabel(costs.car, idx >= 0 ? idx : 0);
-      nameEl.textContent = nameText;
-      nameEl.hidden = !nameText;
-    } else {
-      nameEl.hidden = true;
-      nameEl.textContent = '';
-    }
+    const idx = cars.findIndex(function (c) { return c && c.id === costs.car.id; });
+    const nameText = ppxCarLabel(costs.car, idx >= 0 ? idx : 0);
+    nameEl.textContent = nameText;
+    nameEl.hidden = !nameText;
   }
   const subText = ppxCarSubtitle(costs.car);
   if (subText) {
@@ -2734,13 +2912,11 @@ function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row, opts) {
     subEl.hidden = true;
     subEl.textContent = '';
   }
-  /* Capture previous figure before wipe so car switches can pop-in deltas. */
   var prevFullEl = costsEl.querySelector('[data-mycar-metric="fullTank"]');
   var prevFull = prevFullEl
     ? String(prevFullEl.dataset.ppxCostText || prevFullEl.textContent || '')
     : '';
   var animate = !!(opts && opts.animate);
-  /* DOM APIs only: formatted money is ours, but keep parity with chip builder. */
   costsEl.textContent = '';
   homeDetailAppendCarCostCol(costsEl, costs.fullTank, {
     animate: animate,
