@@ -3141,65 +3141,6 @@
     .app-home-detail-sheet .sheet-region-sticky.sheet-region-sticky--raised{
       box-shadow: 0 6px 12px -8px var(--sticky-raised);
     }
-    .app-home-detail-sheet .hi-highlight-kicker{
-      display: inline-flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 4px;
-      margin: 0 0 6px;
-      font-family: var(--font);
-      font-weight: 600;
-      font-size: 0.72rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .app-home-detail-sheet .hi-highlight-label{
-      flex: 0 1 auto;
-      min-width: 0;
-      /* Section titles, not captions. The inherited kicker style (11.5px,
-         uppercase, 55% muted) rendered SMALLER and dimmer than the rows it
-         heads, so it read as a footnote. DESIGN.md: typography carries
-         hierarchy; section titles are ui-rounded semi-bold (600). */
-      font-size: 0.9375rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      text-transform: none;
-      color: var(--text);
-    }
-    .app-home-detail-sheet .hi-highlight-kicker{
-      margin-bottom: 10px;
-    }
-    .app-home-detail-sheet .hi-highlight-link{
-      flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      margin: -10px -8px -10px -4px;
-      padding: 0;
-      border: none;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .app-home-detail-sheet .hi-highlight-link-icon{
-      display: block;
-      width: 16px;
-      height: 16px;
-    }
-    .app-home-detail-sheet .hi-highlight-link:hover,
-    .app-home-detail-sheet .hi-highlight-link:focus-visible{
-      color: var(--text);
-      background: var(--menu-hover);
-    }
-    .app-home-detail-sheet .hi-highlight-link:focus-visible{
-      outline: 2px solid rgba(255, 106, 0, 0.45);
-      outline-offset: 2px;
-    }
     .app-home-detail-sheet .kicker{
       font-family: var(--font);
       font-size: 0.72rem;
@@ -3208,7 +3149,7 @@
       color: var(--muted);
     }
     .app-home-detail-sheet .sub{
-      margin-top: 6px;
+      margin-top: 0;
       font-family: var(--font);
       font-size: 0.8rem;
       color: var(--muted);
@@ -4763,12 +4704,13 @@
     .app-home-detail-mycar[hidden]{
       display: none;
     }
-    /* Provenance line under Overview — quiet, but always there. */
+    /* Provenance line under the Overview card content — quiet, centered. */
     .app-home-detail-source{
       margin: 14px 0 0;
       font-family: var(--font);
       font-size: 0.72rem;
       line-height: 1.5;
+      text-align: center;
       color: var(--muted);
     }
     .app-home-detail-source[hidden]{

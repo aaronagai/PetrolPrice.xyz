@@ -5673,7 +5673,7 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
     subEl.textContent = overviewSubParts.length ? overviewSubParts.join(' · ') : '—';
   }
 
-  /* Overview is heading + subtitle only (fuel grade list removed). */
+  /* Overview card: subtitle + source + My Car (fuel grade list removed). */
   homeDetailRenderSource(row, latestMsForDetail);
   /* My Car: the price as money, in its own sub-section so it never reads as
      more fuel prices. Hidden entirely without a saved profile. */
@@ -5941,9 +5941,7 @@ function wireAppHomeDetailSheet() {
   const backdrop = document.getElementById('app-home-detail-backdrop');
   const handle = document.getElementById('app-home-detail-sheet-handle');
   const closeBtn = document.getElementById('app-home-detail-sheet-close');
-  const hiLink = document.getElementById('app-home-detail-hi-link');
   const scrollEl = document.getElementById('app-home-detail-scroll');
-  const chartCard = document.getElementById('app-home-detail-chart-card');
   const chartCanvas = document.getElementById('app-home-detail-chart');
   const forecastToggleBtn = document.getElementById('app-home-detail-forecast-toggle');
   const forecastNoteEl = document.getElementById('app-home-detail-forecast-note');
@@ -5997,17 +5995,6 @@ function wireAppHomeDetailSheet() {
     closeBtn.addEventListener('click', function (ev) {
       ev.stopPropagation();
       homeCloseDetailSheetIfOpen();
-    });
-  }
-  if (hiLink && scrollEl && chartCard) {
-    hiLink.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      try {
-        chartCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } catch (_) {
-        chartCard.scrollIntoView();
-      }
     });
   }
   const tabRoot = sheet.querySelector('.app-home-detail-chart-tabs');
