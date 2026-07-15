@@ -3111,6 +3111,9 @@
     .app-home-detail-sheet .card .pad{
       padding: 14px var(--sheet-card-pad-x, 14px);
       font-family: var(--font);
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
     }
     .app-home-detail-sheet #app-home-detail-region-sticky{
       display: none;
@@ -4851,18 +4854,34 @@
        (tabs → model · plate → photo frame → Full Tank | Per 100km).
        No --surface fill — parent background shows through; only the border
        defines the card. Selected tab is --text (white in dark); inactive muted. */
-    /* Grade chips — the fuel switcher shown above the peer list (provider mode). */
+    /* Grade chips — horizontal fuel switcher above the peer list (provider mode).
+       Many grades stay on one row; only this strip scrolls (not the card/page). */
     .app-home-detail-grade-chips{
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      align-items: center;
       gap: 8px;
       /* 12px top: clear air under Overview “Updated · Next update” (DESIGN section gap). */
       margin: 12px 0 12px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+    .app-home-detail-grade-chips::-webkit-scrollbar{
+      display: none;
     }
     .app-home-detail-grade-chips[hidden]{ display: none; }
     .app-home-detail-grade-chip{
       appearance: none;
       -webkit-appearance: none;
+      flex: 0 0 auto;
+      white-space: nowrap;
       border: 1px solid var(--line);
       background: transparent;
       color: var(--muted);
