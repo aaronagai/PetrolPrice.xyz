@@ -3524,6 +3524,19 @@
       text-align: center;
       white-space: normal;
     }
+    /* Track record under the toggle label — small, in the accent so it reads as
+       a credential rather than fine print. */
+    .app-home-detail-sheet .app-home-detail-forecast-toggle-acc{
+      margin-top: 2px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      line-height: 1.2;
+      text-align: center;
+      color: var(--orange);
+    }
+    .app-home-detail-sheet .app-home-detail-forecast-toggle-acc[hidden]{
+      display: none;
+    }
     .app-home-detail-sheet .app-home-detail-forecast-toggle:hover,
     .app-home-detail-sheet .app-home-detail-forecast-toggle:focus-visible{
       color: var(--text);

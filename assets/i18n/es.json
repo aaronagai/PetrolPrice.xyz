@@ -124,6 +124,7 @@
   "settings.commaDecimals": "Usar coma decimal",
   "forecast.noteCrude": "Línea discontinua: próximos precios previstos, estimados a partir de los movimientos recientes del crudo Brent y la transmisión histórica de este mercado.",
   "forecast.accuracy": "Dirección acertada en el {pct}% de las últimas {n} actualizaciones.",
+  "forecast.accuracyShort": "{pct}% acierto",
   "detail.lastUpdated": "Actualizado {rel}",
   "detail.nextUpdateExpected": "Próxima actualización ~{date}",
   "detail.nextUpdate": "Próxima actualización",

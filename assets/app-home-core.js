@@ -1921,6 +1921,11 @@ let _homeDetailActiveSeriesAsc = null;
    other delta on the site (--pct-up / --pct-down): a price that ROSE is bad news
    for the driver (red), one that FELL is good (green). "Pos"/"Neg" here are the
    sign of the change, not a verdict — a positive change is the red one. */
+/* Below this directional hit rate, don't headline accuracy on the forecast
+   toggle — it isn't a selling point. The honest figure still appears in the
+   post-reveal note. ~58% is the median across markets; 60% keeps the badge
+   meaningful without hiding it on the ~45% of markets that clear it. */
+const HOME_FORECAST_ACC_ADVERTISE_MIN = 0.6;
 const HOME_DETAIL_DELTA_POS_COLOR = '#dc2626';
 const HOME_DETAIL_DELTA_NEG_COLOR = '#16a34a';
 const HOME_DETAIL_DELTA_NEUTRAL_COLOR = '#9ca3af';
@@ -5302,6 +5307,21 @@ function homeDetailSyncForecastToggleUi(chart) {
   const fcActive = !!(chart && chart.$ppxForecast && chart.$ppxForecast.values && chart.$ppxForecast.values.length);
   const shouldShow = fcActive && !(chart && chart.$ppxForecastVisible);
   btn.hidden = !shouldShow;
+  /* Advertise the track record on the toggle itself, so the accuracy is the
+     reason to reveal the forecast — not something you only find after. */
+  const accEl = document.getElementById('app-home-detail-forecast-toggle-acc');
+  if (accEl) {
+    const acc = shouldShow && chart ? chart.$ppxForecastAcc : null;
+    if (acc && Number.isFinite(acc.pct) && Number.isFinite(acc.n)) {
+      const t = typeof window.ppxT === 'function' ? window.ppxT : function (k, v) { return k; };
+      const s = t('forecast.accuracyShort', { pct: String(acc.pct) });
+      accEl.textContent = s && s !== 'forecast.accuracyShort' ? s : acc.pct + '% accurate';
+      accEl.hidden = false;
+    } else {
+      accEl.hidden = true;
+      accEl.textContent = '';
+    }
+  }
   if (shouldShow) homeDetailPositionForecastToggle(chart);
 }
 
@@ -5665,6 +5685,26 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
         countryId: +row.countryId,
         forecast: forecastMeta,
       });
+      /* Backtested directional accuracy on the toggle, so its track record is the
+         reason to reveal the forecast. Only advertised when it's genuinely a
+         positive signal (≥60% — well clear of a coin flip); a weak or sub-chance
+         number would undersell here. The honest figure, whatever it is, still
+         shows in the note once the forecast is revealed (homeForecastNoteHtml),
+         so accuracy is never hidden — just not used as a headline when it isn't
+         one. Set after the chart update (its own toggle sync ran with no accuracy
+         yet), then re-sync so the sub-line paints. */
+      if (_homeDetailChart) {
+        const advertise =
+          fcEntry &&
+          Number.isFinite(fcEntry.dirHit) &&
+          Number.isFinite(fcEntry.n) &&
+          fcEntry.dirHit >= HOME_FORECAST_ACC_ADVERTISE_MIN &&
+          fcEntry.n >= 20;
+        _homeDetailChart.$ppxForecastAcc = advertise
+          ? { pct: Math.round(fcEntry.dirHit * 100), n: fcEntry.n }
+          : null;
+        homeDetailSyncForecastToggleUi(_homeDetailChart);
+      }
       _homeDetailScrubCtx = {
         chart: _homeDetailChart,
         sliceRows: sliceRows,
@@ -7426,10 +7466,27 @@ function homeSyncUrlState() {
       params.delete('fuel');
     }
 
-    const countryIds = getHomeCountryFilterIds() || [];
-    const slugs = countryIds.map(homeCountrySlugFromId).filter(Boolean);
-    if (slugs.length) params.set('country', slugs.join(','));
-    else params.delete('country');
+    /* Read the APPLIED selection straight off the wrapper — an empty
+       data-countries means "all countries", chosen. getHomeCountryFilterIds()
+       must not be used here: when the attribute is empty it falls through to the
+       URL, so picking "All countries" would re-read the country we're trying to
+       clear and write it straight back. */
+    const countryAttr = (function () {
+      const wrap = document.getElementById('app-home-country');
+      const v = wrap ? wrap.getAttribute('data-countries') : null;
+      if (v == null) return null; /* not initialised — leave the URL alone */
+      const s = String(v).trim();
+      if (s === '') return [];
+      return s
+        .split(',')
+        .map(function (x) { return +String(x).trim(); })
+        .filter(function (id) { return Number.isFinite(id) && isHomeSelectableCountryId(id); });
+    })();
+    if (countryAttr != null) {
+      const slugs = countryAttr.map(homeCountrySlugFromId).filter(Boolean);
+      if (slugs.length) params.set('country', slugs.join(','));
+      else params.delete('country');
+    }
 
     const sort = getHomeSortMode();
     if (sort && sort !== 'price_low') params.set('sort', sort.replace(/_/g, '-'));
