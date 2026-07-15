@@ -713,14 +713,197 @@ function initAppSettingsSheet(opts) {
     vBody.appendChild(sheetSlider('garage.tank', 'Tank capacity', TANK_RANGE, car.tank, 'tank'));
     vBody.appendChild(sheetSlider('garage.consumption', 'Fuel consumption', USE_RANGE, car.consumption, 'consumption'));
 
-    /* Nothing to delete until the vehicle has been saved once. */
+    /* Nothing to delete — or log against — until the vehicle has been saved once
+       (the fill log is keyed by the car's id). */
     if (isNew) return;
+    vBody.appendChild(buildFuelLog(car.id));
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'app-vdelete';
     del.textContent = T('garage.delete');
     del.addEventListener('click', function () { deleteVehicle(); });
     vBody.appendChild(del);
+  }
+
+  /* ---- Fill-up log (B4) -------------------------------------------------- */
+
+  function fillsStats(carId) {
+    return typeof window.ppxFillStats === 'function' ? window.ppxFillStats(carId) : { fills: [], monthSpend: null, avgL100: null, count: 0 };
+  }
+  function fmtNum(v, dec) {
+    if (!Number.isFinite(v)) return '—';
+    return v.toFixed(dec == null ? 0 : dec);
+  }
+  function fmtDateShort(iso) {
+    try {
+      return new Date(iso + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    } catch (_) { return iso; }
+  }
+
+  /** The whole log block for one vehicle. Fills save immediately (not via the
+      sheet's Save, which is for the vehicle's own fields). */
+  function buildFuelLog(carId) {
+    const wrap = document.createElement('div');
+    wrap.className = 'app-vlog';
+
+    const head = document.createElement('div');
+    head.className = 'app-vlog-head';
+    const title = document.createElement('span');
+    title.className = 'app-vlog-title';
+    title.textContent = T('garage.fuelLog') === 'garage.fuelLog' ? 'Fuel log' : T('garage.fuelLog');
+    const summary = document.createElement('span');
+    summary.className = 'app-vlog-summary';
+    head.appendChild(title);
+    head.appendChild(summary);
+    wrap.appendChild(head);
+
+    const list = document.createElement('div');
+    list.className = 'app-vlog-list';
+    wrap.appendChild(list);
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'app-vlog-add';
+    addBtn.textContent = T('garage.logFill') === 'garage.logFill' ? '+ Log a fill-up' : T('garage.logFill');
+    wrap.appendChild(addBtn);
+
+    const form = document.createElement('div');
+    form.className = 'app-vlog-form';
+    form.hidden = true;
+    wrap.appendChild(form);
+
+    function field(labelTxt, id, type, extra) {
+      const f = document.createElement('label');
+      f.className = 'app-vlog-field';
+      const l = document.createElement('span');
+      l.className = 'app-vlog-flabel';
+      l.textContent = labelTxt;
+      const i = document.createElement('input');
+      i.id = id;
+      i.className = 'app-vlog-input';
+      i.type = type === 'date' ? 'date' : 'text';
+      if (type !== 'date') { i.inputMode = 'decimal'; i.autocomplete = 'off'; }
+      if (extra) i.placeholder = extra;
+      f.appendChild(l);
+      f.appendChild(i);
+      return f;
+    }
+
+    const fDate = field(T('garage.fillDate') === 'garage.fillDate' ? 'Date' : T('garage.fillDate'), 'vlog-date', 'date');
+    const fOdo = field(T('garage.fillOdometer') === 'garage.fillOdometer' ? 'Odometer' : T('garage.fillOdometer'), 'vlog-odo', 'text', 'for L/100km');
+    const fLitres = field(T('garage.fillLitres') === 'garage.fillLitres' ? 'Litres' : T('garage.fillLitres'), 'vlog-litres', 'text');
+    const fPrice = field(T('garage.fillPrice') === 'garage.fillPrice' ? 'Price / litre' : T('garage.fillPrice'), 'vlog-price', 'text');
+    const fStation = field(T('garage.fillStation') === 'garage.fillStation' ? 'Station (optional)' : T('garage.fillStation'), 'vlog-station', 'text');
+    fStation.querySelector('input').inputMode = 'text';
+    const grid = document.createElement('div');
+    grid.className = 'app-vlog-form-grid';
+    [fDate, fOdo, fLitres, fPrice].forEach(function (el) { grid.appendChild(el); });
+    form.appendChild(grid);
+    form.appendChild(fStation);
+
+    const formActions = document.createElement('div');
+    formActions.className = 'app-vlog-form-actions';
+    const saveFill = document.createElement('button');
+    saveFill.type = 'button';
+    saveFill.className = 'app-vlog-save';
+    saveFill.textContent = T('garage.fillSave') === 'garage.fillSave' ? 'Save fill' : T('garage.fillSave');
+    const cancelFill = document.createElement('button');
+    cancelFill.type = 'button';
+    cancelFill.className = 'app-vlog-cancel';
+    cancelFill.textContent = T('settings.cancel') === 'settings.cancel' ? 'Cancel' : T('settings.cancel');
+    formActions.appendChild(saveFill);
+    formActions.appendChild(cancelFill);
+    form.appendChild(formActions);
+
+    function render() {
+      const stats = fillsStats(carId);
+      // Summary.
+      const parts = [];
+      if (stats.monthSpend != null) parts.push(T('garage.thisMonth') === 'garage.thisMonth' ? 'This month ' + fmtNum(stats.monthSpend, 0) : fmtNum(stats.monthSpend, 0));
+      if (stats.avgL100 != null) parts.push(fmtNum(stats.avgL100, 1) + ' L/100km avg');
+      summary.textContent = parts.join(' · ');
+      summary.hidden = !parts.length;
+
+      // List.
+      list.textContent = '';
+      if (!stats.fills.length) {
+        const empty = document.createElement('p');
+        empty.className = 'app-vlog-empty';
+        empty.textContent = T('garage.fillEmpty') === 'garage.fillEmpty'
+          ? 'No fills yet. Log one to track spend and real consumption.'
+          : T('garage.fillEmpty');
+        list.appendChild(empty);
+      } else {
+        stats.fills.slice(0, 8).forEach(function (f) {
+          const row = document.createElement('div');
+          row.className = 'app-vlog-row';
+          const left = document.createElement('div');
+          left.className = 'app-vlog-row-main';
+          const d = document.createElement('span');
+          d.className = 'app-vlog-row-date';
+          d.textContent = fmtDateShort(f.date);
+          const meta = document.createElement('span');
+          meta.className = 'app-vlog-row-meta';
+          const bits = [fmtNum(f.litres, 1) + ' L'];
+          if (f.total != null) bits.push(fmtNum(f.total, 2));
+          if (Number.isFinite(f.l100)) bits.push(fmtNum(f.l100, 1) + ' L/100km');
+          meta.textContent = bits.join(' · ');
+          left.appendChild(d);
+          left.appendChild(meta);
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'app-vlog-row-del';
+          rm.setAttribute('aria-label', 'Delete fill');
+          rm.textContent = '×';
+          rm.addEventListener('click', function () {
+            if (typeof window.ppxFillDelete === 'function') window.ppxFillDelete(carId, f.id);
+            render();
+          });
+          row.appendChild(left);
+          row.appendChild(rm);
+          list.appendChild(row);
+        });
+      }
+    }
+
+    function openForm() {
+      form.hidden = false;
+      addBtn.hidden = true;
+      var di = fDate.querySelector('input');
+      if (!di.value) di.value = new Date().toISOString().slice(0, 10);
+      // Pre-fill odometer hint from the last fill so distance is easy.
+      var last = fillsStats(carId).fills[0];
+      if (last && Number.isFinite(last.odometer)) fOdo.querySelector('input').placeholder = '> ' + fmtNum(last.odometer, 0);
+      fLitres.querySelector('input').focus();
+    }
+    function closeForm() {
+      form.hidden = true;
+      addBtn.hidden = false;
+      [fOdo, fLitres, fPrice, fStation].forEach(function (el) { el.querySelector('input').value = ''; });
+    }
+
+    addBtn.addEventListener('click', openForm);
+    cancelFill.addEventListener('click', closeForm);
+    saveFill.addEventListener('click', function () {
+      var litres = parseFloat(fLitres.querySelector('input').value.replace(/,/g, ''));
+      if (!Number.isFinite(litres) || litres <= 0) {
+        fLitres.querySelector('input').focus();
+        return;
+      }
+      var fill = {
+        date: fDate.querySelector('input').value,
+        odometer: fOdo.querySelector('input').value,
+        litres: litres,
+        price: fPrice.querySelector('input').value,
+        station: fStation.querySelector('input').value,
+      };
+      if (typeof window.ppxFillAdd === 'function') window.ppxFillAdd(carId, fill);
+      closeForm();
+      render();
+    });
+
+    render();
+    return wrap;
   }
 
   function openVehicleSheet(id) {

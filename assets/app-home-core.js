@@ -2095,7 +2095,157 @@ function ppxCarsSave(list) {
       if (Object.keys(map).length) localStorage.setItem(PPX_CAR_BY_COUNTRY_KEY, JSON.stringify(map));
       else localStorage.removeItem(PPX_CAR_BY_COUNTRY_KEY);
     }
+    /* Fill-up logs belong to a vehicle — drop any that outlive their car. */
+    try { ppxFillsPrune(ids); } catch (_) {}
   } catch (_) {}
+}
+
+/* ---------------------------------------------------------------------------
+   Fill-up log (feature B4).
+
+   Per-vehicle fuel entries — date, odometer, litres, unit price, station — kept
+   in localStorage (`ppx:fills`, keyed by car id), no account. The seed of the
+   fleet product: this is the data a Fleet dashboard turns into per-vehicle cost
+   and consumption. Declared top-level so it's window-global, like the car
+   helpers, for app-settings.js to call.
+--------------------------------------------------------------------------- */
+const PPX_FILLS_KEY = 'ppx:fills';
+const PPX_FILLS_MAX_PER_CAR = 300;
+const PPX_FILL_STATION_MAX = 40;
+
+function ppxFillNewId() {
+  return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function ppxFillNormalize(f) {
+  if (!f || typeof f !== 'object') return null;
+  const litres = parseFloat(f.litres);
+  if (!Number.isFinite(litres) || litres <= 0 || litres > 5000) return null;
+  const price = parseFloat(f.price);
+  const odo = parseFloat(f.odometer);
+  const date = /^\d{4}-\d{2}-\d{2}/.test(String(f.date || ''))
+    ? String(f.date).slice(0, 10)
+    : new Date().toISOString().slice(0, 10);
+  return {
+    id: String(f.id || ppxFillNewId()),
+    date: date,
+    odometer: Number.isFinite(odo) && odo >= 0 && odo < 1e8 ? odo : null,
+    litres: litres,
+    price: Number.isFinite(price) && price >= 0 ? price : null,
+    station: String(f.station || '').slice(0, PPX_FILL_STATION_MAX),
+  };
+}
+
+function ppxFillsReadAll() {
+  try {
+    const raw = localStorage.getItem(PPX_FILLS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+    }
+  } catch (_) {}
+  return {};
+}
+
+function ppxFillsWriteAll(map) {
+  try {
+    const keys = Object.keys(map || {});
+    if (keys.length) localStorage.setItem(PPX_FILLS_KEY, JSON.stringify(map));
+    else localStorage.removeItem(PPX_FILLS_KEY);
+  } catch (_) {}
+}
+
+/** A car's fills, newest first. */
+function ppxFillsList(carId) {
+  if (!carId) return [];
+  const all = ppxFillsReadAll();
+  const arr = Array.isArray(all[carId]) ? all[carId] : [];
+  return arr
+    .map(ppxFillNormalize)
+    .filter(Boolean)
+    .sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      /* Same day: higher odometer is the later fill. */
+      return (b.odometer || 0) - (a.odometer || 0);
+    });
+}
+
+function ppxFillAdd(carId, fill) {
+  if (!carId) return null;
+  const f = ppxFillNormalize(fill);
+  if (!f) return null;
+  const all = ppxFillsReadAll();
+  const arr = Array.isArray(all[carId]) ? all[carId].map(ppxFillNormalize).filter(Boolean) : [];
+  arr.push(f);
+  all[carId] = arr.slice(-PPX_FILLS_MAX_PER_CAR);
+  ppxFillsWriteAll(all);
+  return f;
+}
+
+function ppxFillDelete(carId, fillId) {
+  if (!carId || !fillId) return;
+  const all = ppxFillsReadAll();
+  if (!Array.isArray(all[carId])) return;
+  all[carId] = all[carId].map(ppxFillNormalize).filter(Boolean).filter(function (f) { return f.id !== fillId; });
+  if (!all[carId].length) delete all[carId];
+  ppxFillsWriteAll(all);
+}
+
+/** Drop fills for cars no longer in the garage. `validIds` is a {id: true} set. */
+function ppxFillsPrune(validIds) {
+  const all = ppxFillsReadAll();
+  let dirty = false;
+  Object.keys(all).forEach(function (carId) {
+    if (!validIds || !validIds[carId]) { delete all[carId]; dirty = true; }
+  });
+  if (dirty) ppxFillsWriteAll(all);
+}
+
+/**
+ * Display stats for a car's log: each fill with its computed tank-to-tank
+ * consumption (L/100km, from the odometer distance since the previous fill) and
+ * total cost, plus this-month spend and an average consumption. Pure.
+ */
+function ppxFillStats(carId) {
+  const fills = ppxFillsList(carId); // newest first
+  const asc = fills.slice().reverse(); // oldest first, for distance deltas
+  const byId = {};
+  for (let i = 0; i < asc.length; i++) {
+    const cur = asc[i];
+    const prev = i > 0 ? asc[i - 1] : null;
+    let l100 = null;
+    if (
+      prev &&
+      Number.isFinite(cur.odometer) &&
+      Number.isFinite(prev.odometer) &&
+      cur.odometer > prev.odometer
+    ) {
+      const dist = cur.odometer - prev.odometer;
+      if (dist > 0) l100 = (cur.litres / dist) * 100;
+    }
+    byId[cur.id] = {
+      l100: l100,
+      total: cur.price != null ? cur.litres * cur.price : null,
+      distance: prev && Number.isFinite(cur.odometer) && Number.isFinite(prev.odometer) ? cur.odometer - prev.odometer : null,
+    };
+  }
+  const now = new Date();
+  const ym = now.toISOString().slice(0, 7);
+  let monthSpend = 0;
+  let monthHas = false;
+  let l100Sum = 0;
+  let l100N = 0;
+  fills.forEach(function (f) {
+    const s = byId[f.id];
+    if (f.date.slice(0, 7) === ym && s.total != null) { monthSpend += s.total; monthHas = true; }
+    if (Number.isFinite(s.l100)) { l100Sum += s.l100; l100N += 1; }
+  });
+  return {
+    fills: fills.map(function (f) { return Object.assign({}, f, byId[f.id]); }),
+    monthSpend: monthHas ? monthSpend : null,
+    avgL100: l100N ? l100Sum / l100N : null,
+    count: fills.length,
+  };
 }
 
 function ppxCarByCountryMap() {

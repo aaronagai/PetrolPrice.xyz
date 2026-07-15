@@ -155,6 +155,16 @@
   "settings.unitsHint": "Market default shows each market the way it quotes prices — per gallon in the US, per litre everywhere else.",
   "settings.myGarage": "My Garage",
   "garage.detailPrompt": "Add your car to see what a full tank costs here",
+  "garage.fuelLog": "Fuel log",
+  "garage.logFill": "+ Log a fill-up",
+  "garage.fillEmpty": "No fills yet. Log one to track spend and real consumption.",
+  "garage.fillDate": "Date",
+  "garage.fillOdometer": "Odometer",
+  "garage.fillLitres": "Litres",
+  "garage.fillPrice": "Price / litre",
+  "garage.fillStation": "Station (optional)",
+  "garage.fillSave": "Save fill",
+  "garage.thisMonth": "This month",
   "garage.addVehicle": "Add Vehicle",
   "garage.editVehicle": "Edit Vehicle",
   "garage.name": "Name",
@@ -174,5 +184,6 @@
   "garage.done": "Done",
   "garage.active": "Active",
   "garage.empty": "No vehicles yet. Add one to see what a full tank costs in every market.",
-  "garage.nVehicles": "{n} vehicles"
+  "garage.nVehicles": "{n} vehicles",
+  "settings.cancel": "Cancel"
 }

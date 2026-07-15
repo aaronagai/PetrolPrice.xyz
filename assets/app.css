@@ -5418,6 +5418,101 @@
       border-radius: 999px;
     }
 
+    /* Fuel log (B4) — a vehicle's fill history inside its edit sheet. Soft-card
+       scale to match My Garage (radius, elevation over borders). */
+    .app-vlog{
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+      border-radius: 20px;
+      background: transparent;
+    }
+    .app-vlog-head{
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .app-vlog-title{
+      font-family: var(--font);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .app-vlog-summary{
+      font-family: var(--font);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      text-align: right;
+    }
+    .app-vlog-summary[hidden]{ display: none; }
+    .app-vlog-list{ display: flex; flex-direction: column; }
+    .app-vlog-empty{
+      margin: 2px 0 4px;
+      font-family: var(--font);
+      font-size: 0.82rem;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .app-vlog-row{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+    }
+    .app-vlog-row:first-child{ border-top: 0; }
+    .app-vlog-row-main{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .app-vlog-row-date{
+      font-family: var(--font); font-size: 0.85rem; font-weight: 600; color: var(--text);
+    }
+    .app-vlog-row-meta{
+      font-family: var(--font); font-size: 0.76rem; color: var(--muted);
+      font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .app-vlog-row-del{
+      flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 999px;
+      background: transparent; color: var(--muted); font-size: 1.1rem; line-height: 1;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .app-vlog-row-del:hover, .app-vlog-row-del:focus-visible{ color: var(--text); background: var(--menu-hover); }
+    .app-vlog-add{
+      appearance: none; width: 100%; padding: 11px 16px;
+      border: 1px dashed color-mix(in srgb, var(--line) 90%, transparent); border-radius: 14px;
+      background: transparent; color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .app-vlog-add[hidden]{ display: none; }
+    .app-vlog-add:hover, .app-vlog-add:focus-visible{ border-color: var(--orange); color: var(--orange); }
+    .app-vlog-form{ display: flex; flex-direction: column; gap: 12px; }
+    .app-vlog-form[hidden]{ display: none; }
+    .app-vlog-form-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .app-vlog-field{ display: flex; flex-direction: column; gap: 5px; }
+    .app-vlog-flabel{
+      font-family: var(--font); font-size: 0.68rem; font-weight: 600;
+      letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted);
+    }
+    .app-vlog-input{
+      font: inherit; font-size: 1rem; color: var(--text);
+      background: var(--menu-hover); border: 0; border-radius: 12px;
+      padding: 11px 12px; min-height: 44px; width: 100%; box-sizing: border-box;
+    }
+    .app-vlog-input:focus{ outline: 2px solid var(--orange); outline-offset: 1px; }
+    .app-vlog-form-actions{ display: flex; gap: 10px; }
+    .app-vlog-save{
+      flex: 1 1 auto; padding: 12px; border: 0; border-radius: 14px;
+      background: var(--orange); color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    }
+    .app-vlog-cancel{
+      flex: 0 0 auto; padding: 12px 18px; border: 1px solid var(--line); border-radius: 14px;
+      background: transparent; color: var(--text); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    }
+
     .app-vdelete{
       appearance: none;
       width: 100%;
