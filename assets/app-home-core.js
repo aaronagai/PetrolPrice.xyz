@@ -2052,10 +2052,10 @@ function homeForecastCanonKey(selectedKey) {
 
 /* ---------------------------------------------------------------------------
    My Garage — the price as money
-   A garage of up to 6 vehicles (name, optional model/plate, tank litres,
-   optional L/100km) lives in Settings → My Garage. The market card costs the
-   vehicle picked FOR THAT MARKET (chips when 2+ cars). No global "active"
-   vehicle. No cars → nothing.
+   A garage of up to 6 vehicles (name, optional model/plate, tank litres)
+   lives in Settings → My Garage. The market card costs the vehicle picked
+   FOR THAT MARKET (chips when 2+ cars). No global "active" vehicle.
+   No cars → nothing. (Legacy `consumption` on saved cars is ignored.)
 --------------------------------------------------------------------------- */
 
 const PPX_CARS_KEY = 'ppx:cars';
@@ -2480,7 +2480,7 @@ function homeCarFmtTankVolume(litres, countryId) {
 
 /**
  * Cost metrics for the country-card My Car block.
- * Returns { car, fullTank, per100km } or null when the section should hide.
+ * Returns { car, fullTank } or null when the section should hide.
  */
 function buildMyCarCosts(rSel, displaySpec, usdInfo, row) {
   try {
@@ -2492,21 +2492,13 @@ function buildMyCarCosts(rSel, displaySpec, usdInfo, row) {
     if (perL == null || !Number.isFinite(perL) || perL <= 0) return null;
     const t = typeof window.ppxT === 'function' ? window.ppxT : function (k, v) { return k; };
     const tankVol = homeCarFmtTankVolume(car.tank, row.countryId);
-    const out = {
+    return {
       car: car,
       fullTank: {
         label: t('detail.fullTank', { n: tankVol.n, unit: tankVol.unit }),
         value: homeCarFmtMoney(perL * car.tank, usdInfo, displaySpec),
       },
-      per100km: null,
     };
-    if (car.consumption) {
-      out.per100km = {
-        label: t('detail.per100km'),
-        value: homeCarFmtMoney(perL * car.consumption, usdInfo, displaySpec),
-      };
-    }
-    return out;
   } catch (_) {
     return null;
   }
@@ -2622,9 +2614,9 @@ function homeDetailRenderCarChips() {
 }
 
 /**
- * Paint a Full Tank / Per 100 km value. On car-chip switches, reuse the chart
- * digit pop-in (blur + scale stagger) so currency-prefixed strings animate
- * like transitions.dev; unchanged sheet opens stay static.
+ * Paint a Full Tank value. On car-chip switches, reuse the chart digit pop-in
+ * (blur + scale stagger) so currency-prefixed strings animate like
+ * transitions.dev; unchanged sheet opens stay static.
  */
 function homeDetailApplyMyCarCostValue(el, newText, opts) {
   if (!el) return;
@@ -2656,7 +2648,7 @@ function homeDetailApplyMyCarCostValue(el, newText, opts) {
   try { el.dataset.ppxCostText = text; } catch (_) {}
 }
 
-/** Append one Full Tank / Per 100 km column to the costs grid. */
+/** Append the Full Tank column to the costs grid. */
 function homeDetailAppendCarCostCol(parent, metric, opts) {
   if (!parent || !metric) return;
   const col = document.createElement('div');
@@ -2674,7 +2666,7 @@ function homeDetailAppendCarCostCol(parent, metric, opts) {
 }
 
 /**
- * Render the My Car block: car tabs → model · plate → photo frame → Full Tank | Per 100 km.
+ * Render the My Car block: car tabs → model · plate → photo frame → Full Tank.
  * Hides entirely without a garage vehicle that can be costed for this fuel.
  * Pass `{ animate: true }` when a car chip changes so cost figures pop in.
  */
@@ -2742,28 +2734,18 @@ function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row, opts) {
     subEl.hidden = true;
     subEl.textContent = '';
   }
-  /* Capture previous figures before wipe so car switches can pop-in deltas. */
+  /* Capture previous figure before wipe so car switches can pop-in deltas. */
   var prevFullEl = costsEl.querySelector('[data-mycar-metric="fullTank"]');
-  var prevPerEl = costsEl.querySelector('[data-mycar-metric="per100km"]');
   var prevFull = prevFullEl
     ? String(prevFullEl.dataset.ppxCostText || prevFullEl.textContent || '')
-    : '';
-  var prevPer = prevPerEl
-    ? String(prevPerEl.dataset.ppxCostText || prevPerEl.textContent || '')
     : '';
   var animate = !!(opts && opts.animate);
   /* DOM APIs only: formatted money is ours, but keep parity with chip builder. */
   costsEl.textContent = '';
-  costsEl.classList.toggle('app-home-detail-car-costs--solo', !costs.per100km);
   homeDetailAppendCarCostCol(costsEl, costs.fullTank, {
     animate: animate,
     prevText: prevFull,
     metric: 'fullTank',
-  });
-  homeDetailAppendCarCostCol(costsEl, costs.per100km, {
-    animate: animate,
-    prevText: prevPer,
-    metric: 'per100km',
   });
 }
 

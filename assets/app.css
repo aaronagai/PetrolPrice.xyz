@@ -2990,12 +2990,13 @@
       outline: 2px solid var(--orange);
       outline-offset: 2px;
     }
-    /* Pinned: fill the star and take the accent. */
+    /* Pinned: solid orange star — no stroke ring around the fill. */
     .app-home-detail-action.is-pinned{
       color: var(--orange);
     }
     .app-home-detail-action.is-pinned .app-home-detail-action-icon{
       fill: var(--orange);
+      stroke: none;
     }
     @media (prefers-reduced-motion: reduce){
       .app-home-detail-action{
@@ -3153,6 +3154,10 @@
       font-family: var(--font);
       font-size: 0.8rem;
       color: var(--muted);
+    }
+    /* Match the centered provenance line under Overview. */
+    #app-home-detail-hi-sub.sub{
+      text-align: center;
     }
     .app-home-detail-sheet .app-home-detail-chart-head{
       padding: 8px var(--sheet-card-pad-x, 14px) 4px;
@@ -4672,7 +4677,7 @@
     }
 
     /* My Car on the country card: border-only card
-       (tabs → model · plate → photo frame → Full Tank | Per 100km).
+       (tabs → model · plate → photo frame → Full Tank).
        No --surface fill — parent background shows through; only the border
        defines the card. Selected tab is --text (white in dark); inactive muted. */
     /* Section title above the My Car cost card — matches the home section
@@ -4839,12 +4844,9 @@
        upload is not implemented; the empty rectangle is intentional. */
     .app-home-detail-car-costs{
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px 20px;
       margin-top: 0;
-    }
-    .app-home-detail-car-costs--solo{
-      grid-template-columns: minmax(0, 1fr);
     }
     .app-home-detail-car-cost{
       min-width: 0;

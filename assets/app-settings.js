@@ -398,7 +398,7 @@ function initAppSettingsSheet(opts) {
 
   /* ---- My Garage ---------------------------------------------------------
      Vehicles render as read-only cards; tapping one opens the vehicle bottom
-     sheet (name + type + model + plate + two sliders + Delete + Save). No
+     sheet (name + type + model + plate + tank slider + Delete + Save). No
      inline forms. Save is explicit: the header Save commits; backdrop / Esc
      dismiss without saving.
 
@@ -414,10 +414,6 @@ function initAppSettingsSheet(opts) {
   const TANK_RANGE = {
     min: 10, max: 150, step: 1, def: 45,
     fmt: function (v) { return Math.round(v) + ' L'; },
-  };
-  const USE_RANGE = {
-    min: 3, max: 25, step: 0.1, def: 7,
-    fmt: function (v) { return v.toFixed(1) + ' L/100 km'; },
   };
   const NAME_MAX = 24;
   const MODEL_MAX = 40;
@@ -499,7 +495,6 @@ function initAppSettingsSheet(opts) {
 
   /* SF-Symbols-alike: fuelpump, gauge, chevron.right */
   const ICON_PUMP = ['M5 21V6a2 2 0 012-2h5a2 2 0 012 2v15', 'M4 21h11', 'M8 9h5', 'M16 8l2.5 2.2a2 2 0 01.7 1.5V17a1.8 1.8 0 003.6 0v-6'];
-  const ICON_GAUGE = ['M12 14l4-4', 'M20.5 16a9 9 0 10-17 0'];
   const ICON_CHEV = ['M9 18l6-6-6-6'];
 
   function statEl(icon, text) {
@@ -547,7 +542,6 @@ function initAppSettingsSheet(opts) {
     const stats = document.createElement('div');
     stats.className = 'app-vcard-stats';
     stats.appendChild(statEl(ICON_PUMP, TANK_RANGE.fmt(car.tank)));
-    stats.appendChild(statEl(ICON_GAUGE, car.consumption ? USE_RANGE.fmt(car.consumption) : '—'));
     card.appendChild(stats);
 
     card.addEventListener('click', function () { openVehicleSheet(car.id); });
@@ -715,7 +709,6 @@ function initAppSettingsSheet(opts) {
     );
 
     vBody.appendChild(sheetSlider('garage.tank', 'Tank capacity', TANK_RANGE, car.tank, 'tank'));
-    vBody.appendChild(sheetSlider('garage.consumption', 'Fuel consumption', USE_RANGE, car.consumption, 'consumption'));
 
     /* Nothing to delete until the vehicle has been saved once. The fill log lives
        in its own top-level "Fuel log" sheet (opened from the menu), not here. */
@@ -984,7 +977,6 @@ function initAppSettingsSheet(opts) {
             plate: '',
             type: CAR_TYPE_DEFAULT,
             tank: TANK_RANGE.def,
-            consumption: USE_RANGE.def,
           };
     vEditingId = idx >= 0 ? car.id : null;
     vDraft = {
@@ -994,7 +986,6 @@ function initAppSettingsSheet(opts) {
       plate: car.plate || '',
       type: normalizeCarType(car.type),
       tank: car.tank,
-      consumption: car.consumption,
     };
 
     const isNew = idx < 0;
@@ -1007,8 +998,6 @@ function initAppSettingsSheet(opts) {
       vTitle.setAttribute('data-i18n', titleKey);
       vTitle.textContent = titleText === titleKey ? (isNew ? 'Add Vehicle' : 'Edit Vehicle') : titleText;
     }
-    /* Baseline after sliders paint — they may coerce null consumption to the
-       default thumb position, and dirty must compare against what the UI shows. */
     vBaseline = {
       id: vDraft.id,
       name: String(vDraft.name || ''),
@@ -1016,7 +1005,6 @@ function initAppSettingsSheet(opts) {
       plate: String(vDraft.plate || ''),
       type: normalizeCarType(vDraft.type),
       tank: vDraft.tank,
-      consumption: vDraft.consumption,
     };
     if (window.ppxI18n && typeof window.ppxI18n.applyDom === 'function') {
       window.ppxI18n.applyDom(vSheet);
@@ -1036,7 +1024,6 @@ function initAppSettingsSheet(opts) {
       String(vDraft.plate || '') !== String(vBaseline.plate || '') ||
       normalizeCarType(vDraft.type) !== normalizeCarType(vBaseline.type) ||
       Number(vDraft.tank) !== Number(vBaseline.tank) ||
-      Number(vDraft.consumption || 0) !== Number(vBaseline.consumption || 0) ||
       vEditingId == null
     );
   }
@@ -1068,7 +1055,6 @@ function initAppSettingsSheet(opts) {
       plate: String(vDraft.plate || '').trim(),
       type: normalizeCarType(vDraft.type),
       tank: vDraft.tank,
-      consumption: vDraft.consumption,
     };
     if (i >= 0) list[i] = car;
     else list.push(car);
@@ -1081,7 +1067,6 @@ function initAppSettingsSheet(opts) {
       plate: String(vDraft.plate || ''),
       type: car.type,
       tank: car.tank,
-      consumption: car.consumption,
     };
     fireRepaint();
     return true;
