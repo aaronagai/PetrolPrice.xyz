@@ -241,6 +241,16 @@
         );
       }
     }
+    /* Installed to the home screen (standalone). iOS only reports a real
+       safe-area-inset-top once apple-mobile-web-app-status-bar-style is set;
+       floor the top clearance so the wordmark + hamburger always sit below the
+       status bar / notch even if the inset ever under-reports — otherwise the
+       hamburger lands under the status bar and its taps get eaten (scroll-to-top). */
+    @media (display-mode: standalone) {
+      body.ppx-shell{
+        --ppx-header-top-pad: calc(max(env(safe-area-inset-top, 0px), 20px) + 24px);
+      }
+    }
     /*
      * Standalone dashboard (iPhone Safari): page fills the *large* viewport (100lvh) so
      * content extends behind the floating Safari URL bar. Scroll-padding keeps the last

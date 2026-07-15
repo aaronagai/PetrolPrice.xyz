@@ -10,6 +10,15 @@
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0c0c" />
+  <!-- Installed-to-home-screen (standalone) behaviour. Without these, iOS
+       launches the PWA but reports env(safe-area-inset-top) as 0, so the header
+       rides up under the notch / Dynamic Island and the hamburger becomes
+       untappable (taps land in the status bar). black-translucent + the
+       safe-area padding in app.css is what keeps the header below the notch. -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PetrolPrice" />
   <script>
     /* Apply stored appearance before CSS paints (avoids light→dark flash).
        Mirrors assets/utils.js ppxThemePref / ppxApplyTheme. Default: system. */
@@ -162,7 +171,7 @@
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=fills-2" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=safe-1" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -609,8 +618,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=fills-2" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=fills-2" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=safe-1" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=safe-1" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
