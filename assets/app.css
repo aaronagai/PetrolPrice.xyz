@@ -5669,8 +5669,9 @@
       }
 
       /* The vehicle editor stays a modal, but centred over the page (not a
-         bottom card) and above the full-page surface. */
-      .app-vsheet{
+         bottom card) and above the full-page surface. Guard the flex display so
+         it never overrides the [hidden] attribute (which would show it empty). */
+      .app-vsheet:not([hidden]){
         z-index: 320;
         display: flex;
         align-items: center;
