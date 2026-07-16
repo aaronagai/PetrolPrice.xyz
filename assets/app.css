@@ -5658,18 +5658,18 @@
         animation: none;
         padding-bottom: 0;
       }
-      /* Header + scrolling body share one centred column in the content band. */
-      .app-settings-sheet .app-settings-sheet-header,
-      .app-settings-sheet .app-settings-sheet-body{
-        width: 100%;
-        max-width: 760px;
-        margin-inline: auto;
-      }
-      /* The title reads as a page heading; no corner × — the top bar's hamburger
-         and logo handle navigation. */
+      /* Align to the dashboard's content band: same left inset and the same
+         1200px (--ppx-dsh-content-max) centred max on wide screens, so the pages
+         line up with the dashboard instead of a narrow column. The band vars are
+         scoped to .app-home (which this sheet is not inside), so mirror the
+         formula here. */
       .app-settings-sheet .app-settings-sheet-header{
         justify-content: flex-start;
-        padding-top: 22px;
+        padding: 22px max(48px, calc((100vw - 1200px) / 2)) 12px;
+      }
+      .app-settings-sheet .app-settings-sheet-body{
+        padding-inline: max(48px, calc((100vw - 1200px) / 2));
+        padding-bottom: 48px;
       }
       .app-settings-sheet .app-settings-close{
         display: none;
