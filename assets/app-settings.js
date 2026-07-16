@@ -709,56 +709,76 @@ function initAppSettingsSheet(opts) {
     return field;
   }
 
-  /* Multi-select petrol families as toggle pills. A vehicle only appears in a
-     market's My Car list when its selection includes that grade's family; an
-     empty selection means "show on every card". */
+  /* Fuel restriction as two mutually-exclusive toggle switches (reusing the
+     settings switch component): "Show petrol only" / "Show diesel only". Both
+     off = no restriction (car shows on every grade card). Stored as the fuels
+     array the My Car filter reads: ['petrol'], ['diesel'], or []. */
+  function buildFuelToggleRow(labelKey, fallback, checked) {
+    const row = document.createElement('div');
+    row.className = 'app-settings-toggle-row';
+    const lab = document.createElement('span');
+    lab.className = 'app-settings-toggle-label';
+    lab.setAttribute('data-i18n', labelKey);
+    lab.textContent = T(labelKey) === labelKey ? fallback : T(labelKey);
+    const sw = document.createElement('label');
+    sw.className = 'app-settings-switch';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = !!checked;
+    const ui = document.createElement('span');
+    ui.className = 'app-settings-switch-ui';
+    ui.setAttribute('aria-hidden', 'true');
+    sw.appendChild(input);
+    sw.appendChild(ui);
+    row.appendChild(lab);
+    row.appendChild(sw);
+    return { row: row, input: input };
+  }
+
   function sheetFuelSelect(value) {
+    const current = normalizeCarFuels(value);
+    const petrolOnly = current.length === 1 && current[0] === 'petrol';
+    const dieselOnly = current.length === 1 && current[0] === 'diesel';
+
     const field = document.createElement('div');
-    field.className = 'app-vfield';
-    const lab = document.createElement('label');
+    field.className = 'app-vfield app-vfuel-field';
+    const lab = document.createElement('span');
     lab.className = 'app-vfield-label';
     lab.setAttribute('data-i18n', 'garage.fuelType');
     lab.textContent = T('garage.fuelType') === 'garage.fuelType' ? 'Fuel type' : T('garage.fuelType');
     field.appendChild(lab);
 
-    const row = document.createElement('div');
-    row.className = 'app-vfuels';
-    row.setAttribute('role', 'group');
-    row.setAttribute('aria-label', lab.textContent);
-    const current = normalizeCarFuels(value);
-    CAR_FUELS.forEach(function (id) {
-      const pill = document.createElement('button');
-      pill.type = 'button';
-      pill.className = 'app-vfuel-pill';
-      pill.dataset.fuel = id;
-      const on = current.indexOf(id) >= 0;
-      pill.setAttribute('aria-pressed', on ? 'true' : 'false');
-      if (on) pill.classList.add('is-on');
-      const key = CAR_FUEL_KEYS[id];
-      pill.setAttribute('data-i18n', key);
-      const label = T(key);
-      pill.textContent = label === key ? (CAR_FUEL_FALLBACK[id] || id) : label;
-      pill.addEventListener('click', function () {
-        const now = pill.getAttribute('aria-pressed') === 'true';
-        pill.setAttribute('aria-pressed', now ? 'false' : 'true');
-        pill.classList.toggle('is-on', !now);
-        const picked = [];
-        row.querySelectorAll('.app-vfuel-pill[aria-pressed="true"]').forEach(function (b) {
-          picked.push(b.dataset.fuel);
-        });
-        vDraft.fuels = normalizeCarFuels(picked);
-        resetSaveBtn();
-      });
-      row.appendChild(pill);
+    const toggles = document.createElement('div');
+    toggles.className = 'app-vfuel-toggles';
+    const petrol = buildFuelToggleRow('garage.fuelPetrolOnly', 'Show petrol only', petrolOnly);
+    const diesel = buildFuelToggleRow('garage.fuelDieselOnly', 'Show diesel only', dieselOnly);
+    toggles.appendChild(petrol.row);
+    toggles.appendChild(diesel.row);
+    field.appendChild(toggles);
+
+    function apply() {
+      const picked = [];
+      if (petrol.input.checked) picked.push('petrol');
+      if (diesel.input.checked) picked.push('diesel');
+      vDraft.fuels = normalizeCarFuels(picked);
+      resetSaveBtn();
+    }
+    /* "Only" is exclusive: turning one on turns the other off. */
+    petrol.input.addEventListener('change', function () {
+      if (petrol.input.checked) diesel.input.checked = false;
+      apply();
     });
-    field.appendChild(row);
+    diesel.input.addEventListener('change', function () {
+      if (diesel.input.checked) petrol.input.checked = false;
+      apply();
+    });
 
     const hint = document.createElement('div');
     hint.className = 'app-vfield-hint';
     hint.setAttribute('data-i18n', 'garage.fuelHint');
     hint.textContent =
       T('garage.fuelHint') === 'garage.fuelHint'
-        ? 'Only shows this vehicle on its fuel’s price cards. Leave empty for all.'
+        ? 'Restricts this vehicle to one fuel’s price cards. Both off shows it on all.'
         : T('garage.fuelHint');
     field.appendChild(hint);
     return field;
