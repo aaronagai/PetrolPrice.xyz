@@ -147,6 +147,16 @@
       "destination": "/app"
     },
     {
+      "source": "/(garage|fuel-log|settings)",
+      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }],
+      "destination": "/app"
+    },
+    {
+      "source": "/(garage|fuel-log|settings)",
+      "has": [{ "type": "host", "value": "app.staging.petrolprice.xyz" }],
+      "destination": "/app"
+    },
+    {
       "source": "/",
       "destination": "/landing"
     }

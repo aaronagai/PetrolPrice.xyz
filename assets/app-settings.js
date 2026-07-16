@@ -29,6 +29,23 @@ function initAppSettingsSheet(opts) {
   const ccyValueEl = document.getElementById('app-settings-currency-value');
   const themeValueEl = document.getElementById('app-settings-theme-value');
   const trigger = document.getElementById('app-open-settings');
+
+  /* Full-page routes. Each surface has its own URL; the URL is the same on every
+     screen, only the presentation differs (desktop = full page via CSS, mobile =
+     the pull-up sheet). Path -> which view of the settings sheet to open. */
+  const APP_ROOT_PATH = '/';
+  const ROUTE_VIEWS = {
+    '/settings': { standalone: false, page: null },
+    '/garage': { standalone: true, page: 'car' },
+    '/fuel-log': { standalone: true, page: 'fuellog' },
+  };
+  function routeForPath(pathname) {
+    const p = String(pathname || '/').replace(/\/+$/, '') || '/';
+    return Object.prototype.hasOwnProperty.call(ROUTE_VIEWS, p) ? ROUTE_VIEWS[p] : null;
+  }
+  function isDesktopView() {
+    return !!(window.matchMedia && window.matchMedia('(min-width: 900px)').matches);
+  }
   const onUsdToggle = opts && typeof opts.onUsdToggle === 'function' ? opts.onUsdToggle : null;
   if (!sheet) return null;
 
@@ -352,6 +369,13 @@ function initAppSettingsSheet(opts) {
 
   function close() {
     if (sheet.hidden || sheet.classList.contains('is-closing')) return;
+    /* Closing a view returns the URL to the dashboard. replaceState (not a new
+       entry) so the browser Back button doesn't reopen what we just closed. */
+    try {
+      if (routeForPath(window.location.pathname)) {
+        window.history.replaceState({}, '', APP_ROOT_PATH);
+      }
+    } catch (_) {}
     const panel = sheet.querySelector('.app-home-bottom-sheet-panel');
     const finalize = function () {
       sheet.classList.remove('is-closing');
@@ -369,7 +393,9 @@ function initAppSettingsSheet(opts) {
         trigger?.focus();
       } catch (_) {}
     };
-    if (typeof window.homeAnimateBottomSheetClose === 'function') {
+    /* Desktop shows this as a full page, not a bottom card — the slide-down
+       close animation doesn't apply there, so just hide it. */
+    if (!isDesktopView() && typeof window.homeAnimateBottomSheetClose === 'function') {
       window.homeAnimateBottomSheetClose(sheet, panel, finalize);
     } else {
       finalize();
@@ -379,7 +405,7 @@ function initAppSettingsSheet(opts) {
   if (trigger) {
     trigger.addEventListener('click', function (e) {
       e.stopPropagation();
-      if (sheet.hidden) open();
+      if (sheet.hidden) navigateToView('/settings');
       else close();
     });
   }
@@ -1287,30 +1313,53 @@ function initAppSettingsSheet(opts) {
 
   syncToggle();
 
-  /** Deep-link: `?settings=1` opens the sheet and strips the param. */
+  /** Open the settings-sheet view that matches a route descriptor. */
+  function openViewInternal(view) {
+    if (!view) return;
+    if (view.standalone) open(view.page, { standalone: true });
+    else open();
+  }
+  /** Bring the UI in line with the current URL — used on load and Back/Forward. */
+  function applyRoute() {
+    const v = routeForPath(window.location.pathname);
+    if (v) openViewInternal(v);
+    else if (!sheet.hidden) close();
+  }
+  /** Go to a view's URL (adds a history entry) and open it. */
+  function navigateToView(routePath) {
+    try {
+      const cur = String(window.location.pathname || '/').replace(/\/+$/, '') || '/';
+      if (cur !== routePath) window.history.pushState({ appView: routePath }, '', routePath);
+    } catch (_) {}
+    applyRoute();
+  }
+  window.__appNavigateView = navigateToView;
+  window.addEventListener('popstate', function () {
+    try { applyRoute(); } catch (_) {}
+  });
+
+  /* Initial route: a direct hit / refresh on /garage, /fuel-log or /settings
+     opens that view; the legacy ?settings=1 deep link maps to /settings. */
   try {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('settings') === '1') {
-      open();
-      params.delete('settings');
-      const q = params.toString();
-      window.history.replaceState(
-        {},
-        '',
-        window.location.pathname + (q ? '?' + q : '') + window.location.hash,
-      );
+    if (routeForPath(window.location.pathname)) {
+      applyRoute();
+    } else {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('settings') === '1') {
+        params.delete('settings');
+        const q = params.toString();
+        window.history.replaceState({}, '', '/settings' + (q ? '?' + q : '') + window.location.hash);
+        applyRoute();
+      }
     }
   } catch (_) {}
 
-  window.__appOpenSettingsSheet = open;
+  window.__appOpenSettingsSheet = function () { navigateToView('/settings'); };
   window.__appCloseSettingsSheet = close;
-  /* My Garage has its own entry points (nav menu, detail-sheet prompt) — it is
-     a feature, not a display preference, and nobody finds it under Settings.
-     Standalone: its own card, not a drill-down inside Settings. */
-  window.__appOpenGarage = function () { open('car', { standalone: true }); };
-  /* Fuel log is its own top-level surface too — reached from the menu, not buried
-     in a vehicle's edit sheet. */
-  window.__appOpenFuelLog = function () { open('fuellog', { standalone: true }); };
+  /* My Garage and Fuel log are their own top-level surfaces (own URL + entry in
+     the menu), not display preferences buried inside Settings. */
+  window.__appOpenGarage = function () { navigateToView('/garage'); };
+  window.__appOpenFuelLog = function () { navigateToView('/fuel-log'); };
 
-  return { open: open, close: close };
+  return { open: open, close: close, navigateToView: navigateToView };
 }

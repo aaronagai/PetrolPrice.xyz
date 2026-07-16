@@ -257,35 +257,33 @@ function initAppNavMenu() {
     items[next].focus();
   });
 
+  /* These surfaces are real routes now (/settings, /garage, /fuel-log). On the
+     app page the router opens them in place (desktop = full page, mobile = the
+     pull-up sheet) and updates the URL; from another page (e.g. Compare) we
+     navigate across to the app host's route. */
+  function goToAppRoute(path) {
+    if (typeof window.__appNavigateView === 'function') {
+      window.__appNavigateView(path);
+    } else {
+      window.location.href = getDashboardUrl().replace(/\/$/, '') + path;
+    }
+  }
+
   if (settingsBtn) {
     settingsBtn.addEventListener('click', function () {
-      close().then(function () {
-        if (typeof window.__appOpenSettingsSheet === 'function') {
-          window.__appOpenSettingsSheet();
-        } else {
-          window.location.href = '/?settings=1';
-        }
-      });
+      close().then(function () { goToAppRoute('/settings'); });
     });
   }
 
   if (garageBtn) {
     garageBtn.addEventListener('click', function () {
-      close().then(function () {
-        if (typeof window.__appOpenGarage === 'function') {
-          window.__appOpenGarage();
-        } else if (typeof window.__appOpenSettingsSheet === 'function') {
-          window.__appOpenSettingsSheet();
-        }
-      });
+      close().then(function () { goToAppRoute('/garage'); });
     });
   }
 
   if (fuelLogBtn) {
     fuelLogBtn.addEventListener('click', function () {
-      close().then(function () {
-        if (typeof window.__appOpenFuelLog === 'function') window.__appOpenFuelLog();
-      });
+      close().then(function () { goToAppRoute('/fuel-log'); });
     });
   }
 

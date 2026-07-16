@@ -5625,6 +5625,76 @@
       outline-offset: 3px;
     }
 
+    /* -----------------------------------------------------------------------
+       Desktop: Settings / My Garage / Fuel log open as a full page (their own
+       URL), not a bottom-anchored card. Same DOM + routing — only presentation
+       changes; phones keep the pull-up sheet below this breakpoint. */
+    @media (min-width: 900px) {
+      /* Cover the dashboard, top bar included, for a true page takeover. */
+      .app-settings-sheet{
+        z-index: 300;
+      }
+      .app-settings-sheet .app-settings-sheet-backdrop{
+        display: none;
+      }
+      .app-settings-sheet .app-settings-sheet-handle{
+        display: none;
+      }
+      .app-settings-sheet .app-settings-sheet-panel{
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        min-height: 0;
+        max-height: none;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: var(--bg);
+        box-shadow: none;
+        transform: none !important;
+        animation: none;
+        padding-bottom: 0;
+      }
+      /* Header + scrolling body share one centred column in the content band. */
+      .app-settings-sheet .app-settings-sheet-header,
+      .app-settings-sheet .app-settings-sheet-body{
+        width: 100%;
+        max-width: 760px;
+        margin-inline: auto;
+      }
+      .app-settings-sheet .app-settings-sheet-header{
+        padding-top: 20px;
+      }
+
+      /* The vehicle editor stays a modal, but centred over the page (not a
+         bottom card) and above the full-page surface. */
+      .app-vsheet{
+        z-index: 320;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .app-vsheet .app-home-bottom-sheet-handle{
+        display: none;
+      }
+      .app-vsheet .app-vsheet-panel{
+        position: relative;
+        inset: auto;
+        bottom: auto;
+        width: min(480px, 92vw);
+        max-width: 480px;
+        height: auto;
+        min-height: 0;
+        max-height: 86vh;
+        margin: 0;
+        border-radius: 20px;
+        transform: none !important;
+        animation: none;
+      }
+    }
+
 /* ---------------------------------------------------------------------------
    RTL (Arabic)
    Logical properties handle padding/margin/text-align automatically. What is
