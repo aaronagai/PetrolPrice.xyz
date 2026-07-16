@@ -4567,6 +4567,7 @@
       align-items: center;
       gap: 14px;
       width: 100%;
+      min-height: 52px;
       padding: 14px 2px;
       border: none;
       background: transparent;
@@ -4601,6 +4602,7 @@
       min-width: 0;
       font-size: 0.9375rem;
       font-weight: 600;
+      letter-spacing: -0.01em;
     }
     .app-settings-nav-value{
       flex-shrink: 0;
@@ -4609,7 +4611,9 @@
       text-overflow: ellipsis;
       white-space: nowrap;
       color: var(--muted);
-      font-size: 0.875rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
     }
     .app-settings-nav-chevron{
       flex-shrink: 0;
@@ -4975,9 +4979,9 @@
     }
     .app-vcard-name{
       min-width: 0;
-      font-size: 1.125rem;
+      font-size: 1.0625rem;
       font-weight: 600;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.01em;
       color: var(--text);
       overflow: hidden;
       text-overflow: ellipsis;
@@ -4986,7 +4990,7 @@
     .app-vcard-sub{
       min-width: 0;
       font-size: 0.8125rem;
-      font-weight: 600;
+      font-weight: 500;
       letter-spacing: -0.01em;
       color: var(--muted);
       overflow: hidden;
@@ -5008,8 +5012,8 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-size: 0.875rem;
-      font-weight: 600;
+      font-size: 0.8125rem;
+      font-weight: 500;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
@@ -5520,7 +5524,8 @@
       align-items: center;
       gap: 12px;
       width: 100%;
-      padding: 13px 2px;
+      min-height: 52px;
+      padding: 14px 2px;
       border: none;
       background: transparent;
       color: var(--text);
@@ -5547,6 +5552,8 @@
     .app-settings-option-label{
       flex: 1;
       min-width: 0;
+      font-weight: 550;
+      letter-spacing: -0.01em;
     }
     .app-settings-option-check{
       flex-shrink: 0;

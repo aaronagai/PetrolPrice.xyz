@@ -1386,12 +1386,12 @@
     <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss data-i18n-attr="aria-label:aria.closeMenu"></button>
     <div class="app-nav-overlay-panel" role="presentation">
       <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu" data-i18n-attr="aria-label:aria.siteMenu">
-        <a id="app-nav-home-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/">
-          <span data-i18n="nav.about">About</span>
-          <span class="app-nav-menu-item-sub" data-i18n="nav.learnMore">Learn more about us</span>
+        <a id="app-nav-dashboard-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/" data-current="1" aria-disabled="true">
+          <span data-i18n="nav.dashboard">Dashboard</span>
+          <span class="app-nav-menu-item-sub" data-i18n="nav.youAreHere">You are here</span>
         </a>
         <a id="app-nav-compare-link" class="app-nav-menu-item" role="menuitem" href="/compare">
-          Compare markets
+          <span data-i18n="nav.compareMarkets">Compare markets</span>
           <span class="app-nav-menu-item-sub" data-i18n="card.fillHereOrThere">Fill here or there?</span>
         </a>
         <button type="button" id="app-nav-open-garage" class="app-nav-menu-item" role="menuitem">
@@ -1403,9 +1403,13 @@
           <span class="app-nav-menu-item-sub" data-i18n="nav.fuelLogSub">Track fills &amp; spend</span>
         </button>
         <button type="button" id="app-nav-open-settings" class="app-nav-menu-item" role="menuitem">
-          Settings
-          <span class="app-nav-menu-item-sub">Display &amp; currency</span>
+          <span data-i18n="settings.title">Settings</span>
+          <span class="app-nav-menu-item-sub" data-i18n="nav.settingsSub">Display &amp; currency</span>
         </button>
+        <a id="app-nav-home-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/">
+          <span data-i18n="nav.about">About</span>
+          <span class="app-nav-menu-item-sub" data-i18n="nav.learnMore">Learn more about us</span>
+        </a>
       </div>
     </div>
   </div>

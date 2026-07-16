@@ -298,18 +298,22 @@
       <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
       <div class="app-nav-overlay-panel" role="presentation">
         <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
+          <a id="app-nav-dashboard-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/">
+            <span data-i18n="nav.dashboard">Dashboard</span>
+            <span class="app-nav-menu-item-sub" data-i18n="nav.dashboardSub">Live fuel prices</span>
+          </a>
+          <a id="app-nav-compare-link" class="app-nav-menu-item" role="menuitem" href="/compare" data-current="1" aria-disabled="true">
+            <span data-i18n="nav.compareMarkets">Compare markets</span>
+            <span class="app-nav-menu-item-sub" data-i18n="nav.youAreHere">You are here</span>
+          </a>
+          <button type="button" id="app-nav-open-settings" class="app-nav-menu-item" role="menuitem">
+            <span data-i18n="settings.title">Settings</span>
+            <span class="app-nav-menu-item-sub" data-i18n="nav.settingsSub">Display &amp; currency</span>
+          </button>
           <a id="app-nav-home-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/">
             <span data-i18n="nav.about">About</span>
             <span class="app-nav-menu-item-sub" data-i18n="nav.learnMore">Learn more about us</span>
           </a>
-          <a id="app-nav-compare-link" class="app-nav-menu-item" role="menuitem" href="/compare" data-current="1" aria-disabled="true">
-            Compare markets
-            <span class="app-nav-menu-item-sub">You are here</span>
-          </a>
-          <button type="button" id="app-nav-open-settings" class="app-nav-menu-item" role="menuitem">
-            Settings
-            <span class="app-nav-menu-item-sub">Display &amp; currency</span>
-          </button>
         </div>
       </div>
     </div>

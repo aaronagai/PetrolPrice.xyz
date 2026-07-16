@@ -13,6 +13,7 @@ function initAppNavMenu() {
   const garageBtn = document.getElementById('app-nav-open-garage');
   const fuelLogBtn = document.getElementById('app-nav-open-fuellog');
   const homeLink = document.getElementById('app-nav-home-link');
+  const dashboardLink = document.getElementById('app-nav-dashboard-link');
   const compareLink = document.getElementById('app-nav-compare-link');
   const header = document.querySelector('.app-home-top, .ppx-compare-top');
   if (!trigger || !overlay || !panel || !menu) return null;
@@ -42,6 +43,21 @@ function initAppNavMenu() {
       }
     } catch (_) {}
     return 'https://petrolprice.xyz/';
+  }
+
+  /** Dashboard (app) home — inverse of getMarketingHomeUrl. From a marketing/
+      compare host it points at the `app.` subdomain; already on the app host it
+      is this site's own root. Mirrors the staging split (app.staging.…). */
+  function getDashboardUrl() {
+    try {
+      var h = window.location.hostname;
+      var port = window.location.port ? ':' + window.location.port : '';
+      var protocol = window.location.protocol;
+      if (h.indexOf('app.') === 0) return protocol + '//' + h + port + '/';
+      if (h === 'localhost' || h === '127.0.0.1') return protocol + '//' + h + port + '/';
+      return protocol + '//app.' + h + port + '/';
+    } catch (_) {}
+    return 'https://app.petrolprice.xyz/';
   }
 
   function bindNavLink(link) {
@@ -276,6 +292,19 @@ function initAppNavMenu() {
   if (homeLink) {
     homeLink.href = getMarketingHomeUrl();
     bindNavLink(homeLink);
+  }
+
+  if (dashboardLink) {
+    if (dashboardLink.getAttribute('data-current') === '1') {
+      dashboardLink.setAttribute('aria-disabled', 'true');
+      dashboardLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        close();
+      });
+    } else {
+      dashboardLink.href = getDashboardUrl();
+      bindNavLink(dashboardLink);
+    }
   }
 
   if (compareLink) {
