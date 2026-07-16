@@ -5232,6 +5232,44 @@
       background-position: left 14px center;
     }
 
+    /* Petrol-family multi-select — full-round toggle pills. Orange marks the
+       active choice (selection matters, per DESIGN.md); unpicked stay neutral. */
+    .app-vfuels{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .app-vfuel-pill{
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+      padding: 9px 18px;
+      border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+      border-radius: 999px;
+      background: var(--menu-hover);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+    .app-vfuel-pill.is-on{
+      background: color-mix(in srgb, var(--orange) 15%, transparent);
+      border-color: var(--orange);
+      color: var(--text);
+    }
+    .app-vfuel-pill:focus-visible{
+      outline: 2px solid var(--orange);
+      outline-offset: 1px;
+    }
+    .app-vfield-hint{
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+
     /* Slider — thicker track, larger thumb: finger-first. */
     .app-vslider{
       -webkit-appearance: none;

@@ -457,6 +457,29 @@ function initAppSettingsSheet(opts) {
     return s === key ? (CAR_TYPE_FALLBACK[id] || id) : s;
   }
 
+  const CAR_FUELS =
+    Array.isArray(window.PPX_CAR_FUELS) && window.PPX_CAR_FUELS.length
+      ? window.PPX_CAR_FUELS
+      : ['petrol', 'diesel'];
+  const CAR_FUEL_KEYS = { petrol: 'garage.fuelPetrol', diesel: 'garage.fuelDiesel' };
+  const CAR_FUEL_FALLBACK = { petrol: 'Petrol', diesel: 'Diesel' };
+
+  function normalizeCarFuels(raw) {
+    if (typeof window.ppxCarNormalizeFuels === 'function') return window.ppxCarNormalizeFuels(raw);
+    if (!Array.isArray(raw)) return [];
+    const seen = {};
+    raw.forEach(function (f) {
+      const k = String(f || '').trim().toLowerCase();
+      if (CAR_FUELS.indexOf(k) >= 0) seen[k] = 1;
+    });
+    return CAR_FUELS.filter(function (f) { return seen[f]; });
+  }
+
+  /** Stable string for a fuels list, order-independent — for dirty checks. */
+  function fuelsKey(list) {
+    return normalizeCarFuels(list).join(',');
+  }
+
   const garageEl = document.getElementById('app-garage-list');
   const garageAddBtn = document.getElementById('app-garage-add');
   const vSheet = document.getElementById('app-vehicle-sheet');
@@ -686,6 +709,61 @@ function initAppSettingsSheet(opts) {
     return field;
   }
 
+  /* Multi-select petrol families as toggle pills. A vehicle only appears in a
+     market's My Car list when its selection includes that grade's family; an
+     empty selection means "show on every card". */
+  function sheetFuelSelect(value) {
+    const field = document.createElement('div');
+    field.className = 'app-vfield';
+    const lab = document.createElement('label');
+    lab.className = 'app-vfield-label';
+    lab.setAttribute('data-i18n', 'garage.fuelType');
+    lab.textContent = T('garage.fuelType') === 'garage.fuelType' ? 'Fuel type' : T('garage.fuelType');
+    field.appendChild(lab);
+
+    const row = document.createElement('div');
+    row.className = 'app-vfuels';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', lab.textContent);
+    const current = normalizeCarFuels(value);
+    CAR_FUELS.forEach(function (id) {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'app-vfuel-pill';
+      pill.dataset.fuel = id;
+      const on = current.indexOf(id) >= 0;
+      pill.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) pill.classList.add('is-on');
+      const key = CAR_FUEL_KEYS[id];
+      pill.setAttribute('data-i18n', key);
+      const label = T(key);
+      pill.textContent = label === key ? (CAR_FUEL_FALLBACK[id] || id) : label;
+      pill.addEventListener('click', function () {
+        const now = pill.getAttribute('aria-pressed') === 'true';
+        pill.setAttribute('aria-pressed', now ? 'false' : 'true');
+        pill.classList.toggle('is-on', !now);
+        const picked = [];
+        row.querySelectorAll('.app-vfuel-pill[aria-pressed="true"]').forEach(function (b) {
+          picked.push(b.dataset.fuel);
+        });
+        vDraft.fuels = normalizeCarFuels(picked);
+        resetSaveBtn();
+      });
+      row.appendChild(pill);
+    });
+    field.appendChild(row);
+
+    const hint = document.createElement('div');
+    hint.className = 'app-vfield-hint';
+    hint.setAttribute('data-i18n', 'garage.fuelHint');
+    hint.textContent =
+      T('garage.fuelHint') === 'garage.fuelHint'
+        ? 'Only shows this vehicle on its fuel’s price cards. Leave empty for all.'
+        : T('garage.fuelHint');
+    field.appendChild(hint);
+    return field;
+  }
+
   function buildVehicleSheet(car, index, isNew) {
     vBody.textContent = '';
 
@@ -701,6 +779,7 @@ function initAppSettingsSheet(opts) {
       )
     );
     vBody.appendChild(sheetTypeSelect(car.type));
+    vBody.appendChild(sheetFuelSelect(car.fuels));
     vBody.appendChild(
       sheetText('garage.model', 'Car model', 'v-model', MODEL_MAX, car.model, 'model', '')
     );
@@ -974,6 +1053,7 @@ function initAppSettingsSheet(opts) {
             model: '',
             plate: '',
             type: CAR_TYPE_DEFAULT,
+            fuels: [],
             tank: TANK_RANGE.def,
           };
     vEditingId = idx >= 0 ? car.id : null;
@@ -983,6 +1063,7 @@ function initAppSettingsSheet(opts) {
       model: car.model || '',
       plate: car.plate || '',
       type: normalizeCarType(car.type),
+      fuels: normalizeCarFuels(car.fuels),
       tank: car.tank,
     };
 
@@ -1002,6 +1083,7 @@ function initAppSettingsSheet(opts) {
       model: String(vDraft.model || ''),
       plate: String(vDraft.plate || ''),
       type: normalizeCarType(vDraft.type),
+      fuels: normalizeCarFuels(vDraft.fuels),
       tank: vDraft.tank,
     };
     if (window.ppxI18n && typeof window.ppxI18n.applyDom === 'function') {
@@ -1021,6 +1103,7 @@ function initAppSettingsSheet(opts) {
       String(vDraft.model || '') !== String(vBaseline.model || '') ||
       String(vDraft.plate || '') !== String(vBaseline.plate || '') ||
       normalizeCarType(vDraft.type) !== normalizeCarType(vBaseline.type) ||
+      fuelsKey(vDraft.fuels) !== fuelsKey(vBaseline.fuels) ||
       Number(vDraft.tank) !== Number(vBaseline.tank) ||
       vEditingId == null
     );
@@ -1052,6 +1135,7 @@ function initAppSettingsSheet(opts) {
       model: String(vDraft.model || '').trim(),
       plate: String(vDraft.plate || '').trim(),
       type: normalizeCarType(vDraft.type),
+      fuels: normalizeCarFuels(vDraft.fuels),
       tank: vDraft.tank,
     };
     if (i >= 0) list[i] = car;
@@ -1064,6 +1148,7 @@ function initAppSettingsSheet(opts) {
       model: String(vDraft.model || ''),
       plate: String(vDraft.plate || ''),
       type: car.type,
+      fuels: normalizeCarFuels(car.fuels),
       tank: car.tank,
     };
     fireRepaint();
