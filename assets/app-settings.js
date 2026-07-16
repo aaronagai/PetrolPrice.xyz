@@ -412,6 +412,10 @@ function initAppSettingsSheet(opts) {
   if (backdrop) backdrop.addEventListener('click', close);
   if (handle) handle.addEventListener('click', close);
   if (closeBtn) closeBtn.addEventListener('click', close);
+  /* Desktop shows a header "Back" instead of the corner ×; same effect — leave
+     the view and return to the dashboard (close resets the URL to '/'). */
+  const pageBackBtn = document.getElementById('app-settings-pageback');
+  if (pageBackBtn) pageBackBtn.addEventListener('click', close);
 
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && !sheet.hidden) close();

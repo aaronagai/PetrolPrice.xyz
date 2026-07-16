@@ -5625,6 +5625,12 @@
       outline-offset: 3px;
     }
 
+    /* Back control lives in the header only on desktop (full page); phones keep
+       the corner × on the pull-up sheet. */
+    .app-settings-pageback{
+      display: none;
+    }
+
     /* -----------------------------------------------------------------------
        Desktop: Settings / My Garage / Fuel log open as a full page (their own
        URL), not a bottom-anchored card. Same DOM + routing — only presentation
@@ -5664,8 +5670,38 @@
         max-width: 760px;
         margin-inline: auto;
       }
+      /* Page header: a back control on the left, title beside it — no corner ×. */
       .app-settings-sheet .app-settings-sheet-header{
+        justify-content: flex-start;
+        gap: 12px;
         padding-top: 20px;
+      }
+      .app-settings-sheet .app-settings-close{
+        display: none;
+      }
+      .app-settings-sheet .app-settings-pageback{
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        margin-inline-start: -8px;
+        padding: 8px 12px 8px 6px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--text);
+        font: inherit;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        cursor: pointer;
+        transition: background 140ms ease;
+      }
+      .app-settings-sheet .app-settings-pageback:hover{
+        background: var(--menu-hover);
+      }
+      .app-settings-sheet .app-settings-pageback:focus-visible{
+        outline: 2px solid var(--orange);
+        outline-offset: 2px;
       }
 
       /* The vehicle editor stays a modal, but centred over the page (not a
