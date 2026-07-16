@@ -5625,20 +5625,15 @@
       outline-offset: 3px;
     }
 
-    /* Back control lives in the header only on desktop (full page); phones keep
-       the corner × on the pull-up sheet. */
-    .app-settings-pageback{
-      display: none;
-    }
-
     /* -----------------------------------------------------------------------
-       Desktop: Settings / My Garage / Fuel log open as a full page (their own
-       URL), not a bottom-anchored card. Same DOM + routing — only presentation
-       changes; phones keep the pull-up sheet below this breakpoint. */
+       Desktop: Settings / My Garage / Fuel log open as a full page with their
+       own URL — rendered BELOW the app top bar (logo + hamburger), which stays
+       visible so navigation stays consistent across pages. Same DOM + routing;
+       phones keep the pull-up sheet below this breakpoint. */
     @media (min-width: 900px) {
-      /* Cover the dashboard, top bar included, for a true page takeover. */
+      /* Start below the top bar so it stays on screen — never cover it. */
       .app-settings-sheet{
-        z-index: 300;
+        top: var(--ppx-top-chrome-block, 80px);
       }
       .app-settings-sheet .app-settings-sheet-backdrop{
         display: none;
@@ -5670,38 +5665,19 @@
         max-width: 760px;
         margin-inline: auto;
       }
-      /* Page header: a back control on the left, title beside it — no corner ×. */
+      /* The title reads as a page heading; no corner × — the top bar's hamburger
+         and logo handle navigation. */
       .app-settings-sheet .app-settings-sheet-header{
         justify-content: flex-start;
-        gap: 12px;
-        padding-top: 20px;
+        padding-top: 22px;
       }
       .app-settings-sheet .app-settings-close{
         display: none;
       }
-      .app-settings-sheet .app-settings-pageback{
-        display: inline-flex;
-        align-items: center;
-        gap: 3px;
-        margin-inline-start: -8px;
-        padding: 8px 12px 8px 6px;
-        border: none;
-        border-radius: 10px;
-        background: transparent;
-        color: var(--text);
-        font: inherit;
-        font-size: 0.9375rem;
+      .app-settings-sheet .app-settings-sheet-title{
+        font-size: 1.375rem;
         font-weight: 600;
         letter-spacing: -0.01em;
-        cursor: pointer;
-        transition: background 140ms ease;
-      }
-      .app-settings-sheet .app-settings-pageback:hover{
-        background: var(--menu-hover);
-      }
-      .app-settings-sheet .app-settings-pageback:focus-visible{
-        outline: 2px solid var(--orange);
-        outline-offset: 2px;
       }
 
       /* The vehicle editor stays a modal, but centred over the page (not a

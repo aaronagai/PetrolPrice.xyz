@@ -412,10 +412,15 @@ function initAppSettingsSheet(opts) {
   if (backdrop) backdrop.addEventListener('click', close);
   if (handle) handle.addEventListener('click', close);
   if (closeBtn) closeBtn.addEventListener('click', close);
-  /* Desktop shows a header "Back" instead of the corner ×; same effect — leave
-     the view and return to the dashboard (close resets the URL to '/'). */
-  const pageBackBtn = document.getElementById('app-settings-pageback');
-  if (pageBackBtn) pageBackBtn.addEventListener('click', close);
+  /* Desktop keeps the app top bar visible above the full-page view; clicking the
+     logo should leave the view and go to the dashboard (its own reset-home still
+     runs). Harmless on mobile — no view is a route-covered full page there. */
+  const brandBtn = document.querySelector('.app-home-brand');
+  if (brandBtn) {
+    brandBtn.addEventListener('click', function () {
+      if (routeForPath(window.location.pathname)) close();
+    });
+  }
 
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && !sheet.hidden) close();
