@@ -221,6 +221,12 @@
       "headers": [
         { "key": "Vary", "value": "Accept-Encoding" }
       ]
+    },
+    {
+      "source": "/api/v1/(.*)",
+      "headers": [
+        { "key": "Vary", "value": "Accept-Encoding, Origin" }
+      ]
     }
   ],
   "crons": [

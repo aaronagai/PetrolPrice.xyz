@@ -22,6 +22,7 @@ import {
 } from '../_lib/v1-common.js';
 import { kvGetBundle } from '../_lib/bundle-kv.js';
 import { isUsableSheetCsv } from '../_lib/bundle-quality.js';
+import { authenticateRequest, applyAuthHeaders } from '../_lib/api-auth.js';
 
 export const config = { runtime: 'edge' };
 
@@ -62,6 +63,9 @@ export default async function handler(req) {
     return jsonResponse(405, { error: 'method not allowed' }, { 'Cache-Control': ERROR_CACHE });
   }
 
+  const auth = await authenticateRequest(req);
+  if (auth.response) return auth.response;
+
   const url = new URL(req.url);
   const filterRaw = (url.searchParams.get('country') || '').trim();
   const filter = filterRaw ? filterRaw.toUpperCase() : '';
@@ -98,12 +102,12 @@ export default async function handler(req) {
   const errCount = items.filter((it) => it.error).length;
   const degraded = errCount > Math.max(1, Math.floor(items.length / 10));
 
-  const headers = {
+  const headers = applyAuthHeaders({
     'Cache-Control': degraded ? 'public, s-maxage=300, stale-while-revalidate=600' : SUCCESS_CACHE,
-    'Vary': 'Accept-Encoding',
+    'Vary': 'Accept-Encoding, Origin',
     'X-PetrolPrice-Api': 'v1',
     'X-PetrolPrice-Source': bundle ? 'kv-bundle' : 'fan-out',
-  };
+  }, auth);
 
   if (filter) {
     const it = items[0];

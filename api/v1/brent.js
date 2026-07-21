@@ -16,6 +16,7 @@
  *             fx: { MYR: [[iso, rate]…], … } }
  */
 import { jsonResponse, preflightResponse } from '../_lib/v1-common.js';
+import { authenticateRequest, applyAuthHeaders } from '../_lib/api-auth.js';
 import brentSnapshot from '../_lib/brent-snapshot.js';
 import fxSnapshot from '../_lib/fx-snapshot.js';
 
@@ -99,6 +100,9 @@ export default async function handler(req) {
     return jsonResponse(405, { error: 'method not allowed' }, { 'Cache-Control': ERROR_CACHE });
   }
 
+  const auth = await authenticateRequest(req);
+  if (auth.response) return auth.response;
+
   const [brent, fx] = await Promise.all([loadBrent(), loadFx()]);
 
   const payload = {
@@ -110,9 +114,9 @@ export default async function handler(req) {
   if (brent.stale) payload.stale = true;
   if (fx.stale) payload.fx_stale = true;
 
-  return jsonResponse(200, payload, {
+  return jsonResponse(200, payload, applyAuthHeaders({
     'Cache-Control': brent.stale || fx.stale ? FALLBACK_CACHE : SUCCESS_CACHE,
-    'Vary': 'Accept-Encoding',
+    'Vary': 'Accept-Encoding, Origin',
     'X-PetrolPrice-Api': 'v1',
-  });
+  }, auth));
 }
