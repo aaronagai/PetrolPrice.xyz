@@ -35,6 +35,7 @@ let session = null;
 let lastPushed = null; // snapshot of what we believe the server holds
 let pollTimer = null;
 let pendingReload = false;
+let syncing = false; // guards against overlapping reconciles
 let statusNote = '';
 
 const el = () => document.getElementById('app-account-body');
@@ -315,10 +316,24 @@ async function reconcile(reason) {
   }
 }
 
+/**
+ * Run a reconcile, never more than one at a time.
+ *
+ * `reconcile` does a network round trip or two, which is longer than the poll
+ * interval on a slow connection. Overlapping runs would read the same version,
+ * both write, and hand each other avoidable conflicts to resolve. A skipped
+ * tick costs nothing — the next one is five seconds away.
+ */
 function safeReconcile(reason) {
-  reconcile(reason).catch(() => {
-    setStatus('Sync paused — your data is safe on this device.');
-  });
+  if (syncing) return;
+  syncing = true;
+  reconcile(reason)
+    .catch(() => {
+      setStatus('Sync paused — your data is safe on this device.');
+    })
+    .finally(() => {
+      syncing = false;
+    });
 }
 
 function startSyncLoop() {
