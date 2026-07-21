@@ -144,21 +144,34 @@ caps. Usage billing doubles the surface area and nobody has asked for it yet.
 
 ---
 
-## Tiers
+## Tiers — superseded
 
-Volume here will be far below OpenWeatherMap's — fuel prices change weekly, not hourly, and far
-fewer apps need them. So request caps alone will not segment customers. **History depth and
-redistribution rights are the real paywall levers.**
+The four-tier table that stood here has been **replaced by `PetrolPrice-API-Pricing-Spec.md`
+v1.0** (2026-07-21), which is now the source of truth. Five tiers: Free, Developer $19,
+Startup $79, Business $199, Enterprise. `TIERS` in `api/_lib/api-auth.js` matches it, and
+`scripts/api-auth.test.mjs` asserts the match so the two cannot drift apart silently.
 
-| Tier | Price | Requests | Gets |
-|---|---|---|---|
-| Free | $0 | 1k/mo | Current prices only. Attribution link required. |
-| Developer | $29/mo | 50k/mo | + 90-day history, email support |
-| Business | $149/mo | 500k/mo | + full 10-year history, CSV bulk export, no attribution |
-| Enterprise | from $1,000/mo | custom | + redistribution rights, subsidy & FX-derived series, bulk snapshots, SLA, named contact |
+What the spec got right that this plan had wrong:
 
-Enterprise is a "contact us" mailto in v1 — no self-serve. The first few of those are
-hand-sold and hand-priced, and that is correct at this stage.
+- **Webhooks are what justifies Business.** A capability, not a bigger number. Without them
+  $79 cannibalises $199.
+- **The archive is a separate product** ($2,500 one-time / $6,000 a year), not a tier. Research
+  and policy buyers want files, not rate limits, and will pay more for them than any API tier.
+- **Do not publish an Enterprise floor.** This plan's "from $1,000/mo" anchors the negotiation
+  low before it starts. The public page now says "Let's talk".
+
+Deviations applied on the public page, deliberately:
+
+- **Caching allowance cut from 7 days to 24 hours.** At our publication cadence — most markets
+  refresh weekly or slower — a 7-day cache lets a 1,000-request free key serve a real product
+  indefinitely, which is exactly what the spec's own §1 warns about.
+- **"63+ countries" corrected to 196** throughout. The spec undercounts by 3×.
+- **No uptime commitment published.** The spec offers 99.9% at Business; the project runs on a
+  Vercel Hobby plan with no SLA underneath it. Sell that only after moving to Pro.
+
+Still open, in the spec but not implemented: burst limits need a per-minute counter (only
+monthly exists), overage needs Stripe metered billing, and **webhooks do not exist at all** —
+they are the largest single build in the document and Business is not sellable without them.
 
 ---
 

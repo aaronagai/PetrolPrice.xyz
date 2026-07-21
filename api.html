@@ -32,13 +32,13 @@
   <meta name="robots" content="index,follow" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://petrolprice.xyz/api" />
-  <meta property="og:title" content="PetrolPrice.xyz API — live fuel prices, free during beta" />
-  <meta property="og:description" content="Free public REST API for live petrol and diesel prices. JSON, CORS-enabled, edge-cached." />
+  <meta property="og:title" content="PetrolPrice.xyz API — fuel prices for 196 markets" />
+  <meta property="og:description" content="REST API for petrol and diesel prices across 196 markets, with a decade of history. Free tier, then from $19/mo." />
   <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.jpg?v=3" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="PetrolPrice.xyz API — live fuel prices" />
-  <meta name="twitter:description" content="Free public REST API. JSON, CORS-enabled, no key required during beta." />
+  <meta name="twitter:description" content="Petrol and diesel prices across 196 markets, a decade of history. Free tier, then from $19/mo." />
   <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.jpg?v=3" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -397,6 +397,189 @@
       .api-fuel-table { font-size: 0.78rem; }
       pre.api-code { font-size: 0.74rem; }
     }
+    /* ---------- Pricing ---------- */
+
+    .api-tiers {
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: 1fr;
+      margin: 0 0 1.25rem;
+    }
+
+    @media (min-width: 640px) { .api-tiers { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1000px) { .api-tiers { grid-template-columns: repeat(4, 1fr); } }
+
+    .api-tier {
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+      border: 1px solid var(--api-line);
+      border-radius: 8px;
+      background: var(--api-surface);
+    }
+
+    .api-tier--featured { border-color: color-mix(in srgb, var(--api-accent) 55%, transparent); }
+
+    .api-tier-name {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--api-faint);
+    }
+
+    .api-tier--featured .api-tier-name { color: var(--api-accent); }
+
+    .api-tier-price {
+      margin: 0.5rem 0 0.1rem;
+      font-family: 'DM Sans', var(--font);
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .api-tier-price span { font-size: 0.8rem; font-weight: 400; color: var(--api-muted); }
+
+    .api-tier-annual { margin: 0 0 0.75rem; font-size: 0.75rem; color: var(--api-faint); }
+
+    .api-tier-quota {
+      padding: 0.5rem 0;
+      border-top: 1px solid var(--api-line);
+      border-bottom: 1px solid var(--api-line);
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.8rem;
+    }
+
+    .api-tier-list {
+      flex: 1;
+      margin: 0.75rem 0 1rem;
+      padding: 0;
+      list-style: none;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--api-muted);
+    }
+
+    .api-tier-list li { padding-left: 1rem; position: relative; }
+    .api-tier-list li::before { content: '·'; position: absolute; left: 0.25rem; color: var(--api-faint); }
+
+    .api-tier-cta {
+      display: block;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--api-line);
+      border-radius: 8px;
+      color: var(--api-fg);
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-align: center;
+      text-decoration: none;
+      transition: border-color 200ms ease, background-color 200ms ease;
+    }
+
+    .api-tier-cta:hover { border-color: var(--api-accent); background: rgba(255, 106, 0, 0.06); }
+
+    .api-tier--featured .api-tier-cta { border-color: var(--api-accent); color: var(--api-accent); }
+
+    /* Wide comparison grid scrolls inside its own box; the page never does. */
+    .api-table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--api-line);
+      border-radius: 8px;
+    }
+
+    .api-table-scroll .api-endpoint-table { border: none; border-radius: 0; }
+
+    .api-compare-table td:not(:first-child),
+    .api-compare-table th:not(:first-child) { text-align: center; white-space: nowrap; }
+
+    .api-compare-table td:first-child { color: var(--api-muted); white-space: nowrap; }
+
+    .api-yes { color: var(--api-method-fg); }
+    .api-no { color: var(--api-faint); }
+
+    /* Body prose. Distinct from .api-note, which is a reserved orange callout. */
+    .api-prose {
+      margin: 0.75rem 0 0;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: var(--api-muted);
+    }
+
+    .api-prose strong { color: var(--api-fg); font-weight: 600; }
+
+    /* ---------- Archive + enquiry ---------- */
+
+    .api-archive {
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 640px) { .api-archive { grid-template-columns: repeat(2, 1fr); } }
+
+    .api-form {
+      display: grid;
+      gap: 0.75rem;
+      padding: 1rem;
+      border: 1px solid var(--api-line);
+      border-radius: 8px;
+      background: var(--api-surface);
+    }
+
+    .api-field { display: grid; gap: 0.3rem; }
+
+    .api-field label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--api-faint);
+    }
+
+    .api-field input,
+    .api-field select,
+    .api-field textarea {
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--api-line);
+      border-radius: 8px;
+      background: var(--api-code-bg);
+      color: var(--api-fg);
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    .api-field textarea { min-height: 4.5rem; resize: vertical; }
+
+    .api-field input:focus-visible,
+    .api-field select:focus-visible,
+    .api-field textarea:focus-visible { outline: 2px solid var(--api-accent); outline-offset: 1px; }
+
+    .api-form-row { display: grid; gap: 0.75rem; grid-template-columns: 1fr; }
+    @media (min-width: 560px) { .api-form-row { grid-template-columns: 1fr 1fr; } }
+
+    .api-submit {
+      justify-self: start;
+      padding: 0.6rem 1.1rem;
+      border: 1px solid var(--api-accent);
+      border-radius: 8px;
+      background: rgba(255, 106, 0, 0.08);
+      color: var(--api-accent);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 200ms ease;
+    }
+
+    .api-submit:hover { background: rgba(255, 106, 0, 0.16); }
+
+    /* Honeypot — hidden from people, tempting to bots. */
+    .api-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .api-tier-cta, .api-submit { transition: none; }
+    }
   </style>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -424,19 +607,211 @@
 
   <main class="api-main">
     <h1 class="api-title">PetrolPrice.xyz API</h1>
-    <p class="api-subtitle">Free during beta · Live petrol &amp; diesel prices · JSON · CORS-enabled · Edge-cached</p>
+    <p class="api-subtitle">196 markets · A decade of history · Official sources · JSON · CORS-enabled · Edge-cached</p>
 
     <div class="api-badges" aria-label="Status">
-      <span class="api-badge api-badge--free">FREE</span>
-      <span class="api-badge api-badge--beta">BETA · v1</span>
+      <span class="api-badge api-badge--free">FREE TIER</span>
+      <span class="api-badge api-badge--beta">v1</span>
       <span class="api-badge">JSON</span>
       <span class="api-badge">CORS · GET</span>
       <span class="api-badge">EDGE</span>
     </div>
 
     <div class="api-intro">
-      <p>The PetrolPrice.xyz API exposes the same normalized fuel-price snapshots that power our dashboards. Every endpoint is read-only JSON over HTTPS, served from the Vercel edge with a 5-minute shared cache and a 10-minute stale-while-revalidate window. No authentication is required during the beta.</p>
+      <p>The PetrolPrice.xyz API exposes the same normalized fuel-price snapshots that power our dashboards — petrol and diesel across 196 markets, drawn from official government and regulator sources, with price history reaching back a decade in most of them. Every endpoint is read-only JSON over HTTPS, served from the Vercel edge with a 3-hour shared cache and a 24-hour stale-while-revalidate window.</p>
+      <p>Publication cadence is set by each market's own regulator, not by us: some publish daily, many weekly, a few only a handful of times a year. Every response carries an <span class="api-cell-mono">updated_at</span> so you always know how old a number is.</p>
     </div>
+
+    <h2 class="api-section" id="pricing">Pricing</h2>
+
+    <div class="api-tiers">
+      <div class="api-tier">
+        <span class="api-tier-name">Free</span>
+        <p class="api-tier-price">$0</p>
+        <p class="api-tier-annual">No card required</p>
+        <p class="api-tier-quota">1,000 req / month</p>
+        <ul class="api-tier-list">
+          <li>Current prices, all 196 markets</li>
+          <li>No history</li>
+          <li>Attribution link required</li>
+          <li>Docs &amp; community support</li>
+        </ul>
+        <a class="api-tier-cta" href="#request">Request a key</a>
+      </div>
+
+      <div class="api-tier">
+        <span class="api-tier-name">Developer</span>
+        <p class="api-tier-price">$19<span> / mo</span></p>
+        <p class="api-tier-annual">$190 / year — 2 months free</p>
+        <p class="api-tier-quota">50,000 req / month</p>
+        <ul class="api-tier-list">
+          <li>1 year of history</li>
+          <li>No attribution required</li>
+          <li>Email support, best effort</li>
+        </ul>
+        <a class="api-tier-cta" href="#request">Request a key</a>
+      </div>
+
+      <div class="api-tier api-tier--featured">
+        <span class="api-tier-name">Startup</span>
+        <p class="api-tier-price">$79<span> / mo</span></p>
+        <p class="api-tier-annual">$790 / year — 2 months free</p>
+        <p class="api-tier-quota">200,000 req / month</p>
+        <ul class="api-tier-list">
+          <li>2 years of history</li>
+          <li>CSV export</li>
+          <li>3 API keys</li>
+          <li>Email support, 1 business day</li>
+        </ul>
+        <a class="api-tier-cta" href="#request">Request a key</a>
+      </div>
+
+      <div class="api-tier">
+        <span class="api-tier-name">Business</span>
+        <p class="api-tier-price">$199<span> / mo</span></p>
+        <p class="api-tier-annual">$1,990 / year — 2 months free</p>
+        <p class="api-tier-quota">500,000 req / month</p>
+        <ul class="api-tier-list">
+          <li>5 years of history</li>
+          <li>Price-change webhooks</li>
+          <li>Bulk snapshots · 10 keys</li>
+          <li>Priority support</li>
+        </ul>
+        <a class="api-tier-cta" href="#request">Request a key</a>
+      </div>
+    </div>
+
+    <div class="api-tier api-tier--featured">
+      <span class="api-tier-name">Enterprise</span>
+      <p class="api-tier-price">Let's talk</p>
+      <p class="api-prose">For redistribution, resale, model training, the subsidy and FX-derived series, contractual SLAs, or volumes beyond Business. Priced per engagement — <a href="#request">tell us what you need</a>.</p>
+    </div>
+
+    <h3 class="api-h3">Full comparison</h3>
+
+    <div class="api-table-scroll">
+      <table class="api-endpoint-table api-compare-table" aria-label="Plan comparison">
+        <thead>
+          <tr>
+            <th scope="col">&nbsp;</th>
+            <th scope="col">Free</th>
+            <th scope="col">Developer</th>
+            <th scope="col">Startup</th>
+            <th scope="col">Business</th>
+            <th scope="col">Enterprise</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Requests / month</td><td>1,000</td><td>50,000</td><td>200,000</td><td>500,000</td><td>Custom</td></tr>
+          <tr><td>Burst limit</td><td>10/min</td><td>60/min</td><td>300/min</td><td>1,000/min</td><td>Negotiated</td></tr>
+          <tr><td>History depth</td><td class="api-no">Current only</td><td>1 year</td><td>2 years</td><td>5 years</td><td>Full archive</td></tr>
+          <tr><td>Markets</td><td>196</td><td>196</td><td>196</td><td>196</td><td>196</td></tr>
+          <tr><td>Attribution required</td><td>Yes</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-no">—</td></tr>
+          <tr><td>CSV export</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td></tr>
+          <tr><td>Bulk snapshots</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td></tr>
+          <tr><td>Price-change webhooks</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td></tr>
+          <tr><td>API keys</td><td>1</td><td>1</td><td>3</td><td>10</td><td>Unlimited</td></tr>
+          <tr><td>Subsidy &amp; FX-derived series</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-yes">Yes</td></tr>
+          <tr><td>Redistribution rights</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-yes">Yes</td></tr>
+          <tr><td>Support</td><td>Docs</td><td>Email</td><td>1 business day</td><td>Priority</td><td>Named contact</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="api-prose">Annual billing is two months free. Paid plans never hard-stop mid-month: usage beyond your included volume bills as overage ($2.00 / 1,000 requests on Developer, $1.50 on Startup, $1.00 on Business), and we notify you at 80% and 100% before that happens. The Free tier stops at 1,000 since there is no card on file.</p>
+
+    <h3 class="api-h3">Display, caching and redistribution</h3>
+
+    <p class="api-prose"><strong>Display</strong> — showing our data to your own users, inside your own application, website or internal dashboard — is permitted on every paid tier. That includes charts, tables, alerts and derived visualisations.</p>
+    <p class="api-prose"><strong>Caching</strong> is permitted and encouraged for up to 24 hours. Caching is not redistribution.</p>
+    <p class="api-prose"><strong>Redistribution</strong> — making the data available <em>as data</em> to a third party, including resale, sublicensing, API passthrough or proxying, bulk transfer, publishing to an open dataset, or building a product whose primary value is the data itself — requires Enterprise. So does using the data to <strong>train or ground a machine learning model</strong> intended for third-party use; internal analytics and forecasting are fine on any paid tier.</p>
+
+    <h2 class="api-section" id="archive">Data archive</h2>
+
+    <p class="api-prose">Sold separately from API access, for teams who want files rather than rate limits — research institutions, policy shops, commodity desks and hedging teams. Includes the complete price history since inception across all 196 markets, delivered as CSV and Parquet via signed URL or to your own S3 bucket. Archive purchase does not confer redistribution rights.</p>
+
+    <div class="api-archive">
+      <div class="api-tier">
+        <span class="api-tier-name">One-time snapshot</span>
+        <p class="api-tier-price">$2,500</p>
+        <p class="api-prose">Full history as it stands on the delivery date.</p>
+        <a class="api-tier-cta" href="#request">Enquire</a>
+      </div>
+      <div class="api-tier">
+        <span class="api-tier-name">Annual licence</span>
+        <p class="api-tier-price">$6,000<span> / year</span></p>
+        <p class="api-prose">Quarterly refreshes for twelve months.</p>
+        <a class="api-tier-cta" href="#request">Enquire</a>
+      </div>
+    </div>
+
+    <h2 class="api-section" id="authentication">Authentication</h2>
+
+    <p class="api-prose">Send your key in the <span class="api-cell-mono">X-API-Key</span> header. <span class="api-cell-mono">Authorization: Bearer &lt;key&gt;</span> works too.</p>
+
+    <pre class="api-code"><code>curl -H "X-API-Key: pp_live_your_key_here" \
+  https://petrolprice.xyz/api/v1/prices</code></pre>
+
+    <p class="api-prose">Every response carries <span class="api-cell-mono">X-RateLimit-Limit</span>, <span class="api-cell-mono">X-RateLimit-Remaining</span> and <span class="api-cell-mono">X-RateLimit-Reset</span> so you can see where you stand without a separate call. Quotas reset on the first of each month, UTC.</p>
+
+    <h2 class="api-section" id="request">Request a key</h2>
+
+    <p class="api-prose">We are onboarding early customers by hand, which means you get a real reply from someone who can change the product. Tell us what you are building and we will send a key.</p>
+
+    <form class="api-form" action="mailto:hello@petrolprice.xyz" method="post" enctype="text/plain">
+      <div class="api-form-row">
+        <div class="api-field">
+          <label for="rq-email">Your email</label>
+          <input type="email" id="rq-email" name="email" required autocomplete="email" placeholder="you@company.com" />
+        </div>
+        <div class="api-field">
+          <label for="rq-plan">Plan</label>
+          <select id="rq-plan" name="plan">
+            <option>Free</option>
+            <option>Developer — $19/mo</option>
+            <option>Startup — $79/mo</option>
+            <option>Business — $199/mo</option>
+            <option>Enterprise</option>
+            <option>Data archive</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="api-form-row">
+        <div class="api-field">
+          <label for="rq-volume">Estimated requests / month</label>
+          <input type="text" id="rq-volume" name="monthly_requests" placeholder="e.g. 20,000" />
+        </div>
+        <div class="api-field">
+          <label for="rq-markets">Markets &amp; history needed</label>
+          <input type="text" id="rq-markets" name="markets_and_history" placeholder="e.g. all of ASEAN, 3 years" />
+        </div>
+      </div>
+
+      <div class="api-field">
+        <label for="rq-usecase">What are you building?</label>
+        <textarea id="rq-usecase" name="use_case" placeholder="A sentence or two is plenty."></textarea>
+      </div>
+
+      <div class="api-field">
+        <label for="rq-redistribution">Will the data be redistributed, resold, or used to train a model?</label>
+        <select id="rq-redistribution" name="redistribution">
+          <option>No — internal use and display to our own users</option>
+          <option>Yes — redistribution or resale</option>
+          <option>Yes — model training or grounding</option>
+          <option>Not sure yet</option>
+        </select>
+      </div>
+
+      <div class="api-hp" aria-hidden="true">
+        <label for="rq-company-url">Leave this empty</label>
+        <input type="text" id="rq-company-url" name="company_url" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <button class="api-submit" type="submit">Send request</button>
+    </form>
+
+    <p class="api-prose">Prefer email? <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> reaches the same place.</p>
 
     <h2 class="api-section">Base URL</h2>
     <div class="api-base-url">
@@ -646,7 +1021,7 @@ HTTP/1.1 405 Method Not Allowed
 { "error": "method not allowed" }</code></pre>
 
     <div class="api-note" role="note">
-      <strong>Auth:</strong> No API key is required during the beta. We expect to introduce authenticated tiers (with higher rate limits and historical endpoints) in a future major version. Existing v1 routes will keep working unchanged.
+      <strong>Auth:</strong> Keys are rolling out now — see <a href="#authentication">Authentication</a>. Requests from our own site stay keyless, and existing v1 routes keep working unchanged; the change is that server-to-server callers will need a key. <a href="#request">Request one here</a>.
     </div>
 
     <h2 class="api-section">Feedback &amp; contact</h2>
