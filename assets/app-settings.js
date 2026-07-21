@@ -348,6 +348,21 @@ function initAppSettingsSheet(opts) {
     if (!standalone && page && page !== 'root' && pageEl(page)) showPage(page);
   }
 
+  /**
+   * Re-measure the page currently on screen.
+   *
+   * `sizeTo` pins `#app-settings-pages` to a fixed pixel height, and the
+   * container clips. A page whose content arrives *after* that measurement —
+   * the account view fetches its config and lazily imports an auth bundle — is
+   * then silently cut off at the old height, which is how the sign-in button
+   * ended up rendered but invisible. Such pages call this once they have drawn.
+   */
+  window.__appResizeSettingsPage = function () {
+    try {
+      if (activePage) sizeTo(activePage);
+    } catch (_) {}
+  };
+
   /** Present a sub-page with no slide-in from root — used by standalone opens. */
   function showPageInstant(name) {
     const target = pageEl(name);
@@ -367,6 +382,7 @@ function initAppSettingsSheet(opts) {
     let fallback = 'Settings';
     if (page === 'car') { key = 'settings.myGarage'; fallback = 'My Garage'; }
     else if (page === 'fuellog') { key = 'garage.fuelLog'; fallback = 'Fuel log'; }
+    else if (page === 'account') { key = 'nav.account'; fallback = 'Account'; }
     const s = T(key);
     titleEl.setAttribute('data-i18n', key);
     titleEl.textContent = s === key ? fallback : s;

@@ -39,6 +39,19 @@ let statusNote = '';
 
 const el = () => document.getElementById('app-account-body');
 
+/**
+ * The settings sheet pins its page container to a measured pixel height and
+ * clips the overflow. Everything here draws *after* that measurement, so each
+ * render has to ask for a re-measure or it is simply invisible below the fold.
+ */
+function afterRender() {
+  try {
+    if (typeof window.__appResizeSettingsPage === 'function') window.__appResizeSettingsPage();
+  } catch {
+    /* the sheet is not on screen; nothing to resize */
+  }
+}
+
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
@@ -337,8 +350,13 @@ function onVisible() {
 function setStatus(text) {
   statusNote = text || '';
   const node = document.getElementById('app-account-status');
-  if (node) node.textContent = statusNote;
-  else render();
+  if (node) {
+    node.textContent = statusNote;
+    // A longer message can wrap to another line; the sheet must follow.
+    afterRender();
+  } else {
+    render();
+  }
 }
 
 function renderUnavailable() {
@@ -347,6 +365,7 @@ function renderUnavailable() {
   root.innerHTML =
     '<p class="app-account-lede">Accounts aren’t switched on yet. Everything you save — your garage, ' +
     'fuel log and pinned markets — stays on this device in the meantime.</p>';
+  afterRender();
 }
 
 function renderSignedOut(errorText) {
@@ -404,6 +423,7 @@ function renderSignedOut(errorText) {
         root.innerHTML =
           '<p class="app-account-lede">Check <strong>' + esc(email) + '</strong> for a sign-in link. ' +
           'It expires in an hour. You can close this page — the link opens the app signed in.</p>';
+        afterRender();
       } catch (err) {
         send.disabled = false;
         send.textContent = 'Send';
@@ -416,6 +436,7 @@ function renderSignedOut(errorText) {
       }
     });
   }
+  afterRender();
 }
 
 function renderSignedIn() {
@@ -449,6 +470,7 @@ function renderSignedIn() {
       }
     });
   }
+  afterRender();
 }
 
 function render() {
@@ -456,6 +478,7 @@ function render() {
   if (!cfg || !client) renderUnavailable();
   else if (session) renderSignedIn();
   else renderSignedOut('');
+  afterRender();
 }
 
 /* ---------- boot ---------- */
