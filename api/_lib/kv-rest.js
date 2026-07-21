@@ -123,3 +123,41 @@ export async function kvSMembers(key) {
     return [];
   }
 }
+
+/**
+ * HINCRBY `field` of hash `key`, setting `ttlSeconds` the first time a field is
+ * created so the hash expires rather than growing forever. One hash per bucket
+ * keeps a whole day of counters to a single key — and a single read.
+ * Returns the new count, or null when KV is unavailable.
+ */
+export async function kvHIncrBy(key, field, by = 1, ttlSeconds) {
+  if (!kvReady()) return null;
+  try {
+    const count = Number(await kvCommand(['HINCRBY', key, field, by]));
+    if (!Number.isFinite(count)) return null;
+    if (count === by && ttlSeconds) await kvCommand(['EXPIRE', key, ttlSeconds]);
+    return count;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * HGETALL `key` as a plain object. Upstash returns a flat `[field, value, …]`
+ * array over REST; other backends return an object. Both are accepted.
+ */
+export async function kvHGetAll(key) {
+  if (!kvReady()) return {};
+  try {
+    const result = await kvCommand(['HGETALL', key]);
+    if (!result) return {};
+    if (Array.isArray(result)) {
+      const out = {};
+      for (let i = 0; i + 1 < result.length; i += 2) out[String(result[i])] = result[i + 1];
+      return out;
+    }
+    return typeof result === 'object' ? result : {};
+  } catch {
+    return {};
+  }
+}

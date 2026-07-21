@@ -13,9 +13,18 @@ const jsonOut = process.argv.includes('--json');
 const STALE_DAYS = 14;
 const WARN_DAYS = 7;
 
+/**
+ * The probe calls `/api/v1/*` with no key and no Origin — deliberately, so it
+ * tests the same path a stranger gets. That makes it indistinguishable from a
+ * real anonymous caller in the shadow counters, and it runs after every deploy.
+ * Naming ourselves keeps `scripts/shadow-report.mjs` honest: `shadowClientFamily`
+ * files this UA under `self`, which the report excludes from its verdict.
+ */
+const PROBE_UA = 'petrolprice-sre-probe/1 (+https://petrolprice.xyz)';
+
 async function timed(url, init) {
   const t0 = performance.now();
-  const res = await fetch(url, Object.assign({ redirect: 'follow' }, init || {}));
+  const res = await fetch(url, Object.assign({ redirect: 'follow', headers: { 'user-agent': PROBE_UA } }, init || {}));
   const ms = Math.round(performance.now() - t0);
   return { url, status: res.status, ms, ok: res.ok };
 }
@@ -39,7 +48,10 @@ async function main() {
     }
   }
 
-  const pricesRes = await fetch(`${base}/api/v1/prices`, { redirect: 'follow' });
+  const pricesRes = await fetch(`${base}/api/v1/prices`, {
+    redirect: 'follow',
+    headers: { 'user-agent': PROBE_UA },
+  });
   const pricesBody = pricesRes.ok ? await pricesRes.json() : null;
   const items = pricesBody?.data ?? [];
 

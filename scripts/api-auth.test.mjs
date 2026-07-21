@@ -14,6 +14,9 @@ import {
   usagePeriod,
   kvKeyForUsage,
   applyAuthHeaders,
+  shadowBucketKey,
+  shadowPathSlug,
+  shadowClientFamily,
 } from '../api/_lib/api-auth.js';
 
 /* ---------- hosts that must be treated as our own ---------- */
@@ -335,5 +338,70 @@ await withEnforcement('true', () => withKvEnv('https://kv.test', 'tok', () => wi
     assert.equal(counterDown.mode, 'keyed');
   },
 )));
+
+/* ---------- shadow-mode counters ---------- */
+
+// Buckets are one UTC day each, so a report can address them by date.
+assert.equal(shadowBucketKey(new Date('2026-07-22T23:59:59Z')), 'apishadow:2026-07-22');
+assert.equal(shadowBucketKey(new Date('2026-07-23T00:00:01Z')), 'apishadow:2026-07-23');
+
+// Path slugs are a closed set — a day's hash must stay countably small.
+assert.equal(shadowPathSlug('/api/v1/prices'), 'prices');
+assert.equal(shadowPathSlug('/api/v1/prices?country=SG'), 'prices');
+assert.equal(shadowPathSlug('/api/v1/brent'), 'brent');
+assert.equal(shadowPathSlug('/api/v1/countries'), 'other');
+assert.equal(shadowPathSlug(undefined), 'other');
+
+// Client families. A crawler that also claims Mozilla is still a crawler —
+// this ordering is what makes the "would enforcement hurt anyone" answer real.
+assert.equal(shadowClientFamily('Mozilla/5.0 (compatible; Googlebot/2.1)'), 'bot');
+// Our own probe must not read as a customer, or the report never clears us to enforce.
+assert.equal(shadowClientFamily('petrolprice-sre-probe/1 (+https://petrolprice.xyz)'), 'self');
+assert.equal(shadowClientFamily('curl/8.4.0'), 'cli');
+assert.equal(shadowClientFamily('python-requests/2.31.0'), 'library');
+assert.equal(shadowClientFamily('axios/1.6.2'), 'library');
+assert.equal(shadowClientFamily('Mozilla/5.0 (Macintosh) AppleWebKit Chrome/120 Safari/537'), 'browser');
+assert.equal(shadowClientFamily(''), 'none');
+assert.equal(shadowClientFamily(null), 'none');
+
+// An unkeyed request in shadow mode is served, flagged, and counted.
+await withEnforcement(undefined, () => withKvEnv('https://kv.test', 'tok', () => withStubbedKv(
+  () => 1,
+  async (calls) => {
+    const anon = await authenticateRequest(
+      new Request('https://petrolprice.xyz/api/v1/prices', { headers: { 'user-agent': 'curl/8.4.0' } }),
+    );
+    assert.equal(anon.response, undefined, 'shadow mode must still serve');
+    assert.equal(anon.headers['X-PetrolPrice-Auth'], 'would-reject');
+    const incr = calls.find((c) => c[0] === 'HINCRBY');
+    assert.ok(incr, 'a shadow event must be counted');
+    assert.equal(incr[1], shadowBucketKey());
+    assert.equal(incr[2], 'no-key|prices|cli');
+  },
+)));
+
+// First-party traffic is not a shadow event and must never be counted.
+await withEnforcement(undefined, () => withKvEnv('https://kv.test', 'tok', () => withStubbedKv(
+  () => 1,
+  async (calls) => {
+    await authenticateRequest(reqWith({ origin: 'https://app.petrolprice.xyz' }));
+    assert.equal(calls.length, 0, 'first-party requests must not touch KV');
+  },
+)));
+
+// A counter failure must never break the request it was counting.
+await withEnforcement(undefined, () => withKvEnv('https://kv.test', 'tok', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    throw new Error('KV exploded');
+  };
+  try {
+    const anon = await authenticateRequest(reqWith({}));
+    assert.equal(anon.response, undefined, 'a dead counter must not block a served request');
+    assert.equal(anon.headers['X-PetrolPrice-Auth'], 'would-reject');
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}));
 
 console.log('api-auth: all checks passed');

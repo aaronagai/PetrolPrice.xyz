@@ -51,6 +51,26 @@ Verify staging: `node scripts/sre-probe.mjs --base https://staging.petrolprice.x
 3. `/canary https://petrolprice.xyz --quick --pages /home,/about,/api` — console errors, broken pages
 4. Compare against `.gstack/benchmark-reports/baselines/baseline.json` if a perf regression is suspected
 
+### API key enforcement (shadow mode)
+
+`/api/v1/prices` and `/brent` require a key only when `PPX_API_KEYS_ENFORCED=true`. It is
+currently **off**: requests that would be rejected are still served, flagged
+`X-PetrolPrice-Auth: would-reject`, and counted into a daily KV hash (`apishadow:<UTC-date>`,
+45-day TTL).
+
+```bash
+CRON_SECRET=… node scripts/shadow-report.mjs --days 7
+```
+
+Reads `/api/admin/shadow` and ends in a verdict. **SAFE TO ENFORCE** means no anonymous
+traffic from anything but crawlers and our own probe. Counts are a **floor** — anonymous
+responses stay CDN-cached, so only requests that reach a function are counted; zero across a
+week is the meaningful signal, and any nonzero non-bot number is worth identifying before
+flipping the flag.
+
+Our own tooling must send a `petrolprice-sre-probe/…` User-Agent when it calls `/api/v1/*`
+keyless, or it lands in the counters as a stranger and the verdict never clears.
+
 ### Weekly (Fridays)
 
 - `/retro` — commits shipped, what broke, shipping streak

@@ -13,13 +13,14 @@
  *
  * Enforcement is gated on `PPX_API_KEYS_ENFORCED === 'true'`. While it is off,
  * anonymous and bad-key requests are served exactly as they are today and merely
- * annotated with `X-PetrolPrice-Auth: would-reject` plus a `console.warn`, so we
- * can watch real traffic before turning the gate on.
+ * annotated with `X-PetrolPrice-Auth: would-reject` and counted into a daily
+ * shadow bucket (see `recordShadow`), so we can read real traffic before turning
+ * the gate on — `GET /api/admin/shadow`.
  *
  * Keys are stored only as SHA-256 hashes (`crypto.subtle`, available on the Edge
  * runtime). We cannot recover a key from KV — by design.
  */
-import { kvGet, kvIncr, kvReady } from './kv-rest.js';
+import { kvGet, kvIncr, kvHIncrBy, kvReady } from './kv-rest.js';
 
 /** Hosts whose browser traffic is our own frontend. Exact matches only. */
 const FIRST_PARTY_HOSTS = new Set([
@@ -154,6 +155,73 @@ function tierFor(account) {
   return TIERS[account && account.tier] || TIERS.free;
 }
 
+/* ---------- shadow-mode counters ---------- */
+
+/**
+ * Shadow counters answer one question before we flip `PPX_API_KEYS_ENFORCED`
+ * on: *would enforcement break anybody?* `console.warn` alone could not — Vercel
+ * drops runtime logs long before a week of them accumulates, so the "watch real
+ * traffic first" plan had nothing durable to read.
+ *
+ * One Redis hash per UTC day, fields `reason|path|client`. Every dimension is
+ * drawn from a closed set, so a day can never hold more than a few dozen fields
+ * and a report is one read per day.
+ *
+ * **Counts are a floor, not a total.** Anonymous responses stay CDN-cacheable
+ * (`s-maxage=10800`), so a caller hitting us every minute surfaces here only a
+ * handful of times a day, per edge PoP. Nonzero means somebody is out there;
+ * zero across a week is the real signal.
+ */
+const SHADOW_TTL_SECONDS = 45 * 86400;
+
+export function shadowBucketKey(now = new Date()) {
+  return `apishadow:${now.toISOString().slice(0, 10)}`;
+}
+
+/** Route slug for a pathname. Closed set — unknown paths collapse to `other`. */
+export function shadowPathSlug(pathname) {
+  if (typeof pathname !== 'string') return 'other';
+  if (pathname.startsWith('/api/v1/prices')) return 'prices';
+  if (pathname.startsWith('/api/v1/brent')) return 'brent';
+  return 'other';
+}
+
+/**
+ * Coarse client family from a User-Agent. Deliberately coarse: enough to tell a
+ * crawler from somebody's integration, without keeping per-caller identity.
+ * Order matters — a bot may also claim to be Mozilla.
+ */
+export function shadowClientFamily(ua) {
+  if (!ua || typeof ua !== 'string' || !ua.trim()) return 'none';
+  const s = ua.toLowerCase();
+  // Our own tooling calls these endpoints keyless on purpose (scripts/sre-probe.mjs
+  // runs after every deploy). Counting it as a stranger would mean the report
+  // never clears us to enforce.
+  if (/petrolprice-sre-probe|petrolprice-internal/.test(s)) return 'self';
+  if (/bot|crawl|spider|slurp|headless|preview|monitor|uptime|scan/.test(s)) return 'bot';
+  if (/^curl|^wget|httpie|libwww|lwp::/.test(s)) return 'cli';
+  if (/python|requests|axios|node-fetch|undici|okhttp|java|go-http|ruby|php|postman|insomnia|dart|\.net/.test(s)) {
+    return 'library';
+  }
+  if (/mozilla|safari|chrome|firefox/.test(s)) return 'browser';
+  return 'other';
+}
+
+/**
+ * Record one shadow-mode outcome. Best-effort and swallowed on failure — a
+ * counter must never be the reason a served request fails.
+ */
+async function recordShadow(req, reason) {
+  if (!kvReady()) return;
+  try {
+    const path = shadowPathSlug(new URL(req.url).pathname);
+    const client = shadowClientFamily(req.headers.get('user-agent'));
+    await kvHIncrBy(shadowBucketKey(), `${reason}|${path}|${client}`, 1, SHADOW_TTL_SECONDS);
+  } catch {
+    // best-effort
+  }
+}
+
 function errorResponse(status, code, message, extraHeaders) {
   return new Response(JSON.stringify({ error: code, message, docs: 'https://petrolprice.xyz/api' }), {
     status,
@@ -186,10 +254,7 @@ export async function authenticateRequest(req) {
 
   if (!rawKey) {
     if (!enforced) {
-      console.warn('[api-auth] would-reject: no key', {
-        path: new URL(req.url).pathname,
-        ua: req.headers.get('user-agent') || '',
-      });
+      await recordShadow(req, 'no-key');
       return { mode: 'anonymous-shadow', cacheable: true, headers: { 'X-PetrolPrice-Auth': 'would-reject' } };
     }
     return {
@@ -199,6 +264,7 @@ export async function authenticateRequest(req) {
 
   if (!looksLikeKey(rawKey)) {
     if (!enforced) {
+      await recordShadow(req, 'malformed-key');
       return { mode: 'anonymous-shadow', cacheable: true, headers: { 'X-PetrolPrice-Auth': 'would-reject' } };
     }
     return { response: errorResponse(401, 'invalid_api_key', 'That key is not valid.') };
@@ -214,6 +280,7 @@ export async function authenticateRequest(req) {
 
   if (!account || account.status === 'revoked') {
     if (!enforced) {
+      await recordShadow(req, 'unknown-key');
       return { mode: 'anonymous-shadow', cacheable: true, headers: { 'X-PetrolPrice-Auth': 'would-reject' } };
     }
     return { response: errorResponse(401, 'invalid_api_key', 'That key is not valid or has been revoked.') };
@@ -239,6 +306,7 @@ export async function authenticateRequest(req) {
   // `used === null` means the counter itself failed — serve, don't punish.
   if (used !== null && Number.isFinite(limit) && used > limit) {
     if (!enforced) {
+      await recordShadow(req, 'over-quota');
       return { mode: 'keyed-shadow', cacheable: false, headers: { ...headers, 'X-PetrolPrice-Auth': 'would-throttle' } };
     }
     return {
