@@ -639,6 +639,51 @@
 
     /* ---------- Pricing ---------- */
 
+    .api-interval {
+      display: inline-flex;
+      gap: 0.25rem;
+      margin: 0 0 1rem;
+      padding: 0.25rem;
+      border: 1px solid var(--api-line);
+      border-radius: 999px;
+      background: var(--api-surface);
+    }
+
+    .api-interval button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.9rem;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--api-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    .api-interval button[aria-pressed="true"] {
+      background: rgba(255, 106, 0, 0.12);
+      color: var(--api-accent);
+    }
+
+    .api-interval button span {
+      font-size: 0.68rem;
+      color: var(--api-faint);
+      letter-spacing: 0.02em;
+    }
+
+    .api-interval button[aria-pressed="true"] span { color: var(--api-accent); }
+    .api-interval button:focus-visible { outline: 2px solid var(--api-accent); outline-offset: 2px; }
+
+    /* Both intervals are in the DOM; the container's state decides which shows.
+       Without JS no data-interval is set, so monthly renders and nothing breaks. */
+    .api-tiers[data-interval="month"] [data-int="year"],
+    .api-tiers[data-interval="year"] [data-int="month"] { display: none; }
+
     .api-tiers {
       display: grid;
       gap: 0.75rem;
@@ -989,7 +1034,12 @@
 
     <h2 class="api-section" id="pricing">Pricing</h2>
 
-    <div class="api-tiers">
+    <div class="api-interval" role="group" aria-label="Billing interval">
+      <button type="button" data-interval="month" aria-pressed="true">Monthly</button>
+      <button type="button" data-interval="year" aria-pressed="false">Annual <span>2 months free</span></button>
+    </div>
+
+    <div class="api-tiers" id="tiers" data-interval="month">
       <div class="api-tier">
         <span class="api-tier-name">Free</span>
         <p class="api-tier-price">$0</p>
@@ -1006,21 +1056,25 @@
 
       <div class="api-tier">
         <span class="api-tier-name">Developer</span>
-        <p class="api-tier-price">$19<span> / mo</span></p>
-        <p class="api-tier-annual">$190 / year — 2 months free</p>
+        <p class="api-tier-price" data-int="month">$19<span> / mo</span></p>
+        <p class="api-tier-price" data-int="year">$190<span> / yr</span></p>
+        <p class="api-tier-annual" data-int="month">or $190 / year — 2 months free</p>
+        <p class="api-tier-annual" data-int="year">Billed yearly · saves $38</p>
         <p class="api-tier-quota">50,000 req / month</p>
         <ul class="api-tier-list">
           <li>1 year of history</li>
           <li>No attribution required</li>
           <li>Email support, best effort</li>
         </ul>
-        <a class="api-tier-cta" href="#request">Request a key</a>
+        <a class="api-tier-cta" href="#request" data-plan="developer">Subscribe</a>
       </div>
 
       <div class="api-tier api-tier--featured">
         <span class="api-tier-name">Startup</span>
-        <p class="api-tier-price">$79<span> / mo</span></p>
-        <p class="api-tier-annual">$790 / year — 2 months free</p>
+        <p class="api-tier-price" data-int="month">$79<span> / mo</span></p>
+        <p class="api-tier-price" data-int="year">$790<span> / yr</span></p>
+        <p class="api-tier-annual" data-int="month">or $790 / year — 2 months free</p>
+        <p class="api-tier-annual" data-int="year">Billed yearly · saves $158</p>
         <p class="api-tier-quota">200,000 req / month</p>
         <ul class="api-tier-list">
           <li>2 years of history</li>
@@ -1028,13 +1082,15 @@
           <li>3 API keys</li>
           <li>Email support, 1 business day</li>
         </ul>
-        <a class="api-tier-cta" href="#request">Request a key</a>
+        <a class="api-tier-cta" href="#request" data-plan="startup">Subscribe</a>
       </div>
 
       <div class="api-tier">
         <span class="api-tier-name">Business</span>
-        <p class="api-tier-price">$199<span> / mo</span></p>
-        <p class="api-tier-annual">$1,990 / year — 2 months free</p>
+        <p class="api-tier-price" data-int="month">$199<span> / mo</span></p>
+        <p class="api-tier-price" data-int="year">$1,990<span> / yr</span></p>
+        <p class="api-tier-annual" data-int="month">or $1,990 / year — 2 months free</p>
+        <p class="api-tier-annual" data-int="year">Billed yearly · saves $398</p>
         <p class="api-tier-quota">500,000 req / month</p>
         <ul class="api-tier-list">
           <li>5 years of history</li>
@@ -1042,7 +1098,7 @@
           <li>Bulk snapshots · 10 keys</li>
           <li>Priority support</li>
         </ul>
-        <a class="api-tier-cta" href="#request">Request a key</a>
+        <a class="api-tier-cta" href="#request" data-plan="business">Subscribe</a>
       </div>
     </div>
 
@@ -1490,5 +1546,63 @@ HTTP/1.1 405 Method Not Allowed
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      var tiers = document.getElementById('tiers');
+      var toggle = document.querySelector('.api-interval');
+      var interval = 'month';
+
+      if (toggle && tiers) {
+        toggle.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-interval]');
+          if (!btn) return;
+          interval = btn.getAttribute('data-interval');
+          tiers.setAttribute('data-interval', interval);
+          toggle.querySelectorAll('button').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+        });
+      }
+
+      // Subscribe buttons are plain links to #request in the markup, so with no
+      // JS — or with Stripe not yet configured — the manual path still works.
+      // Checkout unavailable — 503 before Stripe is live, or a network failure.
+      // Either way, send them to the request form with their plan preselected
+      // rather than dead-ending on a button that did nothing.
+      function fallbackToForm(plan, cta, label) {
+        cta.textContent = label;
+        var sel = document.getElementById('rq-plan');
+        if (sel) {
+          var want = plan.charAt(0).toUpperCase() + plan.slice(1);
+          Array.prototype.forEach.call(sel.options, function (o) {
+            if (o.text.indexOf(want) === 0) sel.value = o.value;
+          });
+        }
+        location.hash = '#request';
+      }
+
+      document.querySelectorAll('.api-tier-cta[data-plan]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          var plan = a.getAttribute('data-plan');
+          var original = a.textContent;
+          a.textContent = 'Starting…';
+
+          fetch('/api/billing/checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plan: plan, interval: interval })
+          })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+            .then(function (res) {
+              if (res.ok && res.body.url) { location.href = res.body.url; return; }
+              fallbackToForm(plan, a, original);
+            })
+            .catch(function () { fallbackToForm(plan, a, original); });
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -19,41 +19,14 @@
  * production deployment. The live project is `petrol-price-xyz`. Confirm with
  * `vercel link` before trusting `vercel env pull`.
  */
-import { randomBytes, createHash } from 'node:crypto';
-import {
-  kvReady,
-  kvGet,
-  kvSet,
-  kvSAdd,
-  kvSRem,
-  kvSMembers,
-} from '../api/_lib/kv-rest.js';
+import { kvReady, kvGet, kvSMembers } from '../api/_lib/kv-rest.js';
 import { TIERS, kvKeyForHash, kvKeyForUsage, usagePeriod } from '../api/_lib/api-auth.js';
-
-const INDEX_KEY = 'apikeys:index';
-const KEY_PREFIX = 'pp_live_';
-const ALPHABET = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+import { mintKey, revokeByHash, INDEX_KEY } from '../api/_lib/api-keys.js';
 
 function die(message) {
   console.error(`error: ${message}`);
   process.exit(1);
 }
-
-/** Rejection sampling keeps the distribution uniform across the 62-char alphabet. */
-function randomToken(length = 24) {
-  let out = '';
-  while (out.length < length) {
-    for (const byte of randomBytes(length * 2)) {
-      if (byte < 248) {
-        out += ALPHABET[byte % ALPHABET.length];
-        if (out.length === length) break;
-      }
-    }
-  }
-  return out;
-}
-
-const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 
 function parseArgs(argv) {
   const args = {};
@@ -72,26 +45,17 @@ async function mint(args) {
   if (!email || email === true) die('--email is required');
   if (!TIERS[tier]) die(`--tier must be one of: ${Object.keys(TIERS).join(', ')}`);
 
-  const key = `${KEY_PREFIX}${randomToken(24)}`;
-  const hash = sha256(key);
-  const customerId = args.customer && args.customer !== true
-    ? args.customer
-    : `cus_${randomToken(8).toLowerCase()}`;
-
-  await kvSet(kvKeyForHash(hash), {
-    customerId,
+  // Shared with the Stripe webhook so both write the same record shape.
+  const { key, record } = await mintKey({
     email,
     tier,
-    status: 'active',
-    createdAt: new Date().toISOString(),
-    last4: key.slice(-4),
+    customerId: args.customer && args.customer !== true ? args.customer : undefined,
   });
-  await kvSAdd(INDEX_KEY, hash);
 
   const limit = TIERS[tier].monthlyRequests;
   console.log('');
   console.log(`  key         ${key}`);
-  console.log(`  customer    ${customerId}`);
+  console.log(`  customer    ${record.customerId}`);
   console.log(`  email       ${email}`);
   console.log(`  tier        ${tier} (${Number.isFinite(limit) ? `${limit.toLocaleString()} req/mo` : 'unlimited'})`);
   console.log('');
@@ -141,12 +105,9 @@ async function revoke(args) {
     : (await kvSMembers(INDEX_KEY)).find((h) => h.startsWith(hash.replace(/…$/, '')));
   if (!full) die(`no key matching ${hash}`);
 
-  const account = await kvGet(kvKeyForHash(full));
+  // Keeps the record so usage history survives; the auth layer rejects on status.
+  const account = await revokeByHash(full);
   if (!account) die('key not found');
-
-  // Keep the record so usage history survives; the auth layer rejects on status.
-  await kvSet(kvKeyForHash(full), { ...account, status: 'revoked', revokedAt: new Date().toISOString() });
-  await kvSRem(INDEX_KEY, full);
   console.log(`revoked ${account.customerId} (${account.email})`);
 }
 

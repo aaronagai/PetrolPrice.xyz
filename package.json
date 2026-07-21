@@ -8,8 +8,8 @@
     "build:min": "node scripts/minify-assets.js",
     "build:pages": "node scripts/build-market-pages.mjs",
     "build:number-flow": "npx --yes esbuild@0.24 node_modules/number-flow/dist/index.mjs --bundle --format=esm --minify --outfile=assets/vendor/number-flow/number-flow.min.mjs",
-    "build": "node scripts/validate-vercel-json.mjs && node scripts/api-auth.test.mjs && npm run build:min && npm run build:pages && npm run build:forecast",
-    "test": "node scripts/api-auth.test.mjs && node scripts/ip-geo-my-region.test.mjs",
+    "build": "node scripts/validate-vercel-json.mjs && node scripts/api-auth.test.mjs && node scripts/stripe.test.mjs && npm run build:min && npm run build:pages && npm run build:forecast",
+    "test": "node scripts/api-auth.test.mjs && node scripts/stripe.test.mjs && node scripts/ip-geo-my-region.test.mjs",
     "dev": "node local-dev-server.mjs",
     "build:forecast": "node scripts/backtest-forecast.mjs"
   },
