@@ -133,7 +133,9 @@ Signing in syncs them; signing out changes nothing about how the app works.
   the filesystem before rewrites, so `app.petrolprice.xyz/account` serves the **API-keys**
   page. Nav label still reads "Account".
 - **Identity** is the same Supabase project and the same `ppx-auth` storage key as the
-  API-keys page — one identity, two surfaces. Google OAuth plus email magic link.
+  API-keys page: one Supabase *user*, two surfaces. Note they are different **origins**
+  (`petrolprice.xyz` vs `app.petrolprice.xyz`), so localStorage is not shared and a person
+  signs in once per host. Google OAuth plus email magic link.
 - **State** lives in `public.user_state` (Supabase Postgres), written from the browser via
   PostgREST with the user's own token. **RLS is the entire access-control story** — see
   `supabase/migrations/0001_user_state.sql`.

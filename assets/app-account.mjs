@@ -11,7 +11,9 @@
  *
  *   - Identity is Supabase (Google OAuth, or a magic link for everyone else),
  *     the same project and the same `AuthClient` the `/account` API-keys page
- *     uses, under the same `ppx-auth` storage key — one identity, two surfaces.
+ *     uses, under the same `ppx-auth` storage key — the same Supabase user on
+ *     both. They are separate origins, though, so localStorage is not shared
+ *     and signing in on one host does not sign you in on the other.
  *   - State lives in Supabase Postgres (`public.user_state`), written from the
  *     browser through PostgREST with the user's own token. RLS is the whole
  *     access-control story; see `supabase/migrations/0001_user_state.sql`.
