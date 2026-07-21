@@ -30,6 +30,13 @@ if (!secret) {
 
 const url = `${base}/api/cron/refresh-prices`;
 
+// The endpoint re-reads ~196 sheet tabs, so it is slow by design (a healthy call
+// is 14-25s), but it must not be able to block forever: fetch() has no default
+// timeout, and run_sync.sh calls this after its own watchdog has already been
+// torn down. On 2026-07-22 that combination left the refresh wedged for 33
+// minutes after the sheet work had finished. Generous cap, but a finite one.
+const TIMEOUT_MS = Number(process.env.PPX_BUNDLE_TIMEOUT_MS || 180_000);
+
 async function main() {
   const t0 = performance.now();
   let res;
@@ -38,9 +45,15 @@ async function main() {
       method: 'GET',
       headers: { Authorization: `Bearer ${secret}` },
       redirect: 'follow',
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (err) {
-    console.error('post-refresh-bundle: request failed:', err?.message || err);
+    const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+    console.error(
+      timedOut
+        ? `post-refresh-bundle: timed out after ${TIMEOUT_MS}ms`
+        : `post-refresh-bundle: request failed: ${err?.message || err}`,
+    );
     process.exit(1);
   }
 

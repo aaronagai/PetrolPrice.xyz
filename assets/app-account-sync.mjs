@@ -175,15 +175,33 @@ export function readLocalState(storage) {
 }
 
 /**
- * Write a merged state map back to `Storage`.
+ * Write a state map back to `Storage`.
  *
  * Only writes keys that actually differ, so an incoming sync does not fire a
  * `storage` event storm at the rest of the app. Returns the keys it changed —
  * the caller uses a non-empty result to decide whether a repaint is needed.
+ *
+ * `prune` deletes synced keys the incoming snapshot does not carry. Callers
+ * applying a *full* snapshot from the server must pass it: without it, a key
+ * deleted on another device survives here and gets pushed straight back up on
+ * the next poll, so deletions never converge — they resurrect.
  */
-export function writeLocalState(storage, state) {
+export function writeLocalState(storage, state, { prune = false } = {}) {
   const changed = [];
   if (!storage || !state) return changed;
+
+  if (prune) {
+    for (const key of Object.keys(readLocalState(storage))) {
+      if (key in state) continue;
+      try {
+        storage.removeItem(key);
+        changed.push(key);
+      } catch {
+        /* nothing more we can do about a key that will not delete */
+      }
+    }
+  }
+
   for (const [key, value] of Object.entries(state)) {
     if (!isSyncedKey(key)) continue;
     const serialized = typeof value === 'string' ? value : JSON.stringify(value);

@@ -181,6 +181,26 @@ function fakeStorage(seed = {}) {
   assert.deepEqual(store._dump(), seed);
 }
 
+// Applying a full snapshot must delete synced keys the snapshot does not carry.
+// Without this a key deleted on another device survives here and gets pushed
+// straight back up on the next poll — deletions would never converge.
+{
+  const store = fakeStorage({ 'ppx:tank': '45', 'ppx:cars': '[{"id":"c1"}]', other: 'keep me' });
+  const changed = writeLocalState(store, { 'ppx:tank': 45 }, { prune: true });
+  assert.deepEqual(changed, ['ppx:cars']);
+  assert.equal(store.getItem('ppx:cars'), null);
+  assert.equal(store.getItem('ppx:tank'), '45');
+  // Pruning is scoped to synced keys — unrelated app storage is not ours to bin.
+  assert.equal(store.getItem('other'), 'keep me');
+}
+
+// …and without prune, the default stays additive.
+{
+  const store = fakeStorage({ 'ppx:tank': '45', 'ppx:cars': '[{"id":"c1"}]' });
+  assert.deepEqual(writeLocalState(store, { 'ppx:tank': 45 }), []);
+  assert.equal(store.getItem('ppx:cars'), '[{"id":"c1"}]');
+}
+
 // A storage that throws (private mode, quota) must not take the whole sync down.
 {
   const hostile = {

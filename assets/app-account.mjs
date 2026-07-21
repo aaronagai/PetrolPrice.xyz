@@ -82,20 +82,72 @@ async function fetchRemote() {
   return Array.isArray(rows) && rows.length ? rows[0] : null;
 }
 
-async function pushRemote(state, version) {
-  const res = await fetch(cfg.url + '/rest/v1/user_state?on_conflict=user_id', {
+/** Create the row the first time this account ever syncs. */
+async function insertRemote(state) {
+  const res = await fetch(cfg.url + '/rest/v1/user_state', {
     method: 'POST',
-    headers: { ...restHeaders(), Prefer: 'resolution=merge-duplicates,return=representation' },
-    body: JSON.stringify({
-      user_id: session.user.id,
-      state,
-      version,
-      updated_at: new Date().toISOString(),
-    }),
+    headers: { ...restHeaders(), Prefer: 'return=representation' },
+    body: JSON.stringify({ user_id: session.user.id, state, version: 1 }),
+  });
+  // 409 = someone else created it between our read and our write.
+  if (res.status === 409) return null;
+  if (!res.ok) throw new Error('sync_insert_failed_' + res.status);
+  const rows = await res.json();
+  return Array.isArray(rows) && rows.length ? rows[0] : null;
+}
+
+/**
+ * Write `state` only if the server is still on `expectedVersion`.
+ *
+ * A blind upsert is what makes a sync eat data: two devices that both wrote
+ * while offline would each overwrite the other, and whoever finished second
+ * would silently win. The version predicate turns that into a *detectable*
+ * conflict — PostgREST matches no row and returns an empty array — which the
+ * caller resolves by re-reading and merging rather than by guessing.
+ *
+ * @returns {object|null} the stored row, or null when someone else got there first
+ */
+async function updateRemote(state, expectedVersion) {
+  const url =
+    cfg.url +
+    '/rest/v1/user_state?user_id=eq.' +
+    encodeURIComponent(session.user.id) +
+    '&version=eq.' +
+    encodeURIComponent(expectedVersion);
+  const res = await fetch(url, {
+    method: 'PATCH',
+    headers: { ...restHeaders(), Prefer: 'return=representation' },
+    body: JSON.stringify({ state, version: expectedVersion + 1, updated_at: new Date().toISOString() }),
   });
   if (!res.ok) throw new Error('sync_write_failed_' + res.status);
   const rows = await res.json();
   return Array.isArray(rows) && rows.length ? rows[0] : null;
+}
+
+/**
+ * Commit `state`, resolving a lost race by merging with whatever the winner
+ * wrote and trying again. Bounded — a device that cannot win in three rounds is
+ * in a fight it should stop picking, and its data is still safe locally.
+ */
+async function commitRemote(state, expectedVersion, attempt = 0) {
+  const row = await updateRemote(state, expectedVersion);
+  if (row) return row;
+  if (attempt >= 2) throw new Error('sync_conflict_unresolved');
+
+  const current = await fetchRemote();
+  if (!current) {
+    const created = await insertRemote(state);
+    if (created) return created;
+    return commitRemote(state, 0, attempt + 1);
+  }
+  // Someone else's write landed first. Union rather than pick a winner: both
+  // sides are real edits by the same person on different devices.
+  const merged = mergeState(
+    { state, updatedAt: new Date().toISOString() },
+    { state: current.state || {}, updatedAt: current.updated_at },
+  );
+  writeLocalState(localStorage, merged, { prune: true });
+  return commitRemote(merged, Number(current.version) || 0, attempt + 1);
 }
 
 /* ---------- the sync itself ---------- */
@@ -124,7 +176,7 @@ async function reconcile(reason) {
 
   // Nothing on the server yet: this device's data becomes the account's data.
   if (!remote) {
-    const row = await pushRemote(local, 1);
+    const row = (await insertRemote(local)) || (await commitRemote(local, 0));
     lastPushed = local;
     writeMeta({ version: row ? row.version : 1, pushedAt: Date.now() });
     setStatus('Backed up.');
@@ -141,8 +193,8 @@ async function reconcile(reason) {
       { state: local, updatedAt: meta.pushedAt ? new Date(meta.pushedAt).toISOString() : null },
       { state: remoteState, updatedAt: remote.updated_at },
     );
-    const changed = writeLocalState(localStorage, merged);
-    const row = await pushRemote(merged, remoteVersion + 1);
+    const changed = writeLocalState(localStorage, merged, { prune: true });
+    const row = await commitRemote(merged, remoteVersion);
     lastPushed = merged;
     writeMeta({ version: row ? row.version : remoteVersion + 1, pushedAt: Date.now() });
 
@@ -159,21 +211,29 @@ async function reconcile(reason) {
   }
 
   // Steady state: has someone else moved us on?
-  if (remoteVersion > seenVersion && !stateEquals(remoteState, local)) {
-    const changed = writeLocalState(localStorage, remoteState);
-    lastPushed = remoteState;
+  if (remoteVersion > seenVersion) {
+    // Record that we have seen this version even when the states already match,
+    // or every poll re-runs this comparison for the life of the session.
     writeMeta({ version: remoteVersion, pushedAt: Date.now() });
-    if (changed.length) {
-      pendingReload = true;
-      setStatus('Updated from another device.');
-      render();
+    if (!stateEquals(remoteState, local)) {
+      // A full snapshot from the server: prune, so a key deleted on another
+      // device stays deleted instead of being pushed back up from here.
+      const changed = writeLocalState(localStorage, remoteState, { prune: true });
+      lastPushed = remoteState;
+      if (changed.length) {
+        pendingReload = true;
+        setStatus('Updated from another device.');
+        render();
+      }
+      return;
     }
+    lastPushed = remoteState;
     return;
   }
 
   // Otherwise: have we moved on?
   if (!stateEquals(local, lastPushed || remoteState)) {
-    const row = await pushRemote(local, Math.max(remoteVersion, seenVersion) + 1);
+    const row = await commitRemote(local, remoteVersion);
     lastPushed = local;
     writeMeta({ version: row ? row.version : remoteVersion + 1, pushedAt: Date.now() });
     setStatus('Saved.');

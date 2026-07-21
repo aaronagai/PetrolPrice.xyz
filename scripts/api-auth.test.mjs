@@ -341,16 +341,50 @@ await withEnforcement('true', () => withKvEnv('https://kv.test', 'tok', () => wi
 
 /* ---------- shadow-mode counters ---------- */
 
+/**
+ * `shadowBucketKey` defaults its env argument to `process.env.VERCEL_ENV`,
+ * which is unset here but is `preview` inside a Vercel build. Asserting the
+ * default without pinning the variable passes locally and fails the deploy —
+ * the same trap as the earlier "test read ambient KV env" build break.
+ */
+const withVercelEnv = (value, fn) => {
+  const prev = process.env.VERCEL_ENV;
+  if (value === undefined) delete process.env.VERCEL_ENV;
+  else process.env.VERCEL_ENV = value;
+  try {
+    fn();
+  } finally {
+    if (prev === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = prev;
+  }
+};
+
 // Buckets are one UTC day each, so a report can address them by date.
-assert.equal(shadowBucketKey(new Date('2026-07-22T23:59:59Z')), 'apishadow:2026-07-22');
-assert.equal(shadowBucketKey(new Date('2026-07-23T00:00:01Z')), 'apishadow:2026-07-23');
+withVercelEnv(undefined, () => {
+  assert.equal(shadowBucketKey(new Date('2026-07-22T23:59:59Z')), 'apishadow:2026-07-22');
+  assert.equal(shadowBucketKey(new Date('2026-07-23T00:00:01Z')), 'apishadow:2026-07-23');
+});
+
+// Production writes the unprefixed bucket even when the variable is set.
+withVercelEnv('production', () => {
+  assert.equal(shadowBucketKey(new Date('2026-07-22T12:00:00Z')), 'apishadow:2026-07-22');
+});
 
 // Staging shares production's KV, so preview traffic must not land in the
 // numbers the enforcement decision is read from.
+withVercelEnv('preview', () => {
+  assert.equal(shadowBucketKey(new Date('2026-07-22T12:00:00Z')), 'apishadow:preview:2026-07-22');
+});
+
+// An explicit argument wins over whatever the environment happens to be.
+// Note `undefined` is not such an argument — it triggers the default parameter
+// and so reads VERCEL_ENV like an omitted one. `null` is the way to say "no env".
 const day = new Date('2026-07-22T12:00:00Z');
-assert.equal(shadowBucketKey(day, 'production'), 'apishadow:2026-07-22');
-assert.equal(shadowBucketKey(day, 'preview'), 'apishadow:preview:2026-07-22');
-assert.equal(shadowBucketKey(day, undefined), 'apishadow:2026-07-22');
+withVercelEnv('preview', () => {
+  assert.equal(shadowBucketKey(day, 'production'), 'apishadow:2026-07-22');
+  assert.equal(shadowBucketKey(day, null), 'apishadow:2026-07-22');
+  assert.equal(shadowBucketKey(day, undefined), 'apishadow:preview:2026-07-22');
+});
 
 // Path slugs are a closed set — a day's hash must stay countably small.
 assert.equal(shadowPathSlug('/api/v1/prices'), 'prices');
