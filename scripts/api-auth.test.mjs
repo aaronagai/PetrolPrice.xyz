@@ -190,13 +190,134 @@ await withEnforcement('true', async () => {
   const bad = await authenticateRequest(reqWith({ 'x-api-key': 'not-a-key' }));
   assert.equal(bad.response.status, 401);
   assert.equal((await bad.response.clone().json()).error, 'invalid_api_key');
+});
 
-  // KV unreachable (as in this test env) + a well-formed key → fail OPEN.
-  // A paying customer must never be blocked by our own cache layer being down.
+/* ---------- keyed paths, with KV explicitly controlled ----------
+ * These must not inherit ambient KV credentials. Vercel injects
+ * KV_REST_API_* at build time but a laptop usually has none, so a test that
+ * reads whatever happens to be in the environment passes in one place and
+ * fails in the other. Every case below sets the environment it needs.
+ */
+
+const withKvEnv = async (url, token, fn) => {
+  const prevUrl = process.env.KV_REST_API_URL;
+  const prevToken = process.env.KV_REST_API_TOKEN;
+  const prevUpstashUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const prevUpstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  // kv-rest falls back to the UPSTASH_* pair, so both must be cleared.
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (url === null) delete process.env.KV_REST_API_URL;
+  else process.env.KV_REST_API_URL = url;
+  if (token === null) delete process.env.KV_REST_API_TOKEN;
+  else process.env.KV_REST_API_TOKEN = token;
+  const restore = (name, value) => {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  };
+  try {
+    return await fn();
+  } finally {
+    restore('KV_REST_API_URL', prevUrl);
+    restore('KV_REST_API_TOKEN', prevToken);
+    restore('UPSTASH_REDIS_REST_URL', prevUpstashUrl);
+    restore('UPSTASH_REDIS_REST_TOKEN', prevUpstashToken);
+  }
+};
+
+/** Stub Upstash REST: `reply(cmd)` returns whatever `result` the command yields. */
+const withStubbedKv = async (reply, fn) => {
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (_url, init) => {
+    const cmd = JSON.parse(init.body);
+    calls.push(cmd);
+    return { ok: true, json: async () => ({ result: reply(cmd) }) };
+  };
+  try {
+    return await fn(calls);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+};
+
+const ACCOUNT = { customerId: 'cus_test01', email: 'a@b.com', tier: 'developer', status: 'active' };
+
+// KV credentials absent → fail OPEN. A paying customer must never be blocked
+// because our own cache layer is down.
+await withEnforcement('true', () => withKvEnv(null, null, async () => {
   const degraded = await authenticateRequest(reqWith({ 'x-api-key': KEY }));
   assert.equal(degraded.response, undefined, 'must fail open when KV is unavailable');
   assert.equal(degraded.mode, 'keyed-degraded');
   assert.equal(degraded.cacheable, false, 'a keyed response is never shared-cacheable');
-});
+}));
+
+// KV up, key unknown → rejected.
+await withEnforcement('true', () => withKvEnv('https://kv.test', 'tok', () => withStubbedKv(
+  (cmd) => (cmd[0] === 'GET' ? null : 1),
+  async () => {
+    const unknown = await authenticateRequest(reqWith({ 'x-api-key': KEY }));
+    assert.ok(unknown.response, 'an unknown key must be rejected when KV is up');
+    assert.equal(unknown.response.status, 401);
+    assert.equal((await unknown.response.clone().json()).error, 'invalid_api_key');
+  },
+)));
+
+// KV up, key valid, within quota → served, metered, never shared-cached.
+await withEnforcement('true', () => withKvEnv('https://kv.test', 'tok', () => withStubbedKv(
+  (cmd) => (cmd[0] === 'GET' ? JSON.stringify(ACCOUNT) : 12),
+  async (calls) => {
+    const ok = await authenticateRequest(reqWith({ 'x-api-key': KEY }));
+    assert.equal(ok.response, undefined);
+    assert.equal(ok.mode, 'keyed');
+    assert.equal(ok.cacheable, false);
+    assert.equal(ok.headers['X-PetrolPrice-Tier'], 'developer');
+    assert.equal(ok.headers['X-RateLimit-Limit'], '50000');
+    assert.equal(ok.headers['X-RateLimit-Remaining'], String(50000 - 12));
+    assert.ok(calls.some((c) => c[0] === 'INCR'), 'usage must be counted');
+  },
+)));
+
+// KV up, key valid, over quota → 429 when enforced.
+await withEnforcement('true', () => withKvEnv('https://kv.test', 'tok', () => withStubbedKv(
+  (cmd) => (cmd[0] === 'GET' ? JSON.stringify(ACCOUNT) : 50_001),
+  async () => {
+    const over = await authenticateRequest(reqWith({ 'x-api-key': KEY }));
+    assert.ok(over.response, 'over-quota must be rejected when enforced');
+    assert.equal(over.response.status, 429);
+    assert.equal(over.response.headers.get('X-RateLimit-Remaining'), '0');
+    assert.equal((await over.response.clone().json()).error, 'quota_exceeded');
+  },
+)));
+
+// Same over-quota request, enforcement off → served, flagged only.
+await withEnforcement(undefined, () => withKvEnv('https://kv.test', 'tok', () => withStubbedKv(
+  (cmd) => (cmd[0] === 'GET' ? JSON.stringify(ACCOUNT) : 50_001),
+  async () => {
+    const over = await authenticateRequest(reqWith({ 'x-api-key': KEY }));
+    assert.equal(over.response, undefined, 'shadow mode must not throttle');
+    assert.equal(over.headers['X-PetrolPrice-Auth'], 'would-throttle');
+  },
+)));
+
+// A revoked key is rejected even though the record still exists.
+await withEnforcement('true', () => withKvEnv('https://kv.test', 'tok', () => withStubbedKv(
+  (cmd) => (cmd[0] === 'GET' ? JSON.stringify({ ...ACCOUNT, status: 'revoked' }) : 1),
+  async () => {
+    const revoked = await authenticateRequest(reqWith({ 'x-api-key': KEY }));
+    assert.ok(revoked.response, 'revoked keys must be rejected');
+    assert.equal(revoked.response.status, 401);
+  },
+)));
+
+// A counter failure must not look like "over quota".
+await withEnforcement('true', () => withKvEnv('https://kv.test', 'tok', () => withStubbedKv(
+  (cmd) => (cmd[0] === 'GET' ? JSON.stringify(ACCOUNT) : null),
+  async () => {
+    const counterDown = await authenticateRequest(reqWith({ 'x-api-key': KEY }));
+    assert.equal(counterDown.response, undefined, 'a broken counter must not block a valid key');
+    assert.equal(counterDown.mode, 'keyed');
+  },
+)));
 
 console.log('api-auth: all checks passed');
