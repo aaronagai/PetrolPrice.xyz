@@ -4,7 +4,7 @@
  * we only mint the URL. Requires the portal to be activated once in the
  * Stripe dashboard (Settings → Billing → Customer portal).
  */
-import { sessionFromRequest, sessionReady } from '../_lib/session.js';
+import { userFromRequest, supabaseReady } from '../_lib/supabase-auth.js';
 import { kvGet, kvSMembers } from '../_lib/kv-rest.js';
 import { kvKeyForHash } from '../_lib/api-auth.js';
 import { emailIndexKey } from '../_lib/api-keys.js';
@@ -24,12 +24,12 @@ function json(status, payload) {
 
 export default async function handler(req) {
   if (req.method !== 'POST') return json(405, { error: 'method not allowed' });
-  if (!sessionReady() || !stripeReady()) return json(503, { error: 'billing_unavailable' });
+  if (!supabaseReady() || !stripeReady()) return json(503, { error: 'billing_unavailable' });
 
-  const session = await sessionFromRequest(req);
-  if (!session) return json(401, { error: 'not_signed_in' });
+  const user = await userFromRequest(req);
+  if (!user) return json(401, { error: 'not_signed_in' });
 
-  const hashes = await kvSMembers(emailIndexKey(String(session.email).toLowerCase()));
+  const hashes = await kvSMembers(emailIndexKey(user.email));
   let customer = null;
   for (const hash of hashes) {
     const record = await kvGet(kvKeyForHash(hash));

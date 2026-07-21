@@ -219,184 +219,225 @@
     </div>
   </main>
 
-  <script>
-    (function () {
-      var el = document.getElementById('state');
-      var qs = new URLSearchParams(location.search);
-      var revealed = null; // { key, last4 } — shown once after a rotation
+  <script type="module">
+    import { AuthClient } from '/assets/vendor/supabase/supabase-auth.min.mjs';
 
-      function esc(s) {
-        return String(s).replace(/[&<>"']/g, function (c) {
-          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    const el = document.getElementById('state');
+    let client = null;   // Supabase auth client, once config loads
+    let revealed = null; // { key, last4 } — shown once after a rotation
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+      ));
+    }
+
+    const fmt = (n) => Number(n).toLocaleString('en-US');
+
+    function renderUnavailable() {
+      el.innerHTML =
+        '<h1>Account</h1>' +
+        '<p class="lede">Sign-in isn’t enabled yet. If you have an API key and need anything — usage, rotation, billing — email <a style="color:var(--accent)" href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and a human will sort it out.</p>' +
+        '<a class="btn" href="/api">Back to the API docs</a>';
+    }
+
+    function renderLogin(failed) {
+      const banner = failed
+        ? '<div class="banner">Sign-in didn’t complete. Nothing was changed — try again, or email <a style="color:var(--accent)" href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</div>'
+        : '';
+      el.innerHTML =
+        '<h1>Sign in</h1>' +
+        '<p class="lede">Use the same email you bought your API key with — that’s how your keys are found.</p>' +
+        banner +
+        '<div class="login-buttons"><button class="btn" id="google" type="button">Continue with Google</button></div>' +
+        '<p class="foot">No key yet? <a href="/api#pricing">See pricing</a>.</p>';
+      document.getElementById('google').addEventListener('click', () => {
+        client.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: location.origin + '/account' },
+        });
+      });
+    }
+
+    function keyCard(k) {
+      const pct = k.limit ? Math.min(100, Math.round((k.usage / k.limit) * 100)) : 0;
+      const usageLine = k.limit === null
+        ? fmt(k.usage) + ' requests this month · unlimited plan'
+        : fmt(k.usage) + ' / ' + fmt(k.limit) + ' requests this month';
+      return (
+        '<div class="card" data-hash="' + esc(k.hash) + '">' +
+          '<div class="keyline">' +
+            '<span class="keyname">pp_live_…' + esc(k.last4) + '</span>' +
+            '<span class="chip">' + esc(k.tier) + '</span>' +
+          '</div>' +
+          '<p class="usage">' + usageLine + '</p>' +
+          (k.limit !== null ? '<div class="bar"><span style="width:' + pct + '%"></span></div>' : '') +
+          '<div class="row-actions">' +
+            '<button class="btn rotate-start" type="button">Rotate key…</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function revealCard() {
+      if (!revealed) return '';
+      return (
+        '<div class="card card--accent">' +
+          '<span class="label">Your new API key</span>' +
+          '<div class="keyrow"><code class="reveal" id="new-key">' + esc(revealed.key) + '</code><button class="btn btn--primary" id="copy-key" type="button">Copy</button></div>' +
+          '<p class="warn"><strong>Save this now.</strong> It’s shown once — we store only a hash. The old key has stopped working.</p>' +
+        '</div>'
+      );
+    }
+
+    async function authFetch(path, opts = {}) {
+      const { data } = await client.getSession();
+      const token = data && data.session ? data.session.access_token : '';
+      return fetch(path, {
+        ...opts,
+        headers: { ...(opts.headers || {}), Authorization: 'Bearer ' + token },
+      });
+    }
+
+    function renderAccount(me) {
+      let body = '<h1>Account</h1>' +
+        '<p class="lede">' + esc(me.email) + ' · <a style="color:var(--muted)" href="#" id="logout">Log out</a></p>' +
+        revealCard();
+
+      if (!me.keys.length && !revealed) {
+        body +=
+          '<div class="card"><p class="muted" style="margin:0">No API keys are linked to <strong>' + esc(me.email) + '</strong> yet. If you bought with a different email, write to <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and we’ll move it over.</p></div>' +
+          '<a class="btn btn--primary" href="/api#pricing">See pricing</a>';
+      } else {
+        body += me.keys.map(keyCard).join('');
+        if (me.keys.some((k) => k.billing)) {
+          body += '<div class="row-actions"><button class="btn" id="portal" type="button">Manage billing →</button><span class="note" id="portal-note"></span></div>';
+        }
+      }
+
+      body += '<p class="foot">Docs and pricing live at <a href="/api">/api</a>. Anything odd: <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>';
+      el.innerHTML = body;
+      wire();
+    }
+
+    function wire() {
+      document.getElementById('logout').addEventListener('click', async (e) => {
+        e.preventDefault();
+        await client.signOut();
+        revealed = null;
+        renderLogin(false);
+      });
+
+      const copy = document.getElementById('copy-key');
+      if (copy) {
+        copy.addEventListener('click', () => {
+          navigator.clipboard.writeText(revealed.key).then(() => {
+            copy.textContent = 'Copied';
+            setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
+          });
         });
       }
 
-      function fmt(n) { return Number(n).toLocaleString('en-US'); }
-
-      function renderUnavailable() {
-        el.innerHTML =
-          '<h1>Account</h1>' +
-          '<p class="lede">Sign-in isn’t enabled yet. If you have an API key and need anything — usage, rotation, billing — email <a style="color:var(--accent)" href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and a human will sort it out.</p>' +
-          '<a class="btn" href="/api">Back to the API docs</a>';
-      }
-
-      function renderLogin(providers) {
-        var banner = '';
-        if (qs.get('login') === 'failed') {
-          banner = '<div class="banner">Sign-in didn’t complete. Nothing was changed — try again, or email <a style="color:var(--accent)" href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</div>';
-        }
-        var labels = { google: 'Continue with Google', github: 'Continue with GitHub' };
-        var buttons = providers.map(function (p) {
-          return '<a class="btn" href="/api/auth/login?provider=' + esc(p) + '">' + esc(labels[p] || p) + '</a>';
-        }).join('');
-        el.innerHTML =
-          '<h1>Sign in</h1>' +
-          '<p class="lede">Use the same email you bought your API key with — that’s how your keys are found.</p>' +
-          banner +
-          '<div class="login-buttons">' + buttons + '</div>' +
-          '<p class="foot">No key yet? <a href="/api#pricing">See pricing</a>.</p>';
-      }
-
-      function keyCard(k) {
-        var pct = k.limit ? Math.min(100, Math.round((k.usage / k.limit) * 100)) : 0;
-        var usageLine = k.limit === null
-          ? fmt(k.usage) + ' requests this month · unlimited plan'
-          : fmt(k.usage) + ' / ' + fmt(k.limit) + ' requests this month';
-        return (
-          '<div class="card" data-hash="' + esc(k.hash) + '">' +
-            '<div class="keyline">' +
-              '<span class="keyname">pp_live_…' + esc(k.last4) + '</span>' +
-              '<span class="chip">' + esc(k.tier) + '</span>' +
-            '</div>' +
-            '<p class="usage">' + usageLine + '</p>' +
-            (k.limit !== null ? '<div class="bar"><span style="width:' + pct + '%"></span></div>' : '') +
-            '<div class="row-actions">' +
-              '<button class="btn rotate-start" type="button">Rotate key…</button>' +
-            '</div>' +
-          '</div>'
-        );
-      }
-
-      function revealCard() {
-        if (!revealed) return '';
-        return (
-          '<div class="card card--accent">' +
-            '<span class="label">Your new API key</span>' +
-            '<div class="keyrow"><code class="reveal" id="new-key">' + esc(revealed.key) + '</code><button class="btn btn--primary" id="copy-key" type="button">Copy</button></div>' +
-            '<p class="warn"><strong>Save this now.</strong> It’s shown once — we store only a hash. The old key has stopped working.</p>' +
-          '</div>'
-        );
-      }
-
-      function renderAccount(me) {
-        var body = '<h1>Account</h1>' +
-          '<p class="lede">' + esc(me.email) + ' · <a style="color:var(--muted)" href="/api/auth/logout">Log out</a></p>' +
-          revealCard();
-
-        if (!me.keys.length && !revealed) {
-          body +=
-            '<div class="card"><p class="muted" style="margin:0">No API keys are linked to <strong>' + esc(me.email) + '</strong> yet. If you bought with a different email, write to <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and we’ll move it over.</p></div>' +
-            '<a class="btn btn--primary" href="/api#pricing">See pricing</a>';
-        } else {
-          body += me.keys.map(keyCard).join('');
-          if (me.keys.some(function (k) { return k.billing; })) {
-            body += '<div class="row-actions"><button class="btn" id="portal" type="button">Manage billing →</button><span class="note" id="portal-note"></span></div>';
-          }
-        }
-
-        body += '<p class="foot">Docs and pricing live at <a href="/api">/api</a>. Anything odd: <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>';
-        el.innerHTML = body;
-        wire(me);
-      }
-
-      function wire(me) {
-        var copy = document.getElementById('copy-key');
-        if (copy) {
-          copy.addEventListener('click', function () {
-            navigator.clipboard.writeText(revealed.key).then(function () {
-              copy.textContent = 'Copied';
-              setTimeout(function () { copy.textContent = 'Copy'; }, 2000);
+      const portal = document.getElementById('portal');
+      if (portal) {
+        portal.addEventListener('click', () => {
+          portal.disabled = true;
+          authFetch('/api/billing/portal', { method: 'POST' })
+            .then((r) => r.json())
+            .then((j) => {
+              if (j.url) { location.href = j.url; return; }
+              portal.disabled = false;
+              document.getElementById('portal-note').textContent = 'Billing portal unavailable — email us instead.';
+            })
+            .catch(() => {
+              portal.disabled = false;
+              document.getElementById('portal-note').textContent = 'Billing portal unavailable — email us instead.';
             });
-          });
-        }
+        });
+      }
 
-        var portal = document.getElementById('portal');
-        if (portal) {
-          portal.addEventListener('click', function () {
-            portal.disabled = true;
-            fetch('/api/billing/portal', { method: 'POST' })
-              .then(function (r) { return r.json(); })
-              .then(function (j) {
-                if (j.url) { location.href = j.url; return; }
-                portal.disabled = false;
-                document.getElementById('portal-note').textContent = 'Billing portal unavailable — email us instead.';
-              })
-              .catch(function () {
-                portal.disabled = false;
-                document.getElementById('portal-note').textContent = 'Billing portal unavailable — email us instead.';
-              });
-          });
-        }
-
-        // Two-step rotate: no confirm() dialogs, just an explicit second click.
-        el.querySelectorAll('.rotate-start').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var card = btn.closest('.card');
-            var actions = card.querySelector('.row-actions');
-            actions.innerHTML =
-              '<button class="btn btn--danger rotate-confirm" type="button">Confirm — old key stops working now</button>' +
-              '<button class="btn rotate-cancel" type="button">Cancel</button>';
-            actions.querySelector('.rotate-cancel').addEventListener('click', function () { load(); });
-            actions.querySelector('.rotate-confirm').addEventListener('click', function () {
-              var confirmBtn = actions.querySelector('.rotate-confirm');
-              confirmBtn.disabled = true;
-              confirmBtn.textContent = 'Rotating…';
-              fetch('/api/account/rotate', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ hash: card.getAttribute('data-hash') })
-              })
-                .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
-                .then(function (res) {
-                  if (res.ok && res.body.key) {
-                    revealed = { key: res.body.key, last4: res.body.last4 };
-                    load();
-                  } else {
-                    confirmBtn.disabled = false;
-                    confirmBtn.textContent = 'Rotation failed — try again';
-                  }
-                })
-                .catch(function () {
+      // Two-step rotate: no confirm() dialogs, just an explicit second click.
+      el.querySelectorAll('.rotate-start').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.card');
+          const actions = card.querySelector('.row-actions');
+          actions.innerHTML =
+            '<button class="btn btn--danger rotate-confirm" type="button">Confirm — old key stops working now</button>' +
+            '<button class="btn rotate-cancel" type="button">Cancel</button>';
+          actions.querySelector('.rotate-cancel').addEventListener('click', () => { loadAccount(); });
+          actions.querySelector('.rotate-confirm').addEventListener('click', () => {
+            const confirmBtn = actions.querySelector('.rotate-confirm');
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'Rotating…';
+            authFetch('/api/account/rotate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ hash: card.getAttribute('data-hash') }),
+            })
+              .then((r) => r.json().then((j) => ({ ok: r.ok, body: j })))
+              .then((res) => {
+                if (res.ok && res.body.key) {
+                  revealed = { key: res.body.key, last4: res.body.last4 };
+                  loadAccount();
+                } else {
                   confirmBtn.disabled = false;
                   confirmBtn.textContent = 'Rotation failed — try again';
-                });
-            });
+                }
+              })
+              .catch(() => {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = 'Rotation failed — try again';
+              });
           });
         });
+      });
+    }
+
+    function loadAccount() {
+      authFetch('/api/account/me')
+        .then((r) => r.json().then((j) => ({ status: r.status, body: j })))
+        .then((res) => {
+          if (res.status === 200) renderAccount(res.body);
+          else if (res.status === 401) renderLogin(false);
+          else renderUnavailable();
+        })
+        .catch(renderUnavailable);
+    }
+
+    async function main() {
+      let cfg;
+      try {
+        const res = await fetch('/api/auth/config');
+        if (!res.ok) { renderUnavailable(); return; }
+        cfg = await res.json();
+      } catch {
+        renderUnavailable();
+        return;
       }
 
-      function load() {
-        fetch('/api/account/me')
-          .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
-          .then(function (res) {
-            if (res.status === 200) { renderAccount(res.body); return; }
-            if (res.status === 401) {
-              fetch('/api/auth/providers')
-                .then(function (r) { return r.json(); })
-                .then(function (p) {
-                  if (p.ready && p.providers.length) renderLogin(p.providers);
-                  else renderUnavailable();
-                })
-                .catch(renderUnavailable);
-              return;
-            }
-            renderUnavailable();
-          })
-          .catch(renderUnavailable);
-      }
+      client = new AuthClient({
+        url: cfg.url + '/auth/v1',
+        headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey },
+        storageKey: 'ppx-auth',
+        flowType: 'pkce',
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: true,
+      });
 
-      load();
-    })();
+      // Supabase reports OAuth failures in the URL fragment.
+      const failed = /error=/.test(location.hash);
+      if (failed) history.replaceState(null, '', location.pathname);
+
+      // INITIAL_SESSION fires after any ?code= exchange; SIGNED_IN/OUT keep
+      // the view honest across tabs. Rendering is idempotent either way.
+      client.onAuthStateChange((_event, session) => {
+        if (session) loadAccount();
+        else renderLogin(failed);
+      });
+    }
+
+    main();
   </script>
 </body>
 </html>

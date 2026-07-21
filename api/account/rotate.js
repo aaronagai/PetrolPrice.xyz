@@ -8,7 +8,7 @@
  * new key, and the old key is revoked last so a failure can only ever leave
  * two working keys, never zero.
  */
-import { sessionFromRequest, sessionReady } from '../_lib/session.js';
+import { userFromRequest, supabaseReady } from '../_lib/supabase-auth.js';
 import { kvGet } from '../_lib/kv-rest.js';
 import { kvKeyForHash } from '../_lib/api-auth.js';
 import { mintKey, revokeByHash, linkSubscription } from '../_lib/api-keys.js';
@@ -27,10 +27,10 @@ function json(status, payload) {
 
 export default async function handler(req) {
   if (req.method !== 'POST') return json(405, { error: 'method not allowed' });
-  if (!sessionReady()) return json(503, { error: 'accounts_unavailable' });
+  if (!supabaseReady()) return json(503, { error: 'accounts_unavailable' });
 
-  const session = await sessionFromRequest(req);
-  if (!session) return json(401, { error: 'not_signed_in' });
+  const user = await userFromRequest(req);
+  if (!user) return json(401, { error: 'not_signed_in' });
 
   let body;
   try {
@@ -42,8 +42,7 @@ export default async function handler(req) {
   if (!/^[0-9a-f]{64}$/.test(hash)) return json(400, { error: 'invalid_hash' });
 
   const record = await kvGet(kvKeyForHash(hash));
-  const email = String(session.email).toLowerCase();
-  if (!record || String(record.email || '').toLowerCase() !== email || record.status !== 'active') {
+  if (!record || String(record.email || '').toLowerCase() !== user.email || record.status !== 'active') {
     return json(404, { error: 'key_not_found' });
   }
 

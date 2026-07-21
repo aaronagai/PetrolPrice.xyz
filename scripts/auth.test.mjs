@@ -1,101 +1,90 @@
 /**
- * Session, OAuth and account-flow checks. The session token is the security
- * boundary for /account: a forgeable token would hand out key rotation for
- * any email. Hermetic — sets every env var it reads, stubs KV in memory.
+ * Supabase identity + account-flow checks. `userFromRequest` is the security
+ * boundary for /account: whatever it returns gets key listing and rotation
+ * for that email. Hermetic — sets every env var it reads, stubs all fetches.
  * Run: node scripts/auth.test.mjs
  */
 import assert from 'node:assert/strict';
 
-process.env.SESSION_SECRET = 'test_secret_1';
+process.env.SUPABASE_URL = 'https://proj.supabase.co';
+process.env.SUPABASE_ANON_KEY = 'anon_test_key';
 
-const {
-  signToken, verifyToken, sessionFromRequest,
-  sessionSetCookie, sessionClearCookie, sessionReady,
-} = await import('../api/_lib/session.js');
+const { supabaseReady, supabaseConfig, userFromRequest } = await import('../api/_lib/supabase-auth.js');
 
-/* ---------- token roundtrip and forgery ---------- */
+/* ---------- config ---------- */
 
-const tok = await signToken({ email: 'a@b.com', via: 'google' });
-const body = await verifyToken(tok);
-assert.equal(body.email, 'a@b.com');
-assert.equal(body.via, 'google');
-assert.ok(body.exp > Date.now() / 1000, 'expiry is in the future');
+assert.equal(supabaseReady(), true);
+assert.deepEqual(supabaseConfig(), { url: 'https://proj.supabase.co', anonKey: 'anon_test_key' });
 
-// Tampering with the payload invalidates the signature.
-const [p, mac] = tok.split('.');
-const flipped = (p[1] === 'A' ? 'B' : 'A');
-assert.equal(await verifyToken(p.slice(0, 1) + flipped + p.slice(2) + '.' + mac), null, 'tampered payload must fail');
+// Trailing slash on the project URL must not produce `//auth/v1/user`.
+process.env.SUPABASE_URL = 'https://proj.supabase.co/';
+assert.equal(supabaseConfig().url, 'https://proj.supabase.co');
+process.env.SUPABASE_URL = 'https://proj.supabase.co';
 
-// A signature from a different secret never verifies.
-const foreign = await signToken({ email: 'a@b.com' }, { secret: 'other_secret' });
-assert.equal(await verifyToken(foreign), null, 'wrong-secret token must fail');
-assert.equal((await verifyToken(foreign, { secret: 'other_secret' })).email, 'a@b.com');
+/* ---------- token verification via /auth/v1/user ---------- */
 
-// Expired tokens fail closed.
-const stale = await signToken({ email: 'a@b.com' }, { ttlSeconds: -10 });
-assert.equal(await verifyToken(stale), null, 'expired token must fail');
+const realFetch = globalThis.fetch;
+const calls = [];
 
-// Garbage fails without throwing.
-assert.equal(await verifyToken('nonsense'), null);
-assert.equal(await verifyToken('a.b'), null);
-assert.equal(await verifyToken(null), null);
-assert.equal(await verifyToken(tok, { secret: '' }), null, 'no secret must never verify');
-
-/* ---------- cookie handling ---------- */
-
-const reqWithCookie = (cookie) => new Request('https://petrolprice.xyz/account', { headers: cookie ? { cookie } : {} });
-
-assert.equal((await sessionFromRequest(reqWithCookie(`other=1; pp_session=${tok}; x=2`))).email, 'a@b.com');
-assert.equal(await sessionFromRequest(reqWithCookie('pp_session=forged')), null);
-assert.equal(await sessionFromRequest(reqWithCookie(null)), null);
-
-// A token without an email claim is not a session.
-const noEmail = await signToken({ role: 'x' });
-assert.equal(await sessionFromRequest(reqWithCookie(`pp_session=${noEmail}`)), null);
-
-for (const flag of ['HttpOnly', 'Secure', 'SameSite=Lax', 'Path=/']) {
-  assert.ok(sessionSetCookie('t').includes(flag), `set-cookie carries ${flag}`);
+/** Stub Supabase: verifies the exact endpoint and headers our lib must send. */
+function stubSupabase(status, body) {
+  calls.length = 0;
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), headers: (init && init.headers) || {} });
+    return { ok: status === 200, status, json: async () => body };
+  };
 }
-assert.ok(sessionClearCookie().includes('Max-Age=0'));
-assert.equal(sessionReady(), true);
 
-/* ---------- oauth: state, urls, callback allowlist ---------- */
+const reqWithBearer = (token) =>
+  new Request('https://petrolprice.xyz/api/account/me', {
+    headers: token ? { authorization: `Bearer ${token}` } : {},
+  });
 
-process.env.GOOGLE_CLIENT_ID = 'gid';
-process.env.GOOGLE_CLIENT_SECRET = 'gsec';
-delete process.env.GITHUB_CLIENT_ID;
-delete process.env.GITHUB_CLIENT_SECRET;
+// Valid token → user, email lowercased so it meets the apiemail index.
+stubSupabase(200, { id: 'uuid-1', email: 'Buyer@Example.com', aud: 'authenticated' });
+const user = await userFromRequest(reqWithBearer('jwt_abc'));
+assert.deepEqual(user, { email: 'buyer@example.com', id: 'uuid-1' });
+assert.equal(calls.length, 1);
+assert.equal(calls[0].url, 'https://proj.supabase.co/auth/v1/user');
+assert.equal(calls[0].headers.apikey, 'anon_test_key', 'anon key must ride along');
+assert.equal(calls[0].headers.Authorization, 'Bearer jwt_abc', 'user token must be forwarded');
 
-const oauth = await import('../api/_lib/oauth.js');
+// Supabase rejects the token → signed out, not an error.
+stubSupabase(401, { message: 'invalid JWT' });
+assert.equal(await userFromRequest(reqWithBearer('jwt_bad')), null);
 
-assert.deepEqual(oauth.configuredProviders(), ['google'], 'only env-configured providers appear');
-assert.equal(oauth.providerReady('github'), false);
-assert.equal(oauth.providerReady('nonsense'), false);
+// A user record without an email must not become a session.
+stubSupabase(200, { id: 'uuid-2' });
+assert.equal(await userFromRequest(reqWithBearer('jwt_no_email')), null);
 
-const state = await oauth.signState('google');
-assert.equal(await oauth.verifyState(state), 'google');
-assert.equal(await oauth.verifyState(tok), null, 'a session token must not pass as oauth state');
-assert.equal(await oauth.verifyState('garbage'), null);
+// No Authorization header → null with zero upstream calls.
+stubSupabase(200, { id: 'x', email: 'x@y.z' });
+assert.equal(await userFromRequest(reqWithBearer(null)), null);
+assert.equal(calls.length, 0, 'must not call Supabase without a token');
 
-const u = new URL(oauth.authorizeUrl('google', state, 'https://petrolprice.xyz/api/auth/callback'));
-assert.equal(u.origin + u.pathname, 'https://accounts.google.com/o/oauth2/v2/auth');
-assert.equal(u.searchParams.get('client_id'), 'gid');
-assert.equal(u.searchParams.get('response_type'), 'code');
-assert.equal(u.searchParams.get('state'), state);
+// Non-Bearer schemes are ignored.
+assert.equal(
+  await userFromRequest(new Request('https://x', { headers: { authorization: 'Basic zzz' } })),
+  null,
+);
+assert.equal(calls.length, 0);
 
-// The callback host is allowlisted — a spoofed Host header cannot become a
-// redirect target for the OAuth code.
-const hostReq = (host) => new Request('https://x/', { headers: { host } });
-assert.equal(oauth.callbackUrl(hostReq('staging.petrolprice.xyz')), 'https://staging.petrolprice.xyz/api/auth/callback');
-assert.equal(oauth.callbackUrl(hostReq('petrolprice.xyz')), 'https://petrolprice.xyz/api/auth/callback');
-assert.equal(oauth.callbackUrl(hostReq('evil.com')), 'https://petrolprice.xyz/api/auth/callback');
-assert.equal(oauth.callbackUrl(hostReq('')), 'https://petrolprice.xyz/api/auth/callback');
+// Supabase unreachable → fail closed to signed-out, never a throw.
+globalThis.fetch = async () => { throw new Error('network down'); };
+assert.equal(await userFromRequest(reqWithBearer('jwt_abc')), null);
+
+// Unconfigured env → not ready, and no verification possible.
+delete process.env.SUPABASE_URL;
+assert.equal(supabaseReady(), false);
+assert.equal(await userFromRequest(reqWithBearer('jwt_abc')), null);
+process.env.SUPABASE_URL = 'https://proj.supabase.co';
+
+globalThis.fetch = realFetch;
 
 /* ---------- account flow against in-memory KV ---------- */
 
 const store = new Map();
 const sets = new Map();
-const realFetch = globalThis.fetch;
 globalThis.fetch = async (_url, init) => {
   const [cmd, key, value] = JSON.parse(init.body);
   let result = null;
@@ -122,7 +111,8 @@ const { kvSMembers } = await import('../api/_lib/kv-rest.js');
 const keyedReq = (key) =>
   new Request('https://petrolprice.xyz/api/v1/prices', { headers: { 'x-api-key': key } });
 
-// Mixed-case email lands in a lowercased index — OAuth and Stripe emails meet.
+// Mixed-case email lands in a lowercased index — a Supabase Google email and
+// a Stripe checkout email meet regardless of how either was typed.
 const first = await mintKey({ email: 'Buyer@Example.com', tier: 'developer', stripeSubscriptionId: 'sub_9' });
 await linkSubscription('sub_9', first.hash);
 assert.deepEqual(await kvSMembers(emailIndexKey('buyer@example.com')), [first.hash]);

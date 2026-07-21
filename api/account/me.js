@@ -6,7 +6,7 @@
  * bought under a different address than the one signed in with won't show —
  * the page says so rather than leaving a confusing blank.
  */
-import { sessionFromRequest, sessionReady } from '../_lib/session.js';
+import { userFromRequest, supabaseReady } from '../_lib/supabase-auth.js';
 import { kvGet, kvSMembers } from '../_lib/kv-rest.js';
 import { TIERS, kvKeyForHash, kvKeyForUsage, usagePeriod } from '../_lib/api-auth.js';
 import { emailIndexKey } from '../_lib/api-keys.js';
@@ -25,12 +25,12 @@ function json(status, payload) {
 
 export default async function handler(req) {
   if (req.method !== 'GET') return json(405, { error: 'method not allowed' });
-  if (!sessionReady()) return json(503, { error: 'accounts_unavailable' });
+  if (!supabaseReady()) return json(503, { error: 'accounts_unavailable' });
 
-  const session = await sessionFromRequest(req);
-  if (!session) return json(401, { error: 'not_signed_in' });
+  const user = await userFromRequest(req);
+  if (!user) return json(401, { error: 'not_signed_in' });
 
-  const email = String(session.email).toLowerCase();
+  const email = user.email;
   const period = usagePeriod();
   const hashes = await kvSMembers(emailIndexKey(email));
 
