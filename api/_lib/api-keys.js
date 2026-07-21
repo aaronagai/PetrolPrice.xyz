@@ -14,6 +14,15 @@ import { hashKey, kvKeyForHash, TIERS } from './api-auth.js';
 export const KEY_PREFIX = 'pp_live_';
 export const INDEX_KEY = 'apikeys:index';
 
+/**
+ * Per-email set of key hashes, so the account page can list a signed-in
+ * customer's keys. Lowercased: OAuth emails and Stripe checkout emails must
+ * land in the same bucket regardless of how they were typed.
+ */
+export function emailIndexKey(email) {
+  return `apiemail:${String(email || '').trim().toLowerCase()}`;
+}
+
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
 /** Uniform random token over a 62-char alphabet (rejection sampling avoids modulo bias). */
@@ -61,6 +70,7 @@ export async function mintKey(opts) {
 
   await kvSet(kvKeyForHash(hash), record);
   await kvSAdd(INDEX_KEY, hash);
+  if (record.email) await kvSAdd(emailIndexKey(record.email), hash);
 
   return { key, hash, record };
 }
@@ -101,6 +111,7 @@ export async function revokeByHash(hash) {
     revokedAt: new Date().toISOString(),
   });
   await kvSRem(INDEX_KEY, hash);
+  if (account.email) await kvSRem(emailIndexKey(account.email), hash);
   return account;
 }
 
