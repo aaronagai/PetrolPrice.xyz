@@ -4,7 +4,7 @@ Extracted from the live `/home` dashboard (June 2026). Use these tokens for any 
 
 ## Product Context
 
-- **What this is:** Live fuel price dashboard and tools across 45+ markets
+- **What this is:** Live fuel price dashboard and tools across 196 markets
 - **Who it's for:** Drivers, analysts, and anyone comparing petrol/diesel across borders
 - **Project type:** Data-dense web app (mobile-first, desktop widens insets)
 
