@@ -27,7 +27,7 @@
     })();
   </script>
   <title>API | PetrolPrice.xyz</title>
-  <meta name="description" content="REST API for live petrol and diesel prices across 196 markets worldwide. JSON, CORS-enabled, edge-cached, a decade of history." />
+  <meta name="description" content="Petrol and diesel prices for 196 markets from official government sources, in one JSON schema. 145 currencies, 48,000+ price records. Free tier, then from $19/mo." />
   <link rel="canonical" href="https://petrolprice.xyz/api" />
   <meta name="robots" content="index,follow" />
   <meta property="og:type" content="website" />
@@ -65,6 +65,8 @@
       --api-method-bg: rgba(34, 197, 94, 0.12);
       --api-method-fg: #4ade80;
       --api-code-bg:   #08090a;
+      /* Measured height of the sticky page header; the section nav sits below it. */
+      --api-header-h:  75px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -397,6 +399,244 @@
       .api-fuel-table { font-size: 0.78rem; }
       pre.api-code { font-size: 0.74rem; }
     }
+    /* ---------- Section nav ----------
+       The page header is already sticky at top:0 (z-index 100, ~75px tall),
+       so this sits directly beneath it and keeps a lower stacking order. */
+
+    .api-sectionnav {
+      position: sticky;
+      top: var(--api-header-h, 75px);
+      z-index: 90;
+      margin: 0 calc(-1 * max(var(--ppx-page-inset), 0px)) 2.25rem;
+      padding: 0 max(var(--ppx-page-inset), 0px);
+      border-bottom: 1px solid var(--api-line);
+      background: color-mix(in srgb, var(--api-bg) 92%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .api-sectionnav ul {
+      display: flex;
+      gap: 1.25rem;
+      margin: 0;
+      padding: 0.7rem 0;
+      list-style: none;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .api-sectionnav ul::-webkit-scrollbar { display: none; }
+
+    .api-sectionnav a {
+      display: block;
+      white-space: nowrap;
+      color: var(--api-muted);
+      font-size: 0.8rem;
+      text-decoration: none;
+      transition: color 200ms ease;
+    }
+
+    .api-sectionnav a:hover { color: var(--api-fg); }
+
+    /* Anchored headings must clear both sticky bars when jumped to. */
+    [id] { scroll-margin-top: calc(var(--api-header-h, 75px) + 3.5rem); }
+
+    /* ---------- Hero ---------- */
+
+    .api-hero-kicker {
+      display: block;
+      margin: 0 0 0.85rem;
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--api-accent);
+    }
+
+    .api-hero-lede {
+      max-width: 60ch;
+      margin: 0 0 1.5rem;
+      color: var(--api-muted);
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    .api-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0 0 0.75rem;
+    }
+
+    .api-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.65rem 1.15rem;
+      border: 1px solid var(--api-line);
+      border-radius: 8px;
+      color: var(--api-fg);
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: border-color 200ms ease, background-color 200ms ease;
+    }
+
+    .api-btn:hover { border-color: var(--api-accent); background: rgba(255, 106, 0, 0.06); }
+
+    .api-btn--primary {
+      border-color: var(--api-accent);
+      background: rgba(255, 106, 0, 0.1);
+      color: var(--api-accent);
+      font-weight: 600;
+    }
+
+    .api-btn--primary:hover { background: rgba(255, 106, 0, 0.18); }
+
+    .api-hero-micro { margin: 0 0 2.25rem; font-size: 0.78rem; color: var(--api-faint); }
+
+    /* ---------- Stat band ---------- */
+
+    .api-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      margin: 0 0 1rem;
+      border: 1px solid var(--api-line);
+      border-radius: 8px;
+      background: var(--api-line);
+      overflow: hidden;
+    }
+
+    @media (min-width: 760px) { .api-stats { grid-template-columns: repeat(5, 1fr); } }
+
+    .api-stat { padding: 1rem; background: var(--api-surface); }
+
+    .api-stat-value {
+      display: block;
+      font-family: 'DM Sans', var(--font);
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .api-stat-label {
+      display: block;
+      margin-top: 0.15rem;
+      font-size: 0.78rem;
+      color: var(--api-fg);
+    }
+
+    .api-stat-sub { display: block; margin-top: 0.2rem; font-size: 0.72rem; color: var(--api-faint); line-height: 1.45; }
+
+    /* ---------- Feature / capability grids ---------- */
+
+    .api-grid {
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: 1fr;
+      margin: 0 0 1rem;
+    }
+
+    @media (min-width: 620px) { .api-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .api-grid--3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .api-card {
+      padding: 1rem;
+      border: 1px solid var(--api-line);
+      border-radius: 8px;
+      background: var(--api-surface);
+    }
+
+    .api-card h4 {
+      margin: 0 0 0.4rem;
+      font-family: 'DM Sans', var(--font);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .api-card p { margin: 0; font-size: 0.82rem; line-height: 1.6; color: var(--api-muted); }
+
+    .api-chip {
+      display: inline-block;
+      margin: 0 0 0.55rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      background: var(--api-code-bg);
+      border: 1px solid var(--api-line);
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.72rem;
+      color: var(--api-muted);
+    }
+
+    .api-chip--soon { border-color: rgba(255, 106, 0, 0.3); color: var(--api-accent); }
+
+    /* ---------- FAQ ---------- */
+
+    .api-faq { border: 1px solid var(--api-line); border-radius: 8px; overflow: hidden; }
+
+    .api-faq details { border-bottom: 1px solid var(--api-line); background: var(--api-surface); }
+    .api-faq details:last-child { border-bottom: none; }
+
+    .api-faq summary {
+      padding: 0.85rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .api-faq summary::-webkit-details-marker { display: none; }
+
+    .api-faq summary::after {
+      content: '+';
+      float: right;
+      color: var(--api-faint);
+      font-family: var(--font-mono, 'DM Mono', monospace);
+    }
+
+    .api-faq details[open] summary::after { content: '−'; color: var(--api-accent); }
+
+    .api-faq summary:focus-visible { outline: 2px solid var(--api-accent); outline-offset: -2px; }
+
+    .api-faq-body {
+      padding: 0 1rem 1rem;
+      font-size: 0.82rem;
+      line-height: 1.65;
+      color: var(--api-muted);
+    }
+
+    .api-faq-body p { margin: 0 0 0.6rem; }
+    .api-faq-body p:last-child { margin-bottom: 0; }
+
+    /* ---------- Closing CTA ---------- */
+
+    .api-cta {
+      margin: 3rem 0 0;
+      padding: 1.75rem;
+      border: 1px solid color-mix(in srgb, var(--api-accent) 40%, transparent);
+      border-radius: 10px;
+      background: rgba(255, 106, 0, 0.05);
+      text-align: center;
+    }
+
+    .api-cta h2 {
+      margin: 0 0 0.5rem;
+      font-family: 'DM Sans', var(--font);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--api-fg);
+      text-transform: none;
+    }
+
+    .api-cta p { margin: 0 auto 1.25rem; max-width: 52ch; font-size: 0.85rem; line-height: 1.6; color: var(--api-muted); }
+
+    .api-cta .api-hero-actions { justify-content: center; margin-bottom: 0; }
+
     /* ---------- Pricing ---------- */
 
     .api-tiers {
@@ -606,20 +846,145 @@
   </header>
 
   <main class="api-main">
-    <h1 class="api-title">PetrolPrice.xyz API</h1>
-    <p class="api-subtitle">196 markets · A decade of history · Official sources · JSON · CORS-enabled · Edge-cached</p>
+    <nav class="api-sectionnav" aria-label="Sections">
+      <ul>
+        <li><a href="#coverage">Coverage</a></li>
+        <li><a href="#built-for">Built for</a></li>
+        <li><a href="#capabilities">Capabilities</a></li>
+        <li><a href="#sourcing">Sourcing</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#archive">Archive</a></li>
+        <li><a href="#authentication">Auth</a></li>
+        <li><a href="#reference">Reference</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
 
-    <div class="api-badges" aria-label="Status">
-      <span class="api-badge api-badge--free">FREE TIER</span>
-      <span class="api-badge api-badge--beta">v1</span>
-      <span class="api-badge">JSON</span>
-      <span class="api-badge">CORS · GET</span>
-      <span class="api-badge">EDGE</span>
+    <span class="api-hero-kicker">Fuel price API · v1</span>
+    <h1 class="api-title">Every fuel price on Earth, in one JSON call</h1>
+    <p class="api-hero-lede">Petrol and diesel across 196 markets, normalised from official government and regulator sources into a single schema, in local currency and USD. Read-only JSON over HTTPS, CORS-enabled, served from the edge.</p>
+
+    <div class="api-hero-actions">
+      <a class="api-btn api-btn--primary" href="#request">Request a key</a>
+      <a class="api-btn" href="#reference">Read the docs</a>
+    </div>
+    <p class="api-hero-micro">Free tier available · no card required</p>
+
+    <h2 class="api-section" id="coverage">Coverage</h2>
+
+    <div class="api-stats">
+      <div class="api-stat">
+        <span class="api-stat-value">196</span>
+        <span class="api-stat-label">Markets</span>
+        <span class="api-stat-sub">Every inhabited continent</span>
+      </div>
+      <div class="api-stat">
+        <span class="api-stat-value">145</span>
+        <span class="api-stat-label">Currencies</span>
+        <span class="api-stat-sub">Local quote plus USD</span>
+      </div>
+      <div class="api-stat">
+        <span class="api-stat-value">48,000+</span>
+        <span class="api-stat-label">Price records</span>
+        <span class="api-stat-sub">Growing every publication cycle</span>
+      </div>
+      <div class="api-stat">
+        <span class="api-stat-value">9</span>
+        <span class="api-stat-label">Fuel grades</span>
+        <span class="api-stat-sub">Entry to premium, diesel, E20/E85, kerosene</span>
+      </div>
+      <div class="api-stat">
+        <span class="api-stat-value">1994</span>
+        <span class="api-stat-label">Earliest record</span>
+        <span class="api-stat-sub">Most markets from 2016; deepest series is Macau</span>
+      </div>
     </div>
 
-    <div class="api-intro">
-      <p>The PetrolPrice.xyz API exposes the same normalized fuel-price snapshots that power our dashboards — petrol and diesel across 196 markets, drawn from official government and regulator sources, with price history reaching back a decade in most of them. Every endpoint is read-only JSON over HTTPS, served from the Vercel edge with a 3-hour shared cache and a 24-hour stale-while-revalidate window.</p>
-      <p>Publication cadence is set by each market's own regulator, not by us: some publish daily, many weekly, a few only a handful of times a year. Every response carries an <span class="api-cell-mono">updated_at</span> so you always know how old a number is.</p>
+    <p class="api-prose">Figures above are live counts from the production bundle, not marketing rounding. Coverage grows as new official sources come online.</p>
+
+    <h2 class="api-section" id="built-for">Built for</h2>
+
+    <div class="api-grid api-grid--3">
+      <div class="api-card">
+        <h4>Price comparison &amp; mapping</h4>
+        <p>Drop live pump prices into a travel app, a border-crossing tool, or a map. One schema for every market means no per-country parsing.</p>
+      </div>
+      <div class="api-card">
+        <h4>Fleet &amp; logistics</h4>
+        <p>Index freight fuel surcharges to a diesel price you can cite, and cost cross-border routes in one currency.</p>
+      </div>
+      <div class="api-card">
+        <h4>Macro &amp; EM research</h4>
+        <p>Fuel is the most politically sensitive price in most economies. Track it against official FX to see what a currency is really doing.</p>
+      </div>
+      <div class="api-card">
+        <h4>Policy &amp; development</h4>
+        <p>Compare subsidised and unsubsidised regimes across 196 markets on a consistent basis, with the source for every number.</p>
+      </div>
+      <div class="api-card">
+        <h4>Retail fuel networks</h4>
+        <p>Benchmark your pump against national and regional averages, including markets the incumbent price-intelligence vendors cover thinly.</p>
+      </div>
+      <div class="api-card">
+        <h4>Grounding &amp; analytics</h4>
+        <p>A clean, dated, citable real-world price series for internal models and dashboards. Model training needs an Enterprise licence.</p>
+      </div>
+    </div>
+
+    <h2 class="api-section" id="capabilities">Capabilities</h2>
+
+    <div class="api-grid api-grid--3">
+      <div class="api-card">
+        <span class="api-chip">/v1/prices</span>
+        <h4>All markets, current</h4>
+        <p>Latest publishable snapshot for all 196 markets in one call, aggregated to a national price per grade.</p>
+      </div>
+      <div class="api-card">
+        <span class="api-chip">/v1/prices?country=XX</span>
+        <h4>Single market</h4>
+        <p>The same payload filtered to one market by ISO 3166-1 alpha-2 code.</p>
+      </div>
+      <div class="api-card">
+        <span class="api-chip">/v1/countries</span>
+        <h4>Market registry</h4>
+        <p>Every market we serve with its ISO code and the currency prices are quoted in. Static, no network cost.</p>
+      </div>
+      <div class="api-card">
+        <span class="api-chip">/v1/brent</span>
+        <h4>Brent crude &amp; FX</h4>
+        <p>Daily Brent in USD per barrel with recent USD-to-local rates, for modelling pump prices against the underlying.</p>
+      </div>
+      <div class="api-card">
+        <span class="api-chip">/v1/geo</span>
+        <h4>Caller geolocation</h4>
+        <p>Resolves the requesting IP to a market so you can localise without shipping your own geo database.</p>
+      </div>
+      <div class="api-card">
+        <span class="api-chip api-chip--soon">planned</span>
+        <h4>History &amp; webhooks</h4>
+        <p>A dated <span class="api-cell-mono">/history</span> range endpoint and price-change push are on the roadmap, not shipped. Tiers list them so the ladder is legible — ask us where they stand before buying on them.</p>
+      </div>
+    </div>
+
+    <h2 class="api-section" id="sourcing">Sourcing &amp; freshness</h2>
+
+    <div class="api-grid">
+      <div class="api-card">
+        <h4>Official sources, not crowdsourcing</h4>
+        <p>Prices come from government portals, energy ministries and regulators — the published number, not a user report or a scraped forecourt sign. Every market page cites its source.</p>
+      </div>
+      <div class="api-card">
+        <h4>Cadence-aware freshness</h4>
+        <p>Publication rhythm is set by each regulator: some daily, many weekly, a few twice a year. We judge a market stale relative to its own rhythm rather than a flat day count, so a slow publisher is not mislabelled as broken.</p>
+      </div>
+      <div class="api-card">
+        <h4>Every response is dated</h4>
+        <p>Each record carries <span class="api-cell-mono">updated_at</span>, so you always know how old a number is and can make your own staleness call. We would rather tell you a price is three weeks old than pretend it is live.</p>
+      </div>
+      <div class="api-card">
+        <h4>One schema, 196 markets</h4>
+        <p>Markets quote in different grades, units and currencies — litres and gallons, RON 95 and "regular". We normalise to a consistent shape and keep the market's native quote alongside it.</p>
+      </div>
     </div>
 
     <h2 class="api-section" id="pricing">Pricing</h2>
@@ -813,7 +1178,7 @@
 
     <p class="api-prose">Prefer email? <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> reaches the same place.</p>
 
-    <h2 class="api-section">Base URL</h2>
+    <h2 class="api-section" id="reference">Base URL</h2>
     <div class="api-base-url">
       <span class="api-base-url-label">Base</span>
       <span class="api-base-url-value">https://petrolprice.xyz/api/v1</span>
@@ -1024,9 +1389,82 @@ HTTP/1.1 405 Method Not Allowed
       <strong>Auth:</strong> Keys are rolling out now — see <a href="#authentication">Authentication</a>. Requests from our own site stay keyless, and existing v1 routes keep working unchanged; the change is that server-to-server callers will need a key. <a href="#request">Request one here</a>.
     </div>
 
+    <h2 class="api-section" id="faq">Frequently asked</h2>
+
+    <div class="api-faq">
+      <details>
+        <summary>How fresh is the data, really?</summary>
+        <div class="api-faq-body">
+          <p>It depends entirely on the market, because publication cadence is set by each regulator rather than by us. A handful publish daily. Most publish weekly. A few Pacific and Gulf markets publish only a handful of times a year.</p>
+          <p>Rather than average that away, every record carries <span class="api-cell-mono">updated_at</span>. If a number is three weeks old, the response says so and you can decide whether that is usable. We would rather be checkable than claim "real-time".</p>
+        </div>
+      </details>
+      <details>
+        <summary>Where does the data come from?</summary>
+        <div class="api-faq-body">
+          <p>Official government portals, energy ministries and regulators — the published price, not crowdsourced reports or scraped forecourt signage. Each market page on the site cites its own source, and Enterprise agreements can include the full sourcing schedule.</p>
+        </div>
+      </details>
+      <details>
+        <summary>How do I check my quota without burning a call?</summary>
+        <div class="api-faq-body">
+          <p>You don't need a separate call. Every response carries <span class="api-cell-mono">X-RateLimit-Limit</span>, <span class="api-cell-mono">X-RateLimit-Remaining</span> and <span class="api-cell-mono">X-RateLimit-Reset</span>. Quotas reset on the first of each month, UTC.</p>
+        </div>
+      </details>
+      <details>
+        <summary>What happens if I exceed my plan?</summary>
+        <div class="api-faq-body">
+          <p>On paid plans, nothing breaks. Usage past your included volume bills as overage — $2.00 per 1,000 requests on Developer, $1.50 on Startup, $1.00 on Business — and we notify you at 80% and 100% first. A key that dies mid-month is a terrible way to find out you have grown.</p>
+          <p>The Free tier is the exception: it stops at 1,000 requests, because there is no card on file to bill.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Can I cache responses?</summary>
+        <div class="api-faq-body">
+          <p>Yes, for up to 24 hours, and we encourage it — caching is not redistribution. The limit is 24 hours rather than longer precisely because most markets republish weekly or slower, so a longer window would let a single call stand in for a subscription.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Can I resell the data or train a model on it?</summary>
+        <div class="api-faq-body">
+          <p>Both require Enterprise. <strong>Display</strong> — showing the data to your own users in your own product — is fine on every paid tier. <strong>Redistribution</strong> means making it available as data to a third party: resale, sublicensing, API passthrough, bulk transfer, or a product whose main value is the data itself.</p>
+          <p>Training or grounding a machine learning model intended for third-party use also needs Enterprise. Internal analytics and forecasting do not.</p>
+        </div>
+      </details>
+      <details>
+        <summary>What do the error codes mean?</summary>
+        <div class="api-faq-body">
+          <p><span class="api-cell-mono">401</span> — missing, malformed or revoked key. <span class="api-cell-mono">404</span> — unknown market code. <span class="api-cell-mono">405</span> — method other than GET or OPTIONS. <span class="api-cell-mono">429</span> — monthly quota exhausted on a plan without overage.</p>
+          <p>A market we hold but cannot currently resolve returns <span class="api-cell-mono">200</span> with an <span class="api-cell-mono">error</span> field on that record, so one bad upstream never fails your whole request.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Are history and webhooks available today?</summary>
+        <div class="api-faq-body">
+          <p>Not yet. The dated <span class="api-cell-mono">/history</span> range endpoint and price-change webhooks are on the roadmap, and the tier table lists them so the plan ladder makes sense — but they are not shipped. If your use case depends on either, talk to us before buying rather than after.</p>
+          <p>The full history does exist and is available today as a <a href="#archive">bulk archive</a> in CSV or Parquet.</p>
+        </div>
+      </details>
+      <details>
+        <summary>How quickly will someone reply?</summary>
+        <div class="api-faq-body">
+          <p>We are onboarding early customers by hand, so a real person reads every request — usually within a business day. That is a genuine advantage right now: you can get a change made. Free tier is docs and best effort; Startup is one business day; Business is priority; Enterprise gets a named contact.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="api-cta">
+      <h2>Start with the free tier</h2>
+      <p>A thousand calls a month, all 196 markets, no card. Tell us what you are building and we will send a key — usually the same day.</p>
+      <div class="api-hero-actions">
+        <a class="api-btn api-btn--primary" href="#request">Request a key</a>
+        <a class="api-btn" href="#pricing">See pricing</a>
+      </div>
+    </div>
+
     <h2 class="api-section">Feedback &amp; contact</h2>
     <div class="api-intro">
-      <p>Found a bug, want a country added, or planning to ship something on top of the API? Drop us a line at <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>
+      <p>Found a bug, want a market added, or planning to ship something on top of the API? Drop us a line at <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>
     </div>
 
     <div class="api-footer-meta">
