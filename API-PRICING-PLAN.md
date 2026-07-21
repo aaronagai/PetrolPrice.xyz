@@ -18,10 +18,7 @@ Three things make it harder than "check a header":
 2. **The CDN cache is shared.** These responses are `public, s-maxage=10800`. A per-key
    response must never enter a shared cache — that leaks one customer's data to another and
    makes usage counts fiction.
-3. **We have nowhere to store keys.** `kvReady()` returns false in production today. No KV,
-   no keys, no counters.
-
-Nothing else here is hard.
+Nothing else here is hard. Storage is already solved — see below.
 
 And one thing that is easier than expected: **no third party is using the API today.** That
 removes migration risk entirely — there is nobody to break, no notice period, nothing to
@@ -30,14 +27,29 @@ no validated demand either.
 
 ---
 
-## Blocker — provision Upstash first
+## Storage — already provisioned *(verified 2026-07-21)*
 
-`api/_lib/kv-rest.js` no-ops unless `KV_REST_API_*` or `UPSTASH_REDIS_REST_*` is set. Neither
-is set in production. **Everything below is blocked on connecting Upstash for Redis** via the
-Vercel Marketplace integration. That is a 10-minute job in the dashboard and it also fixes the
-price bundle's KV path, which currently falls through to the snapshot every time.
+An earlier note in this project claimed KV was unprovisioned. **That is out of date.** Verified
+against production:
 
-Until that is done, do not start the code.
+- The `petrol-price-xyz` Vercel project has an Upstash for Redis store, `petrolprice-cache`
+  (Free tier), created 2026-06-10 and linked to **Production and Preview**.
+- `KV_REST_API_URL`, `KV_REST_API_TOKEN`, `KV_URL`, `REDIS_URL` and
+  `KV_REST_API_READ_ONLY_TOKEN` are all present and scoped to Production and Preview.
+- A cache-busted GET to `/api/home-bundle` returns `x-petrolprice-kv: configured` and
+  `x-petrolprice-proxy: home-bundle-kv` — KV is not merely configured, it is actively serving.
+
+So `kvReady()` is true, there is somewhere to put keys and counters, and **Phase 1 step 1 is
+already done.**
+
+Two traps when re-verifying this:
+
+- **Use GET, not `curl -I`.** The HEAD path at `api/home-bundle.js:85` returns
+  `new Response(null, …)` carrying only `X-PetrolPrice-Bundle-Filled`. A HEAD request makes a
+  working KV setup look unconfigured.
+- **Check the right project.** `.vercel/project.json` names `petrolprice-xyz`, which is a
+  duplicate with no production deployment. The live project is the hyphenated
+  `petrol-price-xyz`.
 
 ---
 
@@ -221,7 +233,7 @@ each stage is unlocked by evidence from the one before it.
 
 ### Phase 1 — the gate *(build now, ~2–3 days)*
 
-1. **Provision Upstash.** Confirm `kvReady()` is true in production. (Blocker for all below.)
+1. ~~**Provision Upstash.**~~ **Done** — `petrolprice-cache` is live and serving. Start at 2.
 2. **`api/_lib/api-auth.js`** — key generation, SHA-256 hashing, lookup, quota check,
    first-party bypass. Unit-test the first-party matcher hard: it is the one piece that can take
    the live dashboard down.
