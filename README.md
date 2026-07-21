@@ -1,6 +1,6 @@
 # PetrolPrice.xyz
 
-A live fuel price tracker for Southeast Asia — real-time data sourced from official open government portals.
+A live fuel price tracker for 196 markets worldwide — real-time data sourced from official open government portals.
 
 [![MIT License](https://img.shields.io/badge/license-MIT-00d4ff?style=flat-square&labelColor=0a0a0a)](LICENSE)
 [![Open Source](https://img.shields.io/badge/open%20source-%E2%9D%A4-00ff64?style=flat-square&labelColor=0a0a0a)](https://github.com/aaronagai/PetrolPrice.xyz)
@@ -11,7 +11,7 @@ A live fuel price tracker for Southeast Asia — real-time data sourced from off
 
 ## Features
 
-- **Multi-country fuel prices** — live data from open government sources (Malaysia, Singapore, Brunei, Indonesia)
+- **196 markets** — live data from open government sources, with price history reaching back a decade in most markets
 - **Week-on-week price change** — colour-coded ▲/▼ indicator with diff
 - **3-month price history chart** per fuel type (Chart.js)
 - **Interactive SEA map** — click countries to view live prices (D3 + TopoJSON)

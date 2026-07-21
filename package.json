@@ -1,7 +1,7 @@
 {
   "name": "petrolprice-xyz",
   "version": "1.0.0",
-  "description": "A live fuel price tracker for Southeast Asia — real-time data sourced from official open government portals.",
+  "description": "A live fuel price tracker for 196 markets worldwide — real-time data sourced from official open government portals.",
   "main": "index.js",
   "scripts": {
     "postinstall": "node scripts/copy-flag-icons.js",
