@@ -5793,6 +5793,14 @@
    scale to the garage and vehicle sheet, and this is a plain settings surface.
    12px cards, 10px controls, borders carrying the hierarchy.
 --------------------------------------------------------------------------- */
+/* A sign-in form is not a data surface: constrain it to a readable column
+   instead of letting the button and input stretch the full 1200px content
+   band, which reads as a banner rather than something to fill in. Matches the
+   38ch the lede already wraps at. */
+#app-account-body{
+  max-width: 420px;
+}
+
 .app-account-lede{
   margin: 0 0 14px;
   font-size: 0.9375rem;
