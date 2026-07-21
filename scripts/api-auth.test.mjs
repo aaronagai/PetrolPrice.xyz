@@ -5,6 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import {
+  TIERS,
   isFirstPartyHost,
   isFirstPartyRequest,
   extractKey,
@@ -136,6 +137,21 @@ assert.equal(
   'v1',
   'unrelated headers survive the merge',
 );
+
+/* ---------- tier table matches the pricing spec ---------- */
+
+// Guards against the table drifting from PetrolPrice-API-Pricing-Spec.md v1.0.
+assert.deepEqual(Object.keys(TIERS), ['free', 'developer', 'startup', 'business', 'enterprise']);
+assert.equal(TIERS.free.monthlyRequests, 1_000);
+assert.equal(TIERS.developer.monthlyRequests, 50_000);
+assert.equal(TIERS.startup.monthlyRequests, 200_000);
+assert.equal(TIERS.business.monthlyRequests, 500_000);
+assert.equal(TIERS.enterprise.monthlyRequests, Number.POSITIVE_INFINITY);
+
+// History depth is the primary paywall lever — drift here is a revenue bug.
+assert.equal(TIERS.developer.historyDays, 365);
+assert.equal(TIERS.startup.historyDays, 730);
+assert.equal(TIERS.business.historyDays, 1_825);
 
 /* ---------- end-to-end decisions, enforcement off and on ---------- */
 

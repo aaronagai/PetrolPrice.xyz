@@ -37,11 +37,27 @@ const FIRST_PARTY_HOSTS = new Set([
 /** Vercel preview deploys of the live project, e.g. petrol-price-xyz-git-staging-….vercel.app */
 const PREVIEW_HOST_RE = /^petrol-price-xyz-[a-z0-9-]+\.vercel\.app$/;
 
+/**
+ * Tiers per PetrolPrice-API-Pricing-Spec.md v1.0.
+ *
+ * `historyDays` is the paywall lever the spec leans on hardest and is enforced
+ * at query time by the (not yet built) `/history` endpoint, not by what data
+ * exists. `burstPerMinute` is recorded here for the docs but is **not enforced**
+ * — that needs a per-minute counter this module does not yet keep.
+ */
 export const TIERS = Object.freeze({
-  free: { label: 'Free', monthlyRequests: 1_000 },
-  developer: { label: 'Developer', monthlyRequests: 50_000 },
-  business: { label: 'Business', monthlyRequests: 500_000 },
-  enterprise: { label: 'Enterprise', monthlyRequests: Number.POSITIVE_INFINITY },
+  // Spec says Free gets current prices only. Open proposal: 7 days, so a
+  // developer evaluating us can see the shape of what history looks like.
+  free: { label: 'Free', monthlyRequests: 1_000, historyDays: 0, burstPerMinute: 10 },
+  developer: { label: 'Developer', monthlyRequests: 50_000, historyDays: 365, burstPerMinute: 60 },
+  startup: { label: 'Startup', monthlyRequests: 200_000, historyDays: 730, burstPerMinute: 300 },
+  business: { label: 'Business', monthlyRequests: 500_000, historyDays: 1_825, burstPerMinute: 1_000 },
+  enterprise: {
+    label: 'Enterprise',
+    monthlyRequests: Number.POSITIVE_INFINITY,
+    historyDays: Number.POSITIVE_INFINITY,
+    burstPerMinute: Number.POSITIVE_INFINITY,
+  },
 });
 
 const KEY_PREFIX = 'pp_live_';
