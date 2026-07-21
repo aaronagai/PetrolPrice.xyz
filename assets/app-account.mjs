@@ -55,9 +55,16 @@ function readMeta() {
   }
 }
 
+/**
+ * `userId` is stamped here rather than at each call site: it is what detects a
+ * different person signing in on a shared device, and a single call that forgot
+ * to carry it would silently re-enable uploading one user's data into another
+ * user's account.
+ */
 function writeMeta(meta) {
   try {
-    localStorage.setItem(SYNC_META_KEY, JSON.stringify(meta));
+    const userId = session && session.user ? session.user.id : (readMeta().userId || null);
+    localStorage.setItem(SYNC_META_KEY, JSON.stringify({ ...meta, userId }));
   } catch {
     /* private mode — sync still works, it just re-pulls more often */
   }
@@ -73,11 +80,35 @@ function restHeaders() {
   };
 }
 
+/**
+ * Thrown when `public.user_state` does not exist yet — the migration in
+ * `supabase/migrations/0001_user_state.sql` has not been run. Sign-in still
+ * works perfectly in that state, so this is a *configuration* message, not an
+ * error to wave at the user.
+ */
+const SYNC_UNCONFIGURED = 'sync_unconfigured';
+
+/** True for the PostgREST shapes that mean "no such table". */
+async function isMissingTable(res) {
+  if (res.status !== 404 && res.status !== 400) return false;
+  try {
+    const body = await res.clone().json();
+    const code = String(body.code || '');
+    const message = String(body.message || '');
+    return code === '42P01' || code.startsWith('PGRST20') || /could not find the table/i.test(message);
+  } catch {
+    return res.status === 404;
+  }
+}
+
 /** The user's row, or null when they have never synced. */
 async function fetchRemote() {
   const url = cfg.url + '/rest/v1/user_state?select=state,version,updated_at&limit=1';
   const res = await fetch(url, { headers: restHeaders() });
-  if (!res.ok) throw new Error('sync_read_failed_' + res.status);
+  if (!res.ok) {
+    if (await isMissingTable(res)) throw new Error(SYNC_UNCONFIGURED);
+    throw new Error('sync_read_failed_' + res.status);
+  }
   const rows = await res.json();
   return Array.isArray(rows) && rows.length ? rows[0] : null;
 }
@@ -167,10 +198,41 @@ async function reconcile(reason) {
   const meta = readMeta();
   let remote = null;
 
+  /* Signing out deliberately leaves this device's data in place, so on a shared
+     device the next person to sign in arrives with the previous person's garage
+     and fuel log sitting in localStorage. Uploading that would file one user's
+     data under another user's account. `meta.userId` is only ever set after a
+     successful sync, so its presence also means the previous user's data is
+     safely on the server and can be pruned from here. */
+  const switchingUser = Boolean(meta.userId) && meta.userId !== session.user.id;
+
   try {
     remote = await fetchRemote();
   } catch (err) {
+    if (err && err.message === SYNC_UNCONFIGURED) {
+      // Signed in fine, but there is nowhere to sync to yet. Say so plainly and
+      // stop the poll rather than retrying a table that will not appear on its
+      // own — and never imply the user's data is at risk, because it is not.
+      stopSyncLoop();
+      setStatus('You’re signed in. Syncing across devices isn’t switched on yet — your data is saved on this device.');
+      return;
+    }
     setStatus('Could not reach sync just now. Your data is safe on this device.');
+    return;
+  }
+
+  // A different person on the same device. Never merge — adopt their account's
+  // data wholesale, or start them clean if the account is new.
+  if (switchingUser) {
+    const incoming = remote ? remote.state || {} : {};
+    writeLocalState(localStorage, incoming, { prune: true });
+    const version = remote ? Number(remote.version) || 1 : 1;
+    if (!remote) await insertRemote({});
+    lastPushed = incoming;
+    writeMeta({ userId: session.user.id, version, pushedAt: Date.now() });
+    pendingReload = true;
+    setStatus('Signed in. Loading your data…');
+    setTimeout(() => window.location.reload(), 900);
     return;
   }
 
@@ -178,7 +240,7 @@ async function reconcile(reason) {
   if (!remote) {
     const row = (await insertRemote(local)) || (await commitRemote(local, 0));
     lastPushed = local;
-    writeMeta({ version: row ? row.version : 1, pushedAt: Date.now() });
+    writeMeta({ userId: session.user.id, version: row ? row.version : 1, pushedAt: Date.now() });
     setStatus('Backed up.');
     return;
   }
