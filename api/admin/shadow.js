@@ -14,16 +14,20 @@
  * `x-cron-secret`. Node handler, not Edge — it is called by hand, never hot.
  */
 import { kvHGetAll, kvReady } from '../_lib/kv-rest.js';
-import { enforcementEnabled } from '../_lib/api-auth.js';
+import { enforcementEnabled, shadowBucketKey } from '../_lib/api-auth.js';
 
 const MAX_DAYS = 45;
 
-/** UTC day keys, most recent first. */
+/**
+ * UTC day keys, most recent first. Built by `shadowBucketKey` so a report reads
+ * the same namespace its own deploy writes — a staging report shows staging
+ * traffic, never production's.
+ */
 function bucketKeys(days, now = new Date()) {
   const out = [];
   for (let i = 0; i < days; i += 1) {
     const d = new Date(now.getTime() - i * 86400000);
-    out.push({ date: d.toISOString().slice(0, 10), key: `apishadow:${d.toISOString().slice(0, 10)}` });
+    out.push({ date: d.toISOString().slice(0, 10), key: shadowBucketKey(d) });
   }
   return out;
 }

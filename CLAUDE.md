@@ -71,6 +71,10 @@ flipping the flag.
 Our own tooling must send a `petrolprice-sre-probe/…` User-Agent when it calls `/api/v1/*`
 keyless, or it lands in the counters as a stranger and the verdict never clears.
 
+Preview deploys write to `apishadow:preview:<date>` instead — staging shares prod KV, so
+without the split a curl against staging would count as production traffic. Running the
+report with `--base https://staging.petrolprice.xyz` therefore shows staging's own numbers.
+
 ### Weekly (Fridays)
 
 - `/retro` — commits shipped, what broke, shipping streak

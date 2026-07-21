@@ -174,8 +174,16 @@ function tierFor(account) {
  */
 const SHADOW_TTL_SECONDS = 45 * 86400;
 
-export function shadowBucketKey(now = new Date()) {
-  return `apishadow:${now.toISOString().slice(0, 10)}`;
+/**
+ * One bucket per UTC day — namespaced away from production on preview deploys.
+ * Staging reads and writes the *same* KV as prod (see CLAUDE.md), so without
+ * this a `curl` against staging.petrolprice.xyz would land in the numbers the
+ * enforcement decision is made from. `VERCEL_ENV` is unset locally and in tests;
+ * that case stays unprefixed so the key shape under test is the real one.
+ */
+export function shadowBucketKey(now = new Date(), env = process.env.VERCEL_ENV) {
+  const day = now.toISOString().slice(0, 10);
+  return env && env !== 'production' ? `apishadow:${env}:${day}` : `apishadow:${day}`;
 }
 
 /** Route slug for a pathname. Closed set — unknown paths collapse to `other`. */

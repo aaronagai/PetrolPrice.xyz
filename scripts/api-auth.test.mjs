@@ -345,6 +345,13 @@ await withEnforcement('true', () => withKvEnv('https://kv.test', 'tok', () => wi
 assert.equal(shadowBucketKey(new Date('2026-07-22T23:59:59Z')), 'apishadow:2026-07-22');
 assert.equal(shadowBucketKey(new Date('2026-07-23T00:00:01Z')), 'apishadow:2026-07-23');
 
+// Staging shares production's KV, so preview traffic must not land in the
+// numbers the enforcement decision is read from.
+const day = new Date('2026-07-22T12:00:00Z');
+assert.equal(shadowBucketKey(day, 'production'), 'apishadow:2026-07-22');
+assert.equal(shadowBucketKey(day, 'preview'), 'apishadow:preview:2026-07-22');
+assert.equal(shadowBucketKey(day, undefined), 'apishadow:2026-07-22');
+
 // Path slugs are a closed set — a day's hash must stay countably small.
 assert.equal(shadowPathSlug('/api/v1/prices'), 'prices');
 assert.equal(shadowPathSlug('/api/v1/prices?country=SG'), 'prices');
