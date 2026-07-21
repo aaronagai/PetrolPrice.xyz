@@ -123,6 +123,35 @@ node scripts/post-refresh-bundle.mjs || true
 
 Note: `/api/home-bundle` CDN cache is `s-maxage=10800` (3h) with long SWR; KV updates immediately but the edge may serve slightly stale JSON until it revalidates.
 
+## Dashboard accounts (app.petrolprice.xyz)
+
+Sign-in on the app exists to stop personal data being one cache-clear from gone: the garage,
+fuel log, pinned markets, home countries and display preferences all live in localStorage.
+Signing in syncs them; signing out changes nothing about how the app works.
+
+- **Route is `/me`, not `/account`.** `account/index.html` is a real file and Vercel checks
+  the filesystem before rewrites, so `app.petrolprice.xyz/account` serves the **API-keys**
+  page. Nav label still reads "Account".
+- **Identity** is the same Supabase project and the same `ppx-auth` storage key as the
+  API-keys page — one identity, two surfaces. Google OAuth plus email magic link.
+- **State** lives in `public.user_state` (Supabase Postgres), written from the browser via
+  PostgREST with the user's own token. **RLS is the entire access-control story** — see
+  `supabase/migrations/0001_user_state.sql`.
+- **The auth bundle (102 KB) is lazily imported**, so a signed-out visitor checking petrol
+  prices never downloads it. Opening the Account view or holding a session triggers it.
+- `assets/app-account-sync.mjs` is pure and covered by `scripts/account-sync.test.mjs`. The
+  sign-in merge **unions** hand-entered records (fills, vehicles) and never replaces them:
+  losing a fill-up someone typed at a pump is unrecoverable, a resurrected one is not. Do not
+  "simplify" that to last-write-wins.
+
+Setup this depends on (all three, or sign-in degrades to "accounts aren't switched on yet"):
+
+1. Run `supabase/migrations/0001_user_state.sql` in the Supabase SQL editor.
+2. Add `https://app.petrolprice.xyz/me` and `https://app.staging.petrolprice.xyz/me` to
+   Supabase → Auth → URL Configuration → Redirect URLs.
+3. Magic links need real SMTP (Resend/Postmark) in Supabase → Auth → SMTP. The built-in
+   sender is rate-limited to a handful an hour and is not for production.
+
 ## Ship policy
 
 **Day-to-day edits land on the `staging` branch, not `main`.** Pushing `staging` auto-deploys to https://staging.petrolprice.xyz (dashboard at https://app.staging.petrolprice.xyz) for verification — see **Staging environment** under SRE watch.

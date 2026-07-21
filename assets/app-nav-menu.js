@@ -12,6 +12,7 @@ function initAppNavMenu() {
   const settingsBtn = document.getElementById('app-nav-open-settings');
   const garageBtn = document.getElementById('app-nav-open-garage');
   const fuelLogBtn = document.getElementById('app-nav-open-fuellog');
+  const accountBtn = document.getElementById('app-nav-open-account');
   const homeLink = document.getElementById('app-nav-home-link');
   const dashboardLink = document.getElementById('app-nav-dashboard-link');
   const compareLink = document.getElementById('app-nav-compare-link');
@@ -284,6 +285,12 @@ function initAppNavMenu() {
   if (fuelLogBtn) {
     fuelLogBtn.addEventListener('click', function () {
       close().then(function () { goToAppRoute('/fuel-log'); });
+    });
+  }
+
+  if (accountBtn) {
+    accountBtn.addEventListener('click', function () {
+      close().then(function () { goToAppRoute('/me'); });
     });
   }
 

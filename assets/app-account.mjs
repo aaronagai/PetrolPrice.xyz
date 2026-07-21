@@ -1,0 +1,446 @@
+/**
+ * Dashboard account: sign in, and keep this browser's data in step with the
+ * user's other devices.
+ *
+ * Everything personal in the app — the garage, the fuel log, pinned markets,
+ * home countries, display preferences — lives in localStorage. That is one
+ * cache clear from gone and does not follow anyone from laptop to phone.
+ * Signing in fixes both; signing out changes nothing about how the app works.
+ *
+ * Shape of it:
+ *
+ *   - Identity is Supabase (Google OAuth, or a magic link for everyone else),
+ *     the same project and the same `AuthClient` the `/account` API-keys page
+ *     uses, under the same `ppx-auth` storage key — one identity, two surfaces.
+ *   - State lives in Supabase Postgres (`public.user_state`), written from the
+ *     browser through PostgREST with the user's own token. RLS is the whole
+ *     access-control story; see `supabase/migrations/0001_user_state.sql`.
+ *   - The 102 KB auth bundle is imported lazily. A signed-out visitor looking
+ *     up petrol prices never downloads it.
+ *
+ * Applying an incoming change reloads the page rather than trying to repaint a
+ * live dashboard from underneath itself. There is no global repaint hook here,
+ * and a half-updated garage would be worse than a reload.
+ */
+import { mergeState, readLocalState, writeLocalState, stateEquals } from './app-account-sync.mjs';
+
+const AUTH_STORAGE_KEY = 'ppx-auth';
+const SYNC_META_KEY = 'ppx:sync:meta'; // { version, pushedAt } — never itself synced
+const REDIRECT_PATH = '/me';
+const POLL_MS = 5000;
+
+let client = null;
+let cfg = null;
+let session = null;
+let lastPushed = null; // snapshot of what we believe the server holds
+let pollTimer = null;
+let pendingReload = false;
+let statusNote = '';
+
+const el = () => document.getElementById('app-account-body');
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
+/* ---------- sync bookkeeping ---------- */
+
+function readMeta() {
+  try {
+    return JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
+function writeMeta(meta) {
+  try {
+    localStorage.setItem(SYNC_META_KEY, JSON.stringify(meta));
+  } catch {
+    /* private mode — sync still works, it just re-pulls more often */
+  }
+}
+
+/* ---------- PostgREST ---------- */
+
+function restHeaders() {
+  return {
+    apikey: cfg.anonKey,
+    Authorization: 'Bearer ' + session.access_token,
+    'Content-Type': 'application/json',
+  };
+}
+
+/** The user's row, or null when they have never synced. */
+async function fetchRemote() {
+  const url = cfg.url + '/rest/v1/user_state?select=state,version,updated_at&limit=1';
+  const res = await fetch(url, { headers: restHeaders() });
+  if (!res.ok) throw new Error('sync_read_failed_' + res.status);
+  const rows = await res.json();
+  return Array.isArray(rows) && rows.length ? rows[0] : null;
+}
+
+async function pushRemote(state, version) {
+  const res = await fetch(cfg.url + '/rest/v1/user_state?on_conflict=user_id', {
+    method: 'POST',
+    headers: { ...restHeaders(), Prefer: 'resolution=merge-duplicates,return=representation' },
+    body: JSON.stringify({
+      user_id: session.user.id,
+      state,
+      version,
+      updated_at: new Date().toISOString(),
+    }),
+  });
+  if (!res.ok) throw new Error('sync_write_failed_' + res.status);
+  const rows = await res.json();
+  return Array.isArray(rows) && rows.length ? rows[0] : null;
+}
+
+/* ---------- the sync itself ---------- */
+
+/**
+ * Reconcile this device with the server.
+ *
+ * `reason` is `'signin'` for the one moment two independent histories can
+ * legitimately both hold real data — that is the only time a union merge runs.
+ * Afterwards the newer version simply wins, so deleting a car on one device
+ * propagates instead of coming back.
+ */
+async function reconcile(reason) {
+  if (!session || !cfg) return;
+
+  const local = readLocalState(localStorage);
+  const meta = readMeta();
+  let remote = null;
+
+  try {
+    remote = await fetchRemote();
+  } catch (err) {
+    setStatus('Could not reach sync just now. Your data is safe on this device.');
+    return;
+  }
+
+  // Nothing on the server yet: this device's data becomes the account's data.
+  if (!remote) {
+    const row = await pushRemote(local, 1);
+    lastPushed = local;
+    writeMeta({ version: row ? row.version : 1, pushedAt: Date.now() });
+    setStatus('Backed up.');
+    return;
+  }
+
+  const remoteState = remote.state || {};
+  const remoteVersion = Number(remote.version) || 0;
+  const seenVersion = Number(meta.version) || 0;
+
+  if (reason === 'signin') {
+    // Both sides may hold real, hand-entered data. Union, never replace.
+    const merged = mergeState(
+      { state: local, updatedAt: meta.pushedAt ? new Date(meta.pushedAt).toISOString() : null },
+      { state: remoteState, updatedAt: remote.updated_at },
+    );
+    const changed = writeLocalState(localStorage, merged);
+    const row = await pushRemote(merged, remoteVersion + 1);
+    lastPushed = merged;
+    writeMeta({ version: row ? row.version : remoteVersion + 1, pushedAt: Date.now() });
+
+    if (changed.length) {
+      // Data arrived that the running page is not showing. Reload rather than
+      // repaint a live dashboard from underneath itself.
+      pendingReload = true;
+      setStatus('Merged your data from this device and your account. Reloading…');
+      setTimeout(() => window.location.reload(), 900);
+    } else {
+      setStatus('Everything is in sync.');
+    }
+    return;
+  }
+
+  // Steady state: has someone else moved us on?
+  if (remoteVersion > seenVersion && !stateEquals(remoteState, local)) {
+    const changed = writeLocalState(localStorage, remoteState);
+    lastPushed = remoteState;
+    writeMeta({ version: remoteVersion, pushedAt: Date.now() });
+    if (changed.length) {
+      pendingReload = true;
+      setStatus('Updated from another device.');
+      render();
+    }
+    return;
+  }
+
+  // Otherwise: have we moved on?
+  if (!stateEquals(local, lastPushed || remoteState)) {
+    const row = await pushRemote(local, Math.max(remoteVersion, seenVersion) + 1);
+    lastPushed = local;
+    writeMeta({ version: row ? row.version : remoteVersion + 1, pushedAt: Date.now() });
+    setStatus('Saved.');
+  }
+}
+
+function safeReconcile(reason) {
+  reconcile(reason).catch(() => {
+    setStatus('Sync paused — your data is safe on this device.');
+  });
+}
+
+function startSyncLoop() {
+  stopSyncLoop();
+  // localStorage has no same-tab change event, and hooking every writer in the
+  // app would mean touching code that has nothing to do with accounts. A cheap
+  // poll over a few dozen keys is the honest trade.
+  pollTimer = setInterval(() => {
+    if (pendingReload || document.hidden) return;
+    const local = readLocalState(localStorage);
+    if (!stateEquals(local, lastPushed)) safeReconcile('poll');
+  }, POLL_MS);
+
+  document.addEventListener('visibilitychange', onVisible);
+}
+
+function stopSyncLoop() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = null;
+  document.removeEventListener('visibilitychange', onVisible);
+}
+
+function onVisible() {
+  if (!document.hidden && session && !pendingReload) safeReconcile('focus');
+}
+
+/* ---------- view ---------- */
+
+function setStatus(text) {
+  statusNote = text || '';
+  const node = document.getElementById('app-account-status');
+  if (node) node.textContent = statusNote;
+  else render();
+}
+
+function renderUnavailable() {
+  const root = el();
+  if (!root) return;
+  root.innerHTML =
+    '<p class="app-account-lede">Accounts aren’t switched on yet. Everything you save — your garage, ' +
+    'fuel log and pinned markets — stays on this device in the meantime.</p>';
+}
+
+function renderSignedOut(errorText) {
+  const root = el();
+  if (!root) return;
+  root.innerHTML =
+    '<p class="app-account-lede">Sign in to keep your garage, fuel log and pinned markets — ' +
+    'so they survive clearing your browser, and follow you to your phone.</p>' +
+    (errorText ? '<p class="app-account-error">' + esc(errorText) + '</p>' : '') +
+    '<button type="button" class="app-account-btn app-account-btn--primary" id="app-account-google">' +
+      'Continue with Google' +
+    '</button>' +
+    '<div class="app-account-or"><span>or</span></div>' +
+    '<form class="app-account-magic" id="app-account-magic">' +
+      '<label class="app-account-label" for="app-account-email">Email me a sign-in link</label>' +
+      '<div class="app-account-row">' +
+        '<input class="app-account-input" id="app-account-email" type="email" name="email" ' +
+          'autocomplete="email" inputmode="email" placeholder="you@example.com" required>' +
+        '<button type="submit" class="app-account-btn" id="app-account-send">Send</button>' +
+      '</div>' +
+    '</form>' +
+    '<p class="app-account-foot">No password to remember. We only ever store your email ' +
+    'and the data you save in the app.</p>';
+
+  const google = document.getElementById('app-account-google');
+  if (google) {
+    google.addEventListener('click', () => {
+      google.disabled = true;
+      client.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin + REDIRECT_PATH },
+      }).catch(() => {
+        google.disabled = false;
+        renderSignedOut('Could not start Google sign-in. Try the email link instead.');
+      });
+    });
+  }
+
+  const form = document.getElementById('app-account-magic');
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('app-account-email');
+      const send = document.getElementById('app-account-send');
+      const email = (input.value || '').trim();
+      if (!email) return;
+      send.disabled = true;
+      send.textContent = 'Sending…';
+      try {
+        const { error } = await client.signInWithOtp({
+          email,
+          options: { emailRedirectTo: window.location.origin + REDIRECT_PATH },
+        });
+        if (error) throw error;
+        root.innerHTML =
+          '<p class="app-account-lede">Check <strong>' + esc(email) + '</strong> for a sign-in link. ' +
+          'It expires in an hour. You can close this page — the link opens the app signed in.</p>';
+      } catch (err) {
+        send.disabled = false;
+        send.textContent = 'Send';
+        const note = document.createElement('p');
+        note.className = 'app-account-error';
+        note.textContent = (err && /rate|limit/i.test(String(err.message || err)))
+          ? 'Too many links requested. Wait a few minutes and try again.'
+          : 'Could not send the link. Check the address and try again.';
+        form.appendChild(note);
+      }
+    });
+  }
+}
+
+function renderSignedIn() {
+  const root = el();
+  if (!root) return;
+  const email = (session && session.user && session.user.email) || 'your account';
+  root.innerHTML =
+    '<p class="app-account-lede">Signed in as <strong>' + esc(email) + '</strong></p>' +
+    '<p class="app-account-status" id="app-account-status">' + esc(statusNote || 'Everything is in sync.') + '</p>' +
+    (pendingReload
+      ? '<button type="button" class="app-account-btn app-account-btn--primary" id="app-account-reload">Show the updated data</button>'
+      : '') +
+    '<p class="app-account-foot">Your garage, fuel log, pinned markets and display ' +
+    'preferences are saved to your account and kept in step across your devices.</p>' +
+    '<button type="button" class="app-account-btn" id="app-account-signout">Sign out</button>' +
+    '<p class="app-account-foot">Signing out leaves this device’s data exactly where it is. ' +
+    'Buying API data? Your keys live at <a href="https://petrolprice.xyz/account">petrolprice.xyz/account</a>.</p>';
+
+  const reload = document.getElementById('app-account-reload');
+  if (reload) reload.addEventListener('click', () => window.location.reload());
+
+  const out = document.getElementById('app-account-signout');
+  if (out) {
+    out.addEventListener('click', async () => {
+      out.disabled = true;
+      stopSyncLoop();
+      try {
+        await client.signOut();
+      } catch {
+        /* the local session is cleared either way */
+      }
+    });
+  }
+}
+
+function render() {
+  if (!el()) return;
+  if (!cfg || !client) renderUnavailable();
+  else if (session) renderSignedIn();
+  else renderSignedOut('');
+}
+
+/* ---------- boot ---------- */
+
+let booted = null;
+
+/**
+ * Lazily brings up auth. Called when the Account view is first opened, or
+ * immediately on load when this browser already has a session or is coming
+ * back from an OAuth/magic-link redirect.
+ */
+export function initAccount() {
+  if (booted) return booted;
+  booted = (async () => {
+    try {
+      const res = await fetch('/api/auth/config');
+      if (!res.ok) {
+        render();
+        return;
+      }
+      cfg = await res.json();
+      cfg.url = String(cfg.url || '').replace(/\/$/, '');
+    } catch {
+      render();
+      return;
+    }
+
+    const { AuthClient } = await import('./vendor/supabase/supabase-auth.min.mjs');
+    client = new AuthClient({
+      url: cfg.url + '/auth/v1',
+      headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey },
+      storageKey: AUTH_STORAGE_KEY,
+      flowType: 'pkce',
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: true,
+    });
+
+    // Supabase reports sign-in failures in the URL fragment.
+    let failed = false;
+    try {
+      failed = /error=/.test(window.location.hash);
+      if (failed) window.history.replaceState(null, '', window.location.pathname);
+    } catch {
+      /* history is not essential */
+    }
+
+    client.onAuthStateChange((event, next) => {
+      const hadSession = Boolean(session);
+      session = next || null;
+
+      if (!session) {
+        stopSyncLoop();
+        lastPushed = null;
+        render();
+        return;
+      }
+
+      render();
+      startSyncLoop();
+      // A brand-new session is the merge moment; a restored one is not.
+      safeReconcile(!hadSession && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && isFreshSignIn()
+        ? 'signin'
+        : 'resume');
+    });
+
+    if (failed) renderSignedOut('Sign-in didn’t complete. Nothing was changed — try again.');
+  })();
+  return booted;
+}
+
+/**
+ * True when this load is the return leg of a sign-in, rather than a page that
+ * simply had a session already. Only the former should union-merge.
+ */
+function isFreshSignIn() {
+  try {
+    if (/[?&]code=/.test(window.location.search)) return true;
+    return !readMeta().version;
+  } catch {
+    return true;
+  }
+}
+
+/** Does this browser already hold a session? Cheap — no bundle download. */
+function hasStoredSession() {
+  try {
+    return Boolean(localStorage.getItem(AUTH_STORAGE_KEY));
+  } catch {
+    return false;
+  }
+}
+
+function shouldBootEagerly() {
+  try {
+    if (hasStoredSession()) return true;
+    if (/[?&]code=/.test(window.location.search)) return true;
+    if (/error=|access_token=/.test(window.location.hash)) return true;
+  } catch {
+    /* fall through */
+  }
+  return false;
+}
+
+// Opening the Account view is the other entry point; app-settings.js calls this.
+window.__ppxAccountInit = initAccount;
+
+if (shouldBootEagerly()) {
+  initAccount();
+}

@@ -171,7 +171,7 @@
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=pages-0716e" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=account-1" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -618,8 +618,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=pages-0716e" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=pages-0716e" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=account-1" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=account-1" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -1406,6 +1406,10 @@
           <span data-i18n="settings.title">Settings</span>
           <span class="app-nav-menu-item-sub" data-i18n="nav.settingsSub">Display &amp; currency</span>
         </button>
+        <button type="button" id="app-nav-open-account" class="app-nav-menu-item" role="menuitem">
+          <span data-i18n="nav.account">Account</span>
+          <span class="app-nav-menu-item-sub" data-i18n="nav.accountSub">Sync across devices</span>
+        </button>
         <a id="app-nav-home-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/">
           <span data-i18n="nav.about">About</span>
           <span class="app-nav-menu-item-sub" data-i18n="nav.learnMore">Learn more about us</span>
@@ -1610,6 +1614,18 @@
             <div id="app-fuellog-body"></div>
           </div>
 
+          <div class="app-settings-page app-settings-page--sub" data-settings-page="account" hidden>
+            <div class="app-settings-subhead">
+              <button type="button" class="app-settings-back" data-settings-back data-i18n-attr="aria-label:aria.close" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
+              <h3 class="app-settings-subtitle" data-i18n="nav.account">Account</h3>
+            </div>
+            <!-- Filled by assets/app-account.mjs. Stays a plain paragraph until
+                 then so a browser with modules disabled still reads sensibly. -->
+            <div id="app-account-body">
+              <p class="app-account-lede">Sign in to keep your garage, fuel log and pinned markets — so they survive clearing your browser, and follow you to your phone.</p>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -1665,11 +1681,15 @@
   <script defer src="assets/i18n.min.js?v=swipe-07160154"></script>
   <script defer src="assets/utils.min.js?v=my-geo-1"></script>
   <script defer src="assets/app-home-core.min.js?v=cadence-fuel-0716"></script>
-  <script defer src="assets/app-settings.min.js?v=pages-0716d"></script>
-  <script defer src="assets/app-nav-menu.min.js?v=pages-0716"></script>
+  <script defer src="assets/app-settings.min.js?v=account-1"></script>
+  <script defer src="assets/app-nav-menu.min.js?v=account-1"></script>
   <!-- NumberFlow (barvian) — self-contained ESM; registers the <number-flow>
        custom element on import for the detail-sheet big price. -->
   <script type="module" src="assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>
+  <!-- Account + cross-device sync. Left unminified: it is an ES module whose
+       relative import of the Supabase bundle the minify step would have to
+       rewrite, and it is small next to what it lazily pulls in. -->
+  <script type="module" src="assets/app-account.mjs?v=account-1"></script>
   <script defer>
     document.addEventListener('DOMContentLoaded', function () {
       /* Forecast data, loaded off the critical path: the per-market model file

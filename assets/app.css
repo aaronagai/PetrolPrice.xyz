@@ -5785,3 +5785,104 @@
 [data-ppx-lang='zh'] .app-home {
   font-family: 'Noto Sans SC', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
 }
+
+/* ---------------------------------------------------------------------------
+   Account (settings sheet → /me).
+
+   Industrial system, not the softer My Garage scale: DESIGN.md scopes that
+   scale to the garage and vehicle sheet, and this is a plain settings surface.
+   12px cards, 10px controls, borders carrying the hierarchy.
+--------------------------------------------------------------------------- */
+.app-account-lede{
+  margin: 0 0 14px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text);
+  max-width: 38ch;
+}
+.app-account-status{
+  margin: 0 0 14px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.app-account-error{
+  margin: 10px 0 0;
+  font-size: 0.8125rem;
+  color: var(--pct-down, #b91c1c);
+}
+.app-account-foot{
+  margin: 14px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 38ch;
+}
+.app-account-foot a{ color: var(--orange); }
+
+.app-account-btn{
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 13px 16px;
+  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+.app-account-btn:active{ transform: scale(0.985); }
+.app-account-btn:focus-visible{ outline: 2px solid var(--orange); outline-offset: 3px; }
+.app-account-btn[disabled]{ opacity: 0.55; cursor: default; }
+.app-account-btn--primary{
+  border-color: transparent;
+  background: var(--orange);
+  color: #fff;
+}
+
+.app-account-or{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 6px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.app-account-or::before,
+.app-account-or::after{
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--line) 72%, transparent);
+}
+
+.app-account-label{
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.app-account-row{ display: flex; gap: 8px; }
+.app-account-row .app-account-btn{ width: auto; margin-top: 0; padding-inline: 18px; }
+.app-account-input{
+  flex: 1;
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+}
+.app-account-input:focus-visible{
+  outline: 2px solid var(--orange);
+  outline-offset: 1px;
+}

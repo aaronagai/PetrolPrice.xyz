@@ -34,10 +34,15 @@ function initAppSettingsSheet(opts) {
      screen, only the presentation differs (desktop = full page via CSS, mobile =
      the pull-up sheet). Path -> which view of the settings sheet to open. */
   const APP_ROOT_PATH = '/';
+  /* `/me`, not `/account`: `account/index.html` is a real file, and Vercel
+     checks the filesystem before rewrites — so app.petrolprice.xyz/account
+     serves the API-keys page. An in-app route there would work until the first
+     refresh, then drop a dashboard user somewhere they did not ask to be. */
   const ROUTE_VIEWS = {
     '/settings': { standalone: false, page: null },
     '/garage': { standalone: true, page: 'car' },
     '/fuel-log': { standalone: true, page: 'fuellog' },
+    '/me': { standalone: true, page: 'account' },
   };
   function routeForPath(pathname) {
     const p = String(pathname || '/').replace(/\/+$/, '') || '/';
@@ -1325,6 +1330,13 @@ function initAppSettingsSheet(opts) {
   /** Open the settings-sheet view that matches a route descriptor. */
   function openViewInternal(view) {
     if (!view) return;
+    /* Account brings up Supabase on demand — a signed-out visitor checking
+       petrol prices never downloads the auth bundle. */
+    if (view.page === 'account') {
+      try {
+        if (typeof window.__ppxAccountInit === 'function') window.__ppxAccountInit();
+      } catch (_) {}
+    }
     if (view.standalone) open(view.page, { standalone: true });
     else open();
   }
@@ -1369,6 +1381,7 @@ function initAppSettingsSheet(opts) {
      the menu), not display preferences buried inside Settings. */
   window.__appOpenGarage = function () { navigateToView('/garage'); };
   window.__appOpenFuelLog = function () { navigateToView('/fuel-log'); };
+  window.__appOpenAccount = function () { navigateToView('/me'); };
 
   return { open: open, close: close, navigateToView: navigateToView };
 }
