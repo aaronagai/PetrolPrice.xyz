@@ -12,6 +12,7 @@ function initAppNavMenu() {
   const settingsBtn = document.getElementById('app-nav-open-settings');
   const garageBtn = document.getElementById('app-nav-open-garage');
   const fuelLogBtn = document.getElementById('app-nav-open-fuellog');
+  const timeMachineBtn = document.getElementById('app-nav-open-timemachine');
   /* Account is a top-bar icon rather than a menu row; the id is kept as a
      fallback so a surface that still lists it in the menu keeps working. */
   const accountBtn =
@@ -300,6 +301,21 @@ function initAppNavMenu() {
   if (accountBtn) {
     accountBtn.addEventListener('click', function () {
       close().then(function () { goToAppRoute('/me'); });
+    });
+  }
+
+  /* Not a goToAppRoute() surface: the time machine owns its own view and route,
+     so on the app page we hand straight to it. Elsewhere (Compare) there is
+     nothing to hand to, so cross to the app host's URL. */
+  if (timeMachineBtn) {
+    timeMachineBtn.addEventListener('click', function () {
+      close().then(function () {
+        if (typeof window.__appOpenTimeMachine === 'function') {
+          window.__appOpenTimeMachine();
+        } else {
+          window.location.href = getDashboardUrl().replace(/\/$/, '') + '/time-machine';
+        }
+      });
     });
   }
 

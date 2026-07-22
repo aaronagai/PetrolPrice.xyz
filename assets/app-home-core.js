@@ -14062,6 +14062,9 @@ window.closeAllHomeBottomSheets = closeAllHomeBottomSheets;
 window.homeSheetsSyncBodyScroll = homeSheetsSyncBodyScroll;
 window.homeAnimateBottomSheetClose = homeAnimateBottomSheetClose;
 window.homeResetToDefaults = homeResetToDefaults;
+/* The parsed bundle (markets + per-sheet rows). Exposed so the time machine can
+   read the same series the table does instead of re-fetching and re-parsing 4 MB. */
+window.homeGetDataCache = function () { return _homeDataCache; };
 
 async function loadComparePage() {
   const root = document.getElementById('ppx-compare-page');

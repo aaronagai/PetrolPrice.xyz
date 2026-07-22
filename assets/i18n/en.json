@@ -10,6 +10,8 @@
   "nav.account": "Account",
   "nav.accountSub": "Sync across devices",
   "nav.settingsSub": "Currency, units & display",
+  "nav.timeMachine": "Time Machine",
+  "nav.timeMachineSub": "Prices on any past date",
   "nav.about": "About",
   "nav.aboutSub": "About us & support",
   "nav.faq": "FAQ",
@@ -197,5 +199,12 @@
   "garage.active": "Active",
   "garage.empty": "No vehicles yet. Add one to see what a full tank costs in every market.",
   "garage.nVehicles": "{n} vehicles",
-  "settings.cancel": "Cancel"
+  "settings.cancel": "Cancel",
+  "tm.date": "Date",
+  "tm.fuel": "Fuel",
+  "tm.market": "Market",
+  "tm.price": "Price",
+  "tm.reading": "Reading",
+  "tm.note": "Each market is shown in its own currency, so prices here are exact but not comparable between markets. Readings are irregular — the date under each price is the real one.",
+  "aria.backToDashboard": "Back to dashboard"
 }

@@ -10,6 +10,8 @@
   "nav.account": "Compte",
   "nav.accountSub": "Synchronisez vos appareils",
   "nav.settingsSub": "Devise, unités et affichage",
+  "nav.timeMachine": "Machine à remonter le temps",
+  "nav.timeMachineSub": "Les prix à n'importe quelle date passée",
   "nav.about": "À propos",
   "nav.aboutSub": "Qui sommes-nous et assistance",
   "nav.faq": "FAQ",
@@ -179,5 +181,12 @@
   "garage.empty": "Aucun véhicule pour l’instant. Ajoutez-en un pour voir le prix d’un plein sur chaque marché.",
   "garage.nVehicles": "{n} véhicules",
   "garage.fillEmpty": "Aucun plein pour l’instant. Enregistrez-en un pour suivre vos dépenses.",
-  "garage.fuelLog": "Journal de carburant"
+  "garage.fuelLog": "Journal de carburant",
+  "tm.date": "Date",
+  "tm.fuel": "Carburant",
+  "tm.market": "Marché",
+  "tm.price": "Prix",
+  "tm.reading": "Relevé",
+  "tm.note": "Chaque marché est affiché dans sa propre monnaie : les prix sont donc exacts mais non comparables entre marchés. Les relevés sont irréguliers — la date sous chaque prix est la vraie.",
+  "aria.backToDashboard": "Retour au tableau de bord"
 }

@@ -822,6 +822,165 @@
         box-shadow: none;
 
     }
+    /* ---- Time machine page ------------------------------------------------
+       Own full-page surface above the dashboard. Keeps the industrial system:
+       hairline rules, tabular figures, no card chrome. */
+    .app-tm{
+      /* Same inset ladder as .app-home. These live on .app-home, and this page is
+         a sibling of it, so without redeclaring them the header would sit at the
+         20px fallback while the table centred itself on the 1200px band. */
+      --ppx-dsh-content-max: 1200px;
+      --ppx-dsh-page-inset: 20px;
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      font-family: var(--font);
+    }
+    .app-tm[hidden]{ display: none; }
+    .app-tm-top{
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--bg);
+      padding: 16px var(--ppx-dsh-page-inset, 20px) 12px;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+    }
+    .app-tm-top-row{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .app-tm-back{ width: 36px; height: 36px; }
+    .app-tm-title{
+      font-size: 1.375rem;
+      font-weight: 600;
+      margin: 0;
+      font-family: var(--font-display, var(--font));
+    }
+    .app-tm-controls{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .app-tm-field{
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1 1 150px;
+    }
+    .app-tm-field-label{
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .app-tm-input{
+      font-family: var(--font);
+      font-size: 1rem; /* 16px: stops iOS auto-zooming the field on focus */
+      color: var(--text);
+      background: var(--surface, var(--bg));
+      border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+      border-radius: 10px;
+      padding: 9px 10px;
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .app-tm-input:focus-visible{
+      outline: 2px solid color-mix(in srgb, var(--text) 35%, transparent);
+      outline-offset: 1px;
+    }
+    .app-tm-note{
+      margin: 0 0 8px;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      color: var(--muted);
+      max-width: 60ch;
+    }
+    .app-tm-status{
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+    .app-tm-table-outer{
+      padding: 0 var(--ppx-dsh-page-inset, 20px) 40px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .app-tm-table{
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: auto;
+    }
+    .app-tm-th{
+      text-align: start;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 12px 8px 8px 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+      white-space: nowrap;
+    }
+    .app-tm-th-price, .app-tm-td-price{ text-align: end; }
+    .app-tm-td{
+      padding: 10px 8px 10px 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+      vertical-align: top;
+    }
+    .app-tm-td-market{ min-width: 0; }
+    .app-tm-market{
+      display: block;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .app-tm-region{
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+    .app-tm-price{
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      white-space: nowrap;
+    }
+    .app-tm-when{
+      display: block;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+    /* The gap between the date asked for and the reading actually used. Muted,
+       but never hidden — a carried-forward price must not read as a live one. */
+    .app-tm-age{
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    body.app-tm-open{ overflow: hidden; }
+    @media (min-width: 640px){
+      .app-tm{ --ppx-dsh-page-inset: 48px; }
+      .app-tm-field{ flex: 0 0 200px; }
+    }
+    @media (min-width: 1200px){
+      .app-tm{
+        --ppx-dsh-page-inset: max(48px, calc((100vw - var(--ppx-dsh-content-max)) / 2));
+      }
+    }
     .app-home-top-brand-row{
       display: flex;
       flex-direction: row;

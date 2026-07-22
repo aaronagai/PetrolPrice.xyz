@@ -19,6 +19,7 @@ const JS_PAIRS = [
   ['home-parse-worker.js', 'home-parse-worker.min.js'],
   ['app-settings.js', 'app-settings.min.js'],
   ['app-nav-menu.js', 'app-nav-menu.min.js'],
+  ['app-time-machine.js', 'app-time-machine.min.js'],
   ['posthog.js', 'posthog.min.js'],
   ['i18n.js', 'i18n.min.js'],
   ['a2hs.js', 'a2hs.min.js'],

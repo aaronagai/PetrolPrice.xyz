@@ -10,6 +10,8 @@
   "nav.account": "Cuenta",
   "nav.accountSub": "Sincroniza entre dispositivos",
   "nav.settingsSub": "Moneda, unidades y pantalla",
+  "nav.timeMachine": "Máquina del tiempo",
+  "nav.timeMachineSub": "Precios en cualquier fecha pasada",
   "nav.about": "Acerca de",
   "nav.aboutSub": "Quiénes somos y soporte",
   "nav.faq": "Preguntas frecuentes",
@@ -179,5 +181,12 @@
   "garage.empty": "Aún no hay vehículos. Añade uno para ver cuánto cuesta llenar el depósito en cada mercado.",
   "garage.nVehicles": "{n} vehículos",
   "garage.fillEmpty": "Aún no hay cargas. Registra una para seguir el gasto.",
-  "garage.fuelLog": "Registro de combustible"
+  "garage.fuelLog": "Registro de combustible",
+  "tm.date": "Fecha",
+  "tm.fuel": "Combustible",
+  "tm.market": "Mercado",
+  "tm.price": "Precio",
+  "tm.reading": "Lectura",
+  "tm.note": "Cada mercado se muestra en su propia moneda, así que los precios son exactos pero no comparables entre mercados. Las lecturas son irregulares: la fecha bajo cada precio es la real.",
+  "aria.backToDashboard": "Volver al panel"
 }
