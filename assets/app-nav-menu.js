@@ -324,17 +324,62 @@ function initAppNavMenu() {
     bindNavLink(homeLink);
   }
 
+  /**
+   * Mark exactly one row as the page you are on. Every surface that owns a route
+   * calls this when it opens or closes, so two rows can never look current at
+   * once — which is what happened while Dashboard's data-current was fixed in
+   * the markup and a sub-page lit up beside it.
+   */
+  function syncNavCurrent(path) {
+    const p = String(path || '/').replace(/\/+$/, '') || '/';
+    const byRoute = {
+      '/': dashboardLink,
+      '/compare': compareLink,
+      '/garage': garageBtn,
+      '/fuel-log': fuelLogBtn,
+      '/settings': settingsBtn,
+      '/time-machine': timeMachineBtn,
+    };
+    Object.keys(byRoute).forEach(function (route) {
+      const item = byRoute[route];
+      if (!item) return;
+      if (route === p) {
+        item.setAttribute('data-current', '1');
+        item.setAttribute('aria-disabled', 'true');
+      } else {
+        item.removeAttribute('data-current');
+        item.removeAttribute('aria-disabled');
+      }
+    });
+  }
+  window.__appSyncNavCurrent = syncNavCurrent;
+
   if (dashboardLink) {
-    if (dashboardLink.getAttribute('data-current') === '1') {
-      dashboardLink.setAttribute('aria-disabled', 'true');
-      dashboardLink.addEventListener('click', function (e) {
-        e.preventDefault();
-        close();
+    dashboardLink.href = getDashboardUrl();
+    dashboardLink.addEventListener('click', function (e) {
+      e.preventDefault();
+      close().then(function () {
+        if (dashboardLink.getAttribute('data-current') === '1') return;
+        /* On the app host the dashboard is already underneath — close whatever
+           view is stacked on it rather than reloading the document. Elsewhere
+           (Compare) there is nothing to close, so cross to the app host. */
+        let closedInPlace = false;
+        try {
+          if (typeof window.__appCloseTimeMachine === 'function') {
+            window.__appCloseTimeMachine();
+            closedInPlace = true;
+          }
+        } catch (_) {}
+        try {
+          if (typeof window.__appCloseSettingsSheet === 'function') {
+            window.__appCloseSettingsSheet();
+            closedInPlace = true;
+          }
+        } catch (_) {}
+        if (closedInPlace) syncNavCurrent('/');
+        else window.location.href = dashboardLink.getAttribute('href') || getDashboardUrl();
       });
-    } else {
-      dashboardLink.href = getDashboardUrl();
-      bindNavLink(dashboardLink);
-    }
+    });
   }
 
   if (compareLink) {
@@ -356,6 +401,17 @@ function initAppNavMenu() {
   }
 
   window.__appCloseNavMenu = close;
+
+  /* Direct hit on a sub-route: the surfaces that own routes run before this file
+     does, so their sync call found nothing. Catch up once from the URL. The
+     Compare page has no router and keeps its markup default. */
+  try {
+    if (compareLink && compareLink.getAttribute('data-current') === '1') {
+      /* leave it: Compare is its own document */
+    } else {
+      syncNavCurrent(window.location.pathname);
+    }
+  } catch (_) {}
 
   return { open: open, close: close, toggle: toggle };
 }

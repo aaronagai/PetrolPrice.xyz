@@ -42,23 +42,13 @@
     return !!(bar && !bar.hidden);
   }
 
-  /**
-   * Mark the menu row as the page you are already on, the same way Dashboard and
-   * Compare do. Theirs is a fixed data-current in the markup because each is only
-   * ever current on its own document; this one is a mode of the dashboard, so it
-   * has to be toggled. The shared rule dims it to 0.55 and takes it out of both
-   * pointer and Tab reach.
-   */
+  /** Hand the current route to the nav menu, which owns which row looks current. */
   function syncMenuCurrent(active) {
-    const item = el('app-nav-open-timemachine');
-    if (!item) return;
-    if (active) {
-      item.setAttribute('data-current', '1');
-      item.setAttribute('aria-disabled', 'true');
-    } else {
-      item.removeAttribute('data-current');
-      item.removeAttribute('aria-disabled');
-    }
+    try {
+      if (typeof window.__appSyncNavCurrent === 'function') {
+        window.__appSyncNavCurrent(active ? ROUTE : window.location.pathname);
+      }
+    } catch (_) {}
   }
 
   /** Repaint the dashboard table (and anything else keyed off the data version). */
@@ -119,7 +109,6 @@
 
     bar.hidden = true;
     if (home) home.classList.remove('app-home--timemachine');
-    syncMenuCurrent(false);
     asOf = null;
     try {
       if (typeof window.homeSetAsOfMs === 'function') window.homeSetAsOfMs(null);
@@ -132,6 +121,9 @@
         if (cur === ROUTE) window.history.replaceState({}, '', '/');
       } catch (_) {}
     }
+    /* After the URL is back, not before: the menu reads the current path, so
+       syncing first left this row still marked as the page you were on. */
+    syncMenuCurrent(false);
   }
 
   function mount() {

@@ -1103,12 +1103,20 @@
       outline: none;
     }
     .app-nav-menu-item[aria-disabled="true"]{
-      opacity: 0.55;
       cursor: default;
       pointer-events: none;
     }
-    .app-nav-overlay.is-open .app-nav-menu-item[aria-disabled="true"]{
-      opacity: 0.55;
+    /* The page you are already on: a filled rounded chip, the same shape the
+       hover state uses, plus muted text. The dim used to be opacity on the whole
+       row, which also faded the chip to nothing — so the text is muted by colour
+       instead, leaving the highlight at full strength. Neutral, not orange: the
+       2026-07-14 decision keeps selected states neutral outside the map. */
+    .app-nav-menu-item[data-current="1"]{
+      background: var(--menu-hover, rgba(15, 23, 42, 0.04));
+      color: color-mix(in srgb, var(--text) 55%, transparent);
+    }
+    .app-nav-menu-item[data-current="1"] .app-nav-menu-item-sub{
+      color: color-mix(in srgb, var(--muted) 65%, transparent);
     }
     .app-nav-menu-item-sub{
       font-size: 0.8125rem;

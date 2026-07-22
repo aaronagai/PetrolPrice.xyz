@@ -397,6 +397,7 @@ function initAppSettingsSheet(opts) {
         window.history.replaceState({}, '', APP_ROOT_PATH);
       }
     } catch (_) {}
+    syncNavCurrent();
     const panel = sheet.querySelector('.app-home-bottom-sheet-panel');
     const finalize = function () {
       sheet.classList.remove('is-closing');
@@ -1361,6 +1362,15 @@ function initAppSettingsSheet(opts) {
     const v = routeForPath(window.location.pathname);
     if (v) openViewInternal(v);
     else if (!sheet.hidden) close();
+    syncNavCurrent();
+  }
+  /** Tell the nav menu which row is the page we are on now. */
+  function syncNavCurrent() {
+    try {
+      if (typeof window.__appSyncNavCurrent === 'function') {
+        window.__appSyncNavCurrent(window.location.pathname);
+      }
+    } catch (_) {}
   }
   /** Go to a view's URL (adds a history entry) and open it. */
   function navigateToView(routePath) {
