@@ -2330,12 +2330,22 @@
     @media (max-width: 899px) {
       .app-home--page{
         transform-origin: top center;
-        transition:
-          transform 250ms cubic-bezier(0.32, 0.72, 0, 1),
-          border-radius 250ms cubic-bezier(0.32, 0.72, 0, 1);
+        /* Exactly the sheet's own entrance (app-home-sheet-in): same duration,
+           same curve. They were 250ms against 300ms, so the page finished
+           receding while the card was still arriving — two movements that
+           nearly line up read as one that stutters. */
+        transition: transform var(--motion-duration-sheet) var(--motion-ease-out);
+        /* Own compositor layer. Without it each frame re-rasterises a
+           full-screen element holding a 275-row table, which is the difference
+           between a transform the GPU just draws and one the CPU redraws. */
+        will-change: transform;
       }
       .app-home--page.app-home--sheet-open{
         transform: translateY(10px) scale(0.94);
+        /* Radius and clipping snap rather than animate. border-radius is not a
+           compositable property, so transitioning it repaints the whole page
+           every frame — precisely the cost the transform is chosen to avoid.
+           Behind a rising sheet the corners are not perceptible mid-move. */
         border-radius: 14px;
         overflow: hidden;
       }
