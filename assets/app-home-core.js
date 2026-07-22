@@ -1665,20 +1665,25 @@ function homeSheetsSyncBodyScroll() {
       !detailS.hidden &&
       !detailS.classList.contains('app-home-detail-sheet--peek');
     const vehicleS = document.getElementById('app-vehicle-sheet');
-    const anyOpen =
-      (fuelS && !fuelS.hidden) ||
-      (countryS && !countryS.hidden) ||
-      (periodS && !periodS.hidden) ||
-      (searchS && !searchS.hidden) ||
-      (settingsS && !settingsS.hidden) ||
-      (vehicleS && !vehicleS.hidden) ||
-      detailBlocksScroll;
+    const sheets = [fuelS, countryS, periodS, searchS, settingsS, vehicleS];
+    const shown = (el) => !!(el && !el.hidden);
+    const leaving = (el) => !!(el && el.classList.contains('is-closing'));
+
+    const anyOpen = sheets.some(shown) || detailBlocksScroll;
+    /* Scroll stays locked until the sheet is genuinely gone — releasing it
+       mid-animation risks the page jumping under the card. */
     document.body.style.overflow = anyOpen ? 'hidden' : '';
-    /* Same signal drives the depth effect: the page behind a sheet scales back.
-       Done here rather than at each sheet because this already runs on every
-       open and close, so the two can never disagree. */
+
+    /* The page starts coming back the moment a sheet starts leaving, not once
+       it has left. Every close path sets `is-closing` and calls this straight
+       away, but keying off `hidden` alone meant the recede only reversed after
+       the card had finished sliding down — so opening was one movement and
+       closing was two in sequence, which is why closing felt worse. */
+    const anyPresent =
+      sheets.some((el) => shown(el) && !leaving(el)) ||
+      (detailBlocksScroll && !leaving(detailS));
     const home = document.getElementById('app-home');
-    if (home) home.classList.toggle('app-home--sheet-open', !!anyOpen);
+    if (home) home.classList.toggle('app-home--sheet-open', !!anyPresent);
   } catch (_) {}
 }
 
