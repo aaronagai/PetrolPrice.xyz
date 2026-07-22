@@ -2315,6 +2315,48 @@
       /* Below fixed top chrome (.topbar / .app-home-top at z-index 220). */
       z-index: 200;
     }
+    /* ---- Sheet depth (mobile) ---------------------------------------------
+       A sheet is a card coming toward you, so the page behind it recedes rather
+       than merely switching off: scaled back, corners rounded, dark showing at
+       the edges. Dimming alone leaves both on the same plane.
+
+       This is why the pull-up sheets are siblings of #app-home and not children.
+       A transform makes an element a containing block, so a fixed-position sheet
+       inside it would re-anchor to the scaled box instead of the viewport — the
+       page would shrink and take the sheet with it.
+
+       Mobile only: from 900px these surfaces are full pages, so there is no
+       "behind" to push back. */
+    @media (max-width: 899px) {
+      .app-home--page{
+        transform-origin: top center;
+        transition:
+          transform 250ms cubic-bezier(0.32, 0.72, 0, 1),
+          border-radius 250ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .app-home--page.app-home--sheet-open{
+        transform: translateY(10px) scale(0.94);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      /* The gap has to read as depth, not as a rendering fault, so it stays dark
+         in both themes rather than following --bg. */
+      body:has(.app-home--sheet-open){ background: #000; }
+      /* Scroll is locked behind an open sheet, so the jump-to-top control has
+         nothing to do and would otherwise hang over a receded page. */
+      .app-home--sheet-open .app-home-scroll-top{
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+    @media (max-width: 899px) and (prefers-reduced-motion: reduce) {
+      .app-home--page,
+      .app-home--page.app-home--sheet-open{
+        transform: none;
+        border-radius: 0;
+        transition: none;
+      }
+    }
     .app-home-bottom-sheet-backdrop{
       position: absolute;
       inset: 0;
@@ -2345,7 +2387,15 @@
       display: flex;
       flex-direction: column;
       min-height: 0;
-      max-height: min(72vh, 560px);
+      /* Taller than the old min(72vh, 560px). That 560px clamp was the real
+         limit — on a tall phone it stopped sheets well short of the space
+         available, while the detail and country sheets had already overridden
+         it to ~92dvh. This is still a cap, not a height, so short sheets (fuel,
+         period) stay content-sized; only the ones that were being cut off grow. */
+      max-height: min(
+        88dvh,
+        calc(100dvh - var(--home-sheet-top-chrome, 48px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
+      );
       border-radius: 20px 20px 0 0;
       background: var(--surface);
       box-shadow: 0 -12px 48px rgba(15, 23, 42, 0.18);

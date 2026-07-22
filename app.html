@@ -1035,229 +1035,6 @@
       </footer>
     </div>
 
-    <div
-      id="app-home-region-search-sheet"
-      class="app-home-region-search-sheet app-home-bottom-sheet"
-      hidden
-      aria-hidden="true"
-    >
-      <button
-        type="button"
-        class="app-home-bottom-sheet-backdrop"
-        id="app-home-region-search-sheet-backdrop"
-        tabindex="-1"
-        aria-label="Close market search"
-       data-i18n-attr="aria-label:aria.closeMarketSearch"></button>
-      <div
-        class="app-home-region-search-sheet-panel app-home-bottom-sheet-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Market search"
-       data-i18n-attr="aria-label:aria.marketSearch">
-        <div class="app-home-bottom-sheet-handle app-search-sheet-drag-handle" role="button" tabindex="0" aria-label="Drag down to close search" data-i18n-attr="aria-label:aria.dragToCloseSearch">
-          <span class="app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
-        </div>
-        <div class="app-home-region-search-sheet-field app-search-sheet-drag-chrome search-field" role="search">
-          <div class="app-home-search search">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-            <input
-              id="app-home-region-search"
-              class="app-home-search-input"
-              type="search"
-              placeholder="Search markets…"
-              autocomplete="off"
-              spellcheck="false"
-              aria-label="Search markets by name"
-            / data-i18n-attr="aria-label:aria.searchMarketsByName,placeholder:aria.searchMarketsPlaceholder">
-          </div>
-        </div>
-        <div class="app-home-region-search-sheet-scroll">
-          <div id="app-home-region-search-sheet-buckets">
-            <div id="app-home-search-suggestions" class="app-home-search-suggestions" aria-label="Featured markets" data-i18n-attr="aria-label:section.featured">
-              <section class="app-home-search-suggest-section" data-suggest-section="near_you" aria-label="Petrol near you" hidden data-i18n-attr="aria-label:aria.petrolNearYou">
-                <div class="app-home-search-suggest-head">
-                  <span class="app-home-search-suggest-title" data-i18n="section.nearYou">Near You</span>
-                </div>
-                <div class="app-home-search-suggest-list" role="list"></div>
-              </section>
-              <section class="app-home-search-suggest-section" data-suggest-section="cheapest" aria-label="Cheapest spot prices globally" data-i18n-attr="aria-label:aria.cheapestGlobally">
-                <div class="app-home-search-suggest-head">
-                  <span class="app-home-search-suggest-title" data-i18n="card.cheapestGlobally">Cheapest Globally</span>
-                </div>
-                <div class="app-home-search-suggest-list" role="list"></div>
-              </section>
-              <section class="app-home-search-suggest-section" data-suggest-section="priciest" aria-label="Most expensive spot prices" data-i18n-attr="aria-label:aria.mostExpensive">
-                <div class="app-home-search-suggest-head">
-                  <span class="app-home-search-suggest-title" data-i18n="card.mostExpensiveGlobally">Most Expensive Globally</span>
-                </div>
-                <div class="app-home-search-suggest-list" role="list"></div>
-              </section>
-              <section class="app-home-search-suggest-section" data-suggest-section="month_up" aria-label="Biggest gainers, one month percent change" data-i18n-attr="aria-label:aria.biggestGainers">
-                <div class="app-home-search-suggest-head">
-                  <span class="app-home-search-suggest-title" data-i18n="card.biggestGainers">Biggest Gainers(1M)</span>
-                </div>
-                <div class="app-home-search-suggest-list" role="list"></div>
-              </section>
-              <section class="app-home-search-suggest-section" data-suggest-section="month_down" aria-label="Biggest droppers, one month percent change" data-i18n-attr="aria-label:aria.biggestDroppers">
-                <div class="app-home-search-suggest-head">
-                  <span class="app-home-search-suggest-title" data-i18n="card.biggestDroppers">Biggest Droppers(1M)</span>
-                </div>
-                <div class="app-home-search-suggest-list" role="list"></div>
-              </section>
-            </div>
-          </div>
-          <div id="app-home-search-filtered-wrap" class="app-home-search-filtered-wrap" hidden>
-            <div class="app-home-search-suggest-head">
-              <span class="app-home-search-suggest-title" data-i18n="section.matchingMarkets">Matching markets</span>
-            </div>
-            <div id="app-home-search-filtered-list" class="app-home-search-suggest-list" role="list"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div
-      id="app-home-country-sheet"
-      class="app-home-country-sheet app-home-bottom-sheet"
-      hidden
-      aria-hidden="true"
-    >
-      <button
-        type="button"
-        class="app-home-country-sheet-backdrop app-home-bottom-sheet-backdrop"
-        id="app-home-country-backdrop"
-        tabindex="-1"
-        aria-label="Close country filter"
-       data-i18n-attr="aria-label:aria.closeCountryFilter"></button>
-      <div
-        class="app-home-country-sheet-panel app-home-bottom-sheet-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="app-home-country-sheet-title"
-      >
-        <div
-          class="app-home-country-sheet-handle app-home-bottom-sheet-handle"
-          id="app-home-country-sheet-handle"
-          role="presentation"
-        >
-          <span class="app-home-country-sheet-handle-bar app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
-        </div>
-        <div class="app-home-country-sheet-header app-home-bottom-sheet-header">
-          <h2 id="app-home-country-sheet-title" class="app-home-country-sheet-title app-home-bottom-sheet-title" data-i18n="table.country">Country</h2>
-          <button type="button" class="app-home-bottom-sheet-close" id="app-home-country-sheet-close" aria-label="Close country filter" data-i18n-attr="aria-label:aria.closeCountryFilter">×</button>
-        </div>
-        <div class="app-home-country-sheet-search app-home-region-search-sheet-field search-field" role="search">
-          <div class="app-home-search search">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-            <input
-              id="app-home-country-search"
-              class="app-home-search-input"
-              type="search"
-              placeholder="Search countries…"
-              autocomplete="off"
-              spellcheck="false"
-              aria-label="Search countries by name"
-              aria-controls="app-home-country-menu"
-            / data-i18n-attr="aria-label:aria.searchCountriesByName,placeholder:aria.searchCountriesPlaceholder">
-          </div>
-        </div>
-        <div
-          id="app-home-country-menu"
-          class="app-home-country-sheet-list app-home-bottom-sheet-list"
-          role="listbox"
-          aria-multiselectable="true"
-          aria-labelledby="app-home-country-sheet-title"
-        ></div>
-      </div>
-    </div>
-
-    <div
-      id="app-home-fuel-sheet"
-      class="app-home-fuel-sheet app-home-bottom-sheet"
-      hidden
-      aria-hidden="true"
-    >
-      <button
-        type="button"
-        class="app-home-fuel-sheet-backdrop app-home-bottom-sheet-backdrop"
-        id="app-home-fuel-backdrop"
-        tabindex="-1"
-        aria-label="Close petrol type options"
-       data-i18n-attr="aria-label:aria.closePetrolType"></button>
-      <div
-        class="app-home-fuel-sheet-panel app-home-bottom-sheet-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="app-home-fuel-sheet-title"
-      >
-        <div class="app-home-fuel-sheet-handle app-home-bottom-sheet-handle" id="app-home-fuel-sheet-handle" role="presentation">
-          <span class="app-home-fuel-sheet-handle-bar app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
-        </div>
-        <div class="app-home-fuel-sheet-header app-home-bottom-sheet-header">
-          <h2 id="app-home-fuel-sheet-title" class="app-home-fuel-sheet-title app-home-bottom-sheet-title" data-i18n="fuel.petrolType">Petrol type</h2>
-          <p class="app-home-fuel-sheet-hint" data-i18n="fuel.multiSelectHint">Long-press a tab above for multi-select and octane bands.</p>
-        </div>
-        <div id="app-home-fuel-menu" class="app-home-fuel-sheet-list app-home-bottom-sheet-list" role="listbox" aria-labelledby="app-home-fuel-sheet-title">
-          <button type="button" role="option" class="app-home-fuel-option" data-fuel="all" data-i18n="fuel.all">All types</button>
-          <button type="button" role="option" class="app-home-fuel-option" data-fuel="entry" data-i18n="fuel.entryBand">Entry (87-92)</button>
-          <button type="button" role="option" class="app-home-fuel-option" data-fuel="mid" data-i18n="fuel.regularBand">Regular (93-95)</button>
-          <button type="button" role="option" class="app-home-fuel-option" data-fuel="premium" data-i18n="fuel.premiumBand">Premium (97+)</button>
-          <button type="button" role="option" class="app-home-fuel-option" data-fuel="diesel" data-i18n="fuel.diesel">Diesel</button>
-          <button type="button" role="option" class="app-home-fuel-option" data-fuel="premium_diesel" data-i18n="fuel.dieselPlus">Diesel+</button>
-        </div>
-      </div>
-    </div>
-
-    <div
-      id="app-home-period-sheet"
-      class="app-home-period-sheet app-home-bottom-sheet"
-      hidden
-      aria-hidden="true"
-    >
-      <button
-        type="button"
-        class="app-home-period-sheet-backdrop app-home-bottom-sheet-backdrop"
-        id="app-home-period-backdrop"
-        tabindex="-1"
-        aria-label="Close timeframe options"
-       data-i18n-attr="aria-label:aria.closeTimeframe"></button>
-      <div
-        class="app-home-period-sheet-panel app-home-bottom-sheet-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="app-home-period-sheet-title"
-      >
-        <div
-          class="app-home-period-sheet-handle app-home-bottom-sheet-handle"
-          id="app-home-period-sheet-handle"
-          role="presentation"
-        >
-          <span class="app-home-period-sheet-handle-bar app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
-        </div>
-        <h2 id="app-home-period-sheet-title" class="app-home-period-sheet-title app-home-bottom-sheet-title" data-i18n="table.timeframeRecency">Timeframe / Recency</h2>
-        <div
-          id="app-home-period-menu"
-          class="app-home-period-sheet-list app-home-bottom-sheet-list"
-          role="listbox"
-          aria-labelledby="app-home-period-sheet-title"
-        >
-          <button type="button" role="option" class="app-home-period-option" data-period="w">1W %</button>
-          <button type="button" role="option" class="app-home-period-option" data-period="m" aria-selected="true">1M %</button>
-          <button type="button" role="option" class="app-home-period-option" data-period="3m">3M %</button>
-          <button type="button" role="option" class="app-home-period-option" data-period="y">1Y %</button>
-          <button type="button" role="option" class="app-home-period-option" data-period="ytd" data-i18n="table.ytd">YTD %</button>
-          <button type="button" role="option" class="app-home-period-option" data-period="recency" data-i18n="table.recencyRecent">Recency (recent first)</button>
-          <button type="button" role="option" class="app-home-period-option" data-period="recency_desc" data-i18n="table.recencyOldest">Recency (oldest first)</button>
-        </div>
-      </div>
-    </div>
-
     <button
       type="button"
       class="app-home-scroll-top"
@@ -1412,6 +1189,229 @@
       </div>
     </div>
   </div>
+  <!-- Toolbar sheets. Siblings of #app-home, not children: the page scales
+       back while a sheet is open, and a transform makes an element a containing
+       block — a fixed-position sheet inside it would re-anchor to the scaled box
+       instead of the viewport, shrinking along with the page. -->
+    <div
+      id="app-home-region-search-sheet"
+      class="app-home-region-search-sheet app-home-bottom-sheet"
+      hidden
+      aria-hidden="true"
+    >
+      <button
+        type="button"
+        class="app-home-bottom-sheet-backdrop"
+        id="app-home-region-search-sheet-backdrop"
+        tabindex="-1"
+        aria-label="Close market search"
+       data-i18n-attr="aria-label:aria.closeMarketSearch"></button>
+      <div
+        class="app-home-region-search-sheet-panel app-home-bottom-sheet-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Market search"
+       data-i18n-attr="aria-label:aria.marketSearch">
+        <div class="app-home-bottom-sheet-handle app-search-sheet-drag-handle" role="button" tabindex="0" aria-label="Drag down to close search" data-i18n-attr="aria-label:aria.dragToCloseSearch">
+          <span class="app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
+        </div>
+        <div class="app-home-region-search-sheet-field app-search-sheet-drag-chrome search-field" role="search">
+          <div class="app-home-search search">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="app-home-region-search"
+              class="app-home-search-input"
+              type="search"
+              placeholder="Search markets…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search markets by name"
+            / data-i18n-attr="aria-label:aria.searchMarketsByName,placeholder:aria.searchMarketsPlaceholder">
+          </div>
+        </div>
+        <div class="app-home-region-search-sheet-scroll">
+          <div id="app-home-region-search-sheet-buckets">
+            <div id="app-home-search-suggestions" class="app-home-search-suggestions" aria-label="Featured markets" data-i18n-attr="aria-label:section.featured">
+              <section class="app-home-search-suggest-section" data-suggest-section="near_you" aria-label="Petrol near you" hidden data-i18n-attr="aria-label:aria.petrolNearYou">
+                <div class="app-home-search-suggest-head">
+                  <span class="app-home-search-suggest-title" data-i18n="section.nearYou">Near You</span>
+                </div>
+                <div class="app-home-search-suggest-list" role="list"></div>
+              </section>
+              <section class="app-home-search-suggest-section" data-suggest-section="cheapest" aria-label="Cheapest spot prices globally" data-i18n-attr="aria-label:aria.cheapestGlobally">
+                <div class="app-home-search-suggest-head">
+                  <span class="app-home-search-suggest-title" data-i18n="card.cheapestGlobally">Cheapest Globally</span>
+                </div>
+                <div class="app-home-search-suggest-list" role="list"></div>
+              </section>
+              <section class="app-home-search-suggest-section" data-suggest-section="priciest" aria-label="Most expensive spot prices" data-i18n-attr="aria-label:aria.mostExpensive">
+                <div class="app-home-search-suggest-head">
+                  <span class="app-home-search-suggest-title" data-i18n="card.mostExpensiveGlobally">Most Expensive Globally</span>
+                </div>
+                <div class="app-home-search-suggest-list" role="list"></div>
+              </section>
+              <section class="app-home-search-suggest-section" data-suggest-section="month_up" aria-label="Biggest gainers, one month percent change" data-i18n-attr="aria-label:aria.biggestGainers">
+                <div class="app-home-search-suggest-head">
+                  <span class="app-home-search-suggest-title" data-i18n="card.biggestGainers">Biggest Gainers(1M)</span>
+                </div>
+                <div class="app-home-search-suggest-list" role="list"></div>
+              </section>
+              <section class="app-home-search-suggest-section" data-suggest-section="month_down" aria-label="Biggest droppers, one month percent change" data-i18n-attr="aria-label:aria.biggestDroppers">
+                <div class="app-home-search-suggest-head">
+                  <span class="app-home-search-suggest-title" data-i18n="card.biggestDroppers">Biggest Droppers(1M)</span>
+                </div>
+                <div class="app-home-search-suggest-list" role="list"></div>
+              </section>
+            </div>
+          </div>
+          <div id="app-home-search-filtered-wrap" class="app-home-search-filtered-wrap" hidden>
+            <div class="app-home-search-suggest-head">
+              <span class="app-home-search-suggest-title" data-i18n="section.matchingMarkets">Matching markets</span>
+            </div>
+            <div id="app-home-search-filtered-list" class="app-home-search-suggest-list" role="list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      id="app-home-country-sheet"
+      class="app-home-country-sheet app-home-bottom-sheet"
+      hidden
+      aria-hidden="true"
+    >
+      <button
+        type="button"
+        class="app-home-country-sheet-backdrop app-home-bottom-sheet-backdrop"
+        id="app-home-country-backdrop"
+        tabindex="-1"
+        aria-label="Close country filter"
+       data-i18n-attr="aria-label:aria.closeCountryFilter"></button>
+      <div
+        class="app-home-country-sheet-panel app-home-bottom-sheet-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="app-home-country-sheet-title"
+      >
+        <div
+          class="app-home-country-sheet-handle app-home-bottom-sheet-handle"
+          id="app-home-country-sheet-handle"
+          role="presentation"
+        >
+          <span class="app-home-country-sheet-handle-bar app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
+        </div>
+        <div class="app-home-country-sheet-header app-home-bottom-sheet-header">
+          <h2 id="app-home-country-sheet-title" class="app-home-country-sheet-title app-home-bottom-sheet-title" data-i18n="table.country">Country</h2>
+          <button type="button" class="app-home-bottom-sheet-close" id="app-home-country-sheet-close" aria-label="Close country filter" data-i18n-attr="aria-label:aria.closeCountryFilter">×</button>
+        </div>
+        <div class="app-home-country-sheet-search app-home-region-search-sheet-field search-field" role="search">
+          <div class="app-home-search search">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="app-home-country-search"
+              class="app-home-search-input"
+              type="search"
+              placeholder="Search countries…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search countries by name"
+              aria-controls="app-home-country-menu"
+            / data-i18n-attr="aria-label:aria.searchCountriesByName,placeholder:aria.searchCountriesPlaceholder">
+          </div>
+        </div>
+        <div
+          id="app-home-country-menu"
+          class="app-home-country-sheet-list app-home-bottom-sheet-list"
+          role="listbox"
+          aria-multiselectable="true"
+          aria-labelledby="app-home-country-sheet-title"
+        ></div>
+      </div>
+    </div>
+    <div
+      id="app-home-fuel-sheet"
+      class="app-home-fuel-sheet app-home-bottom-sheet"
+      hidden
+      aria-hidden="true"
+    >
+      <button
+        type="button"
+        class="app-home-fuel-sheet-backdrop app-home-bottom-sheet-backdrop"
+        id="app-home-fuel-backdrop"
+        tabindex="-1"
+        aria-label="Close petrol type options"
+       data-i18n-attr="aria-label:aria.closePetrolType"></button>
+      <div
+        class="app-home-fuel-sheet-panel app-home-bottom-sheet-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="app-home-fuel-sheet-title"
+      >
+        <div class="app-home-fuel-sheet-handle app-home-bottom-sheet-handle" id="app-home-fuel-sheet-handle" role="presentation">
+          <span class="app-home-fuel-sheet-handle-bar app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
+        </div>
+        <div class="app-home-fuel-sheet-header app-home-bottom-sheet-header">
+          <h2 id="app-home-fuel-sheet-title" class="app-home-fuel-sheet-title app-home-bottom-sheet-title" data-i18n="fuel.petrolType">Petrol type</h2>
+          <p class="app-home-fuel-sheet-hint" data-i18n="fuel.multiSelectHint">Long-press a tab above for multi-select and octane bands.</p>
+        </div>
+        <div id="app-home-fuel-menu" class="app-home-fuel-sheet-list app-home-bottom-sheet-list" role="listbox" aria-labelledby="app-home-fuel-sheet-title">
+          <button type="button" role="option" class="app-home-fuel-option" data-fuel="all" data-i18n="fuel.all">All types</button>
+          <button type="button" role="option" class="app-home-fuel-option" data-fuel="entry" data-i18n="fuel.entryBand">Entry (87-92)</button>
+          <button type="button" role="option" class="app-home-fuel-option" data-fuel="mid" data-i18n="fuel.regularBand">Regular (93-95)</button>
+          <button type="button" role="option" class="app-home-fuel-option" data-fuel="premium" data-i18n="fuel.premiumBand">Premium (97+)</button>
+          <button type="button" role="option" class="app-home-fuel-option" data-fuel="diesel" data-i18n="fuel.diesel">Diesel</button>
+          <button type="button" role="option" class="app-home-fuel-option" data-fuel="premium_diesel" data-i18n="fuel.dieselPlus">Diesel+</button>
+        </div>
+      </div>
+    </div>
+    <div
+      id="app-home-period-sheet"
+      class="app-home-period-sheet app-home-bottom-sheet"
+      hidden
+      aria-hidden="true"
+    >
+      <button
+        type="button"
+        class="app-home-period-sheet-backdrop app-home-bottom-sheet-backdrop"
+        id="app-home-period-backdrop"
+        tabindex="-1"
+        aria-label="Close timeframe options"
+       data-i18n-attr="aria-label:aria.closeTimeframe"></button>
+      <div
+        class="app-home-period-sheet-panel app-home-bottom-sheet-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="app-home-period-sheet-title"
+      >
+        <div
+          class="app-home-period-sheet-handle app-home-bottom-sheet-handle"
+          id="app-home-period-sheet-handle"
+          role="presentation"
+        >
+          <span class="app-home-period-sheet-handle-bar app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
+        </div>
+        <h2 id="app-home-period-sheet-title" class="app-home-period-sheet-title app-home-bottom-sheet-title" data-i18n="table.timeframeRecency">Timeframe / Recency</h2>
+        <div
+          id="app-home-period-menu"
+          class="app-home-period-sheet-list app-home-bottom-sheet-list"
+          role="listbox"
+          aria-labelledby="app-home-period-sheet-title"
+        >
+          <button type="button" role="option" class="app-home-period-option" data-period="w">1W %</button>
+          <button type="button" role="option" class="app-home-period-option" data-period="m" aria-selected="true">1M %</button>
+          <button type="button" role="option" class="app-home-period-option" data-period="3m">3M %</button>
+          <button type="button" role="option" class="app-home-period-option" data-period="y">1Y %</button>
+          <button type="button" role="option" class="app-home-period-option" data-period="ytd" data-i18n="table.ytd">YTD %</button>
+          <button type="button" role="option" class="app-home-period-option" data-period="recency" data-i18n="table.recencyRecent">Recency (recent first)</button>
+          <button type="button" role="option" class="app-home-period-option" data-period="recency_desc" data-i18n="table.recencyOldest">Recency (oldest first)</button>
+        </div>
+      </div>
+    </div>
   <div id="app-nav-overlay" class="app-nav-overlay" hidden aria-hidden="true">
     <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss data-i18n-attr="aria-label:aria.closeMenu"></button>
     <div class="app-nav-overlay-panel" role="presentation">

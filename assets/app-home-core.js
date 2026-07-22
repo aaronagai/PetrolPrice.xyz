@@ -1664,14 +1664,21 @@ function homeSheetsSyncBodyScroll() {
       detailS &&
       !detailS.hidden &&
       !detailS.classList.contains('app-home-detail-sheet--peek');
+    const vehicleS = document.getElementById('app-vehicle-sheet');
     const anyOpen =
       (fuelS && !fuelS.hidden) ||
       (countryS && !countryS.hidden) ||
       (periodS && !periodS.hidden) ||
       (searchS && !searchS.hidden) ||
       (settingsS && !settingsS.hidden) ||
+      (vehicleS && !vehicleS.hidden) ||
       detailBlocksScroll;
     document.body.style.overflow = anyOpen ? 'hidden' : '';
+    /* Same signal drives the depth effect: the page behind a sheet scales back.
+       Done here rather than at each sheet because this already runs on every
+       open and close, so the two can never disagree. */
+    const home = document.getElementById('app-home');
+    if (home) home.classList.toggle('app-home--sheet-open', !!anyOpen);
   } catch (_) {}
 }
 
