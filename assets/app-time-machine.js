@@ -42,6 +42,25 @@
     return !!(bar && !bar.hidden);
   }
 
+  /**
+   * Mark the menu row as the page you are already on, the same way Dashboard and
+   * Compare do. Theirs is a fixed data-current in the markup because each is only
+   * ever current on its own document; this one is a mode of the dashboard, so it
+   * has to be toggled. The shared rule dims it to 0.55 and takes it out of both
+   * pointer and Tab reach.
+   */
+  function syncMenuCurrent(active) {
+    const item = el('app-nav-open-timemachine');
+    if (!item) return;
+    if (active) {
+      item.setAttribute('data-current', '1');
+      item.setAttribute('aria-disabled', 'true');
+    } else {
+      item.removeAttribute('data-current');
+      item.removeAttribute('aria-disabled');
+    }
+  }
+
   /** Repaint the dashboard table (and anything else keyed off the data version). */
   function repaint() {
     try {
@@ -75,6 +94,7 @@
 
     bar.hidden = false;
     home.classList.add('app-home--timemachine');
+    syncMenuCurrent(true);
 
     try {
       if (typeof window.__appCloseNavMenu === 'function') window.__appCloseNavMenu({ instant: true });
@@ -99,6 +119,7 @@
 
     bar.hidden = true;
     if (home) home.classList.remove('app-home--timemachine');
+    syncMenuCurrent(false);
     asOf = null;
     try {
       if (typeof window.homeSetAsOfMs === 'function') window.homeSetAsOfMs(null);
