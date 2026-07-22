@@ -182,11 +182,7 @@
   "garage.nVehicles": "{n} vehículos",
   "garage.fillEmpty": "Aún no hay cargas. Registra una para seguir el gasto.",
   "garage.fuelLog": "Registro de combustible",
-  "tm.date": "Fecha",
-  "tm.fuel": "Combustible",
-  "tm.market": "Mercado",
-  "tm.price": "Precio",
-  "tm.reading": "Lectura",
-  "tm.note": "Cada mercado se muestra en su propia moneda, así que los precios son exactos pero no comparables entre mercados. Las lecturas son irregulares: la fecha bajo cada precio es la real.",
-  "aria.backToDashboard": "Volver al panel"
+  "tm.date": "Mostrando precios del",
+  "tm.today": "Volver a hoy",
+  "tm.note": "Cada mercado en su propia moneda: exacto, pero no comparable entre mercados. Las lecturas son irregulares, así que un mercado puede no haber publicado ese día exacto."
 }

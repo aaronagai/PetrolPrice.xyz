@@ -167,11 +167,11 @@
   </script>
   <link rel="preload" href="/assets/config.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/utils.min.js?v=my-geo-1" as="script" />
-  <link rel="preload" href="/assets/app-home-core.min.js?v=timemachine-0722" as="script" />
+  <link rel="preload" href="/assets/app-home-core.min.js?v=timemachine-0723" as="script" />
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=timemachine-0722" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=timemachine-0723" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -618,8 +618,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=timemachine-0722" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=timemachine-0722" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=timemachine-0723" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=timemachine-0723" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -707,6 +707,21 @@
       </div>
     </header>
     <div class="app-home-scroll">
+      <!-- Time machine bar. Sits directly above the toolbar so the table below is
+           the dashboard's own, unchanged. Hidden unless /time-machine is open. -->
+      <div class="app-tm-bar" id="app-tm-bar" hidden>
+        <div class="app-tm-bar-row">
+          <label class="app-tm-bar-field">
+            <span class="app-tm-bar-label" data-i18n="tm.date">Showing prices as of</span>
+            <input type="date" id="app-tm-date" class="app-tm-bar-input" />
+          </label>
+          <button type="button" id="app-tm-today" class="app-tm-bar-today" data-i18n="tm.today">Back to today</button>
+        </div>
+        <p class="app-tm-bar-note" id="app-tm-note" data-i18n="tm.note">
+          Each market in its own currency — exact, but not comparable between markets.
+          Readings are irregular, so a market may not have published on this exact day.
+        </p>
+      </div>
       <section
         class="app-home-highlights-block"
         aria-labelledby="app-home-highlights-heading"
@@ -1397,52 +1412,6 @@
       </div>
     </div>
   </div>
-  <!-- Time machine: its own page (route /time-machine), reached from the nav menu. -->
-  <div id="app-time-machine" class="app-tm" hidden aria-hidden="true" role="region" aria-label="Time machine">
-    <header class="app-tm-top">
-      <div class="app-tm-top-row">
-        <button type="button" id="app-tm-close" class="app-topbar-icon-btn app-tm-back" aria-label="Back to dashboard" data-i18n-attr="aria-label:aria.backToDashboard">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12.5 4.5 7 10l5.5 5.5" />
-          </svg>
-        </button>
-        <h1 class="app-tm-title" data-i18n="nav.timeMachine">Time Machine</h1>
-      </div>
-      <div class="app-tm-controls">
-        <label class="app-tm-field">
-          <span class="app-tm-field-label" data-i18n="tm.date">Date</span>
-          <input type="date" id="app-tm-date" class="app-tm-input" />
-        </label>
-        <label class="app-tm-field">
-          <span class="app-tm-field-label" data-i18n="tm.fuel">Fuel</span>
-          <select id="app-tm-fuel" class="app-tm-input">
-            <option value="entry">Entry (87-92)</option>
-            <option value="mid" selected>Regular (93-95)</option>
-            <option value="premium">Premium (97+)</option>
-            <option value="diesel">Diesel</option>
-            <option value="premium_diesel">Diesel+</option>
-          </select>
-        </label>
-      </div>
-      <p class="app-tm-note" data-i18n="tm.note">
-        Each market is shown in its own currency, so prices here are exact but not comparable
-        between markets. Readings are irregular — the date under each price is the real one.
-      </p>
-      <p class="app-tm-status" id="app-tm-status" aria-live="polite"></p>
-    </header>
-    <div class="app-tm-table-outer">
-      <table class="app-tm-table">
-        <thead>
-          <tr>
-            <th class="app-tm-th" scope="col" data-i18n="tm.market">Market</th>
-            <th class="app-tm-th app-tm-th-price" scope="col" data-i18n="tm.price">Price</th>
-            <th class="app-tm-th" scope="col" data-i18n="tm.reading">Reading</th>
-          </tr>
-        </thead>
-        <tbody id="app-tm-tbody"></tbody>
-      </table>
-    </div>
-  </div>
   <div id="app-nav-overlay" class="app-nav-overlay" hidden aria-hidden="true">
     <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss data-i18n-attr="aria-label:aria.closeMenu"></button>
     <div class="app-nav-overlay-panel" role="presentation">
@@ -1739,12 +1708,12 @@
     })();
   </script>
   <script defer src="assets/config.min.js?v=ps-1"></script>
-  <script defer src="assets/i18n.min.js?v=timemachine-0722"></script>
+  <script defer src="assets/i18n.min.js?v=timemachine-0723"></script>
   <script defer src="assets/utils.min.js?v=my-geo-1"></script>
-  <script defer src="assets/app-home-core.min.js?v=timemachine-0722"></script>
+  <script defer src="assets/app-home-core.min.js?v=timemachine-0723"></script>
   <script defer src="assets/app-settings.min.js?v=account-2"></script>
-  <script defer src="assets/app-nav-menu.min.js?v=timemachine-0722"></script>
-  <script defer src="assets/app-time-machine.min.js?v=timemachine-0722"></script>
+  <script defer src="assets/app-nav-menu.min.js?v=timemachine-0723"></script>
+  <script defer src="assets/app-time-machine.min.js?v=timemachine-0723"></script>
   <!-- NumberFlow (barvian) — self-contained ESM; registers the <number-flow>
        custom element on import for the detail-sheet big price. -->
   <script type="module" src="assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>

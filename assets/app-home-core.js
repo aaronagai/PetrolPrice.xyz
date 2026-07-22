@@ -12427,7 +12427,11 @@ function homeFormatSpot(sym, value, decimals, countryId, unitOverride) {
   if (!Number.isFinite(x)) return '—';
 
   const storage = countryId != null ? homeSheetStorageCurrency(countryId) : sym;
-  const m = ppxDisplayMult(storage || sym);
+  /* Time machine: the only FX we hold is today's rate, so converting a price
+     from years ago would silently attribute the currency's drift to the fuel.
+     Fall through to the market's own currency instead — exact, if not
+     comparable across markets. */
+  const m = _homeAsOfMs != null ? null : ppxDisplayMult(storage || sym);
 
   /* No multiplier → show the market's own currency. This covers both 'local'
      AND a chosen currency with no FX rate: degrade to a real price rather than
@@ -12453,7 +12457,11 @@ function homeFormatSpot(sym, value, decimals, countryId, unitOverride) {
 function syncHomePriceColumnHeader(_countryFilterIds, _enriched) {
   const col = document.getElementById('app-home-th-price-col');
   const btn = document.getElementById('app-home-th-price');
-  const pref = ppxCurrencyPref();
+  /* Rewound views fall back to each market's own currency (see homeFormatSpot),
+     so the header has to stop advertising the chosen one — otherwise it reads
+     "Price (USD)" over a column of IRR and VES, the same lie this function was
+     written to remove. */
+  const pref = _homeAsOfMs != null ? 'local' : ppxCurrencyPref();
   const label =
     typeof window.ppxT === 'function' ? window.ppxT('table.price') : 'Price';
   if (col) {
@@ -12627,7 +12635,34 @@ function homeBoostGeoPriorityCachesIfNeeded() {
   return homeBoostGeoPriorityCaches(caches, { bundlePreloaded: !!_homeBundleWarmOk });
 }
 
+/**
+ * Time machine cutoff, in ms. When set, every consumer of a market's series sees
+ * only what had been published by then.
+ *
+ * Applied in one place — the single function every surface already goes through
+ * to get a series — so the table, the highlights and the detail sheet physically
+ * cannot disagree about what "now" means.
+ */
+let _homeAsOfMs = null;
+function homeSetAsOfMs(ms) {
+  _homeAsOfMs = Number.isFinite(ms) ? ms : null;
+}
+function homeGetAsOfMs() {
+  return _homeAsOfMs;
+}
+
 function homeFilterSeries(row, c) {
+  const series = homeFilterSeriesRaw(row, c);
+  if (_homeAsOfMs == null || !Array.isArray(series) || !series.length) return series;
+  const out = [];
+  for (let i = 0; i < series.length; i++) {
+    const ms = parseRowDateMs(series[i].date);
+    if (Number.isFinite(ms) && ms <= _homeAsOfMs) out.push(series[i]);
+  }
+  return out;
+}
+
+function homeFilterSeriesRaw(row, c) {
   const cid = +row.countryId;
   if (typeof COUNTRY_SHEET_TAB_BY_ID !== 'undefined' && COUNTRY_SHEET_TAB_BY_ID[cid]) {
     const dk = homeDynSheetCacheKey(cid);
@@ -12805,7 +12840,10 @@ function homeRowStats(seriesAsc, priceKey, sym, dec, countryId) {
 function homeFreshness(stOrMs, nowMs) {
   const ms = (stOrMs && typeof stOrMs === 'object') ? stOrMs.latestMs : stOrMs;
   if (!Number.isFinite(ms)) return { band: 'dead', days: null };
-  const now = Number.isFinite(nowMs) ? nowMs : Date.now();
+  /* Rewound: age is the gap between the reading and the date being asked about,
+     not the gap to today. Otherwise a 2019 view labels every row "2700d", which
+     says nothing about whether that market was current at the time. */
+  const now = Number.isFinite(nowMs) ? nowMs : (_homeAsOfMs != null ? _homeAsOfMs : Date.now());
   const days = Math.max(0, Math.floor((now - ms) / 86400000));
   if (days <= 7) return { band: 'fresh', days };
   if (days <= 14) return { band: 'warn', days };
