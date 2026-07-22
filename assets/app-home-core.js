@@ -10974,31 +10974,19 @@ function wireAppHomeScrollTopBtn() {
     return dash || doc;
   }
 
-  /* The button is fixed over the right-hand price column, so it can't simply
-     live on top of the table: it shows only while the user is scrolling *up*
-     (the gesture that means "take me back"), and stays out of the way while
-     they read down. It also ducks near the end of the page so it never sits on
-     the footer links. */
-  let lastY = null;
+  /* Once past the fold the button stays put for the rest of the scroll. It
+     used to appear only while scrolling *up*, and to duck out for the last
+     160px so it would not cover the footer links — between them it kept
+     disappearing at the moment someone deep in the table reached for it.
+     Measured at full scroll on a phone-width viewport, the button clears all
+     five footer links, so the duck was costing more than it bought. */
   let shown = false;
-  const DIR_THRESHOLD = 6; /* ignore sub-pixel/rubber-band jitter */
-  const FOOTER_GAP = 160;
 
   function sync() {
     const scroller = resolveScroller();
     const y = (scroller && scroller.scrollTop) || 0;
-    const max = scroller ? scroller.scrollHeight - scroller.clientHeight : 0;
-    const nearBottom = max > 0 && max - y < FOOTER_GAP;
-    const delta = lastY == null ? 0 : y - lastY;
 
-    if (y <= 120 || nearBottom) {
-      shown = false;
-    } else if (delta < -DIR_THRESHOLD) {
-      shown = true;
-    } else if (delta > DIR_THRESHOLD) {
-      shown = false;
-    }
-    if (lastY == null || Math.abs(delta) > DIR_THRESHOLD) lastY = y;
+    shown = y > 120;
 
     btn.classList.toggle('is-visible', shown);
     btn.hidden = !shown;
