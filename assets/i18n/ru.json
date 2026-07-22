@@ -1,14 +1,21 @@
 {
   "nav.home": "Главная",
   "nav.compare": "Сравнить цены",
+  "nav.dashboard": "Панель",
+  "nav.dashboardSub": "Обзор и тренды",
   "nav.compareMarkets": "Сравнить рынки",
+  "nav.compareSub": "Найдите самое дешёвое топливо",
+  "nav.garageSub": "Сколько стоит каждый бак",
+  "nav.fuelLogSub": "Учёт топлива и расходов",
+  "nav.account": "Аккаунт",
+  "nav.accountSub": "Синхронизация между устройствами",
+  "nav.settingsSub": "Валюта, единицы и вид",
   "nav.about": "О проекте",
+  "nav.aboutSub": "О нас и поддержка",
   "nav.faq": "Вопросы и ответы",
   "nav.careers": "Вакансии",
   "nav.investors": "Инвесторам",
   "nav.api": "API",
-  "nav.learnMore": "Подробнее о нас",
-  "nav.garageSub": "Сколько стоит полный бак",
   "section.highlights": "Главное",
   "section.pinned": "Закреплённые",
   "section.nearYou": "Рядом с вами",
@@ -171,6 +178,6 @@
   "garage.active": "Активна",
   "garage.empty": "Машин пока нет. Добавьте одну, чтобы видеть стоимость полного бака на каждом рынке.",
   "garage.nVehicles": "{n} машин",
-  "nav.fuelLogSub": "Заправки и расходы",
-  "garage.fillEmpty": "Пока нет заправок. Добавьте одну, чтобы следить за тратами."
+  "garage.fillEmpty": "Пока нет заправок. Добавьте одну, чтобы следить за тратами.",
+  "garage.fuelLog": "Журнал заправок"
 }

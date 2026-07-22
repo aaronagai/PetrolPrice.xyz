@@ -171,7 +171,7 @@
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=account-2" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=nav-copy-0722" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -618,8 +618,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=account-2" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=account-2" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=nav-copy-0722" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=nav-copy-0722" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -1388,31 +1388,31 @@
       <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu" data-i18n-attr="aria-label:aria.siteMenu">
         <a id="app-nav-dashboard-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/" data-current="1" aria-disabled="true">
           <span data-i18n="nav.dashboard">Dashboard</span>
-          <span class="app-nav-menu-item-sub" data-i18n="nav.youAreHere">You are here</span>
+          <span class="app-nav-menu-item-sub" data-i18n="nav.dashboardSub">Overview &amp; trends</span>
         </a>
         <a id="app-nav-compare-link" class="app-nav-menu-item" role="menuitem" href="/compare">
-          <span data-i18n="nav.compareMarkets">Compare markets</span>
-          <span class="app-nav-menu-item-sub" data-i18n="card.fillHereOrThere">Fill here or there?</span>
+          <span data-i18n="nav.compareMarkets">Compare Markets</span>
+          <span class="app-nav-menu-item-sub" data-i18n="nav.compareSub">Find the cheapest fuel</span>
         </a>
         <button type="button" id="app-nav-open-garage" class="app-nav-menu-item" role="menuitem">
           <span data-i18n="settings.myGarage">My Garage</span>
-          <span class="app-nav-menu-item-sub" data-i18n="nav.garageSub">What a tank costs you</span>
+          <span class="app-nav-menu-item-sub" data-i18n="nav.garageSub">Know what every tank costs</span>
         </button>
         <button type="button" id="app-nav-open-fuellog" class="app-nav-menu-item" role="menuitem">
-          <span data-i18n="garage.fuelLog">Fuel log</span>
-          <span class="app-nav-menu-item-sub" data-i18n="nav.fuelLogSub">Track fills &amp; spend</span>
-        </button>
-        <button type="button" id="app-nav-open-settings" class="app-nav-menu-item" role="menuitem">
-          <span data-i18n="settings.title">Settings</span>
-          <span class="app-nav-menu-item-sub" data-i18n="nav.settingsSub">Display &amp; currency</span>
+          <span data-i18n="garage.fuelLog">Fuel Log</span>
+          <span class="app-nav-menu-item-sub" data-i18n="nav.fuelLogSub">Track fuel &amp; spending</span>
         </button>
         <button type="button" id="app-nav-open-account" class="app-nav-menu-item" role="menuitem">
           <span data-i18n="nav.account">Account</span>
           <span class="app-nav-menu-item-sub" data-i18n="nav.accountSub">Sync across devices</span>
         </button>
+        <button type="button" id="app-nav-open-settings" class="app-nav-menu-item" role="menuitem">
+          <span data-i18n="settings.title">Settings</span>
+          <span class="app-nav-menu-item-sub" data-i18n="nav.settingsSub">Currency, units &amp; display</span>
+        </button>
         <a id="app-nav-home-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/">
           <span data-i18n="nav.about">About</span>
-          <span class="app-nav-menu-item-sub" data-i18n="nav.learnMore">Learn more about us</span>
+          <span class="app-nav-menu-item-sub" data-i18n="nav.aboutSub">About us &amp; support</span>
         </a>
       </div>
     </div>
@@ -1678,11 +1678,11 @@
     })();
   </script>
   <script defer src="assets/config.min.js?v=ps-1"></script>
-  <script defer src="assets/i18n.min.js?v=swipe-07160154"></script>
+  <script defer src="assets/i18n.min.js?v=nav-copy-0722"></script>
   <script defer src="assets/utils.min.js?v=my-geo-1"></script>
   <script defer src="assets/app-home-core.min.js?v=cadence-fuel-0716"></script>
   <script defer src="assets/app-settings.min.js?v=account-2"></script>
-  <script defer src="assets/app-nav-menu.min.js?v=account-2"></script>
+  <script defer src="assets/app-nav-menu.min.js?v=nav-copy-0722"></script>
   <!-- NumberFlow (barvian) — self-contained ESM; registers the <number-flow>
        custom element on import for the detail-sheet big price. -->
   <script type="module" src="assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>

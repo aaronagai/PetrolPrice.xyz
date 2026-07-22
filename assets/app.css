@@ -834,12 +834,17 @@
     .app-home-top.is-nav-open,
     .ppx-compare-top.is-nav-open{
       position: relative;
-      z-index: 117;
+      z-index: 147;
     }
+    /* Above the 130 sheet tier: the menu can be opened while a full-page view
+       (/settings, /garage, /fuel-log, /me) is up, and it has to paint over it
+       rather than behind. Stays under the 200+ bottom-sheet tier, which the
+       menu closes on open anyway. Order within the menu is overlay < panel <
+       top bar, so the trigger stays visible above the scrim. */
     .app-nav-overlay{
       position: fixed;
       inset: 0;
-      z-index: 110;
+      z-index: 140;
       pointer-events: none;
     }
     .app-nav-overlay:not([hidden]){
@@ -871,7 +876,7 @@
        trigger (origin-aware scale) instead of only sliding down. */
     .app-nav-overlay-panel{
       position: fixed;
-      z-index: 115;
+      z-index: 145;
       min-width: 212px;
       max-width: calc(100vw - 24px);
       opacity: 0;

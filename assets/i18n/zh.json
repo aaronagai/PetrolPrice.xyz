@@ -1,14 +1,21 @@
 {
   "nav.home": "首页",
   "nav.compare": "比较价格",
+  "nav.dashboard": "仪表板",
+  "nav.dashboardSub": "概览与趋势",
   "nav.compareMarkets": "比较市场",
+  "nav.compareSub": "找到最便宜的燃油",
+  "nav.garageSub": "了解每箱油的花费",
+  "nav.fuelLogSub": "记录加油与支出",
+  "nav.account": "账户",
+  "nav.accountSub": "跨设备同步",
+  "nav.settingsSub": "货币、单位与显示",
   "nav.about": "关于我们",
+  "nav.aboutSub": "简介与支持",
   "nav.faq": "常见问题",
   "nav.careers": "招聘",
   "nav.investors": "投资者",
   "nav.api": "API",
-  "nav.learnMore": "了解更多",
-  "nav.garageSub": "加满一箱要多少钱",
   "section.highlights": "精选",
   "section.pinned": "已固定",
   "section.nearYou": "附近",
@@ -171,6 +178,6 @@
   "garage.active": "使用中",
   "garage.empty": "还没有车辆。添加一辆，即可查看在各个市场加满一箱油的花费。",
   "garage.nVehicles": "{n} 辆车",
-  "nav.fuelLogSub": "记录加油与花费",
-  "garage.fillEmpty": "还没有加油记录。记一笔即可跟踪花费。"
+  "garage.fillEmpty": "还没有加油记录。记一笔即可跟踪花费。",
+  "garage.fuelLog": "加油记录"
 }

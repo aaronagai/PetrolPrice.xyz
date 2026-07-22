@@ -1,14 +1,21 @@
 {
   "nav.home": "Inicio",
   "nav.compare": "Comparar precios",
+  "nav.dashboard": "Panel",
+  "nav.dashboardSub": "Resumen y tendencias",
   "nav.compareMarkets": "Comparar mercados",
+  "nav.compareSub": "Encuentra el combustible más barato",
+  "nav.garageSub": "Cuánto cuesta cada depósito",
+  "nav.fuelLogSub": "Registra combustible y gastos",
+  "nav.account": "Cuenta",
+  "nav.accountSub": "Sincroniza entre dispositivos",
+  "nav.settingsSub": "Moneda, unidades y pantalla",
   "nav.about": "Acerca de",
+  "nav.aboutSub": "Quiénes somos y soporte",
   "nav.faq": "Preguntas frecuentes",
   "nav.careers": "Empleo",
   "nav.investors": "Inversores",
   "nav.api": "API",
-  "nav.learnMore": "Conoce más sobre nosotros",
-  "nav.garageSub": "Lo que te cuesta un depósito",
   "section.highlights": "Destacados",
   "section.pinned": "Fijados",
   "section.nearYou": "Cerca de ti",
@@ -171,6 +178,6 @@
   "garage.active": "Activo",
   "garage.empty": "Aún no hay vehículos. Añade uno para ver cuánto cuesta llenar el depósito en cada mercado.",
   "garage.nVehicles": "{n} vehículos",
-  "nav.fuelLogSub": "Registra cargas y gasto",
-  "garage.fillEmpty": "Aún no hay cargas. Registra una para seguir el gasto."
+  "garage.fillEmpty": "Aún no hay cargas. Registra una para seguir el gasto.",
+  "garage.fuelLog": "Registro de combustible"
 }

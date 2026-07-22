@@ -1,14 +1,21 @@
 {
   "nav.home": "الرئيسية",
   "nav.compare": "مقارنة الأسعار",
+  "nav.dashboard": "لوحة المعلومات",
+  "nav.dashboardSub": "نظرة عامة والاتجاهات",
   "nav.compareMarkets": "مقارنة الأسواق",
+  "nav.compareSub": "اعثر على أرخص وقود",
+  "nav.garageSub": "اعرف تكلفة كل خزان",
+  "nav.fuelLogSub": "تتبّع الوقود والإنفاق",
+  "nav.account": "الحساب",
+  "nav.accountSub": "المزامنة بين الأجهزة",
+  "nav.settingsSub": "العملة والوحدات والعرض",
   "nav.about": "من نحن",
+  "nav.aboutSub": "معلومات ودعم",
   "nav.faq": "الأسئلة الشائعة",
   "nav.careers": "الوظائف",
   "nav.investors": "المستثمرون",
   "nav.api": "واجهة البرمجة",
-  "nav.learnMore": "اعرف المزيد عنا",
-  "nav.garageSub": "كم يكلفك خزان الوقود",
   "section.highlights": "أبرز الأسعار",
   "section.pinned": "المثبتة",
   "section.nearYou": "بالقرب منك",
@@ -171,6 +178,6 @@
   "garage.active": "نشطة",
   "garage.empty": "لا توجد مركبات بعد. أضف واحدة لمعرفة تكلفة خزان كامل في كل سوق.",
   "garage.nVehicles": "{n} مركبات",
-  "nav.fuelLogSub": "تتبع التعبئة والإنفاق",
-  "garage.fillEmpty": "لا تعبئة بعد. سجّل واحدة لتتبع الإنفاق."
+  "garage.fillEmpty": "لا تعبئة بعد. سجّل واحدة لتتبع الإنفاق.",
+  "garage.fuelLog": "سجل الوقود"
 }

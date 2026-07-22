@@ -204,8 +204,13 @@ function initAppNavMenu() {
     if (state === 'open') return;
     if (state === 'closing') return;
 
+    /* The menu is an overlay panel, not a bottom sheet, so it sits above the
+       settings-family full-page views (/settings, /garage, /fuel-log, /me)
+       rather than dismissing them. Closing that sheet also rewrites the URL
+       back to the dashboard, so opening the menu from one of those views used
+       to navigate the user away instead of showing the menu. */
     if (typeof window.closeAllHomeBottomSheets === 'function') {
-      window.closeAllHomeBottomSheets();
+      window.closeAllHomeBottomSheets('app-settings-sheet');
     }
 
     positionPanel();

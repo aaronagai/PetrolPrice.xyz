@@ -179,7 +179,7 @@
   /* Bump whenever dictionary keys change: the JSONs are browser-cached for a
      day (vercel.json), so an unversioned URL leaks raw keys for up to 24h
      after a deploy that adds strings. */
-  var DICT_V = 'swipe-07160154';
+  var DICT_V = 'nav-copy-0722';
 
   function dictUrl(loc) {
     return '/assets/i18n/' + loc + '.json?v=' + DICT_V;
