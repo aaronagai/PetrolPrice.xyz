@@ -12,7 +12,11 @@ function initAppNavMenu() {
   const settingsBtn = document.getElementById('app-nav-open-settings');
   const garageBtn = document.getElementById('app-nav-open-garage');
   const fuelLogBtn = document.getElementById('app-nav-open-fuellog');
-  const accountBtn = document.getElementById('app-nav-open-account');
+  /* Account is a top-bar icon rather than a menu row; the id is kept as a
+     fallback so a surface that still lists it in the menu keeps working. */
+  const accountBtn =
+    document.getElementById('app-topbar-account') ||
+    document.getElementById('app-nav-open-account');
   const homeLink = document.getElementById('app-nav-home-link');
   const dashboardLink = document.getElementById('app-nav-dashboard-link');
   const compareLink = document.getElementById('app-nav-compare-link');

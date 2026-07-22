@@ -800,7 +800,12 @@
           0 8px 22px rgba(0, 0, 0, 0.42);
       
     }
-    .app-nav-menu-trigger{
+    /* The top bar wants bare glyphs, not the frosted pills used elsewhere.
+       Scoped to the actions group so Account matches the trigger it sits
+       beside — two icons on one row reading as different controls looks like
+       a mistake. */
+    .app-nav-menu-trigger,
+    .app-topbar-actions .app-topbar-icon-btn{
       border-radius: 0;
       border: none;
       background: transparent;
@@ -808,12 +813,14 @@
       -webkit-backdrop-filter: none;
       box-shadow: none;
     }
-    .app-home-top .app-nav-menu-trigger{
+    .app-home-top .app-nav-menu-trigger,
+    .app-home-top .app-topbar-actions .app-topbar-icon-btn{
       box-shadow: none;
     }
-    html[data-theme="dark"] .app-home-top .app-nav-menu-trigger {
+    html[data-theme="dark"] .app-home-top .app-nav-menu-trigger,
+    html[data-theme="dark"] .app-home-top .app-topbar-actions .app-topbar-icon-btn {
         box-shadow: none;
-      
+
     }
     .app-home-top-brand-row{
       display: flex;
@@ -826,10 +833,26 @@
       width: 100%;
       justify-content: space-between;
     }
+    /* Account sits immediately left of the menu trigger. Grouping the two lets
+       the pair travel to the end of the row together with a fixed gap. */
+    .app-topbar-actions{
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      margin-inline-start: auto;
+    }
     .app-nav-menu-anchor{
       position: relative;
       flex-shrink: 0;
       margin-inline-start: auto;
+    }
+    /* The anchor pushed itself to the end back when it was the row's last
+       child; the group does that now, so its auto margin would only shove the
+       two icons apart. */
+    .app-topbar-actions .app-nav-menu-anchor{
+      margin-inline-start: 0;
     }
     .app-home-top.is-nav-open,
     .ppx-compare-top.is-nav-open{

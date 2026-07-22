@@ -171,7 +171,7 @@
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=nav-copy-0722" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=account-icon-0722" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -618,8 +618,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=nav-copy-0722" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=nav-copy-0722" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=account-icon-0722" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=account-icon-0722" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -666,6 +666,19 @@
           <img src="assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" fetchpriority="high" />
           <span>petrolprice.xyz</span>
         </button>
+        <div class="app-topbar-actions">
+        <button
+          type="button"
+          id="app-topbar-account"
+          class="app-topbar-icon-btn"
+          aria-label="Account"
+          data-i18n-attr="aria-label:nav.account"
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="6.75" r="3" />
+            <path d="M4.5 16.25c0-2.9 2.46-5 5.5-5s5.5 2.1 5.5 5" />
+          </svg>
+        </button>
         <div class="app-nav-menu-anchor">
           <button
             type="button"
@@ -688,6 +701,7 @@
               </svg>
             </span>
           </button>
+        </div>
         </div>
       </div>
     </header>
@@ -1402,10 +1416,6 @@
           <span data-i18n="garage.fuelLog">Fuel Log</span>
           <span class="app-nav-menu-item-sub" data-i18n="nav.fuelLogSub">Track fuel &amp; spending</span>
         </button>
-        <button type="button" id="app-nav-open-account" class="app-nav-menu-item" role="menuitem">
-          <span data-i18n="nav.account">Account</span>
-          <span class="app-nav-menu-item-sub" data-i18n="nav.accountSub">Sync across devices</span>
-        </button>
         <button type="button" id="app-nav-open-settings" class="app-nav-menu-item" role="menuitem">
           <span data-i18n="settings.title">Settings</span>
           <span class="app-nav-menu-item-sub" data-i18n="nav.settingsSub">Currency, units &amp; display</span>
@@ -1682,7 +1692,7 @@
   <script defer src="assets/utils.min.js?v=my-geo-1"></script>
   <script defer src="assets/app-home-core.min.js?v=scrolltop-0722"></script>
   <script defer src="assets/app-settings.min.js?v=account-2"></script>
-  <script defer src="assets/app-nav-menu.min.js?v=nav-copy-0722"></script>
+  <script defer src="assets/app-nav-menu.min.js?v=account-icon-0722"></script>
   <!-- NumberFlow (barvian) — self-contained ESM; registers the <number-flow>
        custom element on import for the detail-sheet big price. -->
   <script type="module" src="assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>
