@@ -23,6 +23,16 @@ for (const key of ['ppx:cars', 'ppx:fills', 'ppx:tank', 'app_home_country', 'app
 assert.equal(isSyncedKey('sb-qaqpfltcohryfprcqhyq-auth-token'), false);
 assert.equal(isSyncedKey('ppx:sync:version'), false);
 assert.equal(isSyncedKey('unrelated_key'), false);
+
+// Device-scoped flags match a synced prefix but describe the device, not the
+// person. Syncing the install-prompt dismissal would suppress that prompt on a
+// device that never showed it. Caught live on staging, not by reading the code.
+assert.equal(isSyncedKey('ppx:a2hs-ios-dismissed'), false);
+assert.equal(isSyncedKey('ppx:a2hs-android-dismissed'), false);
+assert.equal(isSyncedKey('ppx:install-banner-seen'), false);
+// …but a real preference sharing the prefix still travels.
+assert.equal(isSyncedKey('ppx:currency'), true);
+assert.equal(isSyncedKey('ppx:carByCountry'), true);
 assert.equal(isSyncedKey(''), false);
 assert.equal(isSyncedKey(null), false);
 

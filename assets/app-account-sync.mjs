@@ -40,9 +40,20 @@ export const SYNCED_PREFIXES = ['ppx:', 'app_home_', 'app_highlight_usd', 'termi
  */
 const NEVER_SYNC = /^sb-|auth-token|^ppx-auth|^ppx:sync/;
 
+/**
+ * Keys that match a synced prefix but describe *this device*, not the person.
+ *
+ * `ppx:a2hs-ios-dismissed` records that the "Add to Home Screen" prompt was
+ * dismissed here. Syncing it means dismissing the prompt on a phone also
+ * suppresses it on a laptop that never offered it — a preference silently set
+ * on a device the user was not using. Anything of that shape belongs here.
+ */
+const DEVICE_LOCAL = /a2hs|dismissed$|-seen$|^ppx:pwa|^ppx:install/;
+
 export function isSyncedKey(key) {
   if (typeof key !== 'string' || !key) return false;
   if (NEVER_SYNC.test(key)) return false;
+  if (DEVICE_LOCAL.test(key)) return false;
   return SYNCED_PREFIXES.some((p) => key.startsWith(p));
 }
 
