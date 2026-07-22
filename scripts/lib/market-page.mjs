@@ -173,6 +173,24 @@ ${extraLd.map((o) => `  <script type="application/ld+json">\n${jsonLd(o)}\n  </s
           document.head.appendChild(s);
         });
     }, { once: true });
+    /* Same host mapping as assets/landing.js: point "Open app" at the app host
+       that matches the one being read, so staging stays on staging instead of
+       sending readers to production. Unknown hosts (Vercel preview URLs) have
+       no app.<host> counterpart and keep the hardcoded production href. */
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        var h = location.hostname;
+        var port = location.port ? ':' + location.port : '';
+        var base = null;
+        if (h.indexOf('app.') === 0) base = '';
+        else if (h === 'localhost' || h === '127.0.0.1') base = location.protocol + '//app.localhost' + port;
+        else if (/(^|\\.)petrolprice\\.xyz$/.test(h)) base = location.protocol + '//app.' + h.replace(/^www\\./, '') + port;
+        if (base === null) return;
+        document.querySelectorAll('[data-app-path]').forEach(function (el) {
+          el.href = base + (el.getAttribute('data-app-path') || '/');
+        });
+      } catch (_) {}
+    });
   </script>
 </head>`;
 }
@@ -189,7 +207,7 @@ function siteHeader(contextLabel) {
         <span class="header-context-sep" aria-hidden="true">|</span>
         <span class="header-context-label" aria-current="page">${esc(contextLabel)}</span>
       </div>
-      <a class="mk-header-cta" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
+      <a class="mk-header-cta" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
     </div>
   </header>`;
 }

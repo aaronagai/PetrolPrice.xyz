@@ -412,8 +412,16 @@
       var h = window.location.hostname;
       var port = window.location.port ? ':' + window.location.port : '';
       var base = null;
-      if (h === 'app.petrolprice.xyz' || h === 'app.localhost') base = '';
+      /* Already on an app host (prod, staging, local) — keep links same-origin. */
+      if (h.indexOf('app.') === 0) base = '';
       else if (h === 'localhost' || h === '127.0.0.1') base = window.location.protocol + '//app.localhost' + port;
+      /* Every petrolprice.xyz marketing host has a matching app.<host>, so
+         staging sends you to app.staging instead of jumping to production.
+         Unknown hosts (Vercel preview URLs) have no app counterpart and keep
+         the hardcoded production href. */
+      else if (/(^|\.)petrolprice\.xyz$/.test(h)) {
+        base = window.location.protocol + '//app.' + h.replace(/^www\./, '') + port;
+      }
       if (base === null) return;
       document.querySelectorAll('[data-app-path]').forEach(function (el) {
         el.href = base + (el.getAttribute('data-app-path') || '/');
