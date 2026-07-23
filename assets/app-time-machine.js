@@ -1,13 +1,11 @@
 /**
  * Time machine — the dashboard table, as it stood on a chosen past date.
  *
- * Still NOT its own table in code: it reuses the dashboard's markup, data,
- * sorting and filters, with the Highlights block hidden and a date bar above the
- * toolbar. Anything the dashboard learns to do it inherits for free. What it does
- * NOT share is the *look* — a user-approved (2026-07-23) card skin lives entirely
- * in CSS under `.app-home--timemachine` (hero title, card toolbar, rounded row
- * cards with a chevron, rank + %-change columns and freshness meta hidden). The
- * behaviour stays the dashboard's; only the paint diverges.
+ * Deliberately NOT its own table. It is the dashboard in a different mode: the
+ * same rows, columns, flags, sorting and filters, with the Highlights block
+ * hidden and a date bar above the toolbar. Anything the dashboard learns to do
+ * (new column, new filter) this inherits for free, and the two can never drift
+ * into looking like different products.
  *
  * The rewind itself lives in app-home-core: homeSetAsOfMs() trims every market's
  * series at the chosen date inside homeFilterSeries, which is the one function

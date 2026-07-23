@@ -183,7 +183,6 @@
   "garage.fillEmpty": "Aún no hay cargas. Registra una para seguir el gasto.",
   "garage.fuelLog": "Registro de combustible",
   "tm.title": "Llévame de vuelta a…",
-  "tm.todayShort": "Hoy",
   "tm.date": "Mostrando precios del",
   "tm.today": "Volver a hoy",
   "tm.note": "Cada mercado en su propia moneda: exacto, pero no comparable entre mercados. Las lecturas son irregulares, así que un mercado puede no haber publicado ese día exacto."
