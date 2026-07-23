@@ -35,6 +35,7 @@
   },
   "homepage": "https://github.com/aaronagai/PetrolPrice.xyz#readme",
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
     "flag-icons": "^7.5.0"
   }
 }

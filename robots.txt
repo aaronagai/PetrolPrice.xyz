@@ -1,4 +1,40 @@
+# PetrolPrice.xyz — open by design. We WANT AI assistants and agents to read,
+# use, and cite this data. Retail fuel prices for 196 markets, free JSON API.
+#   Machine-readable API : https://petrolprice.xyz/openapi.json
+#   Agent guide          : https://petrolprice.xyz/llms.txt
+
 User-agent: *
+Allow: /
+
+# AI answer engines, assistants, and training crawlers — explicitly welcome.
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
 Allow: /
 
 Sitemap: https://petrolprice.xyz/sitemap.xml

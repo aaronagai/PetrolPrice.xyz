@@ -1,0 +1,196 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PetrolPrice.xyz API",
+    "version": "1.0.0",
+    "summary": "Retail petrol and diesel prices for 196 markets worldwide.",
+    "description": "Current pump prices (petrol/diesel) for 196 markets, each reported in the market's own currency, normalized to price per litre. Also serves daily Brent crude with FX, the supported-country registry, and IP geolocation.\n\nData is refreshed daily from official and public sources. Reads are free and CDN-cached; a request key is only required for elevated rate limits (see https://petrolprice.xyz/api). First-party and reasonable anonymous use is served without a key.\n\nUnits: every price in `prices` is **per litre**, in the currency named by `currency` (ISO 4217). Freshness: each record carries `updated_at` (YYYY-MM-DD) — readings are irregular, so some markets update less often than others; do not present a stale `updated_at` as today's price.",
+    "termsOfService": "https://petrolprice.xyz/terms",
+    "contact": { "name": "PetrolPrice.xyz", "url": "https://petrolprice.xyz/api", "email": "hello@petrolprice.xyz" },
+    "license": { "name": "Proprietary — see terms", "url": "https://petrolprice.xyz/terms" }
+  },
+  "servers": [
+    { "url": "https://petrolprice.xyz", "description": "Production" }
+  ],
+  "externalDocs": { "description": "API docs, pricing, and data sourcing", "url": "https://petrolprice.xyz/api" },
+  "paths": {
+    "/api/v1/prices": {
+      "get": {
+        "operationId": "getFuelPrices",
+        "summary": "Current petrol and diesel prices",
+        "description": "Returns the latest snapshot for every supported market, or for a single market when `country` is supplied. Prices are per litre in each market's own currency.",
+        "parameters": [
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "ISO 3166-1 alpha-2 country code (case-insensitive), e.g. `GB`, `US`, `MY`. Omit to get every market.",
+            "schema": { "type": "string", "pattern": "^[A-Za-z]{2}$", "example": "GB" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Price snapshot.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PricesResponse" } } }
+          },
+          "404": {
+            "description": "Unknown country code.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          },
+          "401": {
+            "description": "Missing or invalid key (only when key enforcement is enabled).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          },
+          "429": {
+            "description": "Rate limit exceeded for the supplied key.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/brent": {
+      "get": {
+        "operationId": "getBrentCrude",
+        "summary": "Daily Brent crude price and FX",
+        "description": "Daily Brent crude (USD per barrel) for roughly the last three years, plus recent USD-to-local FX rates (last ~120 days) for the currencies the price-forecast model uses.",
+        "responses": {
+          "200": {
+            "description": "Brent series and FX rates.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BrentResponse" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/countries": {
+      "get": {
+        "operationId": "listCountries",
+        "summary": "Supported market registry",
+        "description": "Every market the prices endpoint can serve, with its display name, ISO 3166-1 alpha-2 code, and the ISO 4217 currency its prices are reported in. Static — no upstream calls.",
+        "responses": {
+          "200": {
+            "description": "Country registry.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CountriesResponse" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/geo": {
+      "get": {
+        "operationId": "geolocateClient",
+        "summary": "Country for the requesting IP",
+        "description": "Best-effort ISO 3166-1 alpha-2 country for the caller's IP (from edge geo headers). Per-request and not cacheable; intended for a client to auto-select its market, not for bulk use.",
+        "responses": {
+          "200": {
+            "description": "Resolved location.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GeoResponse" } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Request key in the form `pp_live_…`. Optional today (anonymous and first-party use is served); required only for elevated rate limits. Get one at https://petrolprice.xyz/api."
+      },
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Alternative to X-API-Key: send the same `pp_live_…` key as `Authorization: Bearer pp_live_…`."
+      }
+    },
+    "schemas": {
+      "CountryPrice": {
+        "type": "object",
+        "required": ["country", "country_code", "currency"],
+        "properties": {
+          "country": { "type": "string", "description": "Display name.", "example": "United Kingdom" },
+          "country_code": { "type": "string", "description": "ISO 3166-1 alpha-2.", "example": "GB" },
+          "currency": { "type": "string", "description": "ISO 4217 currency of the prices.", "example": "GBP" },
+          "prices": {
+            "type": "object",
+            "description": "Fuel-grade code → price per litre, in `currency`. Grades present vary by market. Known codes: `RON95` (regular unleaded, ~95 octane), `RON97` (premium unleaded, ~97 octane), `diesel` (standard diesel), `diesel_plus` (premium diesel), `diesel_budi` (subsidized diesel, Malaysia).",
+            "additionalProperties": { "type": "number" },
+            "example": { "RON95": 1.5229, "RON97": 1.6771, "diesel": 1.6708 }
+          },
+          "updated_at": { "type": "string", "format": "date", "description": "Date the reported prices were published (YYYY-MM-DD).", "example": "2026-07-20" },
+          "error": { "type": "string", "description": "Present only when this market's upstream was unavailable; `prices`/`updated_at` may be absent.", "example": "upstream unavailable" }
+        }
+      },
+      "PricesResponse": {
+        "type": "object",
+        "required": ["updated_at", "data"],
+        "properties": {
+          "updated_at": { "type": "string", "format": "date", "description": "Most recent `updated_at` across the returned markets.", "example": "2026-07-20" },
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/CountryPrice" } }
+        }
+      },
+      "CountryRef": {
+        "type": "object",
+        "required": ["country", "country_code", "currency"],
+        "properties": {
+          "country": { "type": "string", "example": "Malaysia" },
+          "country_code": { "type": "string", "example": "MY" },
+          "currency": { "type": "string", "example": "MYR" }
+        }
+      },
+      "CountriesResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/CountryRef" } }
+        }
+      },
+      "BrentResponse": {
+        "type": "object",
+        "required": ["updated_at", "source", "series", "fx"],
+        "properties": {
+          "updated_at": { "type": "string", "format": "date", "example": "2026-07-20" },
+          "source": { "type": "string", "example": "FRED DCOILBRENTEU + ECB/Frankfurter" },
+          "stale": { "type": "boolean", "description": "True when the Brent series is served from a build-time snapshot fallback." },
+          "fx_stale": { "type": "boolean", "description": "True when the FX rates are served from a snapshot fallback." },
+          "series": {
+            "type": "array",
+            "description": "Daily Brent, each entry `[ISO date, USD per barrel]`.",
+            "items": { "type": "array", "prefixItems": [ { "type": "string", "format": "date" }, { "type": "number" } ] },
+            "example": [["2023-07-25", 83.46], ["2023-07-26", 82.98]]
+          },
+          "fx": {
+            "type": "object",
+            "description": "Currency code → array of `[ISO date, USD→local rate]` for the last ~120 days.",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "array", "prefixItems": [ { "type": "string", "format": "date" }, { "type": "number" } ] }
+            }
+          }
+        }
+      },
+      "GeoResponse": {
+        "type": "object",
+        "properties": {
+          "country_code": { "type": ["string", "null"], "description": "ISO 3166-1 alpha-2, or null when it can't be resolved.", "example": "MY" },
+          "latitude": { "type": "number", "example": 2.5 },
+          "longitude": { "type": "number", "example": 112.5 },
+          "my_region": { "type": "string", "enum": ["Semenanjung", "SabahSarawak"], "description": "Malaysia sub-region, only when the client is in Malaysia." }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": { "type": "string", "description": "Machine-readable code.", "example": "country not found" },
+          "message": { "type": "string", "description": "Human-readable explanation.", "example": "Send your key as X-API-Key. Get one at https://petrolprice.xyz/api" },
+          "docs": { "type": "string", "example": "https://petrolprice.xyz/api" }
+        }
+      }
+    }
+  },
+  "security": [
+    {},
+    { "ApiKeyHeader": [] },
+    { "BearerAuth": [] }
+  ]
+}
