@@ -7912,6 +7912,22 @@ function wireAppHomeFuelSelect() {
     homePositionFuelTabIndicator(tabScroll);
   });
 
+  /* The first placement above may run before the async app.min.css applies, when the
+     strip isn't laid out yet and homePositionFuelTabIndicator declines to place. Keep
+     snapping each frame until it succeeds (offsetParent is finally the strip), then
+     stop. window.load + fonts.ready cover the belt-and-suspenders slow-network case. */
+  (function snapInkBarWhenReady(tries) {
+    homePositionFuelTabIndicator(tabScroll);
+    const ind = tabScroll.querySelector('.app-home-fuel-tabs-indicator');
+    if ((!ind || !ind.dataset.ppxPlaced) && tries > 0) {
+      requestAnimationFrame(function () { snapInkBarWhenReady(tries - 1); });
+    }
+  })(180);
+  if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+    document.fonts.ready.then(function () { homePositionFuelTabIndicator(tabScroll); });
+  }
+  window.addEventListener('load', function () { homePositionFuelTabIndicator(tabScroll); });
+
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && !sheet.hidden) {
       closeMenu();
@@ -12327,11 +12343,17 @@ function homeDecorateFuelFilterOptions(menu) {
 function homeSyncFuelTabsOverflow(scrollEl) {
   if (!scrollEl) return;
   const max = scrollEl.scrollWidth - scrollEl.clientWidth;
+  /* scroll-snap-align:start rests the first/last tab against the strip's 2px inline
+     padding, so a strip parked at its start still reports scrollLeft ~2px. Tolerate a
+     bit more than that padding before flagging an edge — otherwise is-overflow-start
+     paints a left fade while "All" is fully in view (a blur that looked stuck at rest,
+     only meant to appear once you actually scroll). */
+  const EDGE_TOL = 6;
   /* RTL scrollLeft is negative in the standards model; the distance from each
      edge is what matters, not the sign. */
   const left = Math.abs(scrollEl.scrollLeft);
-  scrollEl.classList.toggle('is-overflow-start', max > 1 && left > 1);
-  scrollEl.classList.toggle('is-overflow-end', max > 1 && left < max - 1);
+  scrollEl.classList.toggle('is-overflow-start', max > EDGE_TOL && left > EDGE_TOL);
+  scrollEl.classList.toggle('is-overflow-end', max > EDGE_TOL && left < max - EDGE_TOL);
 }
 
 function homePositionFuelTabIndicator(scrollEl, animate) {
@@ -12340,6 +12362,17 @@ function homePositionFuelTabIndicator(scrollEl, animate) {
   if (!indicator) return;
   const active = scrollEl.querySelector('.app-home-fuel-tab[aria-selected="true"]');
   if (!active) {
+    indicator.hidden = true;
+    delete indicator.dataset.ppxPlaced;
+    return;
+  }
+  /* app.min.css loads async (ships media="print", swapped to "all" onload), so the
+     deferred boot script can measure a tab before those styles apply. Until then the
+     strip isn't position:relative, so the tab's offsetParent is the shell and its
+     offsetLeft/offsetWidth are ~40px off — which would freeze the ink bar between two
+     tabs. Refuse to place (and don't mark it placed) until the layout is valid; the
+     caller re-snaps once the stylesheet lands. */
+  if (active.offsetParent !== scrollEl || !active.offsetWidth) {
     indicator.hidden = true;
     delete indicator.dataset.ppxPlaced;
     return;
