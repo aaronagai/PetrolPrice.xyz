@@ -182,6 +182,7 @@
   "garage.nVehicles": "{n} véhicules",
   "garage.fillEmpty": "Aucun plein pour l’instant. Enregistrez-en un pour suivre vos dépenses.",
   "garage.fuelLog": "Journal de carburant",
+  "tm.title": "Ramenez-moi au…",
   "tm.date": "Prix affichés au",
   "tm.today": "Revenir à aujourd'hui",
   "tm.note": "Chaque marché dans sa propre monnaie : exact, mais non comparable entre marchés. Les relevés sont irréguliers, un marché peut ne rien avoir publié ce jour précis."

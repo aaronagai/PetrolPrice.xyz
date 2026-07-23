@@ -200,6 +200,7 @@
   "garage.empty": "No vehicles yet. Add one to see what a full tank costs in every market.",
   "garage.nVehicles": "{n} vehicles",
   "settings.cancel": "Cancel",
+  "tm.title": "Take me back to…",
   "tm.date": "Showing prices as of",
   "tm.today": "Back to today",
   "tm.note": "Each market in its own currency — exact, but not comparable between markets. Readings are irregular, so a market may not have published on this exact day."
