@@ -921,6 +921,10 @@
        date. */
     .app-home--timemachine .app-home-highlights-block,
     .app-home--timemachine .app-home-near-table-section{ display: none; }
+    /* No freshness meta ("today", "7d") while rewound: it is measured from the
+       chosen date, so every row reads "today" and says nothing. The date bar
+       above already states which day we are looking at. */
+    .app-home--timemachine .ppx-freshness{ display: none; }
     .app-home-top-brand-row{
       display: flex;
       flex-direction: row;
