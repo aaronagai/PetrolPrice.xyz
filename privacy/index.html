@@ -68,7 +68,7 @@
 
   <main class="careers-main">
     <h1 class="careers-title">Privacy Policy</h1>
-    <p class="careers-page-lede">Last updated: 4 May 2026</p>
+    <p class="careers-page-lede">Last updated: 24 July 2026</p>
 
     <div class="careers-intro">
       <p>Your privacy matters to us. This Privacy Policy explains what information PetrolPrice.xyz (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;) collects when you visit our website, how we use it, and your rights under the Personal Data Protection Act 2010 (Malaysia) and the Personal Data Protection Act 2012 (Singapore) (together, &quot;PDPA&quot;).</p>
@@ -188,14 +188,26 @@
 
     <hr class="careers-rule" aria-hidden="true" />
 
-    <h2 class="careers-section-title">11. Changes to This Policy</h2>
+    <h2 class="careers-section-title">11. API &amp; AI Assistant Access (MCP)</h2>
+    <div class="careers-intro">
+      <p>PetrolPrice.xyz offers a public JSON API (<code>/api/v1/…</code>) and a Model Context Protocol (MCP) server (<code>/api/mcp</code>) that let software and AI assistants — such as ChatGPT or Claude — look up published fuel-price data. These interfaces are strictly <strong>read-only</strong>: they return fuel prices and never create, change, or delete anything, and you do not need to sign in or provide personal data to use them.</p>
+      <p><strong>What these tools collect from you:</strong> nothing beyond the query itself. A request contains only a market or country name and, optionally, an API key. The tools do <strong>not</strong> request your conversation history, contacts, precise location, or any restricted data — we never ask for payment-card numbers, health information, government identifiers, or account credentials through them.</p>
+      <p><strong>Operational data:</strong> as with any web request, your call reaches our hosting and content-delivery provider (Vercel) and may be recorded transiently in standard server logs (IP address, user-agent, timestamp) for security, abuse prevention, and rate-limiting. If you supply an API key, requests are counted against that key for usage metering and billing. We do not build user profiles or use this data for advertising.</p>
+      <p><strong>Recipients:</strong> request handling involves our hosting/CDN provider. If you reach our API through a third-party assistant (for example, ChatGPT), that assistant is operated by another company under its own privacy policy; we receive only the query it forwards to us, not your wider conversation.</p>
+      <p><strong>Retention:</strong> operational logs follow the retention described in Section 6. API-key usage counts are kept as long as needed for metering, billing, and abuse prevention.</p>
+      <p>The fuel-price data returned by these interfaces is aggregated from public and official sources and contains no personal data.</p>
+    </div>
+
+    <hr class="careers-rule" aria-hidden="true" />
+
+    <h2 class="careers-section-title">12. Changes to This Policy</h2>
     <div class="careers-intro">
       <p>We may update this Privacy Policy from time to time. The &quot;Last updated&quot; date at the top of this page will reflect any changes. Continued use of the site after changes are posted constitutes your acceptance of the updated policy.</p>
     </div>
 
     <hr class="careers-rule" aria-hidden="true" />
 
-    <h2 class="careers-section-title">12. Contact Us</h2>
+    <h2 class="careers-section-title">13. Contact Us</h2>
     <div class="careers-intro">
       <p>For any privacy-related questions or to exercise your rights, please contact us at: <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a></p>
     </div>
