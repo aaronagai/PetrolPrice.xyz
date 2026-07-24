@@ -113,7 +113,7 @@ const keyedReq = (key) =>
 
 // Mixed-case email lands in a lowercased index — a Supabase Google email and
 // a Stripe checkout email meet regardless of how either was typed.
-const first = await mintKey({ email: 'Buyer@Example.com', tier: 'developer', stripeSubscriptionId: 'sub_9' });
+const first = await mintKey({ email: 'Buyer@Example.com', tier: 'pro', stripeSubscriptionId: 'sub_9' });
 await linkSubscription('sub_9', first.hash);
 assert.deepEqual(await kvSMembers(emailIndexKey('buyer@example.com')), [first.hash]);
 assert.deepEqual(await kvSMembers(emailIndexKey('BUYER@EXAMPLE.COM')), [first.hash]);
@@ -121,7 +121,7 @@ assert.deepEqual(await kvSMembers(emailIndexKey('BUYER@EXAMPLE.COM')), [first.ha
 // Burn two requests so rotation has usage to preserve.
 assert.equal((await authenticateRequest(keyedReq(first.key))).mode, 'keyed');
 const secondCall = await authenticateRequest(keyedReq(first.key));
-assert.equal(secondCall.headers['X-RateLimit-Remaining'], String(50000 - 2));
+assert.equal(secondCall.headers['X-RateLimit-Remaining'], String(200000 -2));
 
 // Rotate = mint with the same customerId, relink the subscription, revoke old.
 const rotated = await mintKey({
@@ -141,7 +141,7 @@ assert.equal(oldAuth.response.status, 401);
 
 const newAuth = await authenticateRequest(keyedReq(rotated.key));
 assert.equal(newAuth.response, undefined, 'replacement key must authenticate');
-assert.equal(newAuth.headers['X-RateLimit-Remaining'], String(50000 - 3), 'usage must survive rotation');
+assert.equal(newAuth.headers['X-RateLimit-Remaining'], String(200000 -3), 'usage must survive rotation');
 
 // The subscription now points at the replacement, and the email index holds
 // exactly the live key.

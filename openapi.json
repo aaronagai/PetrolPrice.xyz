@@ -48,6 +48,24 @@
         }
       }
     },
+    "/api/v1/history": {
+      "get": {
+        "operationId": "getFuelPriceHistory",
+        "summary": "Historical fuel price series",
+        "description": "Time series of retail petrol/diesel prices for one market, per grade, per litre in the market's own currency. Depth is gated by your plan: Free/anonymous get none, Pro 3 years, Max 5 years, Enterprise the full archive. A paid key (Pro or above) is required for any history.",
+        "parameters": [
+          { "name": "country", "in": "query", "required": true, "description": "ISO 3166-1 alpha-2 code, e.g. GB.", "schema": { "type": "string", "pattern": "^[A-Za-z]{2}$", "example": "GB" } },
+          { "name": "grade", "in": "query", "required": false, "description": "One grade code (e.g. RON95). Omit for every grade the market has.", "schema": { "type": "string", "example": "RON95" } },
+          { "name": "from", "in": "query", "required": false, "description": "Start date (YYYY-MM-DD). Clamped to your plan's depth if earlier.", "schema": { "type": "string", "format": "date" } },
+          { "name": "to", "in": "query", "required": false, "description": "End date (YYYY-MM-DD). Defaults to today.", "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": {
+          "200": { "description": "Series (may be empty with a `notice` when your plan grants no history).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HistoryResponse" } } } },
+          "400": { "description": "Missing country or unknown grade.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "404": { "description": "Unknown country code.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
     "/api/v1/brent": {
       "get": {
         "operationId": "getBrentCrude",
@@ -142,6 +160,28 @@
         "required": ["data"],
         "properties": {
           "data": { "type": "array", "items": { "$ref": "#/components/schemas/CountryRef" } }
+        }
+      },
+      "HistoryResponse": {
+        "type": "object",
+        "required": ["country", "country_code", "currency", "series"],
+        "properties": {
+          "country": { "type": "string", "example": "United Kingdom" },
+          "country_code": { "type": "string", "example": "GB" },
+          "currency": { "type": "string", "example": "GBP" },
+          "history_days_granted": { "type": ["integer", "null"], "description": "History depth (days) your plan allowed; null = full archive.", "example": 1095 },
+          "from": { "type": ["string", "null"], "format": "date", "description": "First date returned." },
+          "to": { "type": ["string", "null"], "format": "date", "description": "Last date returned." },
+          "notice": { "type": "string", "description": "Present when the series is empty because your plan grants no history, or history is unavailable for the market." },
+          "series": {
+            "type": "object",
+            "description": "Grade code → ascending array of [ISO date, price per litre in `currency`].",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "array", "prefixItems": [ { "type": "string", "format": "date" }, { "type": "number" } ] }
+            },
+            "example": { "RON95": [["2024-01-05", 1.44], ["2024-01-12", 1.46]] }
+          }
         }
       },
       "BrentResponse": {

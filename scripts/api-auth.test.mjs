@@ -144,17 +144,16 @@ assert.equal(
 /* ---------- tier table matches the pricing spec ---------- */
 
 // Guards against the table drifting from PetrolPrice-API-Pricing-Spec.md v1.0.
-assert.deepEqual(Object.keys(TIERS), ['free', 'developer', 'startup', 'business', 'enterprise']);
+assert.deepEqual(Object.keys(TIERS), ['free', 'pro', 'max', 'enterprise']);
 assert.equal(TIERS.free.monthlyRequests, 1_000);
-assert.equal(TIERS.developer.monthlyRequests, 50_000);
-assert.equal(TIERS.startup.monthlyRequests, 200_000);
-assert.equal(TIERS.business.monthlyRequests, 500_000);
+assert.equal(TIERS.pro.monthlyRequests, 200_000);
+assert.equal(TIERS.max.monthlyRequests, 500_000);
 assert.equal(TIERS.enterprise.monthlyRequests, Number.POSITIVE_INFINITY);
 
 // History depth is the primary paywall lever — drift here is a revenue bug.
-assert.equal(TIERS.developer.historyDays, 365);
-assert.equal(TIERS.startup.historyDays, 730);
-assert.equal(TIERS.business.historyDays, 1_825);
+assert.equal(TIERS.free.historyDays, 0);
+assert.equal(TIERS.pro.historyDays, 1_095);
+assert.equal(TIERS.max.historyDays, 1_825);
 
 /* ---------- end-to-end decisions, enforcement off and on ---------- */
 
@@ -260,7 +259,7 @@ const withStubbedKv = async (reply, fn) => {
   }
 };
 
-const ACCOUNT = { customerId: 'cus_test01', email: 'a@b.com', tier: 'developer', status: 'active' };
+const ACCOUNT = { customerId: 'cus_test01', email: 'a@b.com', tier: 'pro', status: 'active' };
 
 // KV credentials absent → fail OPEN. A paying customer must never be blocked
 // because our own cache layer is down.
@@ -290,16 +289,16 @@ await withEnforcement('true', () => withKvEnv('https://kv.test', 'tok', () => wi
     assert.equal(ok.response, undefined);
     assert.equal(ok.mode, 'keyed');
     assert.equal(ok.cacheable, false);
-    assert.equal(ok.headers['X-PetrolPrice-Tier'], 'developer');
-    assert.equal(ok.headers['X-RateLimit-Limit'], '50000');
-    assert.equal(ok.headers['X-RateLimit-Remaining'], String(50000 - 12));
+    assert.equal(ok.headers['X-PetrolPrice-Tier'], 'pro');
+    assert.equal(ok.headers['X-RateLimit-Limit'], '200000');
+    assert.equal(ok.headers['X-RateLimit-Remaining'], String(200000 - 12));
     assert.ok(calls.some((c) => c[0] === 'INCR'), 'usage must be counted');
   },
 )));
 
 // KV up, key valid, over quota → 429 when enforced.
 await withEnforcement('true', () => withKvEnv('https://kv.test', 'tok', () => withStubbedKv(
-  (cmd) => (cmd[0] === 'GET' ? JSON.stringify(ACCOUNT) : 50_001),
+  (cmd) => (cmd[0] === 'GET' ? JSON.stringify(ACCOUNT) : 200_001),
   async () => {
     const over = await authenticateRequest(reqWith({ 'x-api-key': KEY }));
     assert.ok(over.response, 'over-quota must be rejected when enforced');
@@ -311,7 +310,7 @@ await withEnforcement('true', () => withKvEnv('https://kv.test', 'tok', () => wi
 
 // Same over-quota request, enforcement off → served, flagged only.
 await withEnforcement(undefined, () => withKvEnv('https://kv.test', 'tok', () => withStubbedKv(
-  (cmd) => (cmd[0] === 'GET' ? JSON.stringify(ACCOUNT) : 50_001),
+  (cmd) => (cmd[0] === 'GET' ? JSON.stringify(ACCOUNT) : 200_001),
   async () => {
     const over = await authenticateRequest(reqWith({ 'x-api-key': KEY }));
     assert.equal(over.response, undefined, 'shadow mode must not throttle');

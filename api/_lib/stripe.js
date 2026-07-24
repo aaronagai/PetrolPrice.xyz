@@ -146,9 +146,8 @@ export async function verifyWebhookSignature(rawBody, signatureHeader, secret, t
  */
 
 export const PLANS = Object.freeze({
-  developer: { tier: 'developer', month: 'STRIPE_PRICE_DEVELOPER_MONTH', year: 'STRIPE_PRICE_DEVELOPER_YEAR' },
-  startup: { tier: 'startup', month: 'STRIPE_PRICE_STARTUP_MONTH', year: 'STRIPE_PRICE_STARTUP_YEAR' },
-  business: { tier: 'business', month: 'STRIPE_PRICE_BUSINESS_MONTH', year: 'STRIPE_PRICE_BUSINESS_YEAR' },
+  pro: { tier: 'pro', month: 'STRIPE_PRICE_PRO_MONTH', year: 'STRIPE_PRICE_PRO_YEAR' },
+  max: { tier: 'max', month: 'STRIPE_PRICE_MAX_MONTH', year: 'STRIPE_PRICE_MAX_YEAR' },
 });
 
 /** Resolve a plan + interval to a configured Stripe price id, or null. */

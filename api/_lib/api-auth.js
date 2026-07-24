@@ -47,12 +47,13 @@ const PREVIEW_HOST_RE = /^petrol-price-xyz-[a-z0-9-]+\.vercel\.app$/;
  * — that needs a per-minute counter this module does not yet keep.
  */
 export const TIERS = Object.freeze({
-  // Spec says Free gets current prices only. Open proposal: 7 days, so a
-  // developer evaluating us can see the shape of what history looks like.
+  // Free is current prices only. Paid tiers unlock history depth (see /api/v1/history)
+  // plus higher request + burst limits. Pro is the $99 entry, Max the $299 step. The
+  // one-time bulk archive ("Reserve", full history to 1994 as CSV) is a separate
+  // product, not an API tier — it is deliberately not in this table.
   free: { label: 'Free', monthlyRequests: 1_000, historyDays: 0, burstPerMinute: 10 },
-  developer: { label: 'Developer', monthlyRequests: 50_000, historyDays: 365, burstPerMinute: 60 },
-  startup: { label: 'Startup', monthlyRequests: 200_000, historyDays: 730, burstPerMinute: 300 },
-  business: { label: 'Business', monthlyRequests: 500_000, historyDays: 1_825, burstPerMinute: 1_000 },
+  pro: { label: 'Pro', monthlyRequests: 200_000, historyDays: 1_095, burstPerMinute: 300 },
+  max: { label: 'Max', monthlyRequests: 500_000, historyDays: 1_825, burstPerMinute: 1_000 },
   enterprise: {
     label: 'Enterprise',
     monthlyRequests: Number.POSITIVE_INFINITY,

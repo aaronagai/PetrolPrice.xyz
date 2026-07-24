@@ -24,13 +24,13 @@ assert.equal(
 );
 
 assert.equal(
-  decodeURIComponent(encodeForm({ metadata: { plan: 'startup' } })),
-  'metadata[plan]=startup',
+  decodeURIComponent(encodeForm({ metadata: { plan: 'pro' } })),
+  'metadata[plan]=pro',
 );
 
 assert.equal(
-  decodeURIComponent(encodeForm({ subscription_data: { metadata: { plan: 'business' } } })),
-  'subscription_data[metadata][plan]=business',
+  decodeURIComponent(encodeForm({ subscription_data: { metadata: { plan: 'max' } } })),
+  'subscription_data[metadata][plan]=max',
 );
 
 // undefined/null are dropped, not sent as the string "undefined".
@@ -121,23 +121,23 @@ assert.equal(await verifyWebhookSignature(BODY, `t=${now},v1=${good.slice(0, 32)
 
 /* ---------- plan → price mapping ---------- */
 
-assert.deepEqual(Object.keys(PLANS), ['developer', 'startup', 'business']);
+assert.deepEqual(Object.keys(PLANS), ['pro', 'max']);
 
 // Unconfigured env yields null rather than a broken checkout.
 const savedEnv = { ...process.env };
 for (const k of Object.keys(process.env)) if (k.startsWith('STRIPE_PRICE_')) delete process.env[k];
 
-assert.equal(priceIdFor('developer', 'month'), null, 'missing price config must return null');
+assert.equal(priceIdFor('pro', 'month'), null, 'missing price config must return null');
 assert.equal(priceIdFor('nonsense', 'month'), null);
 
-process.env.STRIPE_PRICE_STARTUP_MONTH = 'price_startup_m';
-process.env.STRIPE_PRICE_STARTUP_YEAR = 'price_startup_y';
-assert.equal(priceIdFor('startup', 'month'), 'price_startup_m');
-assert.equal(priceIdFor('startup', 'year'), 'price_startup_y');
+process.env.STRIPE_PRICE_PRO_MONTH = 'price_pro_m';
+process.env.STRIPE_PRICE_PRO_YEAR = 'price_pro_y';
+assert.equal(priceIdFor('pro', 'month'), 'price_pro_m');
+assert.equal(priceIdFor('pro', 'year'), 'price_pro_y');
 // Anything that is not "year" is treated as monthly by the handler.
-assert.equal(priceIdFor('startup', 'weekly'), 'price_startup_m');
+assert.equal(priceIdFor('pro', 'weekly'), 'price_pro_m');
 
-assert.equal(tierForPriceId('price_startup_y'), 'startup', 'annual price must map back to its tier');
+assert.equal(tierForPriceId('price_pro_y'), 'pro', 'annual price must map back to its tier');
 assert.equal(tierForPriceId('price_unknown'), null);
 assert.equal(tierForPriceId(null), null);
 
@@ -177,10 +177,10 @@ const { mintKey, claimRevealedKey, stashKeyForReveal, setTier, downgradeToFree }
   await import('../api/_lib/api-keys.js');
 const { authenticateRequest } = await import('../api/_lib/api-auth.js');
 
-const minted = await mintKey({ email: 'buyer@example.com', tier: 'startup', stripeSubscriptionId: 'sub_1' });
+const minted = await mintKey({ email: 'buyer@example.com', tier: 'pro', stripeSubscriptionId: 'sub_1' });
 
 assert.match(minted.key, /^pp_live_[A-Za-z0-9]{24}$/, 'minted key must match the documented shape');
-assert.equal(minted.record.tier, 'startup');
+assert.equal(minted.record.tier, 'pro');
 assert.equal(minted.record.status, 'active');
 assert.equal(minted.record.last4, minted.key.slice(-4));
 
@@ -190,8 +190,8 @@ const authed = await authenticateRequest(
 );
 assert.equal(authed.response, undefined, 'a freshly minted key must not be rejected');
 assert.equal(authed.mode, 'keyed');
-assert.equal(authed.headers['X-PetrolPrice-Tier'], 'startup');
-assert.equal(authed.headers['X-RateLimit-Limit'], '200000', 'Startup quota must come through');
+assert.equal(authed.headers['X-PetrolPrice-Tier'], 'pro');
+assert.equal(authed.headers['X-RateLimit-Limit'], '200000', 'Pro quota must come through');
 assert.equal(authed.cacheable, false);
 
 // A different key must not authenticate.
@@ -202,11 +202,11 @@ assert.ok(other.response, 'an unminted key must be rejected');
 assert.equal(other.response.status, 401);
 
 // Upgrading the subscription moves the same key to the new tier.
-await setTier(minted.hash, 'business');
+await setTier(minted.hash, 'max');
 const upgraded = await authenticateRequest(
   new Request('https://petrolprice.xyz/api/v1/prices', { headers: { 'x-api-key': minted.key } }),
 );
-assert.equal(upgraded.headers['X-PetrolPrice-Tier'], 'business');
+assert.equal(upgraded.headers['X-PetrolPrice-Tier'], 'max');
 assert.equal(upgraded.headers['X-RateLimit-Limit'], '500000');
 
 // Cancellation downgrades rather than killing the key — a dead key is a support

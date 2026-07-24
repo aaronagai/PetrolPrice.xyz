@@ -10,7 +10,7 @@
  * Needs KV_REST_API_URL and KV_REST_API_TOKEN in the environment. Pull them with
  * `vercel env pull` — but see the note below about which project you are linked to.
  *
- *   node scripts/mint-api-key.mjs mint --email a@b.com --tier developer
+ *   node scripts/mint-api-key.mjs mint --email a@b.com --tier pro
  *   node scripts/mint-api-key.mjs list
  *   node scripts/mint-api-key.mjs usage --customer cus_ab12cd34
  *   node scripts/mint-api-key.mjs revoke --key-hash <hash>

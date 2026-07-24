@@ -1,7 +1,7 @@
 /**
  * POST /api/billing/checkout — start a Stripe Checkout session.
  *
- * Body: { plan: 'developer'|'startup'|'business', interval?: 'month'|'year', email?: string }
+ * Body: { plan: 'pro'|'max', interval?: 'month'|'year', email?: string }
  * Returns: { url } — the client redirects there.
  *
  * Returns 503 when Stripe is not configured, so the pricing page can fall back
