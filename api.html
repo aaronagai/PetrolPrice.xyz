@@ -55,18 +55,32 @@
   <style>
     :root {
       color-scheme: dark;
-      --api-bg:        #0c0c0c;
-      --api-surface:   #131314;
-      --api-fg:        #ebebee;
-      --api-muted:     rgba(235, 235, 238, 0.62);
-      --api-faint:     rgba(235, 235, 238, 0.38);
-      --api-line:      rgba(255, 255, 255, 0.10);
+      --api-bg:        #0a0a0b;
+      --api-surface:   #121214;
+      --api-fg:        #f1f1f3;
+      --api-muted:     rgba(241, 241, 243, 0.62);
+      --api-faint:     rgba(241, 241, 243, 0.40);
+      --api-line:      rgba(255, 255, 255, 0.09);
+      --api-line-2:    rgba(255, 255, 255, 0.15);
       --api-accent:    #ff6a00;
-      --api-method-bg: rgba(34, 197, 94, 0.12);
+      --api-method-bg: rgba(74, 222, 128, 0.10);
       --api-method-fg: #4ade80;
-      --api-code-bg:   #08090a;
-      /* Measured height of the sticky page header; the section nav sits below it. */
-      --api-header-h:  75px;
+      --api-code-bg:   #08080a;
+
+      /* Radii follow DESIGN.md: cards 12px, controls 10px, pills full round.
+         Hero-scale surfaces (stat band, tiers, panels) take one step up. */
+      --api-r-lg: 16px;
+      --api-r:    12px;
+      --api-r-sm: 10px;
+
+      /* Every raised surface shares one recipe: a hairline top highlight over a
+         near-flat gradient, so cards read as lit rather than as grey boxes. */
+      --api-card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+      --api-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 40px -30px rgba(0, 0, 0, 0.95);
+
+      --api-measure: 68ch;
+      /* Measured height of the sticky page header; anchors clear it when jumped to. */
+      --api-header-h: 64px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -75,6 +89,7 @@
 
     body {
       margin: 0;
+      position: relative;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
@@ -82,19 +97,46 @@
       color: var(--api-fg);
       font-family: var(--font, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
       font-size: 0.9375rem;
-      line-height: 1.62;
+      line-height: 1.65;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
+
+    /* Page band. Overriding the shared tokens here (rather than at :root) keeps
+       header, main and footer on one 1120px column with matching gutters. */
+    body.api-page {
+      --ppx-page-inset: clamp(20px, 4vw, 44px);
+      --ppx-content-max: 1120px;
+    }
+
+    /* Ambient wash behind the hero — the only decoration on the page. */
+    body.api-page::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 640px;
+      background:
+        radial-gradient(80% 380px at 12% 0%, rgba(255, 106, 0, 0.10), transparent 70%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .api-page > header,
+    .api-main,
+    .api-page > .site-footer { position: relative; z-index: 1; }
 
     .api-page > header,
     .api-page > .site-footer { flex-shrink: 0; }
     .api-page > .site-footer { margin-top: auto; }
 
     .api-page > header {
-      padding: 1.5rem max(var(--ppx-page-inset), env(safe-area-inset-right, 0px)) 1rem max(var(--ppx-page-inset), env(safe-area-inset-left, 0px));
+      padding: 0.85rem max(var(--ppx-page-inset), env(safe-area-inset-right, 0px)) 0.85rem max(var(--ppx-page-inset), env(safe-area-inset-left, 0px));
+      padding-top: max(0.85rem, env(safe-area-inset-top, 0px));
       border-bottom: 1px solid var(--api-line);
-      background: var(--api-bg);
+      background: color-mix(in srgb, var(--api-bg) 78%, transparent);
+      backdrop-filter: saturate(150%) blur(14px);
+      -webkit-backdrop-filter: saturate(150%) blur(14px);
     }
 
     .api-page > header .logo-block {
@@ -117,78 +159,344 @@
 
     .api-main {
       width: 100%;
-      box-sizing: border-box;
-      padding-top: 2.5rem;
-      padding-bottom: 4.5rem;
+      max-width: calc(var(--ppx-content-max) + 2 * clamp(20px, 4vw, 44px));
+      margin-inline: auto;
+      padding-top: clamp(2.75rem, 6vw, 4.5rem);
+      padding-bottom: clamp(3.5rem, 8vw, 6rem);
       padding-left: max(var(--ppx-page-inset), env(safe-area-inset-left, 0px));
       padding-right: max(var(--ppx-page-inset), env(safe-area-inset-right, 0px));
     }
 
-    .api-title {
-      margin: 0 0 0.5rem;
-      font-family: 'DM Sans', var(--font);
-      font-size: clamp(1.6rem, 4vw, 2.1rem);
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
+    /* Anchored headings clear the sticky page header when jumped to. */
+    [id] { scroll-margin-top: calc(var(--api-header-h) + 1.5rem); }
+
+    /* ---------- Hero ---------- */
+
+    .api-hero {
+      display: grid;
+      gap: clamp(2rem, 5vw, 3.25rem);
+      align-items: center;
     }
 
-    .api-subtitle {
-      margin: 0 0 2rem;
-      color: var(--api-muted);
-      font-size: 0.9375rem;
-      letter-spacing: -0.005em;
+    @media (min-width: 1000px) {
+      .api-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); }
     }
 
-    .api-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin: 0 0 2rem;
-    }
+    .api-hero-copy { min-width: 0; }
 
-    .api-badge {
+    .api-hero-kicker {
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
-      padding: 0.2rem 0.55rem;
-      border: 1px solid var(--api-line);
+      gap: 0.5rem;
+      margin: 0 0 1.15rem;
+      padding: 0.3rem 0.75rem 0.3rem 0.6rem;
+      border: 1px solid rgba(255, 106, 0, 0.3);
       border-radius: 999px;
+      background: rgba(255, 106, 0, 0.07);
       font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.72rem;
-      color: var(--api-muted);
-      background: var(--api-surface);
-      letter-spacing: 0.01em;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--api-accent);
+      line-height: 1.4;
     }
 
-    .api-badge--free { color: var(--api-method-fg); border-color: rgba(74, 222, 128, 0.32); }
-    .api-badge--beta { color: var(--api-accent); border-color: rgba(255, 106, 0, 0.42); }
+    .api-hero-kicker::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--api-accent);
+      box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.18);
+    }
+
+    .api-title {
+      margin: 0 0 1rem;
+      font-family: 'DM Sans', var(--font);
+      font-size: clamp(2.05rem, 4.6vw, 3.05rem);
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      color: var(--api-fg);
+    }
+
+    /* Guarded: without background-clip support the gradient never applies and
+       the solid colour above stands. */
+    @supports (-webkit-background-clip: text) or (background-clip: text) {
+      .api-title {
+        background: linear-gradient(180deg, #ffffff 10%, rgba(255, 255, 255, 0.68) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+      }
+    }
+
+    .api-hero-lede {
+      max-width: 46ch;
+      margin: 0 0 1.75rem;
+      color: var(--api-muted);
+      font-size: clamp(1rem, 1.5vw, 1.075rem);
+      line-height: 1.65;
+    }
+
+    .api-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0 0 0.9rem;
+    }
+
+    .api-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.72rem 1.3rem;
+      border: 1px solid var(--api-line-2);
+      border-radius: 999px;
+      background: var(--api-card-bg);
+      color: var(--api-fg);
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
+    }
+
+    .api-btn:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.06); }
+
+    .api-btn--primary {
+      border-color: var(--api-accent);
+      background: var(--api-accent);
+      color: #0a0a0b;
+      font-weight: 600;
+      box-shadow: 0 12px 28px -14px rgba(255, 106, 0, 0.7);
+    }
+
+    .api-btn--primary:hover { background: #ff7d1f; border-color: #ff7d1f; color: #0a0a0b; }
+
+    .api-btn:focus-visible,
+    .api-tier-cta:focus-visible,
+    .api-submit:focus-visible { outline: 2px solid var(--api-accent); outline-offset: 2px; }
+
+    .api-hero-micro { margin: 0; font-size: 0.8rem; color: var(--api-faint); }
+
+    /* Sample response next to the pitch — a docs page should show its output. */
+    .api-hero-panel {
+      border: 1px solid var(--api-line);
+      border-radius: var(--api-r-lg);
+      background: var(--api-card-bg);
+      box-shadow: var(--api-card-shadow);
+      overflow: hidden;
+    }
+
+    .api-hero-panel-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1px solid var(--api-line);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .api-hero-panel-bar .api-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .api-hero-panel-title {
+      min-width: 0;
+      margin-left: 0.4rem;
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.7rem;
+      color: var(--api-faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .api-hero-panel pre.api-code {
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      font-size: 0.76rem;
+      padding: 1rem 1.1rem 1.15rem;
+    }
+
+    .api-t-key { color: rgba(241, 241, 243, 0.82); }
+    .api-t-str { color: #7fd8a0; }
+    .api-t-num { color: #ffa24d; }
+
+    /* ---------- Section rhythm ---------- */
 
     h2.api-section {
-      margin: 2.5rem 0 0.9rem;
-      font-size: 0.78rem;
+      margin: clamp(3rem, 7vw, 4.5rem) 0 1.4rem;
+      padding-top: clamp(1.75rem, 4vw, 2.5rem);
+      border-top: 1px solid var(--api-line);
+      font-family: 'DM Sans', var(--font);
+      font-size: clamp(1.35rem, 2.4vw, 1.7rem);
       font-weight: 600;
-      letter-spacing: 0.08em;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--api-fg);
+      text-transform: none;
+    }
+
+    /* Reference-section endpoint labels: the card below carries the title, so
+       these stay a quiet mono kicker rather than a second heading. */
+    h2.api-section--endpoint {
+      margin: 2.5rem 0 0.65rem;
+      padding-top: 0;
+      border-top: none;
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
       color: var(--api-faint);
     }
 
     h3.api-h3 {
-      margin: 1.75rem 0 0.6rem;
-      font-size: 1rem;
+      margin: 2.25rem 0 0.85rem;
+      font-size: 1.05rem;
       font-weight: 600;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
       font-family: 'DM Sans', var(--font);
     }
+
+    /* Body prose. Distinct from .api-note, which is a reserved orange callout. */
+    .api-prose {
+      margin: 0.85rem 0 0;
+      max-width: var(--api-measure);
+      font-size: 0.875rem;
+      line-height: 1.68;
+      color: var(--api-muted);
+    }
+
+    .api-prose strong { color: var(--api-fg); font-weight: 600; }
+    .api-prose a { color: var(--api-fg); text-decoration: underline; text-underline-offset: 0.18em; }
+
+    .api-intro p { margin: 0 0 1.1rem; max-width: var(--api-measure); color: var(--api-muted); }
+    .api-intro p:last-child { margin-bottom: 0; }
+    .api-intro a { color: var(--api-fg); text-decoration: underline; text-underline-offset: 0.18em; }
+
+    /* ---------- Stat band ---------- */
+
+    .api-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      margin: 0;
+      border: 1px solid var(--api-line);
+      border-radius: var(--api-r-lg);
+      background: var(--api-line);
+      box-shadow: var(--api-card-shadow);
+      overflow: hidden;
+    }
+
+    /* Odd stat out spans the row so the band never shows a gap. */
+    .api-stats .api-stat:last-child { grid-column: 1 / -1; }
+
+    @media (min-width: 880px) {
+      .api-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .api-stats .api-stat:last-child { grid-column: auto; }
+    }
+
+    .api-stat {
+      padding: clamp(0.95rem, 2vw, 1.35rem);
+      background: linear-gradient(180deg, #131315, #0e0e10);
+    }
+
+    .api-stat-value {
+      display: block;
+      font-family: 'DM Sans', var(--font);
+      font-size: clamp(1.55rem, 2.6vw, 1.85rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .api-stat-label {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--api-fg);
+    }
+
+    .api-stat-sub {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 0.73rem;
+      color: var(--api-faint);
+      line-height: 1.5;
+    }
+
+    /* ---------- Feature / capability grids ---------- */
+
+    .api-grid {
+      display: grid;
+      gap: clamp(0.7rem, 1.4vw, 1rem);
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 620px) { .api-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 960px) { .api-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .api-card {
+      padding: clamp(1rem, 2vw, 1.3rem);
+      border: 1px solid var(--api-line);
+      border-radius: var(--api-r);
+      background: var(--api-card-bg);
+      box-shadow: var(--api-card-shadow);
+    }
+
+    .api-card h4 {
+      margin: 0 0 0.45rem;
+      font-family: 'DM Sans', var(--font);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .api-card p {
+      margin: 0;
+      max-width: 52ch;
+      font-size: 0.875rem;
+      line-height: 1.62;
+      color: var(--api-muted);
+    }
+
+    .api-chip {
+      display: inline-block;
+      margin: 0 0 0.7rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: var(--api-code-bg);
+      border: 1px solid var(--api-line);
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.72rem;
+      color: var(--api-muted);
+    }
+
+    .api-chip--soon { border-color: rgba(255, 106, 0, 0.32); color: var(--api-accent); background: rgba(255, 106, 0, 0.07); }
+
+    /* ---------- Code ---------- */
 
     .api-base-url {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
-      padding: 0.85rem 1rem;
+      gap: 0.85rem;
+      padding: 0.9rem 1.1rem;
       border: 1px solid var(--api-line);
-      border-radius: 8px;
+      border-radius: var(--api-r);
       background: var(--api-code-bg);
+      box-shadow: var(--api-card-shadow);
       font-family: var(--font-mono, 'DM Mono', monospace);
       font-size: 0.875rem;
       overflow-x: auto;
@@ -197,51 +505,151 @@
     .api-base-url-label {
       flex-shrink: 0;
       color: var(--api-faint);
-      font-size: 0.72rem;
-      letter-spacing: 0.06em;
+      font-size: 0.7rem;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
     }
 
     .api-base-url-value { color: var(--api-fg); white-space: nowrap; }
 
-    .api-endpoint-table {
+    /* The label is the code block's title bar: it seals to the <pre> below it. */
+    .api-code-block-label {
+      display: block;
+      margin: 1.15rem 0 0;
+      padding: 0.5rem 0.95rem;
+      border: 1px solid var(--api-line);
+      border-bottom: none;
+      border-radius: var(--api-r-sm) var(--api-r-sm) 0 0;
+      background: rgba(255, 255, 255, 0.025);
+      font-size: 0.67rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--api-faint);
+    }
+
+    .api-code-block-label + pre.api-code { border-radius: 0 0 var(--api-r-sm) var(--api-r-sm); }
+
+    pre.api-code {
+      margin: 0;
+      padding: 1rem 1.1rem;
+      background: var(--api-code-bg);
+      border: 1px solid var(--api-line);
+      border-radius: var(--api-r-sm);
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.8rem;
+      line-height: 1.62;
+      color: var(--api-fg);
+      overflow-x: auto;
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    pre.api-code .api-code-comment { color: var(--api-faint); }
+
+    .api-cell-mono {
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.88em;
+      color: var(--api-fg);
+    }
+
+    /* ---------- Tables ---------- */
+
+    /* Wide grids scroll inside their own box; the page never does.
+       Flat surface (not the card gradient) so the sticky label column below
+       can match it exactly at any scroll position. */
+    .api-table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--api-line);
+      border-radius: var(--api-r);
+      background: #111113;
+      box-shadow: var(--api-card-shadow);
+    }
+
+    .api-table-scroll > table { border: none; border-radius: 0; }
+
+    .api-endpoint-table,
+    .api-fuel-table {
       width: 100%;
       border-collapse: collapse;
-      border: 1px solid var(--api-line);
-      border-radius: 8px;
-      overflow: hidden;
       font-size: 0.875rem;
     }
 
+    .api-endpoint-table { min-width: 560px; }
+    .api-compare-table { min-width: 760px; }
+    .api-fuel-table { min-width: 760px; font-size: 0.84rem; }
+
+    /* Phone: the row label has to stay put, or a scrolled comparison column is
+       just a stack of unlabelled "Yes"es. Opaque to match .api-table-scroll. */
+    @media (max-width: 720px) {
+      .api-compare-table th:first-child,
+      .api-compare-table td:first-child,
+      .api-fuel-table th:first-child,
+      .api-fuel-table td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: #111113;
+        box-shadow: 1px 0 0 var(--api-line);
+      }
+
+      .api-compare-table th:first-child,
+      .api-fuel-table th:first-child { z-index: 2; background: #171719; }
+    }
+
     .api-endpoint-table th,
-    .api-endpoint-table td {
-      padding: 0.7rem 0.85rem;
+    .api-endpoint-table td,
+    .api-fuel-table th,
+    .api-fuel-table td {
+      padding: 0.75rem 0.95rem;
       text-align: left;
       vertical-align: top;
       border-bottom: 1px solid var(--api-line);
     }
 
-    .api-endpoint-table tr:last-child td { border-bottom: none; }
+    .api-fuel-table th,
+    .api-fuel-table td { padding: 0.6rem 0.8rem; }
 
-    .api-endpoint-table th {
+    .api-endpoint-table tr:last-child td,
+    .api-fuel-table tr:last-child td { border-bottom: none; }
+
+    .api-endpoint-table th,
+    .api-fuel-table th {
       color: var(--api-faint);
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       font-weight: 500;
-      background: var(--api-surface);
+      white-space: nowrap;
+      background: rgba(255, 255, 255, 0.025);
     }
+
+    .api-endpoint-table tbody tr,
+    .api-fuel-table tbody tr { transition: background-color 160ms ease; }
+
+    .api-endpoint-table tbody tr:hover,
+    .api-fuel-table tbody tr:hover { background: rgba(255, 255, 255, 0.022); }
 
     .api-endpoint-table td.api-cell-path {
       font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       white-space: nowrap;
     }
 
+    .api-fuel-table td.api-cell-mono { font-size: 0.78rem; color: var(--api-muted); }
+
+    .api-compare-table td:not(:first-child),
+    .api-compare-table th:not(:first-child) { text-align: center; white-space: nowrap; }
+
+    .api-compare-table td:first-child { color: var(--api-muted); white-space: nowrap; }
+
+    .api-yes { color: var(--api-method-fg); }
+    .api-no { color: var(--api-faint); }
+
     .api-method {
       display: inline-block;
-      padding: 0.05rem 0.45rem;
-      border-radius: 4px;
+      padding: 0.1rem 0.5rem;
+      border-radius: 6px;
       font-family: var(--font-mono, 'DM Mono', monospace);
       font-size: 0.7rem;
       font-weight: 500;
@@ -251,12 +659,15 @@
       border: 1px solid rgba(74, 222, 128, 0.24);
     }
 
+    /* ---------- Endpoint cards ---------- */
+
     .api-endpoint {
-      margin: 1.5rem 0 2.25rem;
-      padding: 1.1rem 1.15rem 1.25rem;
+      margin: 0 0 1.5rem;
+      padding: clamp(1.1rem, 2.2vw, 1.4rem);
       border: 1px solid var(--api-line);
-      border-radius: 8px;
-      background: var(--api-surface);
+      border-radius: var(--api-r);
+      background: var(--api-card-bg);
+      box-shadow: var(--api-card-shadow);
     }
 
     .api-endpoint-head {
@@ -264,410 +675,69 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 0.6rem;
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.5rem;
     }
 
     .api-endpoint-path {
       font-family: var(--font-mono, 'DM Mono', monospace);
       font-size: 0.95rem;
       color: var(--api-fg);
+      overflow-wrap: anywhere;
     }
 
     .api-endpoint-desc {
-      margin: 0 0 1rem;
+      margin: 0 0 0.5rem;
+      max-width: var(--api-measure);
       color: var(--api-muted);
       font-size: 0.875rem;
     }
 
-    .api-code-block-label {
-      display: block;
-      margin: 0.6rem 0 0.35rem;
-      font-size: 0.7rem;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--api-faint);
-    }
-
-    pre.api-code {
-      margin: 0;
-      padding: 0.85rem 1rem;
-      background: var(--api-code-bg);
-      border: 1px solid var(--api-line);
-      border-radius: 6px;
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.8125rem;
-      line-height: 1.55;
-      color: var(--api-fg);
-      overflow-x: auto;
-      white-space: pre;
-      tab-size: 2;
-    }
-
-    pre.api-code .api-code-comment { color: var(--api-faint); }
-
-    .api-fuel-table {
-      width: 100%;
-      border-collapse: collapse;
-      border: 1px solid var(--api-line);
-      border-radius: 8px;
-      overflow: hidden;
-      font-size: 0.84rem;
-    }
-
-    .api-fuel-table th,
-    .api-fuel-table td {
-      padding: 0.55rem 0.7rem;
-      text-align: left;
-      vertical-align: top;
-      border-bottom: 1px solid var(--api-line);
-    }
-
-    .api-fuel-table tr:last-child td { border-bottom: none; }
-
-    .api-fuel-table th {
-      color: var(--api-faint);
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 500;
-      background: var(--api-surface);
-    }
-
-    .api-fuel-table td.api-cell-mono {
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.78rem;
-      color: var(--api-muted);
-    }
-
     .api-note {
-      margin: 1.5rem 0;
-      padding: 0.9rem 1rem;
+      margin: 1.75rem 0 0;
+      padding: 1rem 1.15rem;
       border: 1px solid rgba(255, 106, 0, 0.28);
       border-left: 3px solid var(--api-accent);
-      border-radius: 6px;
+      border-radius: var(--api-r-sm);
       background: rgba(255, 106, 0, 0.06);
       color: var(--api-fg);
       font-size: 0.875rem;
     }
 
     .api-note strong { color: var(--api-accent); font-weight: 600; }
-
-    .api-rule {
-      margin: 2.5rem 0;
-      border: none;
-      border-top: 1px solid var(--api-line);
-    }
-
-    .api-intro p { margin: 0 0 1.1rem; color: var(--api-muted); }
-    .api-intro p:last-child { margin-bottom: 0; }
-    .api-intro a { color: var(--api-fg); text-decoration: underline; text-underline-offset: 0.18em; }
-
-    .api-footer-meta {
-      margin-top: 2.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--api-line);
-      color: var(--api-faint);
-      font-size: 0.8125rem;
-    }
-    .api-footer-meta a { color: var(--api-muted); }
-
-    /* Override shared site-footer to match dark theme */
-    .api-page > .site-footer {
-      background: var(--api-bg);
-      border-top: 1px solid var(--api-line);
-      color: var(--api-muted);
-      padding: 1.5rem var(--ppx-page-inset);
-    }
-    .api-page > .site-footer .footer-row,
-    .api-page > .site-footer .footer-divider {
-      max-width: var(--ppx-content-max);
-      margin-left: auto;
-      margin-right: auto;
-      width: 100%;
-    }
-    .api-page > .site-footer .footer-divider {
-      height: 1px;
-      background: var(--api-line);
-      margin-top: 0.85rem;
-      margin-bottom: 0.85rem;
-    }
-    .api-page > .site-footer a { color: var(--api-muted); text-decoration: none; }
-    .api-page > .site-footer a:hover { color: var(--api-fg); }
-
-    @media (max-width: 639px) {
-      .api-endpoint-table { font-size: 0.78rem; }
-      .api-fuel-table { font-size: 0.78rem; }
-      pre.api-code { font-size: 0.74rem; }
-    }
-    /* ---------- Section nav ----------
-       The page header is already sticky at top:0 (z-index 100, ~75px tall),
-       so this sits directly beneath it and keeps a lower stacking order. */
-
-    .api-sectionnav {
-      position: sticky;
-      top: var(--api-header-h, 75px);
-      z-index: 90;
-      margin: 0 calc(-1 * max(var(--ppx-page-inset), 0px)) 2.25rem;
-      padding: 0 max(var(--ppx-page-inset), 0px);
-      border-bottom: 1px solid var(--api-line);
-      background: color-mix(in srgb, var(--api-bg) 92%, transparent);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-    }
-
-    .api-sectionnav ul {
-      display: flex;
-      gap: 1.25rem;
-      margin: 0;
-      padding: 0.7rem 0;
-      list-style: none;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .api-sectionnav ul::-webkit-scrollbar { display: none; }
-
-    .api-sectionnav a {
-      display: block;
-      white-space: nowrap;
-      color: var(--api-muted);
-      font-size: 0.8rem;
-      text-decoration: none;
-      transition: color 200ms ease;
-    }
-
-    .api-sectionnav a:hover { color: var(--api-fg); }
-
-    /* Anchored headings must clear both sticky bars when jumped to. */
-    [id] { scroll-margin-top: calc(var(--api-header-h, 75px) + 3.5rem); }
-
-    /* ---------- Hero ---------- */
-
-    .api-hero-kicker {
-      display: block;
-      margin: 0 0 0.85rem;
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.72rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--api-accent);
-    }
-
-    .api-hero-lede {
-      max-width: 60ch;
-      margin: 0 0 1.5rem;
-      color: var(--api-muted);
-      font-size: 1rem;
-      line-height: 1.65;
-    }
-
-    .api-hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.75rem;
-      margin: 0 0 0.75rem;
-    }
-
-    .api-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.65rem 1.15rem;
-      border: 1px solid var(--api-line);
-      border-radius: 8px;
-      color: var(--api-fg);
-      font-size: 0.875rem;
-      font-weight: 500;
-      text-decoration: none;
-      transition: border-color 200ms ease, background-color 200ms ease;
-    }
-
-    .api-btn:hover { border-color: var(--api-accent); background: rgba(255, 106, 0, 0.06); }
-
-    .api-btn--primary {
-      border-color: var(--api-accent);
-      background: rgba(255, 106, 0, 0.1);
-      color: var(--api-accent);
-      font-weight: 600;
-    }
-
-    .api-btn--primary:hover { background: rgba(255, 106, 0, 0.18); }
-
-    .api-hero-micro { margin: 0 0 2.25rem; font-size: 0.78rem; color: var(--api-faint); }
-
-    /* ---------- Stat band ---------- */
-
-    .api-stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1px;
-      margin: 0 0 1rem;
-      border: 1px solid var(--api-line);
-      border-radius: 8px;
-      background: var(--api-line);
-      overflow: hidden;
-    }
-
-    @media (min-width: 760px) { .api-stats { grid-template-columns: repeat(5, 1fr); } }
-
-    .api-stat { padding: 1rem; background: var(--api-surface); }
-
-    .api-stat-value {
-      display: block;
-      font-family: 'DM Sans', var(--font);
-      font-size: 1.5rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .api-stat-label {
-      display: block;
-      margin-top: 0.15rem;
-      font-size: 0.78rem;
-      color: var(--api-fg);
-    }
-
-    .api-stat-sub { display: block; margin-top: 0.2rem; font-size: 0.72rem; color: var(--api-faint); line-height: 1.45; }
-
-    /* ---------- Feature / capability grids ---------- */
-
-    .api-grid {
-      display: grid;
-      gap: 0.75rem;
-      grid-template-columns: 1fr;
-      margin: 0 0 1rem;
-    }
-
-    @media (min-width: 620px) { .api-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 960px) { .api-grid--3 { grid-template-columns: repeat(3, 1fr); } }
-
-    .api-card {
-      padding: 1rem;
-      border: 1px solid var(--api-line);
-      border-radius: 8px;
-      background: var(--api-surface);
-    }
-
-    .api-card h4 {
-      margin: 0 0 0.4rem;
-      font-family: 'DM Sans', var(--font);
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .api-card p { margin: 0; font-size: 0.82rem; line-height: 1.6; color: var(--api-muted); }
-
-    .api-chip {
-      display: inline-block;
-      margin: 0 0 0.55rem;
-      padding: 0.12rem 0.45rem;
-      border-radius: 4px;
-      background: var(--api-code-bg);
-      border: 1px solid var(--api-line);
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.72rem;
-      color: var(--api-muted);
-    }
-
-    .api-chip--soon { border-color: rgba(255, 106, 0, 0.3); color: var(--api-accent); }
-
-    /* ---------- FAQ ---------- */
-
-    .api-faq { border: 1px solid var(--api-line); border-radius: 8px; overflow: hidden; }
-
-    .api-faq details { border-bottom: 1px solid var(--api-line); background: var(--api-surface); }
-    .api-faq details:last-child { border-bottom: none; }
-
-    .api-faq summary {
-      padding: 0.85rem 1rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      cursor: pointer;
-      list-style: none;
-    }
-
-    .api-faq summary::-webkit-details-marker { display: none; }
-
-    .api-faq summary::after {
-      content: '+';
-      float: right;
-      color: var(--api-faint);
-      font-family: var(--font-mono, 'DM Mono', monospace);
-    }
-
-    .api-faq details[open] summary::after { content: '−'; color: var(--api-accent); }
-
-    .api-faq summary:focus-visible { outline: 2px solid var(--api-accent); outline-offset: -2px; }
-
-    .api-faq-body {
-      padding: 0 1rem 1rem;
-      font-size: 0.82rem;
-      line-height: 1.65;
-      color: var(--api-muted);
-    }
-
-    .api-faq-body p { margin: 0 0 0.6rem; }
-    .api-faq-body p:last-child { margin-bottom: 0; }
-
-    /* ---------- Closing CTA ---------- */
-
-    .api-cta {
-      margin: 3rem 0 0;
-      padding: 1.75rem;
-      border: 1px solid color-mix(in srgb, var(--api-accent) 40%, transparent);
-      border-radius: 10px;
-      background: rgba(255, 106, 0, 0.05);
-      text-align: center;
-    }
-
-    .api-cta h2 {
-      margin: 0 0 0.5rem;
-      font-family: 'DM Sans', var(--font);
-      font-size: 1.25rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: var(--api-fg);
-      text-transform: none;
-    }
-
-    .api-cta p { margin: 0 auto 1.25rem; max-width: 52ch; font-size: 0.85rem; line-height: 1.6; color: var(--api-muted); }
-
-    .api-cta .api-hero-actions { justify-content: center; margin-bottom: 0; }
+    .api-note a { color: var(--api-fg); text-underline-offset: 0.18em; }
 
     /* ---------- Pricing ---------- */
 
     .api-interval {
       display: inline-flex;
       gap: 0.25rem;
-      margin: 0 0 1rem;
+      margin: 0 0 1.25rem;
       padding: 0.25rem;
       border: 1px solid var(--api-line);
       border-radius: 999px;
-      background: var(--api-surface);
+      background: rgba(255, 255, 255, 0.03);
     }
 
     .api-interval button {
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      padding: 0.4rem 0.9rem;
+      padding: 0.45rem 1rem;
       border: none;
       border-radius: 999px;
       background: transparent;
       color: var(--api-muted);
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 500;
       cursor: pointer;
       transition: background-color 200ms ease, color 200ms ease;
     }
 
     .api-interval button[aria-pressed="true"] {
-      background: rgba(255, 106, 0, 0.12);
+      background: rgba(255, 106, 0, 0.14);
       color: var(--api-accent);
+      box-shadow: inset 0 0 0 1px rgba(255, 106, 0, 0.35);
     }
 
     .api-interval button span {
@@ -686,29 +756,49 @@
 
     .api-tiers {
       display: grid;
-      gap: 0.75rem;
+      gap: clamp(0.7rem, 1.4vw, 1rem);
       grid-template-columns: 1fr;
-      margin: 0 0 1.25rem;
+      margin: 0;
     }
 
-    @media (min-width: 640px) { .api-tiers { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1000px) { .api-tiers { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 640px) { .api-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1000px) { .api-tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
     .api-tier {
+      position: relative;
       display: flex;
       flex-direction: column;
-      padding: 1rem;
+      padding: clamp(1.15rem, 2.2vw, 1.5rem);
       border: 1px solid var(--api-line);
-      border-radius: 8px;
-      background: var(--api-surface);
+      border-radius: var(--api-r-lg);
+      background: var(--api-card-bg);
+      box-shadow: var(--api-card-shadow);
     }
 
-    .api-tier--featured { border-color: color-mix(in srgb, var(--api-accent) 55%, transparent); }
+    .api-tier--featured {
+      border-color: rgba(255, 106, 0, 0.45);
+      background: linear-gradient(180deg, rgba(255, 106, 0, 0.10), rgba(255, 255, 255, 0.014) 45%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 26px 60px -36px rgba(255, 106, 0, 0.55);
+    }
+
+    .api-tier-badge {
+      position: absolute;
+      top: clamp(1.15rem, 2.2vw, 1.5rem);
+      right: clamp(1.15rem, 2.2vw, 1.5rem);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: var(--api-accent);
+      color: #0a0a0b;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
 
     .api-tier-name {
       font-size: 0.7rem;
       font-weight: 600;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--api-faint);
     }
@@ -716,108 +806,193 @@
     .api-tier--featured .api-tier-name { color: var(--api-accent); }
 
     .api-tier-price {
-      margin: 0.5rem 0 0.1rem;
+      margin: 0.6rem 0 0.15rem;
       font-family: 'DM Sans', var(--font);
-      font-size: 1.6rem;
+      font-size: clamp(1.75rem, 3vw, 2.05rem);
       font-weight: 600;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
       font-variant-numeric: tabular-nums;
     }
 
-    .api-tier-price span { font-size: 0.8rem; font-weight: 400; color: var(--api-muted); }
+    .api-tier-price span { font-size: 0.85rem; font-weight: 400; letter-spacing: 0; color: var(--api-muted); }
 
-    .api-tier-annual { margin: 0 0 0.75rem; font-size: 0.75rem; color: var(--api-faint); }
+    .api-tier-annual { margin: 0 0 1rem; font-size: 0.76rem; color: var(--api-faint); }
 
     .api-tier-quota {
-      padding: 0.5rem 0;
-      border-top: 1px solid var(--api-line);
-      border-bottom: 1px solid var(--api-line);
+      margin: 0;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--api-line);
+      border-radius: var(--api-r-sm);
+      background: rgba(255, 255, 255, 0.025);
       font-family: var(--font-mono, 'DM Mono', monospace);
       font-size: 0.8rem;
+      color: var(--api-fg);
     }
 
     .api-tier-list {
       flex: 1;
-      margin: 0.75rem 0 1rem;
+      margin: 1rem 0 1.25rem;
       padding: 0;
       list-style: none;
-      font-size: 0.82rem;
-      line-height: 1.55;
+      font-size: 0.85rem;
+      line-height: 1.6;
       color: var(--api-muted);
     }
 
-    .api-tier-list li { padding-left: 1rem; position: relative; }
-    .api-tier-list li::before { content: '·'; position: absolute; left: 0.25rem; color: var(--api-faint); }
+    .api-tier-list li { position: relative; padding-left: 1.1rem; margin-bottom: 0.35rem; }
+
+    .api-tier-list li::before {
+      content: '';
+      position: absolute;
+      left: 0.15rem;
+      top: 0.62em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--api-line-2);
+    }
+
+    .api-tier--featured .api-tier-list li::before { background: rgba(255, 106, 0, 0.75); }
 
     .api-tier-cta {
       display: block;
-      padding: 0.55rem 0.75rem;
-      border: 1px solid var(--api-line);
-      border-radius: 8px;
+      padding: 0.68rem 1rem;
+      border: 1px solid var(--api-line-2);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
       color: var(--api-fg);
-      font-size: 0.82rem;
-      font-weight: 500;
+      font-size: 0.86rem;
+      font-weight: 600;
       text-align: center;
       text-decoration: none;
       transition: border-color 200ms ease, background-color 200ms ease;
     }
 
-    .api-tier-cta:hover { border-color: var(--api-accent); background: rgba(255, 106, 0, 0.06); }
+    .api-tier-cta:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.07); }
 
-    .api-tier--featured .api-tier-cta { border-color: var(--api-accent); color: var(--api-accent); }
-
-    /* Wide comparison grid scrolls inside its own box; the page never does. */
-    .api-table-scroll {
-      overflow-x: auto;
-      border: 1px solid var(--api-line);
-      border-radius: 8px;
+    .api-tier--featured .api-tier-cta {
+      border-color: var(--api-accent);
+      background: var(--api-accent);
+      color: #0a0a0b;
     }
 
-    .api-table-scroll .api-endpoint-table { border: none; border-radius: 0; }
+    .api-tier--featured .api-tier-cta:hover { background: #ff7d1f; border-color: #ff7d1f; }
 
-    .api-compare-table td:not(:first-child),
-    .api-compare-table th:not(:first-child) { text-align: center; white-space: nowrap; }
-
-    .api-compare-table td:first-child { color: var(--api-muted); white-space: nowrap; }
-
-    .api-yes { color: var(--api-method-fg); }
-    .api-no { color: var(--api-faint); }
-
-    /* Body prose. Distinct from .api-note, which is a reserved orange callout. */
-    .api-prose {
-      margin: 0.75rem 0 0;
-      font-size: 0.8rem;
-      line-height: 1.6;
-      color: var(--api-muted);
+    /* Enterprise sits below the three-up ladder as a full-width band. */
+    .api-enterprise {
+      display: grid;
+      gap: 0.75rem 2.5rem;
+      align-items: center;
+      margin: clamp(0.7rem, 1.4vw, 1rem) 0 0;
+      padding: clamp(1.25rem, 2.6vw, 1.75rem);
+      border: 1px solid rgba(255, 106, 0, 0.28);
+      border-radius: var(--api-r-lg);
+      background: linear-gradient(100deg, rgba(255, 106, 0, 0.10), rgba(255, 255, 255, 0.014) 58%);
+      box-shadow: var(--api-card-shadow);
     }
 
-    .api-prose strong { color: var(--api-fg); font-weight: 600; }
+    @media (min-width: 860px) {
+      .api-enterprise { grid-template-columns: minmax(0, 0.75fr) minmax(0, 2fr); }
+    }
 
-    /* ---------- Archive + enquiry ---------- */
+    .api-enterprise .api-tier-name { display: block; color: var(--api-accent); }
+    .api-enterprise .api-tier-price { margin: 0.35rem 0 0; }
+    .api-enterprise .api-prose { margin: 0; max-width: 62ch; }
+
+    /* ---------- Reserve ---------- */
 
     .api-archive {
       display: grid;
-      gap: 0.75rem;
+      gap: clamp(0.7rem, 1.4vw, 1rem);
       grid-template-columns: 1fr;
     }
 
-    @media (min-width: 640px) { .api-archive { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 640px) { .api-archive { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .api-archive .api-tier .api-prose { flex: 1; margin: 0.5rem 0 1.25rem; }
+
+    /* ---------- FAQ ---------- */
+
+    .api-faq {
+      border: 1px solid var(--api-line);
+      border-radius: var(--api-r);
+      background: var(--api-card-bg);
+      box-shadow: var(--api-card-shadow);
+      overflow: hidden;
+    }
+
+    .api-faq details { border-bottom: 1px solid var(--api-line); }
+    .api-faq details:last-child { border-bottom: none; }
+
+    .api-faq summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.15rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      list-style: none;
+      transition: background-color 180ms ease;
+    }
+
+    .api-faq summary:hover { background: rgba(255, 255, 255, 0.03); }
+    .api-faq summary::-webkit-details-marker { display: none; }
+    .api-faq summary::marker { content: ''; }
+
+    .api-faq summary::after {
+      content: '+';
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 1.55rem;
+      height: 1.55rem;
+      border: 1px solid var(--api-line-2);
+      border-radius: 50%;
+      color: var(--api-faint);
+      font-family: var(--font-mono, 'DM Mono', monospace);
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
+    .api-faq details[open] summary::after { content: '−'; color: var(--api-accent); border-color: rgba(255, 106, 0, 0.45); }
+
+    .api-faq summary:focus-visible { outline: 2px solid var(--api-accent); outline-offset: -2px; }
+
+    .api-faq-body {
+      padding: 0 1.15rem 1.15rem;
+      max-width: var(--api-measure);
+      font-size: 0.875rem;
+      line-height: 1.68;
+      color: var(--api-muted);
+    }
+
+    .api-faq-body p { margin: 0 0 0.7rem; }
+    .api-faq-body p:last-child { margin-bottom: 0; }
+    .api-faq-body strong { color: var(--api-fg); }
+    .api-faq-body a { color: var(--api-fg); text-underline-offset: 0.18em; }
+
+    /* ---------- Request form ---------- */
 
     .api-form {
       display: grid;
-      gap: 0.75rem;
-      padding: 1rem;
+      gap: 1rem;
+      max-width: 780px;
+      padding: clamp(1.15rem, 2.4vw, 1.6rem);
       border: 1px solid var(--api-line);
-      border-radius: 8px;
-      background: var(--api-surface);
+      border-radius: var(--api-r-lg);
+      background: var(--api-card-bg);
+      box-shadow: var(--api-card-shadow);
     }
 
-    .api-field { display: grid; gap: 0.3rem; }
+    .api-field { display: grid; gap: 0.35rem; }
 
     .api-field label {
       font-size: 0.72rem;
       font-weight: 500;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
       color: var(--api-faint);
     }
@@ -825,45 +1000,123 @@
     .api-field input,
     .api-field select,
     .api-field textarea {
-      padding: 0.55rem 0.7rem;
-      border: 1px solid var(--api-line);
-      border-radius: 8px;
-      background: var(--api-code-bg);
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--api-line-2);
+      border-radius: var(--api-r-sm);
+      background: rgba(0, 0, 0, 0.35);
       color: var(--api-fg);
       font-family: inherit;
-      font-size: 0.85rem;
+      /* 16px: anything smaller makes iOS Safari zoom on focus. */
+      font-size: 1rem;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
     }
 
-    .api-field textarea { min-height: 4.5rem; resize: vertical; }
+    .api-field input::placeholder,
+    .api-field textarea::placeholder { color: var(--api-faint); }
+
+    .api-field textarea { min-height: 5rem; resize: vertical; }
 
     .api-field input:focus-visible,
     .api-field select:focus-visible,
-    .api-field textarea:focus-visible { outline: 2px solid var(--api-accent); outline-offset: 1px; }
+    .api-field textarea:focus-visible {
+      outline: none;
+      border-color: var(--api-accent);
+      box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.18);
+    }
 
-    .api-form-row { display: grid; gap: 0.75rem; grid-template-columns: 1fr; }
+    .api-form-row { display: grid; gap: 1rem; grid-template-columns: 1fr; }
     @media (min-width: 560px) { .api-form-row { grid-template-columns: 1fr 1fr; } }
 
     .api-submit {
       justify-self: start;
-      padding: 0.6rem 1.1rem;
+      padding: 0.7rem 1.4rem;
       border: 1px solid var(--api-accent);
-      border-radius: 8px;
-      background: rgba(255, 106, 0, 0.08);
-      color: var(--api-accent);
+      border-radius: 999px;
+      background: var(--api-accent);
+      color: #0a0a0b;
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
+      box-shadow: 0 12px 28px -14px rgba(255, 106, 0, 0.7);
       transition: background-color 200ms ease;
     }
 
-    .api-submit:hover { background: rgba(255, 106, 0, 0.16); }
+    .api-submit:hover { background: #ff7d1f; }
 
     /* Honeypot — hidden from people, tempting to bots. */
     .api-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
+    /* ---------- Closing CTA ---------- */
+
+    .api-cta {
+      margin: clamp(3rem, 7vw, 4.5rem) 0 0;
+      padding: clamp(1.75rem, 4vw, 2.75rem);
+      border: 1px solid rgba(255, 106, 0, 0.3);
+      border-radius: 20px;
+      background: radial-gradient(120% 150% at 50% 0%, rgba(255, 106, 0, 0.14), rgba(255, 255, 255, 0.012) 62%);
+      text-align: center;
+    }
+
+    .api-cta h2 {
+      margin: 0 0 0.6rem;
+      font-family: 'DM Sans', var(--font);
+      font-size: clamp(1.4rem, 3vw, 1.85rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--api-fg);
+      text-transform: none;
+    }
+
+    .api-cta p { margin: 0 auto 1.5rem; max-width: 52ch; font-size: 0.9rem; line-height: 1.65; color: var(--api-muted); }
+    .api-cta .api-hero-actions { justify-content: center; margin-bottom: 0; }
+
+    /* ---------- Page footer meta ---------- */
+
+    .api-footer-meta {
+      margin-top: clamp(3rem, 7vw, 4.5rem);
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--api-line);
+      color: var(--api-faint);
+      font-size: 0.8125rem;
+    }
+
+    .api-footer-meta p { margin: 0; max-width: var(--api-measure); }
+    .api-footer-meta a { color: var(--api-muted); }
+
+    /* Override shared site-footer to match dark theme */
+    .api-page > .site-footer {
+      background: var(--api-bg);
+      border-top: 1px solid var(--api-line);
+      color: var(--api-muted);
+      padding: 1.5rem max(var(--ppx-page-inset), env(safe-area-inset-left, 0px));
+    }
+    .api-page > .site-footer .footer-row,
+    .api-page > .site-footer .footer-divider {
+      max-width: var(--ppx-content-max);
+      margin-left: auto;
+      margin-right: auto;
+      width: 100%;
+    }
+    .api-page > .site-footer .footer-divider {
+      height: 1px;
+      background: var(--api-line);
+      margin-top: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+    .api-page > .site-footer a { color: var(--api-muted); text-decoration: none; }
+    .api-page > .site-footer a:hover { color: var(--api-fg); }
+
+    @media (max-width: 639px) {
+      pre.api-code { font-size: 0.74rem; }
+      .api-hero-panel pre.api-code { font-size: 0.7rem; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .api-tier-cta, .api-submit { transition: none; }
+      .api-btn, .api-tier-cta, .api-submit, .api-interval button,
+      .api-faq summary, .api-field input, .api-field select, .api-field textarea,
+      .api-endpoint-table tbody tr, .api-fuel-table tbody tr { transition: none; }
     }
   </style>
   <script>
@@ -891,29 +1144,44 @@
   </header>
 
   <main class="api-main">
-    <nav class="api-sectionnav" aria-label="Sections">
-      <ul>
-        <li><a href="#coverage">Coverage</a></li>
-        <li><a href="#built-for">Built for</a></li>
-        <li><a href="#capabilities">Capabilities</a></li>
-        <li><a href="#sourcing">Sourcing</a></li>
-        <li><a href="#pricing">Pricing</a></li>
-        <li><a href="#archive">Reserve</a></li>
-        <li><a href="#authentication">Auth</a></li>
-        <li><a href="#reference">Reference</a></li>
-        <li><a href="#faq">FAQ</a></li>
-      </ul>
-    </nav>
+    <section class="api-hero">
+      <div class="api-hero-copy">
+        <span class="api-hero-kicker">Fuel price API · v1</span>
+        <h1 class="api-title">Every fuel price on Earth, in one JSON call</h1>
+        <p class="api-hero-lede">Petrol and diesel across 196 markets, normalised from official government and regulator sources into a single schema, in local currency and USD. Read-only JSON over HTTPS, CORS-enabled, served from the edge.</p>
 
-    <span class="api-hero-kicker">Fuel price API · v1</span>
-    <h1 class="api-title">Every fuel price on Earth, in one JSON call</h1>
-    <p class="api-hero-lede">Petrol and diesel across 196 markets, normalised from official government and regulator sources into a single schema, in local currency and USD. Read-only JSON over HTTPS, CORS-enabled, served from the edge.</p>
+        <div class="api-hero-actions">
+          <a class="api-btn api-btn--primary" href="#request">Request a key</a>
+          <a class="api-btn" href="#reference">Read the docs</a>
+        </div>
+        <p class="api-hero-micro">Free tier available · no card required</p>
+      </div>
 
-    <div class="api-hero-actions">
-      <a class="api-btn api-btn--primary" href="#request">Request a key</a>
-      <a class="api-btn" href="#reference">Read the docs</a>
-    </div>
-    <p class="api-hero-micro">Free tier available · no card required</p>
+      <!-- Sample payload, repeated verbatim in the reference below; hidden from
+           screen readers so the docs are read once, not twice. -->
+      <div class="api-hero-panel" aria-hidden="true">
+        <div class="api-hero-panel-bar">
+          <span class="api-dot"></span><span class="api-dot"></span><span class="api-dot"></span>
+          <span class="api-hero-panel-title">GET /api/v1/prices?country=SG</span>
+        </div>
+        <pre class="api-code"><code>{
+  <span class="api-t-key">"updated_at"</span>: <span class="api-t-str">"2026-05-21"</span>,
+  <span class="api-t-key">"data"</span>: [
+    {
+      <span class="api-t-key">"country"</span>: <span class="api-t-str">"Singapore"</span>,
+      <span class="api-t-key">"country_code"</span>: <span class="api-t-str">"SG"</span>,
+      <span class="api-t-key">"currency"</span>: <span class="api-t-str">"SGD"</span>,
+      <span class="api-t-key">"updated_at"</span>: <span class="api-t-str">"2026-05-20"</span>,
+      <span class="api-t-key">"prices"</span>: {
+        <span class="api-t-key">"RON95"</span>: <span class="api-t-num">2.83</span>,
+        <span class="api-t-key">"RON97"</span>: <span class="api-t-num">3.41</span>,
+        <span class="api-t-key">"diesel"</span>: <span class="api-t-num">2.65</span>
+      }
+    }
+  ]
+}</code></pre>
+      </div>
+    </section>
 
     <h2 class="api-section" id="coverage">Coverage</h2>
 
@@ -1055,6 +1323,7 @@
       </div>
 
       <div class="api-tier api-tier--featured">
+        <span class="api-tier-badge">Most popular</span>
         <span class="api-tier-name">Pro</span>
         <p class="api-tier-price" data-int="month">$99<span> / mo</span></p>
         <p class="api-tier-price" data-int="year">$950<span> / yr</span></p>
@@ -1087,9 +1356,11 @@
       </div>
     </div>
 
-    <div class="api-tier api-tier--featured">
-      <span class="api-tier-name">Enterprise</span>
-      <p class="api-tier-price">Let's talk</p>
+    <div class="api-enterprise">
+      <div>
+        <span class="api-tier-name">Enterprise</span>
+        <p class="api-tier-price">Let's talk</p>
+      </div>
       <p class="api-prose">For redistribution, resale, model training, the subsidy and FX-derived series, contractual SLAs, or volumes beyond Max. Priced per engagement — <a href="#request">tell us what you need</a>.</p>
     </div>
 
@@ -1227,6 +1498,7 @@
     </div>
 
     <h2 class="api-section">Endpoints</h2>
+    <div class="api-table-scroll">
     <table class="api-endpoint-table" aria-label="Endpoint reference">
       <thead>
         <tr>
@@ -1258,8 +1530,9 @@
         </tr>
       </tbody>
     </table>
+    </div>
 
-    <h2 class="api-section">GET /api/v1/prices</h2>
+    <h2 class="api-section api-section--endpoint">GET /api/v1/prices</h2>
     <section class="api-endpoint" aria-labelledby="ep-prices">
       <div class="api-endpoint-head">
         <span class="api-method">GET</span>
@@ -1300,7 +1573,7 @@
 }</code></pre>
     </section>
 
-    <h2 class="api-section">GET /api/v1/prices?country=XX</h2>
+    <h2 class="api-section api-section--endpoint">GET /api/v1/prices?country=XX</h2>
     <section class="api-endpoint" aria-labelledby="ep-prices-country">
       <div class="api-endpoint-head">
         <span class="api-method">GET</span>
@@ -1330,7 +1603,7 @@
 }</code></pre>
     </section>
 
-    <h2 class="api-section">GET /api/v1/geo</h2>
+    <h2 class="api-section api-section--endpoint">GET /api/v1/geo</h2>
     <section class="api-endpoint" aria-labelledby="ep-geo">
       <div class="api-endpoint-head">
         <span class="api-method">GET</span>
@@ -1350,7 +1623,7 @@
 }</code></pre>
     </section>
 
-    <h2 class="api-section">GET /api/v1/countries</h2>
+    <h2 class="api-section api-section--endpoint">GET /api/v1/countries</h2>
     <section class="api-endpoint" aria-labelledby="ep-countries">
       <div class="api-endpoint-head">
         <span class="api-method">GET</span>
@@ -1371,8 +1644,6 @@
 }</code></pre>
     </section>
 
-    <hr class="api-rule" aria-hidden="true" />
-
     <h2 class="api-section">Conventions</h2>
     <div class="api-intro">
       <p><strong>Units.</strong> Prices are <em>per litre</em> in the country's local currency (no FX conversion). The US sheet is published in USD per gallon and is converted to USD per litre on output so the unit is consistent across the API.</p>
@@ -1383,6 +1654,7 @@
 
     <h2 class="api-section">Fuel key mapping</h2>
     <p class="api-endpoint-desc">The public <span class="api-cell-mono">RON95</span> / <span class="api-cell-mono">RON97</span> / <span class="api-cell-mono">diesel</span> keys are a stable contract. They alias the closest equivalent grade from each upstream feed:</p>
+    <div class="api-table-scroll">
     <table class="api-fuel-table" aria-label="Per-country fuel key mapping">
       <thead>
         <tr>
@@ -1404,6 +1676,7 @@
         <tr><td>BT, IN</td><td class="api-cell-mono">RON91 (only grade published)</td><td class="api-cell-mono">— (omitted)</td><td class="api-cell-mono">diesel</td></tr>
       </tbody>
     </table>
+    </div>
     <p class="api-endpoint-desc" style="margin-top:0.85rem">* For Indonesia, <span class="api-cell-mono">RON95</span> aliases <span class="api-cell-mono">Pertamax 92</span> (the most widely sold regular grade), <span class="api-cell-mono">RON97</span> aliases <span class="api-cell-mono">Pertamax Turbo 98</span>, and <span class="api-cell-mono">diesel</span> aliases <span class="api-cell-mono">Dexlite</span> (falling back to <span class="api-cell-mono">Pertamina Dex</span>).</p>
 
     <h2 class="api-section">HTTP headers</h2>
