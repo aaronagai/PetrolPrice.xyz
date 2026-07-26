@@ -9,7 +9,7 @@
  *
  * Shape of it:
  *
- *   - Identity is Supabase (Google OAuth, or a magic link for everyone else),
+ *   - Identity is Supabase (Google OAuth only — no email/magic-link),
  *     the same project and the same `AuthClient` the `/account` API-keys page
  *     uses, under the same `ppx-auth` storage key — the same Supabase user on
  *     both. They are separate origins, though, so localStorage is not shared
@@ -395,15 +395,6 @@ function renderSignedOut(errorText) {
     '<button type="button" class="app-account-btn app-account-btn--primary" id="app-account-google">' +
       'Continue with Google' +
     '</button>' +
-    '<div class="app-account-or"><span>or</span></div>' +
-    '<form class="app-account-magic" id="app-account-magic">' +
-      '<label class="app-account-label" for="app-account-email">Email me a sign-in link</label>' +
-      '<div class="app-account-row">' +
-        '<input class="app-account-input" id="app-account-email" type="email" name="email" ' +
-          'autocomplete="email" inputmode="email" placeholder="you@example.com" required>' +
-        '<button type="submit" class="app-account-btn" id="app-account-send">Send</button>' +
-      '</div>' +
-    '</form>' +
     '<p class="app-account-foot">No password to remember. We only ever store your email ' +
     'and the data you save in the app.</p>';
 
@@ -416,43 +407,11 @@ function renderSignedOut(errorText) {
         options: { redirectTo: window.location.origin + REDIRECT_PATH },
       }).catch(() => {
         google.disabled = false;
-        renderSignedOut('Could not start Google sign-in. Try the email link instead.');
+        renderSignedOut('Could not start Google sign-in. Please try again.');
       });
     });
   }
 
-  const form = document.getElementById('app-account-magic');
-  if (form) {
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const input = document.getElementById('app-account-email');
-      const send = document.getElementById('app-account-send');
-      const email = (input.value || '').trim();
-      if (!email) return;
-      send.disabled = true;
-      send.textContent = 'Sending…';
-      try {
-        const { error } = await client.signInWithOtp({
-          email,
-          options: { emailRedirectTo: window.location.origin + REDIRECT_PATH },
-        });
-        if (error) throw error;
-        root.innerHTML =
-          '<p class="app-account-lede">Check <strong>' + esc(email) + '</strong> for a sign-in link. ' +
-          'It expires in an hour. You can close this page — the link opens the app signed in.</p>';
-        afterRender();
-      } catch (err) {
-        send.disabled = false;
-        send.textContent = 'Send';
-        const note = document.createElement('p');
-        note.className = 'app-account-error';
-        note.textContent = (err && /rate|limit/i.test(String(err.message || err)))
-          ? 'Too many links requested. Wait a few minutes and try again.'
-          : 'Could not send the link. Check the address and try again.';
-        form.appendChild(note);
-      }
-    });
-  }
   afterRender();
 }
 
@@ -505,7 +464,7 @@ let booted = null;
 /**
  * Lazily brings up auth. Called when the Account view is first opened, or
  * immediately on load when this browser already has a session or is coming
- * back from an OAuth/magic-link redirect.
+ * back from an OAuth redirect.
  */
 export function initAccount() {
   if (booted) return booted;
