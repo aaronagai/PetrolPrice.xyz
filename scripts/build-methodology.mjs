@@ -79,13 +79,32 @@ const crossChecked = [...documented.values()].filter((e) => e.status === 'verifi
 const documentedNames = new Set([...documented.keys()]);
 const undocumented = markets.filter((m) => !documentedNames.has(norm(m)));
 
+/**
+ * A reader must be able to tell a statutory regulator from a motoring club.
+ * Presenting AAA and Kenya's EPRA as interchangeable "publishers" would be
+ * the quiet kind of overclaim this page exists to prevent.
+ */
+const KIND_LABEL = {
+  government: 'Government',
+  'government-regulator': 'Regulator',
+  'state-corporation': 'State-owned',
+  industry: 'Industry body',
+  commercial: 'Private',
+  media: 'Media',
+};
+
 const row = (e) => `        <tr>
           <td>${esc(titleCase(e.market))}</td>
           <td>${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.authority)}</a>` : esc(e.authority)}</td>
+          <td>${esc(KIND_LABEL[e.kind] || '—')}</td>
           <td>${esc(e.cadence || '—')}</td>
         </tr>`;
 
 const byName = (a, b) => a.market.localeCompare(b.market);
+
+const GOV_KINDS = new Set(['government', 'government-regulator', 'state-corporation']);
+const govCount = [...documented.values()].filter((e) => GOV_KINDS.has(e.kind)).length;
+const nonGovCount = documented.size - govCount;
 
 const html = `<!DOCTYPE html>
 <html lang="en">
@@ -179,6 +198,7 @@ const html = `<!DOCTYPE html>
         <p>An automated pipeline runs daily. Prices arrive by one of two routes, and the table below tells you which applies to each market.</p>
         <p><strong>Primary feed.</strong> The pipeline reads the market&rsquo;s official publisher directly &mdash; a ministry, regulator, statistics office or national motoring body. <span class="mth-count">${primary.length}</span> markets are on a primary feed today.</p>
         <p><strong>Aggregated and cross-checked.</strong> The price is collected from published public sources and checked against the official publisher named in the table. Where a regulator sets the price by law, that published figure is the reference.</p>
+        <p><strong>Not every publisher is a government.</strong> Of the <span class="mth-count">${documented.size}</span> markets documented below, <span class="mth-count">${govCount}</span> name a government department, statutory regulator or state-owned corporation. The other <span class="mth-count">${nonGovCount}</span> name a motoring association, industry body or private publisher, because in those markets no government agency publishes retail pump prices &mdash; often precisely because the market is deregulated. The <em>Type</em> column says which is which, and you should weigh them differently.</p>
         <p>We are steadily converting markets from the second route to the first. This page is generated from the source registry in our codebase, so the counts above are the live state rather than an aspiration.</p>
       </div>
 
@@ -190,7 +210,7 @@ const html = `<!DOCTYPE html>
       </div>
       <div class="mth-scroll">
         <table class="mth-table">
-          <thead><tr><th>Market</th><th>Publisher</th><th>Cadence</th></tr></thead>
+          <thead><tr><th>Market</th><th>Publisher</th><th>Type</th><th>Cadence</th></tr></thead>
           <tbody>
 ${primary.sort(byName).map(row).join('\n')}
           </tbody>
@@ -203,7 +223,7 @@ ${primary.sort(byName).map(row).join('\n')}
       </div>
       <div class="mth-scroll">
         <table class="mth-table">
-          <thead><tr><th>Market</th><th>Official publisher</th><th>Cadence</th></tr></thead>
+          <thead><tr><th>Market</th><th>Official publisher</th><th>Type</th><th>Cadence</th></tr></thead>
           <tbody>
 ${crossChecked.sort(byName).map(row).join('\n')}
           </tbody>
