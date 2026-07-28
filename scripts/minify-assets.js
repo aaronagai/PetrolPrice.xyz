@@ -15,6 +15,7 @@ const JS_PAIRS = [
   ['compare-engine.js', 'compare-engine.min.js'],
   ['app-compare.js', 'app-compare.min.js'],
   ['config.js', 'config.min.js'],
+  ['market-sources.js', 'market-sources.min.js'],
   ['utils.js', 'utils.min.js'],
   ['home-parse-worker.js', 'home-parse-worker.min.js'],
   ['app-settings.js', 'app-settings.min.js'],

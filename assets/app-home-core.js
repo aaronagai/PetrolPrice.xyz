@@ -2661,14 +2661,26 @@ function buildMyCarCosts(rSel, displaySpec, usdInfo, row, carOpt) {
 }
 
 /**
- * Named sources, where we genuinely know one. Keep this in step with
- * `sourceLine()` in scripts/lib/market-page.mjs — the published market page and
- * the app must not claim different provenance for the same number. Anything not
- * listed gets the honest generic line rather than an invented citation.
+ * Named sources come from `MARKET_SOURCES` (assets/market-sources.js, generated
+ * from data/source-registry.json by scripts/build-market-sources.mjs). The static
+ * market pages read the same registry, so the app and the published page cannot
+ * claim different provenance for the same number.
+ *
+ * Malaysia stays pinned here: the app links the government open-data portal,
+ * which is a better citation than the registry's prose label.
  */
 const HOME_MARKET_SOURCES = Object.freeze({
   458: { label: 'data.gov.my', href: 'https://data.gov.my/data-catalogue/fuelprice' },
 });
+
+/** Registry lookup by country name — mirrors registryKey() in market-page.mjs. */
+function homeMarketSourceFor(cid) {
+  if (HOME_MARKET_SOURCES[cid]) return HOME_MARKET_SOURCES[cid];
+  if (typeof MARKET_SOURCES === 'undefined' || typeof COUNTRIES === 'undefined') return null;
+  const c = COUNTRIES[cid];
+  if (!c || !c.name) return null;
+  return MARKET_SOURCES[String(c.name).toLowerCase().replace(/\s+/g, '_')] || null;
+}
 
 /**
  * Provenance under the Overview list: what date this price is, where it came
@@ -2687,18 +2699,33 @@ function homeDetailRenderSource(row, latestMs) {
 
   const parts = [];
 
-  const src = HOME_MARKET_SOURCES[cid];
+  const src = homeMarketSourceFor(cid);
   const srcWrap = document.createElement('span');
   if (src) {
     srcWrap.appendChild(document.createTextNode('Source: '));
-    const a = document.createElement('a');
-    a.href = src.href;
-    a.target = '_blank';
-    a.rel = 'noopener nofollow';
-    a.textContent = src.label;
-    srcWrap.appendChild(a);
+    if (src.href) {
+      const a = document.createElement('a');
+      a.href = src.href;
+      a.target = '_blank';
+      a.rel = 'noopener nofollow';
+      a.textContent = src.label;
+      srcWrap.appendChild(a);
+    } else {
+      srcWrap.appendChild(document.createTextNode(src.label));
+    }
+    /* Say what kind of body it is — a statutory regulator and a motoring club
+       are not interchangeable, and the reader should be able to tell. */
+    if (src.kind) {
+      const kind = document.createElement('span');
+      kind.className = 'app-home-detail-source-kind';
+      kind.textContent = ' ' + src.kind;
+      srcWrap.appendChild(kind);
+    }
   } else {
-    srcWrap.appendChild(document.createTextNode('Official and open-data publications'));
+    /* No invented citation: the old copy claimed "official and open-data
+       publications" for every market, including ones with no identified
+       publisher. Say what is true and let /methodology carry the detail. */
+    srcWrap.appendChild(document.createTextNode('Source not yet documented'));
   }
   parts.push(srcWrap);
 
