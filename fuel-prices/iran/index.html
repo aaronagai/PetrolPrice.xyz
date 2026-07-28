@@ -26,21 +26,21 @@
       } catch (_) {}
     })();
   </script>
-  <title>Petrol &amp; Diesel Prices in Iran — 13 July 2026</title>
-  <meta name="description" content="Petrol (RON 95) is 15,000 IRR/L in Iran as of 13 July 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
+  <title>Petrol &amp; Diesel Prices in Iran — 20 July 2026</title>
+  <meta name="description" content="Petrol (RON 95) is 15,000 IRR/L in Iran as of 20 July 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
   <link rel="canonical" href="https://petrolprice.xyz/fuel-prices/iran" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://petrolprice.xyz/fuel-prices/iran" />
-  <meta property="og:title" content="Petrol &amp; Diesel Prices in Iran — 13 July 2026" />
-  <meta property="og:description" content="Petrol (RON 95) is 15,000 IRR/L in Iran as of 13 July 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
-  <meta property="og:image" content="https://petrolprice.xyz/og/iran.png?d=2026-07-13" />
+  <meta property="og:title" content="Petrol &amp; Diesel Prices in Iran — 20 July 2026" />
+  <meta property="og:description" content="Petrol (RON 95) is 15,000 IRR/L in Iran as of 20 July 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
+  <meta property="og:image" content="https://petrolprice.xyz/og/iran.png?d=2026-07-20" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Petrol &amp; Diesel Prices in Iran — 13 July 2026" />
-  <meta name="twitter:description" content="Petrol (RON 95) is 15,000 IRR/L in Iran as of 13 July 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
-  <meta name="twitter:image" content="https://petrolprice.xyz/og/iran.png?d=2026-07-13" />
+  <meta name="twitter:title" content="Petrol &amp; Diesel Prices in Iran — 20 July 2026" />
+  <meta name="twitter:description" content="Petrol (RON 95) is 15,000 IRR/L in Iran as of 20 July 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
+  <meta name="twitter:image" content="https://petrolprice.xyz/og/iran.png?d=2026-07-20" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -53,7 +53,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/shared.css?v=269" />
-  <link rel="stylesheet" href="/assets/market.css?v=2" />
+  <link rel="stylesheet" href="/assets/market.css?v=3" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -76,8 +76,8 @@
     "@type": "Country",
     "name": "Iran"
   },
-  "temporalCoverage": "2010-12-19/2026-07-13",
-  "dateModified": "2026-07-13",
+  "temporalCoverage": "2010-12-19/2026-07-20",
+  "dateModified": "2026-07-20",
   "measurementTechnique": "Aggregation of officially published retail fuel prices",
   "variableMeasured": [
     {
@@ -118,7 +118,7 @@
       "name": "How much is petrol in Iran today?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "As of 13 July 2026, RON 95 petrol in Iran costs 15,000 IRR per litre — about $0.011 per litre, or $0.041 per US gallon."
+        "text": "As of 20 July 2026, RON 95 petrol in Iran costs 15,000 IRR per litre — about $0.011 per litre, or $0.041 per US gallon."
       }
     },
     {
@@ -126,7 +126,7 @@
       "name": "What is the RON 95 price in Iran?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "RON 95 costs 15,000 IRR per litre in Iran as of 13 July 2026."
+        "text": "RON 95 costs 15,000 IRR per litre in Iran as of 20 July 2026."
       }
     },
     {
@@ -150,7 +150,7 @@
       "name": "When were these Iran fuel prices last updated?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "These prices were last updated on 13 July 2026. Iran typically publishes new fuel prices about every 7 days."
+        "text": "These prices were last updated on 20 July 2026. Iran typically publishes new fuel prices about every 7 days."
       }
     }
   ]
@@ -198,6 +198,24 @@
           document.head.appendChild(s);
         });
     }, { once: true });
+    /* Same host mapping as assets/landing.js: point "Open app" at the app host
+       that matches the one being read, so staging stays on staging instead of
+       sending readers to production. Unknown hosts (Vercel preview URLs) have
+       no app.<host> counterpart and keep the hardcoded production href. */
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        var h = location.hostname;
+        var port = location.port ? ':' + location.port : '';
+        var base = null;
+        if (h.indexOf('app.') === 0) base = '';
+        else if (h === 'localhost' || h === '127.0.0.1') base = location.protocol + '//app.localhost' + port;
+        else if (/(^|\.)petrolprice\.xyz$/.test(h)) base = location.protocol + '//app.' + h.replace(/^www\./, '') + port;
+        if (base === null) return;
+        document.querySelectorAll('[data-app-path]').forEach(function (el) {
+          el.href = base + (el.getAttribute('data-app-path') || '/');
+        });
+      } catch (_) {}
+    });
   </script>
 </head>
 <body>
@@ -211,7 +229,7 @@
         <span class="header-context-sep" aria-hidden="true">|</span>
         <span class="header-context-label" aria-current="page">Fuel prices</span>
       </div>
-      <a class="mk-header-cta" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
+      <a class="mk-header-cta" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
     </div>
   </header>
 
@@ -229,10 +247,10 @@
       <h1 class="mk-title">Petrol and diesel prices in Iran</h1>
       <p class="mk-updated">
         <span class="mk-dot" aria-hidden="true"></span>
-        Last updated <time datetime="2026-07-13">13 July 2026</time>
+        Last updated <time datetime="2026-07-20">20 July 2026</time>
         
       </p>
-      <p class="mk-source">Compiled from official government and open-data fuel price publications for Iran. Every figure on this page is available through our <a href="/api">free JSON API</a>.</p>
+      <p class="mk-source">Aggregated from public fuel price sources for Iran; we have not yet documented a single official publisher for this market. See our <a href="/methodology">methodology</a>. Every figure here is in our <a href="/api">JSON API</a>.</p>
     </header>
 
     <section class="mk-section" aria-labelledby="mk-prices-title">
@@ -258,7 +276,7 @@
       </li>
       </ul>
       <p class="mk-subsidy" role="note"><strong>Subsidised market.</strong> Iran subsidises entry, regular, so pump prices here are set by government policy rather than the market.</p>
-      <p class="mk-section-note mk-next-update">Prices here typically update every ~7 days; the next update is expected around 27 July 2026.</p>
+      <p class="mk-section-note mk-next-update">Prices here typically update every ~7 days; the next update is expected around 3 August 2026.</p>
     </section>
 
     <section class="mk-section" aria-labelledby="mk-change-title">
@@ -270,9 +288,9 @@
             <tr><th scope="col">Fuel</th><th scope="col">30 days</th><th scope="col">90 days</th><th scope="col">1 year</th></tr>
           </thead>
           <tbody>
-          <tr><th scope="row">RON 92</th><td class="mk-flat">0.0%</td><td class="mk-down">-50.0%</td><td class="mk-flat">—</td></tr>
-          <tr><th scope="row">RON 95</th><td class="mk-flat">0.0%</td><td class="mk-down">-50.0%</td><td class="mk-flat">—</td></tr>
-          <tr><th scope="row">RON 98</th><td class="mk-flat">0.0%</td><td class="mk-down">-50.0%</td><td class="mk-flat">—</td></tr>
+          <tr><th scope="row">RON 92</th><td class="mk-flat">0.0%</td><td class="mk-flat">—</td><td class="mk-flat">—</td></tr>
+          <tr><th scope="row">RON 95</th><td class="mk-flat">0.0%</td><td class="mk-flat">—</td><td class="mk-flat">—</td></tr>
+          <tr><th scope="row">RON 98</th><td class="mk-flat">0.0%</td><td class="mk-flat">—</td><td class="mk-flat">—</td></tr>
           </tbody>
         </table>
       </div>
@@ -300,21 +318,21 @@
 
     <section class="mk-section" aria-labelledby="mk-history-title">
       <h2 class="mk-section-title" id="mk-history-title">Fuel price history for Iran</h2>
-      <p class="mk-section-note">The last 12 published updates, in IRR per litre. We hold 12 readings for Iran, back to 19 December 2010.</p>
+      <p class="mk-section-note">The last 13 published updates, in IRR per litre. We hold 13 readings for Iran, back to 19 December 2010.</p>
 
     <figure class="mk-chart-figure">
       <svg class="mk-chart" viewBox="0 0 720 200" role="img" preserveAspectRatio="none"
-           aria-label="Price history for Iran from 2010-12-19 to 2026-07-13. The same figures appear in the table below.">
-      <polyline class="mk-line mk-line-0" points="12.0,151.2 75.3,143.2 138.5,135.2 201.8,121.8 265.1,121.8 328.4,121.8 391.6,141.9 454.9,141.9 518.2,141.9 581.5,141.9 644.7,141.9 708.0,141.9" />
-      <polyline class="mk-line mk-line-1" points="12.0,161.9 75.3,161.9 138.5,161.9 201.8,81.6 265.1,81.6 328.4,81.6 391.6,121.8 454.9,121.8 518.2,121.8 581.5,121.8 644.7,121.8 708.0,121.8" />
-      <polyline class="mk-line mk-line-2" points="12.0,161.9 75.3,161.9 138.5,161.9 201.8,161.9 265.1,28.1 328.4,28.1 391.6,95.0 454.9,95.0 518.2,95.0 581.5,95.0 644.7,95.0 708.0,95.0" />
+           aria-label="Price history for Iran from 2010-12-19 to 2026-07-20. The same figures appear in the table below.">
+      <polyline class="mk-line mk-line-0" points="12.0,151.2 70.0,143.2 128.0,135.2 186.0,121.8 244.0,121.8 302.0,121.8 360.0,141.9 418.0,141.9 476.0,141.9 534.0,141.9 592.0,141.9 650.0,141.9 708.0,141.9" />
+      <polyline class="mk-line mk-line-1" points="12.0,161.9 70.0,161.9 128.0,161.9 186.0,81.6 244.0,81.6 302.0,81.6 360.0,121.8 418.0,121.8 476.0,121.8 534.0,121.8 592.0,121.8 650.0,121.8 708.0,121.8" />
+      <polyline class="mk-line mk-line-2" points="12.0,161.9 70.0,161.9 128.0,161.9 186.0,161.9 244.0,28.1 302.0,28.1 360.0,95.0 418.0,95.0 476.0,95.0 534.0,95.0 592.0,95.0 650.0,95.0 708.0,95.0" />
       </svg>
       <figcaption class="mk-chart-caption">
         <span>19 December 2010</span>
         <span class="mk-chart-legend">
           <span class="mk-legend-item"><i class="mk-swatch mk-swatch-0"></i>RON 92</span><span class="mk-legend-item"><i class="mk-swatch mk-swatch-1"></i>RON 95</span><span class="mk-legend-item"><i class="mk-swatch mk-swatch-2"></i>RON 98</span>
         </span>
-        <span>13 July 2026</span>
+        <span>20 July 2026</span>
       </figcaption>
     </figure>
       <div class="mk-table-wrap mk-table-scroll">
@@ -324,6 +342,7 @@
             <tr><th scope="col">Date</th><th scope="col">RON 92</th><th scope="col">RON 95</th><th scope="col">RON 98</th></tr>
           </thead>
           <tbody>
+          <tr><th scope="row"><time datetime="2026-07-20">20 July 2026</time></th><td>7,500</td><td>15,000</td><td>25,000</td></tr>
           <tr><th scope="row"><time datetime="2026-07-13">13 July 2026</time></th><td>7,500</td><td>15,000</td><td>25,000</td></tr>
           <tr><th scope="row"><time datetime="2026-07-06">6 July 2026</time></th><td>7,500</td><td>15,000</td><td>25,000</td></tr>
           <tr><th scope="row"><time datetime="2026-06-29">29 June 2026</time></th><td>7,500</td><td>15,000</td><td>25,000</td></tr>
@@ -341,16 +360,28 @@
       </div>
     </section>
 
+    <section class="mk-section" aria-labelledby="mk-prov-title">
+      <h2 class="mk-section-title" id="mk-prov-title">Where this data comes from</h2>
+      <p class="mk-section-note">We judge freshness against each market’s own publication rhythm rather than a fixed cut-off, so a market that publishes twice a year is not marked stale at three weeks.</p>
+      <dl class="mk-prov">
+        <div class="mk-prov-row"><dt>Reference</dt><dd>Not yet documented for this market</dd></div>
+        <div class="mk-prov-row"><dt>Publication</dt><dd>Updates roughly weekly · next update expected around 3 August 2026</dd></div>
+        <div class="mk-prov-row"><dt>Last update</dt><dd><time datetime="2026-07-20">20 July 2026</time> — 8 days ago. <span class="mk-prov-state">Current for this market’s publication rhythm.</span></dd></div>
+        <div class="mk-prov-row"><dt>History held</dt><dd>13 readings, from 19 December 2010 to 20 July 2026</dd></div>
+      </dl>
+      <p class="mk-section-note"><a href="/methodology">Full methodology</a> — sources by market, units and currency, corrections policy, and how to cite this data.</p>
+    </section>
+
     <section class="mk-section" aria-labelledby="mk-faq-title">
       <h2 class="mk-section-title" id="mk-faq-title">Frequently asked questions</h2>
       <div class="mk-faq">
         <details class="mk-faq-item">
           <summary>How much is petrol in Iran today?</summary>
-          <div class="mk-faq-body"><p>As of 13 July 2026, RON 95 petrol in Iran costs 15,000 IRR per litre — about $0.011 per litre, or $0.041 per US gallon.</p></div>
+          <div class="mk-faq-body"><p>As of 20 July 2026, RON 95 petrol in Iran costs 15,000 IRR per litre — about $0.011 per litre, or $0.041 per US gallon.</p></div>
         </details>
         <details class="mk-faq-item">
           <summary>What is the RON 95 price in Iran?</summary>
-          <div class="mk-faq-body"><p>RON 95 costs 15,000 IRR per litre in Iran as of 13 July 2026.</p></div>
+          <div class="mk-faq-body"><p>RON 95 costs 15,000 IRR per litre in Iran as of 20 July 2026.</p></div>
         </details>
         <details class="mk-faq-item">
           <summary>Have fuel prices gone up in Iran?</summary>
@@ -362,7 +393,7 @@
         </details>
         <details class="mk-faq-item">
           <summary>When were these Iran fuel prices last updated?</summary>
-          <div class="mk-faq-body"><p>These prices were last updated on 13 July 2026. Iran typically publishes new fuel prices about every 7 days.</p></div>
+          <div class="mk-faq-body"><p>These prices were last updated on 20 July 2026. Iran typically publishes new fuel prices about every 7 days.</p></div>
         </details>
       </div>
     </section>
@@ -372,8 +403,8 @@
       <ul class="mk-related">
         <li><a href="/fuel-prices/kuwait"><span class="mk-related-name">Kuwait</span><span class="mk-related-price">0.105 KWD/L</span></a></li>
         <li><a href="/fuel-prices/qatar"><span class="mk-related-name">Qatar</span><span class="mk-related-price">2.10 QAR/L</span></a></li>
-        <li><a href="/fuel-prices/saudi-arabia"><span class="mk-related-name">Saudi Arabia</span><span class="mk-related-price">2.33 SAR/L</span></a></li>
         <li><a href="/fuel-prices/oman"><span class="mk-related-name">Oman</span><span class="mk-related-price">0.239 OMR/L</span></a></li>
+        <li><a href="/fuel-prices/saudi-arabia"><span class="mk-related-name">Saudi Arabia</span><span class="mk-related-price">2.33 SAR/L</span></a></li>
         <li><a href="/fuel-prices/iraq"><span class="mk-related-name">Iraq</span><span class="mk-related-price">850.00 IQD/L</span></a></li>
       </ul>
       <p class="mk-section-note">

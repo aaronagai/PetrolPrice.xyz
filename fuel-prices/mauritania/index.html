@@ -53,7 +53,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/shared.css?v=269" />
-  <link rel="stylesheet" href="/assets/market.css?v=2" />
+  <link rel="stylesheet" href="/assets/market.css?v=3" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -198,6 +198,24 @@
           document.head.appendChild(s);
         });
     }, { once: true });
+    /* Same host mapping as assets/landing.js: point "Open app" at the app host
+       that matches the one being read, so staging stays on staging instead of
+       sending readers to production. Unknown hosts (Vercel preview URLs) have
+       no app.<host> counterpart and keep the hardcoded production href. */
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        var h = location.hostname;
+        var port = location.port ? ':' + location.port : '';
+        var base = null;
+        if (h.indexOf('app.') === 0) base = '';
+        else if (h === 'localhost' || h === '127.0.0.1') base = location.protocol + '//app.localhost' + port;
+        else if (/(^|\.)petrolprice\.xyz$/.test(h)) base = location.protocol + '//app.' + h.replace(/^www\./, '') + port;
+        if (base === null) return;
+        document.querySelectorAll('[data-app-path]').forEach(function (el) {
+          el.href = base + (el.getAttribute('data-app-path') || '/');
+        });
+      } catch (_) {}
+    });
   </script>
 </head>
 <body>
@@ -211,7 +229,7 @@
         <span class="header-context-sep" aria-hidden="true">|</span>
         <span class="header-context-label" aria-current="page">Fuel prices</span>
       </div>
-      <a class="mk-header-cta" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
+      <a class="mk-header-cta" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
     </div>
   </header>
 
@@ -232,7 +250,7 @@
         Last updated <time datetime="2026-06-01">1 June 2026</time>
         
       </p>
-      <p class="mk-source">Compiled from official government and open-data fuel price publications for Mauritania. Every figure on this page is available through our <a href="/api">free JSON API</a>.</p>
+      <p class="mk-source">Aggregated from public fuel price sources for Mauritania; we have not yet documented a single official publisher for this market. See our <a href="/methodology">methodology</a>. Every figure here is in our <a href="/api">JSON API</a>.</p>
     </header>
 
     <section class="mk-section" aria-labelledby="mk-prices-title">
@@ -247,13 +265,13 @@
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 98</span>
         <span class="mk-price-main"><span class="mk-price-value">56.87</span> <span class="mk-price-cur">MRU/L</span></span>
-        <span class="mk-price-sub">$1.42/L · $5.39/gal</span>
+        <span class="mk-price-sub">$1.42/L · $5.38/gal</span>
         <span class="mk-price-change mk-up">+6.8% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">Diesel</span>
         <span class="mk-price-main"><span class="mk-price-value">49.26</span> <span class="mk-price-cur">MRU/L</span></span>
-        <span class="mk-price-sub">$1.23/L · $4.67/gal</span>
+        <span class="mk-price-sub">$1.23/L · $4.66/gal</span>
         <span class="mk-price-change mk-up">+6.9% in 30 days</span>
       </li>
       </ul>
@@ -356,6 +374,18 @@
       </div>
     </section>
 
+    <section class="mk-section" aria-labelledby="mk-prov-title">
+      <h2 class="mk-section-title" id="mk-prov-title">Where this data comes from</h2>
+      <p class="mk-section-note">We judge freshness against each market’s own publication rhythm rather than a fixed cut-off, so a market that publishes twice a year is not marked stale at three weeks.</p>
+      <dl class="mk-prov">
+        <div class="mk-prov-row"><dt>Reference</dt><dd>Not yet documented for this market</dd></div>
+        <div class="mk-prov-row"><dt>Publication</dt><dd>Updates about every 31 days · next update expected around 2 August 2026</dd></div>
+        <div class="mk-prov-row"><dt>Last update</dt><dd><time datetime="2026-06-01">1 June 2026</time> — 57 days ago. <span class="mk-prov-state">Current for this market’s publication rhythm.</span></dd></div>
+        <div class="mk-prov-row"><dt>History held</dt><dd>126 readings, from 1 January 2016 to 1 June 2026</dd></div>
+      </dl>
+      <p class="mk-section-note"><a href="/methodology">Full methodology</a> — sources by market, units and currency, corrections policy, and how to cite this data.</p>
+    </section>
+
     <section class="mk-section" aria-labelledby="mk-faq-title">
       <h2 class="mk-section-title" id="mk-faq-title">Frequently asked questions</h2>
       <div class="mk-faq">
@@ -385,11 +415,11 @@
     <section class="mk-section" aria-labelledby="mk-related-title">
       <h2 class="mk-section-title" id="mk-related-title">Compare with nearby markets</h2>
       <ul class="mk-related">
-        <li><a href="/fuel-prices/botswana"><span class="mk-related-name">Botswana</span><span class="mk-related-price">18.21 BWP/L</span></a></li>
+        <li><a href="/fuel-prices/eswatini"><span class="mk-related-name">Eswatini</span><span class="mk-related-price">22.00 SZL/L</span></a></li>
         <li><a href="/fuel-prices/sao-tome-and-principe"><span class="mk-related-name">Sao Tome and Principe</span><span class="mk-related-price">28.00 STN/L</span></a></li>
-        <li><a href="/fuel-prices/sierra-leone"><span class="mk-related-name">Sierra Leone</span><span class="mk-related-price">33,000 SLE/L</span></a></li>
         <li><a href="/fuel-prices/benin"><span class="mk-related-name">Benin</span><span class="mk-related-price">725.00 XOF/L</span></a></li>
         <li><a href="/fuel-prices/togo"><span class="mk-related-name">Togo</span><span class="mk-related-price">725.00 XOF/L</span></a></li>
+        <li><a href="/fuel-prices/sierra-leone"><span class="mk-related-name">Sierra Leone</span><span class="mk-related-price">33,000 SLE/L</span></a></li>
       </ul>
       <p class="mk-section-note">
         Or <a href="https://app.petrolprice.xyz/compare">compare Mauritania against any market side by side</a> · <a href="/fuel-prices/africa">All fuel prices in Africa</a>

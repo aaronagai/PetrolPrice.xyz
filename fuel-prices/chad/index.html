@@ -53,7 +53,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/shared.css?v=269" />
-  <link rel="stylesheet" href="/assets/market.css?v=2" />
+  <link rel="stylesheet" href="/assets/market.css?v=3" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -118,7 +118,7 @@
       "name": "How much is petrol in Chad today?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "As of 1 June 2026, RON 95 petrol in Chad costs 634.14 XAF per litre — about $1.10 per litre, or $4.18 per US gallon."
+        "text": "As of 1 June 2026, RON 95 petrol in Chad costs 634.14 XAF per litre — about $1.10 per litre, or $4.17 per US gallon."
       }
     },
     {
@@ -198,6 +198,24 @@
           document.head.appendChild(s);
         });
     }, { once: true });
+    /* Same host mapping as assets/landing.js: point "Open app" at the app host
+       that matches the one being read, so staging stays on staging instead of
+       sending readers to production. Unknown hosts (Vercel preview URLs) have
+       no app.<host> counterpart and keep the hardcoded production href. */
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        var h = location.hostname;
+        var port = location.port ? ':' + location.port : '';
+        var base = null;
+        if (h.indexOf('app.') === 0) base = '';
+        else if (h === 'localhost' || h === '127.0.0.1') base = location.protocol + '//app.localhost' + port;
+        else if (/(^|\.)petrolprice\.xyz$/.test(h)) base = location.protocol + '//app.' + h.replace(/^www\./, '') + port;
+        if (base === null) return;
+        document.querySelectorAll('[data-app-path]').forEach(function (el) {
+          el.href = base + (el.getAttribute('data-app-path') || '/');
+        });
+      } catch (_) {}
+    });
   </script>
 </head>
 <body>
@@ -211,7 +229,7 @@
         <span class="header-context-sep" aria-hidden="true">|</span>
         <span class="header-context-label" aria-current="page">Fuel prices</span>
       </div>
-      <a class="mk-header-cta" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
+      <a class="mk-header-cta" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
     </div>
   </header>
 
@@ -232,7 +250,7 @@
         Last updated <time datetime="2026-06-01">1 June 2026</time>
         
       </p>
-      <p class="mk-source">Compiled from official government and open-data fuel price publications for Chad. Every figure on this page is available through our <a href="/api">free JSON API</a>.</p>
+      <p class="mk-source">Aggregated from public fuel price sources for Chad; we have not yet documented a single official publisher for this market. See our <a href="/methodology">methodology</a>. Every figure here is in our <a href="/api">JSON API</a>.</p>
     </header>
 
     <section class="mk-section" aria-labelledby="mk-prices-title">
@@ -241,19 +259,19 @@
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 95</span>
         <span class="mk-price-main"><span class="mk-price-value">634.14</span> <span class="mk-price-cur">XAF/L</span></span>
-        <span class="mk-price-sub">$1.10/L · $4.18/gal</span>
+        <span class="mk-price-sub">$1.10/L · $4.17/gal</span>
         <span class="mk-price-change mk-up">+1.8% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 98</span>
         <span class="mk-price-main"><span class="mk-price-value">696.42</span> <span class="mk-price-cur">XAF/L</span></span>
-        <span class="mk-price-sub">$1.21/L · $4.59/gal</span>
+        <span class="mk-price-sub">$1.21/L · $4.58/gal</span>
         <span class="mk-price-change mk-up">+1.7% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">Diesel</span>
         <span class="mk-price-main"><span class="mk-price-value">600.17</span> <span class="mk-price-cur">XAF/L</span></span>
-        <span class="mk-price-sub">$1.05/L · $3.96/gal</span>
+        <span class="mk-price-sub">$1.04/L · $3.94/gal</span>
         <span class="mk-price-change mk-up">+1.0% in 30 days</span>
       </li>
       </ul>
@@ -356,12 +374,24 @@
       </div>
     </section>
 
+    <section class="mk-section" aria-labelledby="mk-prov-title">
+      <h2 class="mk-section-title" id="mk-prov-title">Where this data comes from</h2>
+      <p class="mk-section-note">We judge freshness against each market’s own publication rhythm rather than a fixed cut-off, so a market that publishes twice a year is not marked stale at three weeks.</p>
+      <dl class="mk-prov">
+        <div class="mk-prov-row"><dt>Reference</dt><dd>Not yet documented for this market</dd></div>
+        <div class="mk-prov-row"><dt>Publication</dt><dd>Updates about every 31 days · next update expected around 2 August 2026</dd></div>
+        <div class="mk-prov-row"><dt>Last update</dt><dd><time datetime="2026-06-01">1 June 2026</time> — 57 days ago. <span class="mk-prov-state">Current for this market’s publication rhythm.</span></dd></div>
+        <div class="mk-prov-row"><dt>History held</dt><dd>126 readings, from 1 January 2016 to 1 June 2026</dd></div>
+      </dl>
+      <p class="mk-section-note"><a href="/methodology">Full methodology</a> — sources by market, units and currency, corrections policy, and how to cite this data.</p>
+    </section>
+
     <section class="mk-section" aria-labelledby="mk-faq-title">
       <h2 class="mk-section-title" id="mk-faq-title">Frequently asked questions</h2>
       <div class="mk-faq">
         <details class="mk-faq-item">
           <summary>How much is petrol in Chad today?</summary>
-          <div class="mk-faq-body"><p>As of 1 June 2026, RON 95 petrol in Chad costs 634.14 XAF per litre — about $1.10 per litre, or $4.18 per US gallon.</p></div>
+          <div class="mk-faq-body"><p>As of 1 June 2026, RON 95 petrol in Chad costs 634.14 XAF per litre — about $1.10 per litre, or $4.17 per US gallon.</p></div>
         </details>
         <details class="mk-faq-item">
           <summary>What is the RON 95 price in Chad?</summary>
@@ -388,8 +418,8 @@
         <li><a href="/fuel-prices/liberia"><span class="mk-related-name">Liberia</span><span class="mk-related-price">199.07 LRD/L</span></a></li>
         <li><a href="/fuel-prices/guinea-bissau"><span class="mk-related-name">Guinea-Bissau</span><span class="mk-related-price">620.00 XOF/L</span></a></li>
         <li><a href="/fuel-prices/sudan"><span class="mk-related-name">Sudan</span><span class="mk-related-price">630.00 SDG/L</span></a></li>
+        <li><a href="/fuel-prices/ethiopia"><span class="mk-related-name">Ethiopia</span><span class="mk-related-price">167.50 ETB/L</span></a></li>
         <li><a href="/fuel-prices/republic-of-the-congo"><span class="mk-related-name">Republic of the Congo</span><span class="mk-related-price">600.00 XAF/L</span></a></li>
-        <li><a href="/fuel-prices/equatorial-guinea"><span class="mk-related-name">Equatorial Guinea</span><span class="mk-related-price">600.00 XAF/L</span></a></li>
       </ul>
       <p class="mk-section-note">
         Or <a href="https://app.petrolprice.xyz/compare">compare Chad against any market side by side</a> · <a href="/fuel-prices/africa">All fuel prices in Africa</a>

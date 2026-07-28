@@ -54,7 +54,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/shared.css?v=269" />
-  <link rel="stylesheet" href="/assets/market.css?v=2" />
+  <link rel="stylesheet" href="/assets/market.css?v=3" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -193,6 +193,24 @@
           document.head.appendChild(s);
         });
     }, { once: true });
+    /* Same host mapping as assets/landing.js: point "Open app" at the app host
+       that matches the one being read, so staging stays on staging instead of
+       sending readers to production. Unknown hosts (Vercel preview URLs) have
+       no app.<host> counterpart and keep the hardcoded production href. */
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        var h = location.hostname;
+        var port = location.port ? ':' + location.port : '';
+        var base = null;
+        if (h.indexOf('app.') === 0) base = '';
+        else if (h === 'localhost' || h === '127.0.0.1') base = location.protocol + '//app.localhost' + port;
+        else if (/(^|\.)petrolprice\.xyz$/.test(h)) base = location.protocol + '//app.' + h.replace(/^www\./, '') + port;
+        if (base === null) return;
+        document.querySelectorAll('[data-app-path]').forEach(function (el) {
+          el.href = base + (el.getAttribute('data-app-path') || '/');
+        });
+      } catch (_) {}
+    });
   </script>
 </head>
 <body>
@@ -206,7 +224,7 @@
         <span class="header-context-sep" aria-hidden="true">|</span>
         <span class="header-context-label" aria-current="page">Fuel prices</span>
       </div>
-      <a class="mk-header-cta" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
+      <a class="mk-header-cta" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
     </div>
   </header>
 
@@ -227,9 +245,9 @@
         Last updated <time datetime="2026-04-24">24 April 2026</time>
         
       </p>
-      <p class="mk-source">Compiled from official government and open-data fuel price publications for Tajikistan. Every figure on this page is available through our <a href="/api">free JSON API</a>.</p>
+      <p class="mk-source">Aggregated from public fuel price sources for Tajikistan; we have not yet documented a single official publisher for this market. See our <a href="/methodology">methodology</a>. Every figure here is in our <a href="/api">JSON API</a>.</p>
       <div class="mk-stale" role="note">
-        <strong>This data is 88 days old.</strong>
+        <strong>This data is 95 days old.</strong>
         We publish it because it is the most recent officially available figure for Tajikistan, but it may no longer reflect the price at the pump. This page is excluded from search results until the source updates.
       </div>
     </header>
@@ -342,6 +360,18 @@
       </div>
     </section>
 
+    <section class="mk-section" aria-labelledby="mk-prov-title">
+      <h2 class="mk-section-title" id="mk-prov-title">Where this data comes from</h2>
+      <p class="mk-section-note">We judge freshness against each market’s own publication rhythm rather than a fixed cut-off, so a market that publishes twice a year is not marked stale at three weeks.</p>
+      <dl class="mk-prov">
+        <div class="mk-prov-row"><dt>Reference</dt><dd>Not yet documented for this market</dd></div>
+        <div class="mk-prov-row"><dt>Publication</dt><dd>Updates about every 31 days</dd></div>
+        <div class="mk-prov-row"><dt>Last update</dt><dd><time datetime="2026-04-24">24 April 2026</time> — 95 days ago. <span class="mk-prov-state">Overdue — we expect an update within 62 days for this market.</span></dd></div>
+        <div class="mk-prov-row"><dt>History held</dt><dd>124 readings, from 1 January 2016 to 24 April 2026</dd></div>
+      </dl>
+      <p class="mk-section-note"><a href="/methodology">Full methodology</a> — sources by market, units and currency, corrections policy, and how to cite this data.</p>
+    </section>
+
     <section class="mk-section" aria-labelledby="mk-faq-title">
       <h2 class="mk-section-title" id="mk-faq-title">Frequently asked questions</h2>
       <div class="mk-faq">
@@ -371,8 +401,8 @@
     <section class="mk-section" aria-labelledby="mk-related-title">
       <h2 class="mk-section-title" id="mk-related-title">Compare with nearby markets</h2>
       <ul class="mk-related">
-        <li><a href="/fuel-prices/kyrgyzstan"><span class="mk-related-name">Kyrgyzstan</span><span class="mk-related-price">88.88 KGS/L</span></a></li>
-        <li><a href="/fuel-prices/uzbekistan"><span class="mk-related-name">Uzbekistan</span><span class="mk-related-price">16,144 UZS/L</span></a></li>
+        <li><a href="/fuel-prices/kyrgyzstan"><span class="mk-related-name">Kyrgyzstan</span><span class="mk-related-price">95.86 KGS/L</span></a></li>
+        <li><a href="/fuel-prices/uzbekistan"><span class="mk-related-name">Uzbekistan</span><span class="mk-related-price">16,440 UZS/L</span></a></li>
         <li><a href="/fuel-prices/kazakhstan"><span class="mk-related-name">Kazakhstan</span><span class="mk-related-price">322.00 KZT/L</span></a></li>
         <li><a href="/fuel-prices/turkmenistan"><span class="mk-related-name">Turkmenistan</span><span class="mk-related-price">1.35 TMT/L</span></a></li>
       </ul>

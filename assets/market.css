@@ -600,3 +600,54 @@ body > header .logo-block { justify-content: space-between; }
 .mk-next-update {
   margin-top: 10px;
 }
+
+/* Provenance block — where this market's data comes from. Deliberately plain:
+   borders and type carry the hierarchy, no accent colour, because this section
+   earns trust by being legible rather than by drawing attention. */
+.mk-prov {
+  margin: 12px 0 14px;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+}
+
+.mk-prov-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2px;
+  padding: 12px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+}
+
+.mk-prov-row dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.mk-prov-row dd {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.mk-prov-row dd a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+
+.mk-prov-kind {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.mk-prov-state { color: var(--text-muted); }
+
+@media (min-width: 640px) {
+  .mk-prov-row {
+    grid-template-columns: 160px 1fr;
+    gap: 16px;
+    align-items: baseline;
+  }
+}

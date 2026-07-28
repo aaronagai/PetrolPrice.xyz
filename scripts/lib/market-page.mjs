@@ -7,6 +7,10 @@
  * as the table beneath it.
  */
 
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import {
   GRADE_LABELS,
   ORIGIN,
@@ -17,8 +21,71 @@ import {
   toUsd,
 } from './market-data.mjs';
 
+/**
+ * Documented reference source per market, shared with /methodology so the two
+ * surfaces cannot disagree. A market absent from the registry gets an honest
+ * "not yet documented" line rather than a blanket claim about official sources.
+ */
+const SOURCE_REGISTRY = (() => {
+  try {
+    const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'source-registry.json');
+    const raw = JSON.parse(readFileSync(file, 'utf8'));
+    const out = new Map();
+    for (const [key, entry] of Object.entries(raw.markets || {})) {
+      if (Array.isArray(entry.applies_to)) {
+        for (const m of entry.applies_to) out.set(m, entry);
+      } else {
+        out.set(key, entry);
+      }
+    }
+    return out;
+  } catch {
+    return new Map();
+  }
+})();
+
+const registryKey = (name) => String(name).toLowerCase().replace(/\s+/g, '_');
+
+/**
+ * The registry is keyed the way the pipeline names markets ("usa", "uk"); the
+ * page renderer knows them by display name ("United States"). Without this the
+ * lookup silently misses and the page claims no documented source — which is a
+ * worse failure than it looks, because it reads as an honest disclosure.
+ */
+const NAME_ALIASES = {
+  united_states: 'usa',
+  united_kingdom: 'uk',
+  great_britain: 'uk',
+};
+
+/** Registry keys resolved during this build, so the caller can spot dead entries. */
+export const RESOLVED_SOURCE_KEYS = new Set();
+
+const sourceFor = (market) => {
+  const key = registryKey(market.name);
+  const resolved = SOURCE_REGISTRY.has(key) ? key : NAME_ALIASES[key];
+  if (!resolved || !SOURCE_REGISTRY.has(resolved)) return null;
+  RESOLVED_SOURCE_KEYS.add(resolved);
+  return SOURCE_REGISTRY.get(resolved);
+};
+
+/** Registry entries that matched no market in this build — a silent typo otherwise. */
+export function unmatchedSourceKeys() {
+  return [...SOURCE_REGISTRY.keys()].filter((k) => !RESOLVED_SOURCE_KEYS.has(k));
+}
+
+/** Matches /methodology — a reader must be able to tell a regulator from a motoring club. */
+const KIND_LABEL = {
+  government: 'Government',
+  'government-regulator': 'Regulator',
+  'state-corporation': 'State-owned',
+  industry: 'Industry body',
+  commercial: 'Private',
+  media: 'Media',
+};
+
 const SHARED_CSS_V = 269;
-const MARKET_CSS_V = 2;
+const MARKET_CSS_V = 3;
 
 export function esc(s) {
   return String(s == null ? '' : s)
@@ -591,7 +658,81 @@ function sourceLine(market) {
   if (market.iso2 === 'MY') {
     return `Official data from <a href="https://data.gov.my/data-catalogue/fuelprice" rel="nofollow noopener" target="_blank">data.gov.my</a>, the Malaysian government open data portal.`;
   }
-  return `Compiled from official government and open-data fuel price publications for ${esc(theName(market))}. Every figure on this page is available through our <a href="/api">free JSON API</a>.`;
+  /* Only name a reference we have actually documented. The old blanket
+     "compiled from official government publications" ran on every page,
+     including markets where no such publication had been identified. */
+  const src = sourceFor(market);
+  if (src) {
+    const name = src.url
+      ? `<a href="${esc(src.url)}" rel="nofollow noopener" target="_blank">${esc(src.authority)}</a>`
+      : esc(src.authority);
+    return `Published against ${name}${src.cadence ? `, which updates ${esc(src.cadence)}` : ''}. See our <a href="/methodology">methodology</a>. Every figure here is in our <a href="/api">JSON API</a>.`;
+  }
+  return `Aggregated from public fuel price sources for ${esc(theName(market))}; we have not yet documented a single official publisher for this market. See our <a href="/methodology">methodology</a>. Every figure here is in our <a href="/api">JSON API</a>.`;
+}
+
+/**
+ * The trust block: what we hold, how current it is, and when to expect more.
+ * All of it is already computed in market-data.mjs and was never shown.
+ */
+function provenanceSection(market) {
+  const src = sourceFor(market);
+  const rows = [];
+
+  rows.push([
+    'Reference',
+    src
+      ? `${src.url ? `<a href="${esc(src.url)}" rel="nofollow noopener" target="_blank">${esc(src.authority)}</a>` : esc(src.authority)}${
+          src.kind ? ` <span class="mk-prov-kind">${esc(KIND_LABEL[src.kind] || src.kind)}</span>` : ''
+        }`
+      : 'Not yet documented for this market',
+  ]);
+
+  const cadenceBits = [];
+  if (market.cadenceDays) {
+    cadenceBits.push(
+      market.cadenceDays <= 1.5
+        ? 'Updates roughly daily'
+        : market.cadenceDays <= 9
+          ? 'Updates roughly weekly'
+          : market.cadenceDays <= 45
+            ? `Updates about every ${Math.round(market.cadenceDays)} days`
+            : `Publishes infrequently — about every ${Math.round(market.cadenceDays)} days`,
+    );
+  } else if (src?.cadence) {
+    cadenceBits.push(`Publisher updates ${esc(src.cadence)}`);
+  }
+  if (market.nextExpected) cadenceBits.push(`next update expected around ${esc(formatDateLong(market.nextExpected))}`);
+  if (cadenceBits.length) rows.push(['Publication', cadenceBits.join(' · ')]);
+
+  const fresh = market.ageDays <= market.allowedAgeDays;
+  rows.push([
+    'Last update',
+    `<time datetime="${esc(market.latest.date)}">${esc(formatDateLong(market.latest.date))}</time> — ${
+      market.ageDays === 0 ? 'today' : `${market.ageDays} day${market.ageDays === 1 ? '' : 's'} ago`
+    }. <span class="mk-prov-state">${
+      fresh
+        ? 'Current for this market’s publication rhythm.'
+        : `Overdue — we expect an update within ${market.allowedAgeDays} days for this market.`
+    }</span>`,
+  ]);
+
+  rows.push([
+    'History held',
+    `${market.historyPoints} reading${market.historyPoints === 1 ? '' : 's'}, from ${esc(
+      formatDateLong(market.series[0].date),
+    )} to ${esc(formatDateLong(market.latest.date))}`,
+  ]);
+
+  return `
+    <section class="mk-section" aria-labelledby="mk-prov-title">
+      <h2 class="mk-section-title" id="mk-prov-title">Where this data comes from</h2>
+      <p class="mk-section-note">We judge freshness against each market’s own publication rhythm rather than a fixed cut-off, so a market that publishes twice a year is not marked stale at three weeks.</p>
+      <dl class="mk-prov">
+${rows.map(([k, v]) => `        <div class="mk-prov-row"><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('\n')}
+      </dl>
+      <p class="mk-section-note"><a href="/methodology">Full methodology</a> — sources by market, units and currency, corrections policy, and how to cite this data.</p>
+    </section>`;
 }
 
 export function renderMarketPage(market, neighbours) {
@@ -721,6 +862,7 @@ ${changeTable(market)}
 ${recordsSection(market)}
 ${subnationalTable(market)}
 ${historyTable(market, points)}
+${provenanceSection(market)}
 ${faqSection(faq)}
 ${relatedSection(market, neighbours)}
   </main>

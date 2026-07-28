@@ -53,7 +53,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/shared.css?v=269" />
-  <link rel="stylesheet" href="/assets/market.css?v=2" />
+  <link rel="stylesheet" href="/assets/market.css?v=3" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -130,7 +130,7 @@
       "name": "How much is petrol in Indonesia today?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "As of 10 June 2026, RON 95 petrol in Indonesia costs 16,464 IDR per litre — about $0.918 per litre, or $3.48 per US gallon."
+        "text": "As of 10 June 2026, RON 95 petrol in Indonesia costs 16,464 IDR per litre — about $0.910 per litre, or $3.44 per US gallon."
       }
     },
     {
@@ -218,6 +218,24 @@
           document.head.appendChild(s);
         });
     }, { once: true });
+    /* Same host mapping as assets/landing.js: point "Open app" at the app host
+       that matches the one being read, so staging stays on staging instead of
+       sending readers to production. Unknown hosts (Vercel preview URLs) have
+       no app.<host> counterpart and keep the hardcoded production href. */
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        var h = location.hostname;
+        var port = location.port ? ':' + location.port : '';
+        var base = null;
+        if (h.indexOf('app.') === 0) base = '';
+        else if (h === 'localhost' || h === '127.0.0.1') base = location.protocol + '//app.localhost' + port;
+        else if (/(^|\.)petrolprice\.xyz$/.test(h)) base = location.protocol + '//app.' + h.replace(/^www\./, '') + port;
+        if (base === null) return;
+        document.querySelectorAll('[data-app-path]').forEach(function (el) {
+          el.href = base + (el.getAttribute('data-app-path') || '/');
+        });
+      } catch (_) {}
+    });
   </script>
 </head>
 <body>
@@ -231,7 +249,7 @@
         <span class="header-context-sep" aria-hidden="true">|</span>
         <span class="header-context-label" aria-current="page">Fuel prices</span>
       </div>
-      <a class="mk-header-cta" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
+      <a class="mk-header-cta" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
     </div>
   </header>
 
@@ -252,7 +270,7 @@
         Last updated <time datetime="2026-06-10">10 June 2026</time>
         
       </p>
-      <p class="mk-source">Compiled from official government and open-data fuel price publications for Indonesia. Every figure on this page is available through our <a href="/api">free JSON API</a>.</p>
+      <p class="mk-source">Published against <a href="https://katadata.co.id/lifestyle/varia/6a290cf1c8b0b/harga-bbm-terbaru-pertamina-bp-vivo-dan-shell" rel="nofollow noopener" target="_blank">Katadata — Pertamina/BP/Vivo/Shell retail prices</a>, which updates monthly. See our <a href="/methodology">methodology</a>. Every figure here is in our <a href="/api">JSON API</a>.</p>
     </header>
 
     <section class="mk-section" aria-labelledby="mk-prices-title">
@@ -261,31 +279,31 @@
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 92</span>
         <span class="mk-price-main"><span class="mk-price-value">7,986</span> <span class="mk-price-cur">IDR/L</span></span>
-        <span class="mk-price-sub">$0.445/L · $1.69/gal</span>
+        <span class="mk-price-sub">$0.441/L · $1.67/gal</span>
         <span class="mk-price-change mk-flat">0.0% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 95</span>
         <span class="mk-price-main"><span class="mk-price-value">16,464</span> <span class="mk-price-cur">IDR/L</span></span>
-        <span class="mk-price-sub">$0.918/L · $3.48/gal</span>
+        <span class="mk-price-sub">$0.910/L · $3.44/gal</span>
         <span class="mk-price-change mk-up">+31.6% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 98</span>
         <span class="mk-price-main"><span class="mk-price-value">17,186</span> <span class="mk-price-cur">IDR/L</span></span>
-        <span class="mk-price-sub">$0.959/L · $3.63/gal</span>
+        <span class="mk-price-sub">$0.950/L · $3.60/gal</span>
         <span class="mk-price-change mk-down">-14.4% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">Diesel</span>
         <span class="mk-price-main"><span class="mk-price-value">23,214</span> <span class="mk-price-cur">IDR/L</span></span>
-        <span class="mk-price-sub">$1.29/L · $4.90/gal</span>
+        <span class="mk-price-sub">$1.28/L · $4.86/gal</span>
         <span class="mk-price-change mk-down">-11.4% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">Premium diesel</span>
         <span class="mk-price-main"><span class="mk-price-value">25,014</span> <span class="mk-price-cur">IDR/L</span></span>
-        <span class="mk-price-sub">$1.40/L · $5.28/gal</span>
+        <span class="mk-price-sub">$1.38/L · $5.23/gal</span>
         <span class="mk-price-change mk-down">-11.0% in 30 days</span>
       </li>
       </ul>
@@ -422,12 +440,24 @@
       </div>
     </section>
 
+    <section class="mk-section" aria-labelledby="mk-prov-title">
+      <h2 class="mk-section-title" id="mk-prov-title">Where this data comes from</h2>
+      <p class="mk-section-note">We judge freshness against each market’s own publication rhythm rather than a fixed cut-off, so a market that publishes twice a year is not marked stale at three weeks.</p>
+      <dl class="mk-prov">
+        <div class="mk-prov-row"><dt>Reference</dt><dd><a href="https://katadata.co.id/lifestyle/varia/6a290cf1c8b0b/harga-bbm-terbaru-pertamina-bp-vivo-dan-shell" rel="nofollow noopener" target="_blank">Katadata — Pertamina/BP/Vivo/Shell retail prices</a> <span class="mk-prov-kind">Media</span></dd></div>
+        <div class="mk-prov-row"><dt>Publication</dt><dd>Updates about every 28 days · next update expected around 5 August 2026</dd></div>
+        <div class="mk-prov-row"><dt>Last update</dt><dd><time datetime="2026-06-10">10 June 2026</time> — 48 days ago. <span class="mk-prov-state">Current for this market’s publication rhythm.</span></dd></div>
+        <div class="mk-prov-row"><dt>History held</dt><dd>126 readings, from 1 March 2016 to 10 June 2026</dd></div>
+      </dl>
+      <p class="mk-section-note"><a href="/methodology">Full methodology</a> — sources by market, units and currency, corrections policy, and how to cite this data.</p>
+    </section>
+
     <section class="mk-section" aria-labelledby="mk-faq-title">
       <h2 class="mk-section-title" id="mk-faq-title">Frequently asked questions</h2>
       <div class="mk-faq">
         <details class="mk-faq-item">
           <summary>How much is petrol in Indonesia today?</summary>
-          <div class="mk-faq-body"><p>As of 10 June 2026, RON 95 petrol in Indonesia costs 16,464 IDR per litre — about $0.918 per litre, or $3.48 per US gallon.</p></div>
+          <div class="mk-faq-body"><p>As of 10 June 2026, RON 95 petrol in Indonesia costs 16,464 IDR per litre — about $0.910 per litre, or $3.44 per US gallon.</p></div>
         </details>
         <details class="mk-faq-item">
           <summary>What is the RON 95 price in Indonesia?</summary>
@@ -455,11 +485,11 @@
     <section class="mk-section" aria-labelledby="mk-related-title">
       <h2 class="mk-section-title" id="mk-related-title">Compare with nearby markets</h2>
       <ul class="mk-related">
-        <li><a href="/fuel-prices/malaysia"><span class="mk-related-name">Malaysia</span><span class="mk-related-price">3.42 MYR/L</span></a></li>
-        <li><a href="/fuel-prices/vietnam"><span class="mk-related-name">Vietnam</span><span class="mk-related-price">20,805 VND/L</span></a></li>
-        <li><a href="/fuel-prices/philippines"><span class="mk-related-name">Philippines</span><span class="mk-related-price">74.60 PHP/L</span></a></li>
+        <li><a href="/fuel-prices/malaysia"><span class="mk-related-name">Malaysia</span><span class="mk-related-price">3.62 MYR/L</span></a></li>
+        <li><a href="/fuel-prices/vietnam"><span class="mk-related-name">Vietnam</span><span class="mk-related-price">21,360 VND/L</span></a></li>
         <li><a href="/fuel-prices/timor-leste"><span class="mk-related-name">Timor-Leste</span><span class="mk-related-price">1.23 USD/L</span></a></li>
         <li><a href="/fuel-prices/myanmar"><span class="mk-related-name">Myanmar</span><span class="mk-related-price">2,766 MMK/L</span></a></li>
+        <li><a href="/fuel-prices/philippines"><span class="mk-related-name">Philippines</span><span class="mk-related-price">81.70 PHP/L</span></a></li>
       </ul>
       <p class="mk-section-note">
         Or <a href="https://app.petrolprice.xyz/compare">compare Indonesia against any market side by side</a> · <a href="/fuel-prices/southeast-asia">All fuel prices in Southeast Asia</a>

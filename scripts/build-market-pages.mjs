@@ -21,7 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildMarkets, REGIONS, ORIGIN } from './lib/market-data.mjs';
-import { renderMarketPage, renderRegionHub, renderIndex } from './lib/market-page.mjs';
+import { renderMarketPage, renderRegionHub, renderIndex, unmatchedSourceKeys } from './lib/market-page.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -257,6 +257,14 @@ async function main() {
   console.log(`  wrote ${Object.keys(byRegion).length} region hubs`);
   console.log(`  wrote fuel-prices/index.html`);
   console.log(`  wrote sitemap.xml (${indexable.length} market URLs + ${Object.keys(byRegion).length} hubs + 9 static)`);
+  // A registry entry matching no market renders nowhere, so the page quietly
+  // claims "not yet documented" for a market we did document. Surface it.
+  const orphans = unmatchedSourceKeys();
+  if (orphans.length) {
+    console.warn(`\n  ⚠ source-registry entries matched no market: ${orphans.join(', ')}`);
+    if (ALL) console.warn('     (full build — these are real typos or naming drift, not pilot gaps)');
+  }
+
   console.log(`\n  ${ALL ? 'FULL (196 markets)' : 'PILOT'} build complete.`);
 }
 
