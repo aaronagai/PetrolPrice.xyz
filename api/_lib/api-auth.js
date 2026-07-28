@@ -49,8 +49,10 @@ const PREVIEW_HOST_RE = /^petrol-price-xyz-[a-z0-9-]+\.vercel\.app$/;
 export const TIERS = Object.freeze({
   // Free is current prices only. Paid tiers unlock history depth (see /api/v1/history)
   // plus higher request + burst limits. Pro is the $99 entry, Max the $299 step. The
-  // one-time bulk archive ("Reserve", full history to 1994 as CSV) is a separate
-  // product, not an API tier — it is deliberately not in this table.
+  // one-time bulk archive ("Reserve", full history as CSV) is a separate product, not
+  // an API tier — it is deliberately not in this table. NB: "history to 1994" was wrong
+  // — measured 2026-07-28, only 36 of 48,410 rows predate 2016 (Macau, Greece, Iran,
+  // Yemen). Real coverage is 2016+. See BENCHMARK-PLAN.md.
   free: { label: 'Free', monthlyRequests: 1_000, historyDays: 0, burstPerMinute: 10 },
   pro: { label: 'Pro', monthlyRequests: 200_000, historyDays: 1_095, burstPerMinute: 300 },
   max: { label: 'Max', monthlyRequests: 500_000, historyDays: 1_825, burstPerMinute: 1_000 },

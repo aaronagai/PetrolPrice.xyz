@@ -6,6 +6,7 @@ When the user's request matches an available skill, invoke it via the Skill tool
 
 Key routing rules:
 
+- Find clients/leads/outreach/BD, check for replies → invoke /bd (drafts only, never sends)
 - Product ideas/brainstorming → invoke /office-hours
 - Strategy/scope → invoke /plan-ceo-review
 - Architecture → invoke /plan-eng-review
