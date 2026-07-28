@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <script>
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
+  <title>Methodology | PetrolPrice.xyz</title>
+  <meta name="description" content="How PetrolPrice.xyz collects, checks and publishes retail fuel prices — sources per market, publication cadence, freshness rules, units and corrections policy." />
+  <link rel="canonical" href="https://petrolprice.xyz/methodology" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
+  </noscript>
+  <link rel="stylesheet" href="../assets/shared.css?v=5" />
+  <link rel="stylesheet" href="../assets/careers.css?v=5" />
+  <style>
+    .mth-table { width: 100%; border-collapse: collapse; margin: 12px 0 4px; font-size: 14px; }
+    .mth-table th, .mth-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); vertical-align: top; }
+    .mth-table th { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.6; }
+    .mth-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .mth-note { font-size: 13px; opacity: 0.7; margin: 6px 0 0; }
+    .mth-count { font-variant-numeric: tabular-nums; font-weight: 600; }
+  </style>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/assets/posthog.min.js?v=2"></script>
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</head>
+<body>
+  <header>
+    <div class="logo-block">
+      <div class="logo-block-lockup-row">
+        <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
+          <img src="../assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <span>petrolprice.xyz</span>
+        </a>
+        <span class="header-context-sep" aria-hidden="true">|</span>
+        <span class="header-context-label" aria-current="page">Methodology</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="careers-main">
+    <article class="investors-article">
+      <header>
+        <h1 class="careers-title">Methodology</h1>
+        <p class="careers-page-lede">How prices are collected, checked and published. Last updated 2026-07-28.</p>
+      </header>
+
+      <div class="careers-intro">
+        <p>We publish retail pump prices for 199 markets. This page states where each number comes from, how often it changes, and what we do when it is wrong. If something here is unclear or you believe a figure is incorrect, write to <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and we will look at it.</p>
+      </div>
+
+      <hr class="careers-rule" aria-hidden="true" />
+
+      <h2 class="careers-section-title">How a price reaches this site</h2>
+      <div class="careers-intro">
+        <p>An automated pipeline runs daily. Prices arrive by one of two routes, and the table below tells you which applies to each market.</p>
+        <p><strong>Primary feed.</strong> The pipeline reads the market&rsquo;s official publisher directly &mdash; a ministry, regulator, statistics office or national motoring body. <span class="mth-count">33</span> markets are on a primary feed today.</p>
+        <p><strong>Aggregated and cross-checked.</strong> The price is collected from published public sources and checked against the official publisher named in the table. Where a regulator sets the price by law, that published figure is the reference.</p>
+        <p>We are steadily converting markets from the second route to the first. This page is generated from the source registry in our codebase, so the counts above are the live state rather than an aspiration.</p>
+      </div>
+
+      <hr class="careers-rule" aria-hidden="true" />
+
+      <h2 class="careers-section-title">Primary feeds</h2>
+      <div class="careers-intro">
+        <p>The pipeline reads these publishers directly.</p>
+      </div>
+      <div class="mth-scroll">
+        <table class="mth-table">
+          <thead><tr><th>Market</th><th>Publisher</th><th>Cadence</th></tr></thead>
+          <tbody>
+        <tr>
+          <td>Austria</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Belgium</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Bulgaria</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Canada</td>
+          <td><a href="https://www.caa.ca/gas-prices/" target="_blank" rel="noopener noreferrer">Canadian Automobile Association</a></td>
+          <td>daily</td>
+        </tr>
+        <tr>
+          <td>Croatia</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Cyprus</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Czechia</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Denmark</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Estonia</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Finland</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>France</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Germany</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Greece</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Hungary</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Indonesia</td>
+          <td><a href="https://katadata.co.id/lifestyle/varia/6a290cf1c8b0b/harga-bbm-terbaru-pertamina-bp-vivo-dan-shell" target="_blank" rel="noopener noreferrer">Katadata — Pertamina/BP/Vivo/Shell retail prices</a></td>
+          <td>monthly</td>
+        </tr>
+        <tr>
+          <td>Ireland</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Italy</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Latvia</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Lithuania</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Luxembourg</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Malaysia</td>
+          <td>Ministry of Domestic Trade and Cost of Living (KPDN) — weekly ceiling price</td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Malta</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Netherlands</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Poland</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Portugal</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Romania</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Singapore</td>
+          <td><a href="https://www.motorist.sg/petrol-prices" target="_blank" rel="noopener noreferrer">Motorist.sg — per-provider pump prices</a></td>
+          <td>daily</td>
+        </tr>
+        <tr>
+          <td>Slovakia</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Slovenia</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Spain</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Sweden</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Uk</td>
+          <td><a href="https://www.gov.uk/government/statistics/weekly-road-fuel-prices" target="_blank" rel="noopener noreferrer">Department for Energy Security and Net Zero — weekly road fuel prices</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Usa</td>
+          <td><a href="https://gasprices.aaa.com/" target="_blank" rel="noopener noreferrer">AAA Gas Prices (national average)</a></td>
+          <td>daily</td>
+        </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="careers-section-title">Official publishers used for cross-checking</h2>
+      <div class="careers-intro">
+        <p>These markets are not yet on a primary feed. The publisher named is the authoritative source we check against, and the one we are working to read directly.</p>
+      </div>
+      <div class="mth-scroll">
+        <table class="mth-table">
+          <thead><tr><th>Market</th><th>Official publisher</th><th>Cadence</th></tr></thead>
+          <tbody>
+        <tr>
+          <td>Australia</td>
+          <td><a href="https://www.aip.com.au/pricing/weekly-prices-reports" target="_blank" rel="noopener noreferrer">Australian Institute of Petroleum — weekly prices report</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Brazil</td>
+          <td><a href="https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas" target="_blank" rel="noopener noreferrer">Agência Nacional do Petróleo (ANP) — Levantamento de Preços de Combustíveis</a></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>India</td>
+          <td><a href="https://ppac.gov.in/" target="_blank" rel="noopener noreferrer">Petroleum Planning &amp; Analysis Cell (PPAC), Government of India</a></td>
+          <td>daily (prices set 20:00, effective 06:00)</td>
+        </tr>
+        <tr>
+          <td>Kenya</td>
+          <td><a href="https://www.epra.go.ke/EPRA%20Pump%20Prices" target="_blank" rel="noopener noreferrer">Energy and Petroleum Regulatory Authority (EPRA) — maximum retail petroleum prices</a></td>
+          <td>monthly, announced 14th, effective 15th</td>
+        </tr>
+        <tr>
+          <td>Philippines</td>
+          <td><a href="https://doe.gov.ph/retail-pump-price-quality-service-dashboard" target="_blank" rel="noopener noreferrer">Department of Energy (DOE) — Retail Pump Prices &amp; Quality Service Dashboard</a></td>
+          <td>weekly, published Tuesdays</td>
+        </tr>
+        <tr>
+          <td>South Africa</td>
+          <td><a href="https://www.dmpr.gov.za/Services/Petroleum-Resources/Fuel-Prices" target="_blank" rel="noopener noreferrer">Department of Mineral and Petroleum Resources (DMPR/DMRE)</a></td>
+          <td>monthly, first Wednesday</td>
+        </tr>
+        <tr>
+          <td>South Korea</td>
+          <td><a href="https://www.opinet.co.kr/" target="_blank" rel="noopener noreferrer">Opinet — Korea National Oil Corporation (KNOC)</a></td>
+          <td>daily</td>
+        </tr>
+        <tr>
+          <td>Thailand</td>
+          <td><a href="https://www.eppo.go.th/index.php/en/en-energystatistics/petroleumprice-statistic" target="_blank" rel="noopener noreferrer">Energy Policy and Planning Office (EPPO), Ministry of Energy</a></td>
+          <td>daily</td>
+        </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mth-note">A further <span class="mth-count">158</span> markets do not yet have a documented official publisher on this page. We are working through them; until a market appears above, treat its figure as an aggregated public estimate.</p>
+
+      <hr class="careers-rule" aria-hidden="true" />
+
+      <h2 class="careers-section-title">Freshness</h2>
+      <div class="careers-intro">
+        <p>Markets publish at very different rhythms. A weekly market that has not moved in three weeks is stale; a market that publishes twice a year is not. So we do not use a fixed cut-off. A market is flagged stale only when it is overdue <em>relative to its own publication rhythm</em> &mdash; the greater of 14 days or twice its median gap between updates, capped at 120 days.</p>
+        <p>Stale markets are still shown, clearly marked, and are excluded from our sitemap and search indexing until they refresh.</p>
+      </div>
+
+      <h2 class="careers-section-title">Units, currency and grades</h2>
+      <div class="careers-intro">
+        <p>All prices are published <strong>per litre in the market&rsquo;s local currency</strong>, including markets that quote in gallons domestically &mdash; United States figures are converted from US gallons at 3.785411784 litres. Grade names are mapped to a common set (entry, regular, premium, diesel and market-specific variants) because a &ldquo;RON 95&rdquo; in one market is not the same product as in another. Where a market reports by region, province or fuel brand, we keep that dimension rather than flattening it to a single national average.</p>
+      </div>
+
+      <h2 class="careers-section-title">Corrections</h2>
+      <div class="careers-intro">
+        <p>Historical figures are occasionally corrected &mdash; a source restates a number, or we find a parsing error. When that happens we fix the series rather than leaving a known-wrong value in place. If a correction affects a figure you have already cited, write to us and we will tell you exactly what changed and when.</p>
+      </div>
+
+      <h2 class="careers-section-title">Independence</h2>
+      <div class="careers-intro">
+        <p>We do not trade fuel, and we take no payment from fuel retailers, distributors or regulators to influence a published price. Where our own figure disagrees with an official publisher, the official publisher is right and we correct ours.</p>
+      </div>
+
+      <h2 class="careers-section-title">Citing this data</h2>
+      <div class="careers-intro">
+        <p>Cite the market page you used, with the date you retrieved it &mdash; prices change and the page you saw is a point in time. For example:</p>
+        <p><em>PetrolPrice.xyz (2026). Retail fuel prices: Malaysia. Retrieved 2026-07-28, from https://petrolprice.xyz/fuel-prices/malaysia</em></p>
+        <p>For machine access see the <a href="../api">API</a>.</p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-row footer-row-top">
+      <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+      <nav class="footer-nav-primary" aria-label="Footer">
+        <a href="../about/">About</a>
+        <a href="../careers/">Careers</a>
+        <a href="../investors/">Investors</a>
+        <a href="../faq/">FAQ</a>
+        <a href="../methodology/" aria-current="page">Methodology</a>
+        <a href="../api">API</a>
+      </nav>
+    </div>
+    <div class="footer-divider" aria-hidden="true"></div>
+    <div class="footer-row footer-row-bottom">
+      <div class="footer-legal">
+        <span class="footer-copyright">&copy; 2026 petrolprice.xyz. <br class="footer-copyright-break" aria-hidden="true">All rights reserved.</span>
+        <span class="footer-legal-sep" aria-hidden="true">&middot;</span>
+        <a href="../privacy/">Privacy Policy</a>
+        <span class="footer-legal-sep" aria-hidden="true">&middot;</span>
+        <a href="../terms/">Terms of Service</a>
+      </div>
+      <div class="footer-contact">
+        <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
