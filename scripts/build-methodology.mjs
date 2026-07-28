@@ -95,8 +95,7 @@ const KIND_LABEL = {
 
 const row = (e) => `        <tr>
           <td>${esc(titleCase(e.market))}</td>
-          <td>${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.authority)}</a>` : esc(e.authority)}</td>
-          <td>${esc(KIND_LABEL[e.kind] || '—')}</td>
+          <td>${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.authority)}</a>` : esc(e.authority)}<span class="mth-kind">${esc(KIND_LABEL[e.kind] || '')}</span></td>
           <td>${esc(e.cadence || '—')}</td>
         </tr>`;
 
@@ -154,6 +153,7 @@ const html = `<!DOCTYPE html>
     .mth-table th { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.6; }
     .mth-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .mth-note { font-size: 13px; opacity: 0.7; margin: 6px 0 0; }
+    .mth-kind { display: block; font-size: 12px; opacity: 0.55; margin-top: 2px; }
     .mth-count { font-variant-numeric: tabular-nums; font-weight: 600; }
   </style>
   <script>
@@ -204,32 +204,19 @@ const html = `<!DOCTYPE html>
 
       <hr class="careers-rule" aria-hidden="true" />
 
-      <h2 class="careers-section-title">Primary feeds</h2>
+      <h2 class="careers-section-title">Reference source by market</h2>
       <div class="careers-intro">
-        <p>The pipeline reads these publishers directly.</p>
+        <p>The authoritative reference we publish against for each market, and how often it updates.</p>
       </div>
       <div class="mth-scroll">
         <table class="mth-table">
-          <thead><tr><th>Market</th><th>Publisher</th><th>Type</th><th>Cadence</th></tr></thead>
+          <thead><tr><th>Market</th><th>Reference</th><th>Cadence</th></tr></thead>
           <tbody>
-${primary.sort(byName).map(row).join('\n')}
+${[...primary, ...crossChecked].sort(byName).map(row).join('\n')}
           </tbody>
         </table>
       </div>
-
-      <h2 class="careers-section-title">Official publishers used for cross-checking</h2>
-      <div class="careers-intro">
-        <p>These markets are not yet on a primary feed. The publisher named is the authoritative source we check against, and the one we are working to read directly.</p>
-      </div>
-      <div class="mth-scroll">
-        <table class="mth-table">
-          <thead><tr><th>Market</th><th>Official publisher</th><th>Type</th><th>Cadence</th></tr></thead>
-          <tbody>
-${crossChecked.sort(byName).map(row).join('\n')}
-          </tbody>
-        </table>
-      </div>
-      <p class="mth-note">A further <span class="mth-count">${undocumented.length}</span> markets do not yet have a documented official publisher on this page. We are working through them; until a market appears above, treat its figure as an aggregated public estimate.</p>
+      <p class="mth-note">A further <span class="mth-count">${undocumented.length}</span> markets do not yet have a documented reference on this page. We are working through them; until a market appears above, treat its figure as an aggregated public estimate.</p>
 
       <hr class="careers-rule" aria-hidden="true" />
 
