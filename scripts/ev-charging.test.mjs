@@ -116,6 +116,52 @@ const fuel = { currency: 'EUR', date: '2026-07-28', prices: { e10: 1.75, diesel:
   assert.equal(fastned.perKwh, 0.69, 'headline stays the ad-hoc rate');
 }
 
+/* ---------- two verdicts, never one ---------- */
+
+{
+  const out = buildMarketCharging({ iso2: 'DE', today: TODAY, networks, homeRate, fuel });
+  // home 6.66 vs diesel 11.34 → home wins by 4.68
+  assert.equal(out.cheapestHome.label, 'Home charging');
+  assert.equal(out.verdicts.home, 4.68);
+  // cheapest public is Fastned at 12.42 vs diesel 11.34 → public LOSES by 1.08
+  assert.equal(out.cheapestPublic.label, 'Fastned');
+  assert.equal(out.verdicts.public, -1.08);
+  // The single legacy figure follows home and would have hidden that entirely.
+  assert.equal(out.savingPer100km, 4.68);
+}
+
+// The UK shape: public charging genuinely costs more than petrol. A page that
+// prints only the home verdict would be true and still mislead.
+{
+  const gbNetworks = [
+    { network: 'Fastned', iso2: 'GB', adhoc: { amount: 0.79, currency: 'GBP', unit: 'per_kwh' }, verified: TODAY },
+    { network: 'InstaVolt', iso2: 'GB', adhoc: { amount: 0.92, currency: 'GBP', unit: 'per_kwh' }, verified: TODAY },
+  ];
+  const out = buildMarketCharging({
+    iso2: 'GB',
+    today: TODAY,
+    networks: gbNetworks,
+    homeRate: { amount: 0.2611, currency: 'GBP', verified: TODAY, confidence: 'official' },
+    fuel: { currency: 'GBP', date: TODAY, prices: { RON95: 1.5613 } },
+  });
+  assert.ok(out.verdicts.home > 0, 'home charging beats petrol in GB');
+  assert.ok(out.verdicts.public < 0, 'public charging loses to petrol in GB — the whole reason for two verdicts');
+}
+
+// No verified public rate is not the same as "public charging is expensive".
+{
+  const out = buildMarketCharging({
+    iso2: 'MY',
+    today: TODAY,
+    networks: [],
+    homeRate: { amount: 0.727, currency: 'MYR', verified: TODAY, confidence: 'derived' },
+    fuel: { currency: 'MYR', date: TODAY, prices: { diesel_budi: 2.1 } },
+  });
+  assert.equal(out.cheapestPublic, null);
+  assert.equal(out.verdicts.public, null, 'absent must stay null, never 0');
+  assert.ok(out.verdicts.home != null);
+}
+
 /* ---------- the things that must not happen ---------- */
 
 // Home and public are never averaged into one "EV price".

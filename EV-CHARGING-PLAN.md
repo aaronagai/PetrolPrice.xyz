@@ -162,7 +162,12 @@ L/100 km) and say so on the row.
 3. **Home rate is tax-inclusive**, to match our tax-inclusive pump prices.
 4. **Separate KV key and cron.** No change to the `prices:all` path.
 5. **v1 is UK/DE/NL only** — prove maintenance cost before scaling to 40 networks.
-6. **A market missing a major network is never indexable.** A cheapest-first ranking that omits
+6. **Every page states two verdicts, never one.** The cheapest charge is nearly always the home rate,
+   so a lone "charging saves X" reads as good news while the public rows above may cost more than
+   petrol — true in the UK today (public charging is £3.29/100km *dearer* than RON 95) and more so in
+   Malaysia against subsidised RON95. `verdicts.home` and `verdicts.public` are computed separately;
+   a null `public` means no verified rate, which the page must distinguish from "public is expensive".
+7. **A market missing a major network is never indexable.** A cheapest-first ranking that omits
    the market leader is not incomplete, it is wrong. The build still produces the rows — the gap
    should be visible and reviewable — but the page cannot be indexed or claim a winner. Enforced by
    `missingMajor` in `scripts/lib/ev-charging.mjs`, fed from `major: true` entries in the registry's

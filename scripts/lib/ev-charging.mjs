@@ -179,6 +179,16 @@ export function buildMarketCharging({
   const cheapestCharge = usableCharge[0] || null;
   const cheapestFuel = fuelRows[0] || null;
 
+  /* Two verdicts, not one. The cheapest charge is almost always the home rate,
+     so a single "charging saves X" line can read as good news while the public
+     rows underneath cost more than petrol — true in the UK today, and doubly so
+     in Malaysia against subsidised RON95. Home and public each get their own
+     comparison, and callers render both. */
+  const cheapestHome = usableCharge.find((r) => r.kind === 'home') || null;
+  const cheapestPublic = usableCharge.find((r) => r.kind === 'network') || null;
+  const versusFuel = (row) =>
+    comparable && row && cheapestFuel ? +(cheapestFuel.per100km - row.per100km).toFixed(2) : null;
+
   /* A "cheapest network" ranking that omits the market leader is not incomplete,
      it is wrong — and wrong in the one way this product cannot afford. Publish
      the page so the work is visible and reviewable, but never index it and never
@@ -194,7 +204,16 @@ export function buildMarketCharging({
     fuel: fuelRows,
     cheapestCharge,
     cheapestFuel,
+    cheapestHome,
+    cheapestPublic,
     comparable,
+    /* Positive = charging is cheaper by this much per 100 km; negative = fuel is.
+       `public` being null means we have no verified public rate, which is not the
+       same as public charging being unavailable — the page must say which. */
+    verdicts: {
+      home: versusFuel(cheapestHome),
+      public: versusFuel(cheapestPublic),
+    },
     // Only meaningful when both sides exist and share a currency.
     savingPer100km:
       comparable && cheapestCharge && cheapestFuel

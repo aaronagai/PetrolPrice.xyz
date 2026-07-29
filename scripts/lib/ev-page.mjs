@@ -103,6 +103,10 @@ const PAGE_CSS = `
     .ev-list{ margin: 6px 0 0; padding-left: 18px; }
     .ev-list li{ margin: 3px 0; }
     .ev-meta{ font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+    .ev-verdicts{ margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+    .ev-verdicts .ev-meta{ margin: 0 0 4px; font-size: 13px; }
+    .ev-verdicts .ev-meta:last-child{ margin-bottom: 0; }
+    .ev-verdicts strong{ color: var(--text); font-weight: 600; }
     .ev-meta a{ color: inherit; }
     .ev-tag{ font-size: 11px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); color: var(--muted); white-space: nowrap; }
     .ev-markets{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -248,17 +252,31 @@ function comparisonCard(m) {
     }
   }
 
-  const verdict =
-    m.savingPer100km != null
-      ? m.savingPer100km > 0
-        ? `Cheapest charging saves ${money(m.savingPer100km, cur)} per 100 km against the cheapest fuel.`
-        : `Fuel is cheaper by ${money(Math.abs(m.savingPer100km), cur)} per 100 km.`
-      : null;
+  /* Two lines, never one. The cheapest charge is nearly always the home rate, so
+     a lone "charging saves X" can read as good news while the public rows above
+     cost more than petrol. */
+  // Not lowercased: grade names are proper labels ("RON 95"), not common nouns.
+  const fuelName = m.cheapestFuel ? gradeLabel(m.cheapestFuel.label) : 'fuel';
+  const line = (label, delta) =>
+    delta == null
+      ? null
+      : delta > 0
+        ? `<strong>${esc(label)}</strong> is ${esc(money(delta, cur))} cheaper per 100 km than ${esc(fuelName)}.`
+        : `<strong>${esc(label)}</strong> costs ${esc(money(Math.abs(delta), cur))} <em>more</em> per 100 km than ${esc(fuelName)}.`;
+
+  const verdicts = [line('Charging at home', m.verdicts.home), line('Public fast charging', m.verdicts.public)].filter(
+    Boolean,
+  );
+  if (m.verdicts.public == null && m.cheapestFuel) {
+    verdicts.push(
+      'We have no verified public charging rate in this market yet, so there is no public-vs-fuel comparison to draw.',
+    );
+  }
 
   return card(
     'Cost per 100 km',
     `<div class="app-home-near-you-list" role="list">${rows.join('\n')}</div>
-  ${verdict ? `<p class="ev-meta">${esc(verdict)}</p>` : ''}`,
+  ${verdicts.length ? `<div class="ev-verdicts">${verdicts.map((v) => `<p class="ev-meta">${v}</p>`).join('')}</div>` : ''}`,
   );
 }
 

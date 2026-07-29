@@ -68,6 +68,10 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
     .ev-list{ margin: 6px 0 0; padding-left: 18px; }
     .ev-list li{ margin: 3px 0; }
     .ev-meta{ font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+    .ev-verdicts{ margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+    .ev-verdicts .ev-meta{ margin: 0 0 4px; font-size: 13px; }
+    .ev-verdicts .ev-meta:last-child{ margin-bottom: 0; }
+    .ev-verdicts strong{ color: var(--text); font-weight: 600; }
     .ev-meta a{ color: inherit; }
     .ev-tag{ font-size: 11px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); color: var(--muted); white-space: nowrap; }
     .ev-markets{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -197,7 +201,7 @@ public rates commonly run two to four times the home rate. Both are shown separa
     <span class="ev-value-sub">RM4.62/L</span>
   </div>
 </div></div>
-  <p class="ev-meta">Cheapest charging saves RM1.61 per 100 km against the cheapest fuel.</p>
+  <div class="ev-verdicts"><p class="ev-meta"><strong>Charging at home</strong> is RM1.61 cheaper per 100 km than Diesel (BUDI subsidy).</p><p class="ev-meta">We have no verified public charging rate in this market yet, so there is no public-vs-fuel comparison to draw.</p></div>
 </section>
 <div style="display:grid;gap:12px">
 <section class="app-home-near-you-card ">
