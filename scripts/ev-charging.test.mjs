@@ -218,6 +218,52 @@ const fuel = { currency: 'EUR', date: '2026-07-28', prices: { e10: 1.75, diesel:
   assert.equal(out.indexable, true);
 }
 
+/* ---------- coverage gates the claim, not the page ---------- */
+
+// No network rows at all: the page ranks nothing, so a missing operator cannot
+// make it wrong. This is what lets the ~37 Eurostat markets publish.
+{
+  const out = buildMarketCharging({
+    iso2: 'FR',
+    today: TODAY,
+    networks: [],
+    homeRate: { amount: 0.2561, currency: 'EUR', verified: TODAY, confidence: 'official' },
+    fuel: { currency: 'EUR', date: TODAY, prices: { RON95: 1.85 } },
+    missingMajor: ['Some Network'],
+  });
+  assert.equal(out.claimsRanking, false);
+  assert.equal(out.publishedNetworks, 0);
+  assert.equal(out.indexable, true, 'a home-vs-fuel page makes no ranking claim to get wrong');
+  assert.deepEqual(out.warnings, [], 'and it should not warn about a ranking it never made');
+}
+
+// One network published while a major is missing: now it IS a ranking, and a
+// wrong one. Still blocked.
+{
+  const out = buildMarketCharging({
+    iso2: 'DE',
+    today: TODAY,
+    networks: [networks[0]],
+    homeRate,
+    fuel,
+    missingMajor: ['EnBW mobility+'],
+  });
+  assert.equal(out.claimsRanking, true);
+  assert.equal(out.indexable, false);
+}
+
+// A derived headline is the same compromise we refuse for network tariffs.
+{
+  const out = buildMarketCharging({
+    iso2: 'MY',
+    today: TODAY,
+    networks: [],
+    homeRate: { amount: 0.727, currency: 'MYR', verified: TODAY, confidence: 'derived' },
+    fuel: { currency: 'MYR', date: TODAY, prices: { diesel_budi: 2.1 } },
+  });
+  assert.equal(out.indexable, false, 'a derived rate must not carry an indexed page');
+}
+
 // A market with one usable row is a thin page, not an indexable one.
 {
   const out = buildMarketCharging({ iso2: 'DE', today: TODAY, networks: [networks[1]], homeRate: null, fuel });

@@ -281,7 +281,21 @@ function comparisonCard(m) {
 }
 
 function coverageNote(m) {
-  if (m.coverageComplete) return '';
+  if (m.coverageComplete && m.claimsRanking) return '';
+
+  /* Two different situations, and conflating them would be dishonest in opposite
+     directions. Ranking some networks while missing the biggest is a wrong answer.
+     Ranking none is simply a narrower page — no warning warranted, just a note on
+     what it does not cover. */
+  if (!m.claimsRanking) {
+    return `<div class="ev-note ev-span">
+  <div class="ev-note-title">Home charging only, for now</div>
+  This page compares charging at home against fuel. We do not yet carry verified public
+  charging rates for this market — operators here publish tariffs in their apps rather than on
+  the web, so each one has to be entered by hand.
+</div>`;
+  }
+
   const names = m.missingMajor.map((n) => `<li>${esc(n)}</li>`).join('');
   return `<div class="ev-note ev-warn ev-span">
   <div class="ev-note-title">This ranking is incomplete</div>

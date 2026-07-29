@@ -190,11 +190,16 @@ export function buildMarketCharging({
     comparable && row && cheapestFuel ? +(cheapestFuel.per100km - row.per100km).toFixed(2) : null;
 
   /* A "cheapest network" ranking that omits the market leader is not incomplete,
-     it is wrong — and wrong in the one way this product cannot afford. Publish
-     the page so the work is visible and reviewable, but never index it and never
-     let it claim a winner. */
+     it is wrong — and wrong in the one way this product cannot afford.
+
+     But that only bites when we actually rank networks. A market with no network
+     rows at all makes no such claim: it is a home-charging-vs-fuel page, complete
+     on its own terms. Blocking those too would bury every Eurostat market behind
+     operator data we may never get. So coverage gates the claim, not the page. */
+  const publishedNetworks = charging.filter((r) => r.kind === 'network').length;
+  const claimsRanking = publishedNetworks > 0;
   const coverageComplete = missingMajor.length === 0;
-  if (!coverageComplete) {
+  if (!coverageComplete && claimsRanking) {
     warnings.push(`${iso2}: missing major network(s) — ${missingMajor.join(', ')}; ranking cannot be trusted`);
   }
 
@@ -222,8 +227,20 @@ export function buildMarketCharging({
     assumptions: { kwhPer100km, lPer100km, assumedChargeKw: ASSUMED_CHARGE_KW },
     warnings,
     coverageComplete,
+    claimsRanking,
+    publishedNetworks,
     missingMajor,
-    // Same rule the market pages use: publish it, label it, keep it out of the sitemap.
-    indexable: comparable && coverageComplete && usableCharge.length >= 2 && !!cheapestFuel,
+    /* Same rule the market pages use: publish it, label it, keep it out of the
+       sitemap. Substance is a home rate or two networks — one lone network row
+       against a fuel list is a thin page, but home-vs-fuel is a real comparison. */
+    indexable:
+      comparable &&
+      (coverageComplete || !claimsRanking) &&
+      !!cheapestFuel &&
+      (!!cheapestHome || usableCharge.length >= 2) &&
+      /* The headline figure must be official. We refuse to publish a network
+         tariff that isn't read from the operator; a derived home rate carrying
+         the whole page is the same compromise wearing a different hat. */
+      !(cheapestCharge && cheapestCharge.confidence === 'derived'),
   };
 }

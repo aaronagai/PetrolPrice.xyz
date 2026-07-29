@@ -173,6 +173,39 @@ L/100 km) and say so on the row.
    `missingMajor` in `scripts/lib/ev-charging.mjs`, fed from `major: true` entries in the registry's
    `todo` list.
 
+## Revision 2026-07-29 — electricity tariffs become the base layer
+
+The original call ("EV charging over electricity tariffs") rested on an estimate that turned out to
+be wrong. I costed public charging as *"forty pages, repriced quarterly."* They are not pages.
+Gentari, JomCharge, ChargEV, EnBW and bp pulse are all app-only or bot-blocked — five operators
+across four countries, none reachable by any fetcher. That is permanent manual entry, per operator,
+per market, not a scrape.
+
+Electricity tariffs are the opposite: Eurostat `nrg_pc_204` is a free, keyless JSON API covering 38
+countries, of which **37 match markets we already track**. One fetcher, no maintenance.
+
+So the layering inverts, without abandoning the moat:
+
+- **Base layer (broad, cheap):** Eurostat household rates → home-charging-vs-fuel for ~37 markets.
+  This is the verdict that matters most anyway: home is 60–80% of all EV charging.
+- **Premium layer (narrow, slow):** verified public network tariffs, added market by market wherever
+  verification is actually possible. No longer blocks anything.
+
+Correction to an earlier figure in this plan's history: the reachable total is **39 markets**
+(37 Eurostat + GB on Ofgem + MY on TNB), not the ~65 first estimated. Eurostat's 38 countries was
+always the ceiling.
+
+**The US still needs an EIA API key** — `api.eia.gov` returns nothing anonymously. Free registration
+unblocks it and adds the US (and optionally 50 states).
+
+### Consequent gate change (decision 8)
+Coverage now gates *the claim, not the page*. A market with zero network rows ranks nothing, so a
+missing operator cannot make it wrong — it publishes as a home-vs-fuel page. A market with some
+networks but missing a major one is making a wrong ranking, and stays blocked. Separately, a
+`derived` home rate may not carry an indexed page, for the same reason a non-official network tariff
+may not be published at all — which is why Malaysia stays `noindex` until the TNB figure is checked
+against a real bill.
+
 ## Current blocker — coverage, not code
 
 All three v1 markets are built and **all three are blocked from indexing**:
