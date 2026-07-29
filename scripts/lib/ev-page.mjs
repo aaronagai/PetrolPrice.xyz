@@ -202,7 +202,28 @@ const PAGE_CSS = `
        the documented way to get it wrong — so the active tab draws its own rule. */
     .ev-tabs .app-home-fuel-tab{ position: relative; }
     .ev-tabs .app-home-fuel-tab--active::after{ content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 999px; background: var(--orange); }
-    .ev-search{ position: relative; display: block; flex: 0 1 260px; }
+    /* Mirrored from app.html: the period trigger's sizing lives inline there. */
+    .app-home-period-trigger.app-home-period-tabs-trigger{ width: auto; min-width: 0; height: 36px; min-height: 36px; padding: 0 10px; gap: 6px; font-size: 0.8125rem; font-weight: 600; }
+    .ev-dd{ position: relative; }
+    /* The orange dot the dashboard uses to mark an active filter. */
+    .ev-dot{ position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+    .ev-menu{
+      position: absolute; top: calc(100% + 6px); left: 0; z-index: 40;
+      min-width: 200px; padding: 6px;
+      background: var(--surface, var(--ppx-home-canvas));
+      border: 1px solid color-mix(in srgb, var(--ppx-line) 90%, transparent);
+      border-radius: 12px; box-shadow: 0 18px 54px rgba(0,0,0,0.18);
+    }
+    .ev-menu--end{ left: auto; right: 0; }
+    .ev-menu-item{
+      display: block; width: 100%; text-align: start;
+      padding: 8px 10px; border: none; border-radius: 8px; background: transparent;
+      font: inherit; font-size: 0.875rem; color: var(--text); cursor: pointer;
+    }
+    .ev-menu-item:hover{ background: color-mix(in srgb, var(--ppx-line) 55%, transparent); }
+    .ev-menu-item.is-on{ font-weight: 600; color: var(--orange); }
+    .ev-searchbar{ margin: 0 var(--ppx-dsh-page-inset) 10px; }
+    .ev-search{ position: relative; display: block; max-width: 320px; }
     .ev-search-label{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     /* 16px keeps iOS from auto-zooming the field on focus. */
     #ev-search{ width: 100%; box-sizing: border-box; font-family: var(--font); font-size: 16px; color: var(--input-fg, var(--text)); background: var(--surface, transparent); border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); border-radius: 999px; padding: 9px 14px; }
@@ -610,13 +631,60 @@ export function renderIndex(markets) {
     (a, b) => a[1].localeCompare(b[1]),
   );
 
-  const tabs = [
-    `<button type="button" role="tab" class="app-home-fuel-tab app-home-fuel-tab--active" data-region="all" aria-selected="true">All</button>`,
+  /* One tab, because there is one energy type here. Region moved off the tab
+     strip into the country dropdown, matching the dashboard's toolbar. */
+  const regionOptions = [
+    `<button type="button" class="ev-menu-item is-on" role="menuitemradio" aria-checked="true" data-region="all">All regions</button>`,
     ...regions.map(
       ([slug, name]) =>
-        `<button type="button" role="tab" class="app-home-fuel-tab" data-region="${esc(slug)}" aria-selected="false">${esc(name)}</button>`,
+        `<button type="button" class="ev-menu-item" role="menuitemradio" aria-checked="false" data-region="${esc(
+          slug,
+        )}">${esc(name)}</button>`,
     ),
   ].join('');
+
+  const SORTS = [
+    ['per100', 'Cheapest per 100 km'],
+    ['kwh', 'Cheapest per kWh'],
+    ['delta', 'Biggest saving vs fuel'],
+    ['name', 'Market A–Z'],
+  ];
+  const sortOptions = SORTS.map(
+    ([k, label], i) =>
+      `<button type="button" class="ev-menu-item${i === 0 ? ' is-on' : ''}" role="menuitemradio" aria-checked="${
+        i === 0 ? 'true' : 'false'
+      }" data-sortopt="${k}">${esc(label)}</button>`,
+  ).join('');
+
+  const CHEVRON =
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+  const actions = `<div class="app-home-fuel-tabs-actions">
+    <button type="button" id="ev-search-btn" class="app-home-fuel-tabs-search-btn" aria-label="Search markets" aria-expanded="false" aria-controls="ev-searchbar">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+      </svg>
+    </button>
+    <div class="app-home-country-dropdown ev-dd" id="ev-region-dd">
+      <button type="button" id="ev-region-trigger" class="app-home-country-trigger app-home-country-tabs-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Filter by region">
+        <span class="app-home-country-trigger-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
+        <span class="app-home-country-trigger-label" id="ev-region-label">All regions</span>
+        ${CHEVRON}
+        <span class="ev-dot" id="ev-region-dot" hidden aria-hidden="true"></span>
+      </button>
+      <div class="ev-menu" id="ev-region-menu" role="menu" hidden>${regionOptions}</div>
+    </div>
+    <div class="app-home-period-dropdown ev-dd" id="ev-sort-dd">
+      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Choose sort">
+        <span class="app-home-period-trigger-label" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h12M3 18h6" /></svg>
+        </span>
+        ${CHEVRON}
+        <span class="ev-dot" id="ev-sort-dot" hidden aria-hidden="true"></span>
+      </button>
+      <div class="ev-menu ev-menu--end" id="ev-sort-menu" role="menu" hidden>${sortOptions}</div>
+    </div>
+  </div>`;
 
   const body = rows
     .map((r, i) => {
@@ -677,9 +745,14 @@ ${header('Electricity')}
 and set against the petrol and diesel we already track there. Sorted cheapest first.</p>
 
 <div class="ev-controls">
-  <nav class="app-home-fuel-tabs ev-tabs" aria-label="Filter by region">
-    <div class="app-home-fuel-tabs-scroll" role="presentation">${tabs}</div>
+  <nav class="app-home-fuel-tabs ev-tabs" aria-label="Energy type">
+    <div class="app-home-fuel-tabs-scroll" role="presentation">
+      <button type="button" role="tab" class="app-home-fuel-tab app-home-fuel-tab--active" aria-selected="true">Electricity</button>
+    </div>
+    ${actions}
   </nav>
+</div>
+<div class="ev-searchbar" id="ev-searchbar" hidden>
   <label class="ev-search">
     <span class="ev-search-label">Search markets</span>
     <input type="search" id="ev-search" placeholder="Search markets…" autocomplete="off" spellcheck="false" />
@@ -723,7 +796,6 @@ const INDEX_SCRIPT = `<script>
   var rows = Array.prototype.slice.call(tbody.querySelectorAll('.ev-trow'));
   var search = document.getElementById('ev-search');
   var empty = document.getElementById('ev-empty');
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ev-tabs [data-region]'));
   var region = 'all';
   var sortCol = 'per100';
   var sortDir = 1;
@@ -770,19 +842,82 @@ const INDEX_SCRIPT = `<script>
   }
 
   if (search) search.addEventListener('input', apply);
-  tabs.forEach(function(t){
-    t.addEventListener('click', function(){
-      region = t.getAttribute('data-region');
-      tabs.forEach(function(o){
-        var on = o === t;
-        o.classList.toggle('app-home-fuel-tab--active', on);
-        o.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
+
+  // Column headers still sort, so the table works without touching the toolbar.
+  document.querySelectorAll('[data-sort]').forEach(function(b){
+    b.addEventListener('click', function(){ sort(b.getAttribute('data-sort')); });
+  });
+
+  function closeMenus(except){
+    [['ev-region-menu','ev-region-trigger'],['ev-sort-menu','ev-sort-trigger']].forEach(function(p){
+      if (p[0] === except) return;
+      var m = document.getElementById(p[0]), t = document.getElementById(p[1]);
+      if (m) m.hidden = true;
+      if (t) t.setAttribute('aria-expanded','false');
+    });
+  }
+  function wireMenu(triggerId, menuId){
+    var t = document.getElementById(triggerId), m = document.getElementById(menuId);
+    if (!t || !m) return;
+    t.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = m.hidden;
+      closeMenus(open ? menuId : null);
+      m.hidden = !open;
+      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    m.addEventListener('click', function(e){ e.stopPropagation(); });
+  }
+  wireMenu('ev-region-trigger','ev-region-menu');
+  wireMenu('ev-sort-trigger','ev-sort-menu');
+  document.addEventListener('click', function(){ closeMenus(null); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeMenus(null); });
+
+  function mark(menu, btn){
+    menu.querySelectorAll('.ev-menu-item').forEach(function(o){
+      var on = o === btn;
+      o.classList.toggle('is-on', on);
+      o.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+
+  var regionMenu = document.getElementById('ev-region-menu');
+  if (regionMenu) regionMenu.querySelectorAll('[data-region]').forEach(function(b){
+    b.addEventListener('click', function(){
+      region = b.getAttribute('data-region');
+      var label = document.getElementById('ev-region-label');
+      if (label) label.textContent = b.textContent;
+      var dot = document.getElementById('ev-region-dot');
+      if (dot) dot.hidden = region === 'all';
+      mark(regionMenu, b);
+      closeMenus(null);
       apply();
     });
   });
-  document.querySelectorAll('[data-sort]').forEach(function(b){
-    b.addEventListener('click', function(){ sort(b.getAttribute('data-sort')); });
+
+  var sortMenu = document.getElementById('ev-sort-menu');
+  if (sortMenu) sortMenu.querySelectorAll('[data-sortopt]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var col = b.getAttribute('data-sortopt');
+      // Always land ascending on an explicit pick, never toggle out from under it.
+      sortCol = null;
+      sort(col);
+      var dot = document.getElementById('ev-sort-dot');
+      if (dot) dot.hidden = col === 'per100';
+      mark(sortMenu, b);
+      closeMenus(null);
+    });
+  });
+
+  var searchBtn = document.getElementById('ev-search-btn');
+  var searchBar = document.getElementById('ev-searchbar');
+  if (searchBtn && searchBar) searchBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    closeMenus(null);
+    searchBar.hidden = !searchBar.hidden;
+    searchBtn.setAttribute('aria-expanded', searchBar.hidden ? 'false' : 'true');
+    if (!searchBar.hidden && search) search.focus();
+    else if (search) { search.value = ''; apply(); }
   });
 })();
 </script>`;
