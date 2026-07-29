@@ -121,10 +121,16 @@ async function main() {
           : `fuel is cheaper by ${money(Math.abs(result.savingPer100km), cur)} per 100 km`;
       console.log(`    → ${verdict}`);
     }
-    console.log(
-      `    indexable: ${result.indexable}` +
-        (result.coverageComplete ? '' : `  (blocked — missing ${result.missingMajor.join(', ')})`),
-    );
+    /* Since coverage gates the claim rather than the page, "missing a major
+       network" no longer implies blocked — say which it is. */
+    const note = result.indexable
+      ? result.missingMajor.length
+        ? `  (not yet covering: ${result.missingMajor.join(', ')})`
+        : ''
+      : result.claimsRanking && !result.coverageComplete
+        ? `  (blocked — ranks networks but missing ${result.missingMajor.join(', ')})`
+        : '  (blocked)';
+    console.log(`    indexable: ${result.indexable}${note}`);
   }
 
   if (allWarnings.length) {

@@ -242,12 +242,20 @@ Malaysia subsidises petrol, so the comparison is genuinely open — and comes ou
 
 ### Two Malaysia-specific modelling problems
 
-**1. The tariff is tiered, so the average rate is the wrong number.** TNB Tariff A bills in blocks.
-An EV adds ~180 kWh/month (1,000 km at 18 kWh/100km), which pushes a typical ~300 kWh household out
-of the 21.8 sen block and into the 51.6 sen one. Charging is billed at the **marginal** rate, near
-RM0.727/kWh all-in, not the ~RM0.35 average. Using the average would understate home charging by
-about half and make EVs look far better than they are. `home-electricity-rates.json` carries
-`tiered: true` and records the block assumed.
+**1. The tariff was restructured, and the old blocks are gone.** Suruhanjaya Tenaga's RP4 reform,
+effective 2025-07-01, **abolished** the tiered domestic blocks (21.8 / 33.4 / 51.6 / 54.6 sen) and
+replaced them with a flat 27.03 sen/kWh up to 1 500 kWh/month (37.03 above). All-in marginal rate:
+
+    27.03 energy + 4.55 capacity + 12.85 network = 44.43 sen/kWh
+
+Marginal, not average: the RM10 retail charge is fixed and waived under 600 kWh, so it is not a cost
+of the next kWh. AFA is excluded (revised monthly within ±3 sen, zero at introduction), and the
+Energy Efficiency Incentive rebate under 1 000 kWh/month is not applied — so the figure errs high
+rather than flattering EVs.
+
+There is also an opt-in **Time-of-Use** tariff for smart-meter households: off-peak 24.43 sen/kWh
+(00:00–14:00 and 22:00–24:00 weekdays, all weekend), which is exactly when an EV charges. All-in
+that is 41.83 sen/kWh. Carried as an alternative, not the headline, because it requires opting in.
 
 **2. Our RON95 is the unsubsidised price.** See below — this one reaches past this feature.
 
@@ -257,24 +265,32 @@ Cost per 100 km, live prices, 2026-07-29:
 
 | | RM / 100 km |
 |---|---|
-| Home charging (marginal) | 13.09 |
+| Home charging, ToU off-peak (opt-in) | 7.53 |
+| **Home charging, general tariff** | **8.00** |
 | **RON95 under BUDI95 (what citizens pay)** | **13.93** |
 | Subsidised diesel (BUDI) | 14.70 |
-| RON95 unsubsidised (what we publish) | 25.34 |
 | Public DC charging (reported RM1.30–1.80/kWh) | 23.40–32.40 |
+| RON95 unsubsidised (what we publish) | 25.34 |
 
-**Public charging in Malaysia costs roughly double subsidised petrol. Home charging merely draws
-level with it.** That is the inverse of Europe, and it is the single most useful thing this feature
-could tell a Malaysian driver — nobody publishes it.
+**Charging at home costs about 40% less than subsidised petrol. Public fast charging costs roughly
+double it.** The gap between those two is the whole story: in Malaysia, *where you plug in* matters
+far more than whether you drive an EV. Nobody publishes this.
 
 It also vindicates decision 3 in the log. A blended "EV price" here would average a rate that beats
-petrol with rates that are twice petrol, and land on a number true of nobody.
+subsidised petrol comfortably with rates that are twice it, and land on a number true of nobody.
 
-### Blocked on
-All three Malaysian networks (Gentari, JomCharge, ChargEV/TNB Electron) are `major` and unpublished,
-so MY is correctly non-indexable. ChargEV is the risky one: reported at RM0.85–1.10/kWh it would
-take the top of the ranking, on trade-press authority alone. The TNB home rate is `derived` — it is
-composed from published components, not read off a bill, and should be checked against a real one.
+### Correction (2026-07-29)
+An earlier version of this section put home charging at RM13.09/100km and concluded it "merely draws
+level" with subsidised petrol. That was built on the pre-July-2025 block tariff, which no longer
+exists — it overstated home charging by about 64%. The conclusion was wrong in the direction that
+made EVs look worse.
+
+### Status
+MY is now **indexable**: the home rate is the regulator's gazetted RP4 tariff, and with no network
+rows published the page ranks nothing, so it makes no claim a missing operator could falsify. The
+three Malaysian networks (Gentari, JomCharge, ChargEV/TNB Electron) remain `major` and unpublished —
+all three are app-only. ChargEV is the risky one: reported at RM0.85–1.10/kWh it would take the top
+of the ranking on trade-press authority alone.
 
 ## Open questions
 - Does any roaming hub (OCPI) expose tariffs under terms we can republish? Would remove most of the

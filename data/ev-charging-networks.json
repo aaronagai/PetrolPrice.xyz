@@ -103,8 +103,9 @@
   ],
   "market_notes": {
     "MY": [
-      "The RON 95 price shown is the <strong>unsubsidised</strong> rate. Malaysian citizens pay <strong>RM1.99/litre</strong> under BUDI95 (MyKad-verified, up to 200 litres a month), which works out near <strong>RM13.93 per 100 km</strong> — close to home charging, and well under every public charger here.",
-      "So the honest summary for most Malaysian drivers: charging at home is roughly level with subsidised petrol, and public fast charging costs about double it. That is the opposite of the picture in Europe.",
+      "The RON 95 price shown is the <strong>unsubsidised</strong> rate. Malaysian citizens pay <strong>RM1.99/litre</strong> under BUDI95 (MyKad-verified, up to 200 litres a month), which works out near <strong>RM13.93 per 100 km</strong>. That is the number most drivers here should compare against, not the RON 95 row above.",
+      "Against it, charging at home is roughly <strong>40% cheaper</strong>. Dropping to TNB's Time-of-Use off-peak rate (24.43 sen/kWh, midnight to 2pm and after 10pm on weekdays, all weekend) takes it to about RM7.53 per 100 km — but that needs a smart meter and opting in.",
+      "Public fast charging is the other way round: at the RM1.30–1.80/kWh Malaysian operators charge, it runs <strong>RM23–32 per 100 km</strong>, comfortably more than subsidised petrol. Where you plug in matters more here than what you drive.",
       "We do not yet carry BUDI95 as its own price, which is why it is described here rather than listed in the table above."
     ]
   },
