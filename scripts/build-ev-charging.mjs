@@ -58,7 +58,11 @@ async function main() {
   const bundle = await loadBundle();
   const { markets } = buildMarkets(bundle);
 
-  const covered = [...new Set(registry.networks.map((n) => n.iso2))].sort();
+  /* Markets in progress count too: one with a home rate and nothing but pending
+     networks still belongs in the report, or the gap is invisible. */
+  const covered = [
+    ...new Set([...registry.networks.map((n) => n.iso2), ...Object.keys(homeRates.rates)]),
+  ].sort();
   console.log(`  registry: ${registry.networks.length} tariffs across ${covered.join(', ')} (${registry.todo.length} pending)`);
 
   const out = {};

@@ -133,6 +133,30 @@
       "major": false,
       "why_excluded": "Not yet researched.",
       "url": "https://www.shellrecharge.com/"
+    },
+    {
+      "network": "Gentari",
+      "iso2": ["MY"],
+      "major": true,
+      "why_excluded": "gentari.com's charging page 404s to our fetcher. Trade press reports a July 2026 cut to RM1.30/kWh at select Peninsular sites, against a March 2025 schedule of RM1.60 (destination) / RM1.70 (highway) / RM1.80 (BESS) — a per-site structure we cannot reduce to one headline without the operator's own table.",
+      "why_major": "Petronas-owned and the largest DC network in Malaysia; also the roaming price other apps surface.",
+      "url": "https://www.gentari.com/"
+    },
+    {
+      "network": "JomCharge",
+      "iso2": ["MY"],
+      "major": true,
+      "why_excluded": "Reported at ~RM1.40/kWh DC, from trade press only. SEDC Energy x JomCharge cut Sarawak DC pricing ~50% in March 2026, so a single national figure is likely wrong.",
+      "why_major": "One of the two networks most Malaysian EV drivers actually use.",
+      "url": "https://www.jomcharge.com/"
+    },
+    {
+      "network": "ChargEV / TNB Electron",
+      "iso2": ["MY"],
+      "major": true,
+      "why_excluded": "Reported at ~RM0.85–1.10/kWh — the cheapest public option in Malaysia if accurate, which makes publishing an unverified figure especially risky: it would take the top of the ranking on trade-press authority alone.",
+      "why_major": "Would very likely be the cheapest public network in the market.",
+      "url": "https://www.chargev.my/"
     }
   ]
 }

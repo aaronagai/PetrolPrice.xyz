@@ -30,6 +30,18 @@
       "verified": "2026-07-29",
       "notes": "BDEW April 2026 analysis: 37.0 ct/kWh, down from 39.3 ct/kWh a year earlier. Components: 15.4 supply, 9.3 network, 12.6 taxes and levies."
     },
+    "MY": {
+      "amount": 0.727,
+      "currency": "MYR",
+      "basis": "Marginal all-in rate for the block an EV pushes a household into — Tariff A block 3 (301–600 kWh/month)",
+      "tiered": true,
+      "period": "2026",
+      "authority": "Tenaga Nasional Berhad",
+      "url": "https://www.tnb.com.my/residential/pricing-tariffs",
+      "confidence": "derived",
+      "verified": "2026-07-29",
+      "notes": "TNB restructured to component billing on 2025-07-01, so this is composed, not quoted: 51.6 sen energy (block 3) + 4.55 capacity + 12.85 network + 3.70 ICPT. MARGINAL, not average, and that distinction is the whole point here — an EV adds ~180 kWh/month at 18 kWh/100km over 1,000 km, which pushes a typical ~300 kWh household out of the 21.8 sen block and into the 51.6 sen one. Using the average rate would understate home charging by roughly half. ICPT is set half-yearly (3.70 sen was Jan–Jun 2026); re-check for H2. Needs verification against a real TNB bill — see the plan's Malaysia section."
+    },
     "NL": {
       "amount": 0.279,
       "currency": "EUR",
