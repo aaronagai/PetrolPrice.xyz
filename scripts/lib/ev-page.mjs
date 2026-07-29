@@ -72,7 +72,16 @@ const PAGE_CSS = `
        so the link gets its own minimal styling rather than a borrowed class. */
     .ev-cta{ font-size: 13px; font-weight: 600; text-decoration: none; color: var(--text); border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); border-radius: 999px; padding: 7px 12px; white-space: nowrap; }
     .ev-cta:hover{ background: color-mix(in srgb, var(--line) 45%, transparent); }
-    .ev-wrap{ padding: 0 var(--ppx-dsh-page-inset, 20px) 48px; max-width: var(--ppx-dsh-content-max, 1200px); margin: 0 auto; box-sizing: border-box; }
+    /* The dashboard does not centre a fixed-width column — --ppx-dsh-page-inset
+       already resolves to max(48px, (100vw - 1200px)/2), so each block just takes
+       that margin. Adding our own max-width on top produced the narrow column. */
+    .ev-wrap{ padding: 0 0 48px; margin: 0; max-width: none; }
+    .ev-wrap > .ev-hero,
+    .ev-wrap > .ev-lede,
+    .ev-wrap > .ev-controls,
+    .ev-wrap > .ev-meta,
+    .ev-wrap > .ev-empty,
+    .ev-wrap > .ev-grid{ margin-left: var(--ppx-dsh-page-inset); margin-right: var(--ppx-dsh-page-inset); }
     .ev-lede{ margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 60ch; }
     /* The card class is shared with the home carousel, which reserves a fixed
        slide height. These are page cards, so they size to their content. */
@@ -112,9 +121,78 @@ const PAGE_CSS = `
     .ev-markets{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .ev-market-link{ display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); text-decoration: none; color: var(--text); font-size: 14px; font-weight: 600; }
 
-    /* Index table. Structure and type come from app.css's own table classes; this
-       block only adds the controls row and the two columns the dashboard has no
-       equivalent for. */
+    /* ------------------------------------------------------------------
+       MIRRORED FROM app.html's inline <style>. The dashboard's table rules
+       and the --ppx-* tokens they depend on live there, not in app.css, so
+       loading app.min.css alone leaves the table unstyled — width falls back
+       to shrink-to-fit, which is why this page read as a narrow column next
+       to the real dashboard.
+
+       Keep in sync with app.html. The proper fix is to extract these into a
+       shared stylesheet both surfaces load; that means editing the inline
+       block the dashboard depends on, so it belongs in its own change.
+       ------------------------------------------------------------------ */
+    :root{
+      --ppx-bg: #f1f1f0;
+      --ppx-muted: rgba(0, 0, 0, 0.55);
+      --ppx-line: rgba(0, 0, 0, 0.1);
+      --ppx-dsh-flag-size: 24px;
+      --ppx-dsh-row-min-h: 52px;
+      --ppx-dsh-fs-table: 1rem;
+    }
+    @media (prefers-color-scheme: dark){
+      :root:not([data-theme="light"]){
+        --ppx-bg: #0c0c0c;
+        --ppx-muted: rgba(255, 255, 255, 0.55);
+        --ppx-line: rgba(255, 255, 255, 0.1);
+      }
+    }
+    :root[data-theme="dark"]{
+      --ppx-bg: #0c0c0c;
+      --ppx-muted: rgba(255, 255, 255, 0.55);
+      --ppx-line: rgba(255, 255, 255, 0.1);
+    }
+    @media (max-width: 640px){
+      :root{ --ppx-dsh-flag-size: 22px; --ppx-dsh-row-min-h: 50px; --ppx-dsh-fs-table: 0.8125rem; }
+    }
+    .app-home-table-outer{ margin: 0 var(--ppx-dsh-page-inset); }
+    .app-home-table{
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: var(--ppx-dsh-fs-table, 1rem);
+      font-family: var(--font);
+    }
+    .app-home-th{
+      padding: 6px 3px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-align: left;
+      border-bottom: 1px solid var(--ppx-line);
+      background: var(--ppx-home-canvas);
+      vertical-align: bottom;
+      color: var(--ppx-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .app-home-th--rank{ width: 8%; }
+    .app-home-th--name{ width: 36%; }
+    .app-home-th--price{ width: 24%; text-align: right; }
+    .app-home-th--chg{ width: 32%; text-align: right; padding-right: 6px; }
+    .app-home-col-head-btn{ margin: 0; padding: 0; border: none; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+    .app-home-flag{
+      flex-shrink: 0;
+      width: var(--ppx-dsh-flag-size); height: var(--ppx-dsh-flag-size);
+      min-width: var(--ppx-dsh-flag-size); min-height: var(--ppx-dsh-flag-size);
+      border-radius: 50%; box-sizing: border-box;
+    }
+    .app-home-table tbody tr.app-home-row{ min-height: var(--ppx-dsh-row-min-h); }
+    .app-home-td{ padding: 9px 4px; vertical-align: middle; border-bottom: 1px solid color-mix(in srgb, var(--ppx-line) 55%, transparent); }
+    .app-home-region-cell{ display: flex; align-items: center; gap: 8px; min-width: 0; }
+    /* ------------------------- end mirrored block ------------------------- */
+
+    /* Index-specific additions. */
     .ev-controls{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 4px 0 10px; }
     /* app.css gives .app-home-fuel-tabs width:100%, which would push the search
        box onto its own line. */
@@ -140,11 +218,17 @@ const PAGE_CSS = `
     /* Same driver's-eye mapping as the rest of the site: cheaper is good news. */
     .ev-good{ color: var(--pct-down, #15803d); }
     .ev-bad{ color: var(--pct-up, #b91c1c); }
-    .ev-muted{ color: var(--muted); }
+    .ev-muted{ color: var(--ppx-muted); }
+    .ev-tri{ font-size: 0.75em; margin-right: 4px; }
     .ev-empty{ color: var(--muted); font-size: 14px; padding: 12px 2px; }
     .ev-table .app-home-col-head-btn{ cursor: pointer; }
     .ev-stack{ display: inline-flex; flex-direction: column; align-items: flex-end; gap: 1px; }
-    .ev-native{ font-size: 12px; color: var(--muted); }
+    .ev-native{ font-size: 0.8125rem; color: var(--ppx-muted); }
+    /* Two-line market cell, as on the dashboard: bold name over a muted subline. */
+    .ev-name-stack{ display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+    .ev-name{ font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ev-name-sub{ font-size: 0.8125rem; color: var(--ppx-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ev-table .app-home-td--price > .ev-stack > span:first-child{ font-weight: 600; }
 `;
 
 function head({ title, description, canonical, noindex }) {
@@ -541,10 +625,14 @@ export function renderIndex(markets) {
         : '<span class="app-home-flag app-home-flag--placeholder" aria-hidden="true"></span>';
       const d = r.deltaUsd != null ? r.deltaUsd : r.delta;
       const dCur = r.deltaUsd != null ? 'USD' : r.currency;
+      /* Same triangles and driver's-eye colouring the dashboard's change column
+         uses: cheaper than fuel is good news and points down. */
       const deltaCell =
         d == null
           ? '<span class="ev-muted">—</span>'
-          : `<span class="${d > 0 ? 'ev-good' : 'ev-bad'}">${d > 0 ? '−' : '+'}${esc(money(Math.abs(d), dCur))}</span>`;
+          : `<span class="${d > 0 ? 'ev-good' : 'ev-bad'}"><span class="ev-tri" aria-hidden="true">${
+              d > 0 ? '▼' : '▲'
+            }</span>${esc(money(Math.abs(d), dCur))}</span>`;
 
       // USD leads because the column is ranked; the local quote stays visible beneath.
       const cell = (usdVal, localVal, isRate) =>
@@ -561,7 +649,9 @@ export function renderIndex(markets) {
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">${i + 1}</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/${esc(r.slug)}">
-      <div class="app-home-region-cell">${flag}<span>${esc(r.name)}</span></div>
+      <div class="app-home-region-cell">${flag}<span class="ev-name-stack"><span class="ev-name">${esc(
+        r.name,
+      )}</span><span class="ev-name-sub">${esc(r.region || 'Household tariff')}</span></span></div>
     </a>
   </td>
   <td class="app-home-td app-home-td--price"><span class="ev-stack">${cell(r.perKwhUsd, r.perKwh, true)}</span></td>
