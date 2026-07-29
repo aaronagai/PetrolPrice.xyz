@@ -19,11 +19,13 @@ import { fileURLToPath } from 'node:url';
 
 import { buildMarkets, ORIGIN } from './lib/market-data.mjs';
 import { buildMarketCharging } from './lib/ev-charging.mjs';
+import { renderMarketPage, renderIndex } from './lib/ev-page.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 const SNAPSHOT = path.join(ROOT, 'data', 'prices-snapshot.json');
 const OUT = path.join(ROOT, 'assets', 'ev-charging-data.json');
+const PAGE_DIR = path.join(ROOT, 'ev');
 
 const BUNDLE_URL = process.env.PPX_BUNDLE_URL || `${ORIGIN}/api/home-bundle`;
 const DRY = process.argv.includes('--dry-run');
@@ -89,7 +91,12 @@ async function main() {
       missingMajor,
     });
 
-    out[iso2] = { ...result, name: market ? market.name : iso2 };
+    out[iso2] = {
+      ...result,
+      name: market ? market.name : iso2,
+      slug: market ? market.slug : iso2.toLowerCase(),
+      fuelAsOf: market ? market.latest.date : null,
+    };
     allWarnings.push(...result.warnings);
 
     /* ---- report ---- */
@@ -141,6 +148,29 @@ async function main() {
     }),
   );
   console.log(`\n  wrote assets/ev-charging-data.json (${covered.length} markets)`);
+
+  /* Pages. Only markets that actually have a charging row get one — a page whose
+     table is nothing but petrol prices is a fuel page with a misleading title. */
+  const publishable = Object.values(out).filter((m) => m.charging.length > 0);
+  fs.mkdirSync(PAGE_DIR, { recursive: true });
+  for (const m of publishable) {
+    const dir = path.join(PAGE_DIR, m.slug);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      renderMarketPage(m, {
+        homeRate: homeRates.rates[m.iso2] || null,
+        notes: (registry.market_notes || {})[m.iso2] || [],
+      }),
+    );
+  }
+  fs.writeFileSync(path.join(PAGE_DIR, 'index.html'), renderIndex(publishable));
+
+  const indexableCount = publishable.filter((m) => m.indexable).length;
+  console.log(
+    `  wrote /ev + ${publishable.length} market page(s) → ev/ ` +
+      `(${indexableCount} indexable, ${publishable.length - indexableCount} noindex)`,
+  );
 }
 
 main().catch((err) => {

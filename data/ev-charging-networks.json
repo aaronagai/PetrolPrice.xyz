@@ -101,6 +101,13 @@
       "notes": "Contactless and fleet-roaming users pay the flat £0.92 at all hours with no off-peak access, so £0.92 is the correct ad-hoc headline. Off-peak applies only to sessions STARTED within the window."
     }
   ],
+  "market_notes": {
+    "MY": [
+      "The RON 95 price shown is the <strong>unsubsidised</strong> rate. Malaysian citizens pay <strong>RM1.99/litre</strong> under BUDI95 (MyKad-verified, up to 200 litres a month), which works out near <strong>RM13.93 per 100 km</strong> — close to home charging, and well under every public charger here.",
+      "So the honest summary for most Malaysian drivers: charging at home is roughly level with subsidised petrol, and public fast charging costs about double it. That is the opposite of the picture in Europe.",
+      "We do not yet carry BUDI95 as its own price, which is why it is described here rather than listed in the table above."
+    ]
+  },
   "todo_meaning": "Networks we know exist and have not published. `major: true` means omitting it would make this market's cheapest-first ranking wrong or its typical-cost picture misleading — the build refuses to mark such a market indexable. That is the point: a ranking page missing the market leader is worse than no page.",
   "todo": [
     {
