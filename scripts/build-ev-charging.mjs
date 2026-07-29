@@ -70,6 +70,10 @@ async function main() {
       allWarnings.push(`${iso2}: no fuel prices in the bundle; charging rows built without a comparison`);
     }
 
+    const missingMajor = registry.todo
+      .filter((t) => t.major && (t.iso2 || []).includes(iso2))
+      .map((t) => t.network);
+
     const result = buildMarketCharging({
       iso2,
       today: TODAY,
@@ -78,6 +82,7 @@ async function main() {
       fuel: market
         ? { currency: market.currency, date: market.latest.date, prices: market.latest.prices }
         : null,
+      missingMajor,
     });
 
     out[iso2] = { ...result, name: market ? market.name : iso2 };
@@ -105,7 +110,10 @@ async function main() {
           : `fuel is cheaper by ${money(Math.abs(result.savingPer100km), cur)} per 100 km`;
       console.log(`    → ${verdict}`);
     }
-    console.log(`    indexable: ${result.indexable}`);
+    console.log(
+      `    indexable: ${result.indexable}` +
+        (result.coverageComplete ? '' : `  (blocked — missing ${result.missingMajor.join(', ')})`),
+    );
   }
 
   if (allWarnings.length) {

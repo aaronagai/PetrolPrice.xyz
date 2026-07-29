@@ -101,28 +101,36 @@
       "notes": "Contactless and fleet-roaming users pay the flat £0.92 at all hours with no off-peak access, so £0.92 is the correct ad-hoc headline. Off-peak applies only to sessions STARTED within the window."
     }
   ],
+  "todo_meaning": "Networks we know exist and have not published. `major: true` means omitting it would make this market's cheapest-first ranking wrong or its typical-cost picture misleading — the build refuses to mark such a market indexable. That is the point: a ranking page missing the market leader is worse than no page.",
   "todo": [
     {
       "network": "EnBW mobility+",
-      "iso2": "DE",
-      "why_excluded": "Tariff figures appear only in images on enbw.com; text sources disagree (56 ct/kWh standard vs other numbers) and a 5 ct/kWh summer promotion runs 2026-07-08 to 2026-09-30. Needs a human read of the tariff cards or the app.",
+      "iso2": ["DE"],
+      "major": true,
+      "why_excluded": "Tariff figures appear only inside images on enbw.com — the page text confirms the structure (tariff S has no base fee, M and L do) and the 5 ct/kWh promotion running 2026-07-08 to 2026-09-30, but carries no numbers. Third-party sources disagree materially: S at 56 vs 59 ct/kWh, L at €11.99 vs €17.99/month. Needs a human read of the tariff cards or the app.",
+      "why_major": "Germany's largest DC network, and reported figures (~59 ct/kWh, less the 5 ct promotion) would place it below every German tariff we publish. Omitting it very likely makes Fastned our wrong answer for 'cheapest'.",
       "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife"
     },
     {
       "network": "bp pulse",
-      "iso2": "GB",
-      "why_excluded": "bppulse.com returns HTTP 403 to our fetcher; third-party figures range £0.79–£0.93 for 150kW+. Too wide a spread to publish.",
+      "iso2": ["GB"],
+      "major": true,
+      "why_excluded": "bppulse.com returns HTTP 403 to our fetcher on every path tried, including the redirect target. Third-party figures span £0.79–£0.93 for 150kW+; £0.89 contactless and £0.69 for subscribers at £7.85/month is the most commonly cited pair, but it is not corroborated by the operator.",
+      "why_major": "The UK's largest charging network. It would not change who is cheapest (Fastned at £0.79 stays ahead), but its absence understates what UK drivers typically pay.",
       "url": "https://www.bppulse.com/en-gb/public-ev-charging/pricing"
     },
     {
       "network": "Tesla Supercharger",
-      "iso2": "GB, DE, NL",
-      "why_excluded": "Dynamic per-site, time-of-day pricing with no published flat rate. Needs a different modelling approach than a single headline figure — see the plan's per-minute/variable handling.",
+      "iso2": ["GB", "DE", "NL"],
+      "major": true,
+      "why_excluded": "Dynamic per-site, time-of-day pricing with no published flat rate. Needs a different model than a single headline figure — see the plan's handling of variable tariffs.",
+      "why_major": "Open to non-Tesla EVs across Europe and frequently among the cheapest DC options, so it can change the ranking in all three markets.",
       "url": "https://www.tesla.com/en_gb/supercharger"
     },
     {
       "network": "Shell Recharge",
-      "iso2": "GB, DE, NL",
+      "iso2": ["GB", "DE", "NL"],
+      "major": false,
       "why_excluded": "Not yet researched.",
       "url": "https://www.shellrecharge.com/"
     }

@@ -145,6 +145,33 @@ const fuel = { currency: 'EUR', date: '2026-07-28', prices: { e10: 1.75, diesel:
   assert.ok(out.warnings.some((w) => w.includes('mixed currencies')));
 }
 
+// A ranking missing the market leader is wrong, not merely incomplete. It still
+// builds — the work should be visible — but it must never be indexed.
+{
+  const out = buildMarketCharging({
+    iso2: 'DE',
+    today: TODAY,
+    networks,
+    homeRate,
+    fuel,
+    missingMajor: ['EnBW mobility+'],
+  });
+  assert.equal(out.coverageComplete, false);
+  assert.equal(out.indexable, false, 'a page naming the wrong cheapest network must not be indexed');
+  assert.deepEqual(out.missingMajor, ['EnBW mobility+']);
+  assert.ok(out.warnings.some((w) => w.includes('ranking cannot be trusted')));
+  // The rows are still built, so the gap is reviewable rather than invisible.
+  assert.equal(out.charging.length, 3);
+  assert.equal(out.cheapestCharge.label, 'Home charging');
+}
+
+// Coverage is the default-safe direction: absent the argument, nothing is missing.
+{
+  const out = buildMarketCharging({ iso2: 'DE', today: TODAY, networks, homeRate, fuel });
+  assert.equal(out.coverageComplete, true);
+  assert.equal(out.indexable, true);
+}
+
 // A market with one usable row is a thin page, not an indexable one.
 {
   const out = buildMarketCharging({ iso2: 'DE', today: TODAY, networks: [networks[1]], homeRate: null, fuel });
@@ -202,6 +229,16 @@ for (const [iso2, r] of Object.entries(homeRates.rates)) {
 // a fast charger and the comparison misrepresents what owning an EV costs.
 for (const n of registry.networks) {
   assert.ok(homeRates.rates[n.iso2], `${n.iso2} has networks but no home rate`);
+}
+
+// Each pending network must say which markets it affects and whether its absence
+// breaks the ranking — otherwise the coverage gate silently passes markets it
+// should be blocking.
+for (const t of registry.todo) {
+  assert.ok(Array.isArray(t.iso2) && t.iso2.length, `${t.network}: iso2 must be a non-empty array`);
+  assert.equal(typeof t.major, 'boolean', `${t.network}: must declare major true/false`);
+  assert.ok(t.why_excluded, `${t.network}: must record why it isn't published`);
+  if (t.major) assert.ok(t.why_major, `${t.network}: a major gap must justify itself`);
 }
 
 // Sanity: public fast charging is always dearer than charging at home. If this

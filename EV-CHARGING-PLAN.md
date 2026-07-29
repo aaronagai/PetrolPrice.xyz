@@ -162,6 +162,35 @@ L/100 km) and say so on the row.
 3. **Home rate is tax-inclusive**, to match our tax-inclusive pump prices.
 4. **Separate KV key and cron.** No change to the `prices:all` path.
 5. **v1 is UK/DE/NL only** — prove maintenance cost before scaling to 40 networks.
+6. **A market missing a major network is never indexable.** A cheapest-first ranking that omits
+   the market leader is not incomplete, it is wrong. The build still produces the rows — the gap
+   should be visible and reviewable — but the page cannot be indexed or claim a winner. Enforced by
+   `missingMajor` in `scripts/lib/ev-charging.mjs`, fed from `major: true` entries in the registry's
+   `todo` list.
+
+## Current blocker — coverage, not code
+
+All three v1 markets are built and **all three are blocked from indexing**:
+
+| Market | Missing | Effect |
+|---|---|---|
+| DE | EnBW mobility+, Tesla | EnBW is likely *cheaper* than every tariff we publish — our "cheapest" is probably wrong |
+| GB | bp pulse, Tesla | Ranking order holds, but typical UK cost is understated |
+| NL | Tesla | Ranking may be wrong |
+
+Neither blocker is solvable by our fetcher:
+
+- **bp pulse** returns HTTP 403 on every path, including the redirect target — bot-blocked.
+- **EnBW** publishes tariffs only inside images. The page text confirms the structure and the
+  5 ct/kWh promotion (2026-07-08 → 2026-09-30) but carries no figures. Third-party sources disagree
+  materially: tariff S at 56 vs 59 ct/kWh, tariff L at €11.99 vs €17.99/month.
+
+Both need **a human to read the tariff cards or the operator's app** and enter the numbers. That is
+not a workaround — it is the maintenance cost this feature was chosen for, arriving on day one and
+worth knowing now rather than after the pages ship.
+
+**Tesla** is a separate problem: dynamic per-site, time-of-day pricing with no flat rate. It needs a
+range-or-typical model rather than a single headline, which is a design decision, not a lookup.
 
 ## Open questions
 - Does any roaming hub (OCPI) expose tariffs under terms we can republish? Would remove most of the

@@ -87,6 +87,7 @@ export function buildMarketCharging({
   kwhPer100km = DEFAULT_KWH_PER_100KM,
   lPer100km = DEFAULT_L_PER_100KM,
   maxAgeDays = MAX_VERIFY_AGE_DAYS,
+  missingMajor = [],
 }) {
   const warnings = [];
   const charging = [];
@@ -178,6 +179,15 @@ export function buildMarketCharging({
   const cheapestCharge = usableCharge[0] || null;
   const cheapestFuel = fuelRows[0] || null;
 
+  /* A "cheapest network" ranking that omits the market leader is not incomplete,
+     it is wrong — and wrong in the one way this product cannot afford. Publish
+     the page so the work is visible and reviewable, but never index it and never
+     let it claim a winner. */
+  const coverageComplete = missingMajor.length === 0;
+  if (!coverageComplete) {
+    warnings.push(`${iso2}: missing major network(s) — ${missingMajor.join(', ')}; ranking cannot be trusted`);
+  }
+
   return {
     iso2,
     charging,
@@ -192,7 +202,9 @@ export function buildMarketCharging({
         : null,
     assumptions: { kwhPer100km, lPer100km, assumedChargeKw: ASSUMED_CHARGE_KW },
     warnings,
+    coverageComplete,
+    missingMajor,
     // Same rule the market pages use: publish it, label it, keep it out of the sitemap.
-    indexable: comparable && usableCharge.length >= 2 && !!cheapestFuel,
+    indexable: comparable && coverageComplete && usableCharge.length >= 2 && !!cheapestFuel,
   };
 }
