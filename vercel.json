@@ -3,124 +3,239 @@
   "cleanUrls": true,
   "outputDirectory": ".",
   "redirects": [
-    { "source": "/about.html", "destination": "/about", "permanent": true },
-    { "source": "/careers.html", "destination": "/careers", "permanent": true },
-    { "source": "/faq.html", "destination": "/faq", "permanent": true },
-    { "source": "/privacy.html", "destination": "/privacy", "permanent": true },
-    { "source": "/terms.html", "destination": "/terms", "permanent": true },
     {
-      "source": "/home",
-      "destination": "https://app.petrolprice.xyz/",
-      "permanent": true,
-      "has": [{ "type": "host", "value": "petrolprice.xyz" }]
+      "source": "/about.html",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/careers.html",
+      "destination": "/careers",
+      "permanent": true
+    },
+    {
+      "source": "/faq.html",
+      "destination": "/faq",
+      "permanent": true
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/terms.html",
+      "destination": "/terms",
+      "permanent": true
     },
     {
       "source": "/home",
       "destination": "https://app.petrolprice.xyz/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "www.petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/home",
+      "destination": "https://app.petrolprice.xyz/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "www.petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/home.html",
       "destination": "https://app.petrolprice.xyz/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/home.html",
       "destination": "https://app.petrolprice.xyz/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "www.petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "www.petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/dashboard",
       "destination": "https://app.petrolprice.xyz/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/dashboard",
       "destination": "https://app.petrolprice.xyz/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "www.petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "www.petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/dashboard.html",
       "destination": "https://app.petrolprice.xyz/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/dashboard.html",
       "destination": "https://app.petrolprice.xyz/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "www.petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "www.petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/app",
       "destination": "https://app.petrolprice.xyz/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/app",
       "destination": "https://app.petrolprice.xyz/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "www.petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "www.petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/app.html",
       "destination": "https://app.petrolprice.xyz/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/app.html",
       "destination": "https://app.petrolprice.xyz/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "www.petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "www.petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/home",
       "destination": "/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/home.html",
       "destination": "/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/dashboard",
       "destination": "/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/dashboard.html",
       "destination": "/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/app",
       "destination": "/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/app.html",
       "destination": "/",
       "permanent": true,
-      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/fuel-prices/(.*)",
       "destination": "https://petrolprice.xyz/fuel-prices/$1",
       "permanent": true,
-      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        }
+      ]
     },
     {
       "source": "/fuel-prices/cote-divoire",
@@ -131,29 +246,65 @@
       "source": "/fuel-prices/cote-d-ivoire",
       "destination": "/fuel-prices/ivory-coast",
       "permanent": true
+    },
+    {
+      "source": "/ev",
+      "destination": "/electricity",
+      "permanent": true
+    },
+    {
+      "source": "/ev/:slug",
+      "destination": "/electricity/:slug",
+      "permanent": true
     }
   ],
   "rewrites": [
-    { "source": "/api/dashboard-bundle", "destination": "/api/home-bundle" },
-    { "source": "/api", "destination": "/api.html" },
+    {
+      "source": "/api/dashboard-bundle",
+      "destination": "/api/home-bundle"
+    },
+    {
+      "source": "/api",
+      "destination": "/api.html"
+    },
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        }
+      ],
       "destination": "/app"
     },
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "app.staging.petrolprice.xyz" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        }
+      ],
       "destination": "/app"
     },
     {
       "source": "/(garage|fuel-log|settings|me|time-machine)",
-      "has": [{ "type": "host", "value": "app.petrolprice.xyz" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        }
+      ],
       "destination": "/app"
     },
     {
       "source": "/(garage|fuel-log|settings|me|time-machine)",
-      "has": [{ "type": "host", "value": "app.staging.petrolprice.xyz" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        }
+      ],
       "destination": "/app"
     },
     {
@@ -165,67 +316,115 @@
     {
       "source": "/",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
-        { "key": "Vary", "value": "Accept-Encoding" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Vary",
+          "value": "Accept-Encoding"
+        }
       ]
     },
     {
       "source": "/(.*\\.html)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
-        { "key": "Vary", "value": "Accept-Encoding" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Vary",
+          "value": "Accept-Encoding"
+        }
       ]
     },
     {
       "source": "/(api|compare)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
-        { "key": "Vary", "value": "Accept-Encoding" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Vary",
+          "value": "Accept-Encoding"
+        }
       ]
     },
     {
       "source": "/assets/(.*\\.(?:js|css|woff2|woff|ttf))",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" },
-        { "key": "Vary", "value": "Accept-Encoding" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        },
+        {
+          "key": "Vary",
+          "value": "Accept-Encoding"
+        }
       ]
     },
     {
       "source": "/assets/(.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico))",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/assets/(.*\\.(?:json|topojson))",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" },
-        { "key": "Vary", "value": "Accept-Encoding" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        },
+        {
+          "key": "Vary",
+          "value": "Accept-Encoding"
+        }
       ]
     },
     {
       "source": "/(apple-touch-icon\\.png|favicon\\.ico)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/manifest(-staging)?\\.webmanifest",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" },
-        { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json; charset=utf-8"
+        }
       ]
     },
     {
       "source": "/api/(.*)",
       "headers": [
-        { "key": "Vary", "value": "Accept-Encoding" }
+        {
+          "key": "Vary",
+          "value": "Accept-Encoding"
+        }
       ]
     },
     {
       "source": "/api/v1/(.*)",
       "headers": [
-        { "key": "Vary", "value": "Accept-Encoding, Origin" }
+        {
+          "key": "Vary",
+          "value": "Accept-Encoding, Origin"
+        }
       ]
     }
   ],

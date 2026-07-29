@@ -1,5 +1,5 @@
 /**
- * Static renderer for /ev and /ev/{market} — see EV-CHARGING-PLAN.md.
+ * Static renderer for /electricity and /electricity/{market} — see EV-CHARGING-PLAN.md.
  *
  * Visual approach: this loads the dashboard's own `assets/app.min.css` and uses
  * the dashboard's own class names (`app-home-top`, `app-home-near-you-card`,
@@ -111,6 +111,40 @@ const PAGE_CSS = `
     .ev-tag{ font-size: 11px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); color: var(--muted); white-space: nowrap; }
     .ev-markets{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .ev-market-link{ display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); text-decoration: none; color: var(--text); font-size: 14px; font-weight: 600; }
+
+    /* Index table. Structure and type come from app.css's own table classes; this
+       block only adds the controls row and the two columns the dashboard has no
+       equivalent for. */
+    .ev-controls{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 4px 0 10px; }
+    /* app.css gives .app-home-fuel-tabs width:100%, which would push the search
+       box onto its own line. */
+    .ev-tabs{ flex: 1 1 auto; min-width: 0; width: auto; }
+    /* The dashboard slides its indicator with JS that measures tab geometry.
+       This page has no boot script, and measuring before app.min.css applies is
+       the documented way to get it wrong — so the active tab draws its own rule. */
+    .ev-tabs .app-home-fuel-tab{ position: relative; }
+    .ev-tabs .app-home-fuel-tab--active::after{ content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 999px; background: var(--orange); }
+    .ev-search{ position: relative; display: block; flex: 0 1 260px; }
+    .ev-search-label{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    /* 16px keeps iOS from auto-zooming the field on focus. */
+    #ev-search{ width: 100%; box-sizing: border-box; font-family: var(--font); font-size: 16px; color: var(--input-fg, var(--text)); background: var(--surface, transparent); border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); border-radius: 999px; padding: 9px 14px; }
+    #ev-search::placeholder{ color: var(--input-ph, var(--muted)); }
+    #ev-search:focus-visible{ outline: none; border-color: color-mix(in srgb, var(--orange) 60%, transparent); }
+    .ev-table-outer{ margin-bottom: 8px; }
+    .ev-trow-link{ text-decoration: none; color: inherit; display: block; }
+    .ev-trow-link:hover span:last-child{ text-decoration: underline; }
+    .ev-rank{ font-variant-numeric: tabular-nums; color: var(--muted); }
+    .ev-table .app-home-td--price{ font-variant-numeric: tabular-nums; text-align: end; }
+    .ev-table .app-home-th--price{ text-align: end; }
+    .ev-table .app-home-td--chg{ font-variant-numeric: tabular-nums; text-align: end; font-weight: 600; }
+    /* Same driver's-eye mapping as the rest of the site: cheaper is good news. */
+    .ev-good{ color: var(--pct-down, #15803d); }
+    .ev-bad{ color: var(--pct-up, #b91c1c); }
+    .ev-muted{ color: var(--muted); }
+    .ev-empty{ color: var(--muted); font-size: 14px; padding: 12px 2px; }
+    .ev-table .app-home-col-head-btn{ cursor: pointer; }
+    .ev-stack{ display: inline-flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+    .ev-native{ font-size: 12px; color: var(--muted); }
 `;
 
 function head({ title, description, canonical, noindex }) {
@@ -138,6 +172,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
      Loaded plainly rather than with app.html's media=print swap — this page has no
      boot scripts measuring layout, so there is nothing to race. -->
 <link rel="stylesheet" href="/assets/shared.min.css?v=272" />
+<link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
 <link rel="stylesheet" href="/assets/app.min.css?v=src-1" />
 <style>${PAGE_CSS}</style>
 </head>`;
@@ -165,7 +200,7 @@ function footer() {
     <div class="footer-brand site-wordmark">petrolprice.xyz</div>
     <nav class="footer-nav-primary" aria-label="Footer">
       <a href="/fuel-prices/">Fuel prices</a>
-      <a href="/ev">EV charging</a>
+      <a href="/electricity">Electricity</a>
       <a href="/about/">About</a>
       <a href="/faq/">FAQ</a>
       <a href="/api">API</a>
@@ -360,7 +395,7 @@ export function renderMarketPage(m, { homeRate, notes }) {
   const description =
     `What it costs to charge an electric car in ${m.name}: home rate, every public network we have verified, ` +
     `and how each compares with petrol and diesel per 100 km.`;
-  const canonical = `${ORIGIN}/ev/${m.slug}`;
+  const canonical = `${ORIGIN}/electricity/${m.slug}`;
 
   const cheapest = m.cheapestCharge;
   const hero = `<div class="ev-hero">
@@ -394,34 +429,212 @@ ${footer()}`;
 }
 
 export function renderIndex(markets) {
-  const title = 'EV charging costs by country — petrolprice.xyz';
+  const title = 'Electricity prices by country — cost to charge an EV | petrolprice.xyz';
   const description =
-    'What it costs to charge an electric car, per kWh and per 100 km, compared with petrol and diesel in the same market.';
-  const links = markets
-    .map(
-      (m) =>
-        `<a class="ev-market-link" href="/ev/${esc(m.slug)}">${esc(m.name)}<span style="font-weight:400;color:var(--muted)">${esc(
-          m.cheapestCharge ? `${money(m.cheapestCharge.per100km, m.cheapestCharge.currency)}/100km` : '—',
-        )}</span></a>`,
-    )
+    'Household electricity price per kWh in 39 markets, and what that costs to drive 100 km compared with petrol and diesel.';
+
+  /* Rows are rendered server-side so the table is complete without JS and
+     crawlable; the script below only filters and sorts what is already here. */
+  /* Every ranked figure is USD; the market's own currency drops to a subline.
+     Same rule DESIGN.md locked for the fuel tables on 2026-07-15 — a sorted
+     column mixing €0.10 with CZK 7.85 reads as a broken ranking, because it is
+     one. Markets without an FX rate keep their local figure and sort last. */
+  const usd = (v, fx) => (v == null || !fx ? null : +(v * fx).toFixed(2));
+  const usdRate = (v, fx) => (v == null || !fx ? null : +(v * fx).toFixed(3));
+
+  const rows = markets
+    .map((m) => {
+      const c = m.cheapestCharge;
+      const delta = m.verdicts ? m.verdicts.home : null;
+      const fx = m.fx || null;
+      return {
+        iso2: (m.iso2 || '').toLowerCase(),
+        name: m.name,
+        slug: m.slug,
+        region: m.region ? m.region.name : '',
+        regionSlug: m.region ? m.region.slug : '',
+        perKwh: c ? c.perKwh : null,
+        per100km: c ? c.per100km : null,
+        currency: c ? c.currency : null,
+        delta,
+        fx,
+        perKwhUsd: c ? usdRate(c.perKwh, fx) : null,
+        per100kmUsd: c ? usd(c.per100km, fx) : null,
+        deltaUsd: usd(delta, fx),
+      };
+    })
+    .sort((a, b) => (a.per100kmUsd ?? Infinity) - (b.per100kmUsd ?? Infinity));
+
+  const regions = [...new Map(rows.filter((r) => r.regionSlug).map((r) => [r.regionSlug, r.region])).entries()].sort(
+    (a, b) => a[1].localeCompare(b[1]),
+  );
+
+  const tabs = [
+    `<button type="button" role="tab" class="app-home-fuel-tab app-home-fuel-tab--active" data-region="all" aria-selected="true">All</button>`,
+    ...regions.map(
+      ([slug, name]) =>
+        `<button type="button" role="tab" class="app-home-fuel-tab" data-region="${esc(slug)}" aria-selected="false">${esc(name)}</button>`,
+    ),
+  ].join('');
+
+  const body = rows
+    .map((r, i) => {
+      const flag = r.iso2
+        ? `<span class="app-home-flag fi fi-${esc(r.iso2)}" aria-hidden="true"></span>`
+        : '<span class="app-home-flag app-home-flag--placeholder" aria-hidden="true"></span>';
+      const d = r.deltaUsd != null ? r.deltaUsd : r.delta;
+      const dCur = r.deltaUsd != null ? 'USD' : r.currency;
+      const deltaCell =
+        d == null
+          ? '<span class="ev-muted">—</span>'
+          : `<span class="${d > 0 ? 'ev-good' : 'ev-bad'}">${d > 0 ? '−' : '+'}${esc(money(Math.abs(d), dCur))}</span>`;
+
+      // USD leads because the column is ranked; the local quote stays visible beneath.
+      const cell = (usdVal, localVal, isRate) =>
+        usdVal == null
+          ? `<span>${esc(isRate ? rate(localVal, r.currency) : money(localVal, r.currency))}</span>`
+          : `<span>${esc(isRate ? rate(usdVal, 'USD') : money(usdVal, 'USD'))}</span>` +
+            (r.currency === 'USD'
+              ? ''
+              : `<span class="ev-native">${esc(isRate ? rate(localVal, r.currency) : money(localVal, r.currency))}</span>`);
+
+      return `<tr class="app-home-row ev-trow" data-region="${esc(r.regionSlug)}" data-name="${esc(
+        r.name.toLowerCase(),
+      )}" data-kwh="${r.perKwhUsd ?? ''}" data-per100="${r.per100kmUsd ?? ''}" data-delta="${r.deltaUsd ?? ''}">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">${i + 1}</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/${esc(r.slug)}">
+      <div class="app-home-region-cell">${flag}<span>${esc(r.name)}</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack">${cell(r.perKwhUsd, r.perKwh, true)}</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack">${cell(r.per100kmUsd, r.per100km, false)}</span></td>
+  <td class="app-home-td app-home-td--chg">${deltaCell}</td>
+</tr>`;
+    })
     .join('\n');
 
-  return `${head({ title, description, canonical: `${ORIGIN}/ev`, noindex: !markets.some((m) => m.indexable) })}
-${header('EV charging')}
+  const th = (label, col, cls = '') =>
+    `<th class="app-home-th ${cls} app-home-th--sortable" data-sort-col="${col}" scope="col">
+      <button type="button" class="app-home-col-head-btn" data-sort="${col}">${esc(label)}</button>
+    </th>`;
+
+  return `${head({ title, description, canonical: `${ORIGIN}/electricity`, noindex: !markets.some((m) => m.indexable) })}
+${header('Electricity')}
 <main class="ev-wrap">
 <div class="ev-hero">
-  <div class="ev-hero-kicker">EV charging</div>
-  <h1 class="ev-hero-title">What it costs to charge an electric car</h1>
+  <div class="ev-hero-kicker">Electricity</div>
+  <h1 class="ev-hero-title">What a kWh costs, and what that means per 100 km</h1>
 </div>
-<p class="ev-lede">Home and public charging priced separately, per kWh and per 100 km, next to the petrol and diesel
-prices we already track in the same market. Public charging tariffs are read from each operator's own published
-page — where we have not verified an operator, we say so rather than estimate.</p>
-${card(
-  'Markets',
-  `<div class="ev-markets">${links}</div>
-  <p class="ev-meta">More markets as operator tariffs are verified. Coverage is deliberately narrow: there is no
-  authoritative feed for public charging prices, so every figure is entered by hand from the operator.</p>`,
-)}
+<p class="ev-lede">Household electricity prices in ${rows.length} markets, converted to the cost of driving 100 km
+and set against the petrol and diesel we already track there. Sorted cheapest first.</p>
+
+<div class="ev-controls">
+  <nav class="app-home-fuel-tabs ev-tabs" aria-label="Filter by region">
+    <div class="app-home-fuel-tabs-scroll" role="presentation">${tabs}</div>
+  </nav>
+  <label class="ev-search">
+    <span class="ev-search-label">Search markets</span>
+    <input type="search" id="ev-search" placeholder="Search markets…" autocomplete="off" spellcheck="false" />
+  </label>
+</div>
+
+<div class="app-home-table-outer ev-table-outer">
+  <table class="app-home-table ev-table" aria-label="Electricity prices by market">
+    <thead>
+      <tr>
+        <th class="app-home-th app-home-th--rank">#</th>
+        ${th('Market', 'name', 'app-home-th--name')}
+        ${th('Per kWh', 'kwh', 'app-home-th--price')}
+        ${th('Per 100 km', 'per100', 'app-home-th--price')}<!-- both ranked in USD -->
+
+        ${th('vs fuel', 'delta', 'app-home-th--chg')}
+      </tr>
+    </thead>
+    <tbody id="ev-tbody">
+${body}
+    </tbody>
+  </table>
+</div>
+<p class="ev-empty" id="ev-empty" hidden>No markets match that search.</p>
+<p class="ev-meta">Figures are shown in <strong>USD</strong> so the ranking means something, with each market's own
+currency beneath. “vs fuel” is the difference per 100 km against the cheapest fuel grade in that market — a minus
+sign means charging is cheaper. Assumes 18 kWh and 7 L per 100 km. These are <strong>household</strong> tariffs, not
+public fast-charging, which typically costs two to four times as much.</p>
 </main>
+${INDEX_SCRIPT}
 ${footer()}`;
 }
+
+/* Progressive enhancement only: every row is already in the HTML, so with JS off
+   the table is complete and simply unfiltered. */
+const INDEX_SCRIPT = `<script>
+(function(){
+  var tbody = document.getElementById('ev-tbody');
+  if (!tbody) return;
+  var rows = Array.prototype.slice.call(tbody.querySelectorAll('.ev-trow'));
+  var search = document.getElementById('ev-search');
+  var empty = document.getElementById('ev-empty');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ev-tabs [data-region]'));
+  var region = 'all';
+  var sortCol = 'per100';
+  var sortDir = 1;
+
+  function num(el, key){ var v = el.getAttribute(key); return v === '' || v === null ? NaN : parseFloat(v); }
+
+  function apply(){
+    var q = (search && search.value || '').trim().toLowerCase();
+    var shown = 0;
+    rows.forEach(function(r){
+      var okRegion = region === 'all' || r.getAttribute('data-region') === region;
+      var okQuery = !q || r.getAttribute('data-name').indexOf(q) !== -1;
+      var show = okRegion && okQuery;
+      r.hidden = !show;
+      if (show) shown++;
+    });
+    // Rank reflects what you can actually see, so it never skips numbers.
+    var n = 0;
+    rows.forEach(function(r){
+      if (r.hidden) return;
+      var cell = r.querySelector('.ev-rank');
+      if (cell) cell.textContent = ++n;
+    });
+    if (empty) empty.hidden = shown !== 0;
+  }
+
+  function sort(col){
+    if (sortCol === col) { sortDir = -sortDir; } else { sortCol = col; sortDir = 1; }
+    var sorted = rows.slice().sort(function(a,b){
+      if (col === 'name') {
+        return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name')) * sortDir;
+      }
+      var key = col === 'kwh' ? 'data-kwh' : col === 'delta' ? 'data-delta' : 'data-per100';
+      var av = num(a, key), bv = num(b, key);
+      // Missing values sink to the bottom whichever way the column is sorted.
+      if (isNaN(av) && isNaN(bv)) return 0;
+      if (isNaN(av)) return 1;
+      if (isNaN(bv)) return -1;
+      return (av - bv) * sortDir;
+    });
+    sorted.forEach(function(r){ tbody.appendChild(r); });
+    rows = sorted;
+    apply();
+  }
+
+  if (search) search.addEventListener('input', apply);
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      region = t.getAttribute('data-region');
+      tabs.forEach(function(o){
+        var on = o === t;
+        o.classList.toggle('app-home-fuel-tab--active', on);
+        o.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      apply();
+    });
+  });
+  document.querySelectorAll('[data-sort]').forEach(function(b){
+    b.addEventListener('click', function(){ sort(b.getAttribute('data-sort')); });
+  });
+})();
+</script>`;

@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Electricity prices by country — cost to charge an EV | petrolprice.xyz</title>
+<meta name="description" content="Household electricity price per kWh in 39 markets, and what that costs to drive 100 km compared with petrol and diesel." />
+<link rel="canonical" href="https://petrolprice.xyz/electricity" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0c0c" />
+<meta property="og:title" content="Electricity prices by country — cost to charge an EV | petrolprice.xyz" />
+<meta property="og:description" content="Household electricity price per kWh in 39 markets, and what that costs to drive 100 km compared with petrol and diesel." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://petrolprice.xyz/electricity" />
+<script>(function(){try{var KEY='ppx:theme';var LEGACY=['ppx_theme','app_theme','theme'];
+function norm(raw){if(!raw)return null;var v=String(raw).trim().toLowerCase();
+if(v==='device'||v==='auto'||v==='os')v='system';
+if(v==='light'||v==='dark'||v==='system')return v;return null;}
+var pref=norm(localStorage.getItem(KEY));
+if(!pref){for(var i=0;i<LEGACY.length;i++){pref=norm(localStorage.getItem(LEGACY[i]));if(pref)break;}}
+if(!pref)pref='system';
+var resolved=pref==='system'?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):pref;
+document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" />
+<!-- Same two sheets the dashboard loads, in the same order: shared.min.css owns
+     the wordmark lockup and footer, app.min.css owns the cards, rows and tokens.
+     Loaded plainly rather than with app.html's media=print swap — this page has no
+     boot scripts measuring layout, so there is nothing to race. -->
+<link rel="stylesheet" href="/assets/shared.min.css?v=272" />
+<link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
+<link rel="stylesheet" href="/assets/app.min.css?v=src-1" />
+<style>
+    /* .mk-header-cta lives in market.css, which the dashboard never loads —
+       so the link gets its own minimal styling rather than a borrowed class. */
+    .ev-cta{ font-size: 13px; font-weight: 600; text-decoration: none; color: var(--text); border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); border-radius: 999px; padding: 7px 12px; white-space: nowrap; }
+    .ev-cta:hover{ background: color-mix(in srgb, var(--line) 45%, transparent); }
+    .ev-wrap{ padding: 0 var(--ppx-dsh-page-inset, 20px) 48px; max-width: var(--ppx-dsh-content-max, 1200px); margin: 0 auto; box-sizing: border-box; }
+    .ev-lede{ margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 60ch; }
+    /* The card class is shared with the home carousel, which reserves a fixed
+       slide height. These are page cards, so they size to their content. */
+    .ev-wrap .app-home-near-you-card{ min-height: 0; }
+    .ev-hero{ margin: 20px 0 16px; }
+    .ev-hero-kicker{ font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .ev-hero-title{ font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 10px; }
+    .ev-hero-figure{ font-family: var(--font-display); font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .ev-hero-sub{ font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .ev-grid{ display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 860px){ .ev-grid{ grid-template-columns: 1fr 1fr; align-items: start; } .ev-grid > .ev-span{ grid-column: 1 / -1; } }
+    /* Dashboard row, minus the affordances of something you can tap. */
+    .ev-wrap .app-home-search-suggest-item{ cursor: default; }
+    .ev-wrap .app-home-search-suggest-item:hover{ background: transparent; }
+    .ev-row-label{ display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .ev-row-sub{ font-size: 12px; color: var(--muted); }
+    .ev-value{ font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--ppx-dsh-fs-suggest-val, 1.0625rem); white-space: nowrap; }
+    .ev-value-sub{ font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: end; }
+    .ev-cell{ display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+    .ev-best{ color: var(--orange); }
+    .ev-divider{ height: 1px; background: color-mix(in srgb, var(--line) 72%, transparent); margin: 8px 2px; }
+    .ev-group-label{ font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 6px 2px 2px; }
+    .ev-note{ border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .ev-note strong{ color: var(--text); font-weight: 600; }
+    .ev-warn{ border-color: color-mix(in srgb, var(--fresh-warn, #b45309) 40%, transparent); }
+    .ev-warn .ev-note-title{ color: var(--fresh-warn, #b45309); }
+    .ev-note-title{ font-weight: 600; color: var(--text); margin-bottom: 4px; font-size: 13px; }
+    .ev-list{ margin: 6px 0 0; padding-left: 18px; }
+    .ev-list li{ margin: 3px 0; }
+    .ev-meta{ font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+    .ev-verdicts{ margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+    .ev-verdicts .ev-meta{ margin: 0 0 4px; font-size: 13px; }
+    .ev-verdicts .ev-meta:last-child{ margin-bottom: 0; }
+    .ev-verdicts strong{ color: var(--text); font-weight: 600; }
+    .ev-meta a{ color: inherit; }
+    .ev-tag{ font-size: 11px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); color: var(--muted); white-space: nowrap; }
+    .ev-markets{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .ev-market-link{ display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); text-decoration: none; color: var(--text); font-size: 14px; font-weight: 600; }
+
+    /* Index table. Structure and type come from app.css's own table classes; this
+       block only adds the controls row and the two columns the dashboard has no
+       equivalent for. */
+    .ev-controls{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 4px 0 10px; }
+    /* app.css gives .app-home-fuel-tabs width:100%, which would push the search
+       box onto its own line. */
+    .ev-tabs{ flex: 1 1 auto; min-width: 0; width: auto; }
+    /* The dashboard slides its indicator with JS that measures tab geometry.
+       This page has no boot script, and measuring before app.min.css applies is
+       the documented way to get it wrong — so the active tab draws its own rule. */
+    .ev-tabs .app-home-fuel-tab{ position: relative; }
+    .ev-tabs .app-home-fuel-tab--active::after{ content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 999px; background: var(--orange); }
+    .ev-search{ position: relative; display: block; flex: 0 1 260px; }
+    .ev-search-label{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    /* 16px keeps iOS from auto-zooming the field on focus. */
+    #ev-search{ width: 100%; box-sizing: border-box; font-family: var(--font); font-size: 16px; color: var(--input-fg, var(--text)); background: var(--surface, transparent); border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); border-radius: 999px; padding: 9px 14px; }
+    #ev-search::placeholder{ color: var(--input-ph, var(--muted)); }
+    #ev-search:focus-visible{ outline: none; border-color: color-mix(in srgb, var(--orange) 60%, transparent); }
+    .ev-table-outer{ margin-bottom: 8px; }
+    .ev-trow-link{ text-decoration: none; color: inherit; display: block; }
+    .ev-trow-link:hover span:last-child{ text-decoration: underline; }
+    .ev-rank{ font-variant-numeric: tabular-nums; color: var(--muted); }
+    .ev-table .app-home-td--price{ font-variant-numeric: tabular-nums; text-align: end; }
+    .ev-table .app-home-th--price{ text-align: end; }
+    .ev-table .app-home-td--chg{ font-variant-numeric: tabular-nums; text-align: end; font-weight: 600; }
+    /* Same driver's-eye mapping as the rest of the site: cheaper is good news. */
+    .ev-good{ color: var(--pct-down, #15803d); }
+    .ev-bad{ color: var(--pct-up, #b91c1c); }
+    .ev-muted{ color: var(--muted); }
+    .ev-empty{ color: var(--muted); font-size: 14px; padding: 12px 2px; }
+    .ev-table .app-home-col-head-btn{ cursor: pointer; }
+    .ev-stack{ display: inline-flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+    .ev-native{ font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app-home app-home--page">
+<header class="app-home-top" aria-label="Electricity">
+  <div class="app-home-top-brand-row">
+    <a href="/" class="app-home-brand site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
+      <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+      <span>petrolprice.xyz</span>
+    </a>
+    <div class="app-topbar-actions">
+      <a class="ev-cta" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
+    </div>
+  </div>
+</header>
+<main class="ev-wrap">
+<div class="ev-hero">
+  <div class="ev-hero-kicker">Electricity</div>
+  <h1 class="ev-hero-title">What a kWh costs, and what that means per 100 km</h1>
+</div>
+<p class="ev-lede">Household electricity prices in 39 markets, converted to the cost of driving 100 km
+and set against the petrol and diesel we already track there. Sorted cheapest first.</p>
+
+<div class="ev-controls">
+  <nav class="app-home-fuel-tabs ev-tabs" aria-label="Filter by region">
+    <div class="app-home-fuel-tabs-scroll" role="presentation"><button type="button" role="tab" class="app-home-fuel-tab app-home-fuel-tab--active" data-region="all" aria-selected="true">All</button><button type="button" role="tab" class="app-home-fuel-tab" data-region="europe" aria-selected="false">Europe</button><button type="button" role="tab" class="app-home-fuel-tab" data-region="southeast-asia" aria-selected="false">Southeast Asia</button><button type="button" role="tab" class="app-home-fuel-tab" data-region="middle-east" aria-selected="false">the Middle East</button></div>
+  </nav>
+  <label class="ev-search">
+    <span class="ev-search-label">Search markets</span>
+    <input type="search" id="ev-search" placeholder="Search markets…" autocomplete="off" spellcheck="false" />
+  </label>
+</div>
+
+<div class="app-home-table-outer ev-table-outer">
+  <table class="app-home-table ev-table" aria-label="Electricity prices by market">
+    <thead>
+      <tr>
+        <th class="app-home-th app-home-th--rank">#</th>
+        <th class="app-home-th app-home-th--name app-home-th--sortable" data-sort-col="name" scope="col">
+      <button type="button" class="app-home-col-head-btn" data-sort="name">Market</button>
+    </th>
+        <th class="app-home-th app-home-th--price app-home-th--sortable" data-sort-col="kwh" scope="col">
+      <button type="button" class="app-home-col-head-btn" data-sort="kwh">Per kWh</button>
+    </th>
+        <th class="app-home-th app-home-th--price app-home-th--sortable" data-sort-col="per100" scope="col">
+      <button type="button" class="app-home-col-head-btn" data-sort="per100">Per 100 km</button>
+    </th><!-- both ranked in USD -->
+
+        <th class="app-home-th app-home-th--chg app-home-th--sortable" data-sort-col="delta" scope="col">
+      <button type="button" class="app-home-col-head-btn" data-sort="delta">vs fuel</button>
+    </th>
+      </tr>
+    </thead>
+    <tbody id="ev-tbody">
+<tr class="app-home-row ev-trow" data-region="middle-east" data-name="turkey" data-kwh="0.065" data-per100="1.17" data-delta="8.53">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">1</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/turkey">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-tr" aria-hidden="true"></span><span>Turkey</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.065</span><span class="ev-native">3.08 TRY</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$1.17</span><span class="ev-native">55.43 TRY</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$8.53</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="middle-east" data-name="georgia" data-kwh="0.088" data-per100="1.58" data-delta="8.29">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">2</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/georgia">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-ge" aria-hidden="true"></span><span>Georgia</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.088</span><span class="ev-native">0.231 GEL</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$1.58</span><span class="ev-native">4.15 GEL</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$8.29</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="southeast-asia" data-name="malaysia" data-kwh="0.109" data-per100="1.96" data-delta="1.64">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">3</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/malaysia">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-my" aria-hidden="true"></span><span>Malaysia</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.109</span><span class="ev-native">RM0.444</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$1.96</span><span class="ev-native">RM8.00</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$1.64</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="bosnia and herzegovina" data-kwh="0.11" data-per100="1.98" data-delta="9.36">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">4</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/bosnia-and-herzegovina">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-ba" aria-hidden="true"></span><span>Bosnia and Herzegovina</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.110</span><span class="ev-native">0.189 BAM</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$1.98</span><span class="ev-native">3.40 BAM</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$9.36</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="montenegro" data-kwh="0.114" data-per100="2.05" data-delta="11.67">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">5</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/montenegro">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-me" aria-hidden="true"></span><span>Montenegro</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.114</span><span class="ev-native">€0.100</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$2.05</span><span class="ev-native">€1.80</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$11.67</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="north macedonia" data-kwh="0.132" data-per100="2.38" data-delta="9.28">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">6</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/north-macedonia">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-mk" aria-hidden="true"></span><span>North Macedonia</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.132</span><span class="ev-native">7.15 MKD</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$2.38</span><span class="ev-native">128.66 MKD</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$9.28</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="hungary" data-kwh="0.133" data-per100="2.4" data-delta="10.79">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">7</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/hungary">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-hu" aria-hidden="true"></span><span>Hungary</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.133</span><span class="ev-native">42.31 HUF</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$2.40</span><span class="ev-native">761.66 HUF</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$10.79</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="serbia" data-kwh="0.135" data-per100="2.44" data-delta="11.01">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">8</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/serbia">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-rs" aria-hidden="true"></span><span>Serbia</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.135</span><span class="ev-native">13.95 RSD</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$2.44</span><span class="ev-native">251.05 RSD</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$11.01</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="albania" data-kwh="0.139" data-per100="2.5" data-delta="13.01">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">9</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/albania">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-al" aria-hidden="true"></span><span>Albania</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.139</span><span class="ev-native">11.40 ALL</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$2.50</span><span class="ev-native">205.20 ALL</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$13.01</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="malta" data-kwh="0.146" data-per100="2.63" data-delta="7.02">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">10</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/malta">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-mt" aria-hidden="true"></span><span>Malta</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.146</span><span class="ev-native">€0.128</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$2.63</span><span class="ev-native">€2.31</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$7.02</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="bulgaria" data-kwh="0.156" data-per100="2.81" data-delta="3.29">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">11</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/bulgaria">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-bg" aria-hidden="true"></span><span>Bulgaria</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.156</span><span class="ev-native">0.265 BGN</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$2.81</span><span class="ev-native">4.77 BGN</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$3.29</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="croatia" data-kwh="0.189" data-per100="3.4" data-delta="9.38">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">12</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/croatia">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-hr" aria-hidden="true"></span><span>Croatia</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.189</span><span class="ev-native">€0.166</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$3.40</span><span class="ev-native">€2.98</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$9.38</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="slovakia" data-kwh="0.211" data-per100="3.81" data-delta="9.5">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">13</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/slovakia">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-sk" aria-hidden="true"></span><span>Slovakia</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.211</span><span class="ev-native">€0.185</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$3.81</span><span class="ev-native">€3.34</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$9.50</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="moldova" data-kwh="0.22" data-per100="3.97" data-delta="7.59">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">14</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/moldova">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-md" aria-hidden="true"></span><span>Moldova</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.220</span><span class="ev-native">3.87 MDL</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$3.97</span><span class="ev-native">69.70 MDL</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$7.59</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="lithuania" data-kwh="0.223" data-per100="4.01" data-delta="10.1">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">15</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/lithuania">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-lt" aria-hidden="true"></span><span>Lithuania</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.223</span><span class="ev-native">€0.196</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$4.01</span><span class="ev-native">€3.52</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$10.10</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="norway" data-kwh="0.234" data-per100="4.21" data-delta="11.33">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">16</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/norway">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-no" aria-hidden="true"></span><span>Norway</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.234</span><span class="ev-native">2.26 NOK</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$4.21</span><span class="ev-native">40.71 NOK</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$11.33</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="slovenia" data-kwh="0.242" data-per100="4.35" data-delta="8.31">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">17</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/slovenia">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-si" aria-hidden="true"></span><span>Slovenia</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.242</span><span class="ev-native">€0.212</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$4.35</span><span class="ev-native">€3.82</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$8.31</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="finland" data-kwh="0.257" data-per100="4.63" data-delta="12.62">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">18</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/finland">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-fi" aria-hidden="true"></span><span>Finland</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.257</span><span class="ev-native">€0.225</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$4.63</span><span class="ev-native">€4.06</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$12.62</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="estonia" data-kwh="0.262" data-per100="4.73" data-delta="9.16">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">19</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/estonia">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-ee" aria-hidden="true"></span><span>Estonia</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.262</span><span class="ev-native">€0.230</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$4.73</span><span class="ev-native">€4.15</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$9.16</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="greece" data-kwh="0.271" data-per100="4.88" data-delta="10.68">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">20</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/greece">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-gr" aria-hidden="true"></span><span>Greece</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.271</span><span class="ev-native">€0.238</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$4.88</span><span class="ev-native">€4.28</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$10.68</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="portugal" data-kwh="0.277" data-per100="4.99" data-delta="10.64">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">21</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/portugal">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-pt" aria-hidden="true"></span><span>Portugal</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.277</span><span class="ev-native">€0.243</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$4.99</span><span class="ev-native">€4.38</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$10.64</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="latvia" data-kwh="0.279" data-per100="5.02" data-delta="9.32">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">22</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/latvia">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-lv" aria-hidden="true"></span><span>Latvia</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.279</span><span class="ev-native">€0.245</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$5.02</span><span class="ev-native">€4.41</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$9.32</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="netherlands" data-kwh="0.291" data-per100="5.24" data-delta="13.18">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">23</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/netherlands">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-nl" aria-hidden="true"></span><span>Netherlands</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.291</span><span class="ev-native">€0.256</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$5.24</span><span class="ev-native">€4.60</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$13.18</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="france" data-kwh="0.292" data-per100="5.25" data-delta="10.78">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">24</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/france">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-fr" aria-hidden="true"></span><span>France</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.292</span><span class="ev-native">€0.256</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$5.25</span><span class="ev-native">€4.61</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$10.78</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="poland" data-kwh="0.303" data-per100="5.45" data-delta="8">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">25</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/poland">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-pl" aria-hidden="true"></span><span>Poland</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.303</span><span class="ev-native">1.15 PLN</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$5.45</span><span class="ev-native">20.71 PLN</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$8.00</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="spain" data-kwh="0.304" data-per100="5.47" data-delta="7.14">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">26</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/spain">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-es" aria-hidden="true"></span><span>Spain</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.304</span><span class="ev-native">€0.267</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$5.47</span><span class="ev-native">€4.80</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$7.14</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="luxembourg" data-kwh="0.304" data-per100="5.47" data-delta="8.29">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">27</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/luxembourg">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-lu" aria-hidden="true"></span><span>Luxembourg</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.304</span><span class="ev-native">€0.267</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$5.47</span><span class="ev-native">€4.80</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$8.29</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="sweden" data-kwh="0.309" data-per100="5.56" data-delta="5.96">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">28</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/sweden">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-se" aria-hidden="true"></span><span>Sweden</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.309</span><span class="ev-native">2.99 SEK</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$5.56</span><span class="ev-native">53.86 SEK</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$5.96</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="middle-east" data-name="cyprus" data-kwh="0.316" data-per100="5.69" data-delta="6.16">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">29</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/cyprus">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-cy" aria-hidden="true"></span><span>Cyprus</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.316</span><span class="ev-native">€0.277</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$5.69</span><span class="ev-native">€4.99</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$6.16</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="romania" data-kwh="0.32" data-per100="5.76" data-delta="7.99">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">30</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/romania">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-ro" aria-hidden="true"></span><span>Romania</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.320</span><span class="ev-native">1.47 RON</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$5.76</span><span class="ev-native">26.45 RON</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$7.99</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="italy" data-kwh="0.338" data-per100="6.08" data-delta="9.15">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">31</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/italy">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-it" aria-hidden="true"></span><span>Italy</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.338</span><span class="ev-native">€0.297</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$6.08</span><span class="ev-native">€5.34</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$9.15</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="united kingdom" data-kwh="0.347" data-per100="6.25" data-delta="8.28">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">32</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/united-kingdom">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-gb" aria-hidden="true"></span><span>United Kingdom</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.347</span><span class="ev-native">£0.261</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$6.25</span><span class="ev-native">£4.70</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$8.28</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="liechtenstein" data-kwh="0.349" data-per100="6.28" data-delta="10.74">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">33</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/liechtenstein">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-li" aria-hidden="true"></span><span>Liechtenstein</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.349</span><span class="ev-native">0.286 CHF</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$6.28</span><span class="ev-native">5.14 CHF</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$10.74</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="czechia" data-kwh="0.37" data-per100="6.65" data-delta="6.95">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">34</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/czechia">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-cz" aria-hidden="true"></span><span>Czechia</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.370</span><span class="ev-native">7.84 CZK</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$6.65</span><span class="ev-native">141.21 CZK</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$6.95</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="austria" data-kwh="0.373" data-per100="6.71" data-delta="7.91">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">35</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/austria">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-at" aria-hidden="true"></span><span>Austria</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.373</span><span class="ev-native">€0.327</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$6.71</span><span class="ev-native">€5.89</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$7.91</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="denmark" data-kwh="0.377" data-per100="6.78" data-delta="10.63">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">36</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/denmark">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-dk" aria-hidden="true"></span><span>Denmark</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.377</span><span class="ev-native">2.47 DKK</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$6.78</span><span class="ev-native">44.51 DKK</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$10.63</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="belgium" data-kwh="0.399" data-per100="7.18" data-delta="7.62">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">37</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/belgium">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-be" aria-hidden="true"></span><span>Belgium</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.399</span><span class="ev-native">€0.350</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$7.18</span><span class="ev-native">€6.30</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$7.62</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="germany" data-kwh="0.441" data-per100="7.93" data-delta="9.29">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">38</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/germany">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-de" aria-hidden="true"></span><span>Germany</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.441</span><span class="ev-native">€0.387</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$7.93</span><span class="ev-native">€6.96</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$9.29</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-region="europe" data-name="ireland" data-kwh="0.461" data-per100="8.29" data-delta="5.23">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">39</span></td>
+  <td class="app-home-td app-home-td--name">
+    <a class="ev-trow-link" href="/electricity/ireland">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-ie" aria-hidden="true"></span><span>Ireland</span></div>
+    </a>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.461</span><span class="ev-native">€0.404</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$8.29</span><span class="ev-native">€7.28</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good">−$5.23</span></td>
+</tr>
+    </tbody>
+  </table>
+</div>
+<p class="ev-empty" id="ev-empty" hidden>No markets match that search.</p>
+<p class="ev-meta">Figures are shown in <strong>USD</strong> so the ranking means something, with each market's own
+currency beneath. “vs fuel” is the difference per 100 km against the cheapest fuel grade in that market — a minus
+sign means charging is cheaper. Assumes 18 kWh and 7 L per 100 km. These are <strong>household</strong> tariffs, not
+public fast-charging, which typically costs two to four times as much.</p>
+</main>
+<script>
+(function(){
+  var tbody = document.getElementById('ev-tbody');
+  if (!tbody) return;
+  var rows = Array.prototype.slice.call(tbody.querySelectorAll('.ev-trow'));
+  var search = document.getElementById('ev-search');
+  var empty = document.getElementById('ev-empty');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ev-tabs [data-region]'));
+  var region = 'all';
+  var sortCol = 'per100';
+  var sortDir = 1;
+
+  function num(el, key){ var v = el.getAttribute(key); return v === '' || v === null ? NaN : parseFloat(v); }
+
+  function apply(){
+    var q = (search && search.value || '').trim().toLowerCase();
+    var shown = 0;
+    rows.forEach(function(r){
+      var okRegion = region === 'all' || r.getAttribute('data-region') === region;
+      var okQuery = !q || r.getAttribute('data-name').indexOf(q) !== -1;
+      var show = okRegion && okQuery;
+      r.hidden = !show;
+      if (show) shown++;
+    });
+    // Rank reflects what you can actually see, so it never skips numbers.
+    var n = 0;
+    rows.forEach(function(r){
+      if (r.hidden) return;
+      var cell = r.querySelector('.ev-rank');
+      if (cell) cell.textContent = ++n;
+    });
+    if (empty) empty.hidden = shown !== 0;
+  }
+
+  function sort(col){
+    if (sortCol === col) { sortDir = -sortDir; } else { sortCol = col; sortDir = 1; }
+    var sorted = rows.slice().sort(function(a,b){
+      if (col === 'name') {
+        return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name')) * sortDir;
+      }
+      var key = col === 'kwh' ? 'data-kwh' : col === 'delta' ? 'data-delta' : 'data-per100';
+      var av = num(a, key), bv = num(b, key);
+      // Missing values sink to the bottom whichever way the column is sorted.
+      if (isNaN(av) && isNaN(bv)) return 0;
+      if (isNaN(av)) return 1;
+      if (isNaN(bv)) return -1;
+      return (av - bv) * sortDir;
+    });
+    sorted.forEach(function(r){ tbody.appendChild(r); });
+    rows = sorted;
+    apply();
+  }
+
+  if (search) search.addEventListener('input', apply);
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      region = t.getAttribute('data-region');
+      tabs.forEach(function(o){
+        var on = o === t;
+        o.classList.toggle('app-home-fuel-tab--active', on);
+        o.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      apply();
+    });
+  });
+  document.querySelectorAll('[data-sort]').forEach(function(b){
+    b.addEventListener('click', function(){ sort(b.getAttribute('data-sort')); });
+  });
+})();
+</script>
+<footer class="site-footer">
+  <div class="footer-row footer-row-top">
+    <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+    <nav class="footer-nav-primary" aria-label="Footer">
+      <a href="/fuel-prices/">Fuel prices</a>
+      <a href="/electricity">Electricity</a>
+      <a href="/about/">About</a>
+      <a href="/faq/">FAQ</a>
+      <a href="/api">API</a>
+    </nav>
+  </div>
+  <div class="footer-divider" aria-hidden="true"></div>
+  <div class="footer-row footer-row-bottom">
+    <div class="footer-legal">
+      <span class="footer-copyright">© 2026 petrolprice.xyz. All rights reserved.</span>
+      <span class="footer-legal-sep" aria-hidden="true">·</span>
+      <a href="/privacy/">Privacy Policy</a>
+      <span class="footer-legal-sep" aria-hidden="true">·</span>
+      <a href="/terms/">Terms of Service</a>
+    </div>
+    <div class="footer-contact"><a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a></div>
+  </div>
+</footer>
+</div>
+</body>
+</html>

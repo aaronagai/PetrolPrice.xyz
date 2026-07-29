@@ -9,8 +9,8 @@
  * Data comes from the same home-bundle payload the market pages use, with the
  * same snapshot fallback, so this never depends on the site being up.
  *
- * This writes the data layer only. The /ev-charging/{market} pages and the
- * dashboard card are v1 scope in the plan and not built yet.
+ * Writes the data layer and the /electricity pages. The dashboard "Charge vs
+ * fill" card is still v1 scope in the plan and not built yet.
  */
 
 import fs from 'node:fs';
@@ -25,7 +25,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 const SNAPSHOT = path.join(ROOT, 'data', 'prices-snapshot.json');
 const OUT = path.join(ROOT, 'assets', 'ev-charging-data.json');
-const PAGE_DIR = path.join(ROOT, 'ev');
+const PAGE_DIR = path.join(ROOT, 'electricity');
 
 const BUNDLE_URL = process.env.PPX_BUNDLE_URL || `${ORIGIN}/api/home-bundle`;
 const DRY = process.argv.includes('--dry-run');
@@ -44,6 +44,34 @@ async function loadBundle() {
     if (!fs.existsSync(SNAPSHOT)) throw new Error('No bundle and no snapshot — cannot build.');
     return JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
   }
+}
+
+/**
+ * Returns the multiplier that converts this market's local currency to USD.
+ *
+ * The Currency tab stores FX in inconsistent directions: most markets hold
+ * USD-per-unit (TRY 0.021, MYR 0.245), but a handful hold units-per-USD
+ * (HUF 317, CZK 21.2, SEK 9.69, DKK 6.56, LYD 0.156). Multiplying blindly puts
+ * Hungary at $13,413/kWh.
+ *
+ * Rather than hardcode a currency list that will drift, resolve per market
+ * against that market's own petrol price — retail petrol is between $0.15 and
+ * $4.00 a litre essentially everywhere, which identifies the direction
+ * unambiguously. Every inversion is logged: the real fix belongs in the sheet,
+ * and `neighboursFor()` in build-market-pages.mjs has the same latent bug.
+ */
+const FX_INVERTED = [];
+function usdMultiplier(market) {
+  if (!market || !market.fx) return null;
+  const p = market.latest && market.latest.prices ? market.latest.prices[market.headlineGrade] : null;
+  if (p == null) return market.fx;
+  const plausible = (v) => v >= 0.15 && v <= 4.0;
+  if (plausible(p * market.fx)) return market.fx;
+  if (plausible(p / market.fx)) {
+    FX_INVERTED.push(`${market.iso2} (${market.currency}, fx=${market.fx})`);
+    return 1 / market.fx;
+  }
+  return market.fx;
 }
 
 function money(n, currency) {
@@ -96,6 +124,10 @@ async function main() {
       name: market ? market.name : iso2,
       slug: market ? market.slug : iso2.toLowerCase(),
       fuelAsOf: market ? market.latest.date : null,
+      region: market && market.region ? market.region : null,
+      /* Multiply local → USD. The index ranks 39 markets against each other, and
+         a column interleaving €0.10 with CZK 7.85 is not a ranking. */
+      fx: usdMultiplier(market),
     };
     allWarnings.push(...result.warnings);
 
@@ -138,6 +170,16 @@ async function main() {
     for (const w of allWarnings) console.log(`    ! ${w}`);
   }
 
+  if (FX_INVERTED.length) {
+    console.log(
+      `\n  ⚠ FX stored inverted (units-per-USD, not USD-per-unit) for ${FX_INVERTED.length} market(s):\n` +
+        `    ${FX_INVERTED.join(', ')}\n` +
+        '    Corrected here, but the Currency sheet tab is the real fix — and\n' +
+        '    neighboursFor() in build-market-pages.mjs multiplies blindly, so those\n' +
+        '    markets get wrong USD neighbours on the live market pages.',
+    );
+  }
+
   if (DRY) {
     console.log('\n  --dry-run: nothing written');
     return;
@@ -174,7 +216,7 @@ async function main() {
 
   const indexableCount = publishable.filter((m) => m.indexable).length;
   console.log(
-    `  wrote /ev + ${publishable.length} market page(s) → ev/ ` +
+    `  wrote /electricity + ${publishable.length} market page(s) → electricity/ ` +
       `(${indexableCount} indexable, ${publishable.length - indexableCount} noindex)`,
   );
 }
