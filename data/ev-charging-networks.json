@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "updated": "2026-07-29",
+  "purpose": "Public EV charging tariffs, one entry per network per market. The hand-maintained core of EV-CHARGING-PLAN.md — there is no authoritative feed for this data anywhere, which is exactly why it is worth maintaining.",
+  "convention": "Headline is `adhoc`: pay-as-you-go, per kWh, at the network's fast/ultra DC chargers, VAT included, in local currency. It is the 'pulled up and plugged in' case — the direct analogue of a pump price, and the only figure comparable across every network. Subscription rates, AC rates and off-peak rates are secondary fields and never the headline.",
+  "confidence_meaning": {
+    "official": "read from the network's own published tariff page",
+    "reported": "from trade press or aggregators; publish only if corroborated, and never as a headline"
+  },
+  "maintenance": "`verified` is load-bearing. Tariffs move without notice — EnBW ran a 5 ct/kWh summer promotion from 2026-07-08 to 2026-09-30, IONITY repriced in June 2026, Fastned in April 2026. Re-verify every entry monthly; the build noindexes anything past MAX_VERIFY_AGE_DAYS rather than serving it as current.",
+  "networks": [
+    {
+      "id": "fastned-nl",
+      "network": "Fastned",
+      "iso2": "NL",
+      "speed": "dc-ultra",
+      "adhoc": { "amount": 0.77, "currency": "EUR", "unit": "per_kwh" },
+      "subscription": { "plan": "Gold Member", "amount": 0.54, "currency": "EUR", "fee_month": 5.99 },
+      "source": "https://www.fastnedcharging.com/en/charging/tariffs",
+      "confidence": "official",
+      "verified": "2026-07-29",
+      "notes": "A further 10% applies in-app with a direct payment method. Gold Member pricing stated as valid until 2026-08-31 — re-check in September."
+    },
+    {
+      "id": "allego-nl",
+      "network": "Allego",
+      "iso2": "NL",
+      "speed": "dc-ultra",
+      "adhoc": { "amount": 0.73, "currency": "EUR", "unit": "per_kwh" },
+      "ac": { "amount": 0.6, "currency": "EUR", "unit": "per_kwh" },
+      "idle_fee": { "amount": 0.248, "currency": "EUR", "unit": "per_min", "after_minutes": 45 },
+      "source": "https://www.allego.eu/pricing/",
+      "confidence": "official",
+      "verified": "2026-07-29",
+      "notes": "Fast (non-ultra) DC is €0.630/kWh. Page states these NL rates effective 2025-01-01."
+    },
+    {
+      "id": "fastned-de",
+      "network": "Fastned",
+      "iso2": "DE",
+      "speed": "dc-ultra",
+      "adhoc": { "amount": 0.69, "currency": "EUR", "unit": "per_kwh" },
+      "subscription": { "plan": "Gold Member", "amount": 0.49, "currency": "EUR", "fee_month": 5.99 },
+      "source": "https://www.fastnedcharging.com/en/charging/tariffs",
+      "confidence": "official",
+      "verified": "2026-07-29",
+      "notes": "Cut from a higher rate on 2026-04-01."
+    },
+    {
+      "id": "ionity-de",
+      "network": "IONITY",
+      "iso2": "DE",
+      "speed": "dc-ultra",
+      "adhoc": { "amount": 0.72, "currency": "EUR", "unit": "per_kwh" },
+      "subscription": { "plan": "IONITY Power", "amount": 0.41, "currency": "EUR", "fee_month": 11.99 },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-07-29",
+      "notes": "Also: Motion €5.99/mo at €0.53; annual plans Motion 365 €49.99/yr at €0.51 and Power 365 €99.99/yr at €0.42; no-commitment in-app rate €0.42. Repriced upward ~4% in June 2026."
+    },
+    {
+      "id": "allego-de",
+      "network": "Allego",
+      "iso2": "DE",
+      "speed": "dc-ultra",
+      "adhoc": { "amount": 0.805, "currency": "EUR", "unit": "per_kwh" },
+      "ac": { "amount": 0.695, "currency": "EUR", "unit": "per_kwh" },
+      "idle_fee": { "amount": 0.253, "currency": "EUR", "unit": "per_min", "after_minutes": 45 },
+      "source": "https://www.allego.eu/pricing/",
+      "confidence": "official",
+      "verified": "2026-07-29",
+      "notes": "Fast and ultra-fast priced the same in DE. Page states ultra-fast effective 2025-12-01."
+    },
+    {
+      "id": "fastned-gb",
+      "network": "Fastned",
+      "iso2": "GB",
+      "speed": "dc-ultra",
+      "adhoc": { "amount": 0.79, "currency": "GBP", "unit": "per_kwh" },
+      "subscription": { "plan": "Gold Member", "amount": 0.55, "currency": "GBP", "fee_month": 4.99 },
+      "source": "https://www.fastnedcharging.com/en/charging/tariffs",
+      "confidence": "official",
+      "verified": "2026-07-29"
+    },
+    {
+      "id": "instavolt-gb",
+      "network": "InstaVolt",
+      "iso2": "GB",
+      "speed": "dc-ultra",
+      "adhoc": { "amount": 0.92, "currency": "GBP", "unit": "per_kwh" },
+      "offpeak": {
+        "amount": 0.55,
+        "currency": "GBP",
+        "unit": "per_kwh",
+        "hours": "20:00-07:00",
+        "requires": "app-or-rfid"
+      },
+      "source": "https://instavolt.co.uk/pricing-terms-and-conditions/",
+      "confidence": "official",
+      "verified": "2026-07-29",
+      "notes": "Contactless and fleet-roaming users pay the flat £0.92 at all hours with no off-peak access, so £0.92 is the correct ad-hoc headline. Off-peak applies only to sessions STARTED within the window."
+    }
+  ],
+  "todo": [
+    {
+      "network": "EnBW mobility+",
+      "iso2": "DE",
+      "why_excluded": "Tariff figures appear only in images on enbw.com; text sources disagree (56 ct/kWh standard vs other numbers) and a 5 ct/kWh summer promotion runs 2026-07-08 to 2026-09-30. Needs a human read of the tariff cards or the app.",
+      "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife"
+    },
+    {
+      "network": "bp pulse",
+      "iso2": "GB",
+      "why_excluded": "bppulse.com returns HTTP 403 to our fetcher; third-party figures range £0.79–£0.93 for 150kW+. Too wide a spread to publish.",
+      "url": "https://www.bppulse.com/en-gb/public-ev-charging/pricing"
+    },
+    {
+      "network": "Tesla Supercharger",
+      "iso2": "GB, DE, NL",
+      "why_excluded": "Dynamic per-site, time-of-day pricing with no published flat rate. Needs a different modelling approach than a single headline figure — see the plan's per-minute/variable handling.",
+      "url": "https://www.tesla.com/en_gb/supercharger"
+    },
+    {
+      "network": "Shell Recharge",
+      "iso2": "GB, DE, NL",
+      "why_excluded": "Not yet researched.",
+      "url": "https://www.shellrecharge.com/"
+    }
+  ]
+}

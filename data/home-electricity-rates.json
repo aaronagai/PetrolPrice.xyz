@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "updated": "2026-07-29",
+  "purpose": "Household electricity price per kWh — the home-charging half of EV-CHARGING-PLAN.md. An input to the cost-per-100km calculator, NOT a published product in its own right. See the plan's 'The two numbers' table before adding markets.",
+  "convention": "Tax-inclusive, per kWh, in local currency. Tax-inclusive because our fuel prices are retail pump prices that include tax — an ex-tax kWh price would tilt every petrol-vs-EV comparison in the EV's favour.",
+  "confidence_meaning": {
+    "official": "published by the regulator, government statistics body or industry association",
+    "derived": "aggregated from commercial comparison sources; directionally right, not authoritative"
+  },
+  "rates": {
+    "GB": {
+      "amount": 0.2611,
+      "currency": "GBP",
+      "basis": "Ofgem default tariff cap, direct debit, England/Scotland/Wales average",
+      "period": "2026-07-01/2026-09-30",
+      "authority": "Ofgem",
+      "url": "https://www.ofgem.gov.uk/information-consumers/energy-advice-households/energy-price-cap-unit-rates-and-standing-charges",
+      "confidence": "official",
+      "verified": "2026-07-29",
+      "notes": "Regional variation is material in GB; this is the national average unit rate. Standing charge (57.19p/day) deliberately excluded — it is not a marginal cost of charging."
+    },
+    "DE": {
+      "amount": 0.37,
+      "currency": "EUR",
+      "basis": "Household average, all taxes and levies included",
+      "period": "2026",
+      "authority": "BDEW Strompreisanalyse",
+      "url": "https://www.bdew.de/service/daten-und-grafiken/bdew-strompreisanalyse/",
+      "confidence": "official",
+      "verified": "2026-07-29",
+      "notes": "BDEW April 2026 analysis: 37.0 ct/kWh, down from 39.3 ct/kWh a year earlier. Components: 15.4 supply, 9.3 network, 12.6 taxes and levies."
+    },
+    "NL": {
+      "amount": 0.279,
+      "currency": "EUR",
+      "basis": "Household average across suppliers, energy tax and 21% VAT included",
+      "period": "2026-07",
+      "authority": null,
+      "url": "https://pure-energie.nl/energieprijzen/stroomprijs-per-kwh/",
+      "confidence": "derived",
+      "verified": "2026-07-29",
+      "notes": "Aggregated from commercial comparison sources, which spread €0.240–€0.313 across fixed and variable contracts. REPLACE with CBS or Eurostat nrg_pc_204 before this market is published — see the plan's open questions."
+    }
+  }
+}

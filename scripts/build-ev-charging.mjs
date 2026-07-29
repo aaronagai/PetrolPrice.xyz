@@ -1,0 +1,137 @@
+#!/usr/bin/env node
+/**
+ * Merges the EV charging tariff registry with live fuel prices into the
+ * per-market comparison payload. See EV-CHARGING-PLAN.md.
+ *
+ *   node scripts/build-ev-charging.mjs              # build + write
+ *   node scripts/build-ev-charging.mjs --dry-run    # report only
+ *
+ * Data comes from the same home-bundle payload the market pages use, with the
+ * same snapshot fallback, so this never depends on the site being up.
+ *
+ * This writes the data layer only. The /ev-charging/{market} pages and the
+ * dashboard card are v1 scope in the plan and not built yet.
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { buildMarkets, ORIGIN } from './lib/market-data.mjs';
+import { buildMarketCharging } from './lib/ev-charging.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(__dirname, '..');
+const SNAPSHOT = path.join(ROOT, 'data', 'prices-snapshot.json');
+const OUT = path.join(ROOT, 'assets', 'ev-charging-data.json');
+
+const BUNDLE_URL = process.env.PPX_BUNDLE_URL || `${ORIGIN}/api/home-bundle`;
+const DRY = process.argv.includes('--dry-run');
+const TODAY = new Date().toISOString().slice(0, 10);
+
+async function loadBundle() {
+  try {
+    const res = await fetch(BUNDLE_URL, { headers: { accept: 'application/json' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const bundle = await res.json();
+    if (!bundle || !bundle.sheets) throw new Error('bundle has no sheets');
+    console.log(`  bundle: fetched from ${BUNDLE_URL}`);
+    return bundle;
+  } catch (err) {
+    console.warn(`  bundle: fetch failed (${err.message}); falling back to snapshot`);
+    if (!fs.existsSync(SNAPSHOT)) throw new Error('No bundle and no snapshot — cannot build.');
+    return JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
+  }
+}
+
+function money(n, currency) {
+  if (n == null) return '—';
+  const sym = { EUR: '€', GBP: '£', USD: '$' }[currency] || `${currency} `;
+  return `${sym}${n.toFixed(2)}`;
+}
+
+async function main() {
+  console.log('build-ev-charging');
+
+  const registry = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ev-charging-networks.json'), 'utf8'));
+  const homeRates = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'home-electricity-rates.json'), 'utf8'));
+  const bundle = await loadBundle();
+  const { markets } = buildMarkets(bundle);
+
+  const covered = [...new Set(registry.networks.map((n) => n.iso2))].sort();
+  console.log(`  registry: ${registry.networks.length} tariffs across ${covered.join(', ')} (${registry.todo.length} pending)`);
+
+  const out = {};
+  const allWarnings = [];
+
+  for (const iso2 of covered) {
+    const market = markets.find((m) => m.iso2 === iso2);
+    if (!market) {
+      allWarnings.push(`${iso2}: no fuel prices in the bundle; charging rows built without a comparison`);
+    }
+
+    const result = buildMarketCharging({
+      iso2,
+      today: TODAY,
+      networks: registry.networks,
+      homeRate: homeRates.rates[iso2] || null,
+      fuel: market
+        ? { currency: market.currency, date: market.latest.date, prices: market.latest.prices }
+        : null,
+    });
+
+    out[iso2] = { ...result, name: market ? market.name : iso2 };
+    allWarnings.push(...result.warnings);
+
+    /* ---- report ---- */
+    const cur = result.cheapestCharge ? result.cheapestCharge.currency : '';
+    console.log(`\n  ${iso2} ${market ? market.name : ''} — cost per 100 km`);
+    for (const row of result.charging) {
+      const flags = [row.stale ? 'STALE' : null, row.converted ? `converted @${row.assumedKw}kW` : null]
+        .filter(Boolean)
+        .join(' ');
+      const mark = row === result.cheapestCharge ? '←' : ' ';
+      console.log(
+        `    ${money(row.per100km, row.currency).padStart(8)}  ${row.label.padEnd(16)} ${String(row.perKwh).padStart(6)}/kWh ${mark} ${flags}`,
+      );
+    }
+    for (const row of result.fuel) {
+      console.log(`    ${money(row.per100km, row.currency).padStart(8)}  ${row.label.padEnd(16)} ${String(row.perLitre).padStart(6)}/L`);
+    }
+    if (result.savingPer100km != null) {
+      const verdict =
+        result.savingPer100km > 0
+          ? `charging saves ${money(result.savingPer100km, cur)} per 100 km vs the cheapest fuel`
+          : `fuel is cheaper by ${money(Math.abs(result.savingPer100km), cur)} per 100 km`;
+      console.log(`    → ${verdict}`);
+    }
+    console.log(`    indexable: ${result.indexable}`);
+  }
+
+  if (allWarnings.length) {
+    console.log('\n  warnings:');
+    for (const w of allWarnings) console.log(`    ! ${w}`);
+  }
+
+  if (DRY) {
+    console.log('\n  --dry-run: nothing written');
+    return;
+  }
+
+  fs.writeFileSync(
+    OUT,
+    JSON.stringify({
+      updated_at: bundle.updated_at || null,
+      built: TODAY,
+      convention: registry.convention,
+      assumptions: { kwhPer100km: 18, lPer100km: 7.0 },
+      markets: out,
+    }),
+  );
+  console.log(`\n  wrote assets/ev-charging-data.json (${covered.length} markets)`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
