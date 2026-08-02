@@ -9680,11 +9680,78 @@ function renderHomePinnedSlide() {
    auto-opens — so a shared card lands the recipient on this exact market.
 --------------------------------------------------------------------------- */
 
-/* Share links point at the apex, not the app: `/s/<slug>` is a real function
-   that can answer scrapers with per-market Open Graph tags, and it forwards
-   people on to the dashboard. The app host is a static rewrite to one HTML file,
-   so a link to it hands every market the same preview image and title. */
-const HOME_SHARE_ORIGIN = 'https://petrolprice.xyz';
+const HOME_SHARE_APP_ORIGIN = 'https://app.petrolprice.xyz';
+
+/* The character art. A flat illustration with its own confetti baked in, so the
+   card just places it — nothing about the mascot is drawn in code. */
+const HOME_SHARE_MASCOT_SRC = '/assets/pphello.png';
+let _homeShareMascotPromise = null;
+
+/**
+ * Load the mascot once and reuse it for every share.
+ *
+ * Probed on a throwaway canvas before it is handed back: a tainted image would
+ * turn the card's toBlob() into a SecurityError and lose the whole share, and
+ * checking here means the card canvas never touches one. A failed or slow load
+ * clears the cache so the next share retries rather than being permanently
+ * mascot-less.
+ */
+function homeShareMascotImage() {
+  if (_homeShareMascotPromise) return _homeShareMascotPromise;
+  _homeShareMascotPromise = new Promise(function (resolve) {
+    let settled = false;
+    const done = function (v) {
+      if (settled) return;
+      settled = true;
+      if (!v) _homeShareMascotPromise = null;
+      resolve(v);
+    };
+    const img = new Image();
+    img.onload = function () {
+      try {
+        const probe = document.createElement('canvas');
+        probe.width = probe.height = 1;
+        const pc = probe.getContext('2d');
+        pc.drawImage(img, 0, 0, 1, 1);
+        pc.getImageData(0, 0, 1, 1);
+      } catch (_) {
+        return done(null);
+      }
+      done(img);
+    };
+    img.onerror = function () { done(null); };
+    /* Generous: this is the card's main visual, and it is worth a beat of delay
+       on a cold cache rather than shipping a card with a hole in it. */
+    setTimeout(function () { done(null); }, 6000);
+    try {
+      img.src = HOME_SHARE_MASCOT_SRC;
+    } catch (_) {
+      done(null);
+    }
+  });
+  return _homeShareMascotPromise;
+}
+
+/** Largest size in [min,start] at which every line fits maxW. A long market name
+    shrinks the whole block rather than wrapping — three lines is the shape of the
+    layout, and "Bosnia and Herzegovina" spilling onto a fourth would break it. */
+function homeShareFitLines(c, lines, maxW, fontFor, start, min) {
+  let px = start;
+  while (px > min) {
+    c.font = fontFor(px);
+    let ok = true;
+    for (let i = 0; i < lines.length && ok; i++) {
+      let sum = 0;
+      for (let j = 0; j < lines[i].length; j++) sum += c.measureText(lines[i][j].text).width;
+      if (sum > maxW) ok = false;
+    }
+    if (ok) return px;
+    px -= 2;
+  }
+  return min;
+}
+
+/* --- snapshot ------------------------------------------------------------- */
 
 /** Where the price is, in words. "National" is a column value, not somewhere you
     can drive to — those markets say the country instead. */
@@ -9701,31 +9768,23 @@ function homeSharePlaceLabel(row, spec) {
   }
 }
 
-/** The message that travels with the link.
- *
- *  The live number lives here rather than in the preview image, and that split
- *  is the whole design: scrapers cache an og:image for days, so a price baked
- *  into the picture would still be on screen long after it moved. This string is
- *  written fresh on the sharer's device every time, in whatever currency and
- *  units they are actually looking at — neither of which a server could know.
- *
- *  It also means a recipient whose app doesn't unfurl links at all still gets
- *  the price. The card is a bonus, not the payload.
- *
- *  The unit is spelled out: "$3.44" alone is ambiguous once US markets quote per
- *  gallon. */
+/** The line that travels with the card. The card already carries the fuel, the
+    market and the price, so the caption doesn't repeat any of it — it says what
+    the link is for and points at it. Web Share appends the URL after this text,
+    which is what the finger is aimed at.
+
+    The country, not the region: you track prices for Malaysia, not for East
+    Malaysia. */
 function homeShareCaption(snap) {
   if (!snap) return '';
-  const price = snap.price ? snap.price + (snap.unit || '') : '';
-  const tail = 'Track live petrol prices with PetrolPrice! 👉';
-  if (!price || !snap.place) return tail;
-  return (snap.fuel || 'Fuel') + ' in ' + snap.place + ' is now ' + price + '. ' + tail;
+  const country = snap.title || snap.place || '';
+  return 'Track live petrol prices' + (country ? ' in ' + country : '') + ' with PetrolPrice! 👉';
 }
 
 /** Snapshot of the open detail sheet. The price is read back off the rendered
-    header so the message and the sheet can never disagree about formatting; the
+    header so the card and the sheet can never disagree about formatting; the
     place and fuel come from the row, because the rendered subtitle drops empty
-    chunks and would put the currency where the fuel belongs. */
+    chunks and would put the currency where the fuel should be. */
 function homeShareSnapshot() {
   const row = _homeDetailActiveRow;
   if (!row) return null;
@@ -9748,9 +9807,6 @@ function homeShareSnapshot() {
     placeSpec = homeDetailHighlightSpec(row, _homeDetailActiveSeriesAsc || []);
     fuelSpec = homeDetailResolveFuelSpec(row, placeSpec, key);
   } catch (_) {}
-  /* Same slug the static market pages are built under, so /s/<slug> resolves
-     against the list the build wrote. */
-  const slug = homeCountrySlugFromId(row.countryId);
   return {
     rowKey: rowKey,
     key: key,
@@ -9765,27 +9821,120 @@ function homeShareSnapshot() {
         return '';
       }
     })(),
-    /* `m` carries the row key through the share route so the dashboard opens on
-       this exact market; without a slug there is nothing to preview, so fall
-       back to the plain deep link. */
-    url: slug
-      ? HOME_SHARE_ORIGIN + '/s/' + slug + '?m=' + encodeURIComponent(rowKey)
-      : 'https://app.petrolprice.xyz/?market=' + encodeURIComponent(rowKey),
+    url: HOME_SHARE_APP_ORIGIN + '/?market=' + encodeURIComponent(rowKey),
   };
 }
 
-/** Share the open market as a link the receiving app unfurls into a price card.
-    Degrades to the clipboard where Web Share isn't available. */
+/* --- the card ------------------------------------------------------------- */
+
+/** Draw the share card. Returns a PNG Blob (or null).
+    1200×630: the standard link-preview ratio, matching the site's own OG cards.
+    Web Share hands over one file and can't know which app it lands in, so this
+    is the single shape that reads well across X, WhatsApp and iMessage. */
+async function homeShareRenderCard(snap) {
+  /* Fonts and artwork first: canvas paints whatever is loaded at draw time, so a
+     cold cache would otherwise bake a fallback face into the PNG. */
+  let mascot = null;
+  try {
+    const loaded = await Promise.all([
+      document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(),
+      homeShareMascotImage(),
+    ]);
+    mascot = loaded[1];
+  } catch (_) {}
+
+  return new Promise(function (resolve) {
+    try {
+      const W = 1200;
+      const H = 630;
+      const cv = document.createElement('canvas');
+      cv.width = W;
+      cv.height = H;
+      const c = cv.getContext('2d');
+      if (!c) return resolve(null);
+
+      const INK = '#202124';
+      const GREY = '#9aa0a6';
+      const brand = "'DM Sans',system-ui,-apple-system,sans-serif";
+      const f = function (weight, px) { return weight + ' ' + px + 'px ' + brand; };
+
+      c.fillStyle = '#ffffff';
+      c.fillRect(0, 0, W, H);
+
+      /* Square artwork, vertically centred against the right edge. */
+      const S = 540;
+      const mx = W - 40 - S;
+      if (mascot) c.drawImage(mascot, mx, (H - S) / 2, S, S);
+
+      const L = 96;
+      /* The illustration carries its own margin, but the confetti reaches close
+         to its edge — leave a gutter so type never crowds it. */
+      const maxW = mx - L - 20;
+      const price = (snap.price || '') + (snap.unit || '');
+      /* Ink carries the two things worth reading at a glance — which fuel, and
+         what it costs. The connective words and the place sit back in grey. */
+      const lines = [
+        [{ text: snap.fuel || 'Fuel', color: INK }, { text: ' in', color: GREY }],
+        [{ text: snap.place || snap.title || '', color: GREY }],
+        [{ text: 'is now ' + price, color: INK }],
+      ];
+      const px = homeShareFitLines(c, lines, maxW, function (n) { return f(500, n); }, 68, 30);
+      c.font = f(500, px);
+      c.textBaseline = 'alphabetic';
+      c.textAlign = 'left';
+
+      const lh = px * 1.22;
+      /* Optically centred: the wordmark hangs below the block, so the type sits
+         a little above true centre. */
+      let ty = H / 2 - (lh * lines.length) / 2 + px * 0.86 - 18;
+      for (let i = 0; i < lines.length; i++) {
+        let cx = L;
+        for (let j = 0; j < lines[i].length; j++) {
+          c.fillStyle = lines[i][j].color;
+          c.fillText(lines[i][j].text, cx, ty);
+          cx += c.measureText(lines[i][j].text).width;
+        }
+        ty += lh;
+      }
+
+      c.fillStyle = GREY;
+      c.font = f(500, Math.max(20, px * 0.42));
+      c.fillText('PetrolPrice.xyz', L, ty + px * 0.3);
+
+      cv.toBlob(function (b) { resolve(b || null); }, 'image/png');
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
+
+/** Share the open market: image + deep link, degrading to link, clipboard, download. */
 async function homeShareActiveMarket() {
   const snap = homeShareSnapshot();
   if (!snap) return;
 
   const text = homeShareCaption(snap);
+  let blob = null;
+  try { blob = await homeShareRenderCard(snap); } catch (_) {}
+
+  const file = blob
+    ? new File([blob], 'petrolprice.png', { type: 'image/png' })
+    : null;
 
   try {
+    if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+      /* The link goes inside the text here, not alongside it: several targets
+         drop `url` once a file is attached, and the caption ends by pointing at
+         a link — a finger aimed at nothing reads as broken. Nothing is lost by
+         inlining, since the attached card is already the preview. */
+      await navigator.share({ files: [file], text: text + ' ' + snap.url });
+      homeShareTrack(snap, 'files');
+      return;
+    }
     if (navigator.share) {
-      /* `url` stays its own field rather than being folded into `text`: it is
-         what share targets key off to fetch the preview. */
+      /* No file: `url` stays its own field so the target can render a real link
+         and fetch its own preview. */
       await navigator.share({ title: 'PetrolPrice', text: text, url: snap.url });
       homeShareTrack(snap, 'link');
       return;
@@ -9797,12 +9946,23 @@ async function homeShareActiveMarket() {
 
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(text + ' ' + snap.url);
+      await navigator.clipboard.writeText(snap.url);
       homeShareTrack(snap, 'clipboard');
+      return;
     }
   } catch (_) {}
-}
 
+  if (blob) {
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'petrolprice.png';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      homeShareTrack(snap, 'download');
+    } catch (_) {}
+  }
+}
 
 function homeShareTrack(snap, method) {
   try {
