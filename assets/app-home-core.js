@@ -9768,24 +9768,17 @@ function homeSharePlaceLabel(row, spec) {
   }
 }
 
-/** The line that travels with the card. Written the way someone would actually
-    type it, because the recipient reads this before the image loads.
+/** The line that travels with the card. The card already carries the fuel, the
+    market and the price, so the caption doesn't repeat any of it — it says what
+    the link is for and points at it. Web Share appends the URL after this text,
+    which is what the finger is aimed at.
 
-    The place leads and is followed by a colon rather than sitting after "in":
-    one shape reads correctly for all 196 markets, where the prepositional form
-    would need an article for the 16 that are "the United States" / "the
-    Netherlands" and a hand-kept list to know which.
-
-    The unit is spelled out — "$3.44" alone is ambiguous once US markets quote
-    per gallon. */
+    The country, not the region: you track prices for Malaysia, not for East
+    Malaysia. */
 function homeShareCaption(snap) {
   if (!snap) return '';
-  const price = snap.price ? snap.price + (snap.unit || '') : '';
-  if (!price) return snap.title || '';
-  const place = snap.place || snap.title || '';
-  if (!place) return price;
-  const what = snap.fuel || 'Fuel';
-  return 'Look what I found — ' + place + ': ' + what + ' is ' + price;
+  const country = snap.title || snap.place || '';
+  return 'Track live petrol prices' + (country ? ' in ' + country : '') + ' with PetrolPrice! 👉';
 }
 
 /** Snapshot of the open detail sheet. The price is read back off the rendered
@@ -9931,11 +9924,17 @@ async function homeShareActiveMarket() {
 
   try {
     if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-      await navigator.share({ files: [file], text: text, url: snap.url });
+      /* The link goes inside the text here, not alongside it: several targets
+         drop `url` once a file is attached, and the caption ends by pointing at
+         a link — a finger aimed at nothing reads as broken. Nothing is lost by
+         inlining, since the attached card is already the preview. */
+      await navigator.share({ files: [file], text: text + ' ' + snap.url });
       homeShareTrack(snap, 'files');
       return;
     }
     if (navigator.share) {
+      /* No file: `url` stays its own field so the target can render a real link
+         and fetch its own preview. */
       await navigator.share({ title: 'PetrolPrice', text: text, url: snap.url });
       homeShareTrack(snap, 'link');
       return;
