@@ -9682,272 +9682,116 @@ function renderHomePinnedSlide() {
 
 const HOME_SHARE_APP_ORIGIN = 'https://app.petrolprice.xyz';
 
-/* Flags come from the same flag-icons SVGs the dashboard draws — the card and
-   the table must never show a different flag for the same market, and emoji
-   flags don't render at all on Windows or most Android builds. */
-const HOME_SHARE_FLAG_BASE = '/assets/vendor/flag-icons/flags/4x3/';
+/* The character art. A flat illustration with its own confetti baked in, so the
+   card just places it — nothing about the mascot is drawn in code. */
+const HOME_SHARE_MASCOT_SRC = '/assets/pphello.png';
+let _homeShareMascotPromise = null;
 
-/** What the delta chip is measured against, per timeline tab. */
-const HOME_SHARE_RANGE_LABELS = {
-  '1w': 'past week',
-  '1m': 'past month',
-  '1y': 'past year',
-  '5y': 'past 5 years',
-};
-
-/** Load a market's flag SVG. Resolves null on 404, error, or a slow fetch. */
-function homeShareLoadFlag(iso2) {
-  return new Promise(function (resolve) {
-    const cc = String(iso2 || '').toLowerCase();
-    if (!/^[a-z]{2}$/.test(cc)) return resolve(null);
+/**
+ * Load the mascot once and reuse it for every share.
+ *
+ * Probed on a throwaway canvas before it is handed back: a tainted image would
+ * turn the card's toBlob() into a SecurityError and lose the whole share, and
+ * checking here means the card canvas never touches one. A failed or slow load
+ * clears the cache so the next share retries rather than being permanently
+ * mascot-less.
+ */
+function homeShareMascotImage() {
+  if (_homeShareMascotPromise) return _homeShareMascotPromise;
+  _homeShareMascotPromise = new Promise(function (resolve) {
     let settled = false;
     const done = function (v) {
       if (settled) return;
       settled = true;
+      if (!v) _homeShareMascotPromise = null;
       resolve(v);
     };
     const img = new Image();
-    img.onload = function () { done(img); };
+    img.onload = function () {
+      try {
+        const probe = document.createElement('canvas');
+        probe.width = probe.height = 1;
+        const pc = probe.getContext('2d');
+        pc.drawImage(img, 0, 0, 1, 1);
+        pc.getImageData(0, 0, 1, 1);
+      } catch (_) {
+        return done(null);
+      }
+      done(img);
+    };
     img.onerror = function () { done(null); };
-    /* Never let a hanging asset hold up the share sheet. */
-    setTimeout(function () { done(null); }, 1500);
+    /* Generous: this is the card's main visual, and it is worth a beat of delay
+       on a cold cache rather than shipping a card with a hole in it. */
+    setTimeout(function () { done(null); }, 6000);
     try {
-      img.src = HOME_SHARE_FLAG_BASE + cc + '.svg';
+      img.src = HOME_SHARE_MASCOT_SRC;
     } catch (_) {
       done(null);
     }
   });
+  return _homeShareMascotPromise;
 }
 
-/** Flag cover-fitted into a circle — the dashboard's `.app-home-flag.fi` look.
-    Drawn on its own canvas and probed first, so a tainted flag can never turn
-    the card's toBlob() into a SecurityError. Returns null if unusable. */
-function homeShareFlagTile(img, size) {
-  try {
-    const t = document.createElement('canvas');
-    t.width = size;
-    t.height = size;
-    const tc = t.getContext('2d');
-    if (!tc) return null;
-    const iw = img.naturalWidth || img.width || 4;
-    const ih = img.naturalHeight || img.height || 3;
-    const s = Math.max(size / iw, size / ih);
-    tc.save();
-    tc.beginPath();
-    tc.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-    tc.clip();
-    tc.drawImage(img, (size - iw * s) / 2, (size - ih * s) / 2, iw * s, ih * s);
-    tc.restore();
-    tc.getImageData(0, 0, 1, 1); /* throws if the flag tainted the canvas */
-    return t;
-  } catch (_) {
-    return null;
-  }
-}
-
-/* --- canvas helpers ------------------------------------------------------ */
-
-/** Rounded-rect subpath (ctx.roundRect is too new to assume on older WebKit). */
-function homeShareRoundRect(c, x, y, w, h, r) {
-  const rr = Math.min(r, w / 2, h / 2);
-  c.beginPath();
-  c.moveTo(x + rr, y);
-  c.lineTo(x + w - rr, y);
-  c.arcTo(x + w, y, x + w, y + rr, rr);
-  c.lineTo(x + w, y + h - rr);
-  c.arcTo(x + w, y + h, x + w - rr, y + h, rr);
-  c.lineTo(x + rr, y + h);
-  c.arcTo(x, y + h, x, y + h - rr, rr);
-  c.lineTo(x, y + rr);
-  c.arcTo(x, y, x + rr, y, rr);
-  c.closePath();
-}
-
-/** Width homeShareTracked() will occupy at the current font. */
-function homeShareTrackedWidth(c, text, tracking) {
-  const chars = Array.from(String(text == null ? '' : text));
-  if (!chars.length) return 0;
-  let total = -tracking;
-  for (let i = 0; i < chars.length; i++) total += c.measureText(chars[i]).width + tracking;
-  return total;
-}
-
-/** Letter-spaced text (ctx.letterSpacing is too new to rely on). Returns width.
-    `align` is handled here and ctx.textAlign is forced left for the duration:
-    drawing glyph by glyph under a right-aligned context lands every character on
-    the wrong side of its own advance. */
-function homeShareTracked(c, text, x, y, tracking, align) {
-  const chars = Array.from(String(text == null ? '' : text));
-  if (!chars.length) return 0;
-  const widths = chars.map(function (ch) { return c.measureText(ch).width; });
-  let total = -tracking;
-  for (let i = 0; i < widths.length; i++) total += widths[i] + tracking;
-  const prevAlign = c.textAlign;
-  c.textAlign = 'left';
-  let cx = align === 'right' ? x - total : align === 'center' ? x - total / 2 : x;
-  for (let i = 0; i < chars.length; i++) {
-    c.fillText(chars[i], cx, y);
-    cx += widths[i] + tracking;
-  }
-  c.textAlign = prevAlign;
-  return total;
-}
-
-/** Largest size in [min,start] whose text fits maxW. Leaves c.font set to it. */
-function homeShareFitPx(c, text, maxW, fontFor, start, min) {
+/** Largest size in [min,start] at which every line fits maxW. A long market name
+    shrinks the whole block rather than wrapping — three lines is the shape of the
+    layout, and "Bosnia and Herzegovina" spilling onto a fourth would break it. */
+function homeShareFitLines(c, lines, maxW, fontFor, start, min) {
   let px = start;
   while (px > min) {
     c.font = fontFor(px);
-    if (c.measureText(text).width <= maxW) return px;
+    let ok = true;
+    for (let i = 0; i < lines.length && ok; i++) {
+      let sum = 0;
+      for (let j = 0; j < lines[i].length; j++) sum += c.measureText(lines[i][j].text).width;
+      if (sum > maxW) ok = false;
+    }
+    if (ok) return px;
     px -= 2;
   }
-  c.font = fontFor(min);
   return min;
 }
 
-/** '#rrggbb' + alpha -> rgba(). */
-function homeShareAlpha(hex, a) {
-  const h = String(hex || '').replace('#', '');
-  const n = parseInt(h.length === 3 ? h.replace(/(.)/g, '$1$1') : h, 16);
-  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
-}
+/* --- snapshot ------------------------------------------------------------- */
 
-/** Fine film grain, so the card's gradients don't band on a phone screen. */
-function homeShareGrain(c) {
+/** Where the price is, in words. "National" is a column value, not somewhere you
+    can drive to — those markets say the country instead. */
+function homeSharePlaceLabel(row, spec) {
   try {
-    const n = document.createElement('canvas');
-    n.width = n.height = 128;
-    const nc = n.getContext('2d');
-    if (!nc) return null;
-    const id = nc.createImageData(128, 128);
-    for (let i = 0; i < id.data.length; i += 4) {
-      const v = (Math.random() * 255) | 0;
-      id.data[i] = id.data[i + 1] = id.data[i + 2] = v;
-      id.data[i + 3] = 255;
-    }
-    nc.putImageData(id, 0, 0);
-    return c.createPattern(n, 'repeat');
-  } catch (_) {
-    return null;
-  }
-}
-
-/* assets/logo.svg, path data only (viewBox 1014.62 × 1015.31). Drawn as a
-   Path2D rather than loading the SVG through an <img>: no async, and no chance
-   of a tainted canvas turning toBlob() into a SecurityError. */
-const HOME_SHARE_LOGO_VIEWBOX = 1015.31;
-const HOME_SHARE_LOGO_PATHS = [
-  'M497.4,844.33c-24.19,3.15-45.06,9.03-65.52,19.32l-113.35-253.65-133.43-301.65L48.99,1.58l361.91-.04,29.49,292.06,43.25,420.02,13.77,130.72Z',
-  'M779.03,409.4l-180.15,454.05c-19.94-9.78-40.92-16.11-64.95-18.55L621.7,1.54l317.35-.02-62.51,160.42-97.51,247.46Z',
-  'M355.07,923.87l-150.76-105.65L3.06,678.15c-.84-2.79-.66-6.54-.66-10.08v-305.71c.01-7.8-.77-13.52.61-21.68l56.6,75.91,212.36,287.08,130.42,177.52c-16.03,12.29-29.57,24.6-40.43,41.27-1.21,1.85-4.63,2.54-6.9,1.41Z',
-  'M672.39,926.75c-12.69-17.65-26.33-32.47-43.65-45.43l13.2-19.4,199.16-279.66,172.39-242.18.32,338.16-221.45,161.44-119.97,87.07Z',
-  'M326.87,1015.38L2.73,990.41l-.35-11.49-.02-153.57c0-4.41-.84-7.62,1.27-11l202.03,84.37,136.55,57.6c-8.44,19.26-13.15,36.71-15.34,59.06Z',
-  'M703.63,1015.55c-2.08-20.56-6.67-39.2-14.63-58.88l324.66-142.55.08,176.37-310.11,25.06Z',
-];
-
-/** Brand mark at (x, y) in a `size` box. Silent no-op without Path2D. */
-function homeShareDrawLogo(c, x, y, size, color) {
-  if (typeof Path2D !== 'function') return false;
-  try {
-    const s = size / HOME_SHARE_LOGO_VIEWBOX;
-    c.save();
-    c.translate(x, y);
-    c.scale(s, s);
-    c.fillStyle = color;
-    for (let i = 0; i < HOME_SHARE_LOGO_PATHS.length; i++) {
-      c.fill(new Path2D(HOME_SHARE_LOGO_PATHS[i]));
-    }
-    c.restore();
-    return true;
-  } catch (_) {
-    try { c.restore(); } catch (__) {}
-    return false;
-  }
-}
-
-/** Catmull-Rom through the points, control handles clamped to each segment's own
-    y-range so a spike can never overshoot into a high or low that never happened. */
-function homeSharePathThrough(c, pts) {
-  c.moveTo(pts[0].x, pts[0].y);
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] || pts[i];
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-    const p3 = pts[i + 2] || p2;
-    const t = 0.34;
-    const lo = Math.min(p1.y, p2.y);
-    const hi = Math.max(p1.y, p2.y);
-    const c1y = Math.max(lo, Math.min(hi, p1.y + ((p2.y - p0.y) * t) / 2));
-    const c2y = Math.max(lo, Math.min(hi, p2.y - ((p3.y - p1.y) * t) / 2));
-    c.bezierCurveTo(
-      p1.x + ((p2.x - p0.x) * t) / 2, c1y,
-      p2.x - ((p3.x - p1.x) * t) / 2, c2y,
-      p2.x, p2.y,
+    const parts = homeRowDisplayParts(row);
+    const region = homeDetailTitleCaseSubtitleRegion(
+      String((spec && spec.title) || parts.region || '').trim(),
     );
-  }
-}
-
-/* --- snapshot ------------------------------------------------------------ */
-
-/** Axis label for a plotted row. Long windows drop the day — "Aug 2025" reads
-    better than "3 Aug" when the two ends are a year apart. */
-function homeShareSpanLabel(dateStr, spanDays) {
-  try {
-    const ms = parseRowDateMs(dateStr);
-    if (!Number.isFinite(ms)) return '';
-    return new Date(ms).toLocaleDateString(
-      ppxIntlLocale(),
-      spanDays != null && spanDays > 300
-        ? { month: 'short', year: 'numeric' }
-        : { day: 'numeric', month: 'short' },
-    );
+    const country = parts.country || (spec && spec.countryName) || '';
+    return region && !/^national$/i.test(region) ? region : country;
   } catch (_) {
     return '';
   }
 }
 
-/** Window high / low, formatted through the same path as the hero price so the
-    three figures on the card can't disagree about currency, unit or decimals. */
-function homeShareWindowStats(row, pts, key) {
-  if (!row || !pts || pts.length < 2 || !key) return [];
-  try {
-    const spec = homeDetailHighlightSpec(row, _homeDetailActiveSeriesAsc || []);
-    const fuel = homeDetailResolveFuelSpec(row, spec, key);
-    if (!fuel) return [];
-    const usdInfo = homeDetailUsdInfo(+row.countryId, fuel.sym);
-    let lo = pts[0].v;
-    let hi = pts[0].v;
-    for (let i = 1; i < pts.length; i++) {
-      if (pts[i].v < lo) lo = pts[i].v;
-      if (pts[i].v > hi) hi = pts[i].v;
-    }
-    const fmt = function (n) {
-      return homeDetailFmtBigPrice(fuel.sym, n, fuel.dec, usdInfo, row.countryId);
-    };
-    const hiTxt = fmt(hi);
-    const loTxt = fmt(lo);
-    /* A window that never moved would print the same figure twice. */
-    if (!hiTxt || hiTxt === '—' || hiTxt === loTxt) return [];
-    return [{ label: 'High', value: hiTxt }, { label: 'Low', value: loTxt }];
-  } catch (_) {
-    return [];
-  }
+/** The line that travels with the card. Written the way someone would actually
+    type it, because the recipient reads this before the image loads.
+
+    The place leads and is followed by a colon rather than sitting after "in":
+    one shape reads correctly for all 196 markets, where the prepositional form
+    would need an article for the 16 that are "the United States" / "the
+    Netherlands" and a hand-kept list to know which.
+
+    The unit is spelled out — "$3.44" alone is ambiguous once US markets quote
+    per gallon. */
+function homeShareCaption(snap) {
+  if (!snap) return '';
+  const price = snap.price ? snap.price + (snap.unit || '') : '';
+  if (!price) return snap.title || '';
+  const place = snap.place || snap.title || '';
+  if (!place) return price;
+  const what = snap.fuel || 'Fuel';
+  return 'Look what I found — ' + place + ': ' + what + ' is ' + price;
 }
 
-/** Plottable points for the card's sparkline, chronological, dates kept so the
-    axis labels name the rows actually drawn. */
-function homeShareSeriesPoints(series, key) {
-  if (!series || !series.length || !key) return [];
-  const out = [];
-  for (let i = 0; i < series.length; i++) {
-    const v = homeDetailChartNum(series[i] && series[i][key]);
-    if (v != null && v > 0) out.push({ v: v, date: series[i].date });
-  }
-  return out.slice(-180);
-}
-
-/** Snapshot of the open detail sheet: read the rendered header so the card and
-    the sheet can never disagree about price/label formatting. */
+/** Snapshot of the open detail sheet. The price is read back off the rendered
+    header so the card and the sheet can never disagree about formatting; the
+    place and fuel come from the row, because the rendered subtitle drops empty
+    chunks and would put the currency where the fuel should be. */
 function homeShareSnapshot() {
   const row = _homeDetailActiveRow;
   if (!row) return null;
@@ -9964,379 +9808,105 @@ function homeShareSnapshot() {
     return s === '—' ? '' : s;
   };
   const key = homeDetailResolveSelectedKey(row);
-  const series = _homeDetailActiveSeriesAsc || [];
-  let dir = 'flat';
-  /* A price that genuinely held all window is worth saying out loud — but only
-     when there was something to compare against. `prevRow` set with pct 0 is the
-     one shape that means "unchanged"; a null prevRow means "no baseline", which
-     the sheet renders as an em dash and the card simply leaves off. */
-  let heldSteady = false;
+  let placeSpec = null;
+  let fuelSpec = null;
   try {
-    const spec = homeDetailWindowDeltaSpec(series, key);
-    if (spec && spec.dir) dir = spec.dir;
-    heldSteady = !!(spec && spec.prevRow && spec.pct === 0);
-  } catch (_) {}
-  /* Plot the same rows the detail chart is showing for the active 1W/1M/1Y tab,
-     so the sparkline, the high/low and the chip's "past month" all describe one
-     window rather than three. */
-  let windowRows = series;
-  try {
-    windowRows = homeDetailWindowSlice(series) || series;
-  } catch (_) {}
-  const pts = homeShareSeriesPoints(windowRows, key);
-  let spanDays = null;
-  try {
-    spanDays = homeDetailLookbackDays();
+    placeSpec = homeDetailHighlightSpec(row, _homeDetailActiveSeriesAsc || []);
+    fuelSpec = homeDetailResolveFuelSpec(row, placeSpec, key);
   } catch (_) {}
   return {
     rowKey: rowKey,
     key: key,
     title: txt('app-home-detail-chart-title'),
-    sub: txt('app-home-detail-chart-sub'),
     price: txt('app-home-detail-chart-price'),
-    delta: txt('app-home-detail-chart-delta') || (heldSteady ? 'No change' : ''),
-    dir: dir,
-    iso2: homeFlagIso2ForCountryId(row.countryId),
-    rangeLabel: HOME_SHARE_RANGE_LABELS[_homeDetailTimelineRange] || '',
-    stats: homeShareWindowStats(row, pts, key),
-    points: pts,
-    spanFrom: pts.length > 1 ? homeShareSpanLabel(pts[0].date, spanDays) : '',
-    spanTo: pts.length > 1 ? homeShareSpanLabel(pts[pts.length - 1].date, spanDays) : '',
+    place: homeSharePlaceLabel(row, placeSpec),
+    fuel: homeDetailTitleCaseSubtitleFuel((fuelSpec && fuelSpec.label) || ''),
+    unit: (function () {
+      try {
+        return ppxUnitSuffix(row.countryId);
+      } catch (_) {
+        return '';
+      }
+    })(),
     url: HOME_SHARE_APP_ORIGIN + '/?market=' + encodeURIComponent(rowKey),
   };
 }
 
-/* --- the card ------------------------------------------------------------ */
+/* --- the card ------------------------------------------------------------- */
 
-/** Draw the share card. Returns a PNG Blob (or null). */
+/** Draw the share card. Returns a PNG Blob (or null).
+    1200×630: the standard link-preview ratio, matching the site's own OG cards.
+    Web Share hands over one file and can't know which app it lands in, so this
+    is the single shape that reads well across X, WhatsApp and iMessage. */
 async function homeShareRenderCard(snap) {
-  /* Fonts and flag first: canvas paints whatever is loaded at draw time, so a
+  /* Fonts and artwork first: canvas paints whatever is loaded at draw time, so a
      cold cache would otherwise bake a fallback face into the PNG. */
-  let flagImg = null;
+  let mascot = null;
   try {
     const loaded = await Promise.all([
       document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(),
-      homeShareLoadFlag(snap && snap.iso2),
+      homeShareMascotImage(),
     ]);
-    flagImg = loaded[1];
+    mascot = loaded[1];
   } catch (_) {}
 
   return new Promise(function (resolve) {
     try {
-      const W = 1080;
-      const H = 1080; /* square — travels best through WhatsApp/X/IG */
+      const W = 1200;
+      const H = 630;
       const cv = document.createElement('canvas');
       cv.width = W;
       cv.height = H;
       const c = cv.getContext('2d');
       if (!c) return resolve(null);
 
-      const INK = '#f5f5f5';
-      const FAINT = 'rgba(255,255,255,0.32)';
-      const ORANGE = '#ff6a00';
-      /* Driver's reading, same as --pct-up / --pct-down in dark mode: a price
-         that rose is bad news (red), one that fell is good (green). */
-      const UP = '#f87171';
-      const DOWN = '#4ade80';
-      const accent = snap.dir === 'up' ? UP : snap.dir === 'down' ? DOWN : ORANGE;
-
-      const sans = "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+      const INK = '#202124';
+      const GREY = '#9aa0a6';
       const brand = "'DM Sans',system-ui,-apple-system,sans-serif";
-      const w = function (weight, px, fam) { return weight + ' ' + px + 'px ' + (fam || sans); };
+      const f = function (weight, px) { return weight + ' ' + px + 'px ' + brand; };
 
-      const M = 36; /* card inset from the image edge */
-      const CX = M;
-      const CY = M;
-      const CW = W - M * 2;
-      const CH = H - M * 2;
-      const R = 52;
-      const P = 76; /* padding inside the card */
-      const L = CX + P;
-      const RGT = CX + CW - P;
-      const CONTENT_W = RGT - L;
-      /* Vertical rhythm, measured from the top of the card. */
-      const yTop = P + 36; /* top of the header block */
-      const yPrice = 400; /* baseline of the hero price */
-      const yChip = 444; /* top of the delta chip */
-      const ySpark = 580;
-      const sparkH = 250;
-      const yFoot = 952; /* footer baseline */
-      const at = function (y) { return CY + y; };
-
-      /* Backdrop behind the card: near-black, so the card's own edge reads. */
-      c.fillStyle = '#050505';
+      c.fillStyle = '#ffffff';
       c.fillRect(0, 0, W, H);
 
-      const body = c.createLinearGradient(0, CY, 0, CY + CH);
-      body.addColorStop(0, '#1a1a1a');
-      body.addColorStop(0.55, '#111111');
-      body.addColorStop(1, '#0b0b0b');
-      c.save();
-      c.shadowColor = 'rgba(0,0,0,0.7)';
-      c.shadowBlur = 64;
-      c.shadowOffsetY = 24;
-      homeShareRoundRect(c, CX, CY, CW, CH, R);
-      c.fillStyle = body;
-      c.fill();
-      c.restore();
+      /* Square artwork, vertically centred against the right edge. */
+      const S = 540;
+      const mx = W - 40 - S;
+      if (mascot) c.drawImage(mascot, mx, (H - S) / 2, S, S);
 
-      /* Everything decorative stays inside the card silhouette. */
-      c.save();
-      homeShareRoundRect(c, CX, CY, CW, CH, R);
-      c.clip();
-
-      /* One light source: a warm bloom behind the hero price. */
-      const bloom = c.createRadialGradient(L + 120, at(340), 0, L + 120, at(340), 620);
-      bloom.addColorStop(0, homeShareAlpha(accent, 0.11));
-      bloom.addColorStop(0.5, homeShareAlpha(accent, 0.035));
-      bloom.addColorStop(1, homeShareAlpha(accent, 0));
-      c.fillStyle = bloom;
-      c.fillRect(CX, CY, CW, CH);
-
-      /* Light from above: a soft sheen down the top third. */
-      const sheen = c.createLinearGradient(0, CY, 0, at(320));
-      sheen.addColorStop(0, 'rgba(255,255,255,0.065)');
-      sheen.addColorStop(1, 'rgba(255,255,255,0)');
-      c.fillStyle = sheen;
-      c.fillRect(CX, CY, CW, 320);
-
-      const grain = homeShareGrain(c);
-      if (grain) {
-        c.save();
-        c.globalAlpha = 0.05;
-        c.globalCompositeOperation = 'overlay';
-        c.fillStyle = grain;
-        c.fillRect(CX, CY, CW, CH);
-        c.restore();
-      }
-      c.restore();
-
-      /* Bezel: bright along the top edge, fading to nothing at the bottom. */
-      const bezel = c.createLinearGradient(0, CY, 0, CY + CH);
-      bezel.addColorStop(0, 'rgba(255,255,255,0.22)');
-      bezel.addColorStop(0.35, 'rgba(255,255,255,0.07)');
-      bezel.addColorStop(1, 'rgba(255,255,255,0.05)');
-      homeShareRoundRect(c, CX + 0.75, CY + 0.75, CW - 1.5, CH - 1.5, R - 1);
-      c.strokeStyle = bezel;
-      c.lineWidth = 1.5;
-      c.stroke();
-
-      c.textAlign = 'left';
+      const L = 96;
+      /* The illustration carries its own margin, but the confetti reaches close
+         to its edge — leave a gutter so type never crowds it. */
+      const maxW = mx - L - 20;
+      const price = (snap.price || '') + (snap.unit || '');
+      /* Ink carries the two things worth reading at a glance — which fuel, and
+         what it costs. The connective words and the place sit back in grey. */
+      const lines = [
+        [{ text: snap.fuel || 'Fuel', color: INK }, { text: ' in', color: GREY }],
+        [{ text: snap.place || snap.title || '', color: GREY }],
+        [{ text: 'is now ' + price, color: INK }],
+      ];
+      const px = homeShareFitLines(c, lines, maxW, function (n) { return f(500, n); }, 68, 30);
+      c.font = f(500, px);
       c.textBaseline = 'alphabetic';
+      c.textAlign = 'left';
 
-      /* --- header: flag + market ------------------------------------------ */
-      const CHIP = 92;
-      const tile = flagImg ? homeShareFlagTile(flagImg, CHIP) : null;
-      if (tile) {
-        c.drawImage(tile, L, at(yTop));
-      } else {
-        /* Same fallback the table uses: a neutral disc, never a broken flag. */
-        c.beginPath();
-        c.arc(L + CHIP / 2, at(yTop) + CHIP / 2, CHIP / 2, 0, Math.PI * 2);
-        c.fillStyle = 'rgba(255,255,255,0.12)';
-        c.fill();
-      }
-      /* Hairline ring: flags with white edges (JP, CH) need an edge on black. */
-      c.beginPath();
-      c.arc(L + CHIP / 2, at(yTop) + CHIP / 2, CHIP / 2 - 0.75, 0, Math.PI * 2);
-      c.strokeStyle = 'rgba(255,255,255,0.16)';
-      c.lineWidth = 1.5;
-      c.stroke();
-
-      const textL = L + CHIP + 26;
-      c.fillStyle = INK;
-      homeShareFitPx(c, snap.title || '', RGT - textL, function (px) {
-        return w(600, px, sans);
-      }, 46, 26);
-      c.fillText(snap.title || '', textL, at(yTop) + 42);
-
-      if (snap.sub) {
-        c.fillStyle = FAINT;
-        c.font = w(500, 21, sans);
-        homeShareTracked(c, String(snap.sub).toUpperCase(), textL, at(yTop) + 78, 2.6, 'left');
+      const lh = px * 1.22;
+      /* Optically centred: the wordmark hangs below the block, so the type sits
+         a little above true centre. */
+      let ty = H / 2 - (lh * lines.length) / 2 + px * 0.86 - 18;
+      for (let i = 0; i < lines.length; i++) {
+        let cx = L;
+        for (let j = 0; j < lines[i].length; j++) {
+          c.fillStyle = lines[i][j].color;
+          c.fillText(lines[i][j].text, cx, ty);
+          cx += c.measureText(lines[i][j].text).width;
+        }
+        ty += lh;
       }
 
-      /* --- right column: window high / low --------------------------------- */
-      /* Balances the hero price and puts the sparkline's scale into words. */
-      let statW = 0;
-      const stats = (snap.stats || []).slice(0, 2);
-      if (stats.length) {
-        c.font = w(600, 32, sans);
-        for (let i = 0; i < stats.length; i++) {
-          statW = Math.max(statW, c.measureText(stats[i].value || '').width);
-        }
-        c.font = w(600, 18, sans);
-        for (let i = 0; i < stats.length; i++) {
-          statW = Math.max(
-            statW,
-            homeShareTrackedWidth(c, String(stats[i].label || '').toUpperCase(), 2.4),
-          );
-        }
-        c.textAlign = 'right';
-        for (let i = 0; i < stats.length; i++) {
-          const sy = at(292) + i * 88;
-          c.fillStyle = 'rgba(255,255,255,0.34)';
-          c.font = w(600, 18, sans);
-          homeShareTracked(c, String(stats[i].label || '').toUpperCase(), RGT, sy, 2.4, 'right');
-          c.fillStyle = 'rgba(255,255,255,0.78)';
-          c.font = w(600, 32, sans);
-          c.fillText(stats[i].value || '', RGT, sy + 40);
-        }
-        c.textAlign = 'left';
-        statW += 76; /* gutter between the hero price and the stats */
-      }
-
-      /* --- hero price ------------------------------------------------------ */
-      c.fillStyle = INK;
-      homeShareFitPx(c, snap.price || '', CONTENT_W - statW, function (px) {
-        return w(700, px, sans);
-      }, 172, 64);
-      c.save();
-      c.shadowColor = 'rgba(0,0,0,0.45)';
-      c.shadowBlur = 36;
-      c.shadowOffsetY = 10;
-      c.fillText(snap.price || '', L, at(yPrice));
-      c.restore();
-
-      /* --- delta chip ------------------------------------------------------ */
-      /* The source string already carries its own ↑/↓ glyph — don't prepend
-         another arrow. */
-      if (snap.delta) {
-        /* "No change" is not good or bad news — it takes the sheet's neutral
-           grey, not the orange the flat sparkline uses. */
-        const chipInk = snap.dir === 'flat' ? HOME_DETAIL_DELTA_NEUTRAL_COLOR : accent;
-        const dh = 62;
-        const dy = at(yChip);
-        c.font = w(600, 30, sans);
-        const dw = c.measureText(snap.delta).width + 60;
-        homeShareRoundRect(c, L, dy, dw, dh, dh / 2);
-        c.fillStyle = homeShareAlpha(chipInk, 0.14);
-        c.fill();
-        c.strokeStyle = homeShareAlpha(chipInk, 0.34);
-        c.lineWidth = 1.5;
-        c.stroke();
-        c.fillStyle = chipInk;
-        c.fillText(snap.delta, L + 30, dy + dh / 2 + 11);
-
-        if (snap.rangeLabel) {
-          c.fillStyle = 'rgba(255,255,255,0.34)';
-          c.font = w(600, 19, sans);
-          homeShareTracked(
-            c, String(snap.rangeLabel).toUpperCase(), L + dw + 24, dy + dh / 2 + 7, 2.4, 'left',
-          );
-        }
-      }
-
-      /* --- sparkline -------------------------------------------------------- */
-      const pts = snap.points || [];
-      const gx = L;
-      const gw = CONTENT_W;
-      const gy = at(ySpark);
-      const gh = sparkH;
-      if (pts.length > 1) {
-        let min = pts[0].v;
-        let max = pts[0].v;
-        for (let i = 1; i < pts.length; i++) {
-          if (pts[i].v < min) min = pts[i].v;
-          if (pts[i].v > max) max = pts[i].v;
-        }
-        if (max - min < 1e-9) {
-          max += 1;
-          min -= 1;
-        }
-        /* Breathing room top and bottom so the extremes aren't glued to the plot
-           edge — a near-flat line is the honest read, not a bug. */
-        const padV = 26;
-        const xy = pts.map(function (p, i) {
-          return {
-            x: gx + (gw * i) / (pts.length - 1),
-            y: gy + padV + (gh - padV * 2) * (1 - (p.v - min) / (max - min)),
-          };
-        });
-
-        c.beginPath();
-        c.moveTo(gx, gy + gh);
-        c.lineTo(gx + gw, gy + gh);
-        c.strokeStyle = 'rgba(255,255,255,0.07)';
-        c.lineWidth = 1.5;
-        c.stroke();
-
-        const fill = c.createLinearGradient(0, gy, 0, gy + gh);
-        fill.addColorStop(0, homeShareAlpha(accent, 0.26));
-        fill.addColorStop(0.7, homeShareAlpha(accent, 0.05));
-        fill.addColorStop(1, homeShareAlpha(accent, 0));
-        c.beginPath();
-        homeSharePathThrough(c, xy);
-        c.lineTo(gx + gw, gy + gh);
-        c.lineTo(gx, gy + gh);
-        c.closePath();
-        c.fillStyle = fill;
-        c.fill();
-
-        c.beginPath();
-        homeSharePathThrough(c, xy);
-        c.lineJoin = 'round';
-        c.lineCap = 'round';
-        c.save();
-        c.shadowColor = homeShareAlpha(accent, 0.5);
-        c.shadowBlur = 24;
-        c.strokeStyle = accent;
-        c.lineWidth = 5;
-        c.stroke();
-        c.restore();
-        c.strokeStyle = accent;
-        c.lineWidth = 5;
-        c.stroke();
-
-        /* Latest point: halo, a ring punched in the card colour, then the core. */
-        const last = xy[xy.length - 1];
-        const halo = c.createRadialGradient(last.x, last.y, 0, last.x, last.y, 46);
-        halo.addColorStop(0, homeShareAlpha(accent, 0.34));
-        halo.addColorStop(1, homeShareAlpha(accent, 0));
-        c.fillStyle = halo;
-        c.beginPath();
-        c.arc(last.x, last.y, 46, 0, Math.PI * 2);
-        c.fill();
-        c.beginPath();
-        c.arc(last.x, last.y, 15, 0, Math.PI * 2);
-        c.fillStyle = '#101010';
-        c.fill();
-        c.beginPath();
-        c.arc(last.x, last.y, 10, 0, Math.PI * 2);
-        c.fillStyle = accent;
-        c.fill();
-
-        if (snap.spanFrom || snap.spanTo) {
-          c.font = w(600, 19, sans);
-          c.fillStyle = 'rgba(255,255,255,0.26)';
-          if (snap.spanFrom) {
-            homeShareTracked(c, String(snap.spanFrom).toUpperCase(), gx, gy + gh + 36, 2.2, 'left');
-          }
-          if (snap.spanTo) {
-            homeShareTracked(
-              c, String(snap.spanTo).toUpperCase(), gx + gw, gy + gh + 36, 2.2, 'right',
-            );
-          }
-        }
-      }
-
-      /* --- footer ----------------------------------------------------------- */
-      c.beginPath();
-      c.moveTo(L, at(yFoot) - 46);
-      c.lineTo(RGT, at(yFoot) - 46);
-      c.strokeStyle = 'rgba(255,255,255,0.09)';
-      c.lineWidth = 1.5;
-      c.stroke();
-
-      const markSize = 36;
-      const hasMark = homeShareDrawLogo(c, L, at(yFoot) - markSize + 4, markSize, ORANGE);
-      c.fillStyle = 'rgba(255,255,255,0.82)';
-      c.font = w(600, 28, brand);
-      c.fillText('petrolprice.xyz', L + (hasMark ? markSize + 14 : 0), at(yFoot));
-
-      c.fillStyle = 'rgba(255,255,255,0.30)';
-      c.font = w(600, 19, sans);
-      homeShareTracked(c, 'LIVE FUEL PRICES · 196 MARKETS', RGT, at(yFoot) - 2, 2.4, 'right');
+      c.fillStyle = GREY;
+      c.font = f(500, Math.max(20, px * 0.42));
+      c.fillText('PetrolPrice.xyz', L, ty + px * 0.3);
 
       cv.toBlob(function (b) { resolve(b || null); }, 'image/png');
     } catch (_) {
@@ -10345,12 +9915,13 @@ async function homeShareRenderCard(snap) {
   });
 }
 
+
 /** Share the open market: image + deep link, degrading to link, clipboard, download. */
 async function homeShareActiveMarket() {
   const snap = homeShareSnapshot();
   if (!snap) return;
 
-  const text = [snap.title, snap.sub, snap.price].filter(Boolean).join(' · ');
+  const text = homeShareCaption(snap);
   let blob = null;
   try { blob = await homeShareRenderCard(snap); } catch (_) {}
 
