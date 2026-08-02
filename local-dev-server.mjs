@@ -221,6 +221,16 @@ const server = http.createServer(async (req, res) => {
   const pathname = url.pathname;
 
   try {
+    // Match vercel.json rewrite: /s/<slug> → /api/share?slug=<slug>
+    const share = pathname.match(/^\/s\/([^/]+)\/?$/);
+    if (share) {
+      const to = new URL(url.toString());
+      to.pathname = '/api/share';
+      to.searchParams.set('slug', decodeURIComponent(share[1]));
+      await proxyApi(req, res, '/api/share', to.toString());
+      return;
+    }
+
     if (pathname.startsWith('/api')) {
       await proxyApi(req, res, pathname, url.toString());
       return;
