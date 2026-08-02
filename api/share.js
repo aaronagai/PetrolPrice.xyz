@@ -22,24 +22,6 @@ export const config = { runtime: 'edge' };
 const ORIGIN = 'https://petrolprice.xyz';
 const APP_ORIGIN = 'https://app.petrolprice.xyz';
 
-/**
- * Answer on whichever host was asked, so staging previews its own card instead
- * of pointing at a production image that won't exist until the branch ships.
- *
- * The host is only trusted when it is ours: `Host` is caller-controlled, and an
- * unchecked one would let a crafted request emit og:image and redirect URLs on
- * someone else's domain. Anything unrecognised falls back to production.
- */
-function origins(url) {
-  const host = String(url.hostname || '').toLowerCase();
-  const mine = host === 'petrolprice.xyz' || host.endsWith('.petrolprice.xyz');
-  if (!mine) return { site: ORIGIN, app: APP_ORIGIN };
-  return {
-    site: `https://${host}`,
-    app: host.startsWith('staging.') ? `https://app.${host}` : APP_ORIGIN,
-  };
-}
-
 const esc = (s) =>
   String(s == null ? '' : s)
     .replace(/&/g, '&amp;')
@@ -53,14 +35,13 @@ const esc = (s) =>
  * fallback. Rebuilt from scratch rather than interpolated so a crafted value
  * cannot redirect off-site.
  */
-function destination(site, app, slug, rowKey) {
-  if (rowKey) return `${app}/?market=${encodeURIComponent(rowKey)}`;
-  return `${site}/fuel-prices/${encodeURIComponent(slug)}/`;
+function destination(slug, rowKey) {
+  if (rowKey) return `${APP_ORIGIN}/?market=${encodeURIComponent(rowKey)}`;
+  return `${ORIGIN}/fuel-prices/${encodeURIComponent(slug)}/`;
 }
 
 export default function handler(req) {
   const url = new URL(req.url);
-  const { site, app } = origins(url);
   const slug = String(url.searchParams.get('slug') || '').trim().toLowerCase();
   const name = Object.prototype.hasOwnProperty.call(MARKET_SLUGS, slug) ? MARKET_SLUGS[slug] : null;
 
@@ -69,19 +50,19 @@ export default function handler(req) {
   if (!name) {
     return new Response(null, {
       status: 302,
-      headers: { Location: `${site}/fuel-prices/`, 'Cache-Control': 'public, max-age=300' },
+      headers: { Location: `${ORIGIN}/fuel-prices/`, 'Cache-Control': 'public, max-age=300' },
     });
   }
 
   const rowKey = String(url.searchParams.get('m') || '').slice(0, 120);
-  const to = destination(site, app, slug, rowKey);
+  const to = destination(slug, rowKey);
   const title = `Petrol & diesel prices in ${name} — PetrolPrice`;
   const desc =
     `Live petrol and diesel prices for ${name}, updated daily from official sources. ` +
     `Compare 196 markets, track the 30-day trend, and see what a tank costs.`;
   /* Cache-busted by the mascot art, not by price: these cards are price-free, so
      the only thing that invalidates them is a redesign. */
-  const image = `${site}/og/share/${encodeURIComponent(slug)}.png?v=1`;
+  const image = `${ORIGIN}/og/share/${encodeURIComponent(slug)}.png?v=1`;
 
   return new Response(`<!doctype html>
 <html lang="en">
@@ -90,7 +71,7 @@ export default function handler(req) {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}" />
-<link rel="canonical" href="${esc(site)}/fuel-prices/${esc(slug)}/" />
+<link rel="canonical" href="${esc(ORIGIN)}/fuel-prices/${esc(slug)}/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="PetrolPrice" />
 <meta property="og:title" content="${esc(title)}" />
@@ -98,7 +79,7 @@ export default function handler(req) {
 <meta property="og:image" content="${esc(image)}" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:url" content="${esc(site)}/s/${esc(slug)}" />
+<meta property="og:url" content="${esc(ORIGIN)}/s/${esc(slug)}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="twitter:description" content="${esc(desc)}" />
