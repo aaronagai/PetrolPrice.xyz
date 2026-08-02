@@ -134,6 +134,18 @@ const html = `<!DOCTYPE html>
   <title>Methodology | PetrolPrice.xyz</title>
   <meta name="description" content="How PetrolPrice.xyz collects, checks and publishes retail fuel prices — sources per market, publication cadence, freshness rules, units and corrections policy." />
   <link rel="canonical" href="https://petrolprice.xyz/methodology" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://petrolprice.xyz/methodology" />
+  <meta property="og:title" content="Methodology — PetrolPrice.xyz" />
+  <meta property="og:description" content="How PetrolPrice.xyz collects, checks and publishes retail fuel prices — sources per market, publication cadence, freshness rules, units and corrections policy." />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Methodology — PetrolPrice.xyz" />
+  <meta name="twitter:description" content="How PetrolPrice.xyz collects, checks and publishes retail fuel prices — sources per market, publication cadence, freshness rules, units and corrections policy." />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
