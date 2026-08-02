@@ -171,7 +171,7 @@ function head({
   canonical,
   noindex,
   extraLd = [],
-  ogImage = `${ORIGIN}/assets/og-image.jpg?v=3`,
+  ogImage = `${ORIGIN}/assets/og-image.png?v=4`,
 }) {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -759,7 +759,7 @@ export function renderMarketPage(market, neighbours) {
      actually rendered; anything else keeps the generic brand image. */
   const ogImage = market.ogCard
     ? `${ORIGIN}/og/${market.slug}.png?d=${market.latest.date}`
-    : `${ORIGIN}/assets/og-image.jpg?v=3`;
+    : `${ORIGIN}/assets/og-image.png?v=4`;
 
   const faq = faqEntries(market);
 

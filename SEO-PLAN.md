@@ -64,7 +64,7 @@ Everything below was verified against the live site and the live `/api/home-bund
 | `/` is an empty meta-refresh shim returning 200 | `index.html` = `<meta http-equiv="refresh">` + `location.replace('/home')` | High |
 | No structured data anywhere | Zero `application/ld+json` in the repo | High |
 | Not verified in Search Console or Bing | No verification meta tag or DNS record found | High |
-| `og-image.png` is 1.0 MB | 1,022,639 bytes | Medium |
+| ~~`og-image.png` is 1.0 MB~~ | Now 1200×630, 160 KB | ✅ fixed |
 | No `hreflang`, despite a global audience | No `hreflang` in any HTML | Medium |
 | Rest of the site canonicals correctly to apex | `/about`, `/faq`, `/api`, `/compare` | ✅ fine |
 | CDN caching works | `x-vercel-cache: HIT`, `age: 924` on `/api/home-bundle` | ✅ fine |
@@ -324,7 +324,13 @@ Cheap, unblocks everything, and some of it is actively costing us today.
 6. **Add site-wide structured data.** `Organization` + `WebSite` on `/`, `FAQPage` on `/faq`,
    `BreadcrumbList` where there's a hierarchy.
 
-7. **Compress `og-image.png`** from 1.0 MB to under 150 KB. Ship as JPEG.
+7. ~~**Compress `og-image.png`**~~ — done, but by resizing, not by changing
+   format. It was 1.0 MB because it was 5000 px wide, not because it was a PNG.
+   At the 1200×630 og:image standard it is 160 KB. **Keep it a PNG**: the card is
+   flat vector art with hard edges and black text on white, which is JPEG's worst
+   case — the ~50 KB JPEG saves buys ringing around every letter. `og-image.jpg`
+   is deleted; having both files is what made the wrong one get edited once
+   already.
 
 **Done when:** GSC verified, one canonical host everywhere, `/` serves the app,
 sitemap has no redirecting URLs.
