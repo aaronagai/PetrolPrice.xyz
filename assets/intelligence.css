@@ -48,6 +48,10 @@
   padding-block: 8px;
 }
 
+.intel-table .app-home-th--name { width: 38%; }
+.intel-table .app-home-th--price { width: 34%; }
+.intel-table .app-home-th--chg { width: 20%; }
+
 .intel-table tbody tr {
   border-top: 1px solid var(--hairline);
 }
@@ -84,6 +88,25 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--muted);
+}
+
+/* The three meters under the price they blend into. Muted and tabular so the
+   column still scans as one number with its working shown. */
+.ai-rates {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .ai-rates {
+    white-space: normal;
+  }
 }
 
 .ai-price-unit {

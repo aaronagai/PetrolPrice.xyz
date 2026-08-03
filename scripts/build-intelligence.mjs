@@ -133,6 +133,23 @@ function modelLabel(row) {
   return stripped || row.model;
 }
 
+/**
+ * The three meters the headline is blended from, under the price it explains.
+ *
+ * They are not decoration: the input:output ratio swings from about 1:3.5 to
+ * 1:5 across the table, so a fixed 3:1 basket flatters some models and
+ * penalises others, and cached input — typically a tenth of the input rate —
+ * decides the real bill for anything that re-reads the same context. The cached
+ * rate is shown and never blended in: folding it into the ranked number would
+ * make the ranking depend on an assumed cache-hit rate nobody can verify.
+ */
+function rateBreakdown(row) {
+  const parts = [`in ${formatPrice(row.input)}`];
+  if (Number.isFinite(row.cacheRead)) parts.push(`cache ${formatPrice(row.cacheRead)}`);
+  parts.push(`out ${formatPrice(row.output)}`);
+  return esc(parts.join(' · '));
+}
+
 function renderRow(row, rank, history, gradeLabels) {
   const pct = pctChange(history, row.id, row.blended, 30);
   const grade = gradeLabels[row.grade] || row.grade;
@@ -146,7 +163,10 @@ function renderRow(row, rank, history, gradeLabels) {
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">${formatPrice(row.blended)}</span><span class="ai-price-unit">/Mtok</span></td>
+  <td class="app-home-td app-home-td--price">
+    <span class="ai-price">${formatPrice(row.blended)}</span><span class="ai-price-unit">/Mtok</span>
+    <span class="ai-rates">${rateBreakdown(row)}</span>
+  </td>
   <td class="app-home-td app-home-td--chg">${changeCell(pct)}</td>
 </tr>`;
 }
