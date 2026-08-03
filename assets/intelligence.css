@@ -48,9 +48,41 @@
   padding-block: 8px;
 }
 
-.intel-table .app-home-th--name { width: 38%; }
-.intel-table .app-home-th--price { width: 34%; }
-.intel-table .app-home-th--chg { width: 20%; }
+.intel-table .app-home-th--rank { width: 5%; }
+.intel-table .app-home-th--name { width: 33%; }
+.intel-table .intel-th--rate { width: 14%; }
+.intel-table .app-home-th--price { width: 20%; }
+
+/* Six columns do not fit a phone. Scroll the table rather than drop a rate —
+   the cached column is the one a reader would most miss. */
+@media (max-width: 720px) {
+  .intel-table {
+    min-width: 640px;
+  }
+
+  .app-home-table-outer {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+.intel-th--rate,
+.intel-td--rate {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.intel-td--rate {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* No published cache rate. Not the same as a rate of zero. */
+.intel-none {
+  color: var(--muted);
+  opacity: 0.6;
+}
 
 .intel-table tbody tr {
   border-top: 1px solid var(--hairline);
@@ -88,25 +120,6 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--muted);
-}
-
-/* The three meters under the price they blend into. Muted and tabular so the
-   column still scans as one number with its working shown. */
-.ai-rates {
-  display: block;
-  margin-top: 2px;
-  font-size: 0.75rem;
-  font-weight: 400;
-  line-height: 1.25;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-@media (max-width: 520px) {
-  .ai-rates {
-    white-space: normal;
-  }
 }
 
 .ai-price-unit {

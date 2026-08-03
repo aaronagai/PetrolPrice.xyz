@@ -25,7 +25,6 @@ import { fileURLToPath } from 'node:url';
 import {
   rowsFromFeed,
   rankRows,
-  pctChange,
   formatPrice,
   bookCost,
   formatBookCost,
@@ -111,16 +110,6 @@ function providerMark(row) {
   return `<span class="ai-mark ai-mark--monogram" aria-hidden="true">${esc(row.providerName.charAt(0))}</span>`;
 }
 
-function changeCell(pct) {
-  if (pct == null) return '<span class="ai-chg ai-chg--none">—</span>';
-  const rounded = Math.round(pct * 10) / 10;
-  if (rounded === 0) return '<span class="ai-chg">0.0%</span>';
-  const down = rounded < 0;
-  const arrow = down ? '▼' : '▲';
-  /* Down is good news — the driver's mapping in DESIGN.md, and for a buyer of
-     tokens a price cut is exactly the same kind of good news. */
-  return `<span class="ai-chg ${down ? 'ai-chg--down' : 'ai-chg--up'}">${arrow} ${Math.abs(rounded).toFixed(1)}%</span>`;
-}
 
 /**
  * "Qwen" over "Qwen3.7 Flash" reads as a stutter — the provider is already the
@@ -133,27 +122,9 @@ function modelLabel(row) {
   return stripped || row.model;
 }
 
-/**
- * The three meters the headline is blended from, under the price it explains.
- *
- * They are not decoration: the input:output ratio swings from about 1:3.5 to
- * 1:5 across the table, so a fixed 3:1 basket flatters some models and
- * penalises others, and cached input — typically a tenth of the input rate —
- * decides the real bill for anything that re-reads the same context. The cached
- * rate is shown and never blended in: folding it into the ranked number would
- * make the ranking depend on an assumed cache-hit rate nobody can verify.
- */
-function rateBreakdown(row) {
-  const parts = [`in ${formatPrice(row.input)}`];
-  if (Number.isFinite(row.cacheRead)) parts.push(`cache ${formatPrice(row.cacheRead)}`);
-  parts.push(`out ${formatPrice(row.output)}`);
-  return esc(parts.join(' · '));
-}
-
 function renderRow(row, rank, history, gradeLabels) {
-  const pct = pctChange(history, row.id, row.blended, 30);
   const grade = gradeLabels[row.grade] || row.grade;
-  return `<tr class="app-home-row ai-row" data-grade="${esc(row.grade)}" data-price="${row.blended}" data-model="${esc((row.providerName + ' ' + row.model).toLowerCase())}" data-change="${pct == null ? '' : pct}">
+  return `<tr class="app-home-row ai-row" data-grade="${esc(row.grade)}" data-price="${row.blended}" data-model="${esc((row.providerName + ' ' + row.model).toLowerCase())}" data-input="${row.input}" data-cache="${Number.isFinite(row.cacheRead) ? row.cacheRead : ''}" data-output="${row.output}">
   <td class="app-home-td app-home-td--rank">${rank}</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell">${providerMark(row)}
@@ -163,11 +134,10 @@ function renderRow(row, rank, history, gradeLabels) {
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">${formatPrice(row.blended)}</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">${rateBreakdown(row)}</span>
-  </td>
-  <td class="app-home-td app-home-td--chg">${changeCell(pct)}</td>
+  <td class="app-home-td intel-td--rate">${formatPrice(row.input)}</td>
+  <td class="app-home-td intel-td--rate">${Number.isFinite(row.cacheRead) ? formatPrice(row.cacheRead) : '<span class="intel-none">—</span>'}</td>
+  <td class="app-home-td intel-td--rate">${formatPrice(row.output)}</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">${formatPrice(row.blended)}</span></td>
 </tr>`;
 }
 
@@ -211,11 +181,17 @@ ${appHeader()}
               <th class="app-home-th app-home-th--name app-home-th--sortable" data-sort-col="model" scope="col">
                 <button type="button" class="app-home-col-head-btn" aria-label="Sort by model">Model</button>
               </th>
-              <th class="app-home-th app-home-th--price app-home-th--sortable" data-sort-col="price" scope="col" aria-sort="ascending">
-                <button type="button" class="app-home-col-head-btn app-home-col-head-btn--active" aria-label="Sort by price">Price</button>
+              <th class="app-home-th intel-th--rate app-home-th--sortable" data-sort-col="input" scope="col">
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by input price">In</button>
               </th>
-              <th class="app-home-th app-home-th--chg app-home-th--sortable" data-sort-col="change" scope="col">
-                <button type="button" class="app-home-col-head-btn" aria-label="Sort by change">1M %</button>
+              <th class="app-home-th intel-th--rate app-home-th--sortable" data-sort-col="cache" scope="col">
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by cached input price">Cache</button>
+              </th>
+              <th class="app-home-th intel-th--rate app-home-th--sortable" data-sort-col="output" scope="col">
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by output price">Out</button>
+              </th>
+              <th class="app-home-th app-home-th--price app-home-th--sortable" data-sort-col="price" scope="col" aria-sort="ascending">
+                <button type="button" class="app-home-col-head-btn app-home-col-head-btn--active" aria-label="Sort by blended price">Mtok</button>
               </th>
             </tr>
           </thead>
@@ -255,10 +231,13 @@ ${appFooterAndMenu()}
       var sortCol = 'price';
       var sortAsc = true;
 
+      var ATTR = { price: 'data-price', input: 'data-input', cache: 'data-cache', output: 'data-output' };
+
       function key(row) {
         if (sortCol === 'model') return row.getAttribute('data-model');
-        var raw = row.getAttribute(sortCol === 'price' ? 'data-price' : 'data-change');
-        /* No change recorded yet sorts last either way — no data is not zero. */
+        var raw = row.getAttribute(ATTR[sortCol]);
+        /* A model that publishes no cache rate sorts last either way — an
+           unpublished rate is not a rate of zero. */
         if (!raw) return null;
         return parseFloat(raw);
       }

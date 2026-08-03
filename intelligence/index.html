@@ -129,16 +129,22 @@
               <th class="app-home-th app-home-th--name app-home-th--sortable" data-sort-col="model" scope="col">
                 <button type="button" class="app-home-col-head-btn" aria-label="Sort by model">Model</button>
               </th>
-              <th class="app-home-th app-home-th--price app-home-th--sortable" data-sort-col="price" scope="col" aria-sort="ascending">
-                <button type="button" class="app-home-col-head-btn app-home-col-head-btn--active" aria-label="Sort by price">Price</button>
+              <th class="app-home-th intel-th--rate app-home-th--sortable" data-sort-col="input" scope="col">
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by input price">In</button>
               </th>
-              <th class="app-home-th app-home-th--chg app-home-th--sortable" data-sort-col="change" scope="col">
-                <button type="button" class="app-home-col-head-btn" aria-label="Sort by change">1M %</button>
+              <th class="app-home-th intel-th--rate app-home-th--sortable" data-sort-col="cache" scope="col">
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by cached input price">Cache</button>
+              </th>
+              <th class="app-home-th intel-th--rate app-home-th--sortable" data-sort-col="output" scope="col">
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by output price">Out</button>
+              </th>
+              <th class="app-home-th app-home-th--price app-home-th--sortable" data-sort-col="price" scope="col" aria-sort="ascending">
+                <button type="button" class="app-home-col-head-btn app-home-col-head-btn--active" aria-label="Sort by blended price">Mtok</button>
               </th>
             </tr>
           </thead>
           <tbody id="ai-tbody">
-<tr class="app-home-row ai-row" data-grade="entry" data-price="0.055" data-model="qwen qwen3.7 flash" data-change="">
+<tr class="app-home-row ai-row" data-grade="entry" data-price="0.055" data-model="qwen qwen3.7 flash" data-input="0.03" data-cache="0.006" data-output="0.13">
   <td class="app-home-td app-home-td--rank">1</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/qwen.svg')"></span></span>
@@ -148,13 +154,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$0.055</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $0.03 · cache $0.006 · out $0.13</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.03</td>
+  <td class="app-home-td intel-td--rate">$0.006</td>
+  <td class="app-home-td intel-td--rate">$0.13</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.055</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="entry" data-price="0.061250000000000006" data-model="amazon nova micro" data-change="">
+<tr class="app-home-row ai-row" data-grade="entry" data-price="0.061250000000000006" data-model="amazon nova micro" data-input="0.035" data-cache="" data-output="0.14">
   <td class="app-home-td app-home-td--rank">2</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">A</span>
@@ -164,13 +169,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$0.061</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $0.035 · out $0.14</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.035</td>
+  <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.14</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.061</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="entry" data-price="0.06562499999999999" data-model="cohere command r7b" data-change="">
+<tr class="app-home-row ai-row" data-grade="entry" data-price="0.06562499999999999" data-model="cohere command r7b" data-input="0.0375" data-cache="" data-output="0.15">
   <td class="app-home-td app-home-td--rank">3</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">C</span>
@@ -180,13 +184,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$0.066</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $0.037 · out $0.15</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.037</td>
+  <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.15</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.066</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="entry" data-price="0.10624999999999998" data-model="mistral ai mistral small 3.2" data-change="">
+<tr class="app-home-row ai-row" data-grade="entry" data-price="0.10624999999999998" data-model="mistral ai mistral small 3.2" data-input="0.075" data-cache="" data-output="0.19999999999999998">
   <td class="app-home-td app-home-td--rank">4</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/mistral.svg')"></span></span>
@@ -196,13 +199,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$0.106</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $0.075 · out $0.20</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.075</td>
+  <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.20</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.106</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="entry" data-price="0.17500000000000002" data-model="deepseek deepseek v4 flash" data-change="">
+<tr class="app-home-row ai-row" data-grade="entry" data-price="0.17500000000000002" data-model="deepseek deepseek v4 flash" data-input="0.14" data-cache="0.028" data-output="0.28">
   <td class="app-home-td app-home-td--rank">5</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/deepseek.svg')"></span></span>
@@ -212,13 +214,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$0.175</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $0.14 · cache $0.028 · out $0.28</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.14</td>
+  <td class="app-home-td intel-td--rate">$0.028</td>
+  <td class="app-home-td intel-td--rate">$0.28</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.175</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="regular" data-price="0.30174999999999996" data-model="deepseek deepseek v3.2" data-change="">
+<tr class="app-home-row ai-row" data-grade="regular" data-price="0.30174999999999996" data-model="deepseek deepseek v3.2" data-input="0.26899999999999996" data-cache="0.13449999999999998" data-output="0.39999999999999997">
   <td class="app-home-td app-home-td--rank">6</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/deepseek.svg')"></span></span>
@@ -228,13 +229,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$0.302</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $0.269 · cache $0.134 · out $0.40</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.269</td>
+  <td class="app-home-td intel-td--rate">$0.134</td>
+  <td class="app-home-td intel-td--rate">$0.40</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.302</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="entry" data-price="0.4625" data-model="openai gpt-5.4 nano" data-change="">
+<tr class="app-home-row ai-row" data-grade="entry" data-price="0.4625" data-model="openai gpt-5.4 nano" data-input="0.19999999999999998" data-cache="0.02" data-output="1.25">
   <td class="app-home-td app-home-td--rank">7</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">O</span>
@@ -244,13 +244,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$0.463</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $0.20 · cache $0.02 · out $1.25</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.20</td>
+  <td class="app-home-td intel-td--rate">$0.02</td>
+  <td class="app-home-td intel-td--rate">$1.25</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.463</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="advanced" data-price="0.54375" data-model="deepseek deepseek v4 pro" data-change="">
+<tr class="app-home-row ai-row" data-grade="advanced" data-price="0.54375" data-model="deepseek deepseek v4 pro" data-input="0.435" data-cache="0.003625" data-output="0.87">
   <td class="app-home-td app-home-td--rank">8</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/deepseek.svg')"></span></span>
@@ -260,13 +259,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$0.544</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $0.435 · cache $0.004 · out $0.87</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.435</td>
+  <td class="app-home-td intel-td--rate">$0.004</td>
+  <td class="app-home-td intel-td--rate">$0.87</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.544</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="regular" data-price="0.56" data-model="qwen qwen3.7 plus" data-change="">
+<tr class="app-home-row ai-row" data-grade="regular" data-price="0.56" data-model="qwen qwen3.7 plus" data-input="0.32" data-cache="0.064" data-output="1.28">
   <td class="app-home-td app-home-td--rank">9</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/qwen.svg')"></span></span>
@@ -276,13 +274,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$0.56</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $0.32 · cache $0.064 · out $1.28</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.32</td>
+  <td class="app-home-td intel-td--rate">$0.064</td>
+  <td class="app-home-td intel-td--rate">$1.28</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.56</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="advanced" data-price="0.75" data-model="mistral ai mistral large" data-change="">
+<tr class="app-home-row ai-row" data-grade="advanced" data-price="0.75" data-model="mistral ai mistral large" data-input="0.5" data-cache="0.049999999999999996" data-output="1.5">
   <td class="app-home-td app-home-td--rank">10</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/mistral.svg')"></span></span>
@@ -292,13 +289,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$0.75</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $0.50 · cache $0.05 · out $1.50</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.50</td>
+  <td class="app-home-td intel-td--rate">$0.05</td>
+  <td class="app-home-td intel-td--rate">$1.50</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.75</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="regular" data-price="0.8" data-model="mistral ai mistral medium 3.1" data-change="">
+<tr class="app-home-row ai-row" data-grade="regular" data-price="0.8" data-model="mistral ai mistral medium 3.1" data-input="0.39999999999999997" data-cache="0.04" data-output="2">
   <td class="app-home-td app-home-td--rank">11</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/mistral.svg')"></span></span>
@@ -308,13 +304,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$0.80</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $0.40 · cache $0.04 · out $2.00</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.40</td>
+  <td class="app-home-td intel-td--rate">$0.04</td>
+  <td class="app-home-td intel-td--rate">$2.00</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.80</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="entry" data-price="0.85" data-model="google gemini 3.5 flash lite" data-change="">
+<tr class="app-home-row ai-row" data-grade="entry" data-price="0.85" data-model="google gemini 3.5 flash lite" data-input="0.3" data-cache="0.03" data-output="2.5">
   <td class="app-home-td app-home-td--rank">12</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/google.svg')"></span></span>
@@ -324,13 +319,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$0.85</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $0.30 · cache $0.03 · out $2.50</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.30</td>
+  <td class="app-home-td intel-td--rate">$0.03</td>
+  <td class="app-home-td intel-td--rate">$2.50</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.85</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="regular" data-price="1.3025" data-model="moonshot ai kimi k2.6" data-change="">
+<tr class="app-home-row ai-row" data-grade="regular" data-price="1.3025" data-model="moonshot ai kimi k2.6" data-input="0.6" data-cache="0.19999999999999998" data-output="3.41">
   <td class="app-home-td app-home-td--rank">13</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/moonshot.svg')"></span></span>
@@ -340,13 +334,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$1.30</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $0.60 · cache $0.20 · out $3.41</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.60</td>
+  <td class="app-home-td intel-td--rate">$0.20</td>
+  <td class="app-home-td intel-td--rate">$3.41</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.30</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="regular" data-price="1.4" data-model="amazon nova pro" data-change="">
+<tr class="app-home-row ai-row" data-grade="regular" data-price="1.4" data-model="amazon nova pro" data-input="0.7999999999999999" data-cache="" data-output="3.1999999999999997">
   <td class="app-home-td app-home-td--rank">14</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">A</span>
@@ -356,13 +349,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$1.40</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $0.80 · out $3.20</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.80</td>
+  <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
+  <td class="app-home-td intel-td--rate">$3.20</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.40</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="regular" data-price="1.5625" data-model="xai grok 4.3" data-change="">
+<tr class="app-home-row ai-row" data-grade="regular" data-price="1.5625" data-model="xai grok 4.3" data-input="1.25" data-cache="0.19999999999999998" data-output="2.5">
   <td class="app-home-td app-home-td--rank">15</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">x</span>
@@ -372,13 +364,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$1.56</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $1.25 · cache $0.20 · out $2.50</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$1.25</td>
+  <td class="app-home-td intel-td--rate">$0.20</td>
+  <td class="app-home-td intel-td--rate">$2.50</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.56</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="regular" data-price="1.6875" data-model="openai gpt-5.4 mini" data-change="">
+<tr class="app-home-row ai-row" data-grade="regular" data-price="1.6875" data-model="openai gpt-5.4 mini" data-input="0.75" data-cache="0.075" data-output="4.5">
   <td class="app-home-td app-home-td--rank">16</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">O</span>
@@ -388,13 +379,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$1.69</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $0.75 · cache $0.075 · out $4.50</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$0.75</td>
+  <td class="app-home-td intel-td--rate">$0.075</td>
+  <td class="app-home-td intel-td--rate">$4.50</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.69</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="entry" data-price="2" data-model="anthropic claude haiku 4.5" data-change="">
+<tr class="app-home-row ai-row" data-grade="entry" data-price="2" data-model="anthropic claude haiku 4.5" data-input="1" data-cache="0.09999999999999999" data-output="5">
   <td class="app-home-td app-home-td--rank">17</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/anthropic.svg')"></span></span>
@@ -404,13 +394,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$2.00</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $1.00 · cache $0.10 · out $5.00</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$1.00</td>
+  <td class="app-home-td intel-td--rate">$0.10</td>
+  <td class="app-home-td intel-td--rate">$5.00</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$2.00</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="advanced" data-price="2.2125000000000004" data-model="qwen qwen3.7 max" data-change="">
+<tr class="app-home-row ai-row" data-grade="advanced" data-price="2.2125000000000004" data-model="qwen qwen3.7 max" data-input="1.475" data-cache="0.295" data-output="4.425">
   <td class="app-home-td app-home-td--rank">18</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/qwen.svg')"></span></span>
@@ -420,13 +409,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$2.21</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $1.48 · cache $0.295 · out $4.42</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$1.48</td>
+  <td class="app-home-td intel-td--rate">$0.295</td>
+  <td class="app-home-td intel-td--rate">$4.42</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$2.21</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="regular" data-price="3" data-model="google gemini 3.6 flash" data-change="">
+<tr class="app-home-row ai-row" data-grade="regular" data-price="3" data-model="google gemini 3.6 flash" data-input="1.5" data-cache="0.15" data-output="7.5">
   <td class="app-home-td app-home-td--rank">19</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/google.svg')"></span></span>
@@ -436,13 +424,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$3.00</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $1.50 · cache $0.15 · out $7.50</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$1.50</td>
+  <td class="app-home-td intel-td--rate">$0.15</td>
+  <td class="app-home-td intel-td--rate">$7.50</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$3.00</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="advanced" data-price="3" data-model="xai grok 4.5" data-change="">
+<tr class="app-home-row ai-row" data-grade="advanced" data-price="3" data-model="xai grok 4.5" data-input="2" data-cache="0.3" data-output="6">
   <td class="app-home-td app-home-td--rank">20</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">x</span>
@@ -452,13 +439,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$3.00</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $2.00 · cache $0.30 · out $6.00</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$2.00</td>
+  <td class="app-home-td intel-td--rate">$0.30</td>
+  <td class="app-home-td intel-td--rate">$6.00</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$3.00</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="advanced" data-price="3.4375" data-model="google gemini 2.5 pro" data-change="">
+<tr class="app-home-row ai-row" data-grade="advanced" data-price="3.4375" data-model="google gemini 2.5 pro" data-input="1.25" data-cache="0.125" data-output="10">
   <td class="app-home-td app-home-td--rank">21</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/google.svg')"></span></span>
@@ -468,13 +454,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$3.44</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $1.25 · cache $0.125 · out $10.00</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$1.25</td>
+  <td class="app-home-td intel-td--rate">$0.125</td>
+  <td class="app-home-td intel-td--rate">$10.00</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$3.44</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="regular" data-price="4" data-model="anthropic claude sonnet 5" data-change="">
+<tr class="app-home-row ai-row" data-grade="regular" data-price="4" data-model="anthropic claude sonnet 5" data-input="2" data-cache="0.19999999999999998" data-output="10">
   <td class="app-home-td app-home-td--rank">22</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/anthropic.svg')"></span></span>
@@ -484,13 +469,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$4.00</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $2.00 · cache $0.20 · out $10.00</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$2.00</td>
+  <td class="app-home-td intel-td--rate">$0.20</td>
+  <td class="app-home-td intel-td--rate">$10.00</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$4.00</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="advanced" data-price="4.375" data-model="cohere command a" data-change="">
+<tr class="app-home-row ai-row" data-grade="advanced" data-price="4.375" data-model="cohere command a" data-input="2.5" data-cache="" data-output="10">
   <td class="app-home-td app-home-td--rank">23</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">C</span>
@@ -500,13 +484,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$4.38</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $2.50 · out $10.00</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$2.50</td>
+  <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
+  <td class="app-home-td intel-td--rate">$10.00</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$4.38</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="advanced" data-price="5" data-model="amazon nova premier" data-change="">
+<tr class="app-home-row ai-row" data-grade="advanced" data-price="5" data-model="amazon nova premier" data-input="2.5" data-cache="0.625" data-output="12.5">
   <td class="app-home-td app-home-td--rank">24</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">A</span>
@@ -516,13 +499,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$5.00</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $2.50 · cache $0.625 · out $12.50</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$2.50</td>
+  <td class="app-home-td intel-td--rate">$0.625</td>
+  <td class="app-home-td intel-td--rate">$12.50</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$5.00</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="regular" data-price="5.625" data-model="openai gpt-5.4" data-change="">
+<tr class="app-home-row ai-row" data-grade="regular" data-price="5.625" data-model="openai gpt-5.4" data-input="2.5" data-cache="0.25" data-output="15">
   <td class="app-home-td app-home-td--rank">25</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">O</span>
@@ -532,13 +514,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$5.63</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $2.50 · cache $0.25 · out $15.00</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$2.50</td>
+  <td class="app-home-td intel-td--rate">$0.25</td>
+  <td class="app-home-td intel-td--rate">$15.00</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$5.63</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="advanced" data-price="6" data-model="moonshot ai kimi k3" data-change="">
+<tr class="app-home-row ai-row" data-grade="advanced" data-price="6" data-model="moonshot ai kimi k3" data-input="3" data-cache="0.3" data-output="15">
   <td class="app-home-td app-home-td--rank">26</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/moonshot.svg')"></span></span>
@@ -548,13 +529,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$6.00</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $3.00 · cache $0.30 · out $15.00</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$3.00</td>
+  <td class="app-home-td intel-td--rate">$0.30</td>
+  <td class="app-home-td intel-td--rate">$15.00</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$6.00</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="advanced" data-price="10" data-model="anthropic claude opus 5" data-change="">
+<tr class="app-home-row ai-row" data-grade="advanced" data-price="10" data-model="anthropic claude opus 5" data-input="5" data-cache="0.5" data-output="25">
   <td class="app-home-td app-home-td--rank">27</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/anthropic.svg')"></span></span>
@@ -564,13 +544,12 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$10.00</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $5.00 · cache $0.50 · out $25.00</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$5.00</td>
+  <td class="app-home-td intel-td--rate">$0.50</td>
+  <td class="app-home-td intel-td--rate">$25.00</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$10.00</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="advanced" data-price="11.25" data-model="openai gpt-5.5" data-change="">
+<tr class="app-home-row ai-row" data-grade="advanced" data-price="11.25" data-model="openai gpt-5.5" data-input="5" data-cache="0.5" data-output="30">
   <td class="app-home-td app-home-td--rank">28</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">O</span>
@@ -580,11 +559,10 @@
       </div>
     </div>
   </td>
-  <td class="app-home-td app-home-td--price">
-    <span class="ai-price">$11.25</span><span class="ai-price-unit">/Mtok</span>
-    <span class="ai-rates">in $5.00 · cache $0.50 · out $30.00</span>
-  </td>
-  <td class="app-home-td app-home-td--chg"><span class="ai-chg ai-chg--none">—</span></td>
+  <td class="app-home-td intel-td--rate">$5.00</td>
+  <td class="app-home-td intel-td--rate">$0.50</td>
+  <td class="app-home-td intel-td--rate">$30.00</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$11.25</span></td>
 </tr>
           </tbody>
         </table>
@@ -703,10 +681,13 @@
       var sortCol = 'price';
       var sortAsc = true;
 
+      var ATTR = { price: 'data-price', input: 'data-input', cache: 'data-cache', output: 'data-output' };
+
       function key(row) {
         if (sortCol === 'model') return row.getAttribute('data-model');
-        var raw = row.getAttribute(sortCol === 'price' ? 'data-price' : 'data-change');
-        /* No change recorded yet sorts last either way — no data is not zero. */
+        var raw = row.getAttribute(ATTR[sortCol]);
+        /* A model that publishes no cache rate sorts last either way — an
+           unpublished rate is not a rate of zero. */
         if (!raw) return null;
         return parseFloat(raw);
       }
