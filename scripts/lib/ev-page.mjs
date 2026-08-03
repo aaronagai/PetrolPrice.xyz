@@ -353,7 +353,7 @@ function navOverlay(current) {
   <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
   <div class="app-nav-overlay-panel" role="presentation">
     <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
-      ${item('/', 'Petrol & Diesel', 'Overview & trends', false, { id: 'app-nav-dashboard-link' })}
+      ${item('/', 'Petrol & Diesel', 'Pump prices in 196 markets', false, { id: 'app-nav-dashboard-link' })}
       ${item('/electricity', 'Electricity', 'Cost per kWh & per 100 km', current === 'electricity')}
       ${item('/intelligence', 'Intelligence', 'What a million tokens costs', current === 'intelligence')}
       ${item('/compare', 'Compare Markets', 'Find the cheapest fuel', false)}
