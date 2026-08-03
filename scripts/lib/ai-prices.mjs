@@ -104,12 +104,16 @@ export function pctChange(history, modelId, latest, days) {
   return ((latest - best.value) / best.value) * 100;
 }
 
-/** "$4.00" / "$0.05" — sub-dollar prices need the extra digits to rank readably. */
+/**
+ * "$4.00" / "$0.030" — a fixed number of decimals per magnitude band, because
+ * these sit in right-aligned columns and a stripped trailing zero leaves the
+ * decimal points a digit out of line.
+ */
 export function formatPrice(value) {
   if (!Number.isFinite(value)) return '—';
   if (value >= 100) return '$' + value.toFixed(0);
   if (value >= 1) return '$' + value.toFixed(2);
-  return '$' + value.toFixed(3).replace(/0$/, '');
+  return '$' + value.toFixed(3);
 }
 
 /** The human anchor: what it costs to read, and to write, a 300-page book. */

@@ -99,14 +99,17 @@ const feed = {
   assert.equal(pctChange([], 'acme-big', 10, 30), null, 'empty history');
 }
 
-/* 6. Prices format readably across four orders of magnitude. */
+/* 6. Prices format readably across four orders of magnitude, with a fixed
+      number of decimals per band so a right-aligned column lines up. */
 {
   assert.equal(formatPrice(10), '$10.00');
   assert.equal(formatPrice(4), '$4.00');
-  assert.equal(formatPrice(0.05), '$0.05');
+  assert.equal(formatPrice(0.05), '$0.050', 'trailing zero kept: $0.050 lines up under $0.035');
   assert.equal(formatPrice(0.015), '$0.015');
   assert.equal(formatPrice(262.5), '$263');
   assert.equal(formatPrice(null), '—');
+  const col = [0.03, 0.035, 0.4, 0.075].map(formatPrice);
+  assert.ok(col.every((v) => v.length === col[0].length), 'same width within a band: ' + col.join(' '));
 }
 
 /* 7. The human anchor: a 300-page book at Opus-5-like rates. */

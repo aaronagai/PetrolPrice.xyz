@@ -66,6 +66,15 @@
   }
 }
 
+.intel-table .intel-th--rate .app-home-col-head-btn,
+.intel-table .app-home-th--price .app-home-col-head-btn {
+  justify-content: flex-end;
+}
+
+.intel-table .app-home-th--name .app-home-col-head-btn {
+  justify-content: flex-start;
+}
+
 .intel-th--rate,
 .intel-td--rate {
   text-align: end;
