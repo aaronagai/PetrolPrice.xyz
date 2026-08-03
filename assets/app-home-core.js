@@ -201,11 +201,61 @@ function homePhase1LoaderKeySet() {
  * instant first paint on repeat visits; we still revalidate in the background.
  */
 var HOME_BUNDLE_LS_KEY = 'ppx_home_bundle_v1';
-var LEGACY_BUNDLE_LS_KEY = 'ppx_home_bundle_v1';
+/**
+ * The pre-`/home` key, swept on write. It has held the *same string* as the
+ * live key since the dashboard moved off `/dashboard`, so the sweep was
+ * deleting the entry it had just written and the hot start never once fired —
+ * silently, because both calls sit inside the same empty catch. Kept as its own
+ * name (rather than deleted) so the sweep still runs if it ever diverges again.
+ */
+var LEGACY_BUNDLE_LS_KEY = 'ppx_dashboard_bundle_v1';
 var HOME_BUNDLE_LS_TTL_MS = 30 * 60 * 1000;
+
+/**
+ * Ceiling on the hot-start copy. localStorage is ~5 MB per origin and refuses
+ * the write whole once you cross it — which is what happened while the bundle
+ * was the full history: a 4.2 MB payload was serialised and rejected on every
+ * load, so the hot start never once fired and nobody could see it fail. Under
+ * the summary tier the payload is ~0.9 MB; anything that grows past this cap is
+ * a signal to fix the payload, not to keep paying for a write that cannot land.
+ */
+var HOME_BUNDLE_LS_MAX_CHARS = 2 * 1024 * 1024;
+
+/** 'summary' until the depth upgrade lands. See {@link ensureHomeFullBundleDepth}. */
+var _homeBundleTier = 'full';
+var _homeDepthUpgradePromise = null;
+var _homeDepthUpgradeScheduled = false;
+
+function storeHomeBundleLocally(json) {
+  try {
+    if (typeof localStorage === 'undefined') return false;
+    const payload = JSON.stringify({
+      v: 1,
+      t: Date.now(),
+      tier: json.tier === 'summary' ? 'summary' : 'full',
+      my: json.my,
+      sheets: json.sheets,
+    });
+    /* Too big to land: leave whatever is cached alone rather than trading a
+       usable hot start for none. The entry ages out on its own TTL. */
+    if (payload.length > HOME_BUNDLE_LS_MAX_CHARS) return false;
+    localStorage.setItem(HOME_BUNDLE_LS_KEY, payload);
+    try {
+      localStorage.removeItem(LEGACY_BUNDLE_LS_KEY);
+    } catch (_) {}
+    return true;
+  } catch (_) {
+    /* Quota, private mode, storage disabled: the next load just starts cold. */
+    return false;
+  }
+}
 
 function homeApplyBundleJson(json) {
   if (!json || typeof json !== 'object') return false;
+  /* Which tier these sheets came from decides whether anything that draws a
+     long series has to wait for depth. Carried through localStorage too, so a
+     hot start does not mistake a summary for the whole history. */
+  _homeBundleTier = json.tier === 'summary' ? 'summary' : 'full';
   var preloadedTabs = 0;
   try {
     if (typeof json.my === 'string' && json.my && typeof preloadMyFuelJson === 'function') {
@@ -310,17 +360,7 @@ function fetchHomeBundle() {
         typeof isHomeBundleServeable === 'function' &&
         isHomeBundleServeable(json)
       ) {
-        try {
-          if (typeof localStorage !== 'undefined') {
-            localStorage.setItem(
-              HOME_BUNDLE_LS_KEY,
-              JSON.stringify({ v: 1, t: Date.now(), my: json.my, sheets: json.sheets }),
-            );
-            try {
-              localStorage.removeItem(LEGACY_BUNDLE_LS_KEY);
-            } catch (_) {}
-          }
-        } catch (_) {}
+        storeHomeBundleLocally(json);
       }
       return ok;
     } catch (_) {
@@ -410,6 +450,8 @@ function invalidateHomeWarmFetch() {
   _homeBundleWarmOk = false;
   _homeBundlePromise = null;
   _homeLastBundleJson = null;
+  _homeDepthUpgradePromise = null;
+  _homeDepthUpgradeScheduled = false;
   _homeParsedLoaderKeys = null;
   _homeGeoBoostPending = false;
   if (typeof window !== 'undefined') {
@@ -6000,6 +6042,17 @@ async function homeDetailUpgradeMalaysiaDepth(row, epoch) {
   } catch (_) {}
 }
 
+/** Chart drawn from the summary tier: pull the full history, repaint if deeper. */
+async function homeDetailUpgradeBundleDepth(row, epoch, paintedLen) {
+  try {
+    const ok = await ensureHomeFullBundleDepth();
+    if (!ok || epoch !== _homeDetailRenderEpoch) return;
+    const caches = _homeDataCache && _homeDataCache.caches;
+    const deeper = caches ? homeFilterSeries(row, caches) : [];
+    if (deeper.length > paintedLen) homeDetailPaintFromSeries(row, deeper, epoch);
+  } catch (_) {}
+}
+
 async function homeDetailPaintWhenReady(item, epoch) {
   try {
     let caches = _homeDataCache && _homeDataCache.caches;
@@ -6017,6 +6070,11 @@ async function homeDetailPaintWhenReady(item, epoch) {
       if (deep && deep.length > seriesAsc.length) seriesAsc = deep;
     }
     homeDetailPaintFromSeries(item.row, seriesAsc, epoch);
+    /* Opened before the idle depth fetch landed (a deep link straight into a
+       market, say): paint the summary series now, repaint when depth arrives. */
+    if (_homeBundleTier === 'summary') {
+      void homeDetailUpgradeBundleDepth(item.row, epoch, seriesAsc.length);
+    }
   } catch (_) {
     /* Detail paint failed — chart/header stay on shell placeholders. */
   }
@@ -12820,6 +12878,14 @@ function homeBoostGeoPriorityCachesIfNeeded() {
 let _homeAsOfMs = null;
 function homeSetAsOfMs(ms) {
   _homeAsOfMs = Number.isFinite(ms) ? ms : null;
+  /* Rewinding to 2016 against the summary tier would show empty rows, so pull
+     the full history in. Normally already resolved by the idle upgrade; this
+     covers a deep link straight to /time-machine. */
+  if (_homeAsOfMs != null && _homeBundleTier === 'summary') {
+    void ensureHomeFullBundleDepth().then(function (ok) {
+      if (ok && _homeAsOfMs != null) void renderAppHomeTbody();
+    });
+  }
 }
 function homeGetAsOfMs() {
   return _homeAsOfMs;
@@ -13706,6 +13772,67 @@ function scheduleHomePhase2CacheWarm(phase1Caches, bundlePreloaded) {
   return _homeWarmPhase2Promise;
 }
 
+/**
+ * Second act of the two-tier load: fetch the full history once the table is up.
+ *
+ * Boot paints from `?tier=summary` — the latest reading per market plus the
+ * rows the change columns compare against, about a tenth of the bytes. Every
+ * number in the table is identical under both tiers (the summary keeps exactly
+ * the rows `homeFindValueAtOrBefore` would land on), so this repaint moves
+ * nothing on screen. What it restores is depth: detail charts, the 5Y tab and
+ * the time machine all read the parsed caches, and those need whole series.
+ */
+function ensureHomeFullBundleDepth() {
+  if (_homeDepthUpgradePromise) return _homeDepthUpgradePromise;
+  if (_homeBundleTier !== 'summary') return Promise.resolve(false);
+  _homeDepthUpgradePromise = (async function () {
+    try {
+      const res = await fetch('/api/home-bundle', { cache: 'default' });
+      if (!res.ok) return false;
+      const json = await res.json();
+      if (!json || json.error || !json.sheets) return false;
+      _homeLastBundleJson = { my: json.my, sheets: json.sheets };
+      if (!homeApplyBundleJson(json)) return false;
+      /* Deliberately not persisted: the hot start exists to get the *first*
+         paint up, and that is the summary tier's job. Depth is re-fetched. */
+      const caches = await homeParseAllHomeCaches();
+      if (_homeDataCache && caches) {
+        _homeDataCache.caches = caches;
+        bumpHomeDataVersion();
+        await ppxYieldToMain();
+        void renderAppHomeTbody();
+        scheduleHomeCarouselRender();
+        /* Compare draws its own chart off the same caches (it is a different
+           page, not a view), so it needs telling that the series just deepened. */
+        try {
+          if (typeof window.ppxCompareOnHomeDataReady === 'function') {
+            window.ppxCompareOnHomeDataReady();
+          }
+        } catch (_) {}
+      }
+      return true;
+    } catch (e) {
+      console.warn('Home depth upgrade failed', e);
+      return false;
+    }
+  })();
+  return _homeDepthUpgradePromise;
+}
+
+/** Depth is never on the critical path — it waits for a quiet main thread. */
+function scheduleHomeDepthUpgrade() {
+  if (_homeDepthUpgradeScheduled || _homeBundleTier !== 'summary') return;
+  _homeDepthUpgradeScheduled = true;
+  const run = function () {
+    void ensureHomeFullBundleDepth();
+  };
+  if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(run, { timeout: 2500 });
+  } else {
+    setTimeout(run, 1200);
+  }
+}
+
 /** Defer sub-region list expansion until the main thread is idle (keeps boot snappy). */
 function scheduleHomeListEnrichIdle() {
   const run = function () {
@@ -14295,6 +14422,7 @@ async function loadComparePage() {
     _homeDataCache = { list: list, caches: caches };
     bumpHomeDataVersion();
     scheduleHomeListEnrichIdle();
+    scheduleHomeDepthUpgrade();
     if (statusEl) {
       homeClearShimmerText(statusEl);
       statusEl.textContent = '';
@@ -14363,6 +14491,7 @@ async function loadAndRenderAppHome() {
     void renderAppHomeTbody();
     scheduleHomeCarouselRender();
     scheduleHomeListEnrichIdle();
+    scheduleHomeDepthUpgrade();
     await ppxYieldToMain();
 
     try {

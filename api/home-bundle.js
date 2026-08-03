@@ -2,6 +2,7 @@ import { kvReady } from './_lib/kv-rest.js';
 import { kvGetBundle, kvSetBundle } from './_lib/bundle-kv.js';
 import { fetchDashboardBundlePayload } from './_lib/bundle-fetch.js';
 import { bundleSheetQuality, isBundleServeable, isRegistrySheetCsv, isUsableSheetCsv } from './_lib/bundle-quality.js';
+import { summarizeBundle } from './_lib/bundle-summary.js';
 
 /**
  * Aggregated home data bundle: one edge function that fans out to all
@@ -51,8 +52,33 @@ function corsHeaders() {
   };
 }
 
-/** 3h edge freshness so intraday sheet edits propagate same-day; long SWR keeps every region serving instantly while it revalidates in the background. */
-const SUCCESS_CACHE = 'public, s-maxage=10800, stale-while-revalidate=604800';
+/**
+ * 3h edge freshness so intraday sheet edits propagate same-day; long SWR keeps
+ * every region serving instantly while it revalidates in the background.
+ *
+ * `max-age` is for the browser, and it has to be stated: Vercel consumes
+ * `s-maxage` for its own CDN and forwards a bare `public`, under which Chrome
+ * re-downloaded the whole bundle on every single navigation. Ten minutes is
+ * well inside the 3h refresh cycle, so nobody sees older prices than before.
+ */
+const SUCCESS_CACHE = 'public, max-age=600, s-maxage=10800, stale-while-revalidate=604800';
+
+/**
+ * `?tier=summary` trades history depth for a payload the dashboard can paint
+ * from immediately (~50 KB on the wire against ~500 KB). Full is the default:
+ * every other consumer — market page builds, MCP, the API — reads whole series.
+ */
+function wantsSummaryTier(req) {
+  try {
+    return new URL(req.url).searchParams.get('tier') === 'summary';
+  } catch (_) {
+    return false;
+  }
+}
+
+function bundleForTier(bundle, summary) {
+  return summary ? summarizeBundle(bundle) : bundle;
+}
 
 function jsonBundleResponse(bundle, extraHeaders) {
   return new Response(JSON.stringify(bundle), {
@@ -94,9 +120,11 @@ function serveKvBundle(req, bundle, proxyTag) {
     });
   }
   const q = bundleSheetQuality(bundle, SHEETS);
-  return jsonBundleResponse(bundle, {
+  const summary = wantsSummaryTier(req);
+  return jsonBundleResponse(bundleForTier(bundle, summary), {
     'X-PetrolPrice-Proxy': proxyTag,
     'X-PetrolPrice-Bundle-Filled': `${q.filled}/${q.total}`,
+    'X-PetrolPrice-Tier': summary ? 'summary' : 'full',
   });
 }
 
@@ -213,7 +241,9 @@ export default async function handler(req, ctx) {
   }
 
   const q = bundleSheetQuality(bundle, SHEETS);
-  return jsonBundleResponse(bundle, {
+  const summary = wantsSummaryTier(req);
+  return jsonBundleResponse(bundleForTier(bundle, summary), {
     'X-PetrolPrice-Bundle-Filled': `${q.filled}/${q.total}`,
+    'X-PetrolPrice-Tier': summary ? 'summary' : 'full',
   });
 }
