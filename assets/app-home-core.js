@@ -11075,9 +11075,53 @@ function wireAppHomeScrollTopBtn() {
      used to appear only while scrolling *up*, and to duck out for the last
      160px so it would not cover the footer links — between them it kept
      disappearing at the moment someone deep in the table reached for it.
-     Measured at full scroll on a phone-width viewport, the button clears all
-     five footer links, so the duck was costing more than it bought. */
+
+     Instead of hiding, the button now docks: as the footer rises into view it
+     is lifted so it comes to rest just above the footer's top edge, still
+     reachable, never over the links. FOOTER_GAP is the breathing room left
+     between the two. */
+  const FOOTER_GAP = 12;
   let shown = false;
+  let lift = 0;
+
+  function setLift(px) {
+    const next = Math.max(0, Math.round(px));
+    if (next === lift) return;
+    lift = next;
+    btn.style.setProperty('--ppx-scroll-top-lift', next + 'px');
+  }
+
+  function syncLift() {
+    const footer = document.querySelector('.app-home .site-footer--home');
+    if (!footer) return;
+    const foot = footer.getBoundingClientRect();
+    /* No footer laid out on this view (hidden, or not rendered yet): nothing
+       to dodge, and a zero rect would read as a footer at the top. */
+    if (!foot.height) {
+      setLift(0);
+      return;
+    }
+    const footTop = foot.top;
+
+    /* Read the resting position off `bottom` rather than the client rect: the
+       rect carries the reveal transform, which would skew the first frames.
+       The used value already includes the lift, so take it back out. */
+    const height = btn.offsetHeight || 42;
+    const gap = parseFloat(getComputedStyle(btn).bottom);
+    if (!isFinite(gap)) return;
+    const restY = window.innerHeight - (gap - lift);
+
+    const overlap = restY + FOOTER_GAP - footTop;
+    /* A footer taller than the viewport would otherwise push the button off
+       the top of the screen; hide rather than lift it out of reach. */
+    const maxLift = Math.max(0, window.innerHeight - height - 72);
+    if (overlap > maxLift) {
+      shown = false;
+      setLift(0);
+      return;
+    }
+    setLift(overlap);
+  }
 
   function sync() {
     const scroller = resolveScroller();
@@ -11085,13 +11129,29 @@ function wireAppHomeScrollTopBtn() {
 
     shown = y > 120;
 
+    /* Unhide before measuring — a hidden button has no box. syncLift() can
+       still veto `shown`, hence the second assignment below. */
+    btn.hidden = !shown;
+    if (shown) syncLift();
+    else setLift(0);
+
     btn.classList.toggle('is-visible', shown);
     btn.hidden = !shown;
   }
 
-  if (dash) dash.addEventListener('scroll', sync, { passive: true });
-  window.addEventListener('scroll', sync, { passive: true });
-  window.addEventListener('resize', sync, { passive: true });
+  /* sync() reads layout, so coalesce the scroll stream into one frame. */
+  let frame = 0;
+  function requestSync() {
+    if (frame) return;
+    frame = requestAnimationFrame(function () {
+      frame = 0;
+      sync();
+    });
+  }
+
+  if (dash) dash.addEventListener('scroll', requestSync, { passive: true });
+  window.addEventListener('scroll', requestSync, { passive: true });
+  window.addEventListener('resize', requestSync, { passive: true });
   sync();
 
   btn.addEventListener('click', function (ev) {

@@ -1250,8 +1250,13 @@
     .app-home-scroll-top{
       position: fixed;
       right: max(12px, env(safe-area-inset-right, 0px));
-      /* Sit higher than OS chrome for thumb reach. */
-      bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 36px);
+      /* Sit higher than OS chrome for thumb reach. `--ppx-scroll-top-lift` is
+         set from JS so the button parks above the footer instead of sitting on
+         top of the footer links (see wireAppHomeScrollTopBtn). */
+      bottom: calc(
+        max(12px, env(safe-area-inset-bottom, 0px)) + 36px +
+          var(--ppx-scroll-top-lift, 0px)
+      );
       z-index: 80;
       width: 42px;
       height: 42px;
@@ -1308,7 +1313,10 @@
       .app-home-scroll-top{
         /* Mobile: pull it inward from the corner. */
         right: max(20px, env(safe-area-inset-right, 0px));
-        bottom: calc(max(20px, env(safe-area-inset-bottom, 0px)) + 52px);
+        bottom: calc(
+          max(20px, env(safe-area-inset-bottom, 0px)) + 52px +
+            var(--ppx-scroll-top-lift, 0px)
+        );
       }
     }
     @media (min-width: 900px) {
@@ -1317,7 +1325,7 @@
         width: 52px;
         height: 52px;
         right: max(var(--ppx-dsh-page-inset), env(safe-area-inset-right, 0px));
-        bottom: 56px;
+        bottom: calc(56px + var(--ppx-scroll-top-lift, 0px));
         box-shadow: 0 14px 34px rgba(0, 0, 0, 0.14);
       }
       .app-home-scroll-top svg{
