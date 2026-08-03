@@ -228,10 +228,15 @@ html[data-theme='dark'] .ai-main {
   color: var(--text);
 }
 
-.ai-mark img {
+/* The mark is a mask, not an image, so it inherits the row's colour. See
+   providerMark() in scripts/build-ai-prices.mjs for why. */
+.ai-mark-glyph {
+  display: block;
   width: 16px;
   height: 16px;
-  display: block;
+  background-color: currentColor;
+  -webkit-mask: var(--ai-mark-src) center / 16px 16px no-repeat;
+  mask: var(--ai-mark-src) center / 16px 16px no-repeat;
 }
 
 /* No licensed mark for this provider — a letter, never a redrawn trademark. */

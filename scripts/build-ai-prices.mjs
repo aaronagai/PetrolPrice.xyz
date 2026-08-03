@@ -42,7 +42,7 @@ const REGISTRY = join(ROOT, 'data', 'ai-models-registry.json');
 const SNAPSHOT = join(ROOT, 'data', 'ai-prices-snapshot.json');
 const HISTORY = join(ROOT, 'data', 'ai-prices-history.csv');
 const OUT_DIR = join(ROOT, 'ai-prices');
-const CSS_V = 'ai-1';
+const CSS_V = 'ai-2';
 
 const argv = process.argv.slice(2);
 const DRY = argv.includes('--dry-run');
@@ -97,10 +97,14 @@ const LOGO_DIR = join(ROOT, 'assets', 'vendor', 'ai-logos');
 function providerMark(row) {
   const slug = row.provider;
   if (existsSync(join(LOGO_DIR, `${slug}.svg`))) {
+    /* Masked, not <img>: the marks are painted in `currentColor`, and an SVG
+       loaded through <img> is its own document — currentColor there resolves to
+       black and the chip renders black-on-black in dark mode. As a mask the
+       glyph takes the row's text colour and follows the theme. */
     return (
       `<span class="ai-mark" aria-hidden="true">` +
-      `<img src="/assets/vendor/ai-logos/${slug}.svg" alt="" width="16" height="16" ` +
-      `decoding="async" loading="lazy" /></span>`
+      `<span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/${slug}.svg')"></span>` +
+      `</span>`
     );
   }
   return `<span class="ai-mark ai-mark--monogram" aria-hidden="true">${esc(row.providerName.charAt(0))}</span>`;
