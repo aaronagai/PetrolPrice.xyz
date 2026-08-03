@@ -111,26 +111,15 @@ function providerMark(row) {
 }
 
 
-/**
- * "Qwen" over "Qwen3.7 Flash" reads as a stutter — the provider is already the
- * line above, exactly as the market name is above the region on the dashboard.
- * Drop a leading brand word from the model label when it repeats.
- */
-function modelLabel(row) {
-  const brand = row.providerName.split(/\s+/)[0];
-  const stripped = row.model.replace(new RegExp(`^${brand}\\s+`, 'i'), '');
-  return stripped || row.model;
-}
-
 function renderRow(row, rank, history, gradeLabels) {
   const grade = gradeLabels[row.grade] || row.grade;
-  return `<tr class="app-home-row ai-row" data-grade="${esc(row.grade)}" data-price="${row.blended}" data-model="${esc((row.providerName + ' ' + row.model).toLowerCase())}" data-input="${row.input}" data-cache="${Number.isFinite(row.cacheRead) ? row.cacheRead : ''}" data-output="${row.output}">
+  return `<tr class="app-home-row ai-row" data-grade="${esc(row.grade)}" data-price="${row.blended}" data-model="${esc(row.model.toLowerCase())}" data-input="${row.input}" data-cache="${Number.isFinite(row.cacheRead) ? row.cacheRead : ''}" data-output="${row.output}">
   <td class="app-home-td app-home-td--rank">${rank}</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell">${providerMark(row)}
       <div class="app-home-region-label">
-        <span class="app-home-region-country">${esc(row.providerName)}</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">${esc(modelLabel(row))} · ${esc(grade)}</span></span>
+        <span class="app-home-region-country">${esc(row.model)}</span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">${esc(row.providerName)} · ${esc(grade)}</span></span>
       </div>
     </div>
   </td>
