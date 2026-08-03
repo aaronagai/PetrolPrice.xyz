@@ -2,111 +2,117 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="application-name" content="PetrolPrice" />
   <meta name="theme-color" content="#f1f1f0" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
   <script>
-    /* Non-prod icons: monochrome mark on localhost and staging so tabs
-       and Add-to-Home-Screen are never mistaken for live production. */
+    /* Apply stored appearance before CSS paints (avoids light→dark flash). */
     (function () {
       try {
-        var h = window.location.hostname;
-        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
-        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
-        var icon = document.querySelector('link[rel="icon"]');
-        if (icon) icon.href = '/assets/favicon-mono-64.png';
-        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
-          el.href = '/assets/apple-touch-icon-mono.png';
-        });
-        var manifest = document.querySelector('link[rel="manifest"]');
-        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+        var KEY = 'ppx:theme';
+        var LEGACY = ['ppx_theme', 'app_theme', 'theme'];
+        function norm(raw) {
+          if (!raw) return null;
+          var v = String(raw).trim().toLowerCase();
+          if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+          if (v === 'light' || v === 'dark' || v === 'system') return v;
+          return null;
+        }
+        var pref = norm(localStorage.getItem(KEY));
+        if (!pref) {
+          for (var i = 0; i < LEGACY.length; i++) {
+            pref = norm(localStorage.getItem(LEGACY[i]));
+            if (pref) break;
+          }
+        }
+        if (!pref) pref = 'system';
+        var resolved = pref;
+        if (pref === 'system') {
+          resolved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+            ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', resolved);
+        document.documentElement.style.colorScheme = resolved;
       } catch (_) {}
     })();
   </script>
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
   <title>The price of intelligence — AI token prices | PetrolPrice.xyz</title>
   <meta name="description" content="What a million AI tokens costs today, by provider and grade — blended 3:1 input to output, list price. Tracked daily, the way we track petrol." />
-  <link rel="canonical" href="https://petrolprice.xyz/ai-prices/" />
+  <link rel="canonical" href="https://app.petrolprice.xyz/intelligence" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://petrolprice.xyz/ai-prices/" />
+  <meta property="og:url" content="https://app.petrolprice.xyz/intelligence" />
   <meta property="og:title" content="The price of intelligence — AI token prices | PetrolPrice.xyz" />
   <meta property="og:description" content="What a million AI tokens costs today, by provider and grade — blended 3:1 input to output, list price. Tracked daily, the way we track petrol." />
   <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="The price of intelligence — AI token prices | PetrolPrice.xyz" />
-  <meta name="twitter:description" content="What a million AI tokens costs today, by provider and grade — blended 3:1 input to output, list price. Tracked daily, the way we track petrol." />
-  <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
-    media="print"
-    onload="this.media='all'"
-  />
-  <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
-  </noscript>
-  <link rel="stylesheet" href="/assets/shared.css?v=269" />
-  <link rel="stylesheet" href="/assets/market.css?v=3" />
-
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" /></noscript>
+  <link rel="stylesheet" href="/assets/shared.min.css?v=268" />
+  <link rel="stylesheet" href="/assets/app.min.css?v=summary-tier-2" />
+  <link rel="stylesheet" href="/assets/intelligence.css?v=intel-1" />
   <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
-    window.addEventListener('load', function () {
-      ['/_vercel/insights/script.js', '/_vercel/speed-insights/script.js', '/assets/posthog.min.js?v=2']
-        .forEach(function (src) {
-          var s = document.createElement('script'); s.src = src; s.defer = true;
-          document.head.appendChild(s);
-        });
-    }, { once: true });
-    /* Same host mapping as assets/landing.js: point "Open app" at the app host
-       that matches the one being read, so staging stays on staging instead of
-       sending readers to production. Unknown hosts (Vercel preview URLs) have
-       no app.<host> counterpart and keep the hardcoded production href. */
-    document.addEventListener('DOMContentLoaded', function () {
+    /* Non-prod icons: monochrome mark on localhost and staging, same as the app. */
+    (function () {
       try {
-        var h = location.hostname;
-        var port = location.port ? ':' + location.port : '';
-        var base = null;
-        if (h.indexOf('app.') === 0) base = '';
-        else if (h === 'localhost' || h === '127.0.0.1') base = location.protocol + '//app.localhost' + port;
-        else if (/(^|\.)petrolprice\.xyz$/.test(h)) base = location.protocol + '//app.' + h.replace(/^www\./, '') + port;
-        if (base === null) return;
-        document.querySelectorAll('[data-app-path]').forEach(function (el) {
-          el.href = base + (el.getAttribute('data-app-path') || '/');
-        });
+        var h = window.location.hostname;
+        var staging = h.indexOf('staging.') !== -1;
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
       } catch (_) {}
-    });
+    })();
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
-  <link rel="stylesheet" href="/assets/ai-prices.css?v=ai-2" />
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/assets/posthog.min.js?v=2"></script>
 </head>
-<body>
-  <header>
-    <div class="logo-block">
-      <div class="logo-block-lockup-row">
-        <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
-          <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+<body class="ppx-shell ppx-shell--home">
+  <div class="app-home app-home--page" id="app-home" aria-hidden="false">
+    <header class="app-home-top" aria-label="Intelligence prices">
+      <div class="app-home-top-brand-row">
+        <a href="/" class="app-home-brand site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
+          <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" fetchpriority="high" />
           <span>petrolprice.xyz</span>
         </a>
-        <span class="header-context-sep" aria-hidden="true">|</span>
-        <span class="header-context-label" aria-current="page">Intelligence</span>
+        <div class="app-topbar-actions">
+          <a href="/me" id="app-topbar-account" class="app-topbar-icon-btn" aria-label="Account">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M8.25 9C8.25 6.92893 9.92893 5.25 12 5.25C14.0711 5.25 15.75 6.92893 15.75 9C15.75 11.0711 14.0711 12.75 12 12.75C9.92893 12.75 8.25 11.0711 8.25 9ZM12 6.75C10.7574 6.75 9.75 7.75736 9.75 9C9.75 10.2426 10.7574 11.25 12 11.25C13.2426 11.25 14.25 10.2426 14.25 9C14.25 7.75736 13.2426 6.75 12 6.75Z" fill="currentColor"/>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M1.25 12C1.25 6.06294 6.06294 1.25 12 1.25C17.9371 1.25 22.75 6.06294 22.75 12C22.75 17.9371 17.9371 22.75 12 22.75C6.06294 22.75 1.25 17.9371 1.25 12ZM12 2.75C6.89137 2.75 2.75 6.89137 2.75 12C2.75 14.5456 3.77827 16.851 5.4421 18.5235C5.6225 17.5504 5.97694 16.6329 6.68837 15.8951C7.75252 14.7915 9.45416 14.25 12 14.25C14.5457 14.25 16.2474 14.7915 17.3115 15.8951C18.023 16.6329 18.3774 17.5505 18.5578 18.5236C20.2217 16.8511 21.25 14.5456 21.25 12C21.25 6.89137 17.1086 2.75 12 2.75ZM17.1937 19.6554C17.0918 18.4435 16.8286 17.5553 16.2318 16.9363C15.5823 16.2628 14.3789 15.75 12 15.75C9.62099 15.75 8.41761 16.2628 7.76815 16.9363C7.17127 17.5553 6.90811 18.4434 6.80622 19.6553C8.28684 20.6618 10.0747 21.25 12 21.25C13.9252 21.25 15.7131 20.6618 17.1937 19.6554Z" fill="currentColor"/>
+          </svg>
+          </a>
+          <div class="app-nav-menu-anchor">
+            <button type="button" id="app-nav-menu-trigger" class="app-topbar-icon-btn app-nav-menu-trigger"
+              aria-label="Open menu" aria-expanded="false" aria-controls="app-nav-overlay" aria-haspopup="menu">
+              <span class="t-icon-swap" data-state="a" aria-hidden="true">
+              <svg class="t-icon" data-icon="a" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="3" y1="5.5" x2="17" y2="5.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                <line x1="3" y1="10" x2="17" y2="10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                <line x1="3" y1="14.5" x2="17" y2="14.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              </svg>
+              <svg class="t-icon" data-icon="b" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="5" y1="5" x2="15" y2="15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                <line x1="15" y1="5" x2="5" y2="15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              </svg>
+            </span>
+            </button>
+          </div>
+        </div>
       </div>
-      <a class="mk-header-cta" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span aria-hidden="true"> →</span></a>
-    </div>
-  </header>
-  <main class="ai-main">
-    <h1 class="ai-title">The price of intelligence</h1>
-    <p class="ai-lede">USD per million tokens, blended 3:1 input to output, list price.
-      The same table we use for petrol, with model grades where the fuel grades go.</p>
+    </header>
+    <div class="app-home-scroll">
+      <div class="intel-head">
+        <h1 class="intel-title">The price of intelligence</h1>
+        <p class="intel-lede">USD per million tokens, blended 3:1 input to output, list price.</p>
+      </div>
 
-    <div class="ai-table-card">
-      <nav class="app-home-fuel-tabs ai-tabs" aria-label="Model grade">
+      <nav class="app-home-fuel-tabs intel-tabs" aria-label="Model grade">
         <div class="app-home-fuel-tabs-scroll" role="presentation">
                 <button type="button" role="tab" class="app-home-fuel-tab app-home-fuel-tab--active" data-grade="all" aria-selected="true">All</button>
                 <button type="button" role="tab" class="app-home-fuel-tab" data-grade="entry" aria-selected="false">Entry</button>
@@ -116,7 +122,7 @@
       </nav>
 
       <div class="app-home-table-outer">
-        <table class="app-home-table ai-table" aria-label="AI token prices">
+        <table class="app-home-table intel-table" aria-label="AI token prices">
           <thead>
             <tr>
               <th class="app-home-th app-home-th--rank" scope="col">#</th>
@@ -494,55 +500,74 @@
         </table>
       </div>
 
-      <p class="ai-foot">
+      <p class="intel-foot">
         ≈ 3¢ to read a 300-page book at DeepSeek V3.2 rates,
         4¢ to write one.
       </p>
-    </div>
 
-    <p class="ai-meta">
-      28 models · updated 2026-08-03 ·
-      basket: 3:1 input:output, list price, no caching or batch discounts ·
-      <a href="/methodology/">Methodology</a>
-    </p>
-    <p class="ai-meta ai-meta--caveat">
-      A token is not a litre. Models burn different numbers of tokens for the same job — a reasoning
-      model bills for thinking you never see — so a cheaper price per token does not always mean a
-      cheaper answer. We publish the metered price, not a score.
-    </p>
-  </main>
-  <footer class="site-footer">
-    <div class="footer-row footer-row-top">
-      <div class="footer-brand site-wordmark">petrolprice.xyz</div>
-      <nav class="footer-nav-primary" aria-label="Footer">
-        <a href="/fuel-prices/">Fuel prices</a>
-        <a href="/ai-prices/">AI prices</a>
-        <a href="/about/">About</a>
-        <a href="/faq/">FAQ</a>
-        <a href="/api">API</a>
-      </nav>
-    </div>
-    <div class="footer-divider" aria-hidden="true"></div>
-    <div class="footer-row footer-row-bottom">
-      <div class="footer-legal">
-        <span class="footer-copyright">© 2026 petrolprice.xyz. <br class="footer-copyright-break" aria-hidden="true">All rights reserved.</span>
-        <span class="footer-legal-sep" aria-hidden="true">·</span>
-        <a href="/privacy/">Privacy Policy</a>
-        <span class="footer-legal-sep" aria-hidden="true">·</span>
-        <a href="/terms/">Terms of Service</a>
+      <p class="intel-meta">
+        28 models · updated 2026-08-03 ·
+        basket: 3:1 input:output, list price, no caching or batch discounts ·
+        <a href="/methodology/">Methodology</a>
+      </p>
+      <p class="intel-meta intel-meta--caveat">
+        A token is not a litre. Models burn different numbers of tokens for the same job — a reasoning
+        model bills for thinking you never see — so a cheaper price per token does not always mean a
+        cheaper answer. We publish the metered price, not a score.
+      </p>
+    <footer class="site-footer site-footer--home" aria-label="Site footer">
+      <div class="footer-row footer-row-top">
+        <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+        <nav class="footer-nav-primary" aria-label="Footer">
+          <a href="/about/">About</a>
+          <a href="/careers/">Careers</a>
+          <a href="/investors/">Investors</a>
+          <a href="/faq/">FAQ</a>
+          <a href="/methodology/">Methodology</a>
+          <a href="/api">API</a>
+        </nav>
       </div>
-      <div class="footer-contact">
-        <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
+      <div class="footer-divider" aria-hidden="true"></div>
+      <div class="footer-row footer-row-bottom">
+        <div class="footer-legal">
+          <span class="footer-copyright">© 2026 petrolprice.xyz. All rights reserved.</span>
+        </div>
+      </div>
+    </footer>
+    </div>
+  </div>
+  <div id="app-nav-overlay" class="app-nav-overlay" hidden aria-hidden="true">
+    <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
+    <div class="app-nav-overlay-panel" role="presentation">
+      <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
+        <a id="app-nav-dashboard-link" class="app-nav-menu-item" role="menuitem" href="/">
+          <span>Dashboard</span>
+          <span class="app-nav-menu-item-sub">Overview &amp; trends</span>
+        </a>
+        <a id="app-nav-compare-link" class="app-nav-menu-item" role="menuitem" href="/compare">
+          <span>Compare Markets</span>
+          <span class="app-nav-menu-item-sub">Find the cheapest fuel</span>
+        </a>
+        <a class="app-nav-menu-item" role="menuitem" href="/intelligence" data-current="1" aria-disabled="true">
+          <span>Intelligence</span>
+          <span class="app-nav-menu-item-sub">What a million tokens costs</span>
+        </a>
+        <a class="app-nav-menu-item" role="menuitem" href="/methodology/">
+          <span>Methodology</span>
+          <span class="app-nav-menu-item-sub">How we source and check</span>
+        </a>
+        <a class="app-nav-menu-item" role="menuitem" href="/api">
+          <span>API</span>
+          <span class="app-nav-menu-item-sub">Prices as JSON</span>
+        </a>
       </div>
     </div>
-  </footer>
-</body>
-</html>
-
+  </div>
+  <script defer src="/assets/app-nav-menu.min.js?v=navcurrent-0723"></script>
   <script>
     /* Grade tabs filter in place — no fetch, the rows are already here. */
     (function () {
-      var tabs = document.querySelectorAll('.ai-tabs .app-home-fuel-tab');
+      var tabs = document.querySelectorAll('.intel-tabs .app-home-fuel-tab');
       var rows = document.querySelectorAll('#ai-tbody .ai-row');
       tabs.forEach(function (tab) {
         tab.addEventListener('click', function () {

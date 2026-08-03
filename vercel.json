@@ -256,6 +256,28 @@
       "source": "/ev/:slug",
       "destination": "/electricity/:slug",
       "permanent": true
+    },
+    {
+      "source": "/intelligence",
+      "destination": "https://app.petrolprice.xyz/intelligence",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/intelligence",
+      "destination": "https://app.petrolprice.xyz/intelligence",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "www.petrolprice.xyz"
+        }
+      ]
     }
   ],
   "rewrites": [

@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 /**
- * Builds /ai-prices — the price of intelligence, in the shape of the dashboard
- * table: grade tabs where the fuel tabs go, cheapest first, one comparable unit,
- * a change column that reads down-is-good.
+ * Builds app.petrolprice.xyz/intelligence — the price of intelligence, wearing
+ * the dashboard: the app's own stylesheets and chrome, grade tabs where the fuel
+ * tabs go, cheapest first, one comparable unit, a change column that reads
+ * down-is-good.
  *
- *   node scripts/build-ai-prices.mjs              # fetch, record, render
- *   node scripts/build-ai-prices.mjs --dry-run    # report only, write nothing
- *   node scripts/build-ai-prices.mjs --no-record  # render without touching history
+ *   node scripts/build-intelligence.mjs              # fetch, record, render
+ *   node scripts/build-intelligence.mjs --dry-run    # report only, write nothing
+ *   node scripts/build-intelligence.mjs --no-record  # render without touching history
  *
  * Two things this writes, and only one of them is the page:
  *
- *   ai-prices/index.html          rebuilt every deploy, disposable
+ *   intelligence/index.html       rebuilt every deploy, disposable
  *   data/ai-prices-history.csv    append-only, one row per model per day
  *
  * The CSV is the asset. Nobody archives token prices — vendors reprice and
@@ -34,15 +35,15 @@ import {
   HISTORY_HEADER,
   BASKET,
 } from './lib/ai-prices.mjs';
-import { head, siteHeader, siteFooter, esc } from './lib/market-page.mjs';
+import { esc } from './lib/market-page.mjs';
+import { pageHead, appHeader, appFooterAndMenu } from './lib/intelligence-page.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FEED_URL = 'https://openrouter.ai/api/v1/models';
 const REGISTRY = join(ROOT, 'data', 'ai-models-registry.json');
 const SNAPSHOT = join(ROOT, 'data', 'ai-prices-snapshot.json');
 const HISTORY = join(ROOT, 'data', 'ai-prices-history.csv');
-const OUT_DIR = join(ROOT, 'ai-prices');
-const CSS_V = 'ai-2';
+const OUT_DIR = join(ROOT, 'intelligence');
 
 const argv = process.argv.slice(2);
 const DRY = argv.includes('--dry-run');
@@ -65,7 +66,7 @@ async function loadFeed() {
     return { feed: json, live: true };
   } catch (err) {
     if (!existsSync(SNAPSHOT)) throw new Error(`feed unavailable and no snapshot: ${err.message}`);
-    process.stderr.write(`build-ai-prices: feed failed (${err.message}), using snapshot\n`);
+    process.stderr.write(`build-intelligence: feed failed (${err.message}), using snapshot\n`);
     return { feed: JSON.parse(readFileSync(SNAPSHOT, 'utf8')), live: false };
   }
 }
@@ -165,29 +166,25 @@ function renderPage({ registry, rows, history, live, date }) {
     )
     .join('\n                ');
 
-  const pageHead = head({
+  return `${pageHead({
     title: 'The price of intelligence — AI token prices | PetrolPrice.xyz',
     description:
       'What a million AI tokens costs today, by provider and grade — blended 3:1 input to output, list price. Tracked daily, the way we track petrol.',
-    canonical: 'https://petrolprice.xyz/ai-prices/',
-  }).replace('</head>', `  <link rel="stylesheet" href="/assets/ai-prices.css?v=${CSS_V}" />\n</head>`);
+  })}
+${appHeader()}
+      <div class="intel-head">
+        <h1 class="intel-title">The price of intelligence</h1>
+        <p class="intel-lede">USD per million tokens, blended ${BASKET.input}:${BASKET.output} input to output, list price.</p>
+      </div>
 
-  return `${pageHead}
-${siteHeader('Intelligence')}
-  <main class="ai-main">
-    <h1 class="ai-title">The price of intelligence</h1>
-    <p class="ai-lede">USD per million tokens, blended ${BASKET.input}:${BASKET.output} input to output, list price.
-      The same table we use for petrol, with model grades where the fuel grades go.</p>
-
-    <div class="ai-table-card">
-      <nav class="app-home-fuel-tabs ai-tabs" aria-label="Model grade">
+      <nav class="app-home-fuel-tabs intel-tabs" aria-label="Model grade">
         <div class="app-home-fuel-tabs-scroll" role="presentation">
                 ${tabs}
         </div>
       </nav>
 
       <div class="app-home-table-outer">
-        <table class="app-home-table ai-table" aria-label="AI token prices">
+        <table class="app-home-table intel-table" aria-label="AI token prices">
           <thead>
             <tr>
               <th class="app-home-th app-home-th--rank" scope="col">#</th>
@@ -202,28 +199,26 @@ ${ranked.map((r, i) => renderRow(r, i + 1, history, gradeLabels)).join('\n')}
         </table>
       </div>
 
-      <p class="ai-foot">
+      <p class="intel-foot">
         ≈ ${formatBookCost(anchor.read)} to read a 300-page book at ${esc(regular.model)} rates,
         ${formatBookCost(anchor.write)} to write one.
       </p>
-    </div>
 
-    <p class="ai-meta">
-      ${ranked.length} models · ${live ? 'updated' : 'last verified'} ${esc(date)} ·
-      basket: ${BASKET.input}:${BASKET.output} input:output, list price, no caching or batch discounts ·
-      <a href="/methodology/">Methodology</a>
-    </p>
-    <p class="ai-meta ai-meta--caveat">
-      A token is not a litre. Models burn different numbers of tokens for the same job — a reasoning
-      model bills for thinking you never see — so a cheaper price per token does not always mean a
-      cheaper answer. We publish the metered price, not a score.
-    </p>
-  </main>
-${siteFooter()}
+      <p class="intel-meta">
+        ${ranked.length} models · ${live ? 'updated' : 'last verified'} ${esc(date)} ·
+        basket: ${BASKET.input}:${BASKET.output} input:output, list price, no caching or batch discounts ·
+        <a href="/methodology/">Methodology</a>
+      </p>
+      <p class="intel-meta intel-meta--caveat">
+        A token is not a litre. Models burn different numbers of tokens for the same job — a reasoning
+        model bills for thinking you never see — so a cheaper price per token does not always mean a
+        cheaper answer. We publish the metered price, not a score.
+      </p>
+${appFooterAndMenu()}
   <script>
     /* Grade tabs filter in place — no fetch, the rows are already here. */
     (function () {
-      var tabs = document.querySelectorAll('.ai-tabs .app-home-fuel-tab');
+      var tabs = document.querySelectorAll('.intel-tabs .app-home-fuel-tab');
       var rows = document.querySelectorAll('#ai-tbody .ai-row');
       tabs.forEach(function (tab) {
         tab.addEventListener('click', function () {
@@ -272,7 +267,7 @@ async function main() {
   }
 
   process.stdout.write(
-    `build-ai-prices: ${ranked.length} models ranked` +
+    `build-intelligence: ${ranked.length} models ranked` +
       (missing.length ? `, ${missing.length} missing from feed (${missing.map((m) => m.id).join(', ')})` : '') +
       `, history ${rec.already ? 'already has ' + date : '+' + rec.added + ' rows'}` +
       (live ? '' : ', SNAPSHOT FALLBACK') +
@@ -283,12 +278,12 @@ async function main() {
   /* A registry entry the feed cannot price is a tracked model that vanished.
      Worth failing a --dry-run check on, not worth failing a deploy over. */
   if (missing.length > rows.length / 3) {
-    process.stderr.write('build-ai-prices: more than a third of tracked models are unpriced\n');
+    process.stderr.write('build-intelligence: more than a third of tracked models are unpriced\n');
     process.exit(1);
   }
 }
 
 main().catch((err) => {
-  process.stderr.write(`build-ai-prices: ${err.message}\n`);
+  process.stderr.write(`build-intelligence: ${err.message}\n`);
   process.exit(1);
 });

@@ -111,7 +111,6 @@ function buildSitemap(published) {
     { loc: `${ORIGIN}/`, priority: null },
     { loc: `${ORIGIN}/fuel-prices`, priority: null },
     { loc: `${ORIGIN}/tools/fuel-surcharge`, priority: null },
-    { loc: `${ORIGIN}/ai-prices`, priority: null },
     { loc: `${ORIGIN}/about`, priority: null },
     { loc: `${ORIGIN}/faq`, priority: null },
     { loc: `${ORIGIN}/api`, priority: null },

@@ -35,9 +35,13 @@ them. Same move here:
 
 | Grade | Fuel analogue | Examples of the vendor's own tier |
 |---|---|---|
-| **Frontier** | Premium | Opus-class, GPT-*-pro, Gemini Pro |
-| **Standard** | Regular | Sonnet-class, mid GPT, Gemini Flash |
-| **Light** | Entry | Haiku-class, mini/nano, Flash-Lite |
+| **Advanced** | Premium | Opus-class, GPT-*-pro, Gemini Pro |
+| **Regular** | Regular | Sonnet-class, mid GPT, Gemini Flash |
+| **Entry** | Entry | Haiku-class, mini/nano, Flash-Lite |
+
+The tab strip reads **All · Entry · Regular · Advanced** — the fuel names wherever
+a fuel name fits, because the parallel is the point. "Moderate" was considered
+for the middle tier and dropped for exactly that reason.
 
 This is a **published mapping, not a capability judgement**. We take the vendor's own tiering — the
 same way we take a market's own "RON95" label — and we say so on `/methodology`. We do not benchmark,
@@ -132,17 +136,19 @@ today undoing does not get rebuilt here.
 
 ## UX & placement
 
-### 1. New hub — `/ai-prices`
-The main artifact and the ranked table. Reuses the market-hub conventions in
-`scripts/lib/market-page.mjs`; industrial tokens per `DESIGN.md`, orange only on selection, price
-deltas keep the driver's mapping (**down = green**, a price cut is good news).
+### 1. The page — `app.petrolprice.xyz/intelligence`
+The main artifact and the ranked table, and it *is* the dashboard: `app.min.css`, the app's top bar,
+nav overlay and footer, and the dashboard's own table markup (`.app-home-table`, `.app-home-row`,
+`.app-home-fuel-tab`). `assets/intelligence.css` holds only what the fuel table has no equivalent
+for — the provider mark in the market flag's slot, and the per-million-tokens unit. Price deltas
+keep the driver's mapping (**down = green**, a price cut is good news).
 
 ```
 ┌──────────────────────────────────────────────────┐
 │ The price of intelligence          3 Aug 2026    │
 │                                                  │
 │ $ per million tokens · 3:1 input:output          │
-│ [ All ] Frontier  Standard  Light                │  ← grade tabs = fuel tabs
+│ [ All ] Entry  Regular  Advanced                 │  ← grade tabs = fuel tabs
 ├──────────────────────────────────────────────────┤
 │ #  MODEL                     PRICE      1M %     │
 │ 1  Qwen3 Flash        $0.05/Mtok     ▼ 12.0%     │
@@ -160,13 +166,13 @@ deltas keep the driver's mapping (**down = green**, a price cut is good news).
 Structurally this *is* the dashboard table: rows, one comparable unit, grade tabs where fuel tabs
 go, the same change columns. The country axis simply collapses — AI has no geography.
 
-### 2. New public page — `/ai-prices/{provider}-{model}`
+### 2. New public page — `/intelligence/{provider}-{model}`
 One per tracked model, generated like `/fuel-prices/{market}`: price history chart, the secondary
 fields (input / output / cache / batch / context), source and `verified` date, share card via
 `scripts/lib/og-card.mjs`. This is the SEO surface — the recurring high-intent queries are
 model-specific ("claude sonnet api price"), not category-level.
 
-### 3. The cross-utility chart — `/ai-prices` footer block, later its own page
+### 3. The cross-utility chart — `/intelligence` footer block, later its own page
 The thing only this site can make. One chart, three lines, indexed to 100 at a common start date:
 **a litre of petrol, a kWh of electricity, a million tokens.** Two lines roughly flat, one falling
 off a cliff. That is the shareable artifact, and it is an argument for the brand as much as a chart.
@@ -174,15 +180,15 @@ off a cliff. That is the shareable artifact, and it is an argument for the brand
 Later, the purchasing-power view: the same million tokens as a share of median local wage, which
 reconnects the feature to the 196-market spine.
 
-### 4. Dashboard — a link, not a section (v1)
-`app.petrolprice.xyz` stays about fuel. The nav menu gains one **Intelligence** entry pointing at
-`/ai-prices`. No new card, no new tab, no data on the critical path. If the hub earns traffic, the
-integration argument can be had later with evidence.
+### 4. Dashboard — a nav entry, not a card (v1)
+The dashboard itself stays about fuel: no new card, no new tab, no data on its critical path. The
+app nav menu gains one **Intelligence** entry, next to Compare and Electricity, which is how anyone
+already in the app finds it.
 
 ## Phasing
 
 1. **v1 (ship first, ship small):** the fetcher, the registry (~10 providers × 3 grades ≈ 30
-   models), `/ai-prices` hub, and **the daily snapshot recording from day one**. No per-model pages.
+   models), the `/intelligence` page, and **the daily snapshot recording from day one**. No per-model pages.
 2. **v2:** `/ai-prices/{provider}-{model}` pages, share cards, sitemap entries, the human anchor
    line, region-free hub polish.
 3. **v3:** `/api/v1/intelligence`, an MCP tool, `openapi.json` entry, `llms.txt`. BD repitches the
@@ -212,7 +218,7 @@ integration argument can be had later with evidence.
 
 ## Decisions (locked 2026-08-03)
 
-1. **Grades are the vendor's own tiers, mapped, not benchmarked.** Frontier / Standard / Light.
+1. **Grades are the vendor's own tiers, mapped, not benchmarked.** Entry / Regular / Advanced.
 2. **Headline is USD per million tokens, 3:1 input:output, list price, no caching, no batch.**
    Every other rate is a secondary field.
 3. **Base layer is the OpenRouter public feed; headline models are verified first-party.** Verified
@@ -223,9 +229,37 @@ integration argument can be had later with evidence.
    `prices:all`.
 6. **Summary tier by default on the new bundle**, from the first commit.
 7. **Text-only in v1.** Image/audio/video pricing is a different basket, not another column.
-8. **The dashboard gets a link, not a section.** Fuel stays the product on `app.`.
+8. **It lives at `app.petrolprice.xyz/intelligence`, wearing the dashboard.** Not a
+   marketing page that resembles the app: it loads `app.min.css`, the app's top bar,
+   nav overlay and footer, and the dashboard's own table markup, so the two surfaces
+   cannot drift apart. `petrolprice.xyz/intelligence` redirects there, the way
+   `/home` does. Superseded the earlier call to put it on the marketing host.
 9. **Never publish a blended "price of AI."** Grades are never averaged together, for the same
    reason home and public charging are never averaged: the blend is true of nobody.
+
+## The reasoning-token hole (v1 ships with this open)
+
+Price per token is the metered unit, so it is the honest one to publish — but it is
+not a unit of *work*. Two models given the same job can burn wildly different token
+counts, and a reasoning model bills for thinking the user never sees. A model can
+therefore be cheaper per token and dearer per answer.
+
+Pricing per task would fix it and would drag us into benchmarking, which decision 1
+exists to avoid. So: disclose, do not re-unit. The page states it in plain words
+under the table, and the registry gains a `reasoning` flag so a row can carry the
+warning where it applies. A "per typical answer" secondary metric is a v3 question,
+not a v1 column.
+
+## Provider marks
+
+Logos come from `@lobehub/icons-static-svg` (MIT), synced by `scripts/copy-ai-logos.js`
+the way `copy-flag-icons.js` syncs flags. simple-icons was the first choice and lost:
+OpenAI and xAI have been withdrawn from that set and Cohere and Bedrock were never in
+it, which left four of ten providers on monogram fallbacks.
+
+They render as CSS masks rather than `<img>`, so a single-path mark painted in
+`currentColor` takes the row's colour instead of resolving to black against a black
+row — which is exactly how they first shipped, invisible.
 
 ## Feed snapshot (2026-08-03, illustrative)
 
@@ -237,9 +271,6 @@ is why the grade tabs are load-bearing and a category average would be meaningle
 
 ## Open questions
 
-- **Slug.** `/ai-prices/{provider}-{model}` parallels `/fuel-prices/{market}` and matches how people
-  search. `/intelligence` is the better brand word. Ship `/ai-prices` and alias `/intelligence`, or
-  commit to one?
 - **Is 3:1 the right basket?** It is defensible and fixed, but a heavy-output agent workload looks
   more like 1:1. Worth one round of sanity-checking against real usage before locking publicly —
   after publication the basket cannot move without breaking the series.

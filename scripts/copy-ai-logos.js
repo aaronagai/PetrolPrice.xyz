@@ -1,40 +1,47 @@
 /**
- * Sync provider logos from simple-icons into assets/vendor/ai-logos/ for static
- * hosting — the same pattern as copy-flag-icons.js, because on `/ai-prices` the
- * provider logo sits in the slot the market flag occupies on the dashboard.
+ * Sync provider marks into assets/vendor/ai-logos/ for static hosting — the same
+ * pattern as copy-flag-icons.js, because on `/ai-prices` the provider mark sits
+ * in the slot the market flag occupies on the dashboard.
  *
- * simple-icons ships CC0-licensed single-colour paths, which is exactly the
- * industrial look DESIGN.md asks for and means we redistribute nothing we are
- * not licensed to. Providers it does not carry (OpenAI and xAI were withdrawn
- * from the set; Amazon and Cohere were never in it) fall back to a monogram
- * chip in the page builder — never a hand-drawn approximation of a trademark.
+ * Source is @lobehub/icons-static-svg (MIT): a set built for exactly this — AI
+ * provider and model marks, monochrome variants, all ten of our providers in
+ * one place. simple-icons, the obvious first choice, is missing OpenAI and xAI
+ * (both withdrawn from that set) and never carried Cohere or Bedrock, which
+ * left four of the ten on monogram fallbacks.
  *
- * To add a real mark later: drop an official SVG at
- * assets/vendor/ai-logos/<slug>.svg and this script leaves it alone.
+ * The marks are consumed as CSS masks, not <img>, so only their alpha matters —
+ * they take the row's own colour and follow the theme. See providerMark() in
+ * scripts/build-ai-prices.mjs.
+ *
+ * To override any mark with an official file: this script writes only the slugs
+ * it knows, so an SVG dropped at assets/vendor/ai-logos/<slug>.svg under a slug
+ * not listed here is left alone.
  */
 const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
 const destRoot = path.join(root, 'assets', 'vendor', 'ai-logos');
+const srcRoot = path.join(root, 'node_modules', '@lobehub', 'icons-static-svg', 'icons');
 
-/** provider slug in data/ai-models-registry.json → simple-icons export name. */
+/** provider slug in data/ai-models-registry.json → icon file in the set. */
 const ICONS = {
-  anthropic: 'siAnthropic',
-  google: 'siGooglegemini',
-  deepseek: 'siDeepseek',
-  qwen: 'siQwen',
-  mistral: 'siMistralai',
-  moonshot: 'siMoonshotai',
-  meta: 'siMeta',
-  perplexity: 'siPerplexity',
+  anthropic: 'anthropic.svg',
+  openai: 'openai.svg',
+  /* Google's AI brand is Gemini; the plain Google mark is the search wordmark. */
+  google: 'gemini.svg',
+  deepseek: 'deepseek.svg',
+  qwen: 'qwen.svg',
+  mistral: 'mistral.svg',
+  moonshot: 'moonshot.svg',
+  xai: 'xai.svg',
+  /* Nova ships through Bedrock, which is the mark people recognise for it. */
+  amazon: 'bedrock.svg',
+  cohere: 'cohere.svg',
 };
 
-let icons;
-try {
-  icons = require('simple-icons');
-} catch (_) {
-  process.stderr.write('copy-ai-logos: skip (npm install simple-icons first)\n');
+if (!fs.existsSync(srcRoot)) {
+  process.stderr.write('copy-ai-logos: skip (npm install @lobehub/icons-static-svg first)\n');
   process.exit(0);
 }
 
@@ -42,26 +49,23 @@ fs.mkdirSync(destRoot, { recursive: true });
 
 const written = [];
 const missing = [];
-for (const [slug, exportName] of Object.entries(ICONS)) {
-  const icon = icons[exportName];
-  if (!icon || !icon.path) {
-    missing.push(slug);
+for (const [slug, file] of Object.entries(ICONS)) {
+  const src = path.join(srcRoot, file);
+  if (!fs.existsSync(src)) {
+    missing.push(`${slug} (${file})`);
     continue;
   }
-  const dest = path.join(destRoot, `${slug}.svg`);
-  /* currentColor, not the brand hex: the chip inherits row colour so the table
-     stays monochrome in both themes. The brand hex is kept in the registry for
-     surfaces that want it. */
-  const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" ' +
-    `aria-label="${icon.title}"><title>${icon.title}</title>` +
-    `<path fill="currentColor" d="${icon.path}"/></svg>\n`;
-  fs.writeFileSync(dest, svg);
+  /* Normalise the box: the set sizes marks in `em`, which a mask cannot use. */
+  const svg = fs
+    .readFileSync(src, 'utf8')
+    .replace(/\s(height|width)="1em"/g, '')
+    .replace('<svg ', '<svg width="24" height="24" ');
+  fs.writeFileSync(path.join(destRoot, `${slug}.svg`), svg);
   written.push(slug);
 }
 
 process.stdout.write(
   `copy-ai-logos: wrote ${written.length} marks to assets/vendor/ai-logos` +
-    (missing.length ? ` (no icon for: ${missing.join(', ')})` : '') +
+    (missing.length ? ` (missing: ${missing.join(', ')})` : '') +
     '\n',
 );
