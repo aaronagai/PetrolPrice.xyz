@@ -370,39 +370,39 @@ public rates commonly run two to four times the home rate. Both are shown separa
   <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
   <div class="app-nav-overlay-panel" role="presentation">
     <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
-      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/">
+      <a id="app-nav-dashboard-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/" data-app-path="/">
       <span>Dashboard</span>
       <span class="app-nav-menu-item-sub">Overview &amp; trends</span>
     </a>
-      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/compare">
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/compare" data-app-path="/compare">
       <span>Compare Markets</span>
       <span class="app-nav-menu-item-sub">Find the cheapest fuel</span>
     </a>
-      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/intelligence">
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/intelligence" data-app-path="/intelligence">
       <span>Intelligence</span>
       <span class="app-nav-menu-item-sub">What a million tokens costs</span>
     </a>
-      <a class="app-nav-menu-item" role="menuitem" href="/electricity" data-current="1" aria-disabled="true">
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/electricity" data-app-path="/electricity" data-current="1" aria-disabled="true">
       <span>Electricity</span>
       <span class="app-nav-menu-item-sub">Cost per kWh &amp; per 100 km</span>
     </a>
-      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/garage">
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/garage" data-app-path="/garage">
       <span>My Garage</span>
       <span class="app-nav-menu-item-sub">Know what every tank costs</span>
     </a>
-      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/fuel-log">
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/fuel-log" data-app-path="/fuel-log">
       <span>Fuel Log</span>
       <span class="app-nav-menu-item-sub">Track fuel &amp; spending</span>
     </a>
-      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/time-machine">
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/time-machine" data-app-path="/time-machine">
       <span>Time Machine</span>
       <span class="app-nav-menu-item-sub">Prices on any past date</span>
     </a>
-      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/settings">
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/settings" data-app-path="/settings">
       <span>Settings</span>
       <span class="app-nav-menu-item-sub">Currency, units &amp; display</span>
     </a>
-      <a class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/">
+      <a id="app-nav-home-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/">
       <span>About</span>
       <span class="app-nav-menu-item-sub">About us &amp; support</span>
     </a>
@@ -410,3 +410,22 @@ public rates commonly run two to four times the home rate. Both are shown separa
   </div>
 </div>
 <script defer src="/assets/app-nav-menu.min.js?v=navcurrent-0723"></script>
+<script>
+  /* Menu links follow the host you are reading. app-nav-menu.js already maps
+     Dashboard and About by id; these are the rest. Hrefs in the markup are the
+     production URLs so the menu still works with JS off, and an unknown host
+     (a Vercel preview) is left alone rather than guessed at. */
+  (function () {
+    try {
+      var h = location.hostname;
+      var port = location.port ? ':' + location.port : '';
+      var known = /(^|.)petrolprice.xyz$/.test(h) || h === 'localhost' || h === '127.0.0.1';
+      if (!known) return;
+      var onApp = h.indexOf('app.') === 0 || h === 'localhost' || h === '127.0.0.1';
+      var appBase = location.protocol + '//' + (onApp ? h : 'app.' + h.replace(/^www./, '')) + port;
+      document.querySelectorAll('[data-app-path]').forEach(function (el) {
+        el.setAttribute('href', appBase + el.getAttribute('data-app-path'));
+      });
+    } catch (_) {}
+  })();
+</script>

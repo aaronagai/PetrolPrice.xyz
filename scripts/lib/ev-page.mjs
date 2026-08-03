@@ -330,31 +330,61 @@ function header(contextLabel) {
    (Garage, Fuel Log, Time Machine, Settings) are plain links here, because this
    is a static page with no SPA to open — the app host rewrites those paths. */
 function navOverlay(current) {
-  const item = (href, label, sub, isCurrent) =>
-    `<a class="app-nav-menu-item" role="menuitem" href="${esc(href)}"${
-      isCurrent ? ' data-current="1" aria-disabled="true"' : ''
-    }>
+  /* `data-app-path` is what keeps a staging reader on staging: the href is the
+     production URL for the no-JS case, and the script below rewrites it to the
+     host actually being read. */
+  const item = (path, label, sub, isCurrent, opts) => {
+    const o = opts || {};
+    const attrs = [
+      o.id ? `id="${o.id}"` : '',
+      'class="app-nav-menu-item"',
+      'role="menuitem"',
+      o.site ? `href="https://petrolprice.xyz${path}"` : `href="https://app.petrolprice.xyz${path}"`,
+      o.site ? '' : `data-app-path="${path}"`,
+      isCurrent ? 'data-current="1" aria-disabled="true"' : '',
+    ].filter(Boolean).join(' ');
+    return `<a ${attrs}>
       <span>${esc(label)}</span>
       <span class="app-nav-menu-item-sub">${esc(sub)}</span>
     </a>`;
+  };
 
   return `<div id="app-nav-overlay" class="app-nav-overlay" hidden aria-hidden="true">
   <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
   <div class="app-nav-overlay-panel" role="presentation">
     <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
-      ${item('https://app.petrolprice.xyz/', 'Dashboard', 'Overview & trends', false)}
-      ${item('https://app.petrolprice.xyz/compare', 'Compare Markets', 'Find the cheapest fuel', false)}
-      ${item('https://app.petrolprice.xyz/intelligence', 'Intelligence', 'What a million tokens costs', current === 'intelligence')}
+      ${item('/', 'Dashboard', 'Overview & trends', false, { id: 'app-nav-dashboard-link' })}
+      ${item('/compare', 'Compare Markets', 'Find the cheapest fuel', false)}
+      ${item('/intelligence', 'Intelligence', 'What a million tokens costs', current === 'intelligence')}
       ${item('/electricity', 'Electricity', 'Cost per kWh & per 100 km', current === 'electricity')}
-      ${item('https://app.petrolprice.xyz/garage', 'My Garage', 'Know what every tank costs', false)}
-      ${item('https://app.petrolprice.xyz/fuel-log', 'Fuel Log', 'Track fuel & spending', false)}
-      ${item('https://app.petrolprice.xyz/time-machine', 'Time Machine', 'Prices on any past date', false)}
-      ${item('https://app.petrolprice.xyz/settings', 'Settings', 'Currency, units & display', false)}
-      ${item('https://petrolprice.xyz/', 'About', 'About us & support', false)}
+      ${item('/garage', 'My Garage', 'Know what every tank costs', false)}
+      ${item('/fuel-log', 'Fuel Log', 'Track fuel & spending', false)}
+      ${item('/time-machine', 'Time Machine', 'Prices on any past date', false)}
+      ${item('/settings', 'Settings', 'Currency, units & display', false)}
+      ${item('/', 'About', 'About us & support', false, { id: 'app-nav-home-link', site: true })}
     </div>
   </div>
 </div>
-<script defer src="/assets/app-nav-menu.min.js?v=navcurrent-0723"></script>`;
+<script defer src="/assets/app-nav-menu.min.js?v=navcurrent-0723"></script>
+<script>
+  /* Menu links follow the host you are reading. app-nav-menu.js already maps
+     Dashboard and About by id; these are the rest. Hrefs in the markup are the
+     production URLs so the menu still works with JS off, and an unknown host
+     (a Vercel preview) is left alone rather than guessed at. */
+  (function () {
+    try {
+      var h = location.hostname;
+      var port = location.port ? ':' + location.port : '';
+      var known = /(^|\.)petrolprice\.xyz$/.test(h) || h === 'localhost' || h === '127.0.0.1';
+      if (!known) return;
+      var onApp = h.indexOf('app.') === 0 || h === 'localhost' || h === '127.0.0.1';
+      var appBase = location.protocol + '//' + (onApp ? h : 'app.' + h.replace(/^www\./, '')) + port;
+      document.querySelectorAll('[data-app-path]').forEach(function (el) {
+        el.setAttribute('href', appBase + el.getAttribute('data-app-path'));
+      });
+    } catch (_) {}
+  })();
+</script>`;
 }
 
 function footer() {
