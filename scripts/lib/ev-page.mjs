@@ -353,10 +353,10 @@ function navOverlay(current) {
   <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
   <div class="app-nav-overlay-panel" role="presentation">
     <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
-      ${item('/', 'Dashboard', 'Overview & trends', false, { id: 'app-nav-dashboard-link' })}
-      ${item('/compare', 'Compare Markets', 'Find the cheapest fuel', false)}
-      ${item('/intelligence', 'Intelligence', 'What a million tokens costs', current === 'intelligence')}
+      ${item('/', 'Petrol & Diesel', 'Overview & trends', false, { id: 'app-nav-dashboard-link' })}
       ${item('/electricity', 'Electricity', 'Cost per kWh & per 100 km', current === 'electricity')}
+      ${item('/intelligence', 'Intelligence', 'What a million tokens costs', current === 'intelligence')}
+      ${item('/compare', 'Compare Markets', 'Find the cheapest fuel', false)}
       ${item('/garage', 'My Garage', 'Know what every tank costs', false)}
       ${item('/fuel-log', 'Fuel Log', 'Track fuel & spending', false)}
       ${item('/time-machine', 'Time Machine', 'Prices on any past date', false)}
