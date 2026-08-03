@@ -165,7 +165,7 @@ function changeClass(n) {
    Shared chrome
 --------------------------------------------------------------------------- */
 
-function head({
+export function head({
   title,
   description,
   canonical,
@@ -262,7 +262,7 @@ ${extraLd.map((o) => `  <script type="application/ld+json">\n${jsonLd(o)}\n  </s
 </head>`;
 }
 
-function siteHeader(contextLabel) {
+export function siteHeader(contextLabel) {
   return `<body>
   <header>
     <div class="logo-block">
@@ -279,12 +279,13 @@ function siteHeader(contextLabel) {
   </header>`;
 }
 
-function siteFooter() {
+export function siteFooter() {
   return `  <footer class="site-footer">
     <div class="footer-row footer-row-top">
       <div class="footer-brand site-wordmark">petrolprice.xyz</div>
       <nav class="footer-nav-primary" aria-label="Footer">
         <a href="/fuel-prices/">Fuel prices</a>
+        <a href="/ai-prices/">AI prices</a>
         <a href="/about/">About</a>
         <a href="/faq/">FAQ</a>
         <a href="/api">API</a>
