@@ -288,8 +288,8 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
    account button and menu trigger are wired by app-nav-menu.min.js, the same
    script /home and /compare use. */
 function header(contextLabel) {
-  return `<body>
-<div class="app-home app-home--page">
+  return `<body class="ppx-shell ppx-shell--home">
+<div class="app-home app-home--page" id="app-home">
 <header class="app-home-top" aria-label="${esc(contextLabel)}">
   <div class="app-home-top-brand-row">
     <a href="https://app.petrolprice.xyz/" class="app-home-brand site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz dashboard">
@@ -322,7 +322,8 @@ function header(contextLabel) {
       </div>
     </div>
   </div>
-</header>`;
+</header>
+<div class="app-home-scroll">`;
 }
 
 /* Same overlay the dashboard uses. The rows that open in-app panels there
@@ -343,6 +344,7 @@ function navOverlay(current) {
     <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
       ${item('https://app.petrolprice.xyz/', 'Dashboard', 'Overview & trends', false)}
       ${item('https://app.petrolprice.xyz/compare', 'Compare Markets', 'Find the cheapest fuel', false)}
+      ${item('https://app.petrolprice.xyz/intelligence', 'Intelligence', 'What a million tokens costs', current === 'intelligence')}
       ${item('/electricity', 'Electricity', 'Cost per kWh & per 100 km', current === 'electricity')}
       ${item('https://app.petrolprice.xyz/garage', 'My Garage', 'Know what every tank costs', false)}
       ${item('https://app.petrolprice.xyz/fuel-log', 'Fuel Log', 'Track fuel & spending', false)}
@@ -356,7 +358,7 @@ function navOverlay(current) {
 }
 
 function footer() {
-  return `<footer class="site-footer">
+  return `<footer class="site-footer site-footer--home">
   <div class="footer-row footer-row-top">
     <div class="footer-brand site-wordmark">petrolprice.xyz</div>
     <nav class="footer-nav-primary" aria-label="Footer">
@@ -586,8 +588,10 @@ ${sourcesCard(m, homeRate)}
 ${caveatsCard(notes)}
 </div>
 </main>
-${navOverlay('electricity')}
-${footer()}`;
+${footer()}
+</div>
+</div>
+${navOverlay('electricity')}`;
 }
 
 export function renderIndex(markets) {
@@ -783,8 +787,10 @@ sign means charging is cheaper. Assumes 18 kWh and 7 L per 100 km. These are <st
 public fast-charging, which typically costs two to four times as much.</p>
 </main>
 ${INDEX_SCRIPT}
-${navOverlay('electricity')}
-${footer()}`;
+${footer()}
+</div>
+</div>
+${navOverlay('electricity')}`;
 }
 
 /* Progressive enhancement only: every row is already in the HTML, so with JS off

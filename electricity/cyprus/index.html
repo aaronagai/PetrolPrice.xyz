@@ -217,8 +217,8 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
     .ev-table .app-home-td--price > .ev-stack > span:first-child{ font-weight: 600; }
 </style>
 </head>
-<body>
-<div class="app-home app-home--page">
+<body class="ppx-shell ppx-shell--home">
+<div class="app-home app-home--page" id="app-home">
 <header class="app-home-top" aria-label="EV charging in Cyprus">
   <div class="app-home-top-brand-row">
     <a href="https://app.petrolprice.xyz/" class="app-home-brand site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz dashboard">
@@ -252,6 +252,7 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
     </div>
   </div>
 </header>
+<div class="app-home-scroll">
 <main class="ev-wrap">
 <div class="ev-hero">
   <div class="ev-hero-kicker">EV charging · Cyprus</div>
@@ -348,6 +349,35 @@ public rates commonly run two to four times the home rate. Both are shown separa
 
 </div>
 </main>
+<footer class="site-footer site-footer--home">
+  <div class="footer-row footer-row-top">
+    <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+    <nav class="footer-nav-primary" aria-label="Footer">
+      <a href="/fuel-prices/">Fuel prices</a>
+      <a href="/electricity">Electricity</a>
+      <a href="/about/">About</a>
+      <a href="/faq/">FAQ</a>
+      <a href="/api">API</a>
+    </nav>
+  </div>
+  <div class="footer-divider" aria-hidden="true"></div>
+  <div class="footer-row footer-row-bottom">
+    <div class="footer-legal">
+      <span class="footer-copyright">© 2026 petrolprice.xyz. All rights reserved.</span>
+      <span class="footer-legal-sep" aria-hidden="true">·</span>
+      <a href="/privacy/">Privacy Policy</a>
+      <span class="footer-legal-sep" aria-hidden="true">·</span>
+      <a href="/terms/">Terms of Service</a>
+    </div>
+    <div class="footer-contact"><a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a></div>
+  </div>
+</footer>
+</div>
+</body>
+</html>
+
+</div>
+</div>
 <div id="app-nav-overlay" class="app-nav-overlay" hidden aria-hidden="true">
   <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
   <div class="app-nav-overlay-panel" role="presentation">
@@ -359,6 +389,10 @@ public rates commonly run two to four times the home rate. Both are shown separa
       <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/compare">
       <span>Compare Markets</span>
       <span class="app-nav-menu-item-sub">Find the cheapest fuel</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/intelligence">
+      <span>Intelligence</span>
+      <span class="app-nav-menu-item-sub">What a million tokens costs</span>
     </a>
       <a class="app-nav-menu-item" role="menuitem" href="/electricity" data-current="1" aria-disabled="true">
       <span>Electricity</span>
@@ -388,29 +422,3 @@ public rates commonly run two to four times the home rate. Both are shown separa
   </div>
 </div>
 <script defer src="/assets/app-nav-menu.min.js?v=navcurrent-0723"></script>
-<footer class="site-footer">
-  <div class="footer-row footer-row-top">
-    <div class="footer-brand site-wordmark">petrolprice.xyz</div>
-    <nav class="footer-nav-primary" aria-label="Footer">
-      <a href="/fuel-prices/">Fuel prices</a>
-      <a href="/electricity">Electricity</a>
-      <a href="/about/">About</a>
-      <a href="/faq/">FAQ</a>
-      <a href="/api">API</a>
-    </nav>
-  </div>
-  <div class="footer-divider" aria-hidden="true"></div>
-  <div class="footer-row footer-row-bottom">
-    <div class="footer-legal">
-      <span class="footer-copyright">© 2026 petrolprice.xyz. All rights reserved.</span>
-      <span class="footer-legal-sep" aria-hidden="true">·</span>
-      <a href="/privacy/">Privacy Policy</a>
-      <span class="footer-legal-sep" aria-hidden="true">·</span>
-      <a href="/terms/">Terms of Service</a>
-    </div>
-    <div class="footer-contact"><a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a></div>
-  </div>
-</footer>
-</div>
-</body>
-</html>

@@ -143,8 +143,10 @@ export function appHeader() {
 }
 
 /**
- * Anchors only. The dashboard's overlay also carries Garage and Fuel log, which
- * are app views behind `app-home-core` — buttons that would do nothing here.
+ * The app's menu, item for item and in the app's order. The dashboard opens
+ * Garage, Fuel Log, Time Machine and Settings as in-app panels; here they are
+ * plain links, which land on the same views because the app host rewrites those
+ * paths to the SPA. A menu that differs page to page reads as a different site.
  */
 export function appFooterAndMenu() {
   return `    <footer class="site-footer site-footer--home" aria-label="Site footer">
@@ -180,17 +182,33 @@ export function appFooterAndMenu() {
           <span>Compare Markets</span>
           <span class="app-nav-menu-item-sub">Find the cheapest fuel</span>
         </a>
-        <a class="app-nav-menu-item" role="menuitem" href="/intelligence" data-current="1" aria-disabled="true">
+        <a id="app-nav-intelligence-link" class="app-nav-menu-item" role="menuitem" href="/intelligence" data-current="1" aria-disabled="true">
           <span>Intelligence</span>
           <span class="app-nav-menu-item-sub">What a million tokens costs</span>
         </a>
-        <a class="app-nav-menu-item" role="menuitem" href="/methodology/">
-          <span>Methodology</span>
-          <span class="app-nav-menu-item-sub">How we source and check</span>
+        <a id="app-nav-electricity-link" class="app-nav-menu-item" role="menuitem" href="/electricity">
+          <span>Electricity</span>
+          <span class="app-nav-menu-item-sub">Cost per kWh &amp; per 100 km</span>
         </a>
-        <a class="app-nav-menu-item" role="menuitem" href="/api">
-          <span>API</span>
-          <span class="app-nav-menu-item-sub">Prices as JSON</span>
+        <a class="app-nav-menu-item" role="menuitem" href="/garage">
+          <span>My Garage</span>
+          <span class="app-nav-menu-item-sub">Know what every tank costs</span>
+        </a>
+        <a class="app-nav-menu-item" role="menuitem" href="/fuel-log">
+          <span>Fuel Log</span>
+          <span class="app-nav-menu-item-sub">Track fuel &amp; spending</span>
+        </a>
+        <a class="app-nav-menu-item" role="menuitem" href="/time-machine">
+          <span>Time Machine</span>
+          <span class="app-nav-menu-item-sub">Prices on any past date</span>
+        </a>
+        <a class="app-nav-menu-item" role="menuitem" href="/settings">
+          <span>Settings</span>
+          <span class="app-nav-menu-item-sub">Currency, units &amp; display</span>
+        </a>
+        <a id="app-nav-home-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/">
+          <span>About</span>
+          <span class="app-nav-menu-item-sub">About us &amp; support</span>
         </a>
       </div>
     </div>

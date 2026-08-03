@@ -217,8 +217,8 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
     .ev-table .app-home-td--price > .ev-stack > span:first-child{ font-weight: 600; }
 </style>
 </head>
-<body>
-<div class="app-home app-home--page">
+<body class="ppx-shell ppx-shell--home">
+<div class="app-home app-home--page" id="app-home">
 <header class="app-home-top" aria-label="Electricity">
   <div class="app-home-top-brand-row">
     <a href="https://app.petrolprice.xyz/" class="app-home-brand site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz dashboard">
@@ -252,6 +252,7 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
     </div>
   </div>
 </header>
+<div class="app-home-scroll">
 <main class="ev-wrap">
 <div class="ev-hero">
   <div class="ev-hero-kicker">Electricity</div>
@@ -376,7 +377,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$2.07</span><span class="ev-native">€1.80</span></span></td>
   <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$12.21</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="hungary" data-kwh="0.134" data-per100="2.41" data-delta="10.89">
+<tr class="app-home-row ev-trow" data-region="europe" data-name="hungary" data-kwh="0.134" data-per100="2.41" data-delta="10.87">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">6</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/hungary">
@@ -385,7 +386,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   </td>
   <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.134</span><span class="ev-native">42.31 HUF</span></span></td>
   <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$2.41</span><span class="ev-native">761.66 HUF</span></span></td>
-  <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$10.89</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$10.87</span></td>
 </tr>
 <tr class="app-home-row ev-trow" data-region="europe" data-name="north macedonia" data-kwh="0.134" data-per100="2.41" data-delta="9.79">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">7</span></td>
@@ -398,7 +399,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$2.41</span><span class="ev-native">128.66 MKD</span></span></td>
   <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$9.79</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="serbia" data-kwh="0.137" data-per100="2.46" data-delta="11.28">
+<tr class="app-home-row ev-trow" data-region="europe" data-name="serbia" data-kwh="0.137" data-per100="2.47" data-delta="11.28">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">8</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/serbia">
@@ -406,7 +407,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
     </a>
   </td>
   <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.137</span><span class="ev-native">13.95 RSD</span></span></td>
-  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$2.46</span><span class="ev-native">251.05 RSD</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$2.47</span><span class="ev-native">251.05 RSD</span></span></td>
   <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$11.28</span></td>
 </tr>
 <tr class="app-home-row ev-trow" data-region="europe" data-name="albania" data-kwh="0.141" data-per100="2.54" data-delta="13.82">
@@ -486,16 +487,16 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$4.06</span><span class="ev-native">€3.52</span></span></td>
   <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$10.41</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="norway" data-kwh="0.238" data-per100="4.28" data-delta="11.78">
+<tr class="app-home-row ev-trow" data-region="europe" data-name="norway" data-kwh="0.237" data-per100="4.27" data-delta="11.75">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">16</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/norway">
       <div class="app-home-region-cell"><span class="app-home-flag fi fi-no" aria-hidden="true"></span><span class="ev-name-stack"><span class="ev-name">Norway</span><span class="ev-name-sub">Europe</span></span></div>
     </a>
   </td>
-  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.238</span><span class="ev-native">2.26 NOK</span></span></td>
-  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$4.28</span><span class="ev-native">40.71 NOK</span></span></td>
-  <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$11.78</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.237</span><span class="ev-native">2.26 NOK</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$4.27</span><span class="ev-native">40.71 NOK</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$11.75</span></td>
 </tr>
 <tr class="app-home-row ev-trow" data-region="europe" data-name="slovenia" data-kwh="0.244" data-per100="4.4" data-delta="8.71">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">17</span></td>
@@ -607,7 +608,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$5.53</span><span class="ev-native">€4.80</span></span></td>
   <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$8.70</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="poland" data-kwh="0.308" data-per100="5.55" data-delta="8.32">
+<tr class="app-home-row ev-trow" data-region="europe" data-name="poland" data-kwh="0.308" data-per100="5.55" data-delta="8.33">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">27</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/poland">
@@ -616,9 +617,9 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   </td>
   <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.308</span><span class="ev-native">1.15 PLN</span></span></td>
   <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$5.55</span><span class="ev-native">20.71 PLN</span></span></td>
-  <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$8.32</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$8.33</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="sweden" data-kwh="0.314" data-per100="5.66" data-delta="6.12">
+<tr class="app-home-row ev-trow" data-region="europe" data-name="sweden" data-kwh="0.314" data-per100="5.65" data-delta="6.11">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">28</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/sweden">
@@ -626,8 +627,8 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
     </a>
   </td>
   <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.314</span><span class="ev-native">2.99 SEK</span></span></td>
-  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$5.66</span><span class="ev-native">53.86 SEK</span></span></td>
-  <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$6.12</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$5.65</span><span class="ev-native">53.86 SEK</span></span></td>
+  <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$6.11</span></td>
 </tr>
 <tr class="app-home-row ev-trow" data-region="middle-east" data-name="cyprus" data-kwh="0.32" data-per100="5.75" data-delta="6.49">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">29</span></td>
@@ -662,14 +663,14 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$6.15</span><span class="ev-native">€5.34</span></span></td>
   <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$9.67</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="united kingdom" data-kwh="0.351" data-per100="6.33" data-delta="8.39">
+<tr class="app-home-row ev-trow" data-region="europe" data-name="united kingdom" data-kwh="0.352" data-per100="6.33" data-delta="8.39">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">32</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/united-kingdom">
       <div class="app-home-region-cell"><span class="app-home-flag fi fi-gb" aria-hidden="true"></span><span class="ev-name-stack"><span class="ev-name">United Kingdom</span><span class="ev-name-sub">Europe</span></span></div>
     </a>
   </td>
-  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.351</span><span class="ev-native">£0.261</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.352</span><span class="ev-native">£0.261</span></span></td>
   <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$6.33</span><span class="ev-native">£4.70</span></span></td>
   <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$8.39</span></td>
 </tr>
@@ -684,15 +685,15 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$6.35</span><span class="ev-native">5.14 CHF</span></span></td>
   <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$10.87</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="czechia" data-kwh="0.373" data-per100="6.72" data-delta="7.34">
+<tr class="app-home-row ev-trow" data-region="europe" data-name="czechia" data-kwh="0.374" data-per100="6.73" data-delta="7.34">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">34</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/czechia">
       <div class="app-home-region-cell"><span class="app-home-flag fi fi-cz" aria-hidden="true"></span><span class="ev-name-stack"><span class="ev-name">Czechia</span><span class="ev-name-sub">Europe</span></span></div>
     </a>
   </td>
-  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.373</span><span class="ev-native">7.84 CZK</span></span></td>
-  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$6.72</span><span class="ev-native">141.21 CZK</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$0.374</span><span class="ev-native">7.84 CZK</span></span></td>
+  <td class="app-home-td app-home-td--price"><span class="ev-stack"><span>$6.73</span><span class="ev-native">141.21 CZK</span></span></td>
   <td class="app-home-td app-home-td--chg"><span class="ev-good"><span class="ev-tri" aria-hidden="true">▼</span>$7.34</span></td>
 </tr>
 <tr class="app-home-row ev-trow" data-region="europe" data-name="austria" data-kwh="0.377" data-per100="6.79" data-delta="8.33">
@@ -891,6 +892,35 @@ public fast-charging, which typically costs two to four times as much.</p>
   });
 })();
 </script>
+<footer class="site-footer site-footer--home">
+  <div class="footer-row footer-row-top">
+    <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+    <nav class="footer-nav-primary" aria-label="Footer">
+      <a href="/fuel-prices/">Fuel prices</a>
+      <a href="/electricity">Electricity</a>
+      <a href="/about/">About</a>
+      <a href="/faq/">FAQ</a>
+      <a href="/api">API</a>
+    </nav>
+  </div>
+  <div class="footer-divider" aria-hidden="true"></div>
+  <div class="footer-row footer-row-bottom">
+    <div class="footer-legal">
+      <span class="footer-copyright">© 2026 petrolprice.xyz. All rights reserved.</span>
+      <span class="footer-legal-sep" aria-hidden="true">·</span>
+      <a href="/privacy/">Privacy Policy</a>
+      <span class="footer-legal-sep" aria-hidden="true">·</span>
+      <a href="/terms/">Terms of Service</a>
+    </div>
+    <div class="footer-contact"><a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a></div>
+  </div>
+</footer>
+</div>
+</body>
+</html>
+
+</div>
+</div>
 <div id="app-nav-overlay" class="app-nav-overlay" hidden aria-hidden="true">
   <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
   <div class="app-nav-overlay-panel" role="presentation">
@@ -902,6 +932,10 @@ public fast-charging, which typically costs two to four times as much.</p>
       <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/compare">
       <span>Compare Markets</span>
       <span class="app-nav-menu-item-sub">Find the cheapest fuel</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/intelligence">
+      <span>Intelligence</span>
+      <span class="app-nav-menu-item-sub">What a million tokens costs</span>
     </a>
       <a class="app-nav-menu-item" role="menuitem" href="/electricity" data-current="1" aria-disabled="true">
       <span>Electricity</span>
@@ -931,29 +965,3 @@ public fast-charging, which typically costs two to four times as much.</p>
   </div>
 </div>
 <script defer src="/assets/app-nav-menu.min.js?v=navcurrent-0723"></script>
-<footer class="site-footer">
-  <div class="footer-row footer-row-top">
-    <div class="footer-brand site-wordmark">petrolprice.xyz</div>
-    <nav class="footer-nav-primary" aria-label="Footer">
-      <a href="/fuel-prices/">Fuel prices</a>
-      <a href="/electricity">Electricity</a>
-      <a href="/about/">About</a>
-      <a href="/faq/">FAQ</a>
-      <a href="/api">API</a>
-    </nav>
-  </div>
-  <div class="footer-divider" aria-hidden="true"></div>
-  <div class="footer-row footer-row-bottom">
-    <div class="footer-legal">
-      <span class="footer-copyright">© 2026 petrolprice.xyz. All rights reserved.</span>
-      <span class="footer-legal-sep" aria-hidden="true">·</span>
-      <a href="/privacy/">Privacy Policy</a>
-      <span class="footer-legal-sep" aria-hidden="true">·</span>
-      <a href="/terms/">Terms of Service</a>
-    </div>
-    <div class="footer-contact"><a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a></div>
-  </div>
-</footer>
-</div>
-</body>
-</html>

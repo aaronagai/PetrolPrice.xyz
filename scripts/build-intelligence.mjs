@@ -136,7 +136,7 @@ function modelLabel(row) {
 function renderRow(row, rank, history, gradeLabels) {
   const pct = pctChange(history, row.id, row.blended, 30);
   const grade = gradeLabels[row.grade] || row.grade;
-  return `<tr class="app-home-row ai-row" data-grade="${esc(row.grade)}">
+  return `<tr class="app-home-row ai-row" data-grade="${esc(row.grade)}" data-price="${row.blended}" data-model="${esc((row.providerName + ' ' + row.model).toLowerCase())}" data-change="${pct == null ? '' : pct}">
   <td class="app-home-td app-home-td--rank">${rank}</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell">${providerMark(row)}
@@ -188,9 +188,15 @@ ${appHeader()}
           <thead>
             <tr>
               <th class="app-home-th app-home-th--rank" scope="col">#</th>
-              <th class="app-home-th app-home-th--name" scope="col">Model</th>
-              <th class="app-home-th app-home-th--price" scope="col">Price</th>
-              <th class="app-home-th app-home-th--chg" scope="col">1M %</th>
+              <th class="app-home-th app-home-th--name app-home-th--sortable" data-sort-col="model" scope="col">
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by model">Model</button>
+              </th>
+              <th class="app-home-th app-home-th--price app-home-th--sortable" data-sort-col="price" scope="col" aria-sort="ascending">
+                <button type="button" class="app-home-col-head-btn app-home-col-head-btn--active" aria-label="Sort by price">Price</button>
+              </th>
+              <th class="app-home-th app-home-th--chg app-home-th--sortable" data-sort-col="change" scope="col">
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by change">1M %</button>
+              </th>
             </tr>
           </thead>
           <tbody id="ai-tbody">
@@ -216,29 +222,75 @@ ${ranked.map((r, i) => renderRow(r, i + 1, history, gradeLabels)).join('\n')}
       </p>
 ${appFooterAndMenu()}
   <script>
-    /* Grade tabs filter in place — no fetch, the rows are already here. */
+    /* Grade tabs and column sort, both in place: every row is already in the
+       HTML, so this only hides and reorders what is here. Sorting follows the
+       dashboard's contract — click a heading to sort by it, click the active
+       one again to reverse. */
     (function () {
-      var tabs = document.querySelectorAll('.intel-tabs .app-home-fuel-tab');
-      var rows = document.querySelectorAll('#ai-tbody .ai-row');
+      var tbody = document.getElementById('ai-tbody');
+      var rows = [].slice.call(tbody.querySelectorAll('.ai-row'));
+      var tabs = [].slice.call(document.querySelectorAll('.intel-tabs .app-home-fuel-tab'));
+      var heads = [].slice.call(document.querySelectorAll('.intel-table th[data-sort-col]'));
+      var grade = 'all';
+      var sortCol = 'price';
+      var sortAsc = true;
+
+      function key(row) {
+        if (sortCol === 'model') return row.getAttribute('data-model');
+        var raw = row.getAttribute(sortCol === 'price' ? 'data-price' : 'data-change');
+        /* No change recorded yet sorts last either way — no data is not zero. */
+        if (!raw) return null;
+        return parseFloat(raw);
+      }
+
+      function apply() {
+        var shown = rows.filter(function (row) {
+          return grade === 'all' || row.getAttribute('data-grade') === grade;
+        });
+        shown.sort(function (a, b) {
+          var ka = key(a), kb = key(b);
+          if (ka === null && kb === null) return 0;
+          if (ka === null) return 1;
+          if (kb === null) return -1;
+          var cmp = typeof ka === 'string' ? ka.localeCompare(kb) : ka - kb;
+          return sortAsc ? cmp : -cmp;
+        });
+        rows.forEach(function (row) { row.hidden = true; });
+        shown.forEach(function (row, i) {
+          row.hidden = false;
+          row.querySelector('.app-home-td--rank').textContent = String(i + 1);
+          tbody.appendChild(row);
+        });
+        heads.forEach(function (th) {
+          var on = th.getAttribute('data-sort-col') === sortCol;
+          th.setAttribute('aria-sort', on ? (sortAsc ? 'ascending' : 'descending') : 'none');
+          var btn = th.querySelector('.app-home-col-head-btn');
+          if (btn) btn.classList.toggle('app-home-col-head-btn--active', on);
+        });
+      }
+
       tabs.forEach(function (tab) {
         tab.addEventListener('click', function () {
-          var grade = tab.getAttribute('data-grade');
+          grade = tab.getAttribute('data-grade');
           tabs.forEach(function (t) {
             var on = t === tab;
             t.classList.toggle('app-home-fuel-tab--active', on);
             t.setAttribute('aria-selected', String(on));
           });
-          var rank = 0;
-          rows.forEach(function (row) {
-            var show = grade === 'all' || row.getAttribute('data-grade') === grade;
-            row.hidden = !show;
-            if (show) {
-              rank += 1;
-              row.querySelector('.app-home-td--rank').textContent = String(rank);
-            }
-          });
+          apply();
         });
       });
+
+      heads.forEach(function (th) {
+        var col = th.getAttribute('data-sort-col');
+        th.addEventListener('click', function () {
+          if (sortCol === col) sortAsc = !sortAsc;
+          else { sortCol = col; sortAsc = true; }
+          apply();
+        });
+      });
+
+      apply();
     })();
   </script>
 </body>
