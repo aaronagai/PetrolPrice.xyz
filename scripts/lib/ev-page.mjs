@@ -22,10 +22,28 @@ export function esc(s) {
 
 const SYMBOL = { EUR: '€', GBP: '£', USD: '$', MYR: 'RM' };
 
+/**
+ * Currencies with no circulating minor unit — the ISO 4217 zero-decimal set,
+ * plus IDR, whose sen has not been in use for decades.
+ */
+const ZERO_DECIMAL = new Set([
+  'BIF', 'CLP', 'DJF', 'GNF', 'IDR', 'ISK', 'JPY', 'KMF', 'KRW', 'PYG',
+  'RWF', 'UGX', 'UYI', 'VND', 'VUV', 'XAF', 'XOF', 'XPF',
+]);
+
 function money(amount, currency, dp = 2) {
   if (amount == null || !Number.isFinite(amount)) return '—';
   const sym = SYMBOL[currency] || '';
-  const n = amount.toFixed(dp);
+  /* Annual figures run to four and five digits, and in the weaker currencies to
+     seven — "1029" and "2437500" are not numbers anyone reads at a glance.
+
+     Decimals go the other way. "98,502.54 IDR" claims a precision no rupiah
+     tariff has, and several currencies here (IDR, VND, KRW, JPY, CLP) have no
+     circulating minor unit at all — "744.55 JPY" is not a price that can exist.
+     So: no decimals for those currencies, and none once a number is large enough
+     that they cannot matter regardless of currency. */
+  const places = dp === 2 && (ZERO_DECIMAL.has(currency) || Math.abs(amount) >= 1000) ? 0 : dp;
+  const n = amount.toLocaleString('en-GB', { minimumFractionDigits: places, maximumFractionDigits: places });
   return sym === 'RM' ? `RM${n}` : sym ? `${sym}${n}` : `${n} ${currency}`;
 }
 
@@ -452,6 +470,12 @@ function comparisonCard(m) {
   const cur = m.cheapestCharge ? m.cheapestCharge.currency : null;
   const rows = [];
 
+  /* In survey mode the page has already said it is not a league table. Leaving an
+     orange "cheapest" marker on a network row would say the opposite, louder, and
+     be the first thing anyone's eye lands on. Home keeps its marker: nothing we
+     are missing could undercut it. */
+  const isBest = (r) => r === m.cheapestCharge && (m.mode !== 'survey' || r.kind === 'home');
+
   rows.push('<div class="ev-group-label">Charging</div>');
   for (const r of m.charging) {
     rows.push(
@@ -459,7 +483,15 @@ function comparisonCard(m) {
         label: r.kind === 'home' ? 'Home charging' : r.label,
         value: money(r.per100km, r.currency),
         valueSub: `${rate(r.perKwh, r.currency)}/kWh`,
-        best: r === m.cheapestCharge,
+        /* The billed figure is the headline, but a reader whose car reports
+           18 kWh/100 km will do the multiplication and get a smaller number.
+           Show the difference rather than let it read as an error — tersely,
+           since it repeats on every row and the explanation belongs once, below. */
+        sub:
+          r.per100kmBattery != null && r.per100kmBattery !== r.per100km
+            ? `${money(r.per100kmBattery, r.currency)} of it reaches the battery`
+            : null,
+        best: isBest(r),
         tag: r.stale ? 'unverified' : r.converted ? 'converted' : null,
       }),
     );
@@ -492,53 +524,184 @@ function comparisonCard(m) {
         ? `<strong>${esc(label)}</strong> is ${esc(money(delta, cur))} cheaper per 100 km than ${esc(fuelName)}.`
         : `<strong>${esc(label)}</strong> costs ${esc(money(Math.abs(delta), cur))} <em>more</em> per 100 km than ${esc(fuelName)}.`;
 
-  const verdicts = [line('Charging at home', m.verdicts.home), line('Public fast charging', m.verdicts.public)].filter(
-    Boolean,
-  );
+  /* Same figure, different claim. In survey mode it is the cheapest rate we have
+     read, not the cheapest that exists, and the label has to carry that — an
+     unverified operator could sit below it. */
+  const publicLabel = m.mode === 'survey' ? 'The cheapest public rate we have verified' : 'Public fast charging';
+  const verdicts = [line('Charging at home', m.verdicts.home), line(publicLabel, m.verdicts.public)].filter(Boolean);
   if (m.verdicts.public == null && m.cheapestFuel) {
     verdicts.push(
       'We have no verified public charging rate in this market yet, so there is no public-vs-fuel comparison to draw.',
     );
   }
 
+  const lossy = m.charging.some((r) => r.per100kmBattery != null && r.per100kmBattery !== r.per100km);
+
   return card(
     'Cost per 100 km',
     `<div class="app-home-near-you-list" role="list">${rows.join('\n')}</div>
-  ${verdicts.length ? `<div class="ev-verdicts">${verdicts.map((v) => `<p class="ev-meta">${v}</p>`).join('')}</div>` : ''}`,
+  ${verdicts.length ? `<div class="ev-verdicts">${verdicts.map((v) => `<p class="ev-meta">${v}</p>`).join('')}</div>` : ''}
+  ${
+    lossy
+      ? `<p class="ev-meta">Charging figures are what the meter bills. Some of every kWh is lost turning
+  mains electricity into charge in the battery, so these sit above what a car's own consumption implies.
+  Fuel is not adjusted — a pump meters what enters the tank.</p>`
+      : ''
+  }`,
+  );
+}
+
+/**
+ * What one charge costs.
+ *
+ * "Per 100 km" is the honest unit for comparing a kWh with a litre and a poor
+ * one for recognising your own life in the number. Nobody buys 100 km — they
+ * plug in overnight, or stop for twenty minutes on a motorway.
+ *
+ * Home fills to 100%; rapid rows stop at 80%, because the taper past that point
+ * makes the last fifth cost more time than it is worth. Quoting a rapid charger
+ * to 100% would inflate its session cost against home in a way no driver would
+ * recognise.
+ */
+function sessionsCard(m) {
+  const ev = m.ev;
+  if (!ev || !ev.sessions.length) return '';
+
+  const rows = ev.sessions.map((s) =>
+    row({
+      label: s.label,
+      value: money(s.cost, s.currency),
+      // Three decimals on a kWh reading implies a precision the tariff does not have.
+      valueSub: `${s.kwhMetered.toFixed(1)} kWh metered`,
+      tag: `${s.fromPct}→${s.toPct}%`,
+      best: s.kind === 'home',
+    }),
+  );
+
+  return card(
+    'What one charge costs',
+    `<div class="app-home-near-you-list" role="list">${rows.join('\n')}</div>
+  <p class="ev-meta">On a <strong>${ev.batteryKwh} kWh</strong> battery. Home charging fills the pack;
+  rapid charging is shown to 80%, where the charging curve slows sharply. The kWh figure is what the
+  meter counts, which is more than the battery receives.</p>`,
+  );
+}
+
+/**
+ * The number the decision actually turns on. Cost per 100 km is abstract; the
+ * gap between two annual figures is what somebody weighs against a car's price.
+ */
+function annualCard(m) {
+  const a = m.ev && m.ev.annual;
+  if (!a || !a.rows.length) return '';
+
+  const cheapest = a.rows.reduce((min, r) => (r.cost != null && (!min || r.cost < min.cost) ? r : min), null);
+  const rows = a.rows.map((r) =>
+    row({
+      label: r.kind === 'fuel' ? gradeLabel(r.label) : r.label,
+      value: money(r.cost, r.currency, 0),
+      valueSub: r.kind === 'fuel' ? 'fuel' : r.kind === 'home' ? 'at home' : 'public',
+      // Same rule as the comparison table: no "cheapest" badge on a network we
+      // cannot say is cheapest.
+      best: r === cheapest && (m.mode !== 'survey' || r.kind !== 'network'),
+    }),
+  );
+
+  const verdicts = [];
+  if (a.savingHome != null) {
+    verdicts.push(
+      a.savingHome > 0
+        ? `Charging at home instead of buying fuel saves about <strong>${esc(money(a.savingHome, a.currency, 0))} a year</strong>.`
+        : `Charging at home costs about <strong>${esc(money(Math.abs(a.savingHome), a.currency, 0))} a year more</strong> than fuel.`,
+    );
+  }
+  if (a.savingPublic != null) {
+    verdicts.push(
+      a.savingPublic > 0
+        ? `Relying on public charging still saves about <strong>${esc(money(a.savingPublic, a.currency, 0))} a year</strong>.`
+        : `Relying only on public charging costs about <strong>${esc(money(Math.abs(a.savingPublic), a.currency, 0))} a year more</strong> than fuel.`,
+    );
+  }
+
+  return card(
+    `A year of driving`,
+    `<div class="app-home-near-you-list" role="list">${rows.join('\n')}</div>
+  ${verdicts.length ? `<div class="ev-verdicts">${verdicts.map((v) => `<p class="ev-meta">${v}</p>`).join('')}</div>` : ''}
+  <p class="ev-meta">At <strong>${a.km.toLocaleString('en-GB')} km</strong> a year. Purchase price, insurance,
+  servicing and depreciation are not in this — it is fuel against electricity, nothing else.</p>`,
+  );
+}
+
+/**
+ * One consumption figure hides the largest variable a buyer controls. The spread
+ * between a small hatchback and a loaded SUV is wider than the spread between
+ * most countries' electricity prices, so a single number quietly implies a
+ * precision the comparison does not have.
+ */
+function bandCard(m) {
+  const band = m.ev && m.ev.band;
+  if (!band || !band.length) return '';
+
+  const rows = band.map((b) =>
+    row({
+      label: b.label,
+      value: money(b.per100km, b.currency),
+      valueSub: `${b.kwhPer100km} kWh/100 km`,
+      tag: b.isDefault ? 'assumed' : null,
+      best: b.isDefault,
+    }),
+  );
+
+  return card(
+    'If your car is not the average car',
+    `<div class="app-home-near-you-list" role="list">${rows.join('\n')}</div>
+  <p class="ev-meta">Cost per 100 km on ${esc(String(m.ev.bandBasis || 'the cheapest rate'))}. Consumption
+  moves the answer more than most price differences between markets do — and cold weather, motorway speeds
+  and a roof box all push a car toward the bottom row.</p>`,
   );
 }
 
 function coverageNote(m) {
-  if (m.coverageComplete && m.claimsRanking) return '';
+  if (m.mode === 'ranked') return '';
 
-  /* Two different situations, and conflating them would be dishonest in opposite
-     directions. Ranking some networks while missing the biggest is a wrong answer.
-     Ranking none is simply a narrower page — no warning warranted, just a note on
-     what it does not cover. */
-  if (!m.claimsRanking) {
+  /* Three different situations, and conflating them would be dishonest in
+     different directions. Ranking none is simply a narrower page. Ranking some
+     while missing the biggest would be a wrong answer — so this page does not
+     rank at all, and says so before showing a single number. */
+  if (m.mode === 'survey') {
+    const names = m.missingMajor.map((n) => `<li>${esc(n)}</li>`).join('');
     return `<div class="ev-note ev-span">
+  <div class="ev-note-title">Verified tariffs, not a complete ranking</div>
+  Every public rate below was read from the operator's own published tariff. But we have not yet
+  verified ${m.missingMajor.length === 1 ? 'one major network' : `${m.missingMajor.length} major networks`} here:
+  <ul class="ev-list">${names}</ul>
+  So this is a survey of what we can confirm, not a league table. One of those may well undercut
+  everything listed, which is why we do not name a cheapest public network in this market. Home
+  charging is a different matter — that comparison is complete, and it is the one most charging
+  actually happens on.
+</div>`;
+  }
+
+  return `<div class="ev-note ev-span">
   <div class="ev-note-title">Home charging only, for now</div>
   This page compares charging at home against fuel. We do not yet carry verified public
   charging rates for this market — operators here publish tariffs in their apps rather than on
   the web, so each one has to be entered by hand.
 </div>`;
-  }
-
-  const names = m.missingMajor.map((n) => `<li>${esc(n)}</li>`).join('');
-  return `<div class="ev-note ev-warn ev-span">
-  <div class="ev-note-title">This ranking is incomplete</div>
-  We have not verified tariffs for ${m.missingMajor.length === 1 ? 'one major network' : `${m.missingMajor.length} major networks`} in this market:
-  <ul class="ev-list">${names}</ul>
-  Until they are published, treat the order above as provisional — one of them may well be cheaper than
-  everything listed. The page is excluded from search results for this reason.
-</div>`;
 }
 
 function assumptionsCard(m, homeRate) {
   const a = m.assumptions;
+  const eff = a.efficiency || {};
+  const pct = (v) => `${Math.round(v * 100)}%`;
   const bits = [
-    `<li>Electric consumption assumed at <strong>${a.kwhPer100km} kWh per 100 km</strong>.</li>`,
+    `<li>Electric consumption assumed at <strong>${a.kwhPer100km} kWh per 100 km</strong> drawn from the battery — what a trip computer shows.</li>`,
+    `<li>Charging losses are applied on top: <strong>${pct(eff.ac || 0.88)}</strong> efficient at home and on AC posts,
+     <strong>${pct(eff.dc || 0.94)}</strong> on DC rapids. You are billed for what leaves the meter, not what reaches the
+     battery, so every charging figure here sits above the car's own consumption. A litre gets no such adjustment —
+     a pump meters what enters the tank — so this removes a bias in the EV's favour rather than adding one.</li>`,
     `<li>Fuel consumption assumed at <strong>${a.lPer100km} L per 100 km</strong>.</li>`,
+    `<li>Session costs use a <strong>${a.batteryKwh} kWh</strong> battery; annual costs use <strong>${(a.annualKm || 0).toLocaleString('en-GB')} km</strong> a year.</li>`,
   ];
   if (homeRate && homeRate.tiered) {
     bits.push(
@@ -597,7 +760,16 @@ export function renderMarketPage(m, { homeRate, notes }) {
   ${
     cheapest
       ? `<div class="ev-hero-figure">${esc(money(cheapest.per100km, cheapest.currency))} <span style="font-size:14px;font-weight:400;color:var(--muted)">per 100 km</span></div>
-  <div class="ev-hero-sub">${esc(cheapest.kind === 'home' ? 'Charging at home' : cheapest.label)} · ${esc(rate(cheapest.perKwh, cheapest.currency))}/kWh</div>`
+  <div class="ev-hero-sub">${esc(cheapest.kind === 'home' ? 'Charging at home' : cheapest.label)} · ${esc(rate(cheapest.perKwh, cheapest.currency))}/kWh</div>
+  ${
+    m.ev && m.ev.annual && m.ev.annual.savingHome != null
+      ? `<div class="ev-hero-sub">${
+          m.ev.annual.savingHome > 0
+            ? `About ${esc(money(m.ev.annual.savingHome, m.ev.annual.currency, 0))} a year less than running on fuel`
+            : `About ${esc(money(Math.abs(m.ev.annual.savingHome), m.ev.annual.currency, 0))} a year <em>more</em> than running on fuel`
+        }, at ${esc((m.ev.annual.km || 0).toLocaleString('en-GB'))} km</div>`
+      : ''
+  }`
       : '<div class="ev-hero-sub">No verified charging rate for this market yet.</div>'
   }
 </div>
@@ -611,6 +783,9 @@ ${hero}
 <div class="ev-grid">
 ${coverageNote(m)}
 ${comparisonCard(m)}
+${annualCard(m)}
+${sessionsCard(m)}
+${bandCard(m)}
 <div style="display:grid;gap:12px">
 ${assumptionsCard(m, homeRate)}
 ${sourcesCard(m, homeRate)}

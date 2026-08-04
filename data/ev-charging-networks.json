@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-07-29",
+  "updated": "2026-08-04",
   "purpose": "Public EV charging tariffs, one entry per network per market. The hand-maintained core of EV-CHARGING-PLAN.md — there is no authoritative feed for this data anywhere, which is exactly why it is worth maintaining.",
   "convention": "Headline is `adhoc`: pay-as-you-go, per kWh, at the network's fast/ultra DC chargers, VAT included, in local currency. It is the 'pulled up and plugged in' case — the direct analogue of a pump price, and the only figure comparable across every network. Subscription rates, AC rates and off-peak rates are secondary fields and never the headline.",
   "confidence_meaning": {
@@ -10,84 +10,537 @@
   "maintenance": "`verified` is load-bearing. Tariffs move without notice — EnBW ran a 5 ct/kWh summer promotion from 2026-07-08 to 2026-09-30, IONITY repriced in June 2026, Fastned in April 2026. Re-verify every entry monthly; the build noindexes anything past MAX_VERIFY_AGE_DAYS rather than serving it as current.",
   "networks": [
     {
-      "id": "fastned-nl",
-      "network": "Fastned",
-      "iso2": "NL",
-      "speed": "dc-ultra",
-      "adhoc": { "amount": 0.77, "currency": "EUR", "unit": "per_kwh" },
-      "subscription": { "plan": "Gold Member", "amount": 0.54, "currency": "EUR", "fee_month": 5.99 },
-      "source": "https://www.fastnedcharging.com/en/charging/tariffs",
-      "confidence": "official",
-      "verified": "2026-07-29",
-      "notes": "A further 10% applies in-app with a direct payment method. Gold Member pricing stated as valid until 2026-08-31 — re-check in September."
-    },
-    {
-      "id": "allego-nl",
+      "id": "allego-at",
       "network": "Allego",
-      "iso2": "NL",
+      "iso2": "AT",
       "speed": "dc-ultra",
-      "adhoc": { "amount": 0.73, "currency": "EUR", "unit": "per_kwh" },
-      "ac": { "amount": 0.6, "currency": "EUR", "unit": "per_kwh" },
-      "idle_fee": { "amount": 0.248, "currency": "EUR", "unit": "per_min", "after_minutes": 45 },
+      "adhoc": {
+        "amount": 0.73,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
       "source": "https://www.allego.eu/pricing/",
       "confidence": "official",
-      "verified": "2026-07-29",
-      "notes": "Fast (non-ultra) DC is €0.630/kWh. Page states these NL rates effective 2025-01-01."
+      "verified": "2026-08-04",
+      "ac": {
+        "amount": 0.6,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "idle_fee": {
+        "amount": 0.248,
+        "currency": "EUR",
+        "unit": "per_min",
+        "after_minutes": 45
+      },
+      "notes": "Ultra-fast rate effective 2025-12-01. Fast (non-ultra) DC is 0.63/kWh."
     },
     {
-      "id": "fastned-de",
-      "network": "Fastned",
-      "iso2": "DE",
-      "speed": "dc-ultra",
-      "adhoc": { "amount": 0.69, "currency": "EUR", "unit": "per_kwh" },
-      "subscription": { "plan": "Gold Member", "amount": 0.49, "currency": "EUR", "fee_month": 5.99 },
-      "source": "https://www.fastnedcharging.com/en/charging/tariffs",
-      "confidence": "official",
-      "verified": "2026-07-29",
-      "notes": "Cut from a higher rate on 2026-04-01."
-    },
-    {
-      "id": "ionity-de",
+      "id": "ionity-at",
       "network": "IONITY",
-      "iso2": "DE",
+      "iso2": "AT",
       "speed": "dc-ultra",
-      "adhoc": { "amount": 0.72, "currency": "EUR", "unit": "per_kwh" },
-      "subscription": { "plan": "IONITY Power", "amount": 0.41, "currency": "EUR", "fee_month": 11.99 },
+      "adhoc": {
+        "amount": 0.69,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
       "source": "https://www.ionity.eu/subscriptions",
       "confidence": "official",
-      "verified": "2026-07-29",
-      "notes": "Also: Motion €5.99/mo at €0.53; annual plans Motion 365 €49.99/yr at €0.51 and Power 365 €99.99/yr at €0.42; no-commitment in-app rate €0.42. Repriced upward ~4% in June 2026."
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "allego-be",
+      "network": "Allego",
+      "iso2": "BE",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.75,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.allego.eu/pricing/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "idle_fee": {
+        "amount": 0.25,
+        "currency": "EUR",
+        "unit": "per_min",
+        "after_minutes": 45
+      },
+      "notes": "Ultra-fast rate effective 2026-07-01. Fast and ultra-fast are priced the same here."
+    },
+    {
+      "id": "fastned-be",
+      "network": "Fastned",
+      "iso2": "BE",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.77,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "subscription": {
+        "plan": "Gold Member",
+        "amount": 0.54,
+        "currency": "EUR",
+        "fee_month": 5.99
+      },
+      "source": "https://www.fastnedcharging.com/en/charging/tariffs",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Gold Member is 30% off the standard rate; the page states these prices valid until 2026-09-30, so they need re-reading in October."
+    },
+    {
+      "id": "ionity-be",
+      "network": "IONITY",
+      "iso2": "BE",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.75,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "fastned-ch",
+      "network": "Fastned",
+      "iso2": "CH",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.75,
+        "currency": "CHF",
+        "unit": "per_kwh"
+      },
+      "subscription": {
+        "plan": "Gold Member",
+        "amount": 0.53,
+        "currency": "CHF",
+        "fee_month": 5.99
+      },
+      "source": "https://www.fastnedcharging.com/en/charging/tariffs",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Gold Member is 30% off the standard rate; the page states these prices valid until 2026-09-30, so they need re-reading in October."
+    },
+    {
+      "id": "ionity-ch",
+      "network": "IONITY",
+      "iso2": "CH",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.8,
+        "currency": "CHF",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "ionity-cz",
+      "network": "IONITY",
+      "iso2": "CZ",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 21,
+        "currency": "CZK",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
     },
     {
       "id": "allego-de",
       "network": "Allego",
       "iso2": "DE",
       "speed": "dc-ultra",
-      "adhoc": { "amount": 0.805, "currency": "EUR", "unit": "per_kwh" },
-      "ac": { "amount": 0.695, "currency": "EUR", "unit": "per_kwh" },
-      "idle_fee": { "amount": 0.253, "currency": "EUR", "unit": "per_min", "after_minutes": 45 },
+      "adhoc": {
+        "amount": 0.762,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
       "source": "https://www.allego.eu/pricing/",
       "confidence": "official",
-      "verified": "2026-07-29",
-      "notes": "Fast and ultra-fast priced the same in DE. Page states ultra-fast effective 2025-12-01."
+      "verified": "2026-08-04",
+      "ac": {
+        "amount": 0.6,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "idle_fee": {
+        "amount": 0.246,
+        "currency": "EUR",
+        "unit": "per_min",
+        "after_minutes": 45
+      },
+      "notes": "Ultra-fast rate effective 2026-04-01. Fast (non-ultra) DC is 0.655/kWh. CORRECTS a previous entry of 0.805/kWh with AC at 0.695 — that is exactly Allego's Italian row, and Germany's ultra-fast rate has been 0.762 since 2026-04-01."
+    },
+    {
+      "id": "fastned-de",
+      "network": "Fastned",
+      "iso2": "DE",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.69,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "subscription": {
+        "plan": "Gold Member",
+        "amount": 0.49,
+        "currency": "EUR",
+        "fee_month": 5.99
+      },
+      "source": "https://www.fastnedcharging.com/en/charging/tariffs",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Gold Member is 30% off the standard rate; the page states these prices valid until 2026-09-30, so they need re-reading in October."
+    },
+    {
+      "id": "ionity-de",
+      "network": "IONITY",
+      "iso2": "DE",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.72,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Also: Motion €5.99/mo at €0.53; annual Motion 365 €49.99/yr at €0.51 and Power 365 €99.99/yr at €0.42; no-commitment in-app rate €0.42. Repriced upward ~4% in June 2026.",
+      "subscription": {
+        "plan": "IONITY Power",
+        "amount": 0.41,
+        "currency": "EUR",
+        "fee_month": 11.99
+      }
+    },
+    {
+      "id": "allego-dk",
+      "network": "Allego",
+      "iso2": "DK",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 4.838,
+        "currency": "DKK",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.allego.eu/pricing/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "ac": {
+        "amount": 4,
+        "currency": "DKK",
+        "unit": "per_kwh"
+      },
+      "idle_fee": {
+        "amount": 1.925,
+        "currency": "DKK",
+        "unit": "per_min",
+        "after_minutes": 45
+      },
+      "notes": "Ultra-fast rate effective 2026-04-01. Fast and ultra-fast are priced the same here."
+    },
+    {
+      "id": "fastned-dk",
+      "network": "Fastned",
+      "iso2": "DK",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 3.79,
+        "currency": "DKK",
+        "unit": "per_kwh"
+      },
+      "subscription": {
+        "plan": "Gold Member",
+        "amount": 2.65,
+        "currency": "DKK",
+        "fee_month": 44.99
+      },
+      "source": "https://www.fastnedcharging.com/en/charging/tariffs",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Gold Member is 30% off the standard rate; the page states these prices valid until 2026-09-30, so they need re-reading in October."
+    },
+    {
+      "id": "ionity-dk",
+      "network": "IONITY",
+      "iso2": "DK",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 3.86,
+        "currency": "DKK",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "allego-ee",
+      "network": "Allego",
+      "iso2": "EE",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.695,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.allego.eu/pricing/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "idle_fee": {
+        "amount": 0.253,
+        "currency": "EUR",
+        "unit": "per_min",
+        "after_minutes": 45
+      },
+      "notes": "Ultra-fast rate effective 2025-12-01."
+    },
+    {
+      "id": "ionity-ee",
+      "network": "IONITY",
+      "iso2": "EE",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.6,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "allego-es",
+      "network": "Allego",
+      "iso2": "ES",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.55,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.allego.eu/pricing/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "ac": {
+        "amount": 0.399,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "idle_fee": {
+        "amount": 0.25,
+        "currency": "EUR",
+        "unit": "per_min",
+        "after_minutes": 45
+      },
+      "notes": "Ultra-fast rate effective 2025-12-01."
+    },
+    {
+      "id": "fastned-es",
+      "network": "Fastned",
+      "iso2": "ES",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.59,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "subscription": {
+        "plan": "Gold Member",
+        "amount": 0.41,
+        "currency": "EUR",
+        "fee_month": 5.99
+      },
+      "source": "https://www.fastnedcharging.com/en/charging/tariffs",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Gold Member is 30% off the standard rate; the page states these prices valid until 2026-09-30, so they need re-reading in October."
+    },
+    {
+      "id": "ionity-es",
+      "network": "IONITY",
+      "iso2": "ES",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.66,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "allego-fi",
+      "network": "Allego",
+      "iso2": "FI",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.59,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.allego.eu/pricing/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "idle_fee": {
+        "amount": 0.26,
+        "currency": "EUR",
+        "unit": "per_min",
+        "after_minutes": 45
+      },
+      "notes": "Ultra-fast rate effective 2025-12-01."
+    },
+    {
+      "id": "ionity-fi",
+      "network": "IONITY",
+      "iso2": "FI",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.42,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "allego-fr",
+      "network": "Allego",
+      "iso2": "FR",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.59,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.allego.eu/pricing/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "ac": {
+        "amount": 0.39,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "idle_fee": {
+        "amount": 0.248,
+        "currency": "EUR",
+        "unit": "per_min",
+        "after_minutes": 45
+      },
+      "notes": "Ultra-fast rate effective 2025-12-01. Fast (non-ultra) DC is 0.49/kWh."
+    },
+    {
+      "id": "fastned-fr",
+      "network": "Fastned",
+      "iso2": "FR",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.61,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "subscription": {
+        "plan": "Gold Member",
+        "amount": 0.43,
+        "currency": "EUR",
+        "fee_month": 5.99
+      },
+      "source": "https://www.fastnedcharging.com/en/charging/tariffs",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Gold Member is 30% off the standard rate; the page states these prices valid until 2026-09-30, so they need re-reading in October."
+    },
+    {
+      "id": "ionity-fr",
+      "network": "IONITY",
+      "iso2": "FR",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.55,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "allego-gb",
+      "network": "Allego",
+      "iso2": "GB",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.84,
+        "currency": "GBP",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.allego.eu/pricing/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "ac": {
+        "amount": 0.63,
+        "currency": "GBP",
+        "unit": "per_kwh"
+      },
+      "idle_fee": {
+        "amount": 0.216,
+        "currency": "GBP",
+        "unit": "per_min",
+        "after_minutes": 45
+      },
+      "notes": "Ultra-fast rate effective 2025-12-01. Fast and ultra-fast are priced the same here."
     },
     {
       "id": "fastned-gb",
       "network": "Fastned",
       "iso2": "GB",
       "speed": "dc-ultra",
-      "adhoc": { "amount": 0.79, "currency": "GBP", "unit": "per_kwh" },
-      "subscription": { "plan": "Gold Member", "amount": 0.55, "currency": "GBP", "fee_month": 4.99 },
+      "adhoc": {
+        "amount": 0.79,
+        "currency": "GBP",
+        "unit": "per_kwh"
+      },
+      "subscription": {
+        "plan": "Gold Member",
+        "amount": 0.55,
+        "currency": "GBP",
+        "fee_month": 4.99
+      },
       "source": "https://www.fastnedcharging.com/en/charging/tariffs",
       "confidence": "official",
-      "verified": "2026-07-29"
+      "verified": "2026-08-04",
+      "notes": "Gold Member is 30% off the standard rate; the page states these prices valid until 2026-09-30, so they need re-reading in October."
     },
     {
       "id": "instavolt-gb",
       "network": "InstaVolt",
       "iso2": "GB",
       "speed": "dc-ultra",
-      "adhoc": { "amount": 0.92, "currency": "GBP", "unit": "per_kwh" },
+      "adhoc": {
+        "amount": 0.92,
+        "currency": "GBP",
+        "unit": "per_kwh"
+      },
       "offpeak": {
         "amount": 0.55,
         "currency": "GBP",
@@ -99,6 +552,455 @@
       "confidence": "official",
       "verified": "2026-07-29",
       "notes": "Contactless and fleet-roaming users pay the flat £0.92 at all hours with no off-peak access, so £0.92 is the correct ad-hoc headline. Off-peak applies only to sessions STARTED within the window."
+    },
+    {
+      "id": "ionity-gb",
+      "network": "IONITY",
+      "iso2": "GB",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.83,
+        "currency": "GBP",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "ionity-hr",
+      "network": "IONITY",
+      "iso2": "HR",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.74,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "ionity-hu",
+      "network": "IONITY",
+      "iso2": "HU",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 279,
+        "currency": "HUF",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "ionity-ie",
+      "network": "IONITY",
+      "iso2": "IE",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.81,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "allego-it",
+      "network": "Allego",
+      "iso2": "IT",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.805,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.allego.eu/pricing/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "ac": {
+        "amount": 0.695,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "idle_fee": {
+        "amount": 0.253,
+        "currency": "EUR",
+        "unit": "per_min",
+        "after_minutes": 45
+      },
+      "notes": "Ultra-fast rate effective 2025-12-01. Fast and ultra-fast are priced the same here."
+    },
+    {
+      "id": "enelxway-it",
+      "network": "Enel X Way",
+      "iso2": "IT",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.99,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "ac": {
+        "amount": 0.69,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "idle_fee": {
+        "amount": 0.3,
+        "currency": "EUR",
+        "unit": "per_min"
+      },
+      "source": "https://www.enelxway.com/content/dam/enelxmobility/italia/documenti/tariffe-abbonamenti/piani-di-ricarica-enel-x-way.pdf",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Pay Per Use HPC (above 150 kW) in Italy. DC up to 150 kW is 0.89 EUR/kWh and AC 0.69. Flat monthly bundles exist: City 80 kWh at 49 EUR, Travel 160 kWh at 79 EUR, Travel Plus 320 kWh at 129 EUR. Idle penalty is 0.30 EUR/min on HPC."
+    },
+    {
+      "id": "fastned-it",
+      "network": "Fastned",
+      "iso2": "IT",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.83,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "subscription": {
+        "plan": "Gold Member",
+        "amount": 0.58,
+        "currency": "EUR",
+        "fee_month": 5.99
+      },
+      "source": "https://www.fastnedcharging.com/en/charging/tariffs",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Gold Member is 30% off the standard rate; the page states these prices valid until 2026-09-30, so they need re-reading in October."
+    },
+    {
+      "id": "ionity-it",
+      "network": "IONITY",
+      "iso2": "IT",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.85,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "ionity-lt",
+      "network": "IONITY",
+      "iso2": "LT",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.54,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "ionity-lv",
+      "network": "IONITY",
+      "iso2": "LV",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.77,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "allego-nl",
+      "network": "Allego",
+      "iso2": "NL",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.793,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.allego.eu/pricing/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "idle_fee": {
+        "amount": 0.25,
+        "currency": "EUR",
+        "unit": "per_min",
+        "after_minutes": 45
+      },
+      "notes": "Ultra-fast rate effective 2026-07-01. Fast and ultra-fast are priced the same here. Repriced from 0.730 on 2026-07-01."
+    },
+    {
+      "id": "fastned-nl",
+      "network": "Fastned",
+      "iso2": "NL",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.77,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "subscription": {
+        "plan": "Gold Member",
+        "amount": 0.54,
+        "currency": "EUR",
+        "fee_month": 5.99
+      },
+      "source": "https://www.fastnedcharging.com/en/charging/tariffs",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Gold Member is 30% off the standard rate; the page states these prices valid until 2026-09-30, so they need re-reading in October."
+    },
+    {
+      "id": "ionity-nl",
+      "network": "IONITY",
+      "iso2": "NL",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.76,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "allego-no",
+      "network": "Allego",
+      "iso2": "NO",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 7,
+        "currency": "NOK",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.allego.eu/pricing/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "ac": {
+        "amount": 3,
+        "currency": "NOK",
+        "unit": "per_kwh"
+      },
+      "idle_fee": {
+        "amount": 2.975,
+        "currency": "NOK",
+        "unit": "per_min",
+        "after_minutes": 45
+      },
+      "notes": "Ultra-fast rate effective 2025-12-01. Fast (non-ultra) DC is 4.49/kWh."
+    },
+    {
+      "id": "ionity-no",
+      "network": "IONITY",
+      "iso2": "NO",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 5.27,
+        "currency": "NOK",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "recharge-no",
+      "network": "Recharge",
+      "iso2": "NO",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 6.49,
+        "currency": "NOK",
+        "unit": "per_kwh"
+      },
+      "subscription": {
+        "plan": "Recharge Move",
+        "amount": 4.79,
+        "currency": "NOK",
+        "fee_month": 69
+      },
+      "source": "https://rechargeinfra.com/no/priser/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Fast (to 150 kW) and ultra-fast (150–400 kW) are priced identically at the drop-in rate."
+    },
+    {
+      "id": "allego-pl",
+      "network": "Allego",
+      "iso2": "PL",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 3.39,
+        "currency": "PLN",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.allego.eu/pricing/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "ac": {
+        "amount": 2.786,
+        "currency": "PLN",
+        "unit": "per_kwh"
+      },
+      "idle_fee": {
+        "amount": 1.095,
+        "currency": "PLN",
+        "unit": "per_min",
+        "after_minutes": 45
+      },
+      "notes": "Ultra-fast rate effective 2025-12-01. Fast (non-ultra) DC is 2.925/kWh."
+    },
+    {
+      "id": "greenway-pl",
+      "network": "GreenWay",
+      "iso2": "PL",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 2.99,
+        "currency": "PLN",
+        "unit": "per_kwh"
+      },
+      "ac": {
+        "amount": 1.89,
+        "currency": "PLN",
+        "unit": "per_kwh"
+      },
+      "source": "https://greenwaynetwork.com/wp-content/uploads/2026/04/GWPL_pricelist_PL_01_05_2026.pdf",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Plan standardowy (no subscription), price list effective 2026-05-01 — this already includes the 16 gr/kWh cut GreenWay made that month. Energia Plus (29.99 zl/mo) and Energia Max (79.99 zl/mo) plans price DC lower."
+    },
+    {
+      "id": "ionity-pl",
+      "network": "IONITY",
+      "iso2": "PL",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 3.27,
+        "currency": "PLN",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "allego-se",
+      "network": "Allego",
+      "iso2": "SE",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 6.3,
+        "currency": "SEK",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.allego.eu/pricing/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "ac": {
+        "amount": 6.25,
+        "currency": "SEK",
+        "unit": "per_kwh"
+      },
+      "idle_fee": {
+        "amount": 2.938,
+        "currency": "SEK",
+        "unit": "per_min",
+        "after_minutes": 45
+      },
+      "notes": "Ultra-fast rate effective 2025-12-01. Fast and ultra-fast are priced the same here."
+    },
+    {
+      "id": "ionity-se",
+      "network": "IONITY",
+      "iso2": "SE",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 6.09,
+        "currency": "SEK",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "allego-si",
+      "network": "Allego",
+      "iso2": "SI",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.61,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.allego.eu/pricing/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "idle_fee": {
+        "amount": 0.253,
+        "currency": "EUR",
+        "unit": "per_min",
+        "after_minutes": 45
+      },
+      "notes": "Ultra-fast rate effective 2025-12-01."
+    },
+    {
+      "id": "ionity-si",
+      "network": "IONITY",
+      "iso2": "SI",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.73,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
+    },
+    {
+      "id": "ionity-sk",
+      "network": "IONITY",
+      "iso2": "SK",
+      "speed": "dc-ultra",
+      "adhoc": {
+        "amount": 0.7,
+        "currency": "EUR",
+        "unit": "per_kwh"
+      },
+      "source": "https://www.ionity.eu/subscriptions",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "notes": "Ad-hoc direct rate. IONITY also sells Power (€11.99/mo) and Motion (€5.99/mo) plans plus annual variants, at per-country rates well below this."
     }
   ],
   "market_notes": {
@@ -113,7 +1015,9 @@
   "todo": [
     {
       "network": "EnBW mobility+",
-      "iso2": ["DE"],
+      "iso2": [
+        "DE"
+      ],
       "major": true,
       "why_excluded": "Tariff figures appear only inside images on enbw.com — the page text confirms the structure (tariff S has no base fee, M and L do) and the 5 ct/kWh promotion running 2026-07-08 to 2026-09-30, but carries no numbers. Third-party sources disagree materially: S at 56 vs 59 ct/kWh, L at €11.99 vs €17.99/month. Needs a human read of the tariff cards or the app.",
       "why_major": "Germany's largest DC network, and reported figures (~59 ct/kWh, less the 5 ct promotion) would place it below every German tariff we publish. Omitting it very likely makes Fastned our wrong answer for 'cheapest'.",
@@ -121,30 +1025,30 @@
     },
     {
       "network": "bp pulse",
-      "iso2": ["GB"],
+      "iso2": [
+        "GB"
+      ],
       "major": true,
       "why_excluded": "bppulse.com returns HTTP 403 to our fetcher on every path tried, including the redirect target. Third-party figures span £0.79–£0.93 for 150kW+; £0.89 contactless and £0.69 for subscribers at £7.85/month is the most commonly cited pair, but it is not corroborated by the operator.",
       "why_major": "The UK's largest charging network. It would not change who is cheapest (Fastned at £0.79 stays ahead), but its absence understates what UK drivers typically pay.",
       "url": "https://www.bppulse.com/en-gb/public-ev-charging/pricing"
     },
     {
-      "network": "Tesla Supercharger",
-      "iso2": ["GB", "DE", "NL"],
-      "major": true,
-      "why_excluded": "Dynamic per-site, time-of-day pricing with no published flat rate. Needs a different model than a single headline figure — see the plan's handling of variable tariffs.",
-      "why_major": "Open to non-Tesla EVs across Europe and frequently among the cheapest DC options, so it can change the ranking in all three markets.",
-      "url": "https://www.tesla.com/en_gb/supercharger"
-    },
-    {
       "network": "Shell Recharge",
-      "iso2": ["GB", "DE", "NL"],
+      "iso2": [
+        "GB",
+        "DE",
+        "NL"
+      ],
       "major": false,
       "why_excluded": "Not yet researched.",
       "url": "https://www.shellrecharge.com/"
     },
     {
       "network": "Gentari",
-      "iso2": ["MY"],
+      "iso2": [
+        "MY"
+      ],
       "major": true,
       "why_excluded": "gentari.com's charging page 404s to our fetcher. Trade press reports a July 2026 cut to RM1.30/kWh at select Peninsular sites, against a March 2025 schedule of RM1.60 (destination) / RM1.70 (highway) / RM1.80 (BESS) — a per-site structure we cannot reduce to one headline without the operator's own table.",
       "why_major": "Petronas-owned and the largest DC network in Malaysia; also the roaming price other apps surface.",
@@ -152,7 +1056,9 @@
     },
     {
       "network": "JomCharge",
-      "iso2": ["MY"],
+      "iso2": [
+        "MY"
+      ],
       "major": true,
       "why_excluded": "Reported at ~RM1.40/kWh DC, from trade press only. SEDC Energy x JomCharge cut Sarawak DC pricing ~50% in March 2026, so a single national figure is likely wrong.",
       "why_major": "One of the two networks most Malaysian EV drivers actually use.",
@@ -160,11 +1066,265 @@
     },
     {
       "network": "ChargEV / TNB Electron",
-      "iso2": ["MY"],
+      "iso2": [
+        "MY"
+      ],
       "major": true,
       "why_excluded": "Reported at ~RM0.85–1.10/kWh — the cheapest public option in Malaysia if accurate, which makes publishing an unverified figure especially risky: it would take the top of the ranking on trade-press authority alone.",
       "why_major": "Would very likely be the cheapest public network in the market.",
       "url": "https://www.chargev.my/"
+    },
+    {
+      "network": "Smatrics EnBW",
+      "iso2": [
+        "AT"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "Austria's largest DC network."
+    },
+    {
+      "network": "HEP ELEN",
+      "iso2": [
+        "HR"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "The national utility's network and the dominant one in Croatia."
+    },
+    {
+      "network": "CEZ",
+      "iso2": [
+        "CZ"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "The largest Czech network by a wide margin."
+    },
+    {
+      "network": "Clever",
+      "iso2": [
+        "DK"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "One of the two networks most Danish drivers use."
+    },
+    {
+      "network": "Enefit Volt",
+      "iso2": [
+        "EE"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "The largest Estonian network."
+    },
+    {
+      "network": "K-Lataus",
+      "iso2": [
+        "FI"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "Among the most-used Finnish networks; retail-sited and typically cheaper than the pan-European operators."
+    },
+    {
+      "network": "Electra",
+      "iso2": [
+        "FR"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "Fast-growing French ultra-rapid network reported well below IONITY; likely changes who is cheapest."
+    },
+    {
+      "network": "TotalEnergies",
+      "iso2": [
+        "FR",
+        "BE"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "Motorway-sited and heavily used in France and Belgium."
+    },
+    {
+      "network": "MOL Plugee",
+      "iso2": [
+        "HU"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "The dominant Hungarian network."
+    },
+    {
+      "network": "ESB ecars",
+      "iso2": [
+        "IE"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "The state network and by far the largest in Ireland; esb.ie tariff paths 404 to our fetcher."
+    },
+    {
+      "network": "Be Charge",
+      "iso2": [
+        "IT"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "One of the two largest Italian networks alongside Enel X Way."
+    },
+    {
+      "network": "Elektrum",
+      "iso2": [
+        "LV"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "The largest Latvian network."
+    },
+    {
+      "network": "Ignitis ON",
+      "iso2": [
+        "LT"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "The dominant Lithuanian network."
+    },
+    {
+      "network": "Mer",
+      "iso2": [
+        "NO",
+        "SE"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "Major Nordic operator; in Norway and Sweden it is a genuine alternative to Recharge."
+    },
+    {
+      "network": "Circle K",
+      "iso2": [
+        "NO",
+        "SE",
+        "DK"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "Forecourt-sited across the Nordics and often price-competitive."
+    },
+    {
+      "network": "Orlen Charge",
+      "iso2": [
+        "PL"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "State-owned fuel retailer's network, expanding fast and priced below GreenWay in reports."
+    },
+    {
+      "network": "ZSE Drive",
+      "iso2": [
+        "SK"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "The largest Slovak network."
+    },
+    {
+      "network": "Petrol",
+      "iso2": [
+        "SI"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "The dominant Slovenian network."
+    },
+    {
+      "network": "Iberdrola",
+      "iso2": [
+        "ES"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "Spain's largest network; reported around 0.54–0.69 EUR/kWh, which would sit near the top of our Spanish ranking."
+    },
+    {
+      "network": "Zunder",
+      "iso2": [
+        "ES"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "Major Spanish ultra-rapid operator."
+    },
+    {
+      "network": "Recharge",
+      "iso2": [
+        "SE"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "Large Swedish presence; we publish its Norwegian tariff but not its Swedish one."
+    },
+    {
+      "network": "Vattenfall InCharge",
+      "iso2": [
+        "SE"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "One of the largest Swedish networks."
+    },
+    {
+      "network": "Gofast",
+      "iso2": [
+        "CH"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "The largest Swiss fast-charging network."
+    },
+    {
+      "network": "Move",
+      "iso2": [
+        "CH"
+      ],
+      "major": true,
+      "why_excluded": "Not yet read from the operator's own tariff page. Secondary sources carry figures, but the registry publishes headline rates only from the operator.",
+      "why_major": "Major Swiss network alongside Gofast."
+    },
+    {
+      "network": "Tesla Supercharger",
+      "iso2": [
+        "AT",
+        "BE",
+        "HR",
+        "CZ",
+        "DK",
+        "EE",
+        "FI",
+        "FR",
+        "DE",
+        "HU",
+        "IE",
+        "IT",
+        "LV",
+        "LT",
+        "NL",
+        "NO",
+        "PL",
+        "SK",
+        "SI",
+        "ES",
+        "SE",
+        "CH",
+        "GB"
+      ],
+      "major": true,
+      "why_excluded": "Dynamic per-site, time-of-day pricing with no published flat rate. Needs a range-or-typical model rather than a single headline figure — a design decision, not a lookup.",
+      "why_major": "Open to non-Tesla EVs across Europe and frequently among the cheapest DC options, so it can take the top of the ranking in any of these markets.",
+      "url": "https://www.tesla.com/en_gb/supercharger"
     }
   ]
 }

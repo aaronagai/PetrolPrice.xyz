@@ -206,7 +206,66 @@ networks but missing a major one is making a wrong ranking, and stays blocked. S
 may not be published at all — which is why Malaysia stays `noindex` until the TNB figure is checked
 against a real bill.
 
+## Revision 2026-08-04 (c) — charging tariffs go from 3 markets to 23
+
+The registry went from **7 tariffs in 3 markets to 51 in 23**. The unlock was obvious in hindsight:
+the pan-European operators publish one page carrying every country they run in, so three fetches
+bought twenty-three markets.
+
+| Operator | Markets | Source |
+|---|---|---|
+| IONITY | 23 | one ad-hoc table, all countries |
+| Allego | 15 | per-country AC / fast / ultra, with effective dates |
+| Fastned | 9 | per-country ad-hoc + Gold, valid to 2026-09-30 |
+| Recharge | NO | operator page |
+| GreenWay | PL | operator price list PDF, effective 2026-05-01 |
+| Enel X Way | IT | operator tariff PDF |
+
+Two existing German and Dutch entries were **wrong** and are corrected. `allego-de` carried 0.805/kWh
+with AC at 0.695 — that is exactly Allego's *Italian* row; Germany has been 0.762 since 2026-04-01.
+`allego-nl` was a repricing, 0.730 → 0.793 on 2026-07-01. The first is the more useful lesson: when
+one page carries fifteen country blocks, reading the wrong block is the failure mode, and nothing in
+the schema catches it. The units check does not fire because a plausible number in the wrong country
+is still plausible.
+
+PDFs beat the fetcher twice and both times the file had already been downloaded — extracting the
+text locally worked where the fetch tool's own parse did not. Worth trying before declaring a source
+unreadable.
+
+### The gate now withholds the claim, not the page
+
+Adding 44 verified operator tariffs initially made the site **smaller**: every one of the 23 network
+markets went `noindex`, and indexable pages fell 60 → 40. The gate was doing what it was told —
+publishing IONITY, Allego and Fastned for France while Electra is reported at €0.49, below all
+three, would print a "cheapest" we have reason to believe is wrong.
+
+But it was answering the wrong question. The risk was never *publishing the rates*; it was
+*claiming a winner*. Those are now separated. `mode` is one of:
+
+| Mode | Meaning | Claim | Indexed |
+|---|---|---|---|
+| `home-only` | no network rows | home vs fuel, complete on its own terms | yes |
+| `survey` | networks published, major gaps declared | no cheapest-network claim, no "best" marker on a network row, gaps named above the table | yes |
+| `ranked` | every known major published | the full cheapest-first claim | yes |
+
+A survey page opens with what it does not have, drops the orange marker from every network row, and
+labels its public verdict "the cheapest public rate **we have verified**". Home keeps its marker in
+every mode: no unverified public network is going to undercut a domestic tariff, so that claim
+survives the gap — and home is where most charging happens anyway.
+
+Result: **63 of 63 pages indexable, 0 claiming a cheapest network.** Publishing less than we know
+was its own kind of dishonesty, and it is the one this feature was quietly committing.
+
+The 24 national operators declared in `todo` are what turns surveys into rankings: Electra and
+TotalEnergies (FR), Iberdrola and Zunder (ES), Be Charge (IT), ESB ecars (IE), Mer and Circle K
+(Nordics), Gofast and Move (CH), and Tesla Supercharger everywhere, which still needs a
+range-or-typical model rather than a single headline.
+
 ## Current blocker — coverage, not code
+
+*Superseded 2026-08-04: these markets now publish as surveys rather than being blocked, and the
+registry covers 23 markets rather than 3. The operator-specific obstacles below are still accurate
+and still unsolved — they are what keeps DE, GB and NL from reaching `ranked`.*
 
 All three v1 markets are built and **all three are blocked from indexing**:
 
@@ -229,6 +288,139 @@ worth knowing now rather than after the pages ship.
 
 **Tesla** is a separate problem: dynamic per-site, time-of-day pricing with no flat rate. It needs a
 range-or-typical model rather than a single headline, which is a design decision, not a lookup.
+
+## Revision 2026-08-04 — home rates go global
+
+The original plan called the home rate "an input, not a product" and explicitly did not want a
+65-market Eurostat ingest. That held while the feature was three European markets. It stops holding
+the moment the question is *"what does a kWh cost in each of our 196 markets"* — most of the world
+has no public charging data we could ever publish, and a home-vs-fuel page is a complete comparison
+on its own terms.
+
+**There is no Eurostat for the rest of the world.** IEA's End-use Energy Prices covers 150 countries
+and costs €1,745/yr. The World Bank's tariff data is partial and dated. Free, official, current and
+global does not exist as one feed — it has to be assembled one publisher at a time.
+
+### Source adapters
+
+`scripts/lib/electricity-sources/` — one file per automated source, registered in `index.mjs`, tried
+in order. First adapter to return a market wins it. An adapter that throws is reported and skipped,
+never fatal: a source going down must not cost us the markets that do not need it.
+
+Curated entries (`manual: true`) outrank every adapter. For most of the world a hand-read national
+tariff is not the fallback, it *is* the source — and it beats a cross-country statistical average at
+the one thing this number is for, which is what the next kWh costs.
+
+Nothing here runs at deploy time. `npm run build` reads the committed JSON.
+
+| Adapter | Markets | Cadence | Notes |
+|---|---|---|---|
+| `eurostat` | 38 | semi-annual | now reads the last 4 periods, so a country that publishes late is a release behind rather than absent — that alone recovered Iceland |
+| `eia` | 1 | monthly | needs a free `EIA_API_KEY`; reports itself skipped without one |
+
+### Staleness is cadence, not a countdown
+
+`MAX_VERIFY_AGE_DAYS = 45` is right for a network that can reprice on a Tuesday. Applied to home
+rates it was a live bug: every Eurostat figure would go stale six weeks after the last fetch run,
+the home row would drop out of `usableCharge`, and every home-vs-fuel page would quietly stop being
+indexable — with nothing about the price having changed, and no cron to re-run the fetch.
+
+Home rates now carry `reviewDays` (default `DEFAULT_HOME_REVIEW_DAYS = 210`, a semi-annual publisher
+plus slack) and are judged against their own publisher's rhythm: Ofgem quarterly, Singapore
+quarterly, ElCom annual, Eurostat semi-annual. Same principle as the market pages' cadence-aware
+freshness — Samoa publishing twice a year is not stale.
+
+### Coverage
+
+**63 of 196 markets**, up from 39. Iceland came from the Eurostat fix; the other 23 are curated from
+national regulators and utilities:
+
+| Region | Markets |
+|---|---|
+| Americas | US, MX, BR, AR, CL |
+| Asia-Pacific | JP, TW, HK, SG, ID, TH, VN, PH, BD, PK, UZ |
+| Europe | CH, UA |
+| Middle East & Africa | IL, SA, AE, QA, EG |
+
+Each carries a per-kWh figure, a stated basis, an issuing authority and a URL — the shipped-data
+assertions in `ev-charging.test.mjs` refuse an entry without them.
+
+### Two things the non-European markets forced
+
+**Tiered tariffs break the Eurostat basis.** Eurostat gives a household *average*. Most of Asia,
+Latin America, Africa and the Gulf publish *progressive steps*, and the gap is not cosmetic: Mexico
+charges 1.125 MXN for the first 75 kWh and 4.004 for everything past 140. Averaging those would
+flatter EV running costs by a factor of three. Every tiered market therefore carries the **marginal**
+rate at the step a typical household sits in, following the Malaysia precedent, and says so in
+`basis`. Where a market has both, the note names the step charging actually lands in.
+
+**"National" is a fiction in several markets.** Japan's regulated tariff costs 36.40 JPY at TEPCO and
+23.97 at Kyushu; Hong Kong has two utilities on different tariffs; the UAE charges expatriates four
+times what it charges nationals in the same emirate; Meralco covers Metro Manila, not the
+Philippines. Each of those entries names what it actually measures rather than pretending to a
+national figure.
+
+### What is left, and why it is hard
+
+133 markets. The blockers are real and worth recording rather than rediscovering:
+
+- **No single national figure exists.** Canada (CER publishes provincial rates, tax-excluded, no
+  national average), India (state ERCs, ₹2.50 to ₹9.00), Russia (regional corridor, 2 to 12.6 RUB),
+  Australia (retail market, roughly 28–45 c/kWh by state), Nigeria (Band A–E, monthly resets).
+  Publishing one number for these means computing it ourselves, which is `derived` by definition.
+- **Primary source unreadable by the fetcher.** AER (AU), MBIE (NZ) and Eskom (ZA) publish PDFs that
+  time out; DEWA (AE) returns 403; Taipower and KEPCO render client-side. A human has to read these.
+- **Small markets with no published tariff we could find** — much of the Pacific, Caribbean and
+  Central Africa. The Pacific Power Association benchmarking report is the best lead; the most
+  recent public edition is FY2022.
+
+The honest ceiling for official-only sourcing is somewhere around 90–110 markets, not 196. Closing
+the rest means either accepting `derived` entries from a commercial aggregator — which the build
+already handles by publishing them `noindex` — or per-country research that will not stay fresh
+without owners.
+
+## Revision 2026-08-04 (b) — the pages answer EV questions, not just price questions
+
+"Cost per 100 km" is the right unit for setting a kWh against a litre and the wrong one for every
+question a driver actually has. Nobody buys 100 km. Each market page now carries three more framings
+of the same inputs, all computed in `buildEvDetail()` and all covered by tests.
+
+| Card | Answers | Basis |
+|---|---|---|
+| **A year of driving** | "what does this change about my money" | 15 000 km/yr, charging rows and the cheapest fuel side by side, plus the annual saving for home and for public separately |
+| **What one charge costs** | "what do I pay when I plug in" | 60 kWh pack. Home fills to 100%; rapid rows stop at 80%, because past the taper the last fifth costs more time than it is worth |
+| **If your car is not the average car** | "my car isn't 18 kWh/100 km" | 14 / 18 / 22 kWh/100 km, priced on the cheapest charging option |
+
+### Charging losses are now in the model
+
+This is the substantive change, and it moves every published charging figure **up**.
+
+`DEFAULT_KWH_PER_100KM = 18` is what the car draws from its **battery** — what a trip computer
+shows. The meter bills what left the **wall**, which is more: the onboard charger converts AC to DC,
+the battery warms, the cable resists. Ignoring that understated every EV running cost on the site, in
+the direction that sells EVs.
+
+```
+CHARGE_EFFICIENCY = { ac: 0.88, dc: 0.94 }
+```
+
+Home and AC posts run the full conversion chain in the car and lose 10–15%. A DC rapid does the
+conversion outside the car and bills at its own meter, so less is lost past the meter. Germany's home
+rate went from €6.96 to €7.91 per 100 km on this change alone.
+
+A litre gets no equivalent adjustment, and that asymmetry is correct: a pump meters what enters the
+tank. Applying loss only to the electric side **removes** a bias rather than adding one — the same
+reasoning as the tax-inclusive rule at the top of this plan.
+
+Rows keep `per100kmBattery` alongside the billed figure, and the page prints both, because a reader
+whose car reports 18 kWh/100 km will do the multiplication and otherwise conclude we are wrong.
+
+### Presentation
+
+`money()` gained thousand separators and drops decimals for the ISO zero-decimal currencies (plus
+IDR). Annual figures run to seven digits in the weaker currencies — "2437500" is not a number anyone
+reads, and "744.55 JPY" is not a price that can exist. This only became visible when coverage left
+Europe.
 
 ## Malaysia — the pilot market
 

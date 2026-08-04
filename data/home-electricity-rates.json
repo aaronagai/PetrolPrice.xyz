@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "updated": "2026-07-29",
+  "version": 3,
+  "updated": "2026-08-04",
   "purpose": "Household electricity price per kWh — the home-charging half of EV-CHARGING-PLAN.md. An input to the cost-per-100km calculator, NOT a published product in its own right. See the plan's 'The two numbers' table before adding markets.",
   "convention": "Tax-inclusive, per kWh, in local currency. Tax-inclusive because our fuel prices are retail pump prices that include tax — an ex-tax kWh price would tilt every petrol-vs-EV comparison in the EV's favour.",
   "confidence_meaning": {
@@ -8,6 +8,19 @@
     "derived": "aggregated from commercial comparison sources; directionally right, not authoritative"
   },
   "rates": {
+    "AE": {
+      "manual": true,
+      "amount": 0.268,
+      "currency": "AED",
+      "basis": "Abu Dhabi residential rate for expatriate residents (ADDC), excluding the fixed meter charge",
+      "period": "2026",
+      "authority": "Abu Dhabi Distribution Company (ADDC) / Abu Dhabi Department of Energy",
+      "url": "https://www.addc.ae/en-US/residential/Pages/RatesAndTariffs.aspx",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 365,
+      "notes": "The UAE has no single national tariff. Abu Dhabi charges expatriate households 26.8 fils/kWh while UAE nationals pay 6.7 fils up to 400 kWh/month — a fourfold gap within one emirate. Dubai (DEWA) runs a separate slab tariff starting at 23 fils plus a fuel surcharge. This figure is the rate most households in the largest emirate pay."
+    },
     "AL": {
       "amount": 11.4,
       "currency": "ALL",
@@ -16,8 +29,23 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
+    },
+    "AR": {
+      "manual": true,
+      "amount": 115.29,
+      "currency": "ARS",
+      "basis": "Full unsubsidised residential tariff, EDENOR/EDESUR variable charge, before taxes",
+      "period": "2026-07",
+      "authority": "ENRE — Ente Nacional Regulador de la Electricidad",
+      "url": "https://www.argentina.gob.ar/enre/cuadros_tarifarios",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 60,
+      "notes": "Buenos Aires metropolitan area. Argentina replaced the N1/N2/N3 subsidy bands with Subsidios Energeticos Focalizados in January 2026: subsidised households pay about 44 ARS/kWh for a base block of 300 kWh/month and the full rate above it. Excludes taxes and fixed charges, unlike most entries here. Short review cadence because Argentine tariffs move with inflation."
     },
     "AT": {
       "amount": 0.3272,
@@ -27,7 +55,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "BA": {
@@ -38,8 +68,23 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
+    },
+    "BD": {
+      "manual": true,
+      "amount": 9.1,
+      "currency": "BDT",
+      "basis": "Domestic slab 201–300 units/month",
+      "period": "2026-06",
+      "authority": "Bangladesh Energy Regulatory Commission (BERC) — retail tariff order",
+      "url": "https://berc.portal.gov.bd/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 200,
+      "notes": "Slabs run Tk 5.32 for lifeline consumers under 50 units to Tk 17.35 above 600 units. Retail tariffs rose an average 16.68% in June 2026. A household adding EV charging moves into the Tk 15.01 and Tk 17.35 steps, roughly double this rate."
     },
     "BE": {
       "amount": 0.3499,
@@ -49,7 +94,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "BG": {
@@ -60,8 +107,49 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
+    },
+    "BR": {
+      "manual": true,
+      "amount": 0.849,
+      "currency": "BRL",
+      "basis": "National average residential tariff (R$ 849/MWh)",
+      "period": "2026",
+      "authority": "ANEEL — Agência Nacional de Energia Elétrica, tariff bulletin",
+      "url": "https://portalrelatorios.aneel.gov.br/luznatarifa/rankingtarifas",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 200,
+      "notes": "ANEEL average across all distributors; the spread between the cheapest and dearest is about R$ 0.25/kWh, so a national figure is a weak guide to any one city. Tariff flags (bandeiras tarifárias) add a monthly surcharge on top when reservoirs are low — yellow adds R$ 0.018/kWh, red more."
+    },
+    "CH": {
+      "manual": true,
+      "amount": 0.277,
+      "currency": "CHF",
+      "basis": "Median basic-supply tariff, household profile H4 (4 500 kWh/year), all grid fees, levies and VAT included",
+      "period": "2026",
+      "authority": "ElCom — Federal Electricity Commission",
+      "url": "https://www.elcom.admin.ch/elcom/en/home/themen/strompreise.html",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 365,
+      "notes": "Median, not mean: Switzerland has roughly 600 grid operators and the spread between them is material, so the median is the figure ElCom itself headlines. Basic supply (Grundversorgung) is what households default to. Tariffs are set for the calendar year and published each September for the year following."
+    },
+    "CL": {
+      "manual": true,
+      "amount": 160,
+      "currency": "CLP",
+      "basis": "Residential tariff, Región Metropolitana",
+      "period": "2026",
+      "authority": "Comisión Nacional de Energía (CNE) — regulated maximum tariff",
+      "url": "https://www.cne.cl/tarificacion/electrica/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 200,
+      "notes": "Regional spread is real: about 140 CLP in Magallanes and 170 in Antofagasta against 160 in Santiago. Chilean tariffs carry accumulated debt from the price stabilisation laws, repaid through to 2035, so they stay structurally high."
     },
     "CY": {
       "amount": 0.2774,
@@ -71,7 +159,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "CZ": {
@@ -82,7 +172,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "DE": {
@@ -93,7 +185,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "DK": {
@@ -104,7 +198,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "EE": {
@@ -115,8 +211,23 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
+    },
+    "EG": {
+      "manual": true,
+      "amount": 1.55,
+      "currency": "EGP",
+      "basis": "Fourth household block (201–350 kWh/month)",
+      "period": "2026-04",
+      "authority": "Egyptian Electric Utility and Consumer Protection Regulatory Agency (EgyptERA)",
+      "url": "https://egyptera.org/ar/tarrif2020.aspx",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 200,
+      "notes": "Blocks run 0.68 EGP for the first 50 kWh to 2.58 EGP above 1 000 kWh. Egypt is unwinding electricity subsidies and raised tariffs twice in 2026, so this moves faster than an annual cadence suggests."
     },
     "ES": {
       "amount": 0.2669,
@@ -126,7 +237,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "FI": {
@@ -137,7 +250,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "FR": {
@@ -148,7 +263,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "GB": {
@@ -171,7 +288,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "GR": {
@@ -182,8 +301,23 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
+    },
+    "HK": {
+      "manual": true,
+      "amount": 1.406,
+      "currency": "HKD",
+      "basis": "CLP Power average net tariff — basic tariff 101.2 plus fuel cost adjustment 39.4 HK cents/kWh",
+      "period": "2026",
+      "authority": "CLP Power Hong Kong — 2026 tariff review with the Environment and Ecology Bureau",
+      "url": "https://www.clp.com.hk/en/clp-power-tariff-adjustment-2026",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 365,
+      "notes": "Two caveats, both material. CLP supplies Kowloon, the New Territories and Lantau — about 80% of Hong Kong customers; HK Electric serves Hong Kong Island and Lamma on a different tariff. And the net tariff is CLP average across all customer classes, not residential alone, so it is a close proxy rather than a household band like the Eurostat markets."
     },
     "HR": {
       "amount": 0.1658,
@@ -193,7 +327,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "HU": {
@@ -204,8 +340,23 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
+    },
+    "ID": {
+      "manual": true,
+      "amount": 1444.7,
+      "currency": "IDR",
+      "basis": "Household R-1/TR 1 300 VA, non-subsidised, quarterly adjusted tariff (excludes 11% VAT)",
+      "period": "2026-07-01/2026-09-30",
+      "authority": "PLN — tariff adjustment set quarterly by the Ministry of Energy and Mineral Resources (ESDM)",
+      "url": "https://web.pln.co.id/pelanggan/tarif-tenaga-listrik",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 100,
+      "notes": "Non-subsidised band. Households on 450 VA and 900 VA subsidised connections pay far less (roughly Rp 415 and Rp 605), so this overstates the rate for lower-income households and understates nothing. Excludes VAT, unlike most entries here — Indonesian tariffs are published ex-VAT and the inclusive figure is not officially stated."
     },
     "IE": {
       "amount": 0.4042,
@@ -215,7 +366,35 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
+      "dataset": "nrg_pc_204"
+    },
+    "IL": {
+      "manual": true,
+      "amount": 0.6432,
+      "currency": "ILS",
+      "basis": "Residential tariff, including 18% VAT",
+      "period": "2026",
+      "authority": "Israel Electricity Authority (Public Utility Authority — Electricity)",
+      "url": "https://www.gov.il/en/departments/topics/electricity_rates",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 200,
+      "notes": "54.51 agorot before VAT. The tariff is now revised every six months against the shekel-dollar rate and CPI rather than annually, so the review cadence follows that."
+    },
+    "IS": {
+      "amount": 29.31,
+      "currency": "ISK",
+      "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
+      "period": "2025-S1",
+      "authority": "Eurostat",
+      "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "IT": {
@@ -226,8 +405,23 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
+    },
+    "JP": {
+      "manual": true,
+      "amount": 36.4,
+      "currency": "JPY",
+      "basis": "TEPCO Juryo Dento B, second progressive step (120–300 kWh/month), tax included",
+      "period": "2026-05",
+      "authority": "TEPCO Energy Partner — regulated tariff",
+      "url": "https://www.tepco.co.jp/ep/private/plan/juryodento_b.html",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 120,
+      "notes": "Regional spread in Japan is large and this errs high: the same step costs 36.40 at TEPCO but 23.97 at Kyushu Electric. Tokyo-area regulated tariff is the single most-used plan, not a national average. Steps run 29.80 / 36.40 / 40.49 — a household adding EV charging is billed the third step at 40.49. Fuel-cost adjustment is capped on this regulated plan."
     },
     "LI": {
       "amount": 0.2856,
@@ -237,7 +431,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "LT": {
@@ -248,7 +444,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "LU": {
@@ -259,7 +457,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "LV": {
@@ -270,7 +470,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "MD": {
@@ -281,7 +483,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "ME": {
@@ -292,7 +496,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "MK": {
@@ -303,7 +509,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "MT": {
@@ -314,8 +522,23 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
+    },
+    "MX": {
+      "manual": true,
+      "amount": 4.004,
+      "currency": "MXN",
+      "basis": "Tarifa 1 excess block (above 140 kWh/month) — the rate an additional kWh is actually billed at",
+      "period": "2026-06",
+      "authority": "Comisión Federal de Electricidad (CFE) — domestic tariff schedule",
+      "url": "https://app.cfe.mx/aplicaciones/ccfe/tarifas/tarifas/tarifas_casa.aspx",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 60,
+      "notes": "Marginal rather than average, and the gap is enormous: the first 75 kWh cost 1.125 and the next 65 cost 1.369, but every kWh beyond 140 costs 4.004. Home charging lands entirely in that excess block, and sustained high consumption reclassifies a household to the unsubsidised DAC tariff at 6–7 MXN/kWh. Using the subsidised low blocks here would badly flatter EV running costs. Tarifa 1 also has warmer-climate variants (1A–1F) with higher thresholds. Adjusted monthly."
     },
     "MY": {
       "manual": true,
@@ -345,7 +568,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "NO": {
@@ -356,8 +581,36 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
+    },
+    "PH": {
+      "manual": true,
+      "amount": 14.8261,
+      "currency": "PHP",
+      "basis": "Meralco overall residential rate, typical household at 200 kWh/month, all charges and taxes included",
+      "period": "2026-07",
+      "authority": "Meralco — monthly rate advisory, ERC-regulated",
+      "url": "https://company.meralco.com.ph/news-and-advisories/higher-residential-rates-july-2026",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 60,
+      "notes": "Meralco serves Metro Manila and surrounding provinces — the largest single franchise but not the whole country; provincial electric cooperatives charge differently. Rate is restated every month, hence the short review cadence."
+    },
+    "PK": {
+      "manual": true,
+      "amount": 33.1,
+      "currency": "PKR",
+      "basis": "Domestic slab 201–300 units/month, unprotected consumer, NEPRA-notified base tariff",
+      "period": "2025-07-01/2026-06-30",
+      "authority": "National Electric Power Regulatory Authority (NEPRA) — uniform consumer-end tariff",
+      "url": "https://nepra.org.pk/tariff/Distribution.php",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 365,
+      "notes": "Base tariff only. Actual bills add fuel price adjustment, quarterly tariff adjustment, and taxes, so the delivered cost is materially higher — this errs low, which is the wrong direction, but the surcharges are not part of the notified rate. Protected consumers (consistently under 200 units) pay far less; slabs run 3.95 to 42.50."
     },
     "PL": {
       "amount": 1.1505,
@@ -367,7 +620,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "PT": {
@@ -378,8 +633,23 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
+    },
+    "QA": {
+      "manual": true,
+      "amount": 0.32,
+      "currency": "QAR",
+      "basis": "Flat residential tariff for non-Qatari residents",
+      "period": "2026",
+      "authority": "Kahramaa (Qatar General Electricity & Water Corporation)",
+      "url": "https://www.km.qa/CustomerService/Pages/Tariff.aspx",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 365,
+      "notes": "Qatari nationals receive a free electricity allocation and are not on this tariff, so this is the rate the majority of households — expatriate residents — actually pay."
     },
     "RO": {
       "amount": 1.4696,
@@ -389,7 +659,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "RS": {
@@ -400,8 +672,23 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
+    },
+    "SA": {
+      "manual": true,
+      "amount": 0.207,
+      "currency": "SAR",
+      "basis": "Residential tariff, first 6 000 kWh per month, plus 15% VAT",
+      "period": "2026",
+      "authority": "Saudi Electricity Regulatory Authority (SERA) — SEC tariff schedule",
+      "url": "https://www.sera.gov.sa/en/systems-and-regulations/electric-tariff",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 365,
+      "notes": "18 halalas/kWh before VAT. Consumption above 6 000 kWh/month is billed at 30 halalas. The SAR 10 meter service fee is fixed and excluded — it is not a cost of the next kWh."
     },
     "SE": {
       "amount": 2.992,
@@ -411,8 +698,23 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
+    },
+    "SG": {
+      "manual": true,
+      "amount": 0.3478,
+      "currency": "SGD",
+      "basis": "Regulated tariff for households, low tension, including 9% GST",
+      "period": "2026-07-01/2026-09-30",
+      "authority": "Energy Market Authority — regulated tariff, published quarterly by SP Group",
+      "url": "https://www.spgroup.com.sg/our-services/utilities/tariff-information",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 100,
+      "notes": "31.91 cents/kWh before GST; we carry the GST-inclusive figure because our fuel prices are pump prices that include tax. Revised quarterly. Households who buy from an open-market retailer instead of the regulated tariff may pay less."
     },
     "SI": {
       "amount": 0.2121,
@@ -422,7 +724,9 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
     },
     "SK": {
@@ -433,8 +737,23 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
+    },
+    "TH": {
+      "manual": true,
+      "amount": 4.2266,
+      "currency": "THB",
+      "basis": "Average residential rate including Ft fuel adjustment of 0.1623 THB/unit and 7% VAT",
+      "period": "2026-05/2026-08",
+      "authority": "Energy Regulatory Commission (ERC) — MEA and PEA retail tariff",
+      "url": "https://www.erc.or.th/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 150,
+      "notes": "3.95 THB/unit before VAT. Ft is reset every four months, so the review cadence follows it. Progressive tiers run 3.70–4.15 before Ft; this is the average the ERC headlines. A reduced 3.00 THB first-200-unit band was announced from August 2026 and is not yet reflected."
     },
     "TR": {
       "amount": 3.0792,
@@ -444,8 +763,75 @@
       "authority": "Eurostat",
       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table",
       "confidence": "official",
-      "verified": "2026-07-29",
+      "verified": "2026-08-04",
+      "source": "eurostat",
+      "reviewDays": 210,
       "dataset": "nrg_pc_204"
+    },
+    "TW": {
+      "manual": true,
+      "amount": 2.77,
+      "currency": "TWD",
+      "basis": "Average residential rate across all progressive steps",
+      "period": "2026",
+      "authority": "Taiwan Power Company (Taipower) — rates set by the Electricity Price Review Committee",
+      "url": "https://www.taipower.com.tw/2289/2363/2388/2389/10735/normalPost",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 200,
+      "notes": "Taipower rates effective 1 April 2026. Steps are steep and seasonal: summer (1 June–30 September) runs 1.78 for the first 120 kWh up to 8.86 above 1 000 kWh, non-summer lower. Home charging pushes a household several steps up, so the marginal cost of charging is well above this average."
+    },
+    "UA": {
+      "manual": true,
+      "amount": 4.32,
+      "currency": "UAH",
+      "basis": "Regulated household tariff, VAT included",
+      "period": "2026-01-01/2026-10-31",
+      "authority": "Cabinet of Ministers of Ukraine / NEURC — fixed household tariff",
+      "url": "https://www.nerc.gov.ua/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 120,
+      "notes": "Held at this level by government decision through 31 October 2026. A reduced 2.64 UAH rate applies during the heating season (1 October–30 April) to households consuming under 2 000 kWh/month."
+    },
+    "US": {
+      "manual": true,
+      "amount": 0.1844,
+      "currency": "USD",
+      "basis": "Residential sector average revenue per kWh, all charges included (Form EIA-861M)",
+      "period": "2026-05",
+      "authority": "U.S. Energy Information Administration — Electric Power Monthly, Table 5.6.A",
+      "url": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 120,
+      "notes": "National average. State variation is very large (Hawaii and California far above, North Dakota and Louisiana far below), so a US-wide figure hides more than it does in most markets. Revenue divided by sales, so fixed monthly charges are spread across consumption — this reads slightly above a true marginal rate, which errs against the EV rather than flattering it. Automatable: set EIA_API_KEY and scripts/lib/electricity-sources/eia.mjs refreshes it monthly."
+    },
+    "UZ": {
+      "manual": true,
+      "amount": 900,
+      "currency": "UZS",
+      "basis": "Household step 201–500 kWh/month",
+      "period": "2026-06-01/",
+      "authority": "Ministry of Energy of Uzbekistan — regulated household tariff",
+      "url": "https://minenergy.uz/",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 365,
+      "notes": "Steps are 650 sum up to 200 kWh, 900 for 201–500, 1 100 for 501–1 000. Rates rose about 9.9% on 1 June 2026. Charging at home pushes a household into the higher steps."
+    },
+    "VN": {
+      "manual": true,
+      "amount": 3237.84,
+      "currency": "VND",
+      "basis": "Tier 4 of the six-step household tariff (201–300 kWh/month), including 8% VAT",
+      "period": "2026",
+      "authority": "Ministry of Industry and Trade — Decision 1279/QD-BCT, retail tariff schedule applied by EVN",
+      "url": "https://www.evn.com.vn/c3/pages-c/Bieu-gia-ban-le-dien-9-79.aspx",
+      "confidence": "official",
+      "verified": "2026-08-04",
+      "reviewDays": 120,
+      "notes": "Marginal, not average: the six tiers run 1 984 to 3 460 VND/kWh before VAT, and a household that charges an EV is billed the higher steps. Tier 4 is the step a typical urban household sits in. Tariffs are reviewed quarterly when input costs move 2% or more."
     }
   }
 }

@@ -13,12 +13,19 @@ import { fileURLToPath } from 'node:url';
 
 import {
   MAX_VERIFY_AGE_DAYS,
+  DEFAULT_HOME_REVIEW_DAYS,
   DEFAULT_KWH_PER_100KM,
+  DEFAULT_ANNUAL_KM,
+  CHARGE_EFFICIENCY,
+  annualCost,
   buildMarketCharging,
   costPer100km,
   daysBetween,
+  efficiencyFor,
   headlinePerKwh,
   isVerificationStale,
+  meteredKwh,
+  sessionCost,
 } from './lib/ev-charging.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -44,6 +51,47 @@ assert.equal(isVerificationStale('2026-06-20', TODAY), false, `39 days is inside
 assert.equal(isVerificationStale('2026-05-01', TODAY), true, '89 days is not a current tariff');
 assert.equal(isVerificationStale(null, TODAY), true, 'never-verified is stale, not fresh');
 assert.equal(isVerificationStale(undefined, TODAY), true);
+
+/* ---------- home rates run on their publisher's clock, not the network one ----------
+
+   Network tariffs move commercially; household tariffs are published on a
+   cadence. Judged at 45 days, every Eurostat rate would go stale six weeks after
+   the last fetch run — and since the fetch is a hand-run script, not a cron, the
+   home row would silently drop out of every market page and take its indexability
+   with it. Nothing about the price would have changed. */
+{
+  const fuelOnly = { currency: 'EUR', date: TODAY, prices: { 'Petrol (E10)': 1.75 } };
+  const old = { amount: 0.37, currency: 'EUR', verified: '2026-04-01', confidence: 'official' };
+
+  const out = buildMarketCharging({ iso2: 'DE', today: TODAY, networks: [], homeRate: old, fuel: fuelOnly });
+  const home = out.charging.find((r) => r.kind === 'home');
+  assert.equal(home.stale, false, '119 days is well past 45 but inside a semi-annual cadence');
+  assert.equal(home.reviewDays, DEFAULT_HOME_REVIEW_DAYS);
+  assert.ok(out.cheapestHome, 'a fresh-by-cadence home rate must still be usable');
+  assert.equal(out.indexable, true, 'a home-vs-fuel page must survive the gap between fetch runs');
+
+  // A quarterly publisher says so, and is judged against its own rhythm.
+  const quarterly = { ...old, reviewDays: 100 };
+  const q = buildMarketCharging({ iso2: 'GB', today: TODAY, networks: [], homeRate: quarterly, fuel: fuelOnly });
+  assert.equal(q.charging.find((r) => r.kind === 'home').stale, true, '119 days is stale for a quarterly tariff');
+
+  // Cadence is not a licence to never look again.
+  const ancient = { ...old, verified: '2024-01-01' };
+  const a = buildMarketCharging({ iso2: 'DE', today: TODAY, networks: [], homeRate: ancient, fuel: fuelOnly });
+  assert.equal(a.charging.find((r) => r.kind === 'home').stale, true, 'two years old is stale on any cadence');
+  assert.equal(a.indexable, false, 'and a page carried by a stale home rate is not publishable');
+
+  // Networks keep the tight clock — a home rate's cadence must not leak into them.
+  const n = buildMarketCharging({
+    iso2: 'DE',
+    today: TODAY,
+    networks: [{ id: 'x', network: 'X', iso2: 'DE', verified: '2026-04-01', confidence: 'official',
+      adhoc: { amount: 0.79, currency: 'EUR', unit: 'per_kwh' } }],
+    homeRate: old,
+    fuel: fuelOnly,
+  });
+  assert.equal(n.charging.find((r) => r.kind === 'network').stale, true, 'a 119-day-old network tariff is stale');
+}
 
 /* ---------- headline extraction ---------- */
 
@@ -99,12 +147,14 @@ const fuel = { currency: 'EUR', date: '2026-07-28', prices: { e10: 1.75, diesel:
     ['Home charging', 'Fastned', 'IONITY'],
   );
 
-  // 0.37 × 18 = 6.66
-  assert.equal(out.cheapestCharge.per100km, 6.66);
-  // diesel 1.62 × 7 = 11.34, cheaper than e10's 12.25
+  /* 0.37 × 18 = 6.66 into the battery, but you are billed at the wall: ÷ 0.88 = 7.57.
+     The battery-side figure is kept so the page can show both. */
+  assert.equal(out.cheapestCharge.per100km, 7.57);
+  assert.equal(out.cheapestCharge.per100kmBattery, 6.66);
+  // diesel 1.62 × 7 = 11.34, cheaper than e10's 12.25 — no loss applies to a litre
   assert.equal(out.cheapestFuel.label, 'diesel');
   assert.equal(out.cheapestFuel.per100km, 11.34);
-  assert.equal(out.savingPer100km, 4.68);
+  assert.equal(out.savingPer100km, 3.77);
 
   assert.equal(out.comparable, true);
   assert.equal(out.indexable, true);
@@ -112,22 +162,106 @@ const fuel = { currency: 'EUR', date: '2026-07-28', prices: { e10: 1.75, diesel:
   assert.equal(out.assumptions.kwhPer100km, DEFAULT_KWH_PER_100KM);
 
   const fastned = out.charging.find((r) => r.label === 'Fastned');
-  assert.equal(fastned.subscription.per100km, 8.82, 'subscription is priced too, but never as the headline');
+  // 0.49 × 18 ÷ 0.94 — subscriptions carry the same loss as the ad-hoc rate
+  assert.equal(fastned.subscription.per100km, 9.38, 'subscription is priced too, but never as the headline');
   assert.equal(fastned.perKwh, 0.69, 'headline stays the ad-hoc rate');
+}
+
+/* ---------- charging losses ----------
+
+   The car draws 18 kWh per 100 km from its battery; the meter bills what left
+   the wall, which is more. Leaving that out understates every EV running cost on
+   the site, and it understates it in the direction that sells EVs. A litre gets
+   no equivalent adjustment because a pump meters what enters the tank. */
+{
+  assert.equal(efficiencyFor({ kind: 'home' }), CHARGE_EFFICIENCY.ac);
+  assert.equal(efficiencyFor({ kind: 'network', speed: 'dc-ultra' }), CHARGE_EFFICIENCY.dc);
+  assert.equal(efficiencyFor({ kind: 'network', speed: 'ac' }), CHARGE_EFFICIENCY.ac, 'an AC post converts in the car');
+
+  assert.equal(meteredKwh(42, 0.94), 44.681);
+  assert.equal(meteredKwh(42, 0), null, 'a zero-efficiency charger would divide by nothing');
+  assert.equal(meteredKwh(42, 1.4), null, 'over-unity charging is a typo, not a bargain');
+
+  const out = buildMarketCharging({ iso2: 'DE', today: TODAY, networks, homeRate, fuel });
+  const home = out.charging.find((r) => r.kind === 'home');
+  assert.ok(home.per100km > home.per100kmBattery, 'billed cost must exceed what reaches the battery');
+  assert.equal(home.efficiency, CHARGE_EFFICIENCY.ac);
+
+  // Fuel rows are untouched: 1.62 × 7 exactly.
+  assert.equal(out.cheapestFuel.per100km, 11.34);
+  assert.ok(!('efficiency' in out.cheapestFuel), 'a litre has no charging loss');
+}
+
+/* ---------- what one charge costs ---------- */
+{
+  assert.deepEqual(sessionCost({ perKwh: 0.72, batteryKwh: 60, fromPct: 10, toPct: 80, efficiency: 0.94 }), {
+    fromPct: 10,
+    toPct: 80,
+    kwhToBattery: 42,
+    kwhMetered: 44.681,
+    cost: 32.17,
+  });
+  assert.equal(sessionCost({ perKwh: 0.72, batteryKwh: 60, fromPct: 80, toPct: 10, efficiency: 0.94 }), null,
+    'a backwards charge is not a discount');
+  assert.equal(sessionCost({ perKwh: 0.72, batteryKwh: 0, fromPct: 10, toPct: 80, efficiency: 0.94 }), null);
+
+  const out = buildMarketCharging({ iso2: 'DE', today: TODAY, networks, homeRate, fuel });
+  const home = out.ev.sessions.find((s) => s.kind === 'home');
+  const dc = out.ev.sessions.find((s) => s.kind === 'network');
+  assert.equal(home.toPct, 100, 'you fill up overnight at home');
+  assert.equal(dc.fromPct, 10);
+  assert.equal(dc.toPct, 80, 'rapid charging is quoted 10→80 because the taper makes the rest slow');
+}
+
+/* ---------- a year of it ---------- */
+{
+  assert.equal(annualCost(7.57, 15000), 1136);
+  assert.equal(annualCost(null, 15000), null);
+  assert.equal(annualCost(7.57, 0), null);
+
+  const out = buildMarketCharging({ iso2: 'DE', today: TODAY, networks, homeRate, fuel });
+  assert.equal(out.ev.annual.km, DEFAULT_ANNUAL_KM);
+  assert.equal(out.ev.annual.savingHome, 565, 'home charging saves this much a year against diesel');
+  assert.ok(out.ev.annual.savingPublic < 0, 'and rapid charging costs more — both must be sayable');
+  assert.ok(out.ev.annual.rows.some((r) => r.kind === 'fuel'), 'the fuel line belongs in the same table');
+}
+
+/* ---------- not every car is the average car ---------- */
+{
+  const out = buildMarketCharging({ iso2: 'DE', today: TODAY, networks, homeRate, fuel });
+  assert.equal(out.ev.band.length, 3);
+  const [small, mid, big] = out.ev.band;
+  assert.ok(small.per100km < mid.per100km && mid.per100km < big.per100km);
+  assert.equal(mid.isDefault, true, 'the band must show which figure the rest of the page uses');
+  assert.equal(mid.per100km, out.charging[0].per100km, 'and it must agree with the headline');
+  assert.equal(out.ev.bandBasis, 'Home charging', 'priced on the cheapest option, and says so');
+}
+
+// A stale rate must not turn into a confident-sounding session cost.
+{
+  const out = buildMarketCharging({
+    iso2: 'DE',
+    today: TODAY,
+    networks: [{ ...networks[0], verified: '2026-01-01' }],
+    homeRate,
+    fuel,
+  });
+  assert.ok(!out.ev.sessions.some((s) => s.label === 'Fastned'), 'stale rows are excluded from session costs');
+  assert.ok(!out.ev.annual.rows.some((r) => r.label === 'Fastned'), 'and from the annual table');
 }
 
 /* ---------- two verdicts, never one ---------- */
 
 {
   const out = buildMarketCharging({ iso2: 'DE', today: TODAY, networks, homeRate, fuel });
-  // home 6.66 vs diesel 11.34 → home wins by 4.68
+  // home 7.57 vs diesel 11.34 → home wins by 3.77
   assert.equal(out.cheapestHome.label, 'Home charging');
-  assert.equal(out.verdicts.home, 4.68);
-  // cheapest public is Fastned at 12.42 vs diesel 11.34 → public LOSES by 1.08
+  assert.equal(out.verdicts.home, 3.77);
+  // cheapest public is Fastned at 13.21 vs diesel 11.34 → public LOSES by 1.87
   assert.equal(out.cheapestPublic.label, 'Fastned');
-  assert.equal(out.verdicts.public, -1.08);
+  assert.equal(out.verdicts.public, -1.87);
   // The single legacy figure follows home and would have hidden that entirely.
-  assert.equal(out.savingPer100km, 4.68);
+  assert.equal(out.savingPer100km, 3.77);
 }
 
 // The UK shape: public charging genuinely costs more than petrol. A page that
@@ -162,6 +296,48 @@ const fuel = { currency: 'EUR', date: '2026-07-28', prices: { e10: 1.75, diesel:
   assert.ok(out.verdicts.home != null);
 }
 
+/* ---------- three modes, and what each is allowed to claim ----------
+
+   Coverage gates the claim, not the page. The earlier build collapsed "missing a
+   major network" into "blocked", which meant adding real operator tariffs made
+   the site smaller — publishing less than we know, to avoid claiming more than we
+   know. A survey page fixes that: it publishes the rates and declines to rank. */
+{
+  // No networks at all: a complete home-vs-fuel page.
+  const homeOnly = buildMarketCharging({ iso2: 'DE', today: TODAY, networks: [], homeRate, fuel });
+  assert.equal(homeOnly.mode, 'home-only');
+  assert.equal(homeOnly.claimsRanking, false);
+  assert.equal(homeOnly.indexable, true);
+
+  // Networks, every major one covered: the full claim.
+  const ranked = buildMarketCharging({ iso2: 'DE', today: TODAY, networks, homeRate, fuel, missingMajor: [] });
+  assert.equal(ranked.mode, 'ranked');
+  assert.equal(ranked.claimsRanking, true);
+  assert.equal(ranked.indexable, true);
+  assert.deepEqual(ranked.warnings, [], 'complete coverage warns about nothing');
+
+  // Networks with a declared gap: publish the rates, make no ranking claim.
+  const survey = buildMarketCharging({
+    iso2: 'DE', today: TODAY, networks, homeRate, fuel,
+    missingMajor: ['EnBW mobility+', 'Tesla Supercharger'],
+  });
+  assert.equal(survey.mode, 'survey');
+  assert.equal(survey.claimsRanking, false, 'a survey must not claim to rank');
+  assert.equal(survey.indexable, true, 'but it is still worth publishing — this is the whole fix');
+  assert.equal(survey.coverageComplete, false);
+  assert.deepEqual(survey.missingMajor, ['EnBW mobility+', 'Tesla Supercharger']);
+  assert.ok(
+    survey.warnings.some((w) => w.includes('survey, not a ranking')),
+    'and the gap is still reported to whoever runs the build',
+  );
+
+  // The rates themselves are identical across modes — only the claim changes.
+  assert.deepEqual(
+    survey.charging.map((r) => r.per100km),
+    ranked.charging.map((r) => r.per100km),
+  );
+}
+
 /* ---------- the things that must not happen ---------- */
 
 // Home and public are never averaged into one "EV price".
@@ -191,8 +367,10 @@ const fuel = { currency: 'EUR', date: '2026-07-28', prices: { e10: 1.75, diesel:
   assert.ok(out.warnings.some((w) => w.includes('mixed currencies')));
 }
 
-// A ranking missing the market leader is wrong, not merely incomplete. It still
-// builds — the work should be visible — but it must never be indexed.
+// A ranking missing the market leader is wrong, not merely incomplete. What must
+// never happen is naming a cheapest network we cannot stand behind. That is now
+// enforced by refusing the *claim* (`claimsRanking`), which frees the page to
+// publish the tariffs it has actually verified.
 {
   const out = buildMarketCharging({
     iso2: 'DE',
@@ -203,12 +381,16 @@ const fuel = { currency: 'EUR', date: '2026-07-28', prices: { e10: 1.75, diesel:
     missingMajor: ['EnBW mobility+'],
   });
   assert.equal(out.coverageComplete, false);
-  assert.equal(out.indexable, false, 'a page naming the wrong cheapest network must not be indexed');
+  assert.equal(out.claimsRanking, false, 'the cheapest-network claim is what has to be withheld');
+  assert.equal(out.mode, 'survey');
   assert.deepEqual(out.missingMajor, ['EnBW mobility+']);
-  assert.ok(out.warnings.some((w) => w.includes('ranking cannot be trusted')));
+  assert.ok(out.warnings.some((w) => w.includes('survey, not a ranking')));
   // The rows are still built, so the gap is reviewable rather than invisible.
   assert.equal(out.charging.length, 3);
+  /* Home stays the cheapest charge and keeps saying so: no unverified public
+     network could undercut a domestic tariff, so that claim survives the gap. */
   assert.equal(out.cheapestCharge.label, 'Home charging');
+  assert.equal(out.cheapestCharge.kind, 'home');
 }
 
 // Coverage is the default-safe direction: absent the argument, nothing is missing.
@@ -237,8 +419,9 @@ const fuel = { currency: 'EUR', date: '2026-07-28', prices: { e10: 1.75, diesel:
   assert.deepEqual(out.warnings, [], 'and it should not warn about a ranking it never made');
 }
 
-// One network published while a major is missing: now it IS a ranking, and a
-// wrong one. Still blocked.
+// A single published network with a major one missing is the thinnest survey
+// there is, and the one most likely to read as a ranking of two. It still
+// publishes, and it still must not claim.
 {
   const out = buildMarketCharging({
     iso2: 'DE',
@@ -248,8 +431,10 @@ const fuel = { currency: 'EUR', date: '2026-07-28', prices: { e10: 1.75, diesel:
     fuel,
     missingMajor: ['EnBW mobility+'],
   });
-  assert.equal(out.claimsRanking, true);
-  assert.equal(out.indexable, false);
+  assert.equal(out.mode, 'survey');
+  assert.equal(out.claimsRanking, false);
+  assert.equal(out.indexable, true);
+  assert.equal(out.publishedNetworks, 1);
 }
 
 // A derived headline is the same compromise we refuse for network tariffs.
@@ -315,6 +500,19 @@ for (const [iso2, r] of Object.entries(homeRates.rates)) {
   assert.ok(r.currency, `${iso2}: home rate needs a currency`);
   assert.ok(r.verified, `${iso2}: home rate needs a verified date`);
   assert.ok(['official', 'derived'].includes(r.confidence), `${iso2}: unknown confidence ${r.confidence}`);
+  /* Coverage is expanding market by market from national regulators and
+     utilities, and an entry nobody can trace back to its publisher is a number
+     we made up. Provenance is the price of admission. */
+  assert.ok(r.authority, `${iso2}: home rate needs an issuing authority`);
+  assert.ok(r.url && r.url.startsWith('http'), `${iso2}: home rate needs a source URL`);
+  assert.ok(r.basis, `${iso2}: home rate needs a stated basis — band, taxes, tiers`);
+  assert.ok(r.period, `${iso2}: home rate needs the period it was published for`);
+  if (r.reviewDays !== undefined) {
+    assert.ok(
+      Number.isFinite(r.reviewDays) && r.reviewDays > 0 && r.reviewDays <= 400,
+      `${iso2}: reviewDays must be a sane cadence, got ${r.reviewDays}`,
+    );
+  }
 }
 
 // Every market with a network needs a home rate, or the page's cheapest row is
