@@ -834,6 +834,34 @@ function marketSheet() {
 </div>`;
 }
 
+/* The dashboard's near-table section, borrowed whole — app.css already gives it
+   the hairline divider above, the display-font title, and non-sticky headers.
+
+   Starts hidden and stays hidden unless geo resolves to a market we actually
+   price, so a visitor we can't place never sees an empty box. The body is
+   filled by script from the rows already in the table. */
+function nearSection() {
+  return `<section id="ev-near-section" class="app-home-near-table-section" hidden aria-hidden="true" aria-label="Electricity rates near you">
+  <h2 class="app-home-near-table-title" id="ev-near-title"></h2>
+  <div class="app-home-near-table-outer app-home-table-outer">
+    <table class="app-home-table app-home-near-table ev-table" aria-label="Electricity rates near you">
+      <thead>
+        <tr>
+          <!-- No rank column. The dashboard's near table has one because it is a
+               genuine ranking; this list pins your own market to the top whatever
+               it costs, so numbering it would put "1 · $2.22" above "2 · $1.66"
+               and read as a ranking that had gone wrong. -->
+          <th class="app-home-th app-home-th--name" scope="col">Market</th>
+          <th class="app-home-th app-home-th--price" scope="col">Per kWh</th>
+          <th class="app-home-th app-home-th--price" scope="col">Per 100 km</th>
+        </tr>
+      </thead>
+      <tbody id="ev-near-body"></tbody>
+    </table>
+  </div>
+</section>`;
+}
+
 function sortSheet(options) {
   return `<div class="app-home-period-sheet app-home-bottom-sheet" id="ev-sort-sheet" hidden>
   <button type="button" class="app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
@@ -1012,6 +1040,8 @@ ${header('Electricity')}
 <p class="ev-lede">Household electricity prices in ${rows.length} markets, converted to the cost of driving 100 km.
 Sorted cheapest first — open any market to see how it compares with the petrol and diesel we track there.</p>
 
+${nearSection()}
+
 <div class="ev-controls">
   <nav class="app-home-fuel-tabs ev-tabs" aria-label="Energy type">
     <div class="app-home-fuel-tabs-scroll" role="presentation">
@@ -1154,7 +1184,8 @@ const INDEX_SCRIPT = `<script>
     var flag = r.querySelector('.app-home-flag');
     var iso = (flag && (flag.className.match(/fi-([a-z]{2})\\b/) || [])[1]) || '';
     var prices = r.querySelectorAll('.app-home-td--price');
-    var per100 = prices[prices.length - 1];
+    var kwh = prices[0], per100 = prices[prices.length - 1];
+    var n = parseFloat(r.getAttribute('data-per100'));
     return {
       slug: r.getAttribute('data-slug'),
       name: (r.querySelector('.app-home-region-country') || {}).textContent || '',
@@ -1163,7 +1194,9 @@ const INDEX_SCRIPT = `<script>
       iso: iso,
       href: (r.querySelector('.ev-trow-link') || {}).getAttribute
         ? r.querySelector('.ev-trow-link').getAttribute('href') : '',
-      value: per100 ? per100.innerHTML : ''
+      kwhHtml: kwh ? kwh.innerHTML : '',
+      per100Html: per100 ? per100.innerHTML : '',
+      per100: isNaN(n) ? Infinity : n
     };
   }).sort(function(a,b){ return a.name.localeCompare(b.name); });
 
@@ -1369,7 +1402,7 @@ const INDEX_SCRIPT = `<script>
             '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="app-home-search-suggest-value">' + m.value + '</div>' +
+        '<div class="app-home-search-suggest-value">' + m.per100Html + '</div>' +
       '</a>';
     }).join('');
     if (sHead) sHead.textContent = q ? hits.length + (hits.length === 1 ? ' market' : ' markets') : 'All markets';
@@ -1401,5 +1434,68 @@ const INDEX_SCRIPT = `<script>
     sort(b.getAttribute('data-sortopt')); // markSort() ticks the option
     closeSheet();
   });
+
+  /* ------------------------------------------------------------- near you */
+
+  /* Located the way the dashboard locates you: IP geo from /api/v1/geo, which
+     reads Vercel's edge headers. Deliberately not navigator.geolocation — a
+     permission prompt on load to reorder a table nobody asked to reorder is a
+     bad trade, and the dashboard doesn't make it either.
+
+     Your own market leads and the rest of its region follows cheapest-first,
+     because a rate on its own is a number without a verdict. */
+  var NEAR_MAX = 6;
+
+  function nearRow(m){
+    return '<tr class="app-home-row ev-trow">' +
+      '<td class="app-home-td app-home-td--name">' +
+        '<a class="ev-trow-link" href="' + m.href + '">' +
+          '<div class="app-home-region-cell">' +
+            flagSpan(m, 'app-home-flag') +
+            '<div class="app-home-search-suggest-text app-home-near-table-text">' +
+              '<div class="app-home-region-label">' +
+                '<span class="app-home-region-country">' + m.name + '</span>' +
+                '<span class="app-home-region-place-row"><span class="app-home-region-place">' + m.region + '</span></span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</a>' +
+      '</td>' +
+      '<td class="app-home-td app-home-td--price">' + m.kwhHtml + '</td>' +
+      '<td class="app-home-td app-home-td--price">' + m.per100Html + '</td>' +
+    '</tr>';
+  }
+
+  function renderNear(iso){
+    var section = document.getElementById('ev-near-section');
+    var body = document.getElementById('ev-near-body');
+    var title = document.getElementById('ev-near-title');
+    if (!section || !body || !title) return;
+    var mine = null;
+    for (var i = 0; i < markets.length; i++) {
+      if (markets[i].iso === iso) { mine = markets[i]; break; }
+    }
+    // No household rate for where they are: nothing here is "near you".
+    if (!mine) return;
+    var others = markets
+      .filter(function(m){ return m !== mine && m.regionSlug && m.regionSlug === mine.regionSlug; })
+      .sort(function(a, b){ return a.per100 - b.per100; })
+      .slice(0, NEAR_MAX - 1);
+    var list = [mine].concat(others);
+    body.innerHTML = list.map(nearRow).join('');
+    title.textContent = others.length ? mine.name + ' and nearby' : mine.name;
+    section.hidden = false;
+    section.removeAttribute('aria-hidden');
+  }
+
+  try {
+    fetch('/api/v1/geo', { headers: { accept: 'application/json' } })
+      .then(function(r){ return r && r.ok ? r.json() : null; })
+      .then(function(g){
+        var iso = g && g.country_code ? String(g.country_code).toLowerCase() : '';
+        if (iso) renderNear(iso);
+      })
+      .catch(function(){ /* no geo, no section — never an error state */ });
+  } catch (_) {}
 })();
 </script>`;
