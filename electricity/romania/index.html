@@ -206,25 +206,21 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
       .ev-table .app-home-th--price{ width: 30%; }
     }
     .ev-trow-link{ text-decoration: none; color: inherit; display: block; }
-    .ev-trow-link:hover span:last-child{ text-decoration: underline; }
+    .ev-trow-link:hover .app-home-region-country{ text-decoration: underline; }
     .ev-rank{ font-variant-numeric: tabular-nums; color: var(--muted); }
-    .ev-table .app-home-td--price{ font-variant-numeric: tabular-nums; text-align: end; }
-    .ev-table .app-home-th--price{ text-align: end; }
-    .ev-table .app-home-td--chg{ font-variant-numeric: tabular-nums; text-align: end; font-weight: 600; }
-    /* Same driver's-eye mapping as the rest of the site: cheaper is good news. */
-    .ev-good{ color: var(--pct-down, #15803d); }
-    .ev-bad{ color: var(--pct-up, #b91c1c); }
-    .ev-muted{ color: var(--ppx-muted); }
-    .ev-tri{ font-size: 0.75em; margin-right: 4px; }
     .ev-empty{ color: var(--muted); font-size: 14px; padding: 12px 2px; }
     .ev-table .app-home-col-head-btn{ cursor: pointer; }
-    .ev-stack{ display: inline-flex; flex-direction: column; align-items: flex-end; gap: 1px; }
-    .ev-native{ font-size: 0.8125rem; color: var(--ppx-muted); }
-    /* Two-line market cell, as on the dashboard: bold name over a muted subline. */
-    .ev-name-stack{ display: flex; flex-direction: column; min-width: 0; gap: 1px; }
-    .ev-name{ font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ev-name-sub{ font-size: 0.8125rem; color: var(--ppx-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ev-table .app-home-td--price > .ev-stack > span:first-child{ font-weight: 600; }
+    /* Every rule that used to live here — a hand-rolled two-line market cell, a
+       flex price stack, a native-currency subline, the up/down colours — has
+       been dropped in favour of the dashboard's own classes on the markup side
+       (app-home-region-country / -place, app-home-price-native, app-dsh-pct).
+
+       The hand-rolled set was not merely duplicative, it was a shade off in
+       every direction: .app-home-td--name sets font-weight 600, and where the
+       dashboard resets it to 400 on the secondary lines, these never did. So
+       both sublines came out bold, the region name 13px against the
+       dashboard's 14px, and the native quote 13px against its 11.5px. The row
+       read as one flat weight instead of a name with detail beneath it. */
 </style>
 </head>
 <body class="ppx-shell ppx-shell--home">

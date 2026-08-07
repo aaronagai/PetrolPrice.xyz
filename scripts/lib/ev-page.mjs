@@ -259,25 +259,21 @@ const PAGE_CSS = `
       .ev-table .app-home-th--price{ width: 30%; }
     }
     .ev-trow-link{ text-decoration: none; color: inherit; display: block; }
-    .ev-trow-link:hover span:last-child{ text-decoration: underline; }
+    .ev-trow-link:hover .app-home-region-country{ text-decoration: underline; }
     .ev-rank{ font-variant-numeric: tabular-nums; color: var(--muted); }
-    .ev-table .app-home-td--price{ font-variant-numeric: tabular-nums; text-align: end; }
-    .ev-table .app-home-th--price{ text-align: end; }
-    .ev-table .app-home-td--chg{ font-variant-numeric: tabular-nums; text-align: end; font-weight: 600; }
-    /* Same driver's-eye mapping as the rest of the site: cheaper is good news. */
-    .ev-good{ color: var(--pct-down, #15803d); }
-    .ev-bad{ color: var(--pct-up, #b91c1c); }
-    .ev-muted{ color: var(--ppx-muted); }
-    .ev-tri{ font-size: 0.75em; margin-right: 4px; }
     .ev-empty{ color: var(--muted); font-size: 14px; padding: 12px 2px; }
     .ev-table .app-home-col-head-btn{ cursor: pointer; }
-    .ev-stack{ display: inline-flex; flex-direction: column; align-items: flex-end; gap: 1px; }
-    .ev-native{ font-size: 0.8125rem; color: var(--ppx-muted); }
-    /* Two-line market cell, as on the dashboard: bold name over a muted subline. */
-    .ev-name-stack{ display: flex; flex-direction: column; min-width: 0; gap: 1px; }
-    .ev-name{ font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ev-name-sub{ font-size: 0.8125rem; color: var(--ppx-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ev-table .app-home-td--price > .ev-stack > span:first-child{ font-weight: 600; }
+    /* Every rule that used to live here — a hand-rolled two-line market cell, a
+       flex price stack, a native-currency subline, the up/down colours — has
+       been dropped in favour of the dashboard's own classes on the markup side
+       (app-home-region-country / -place, app-home-price-native, app-dsh-pct).
+
+       The hand-rolled set was not merely duplicative, it was a shade off in
+       every direction: .app-home-td--name sets font-weight 600, and where the
+       dashboard resets it to 400 on the secondary lines, these never did. So
+       both sublines came out bold, the region name 13px against the
+       dashboard's 14px, and the native quote 13px against its 11.5px. The row
+       read as one flat weight instead of a name with detail beneath it. */
 `;
 
 function head({ title, description, canonical, noindex }) {
@@ -913,23 +909,30 @@ export function renderIndex(markets) {
         : '<span class="app-home-flag app-home-flag--placeholder" aria-hidden="true"></span>';
       const d = r.deltaUsd != null ? r.deltaUsd : r.delta;
       const dCur = r.deltaUsd != null ? 'USD' : r.currency;
-      /* Same triangles and driver's-eye colouring the dashboard's change column
-         uses: cheaper than fuel is good news and points down. */
+      /* app-dsh-pct is the dashboard's change cell, colours and all — the
+         driver's-eye mapping is already baked into --pct-up / --pct-down, so
+         "cheaper than fuel" takes the down class and points down. The triangle
+         is inline text at the cell's own size, as it is there; a shrunken one
+         in its own span was part of why this column read differently. */
       const deltaCell =
         d == null
-          ? '<span class="ev-muted">—</span>'
-          : `<span class="${d > 0 ? 'ev-good' : 'ev-bad'}"><span class="ev-tri" aria-hidden="true">${
+          ? '<span class="app-dsh-pct app-dsh-pct--na">—</span>'
+          : `<span class="app-dsh-pct app-dsh-pct--${d > 0 ? 'down' : 'up'}">${
               d > 0 ? '▼' : '▲'
-            }</span>${esc(money(Math.abs(d), dCur))}</span>`;
+            } ${esc(money(Math.abs(d), dCur))}</span>`;
 
-      // USD leads because the column is ranked; the local quote stays visible beneath.
+      /* USD leads because the column is ranked; the local quote stays visible
+         beneath in app-home-price-native — the same block the dashboard uses
+         when a ranked table has to mix per-litre and per-gallon markets. */
       const cell = (usdVal, localVal, isRate) =>
         usdVal == null
           ? `<span>${esc(isRate ? rate(localVal, r.currency) : money(localVal, r.currency))}</span>`
           : `<span>${esc(isRate ? rate(usdVal, 'USD') : money(usdVal, 'USD'))}</span>` +
             (r.currency === 'USD'
               ? ''
-              : `<span class="ev-native">${esc(isRate ? rate(localVal, r.currency) : money(localVal, r.currency))}</span>`);
+              : `<span class="app-home-price-native">${esc(
+                  isRate ? rate(localVal, r.currency) : money(localVal, r.currency),
+                )}</span>`);
 
       return `<tr class="app-home-row ev-trow" data-region="${esc(r.regionSlug)}" data-name="${esc(
         r.name.toLowerCase(),
@@ -937,13 +940,15 @@ export function renderIndex(markets) {
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">${i + 1}</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/${esc(r.slug)}">
-      <div class="app-home-region-cell">${flag}<span class="ev-name-stack"><span class="ev-name">${esc(
+      <div class="app-home-region-cell">${flag}<div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">${esc(
         r.name,
-      )}</span><span class="ev-name-sub">${esc(r.region || 'Household tariff')}</span></span></div>
+      )}</span><span class="app-home-region-place-row"><span class="app-home-region-place">${esc(
+        r.region || 'Household tariff',
+      )}</span></span></div></div></div>
     </a>
   </td>
-  <td class="app-home-td app-home-td--price ev-col-kwh"><span class="ev-stack">${cell(r.perKwhUsd, r.perKwh, true)}</span></td>
-  <td class="app-home-td app-home-td--price"><span class="ev-stack">${cell(r.per100kmUsd, r.per100km, false)}</span></td>
+  <td class="app-home-td app-home-td--price ev-col-kwh">${cell(r.perKwhUsd, r.perKwh, true)}</td>
+  <td class="app-home-td app-home-td--price">${cell(r.per100kmUsd, r.per100km, false)}</td>
   <td class="app-home-td app-home-td--chg">${deltaCell}</td>
 </tr>`;
     })
