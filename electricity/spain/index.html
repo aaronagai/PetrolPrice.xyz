@@ -87,23 +87,25 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
     .ev-market-link{ display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); text-decoration: none; color: var(--text); font-size: 14px; font-weight: 600; }
 
     /* ------------------------------------------------------------------
-       MIRRORED FROM app.html's inline <style>. The dashboard's table rules
-       and the --ppx-* tokens they depend on live there, not in app.css, so
-       loading app.min.css alone leaves the table unstyled — width falls back
-       to shrink-to-fit, which is why this page read as a narrow column next
-       to the real dashboard.
+       MIRRORED FROM app.html's inline <style> — tokens only.
 
-       Keep in sync with app.html. The proper fix is to extract these into a
-       shared stylesheet both surfaces load; that means editing the inline
-       block the dashboard depends on, so it belongs in its own change.
+       app.css already owns every .app-home-* rule this page borrows: the
+       table, the header cells, the rows, the flags, and the responsive steps
+       that go with them. What it does not define is this handful of tokens,
+       which live in app.html's inline block that this page never loads.
+
+       This block used to mirror the component rules too, and that quietly
+       cost us parity rather than buying it: our <style> sits *after*
+       app.min.css here and *before* it on the dashboard, so copies that are
+       inert there shadowed the real rules here. Phones kept desktop header
+       sizes, the header hairline doubled up against the sticky shadow, and
+       the row rules drifted from the dashboard's. Add tokens here if you
+       need them; do not add rules.
        ------------------------------------------------------------------ */
     :root{
       --ppx-bg: #f1f1f0;
       --ppx-muted: rgba(0, 0, 0, 0.55);
       --ppx-line: rgba(0, 0, 0, 0.1);
-      --ppx-dsh-flag-size: 24px;
-      --ppx-dsh-row-min-h: 52px;
-      --ppx-dsh-fs-table: 1rem;
     }
     @media (prefers-color-scheme: dark){
       :root:not([data-theme="light"]){
@@ -117,44 +119,6 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
       --ppx-muted: rgba(255, 255, 255, 0.55);
       --ppx-line: rgba(255, 255, 255, 0.1);
     }
-    @media (max-width: 640px){
-      :root{ --ppx-dsh-flag-size: 22px; --ppx-dsh-row-min-h: 50px; --ppx-dsh-fs-table: 0.8125rem; }
-    }
-    .app-home-table-outer{ margin: 0 var(--ppx-dsh-page-inset); }
-    .app-home-table{
-      width: 100%;
-      table-layout: fixed;
-      border-collapse: separate;
-      border-spacing: 0;
-      font-size: var(--ppx-dsh-fs-table, 1rem);
-      font-family: var(--font);
-    }
-    .app-home-th{
-      padding: 6px 3px;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      text-align: left;
-      border-bottom: 1px solid var(--ppx-line);
-      background: var(--ppx-home-canvas);
-      vertical-align: bottom;
-      color: var(--ppx-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .app-home-th--rank{ width: 8%; }
-    .app-home-th--name{ width: 36%; }
-    .app-home-th--price{ width: 24%; text-align: right; }
-    .app-home-th--chg{ width: 32%; text-align: right; padding-right: 6px; }
-    .app-home-col-head-btn{ margin: 0; padding: 0; border: none; background: transparent; font: inherit; color: inherit; cursor: pointer; }
-    .app-home-flag{
-      flex-shrink: 0;
-      width: var(--ppx-dsh-flag-size); height: var(--ppx-dsh-flag-size);
-      min-width: var(--ppx-dsh-flag-size); min-height: var(--ppx-dsh-flag-size);
-      border-radius: 50%; box-sizing: border-box;
-    }
-    .app-home-table tbody tr.app-home-row{ min-height: var(--ppx-dsh-row-min-h); }
-    .app-home-td{ padding: 9px 4px; vertical-align: middle; border-bottom: 1px solid color-mix(in srgb, var(--ppx-line) 55%, transparent); }
-    .app-home-region-cell{ display: flex; align-items: center; gap: 8px; min-width: 0; }
     /* ------------------------- end mirrored block ------------------------- */
 
     /* Index-specific additions. */
@@ -167,11 +131,40 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
        the documented way to get it wrong — so the active tab draws its own rule. */
     .ev-tabs .app-home-fuel-tab{ position: relative; }
     .ev-tabs .app-home-fuel-tab--active::after{ content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 999px; background: var(--orange); }
-    /* Mirrored from app.html: the period trigger's sizing lives inline there. */
-    .app-home-period-trigger.app-home-period-tabs-trigger{ width: auto; min-width: 0; height: 36px; min-height: 36px; padding: 0 10px; gap: 6px; font-size: 0.8125rem; font-weight: 600; }
+    /* app.html strips the UA button chrome off this trigger in the same rule as
+       the column-head buttons. Only that rule's other half was ever mirrored
+       here, so the button kept its default border — and app.css's
+       border-radius:999px turned it into an oval floating around the icon.
+       Sizing, colour and font all come from app.css; this is only the reset. */
+    .app-home-period-trigger{ margin: 0; border: none; background: transparent; cursor: pointer; }
     .ev-dd{ position: relative; }
-    /* The orange dot the dashboard uses to mark an active filter. */
-    .ev-dot{ position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+    /* The dashboard's country trigger can stay icon-only when it is filtering,
+       because it swaps the globe for the selected country's flag. A region has
+       no flag, so its name is the only thing that can say *what* is filtered —
+       show the label, and let app.css's own --filtered treatment tint the pill. */
+    .ev-dd .app-home-country-tabs-trigger--filtered .app-home-country-trigger-label{
+      position: static; width: auto; height: auto; margin: 0; padding: 0;
+      clip: auto; max-width: 14ch; overflow: hidden; text-overflow: ellipsis;
+    }
+    /* app.css's --filtered pill tint is written at a lower specificity than the
+       plain "background: transparent" two rules above it, so it never lands and
+       its orange status dot is left floating over bare canvas. Re-assert it at
+       a weight that sticks: the dot needs a pill to sit in to read as attached. */
+    .ev-dd .app-home-country-trigger.app-home-country-tabs-trigger--filtered{
+      background: color-mix(in srgb, var(--orange) 14%, transparent);
+      color: var(--text);
+    }
+    .ev-dd .app-home-country-trigger.app-home-country-tabs-trigger--filtered:hover{
+      background: color-mix(in srgb, var(--orange) 20%, transparent);
+    }
+    /* The light theme paints every country trigger #f8fafc at a specificity even
+       that can't reach, so tint over the top of it. */
+    html[data-theme="light"] .app-home .ev-dd .app-home-country-tabs-trigger--filtered{
+      background: color-mix(in srgb, var(--orange) 14%, #f8fafc);
+    }
+    /* The dot lands on top of the chevron once the label widens the pill. */
+    .ev-dd .app-home-country-tabs-trigger--filtered{ padding-inline-end: 8px; }
+    .ev-dd .app-home-country-tabs-trigger--filtered::before{ top: 5px; right: 5px; }
     .ev-menu{
       position: absolute; top: calc(100% + 6px); left: 0; z-index: 40;
       min-width: 200px; padding: 6px;
@@ -195,6 +188,23 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
     #ev-search::placeholder{ color: var(--input-ph, var(--muted)); }
     #ev-search:focus-visible{ outline: none; border-color: color-mix(in srgb, var(--orange) 60%, transparent); }
     .ev-table-outer{ margin-bottom: 8px; }
+    /* Five columns here against the dashboard's four, so app.css's shared
+       percentages (40/24/24/30) sum past 100% and get renormalised into
+       whatever falls out. Pin them for this table only. */
+    .ev-table .app-home-th--rank{ width: 1.9rem; }
+    .ev-table .app-home-th--name{ width: auto; }
+    .ev-table .app-home-th--price{ width: 21%; }
+    .ev-table .app-home-th--chg{ width: 22%; }
+    /* app.css drops the change column on phones because on the dashboard it is
+       the least load-bearing one. Here it *is* the argument — whether charging
+       beats filling up — so vs fuel stays, and the raw per-kWh rate gives up
+       its width instead, since per-100-km already carries that number. */
+    @media (max-width: 639px){
+      .ev-table .app-home-th--chg{ display: table-cell; width: 26%; }
+      .ev-table .app-home-td--chg{ display: table-cell; }
+      .ev-table .ev-col-kwh{ display: none; }
+      .ev-table .app-home-th--price{ width: 30%; }
+    }
     .ev-trow-link{ text-decoration: none; color: inherit; display: block; }
     .ev-trow-link:hover span:last-child{ text-decoration: underline; }
     .ev-rank{ font-variant-numeric: tabular-nums; color: var(--muted); }
@@ -259,7 +269,7 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
   <h1 class="ev-hero-title">What it costs to charge in Spain</h1>
   <div class="ev-hero-figure">€5.46 <span style="font-size:14px;font-weight:400;color:var(--muted)">per 100 km</span></div>
   <div class="ev-hero-sub">Charging at home · €0.267/kWh</div>
-  <div class="ev-hero-sub">About €909 a year less than running on fuel, at 15,000 km</div>
+  <div class="ev-hero-sub">About €953 a year less than running on fuel, at 15,000 km</div>
 </div>
 <p class="ev-lede">Public fast charging and home charging are different products, and we never average them —
 public rates commonly run two to four times the home rate. Both are shown separately below.</p>
@@ -339,8 +349,8 @@ public rates commonly run two to four times the home rate. Both are shown separa
     </div>
   </div>
   <div class="ev-cell">
-    <span class="ev-value ev-best">€11.52</span>
-    <span class="ev-value-sub">€1.65/L</span>
+    <span class="ev-value ev-best">€11.81</span>
+    <span class="ev-value-sub">€1.69/L</span>
   </div>
 </div>
 <div class="app-home-search-suggest-item" role="listitem">
@@ -351,8 +361,8 @@ public rates commonly run two to four times the home rate. Both are shown separa
     </div>
   </div>
   <div class="ev-cell">
-    <span class="ev-value">€12.05</span>
-    <span class="ev-value-sub">€1.72/L</span>
+    <span class="ev-value">€12.56</span>
+    <span class="ev-value-sub">€1.79/L</span>
   </div>
 </div>
 <div class="app-home-search-suggest-item" role="listitem">
@@ -363,11 +373,11 @@ public rates commonly run two to four times the home rate. Both are shown separa
     </div>
   </div>
   <div class="ev-cell">
-    <span class="ev-value">€12.66</span>
-    <span class="ev-value-sub">€1.81/L</span>
+    <span class="ev-value">€12.98</span>
+    <span class="ev-value-sub">€1.86/L</span>
   </div>
 </div></div>
-  <div class="ev-verdicts"><p class="ev-meta"><strong>Charging at home</strong> is €6.06 cheaper per 100 km than RON 95.</p><p class="ev-meta"><strong>The cheapest public rate we have verified</strong> is €0.99 cheaper per 100 km than RON 95.</p></div>
+  <div class="ev-verdicts"><p class="ev-meta"><strong>Charging at home</strong> is €6.35 cheaper per 100 km than RON 95.</p><p class="ev-meta"><strong>The cheapest public rate we have verified</strong> is €1.28 cheaper per 100 km than RON 95.</p></div>
   <p class="ev-meta">Charging figures are what the meter bills. Some of every kWh is lost turning
   mains electricity into charge in the battery, so these sit above what a car's own consumption implies.
   Fuel is not adjusted — a pump meters what enters the tank.</p>
@@ -434,11 +444,11 @@ public rates commonly run two to four times the home rate. Both are shown separa
     </div>
   </div>
   <div class="ev-cell">
-    <span class="ev-value">€1,728</span>
+    <span class="ev-value">€1,772</span>
     <span class="ev-value-sub">fuel</span>
   </div>
 </div></div>
-  <div class="ev-verdicts"><p class="ev-meta">Charging at home instead of buying fuel saves about <strong>€909 a year</strong>.</p><p class="ev-meta">Relying on public charging still saves about <strong>€148 a year</strong>.</p></div>
+  <div class="ev-verdicts"><p class="ev-meta">Charging at home instead of buying fuel saves about <strong>€953 a year</strong>.</p><p class="ev-meta">Relying on public charging still saves about <strong>€192 a year</strong>.</p></div>
   <p class="ev-meta">At <strong>15,000 km</strong> a year. Purchase price, insurance,
   servicing and depreciation are not in this — it is fuel against electricity, nothing else.</p>
 </section>
@@ -564,7 +574,7 @@ public rates commonly run two to four times the home rate. Both are shown separa
       <h2 class="app-home-near-you-title">Sources</h2>
     </div>
   </div>
-  <ul class="ev-list" style="margin:0;font-size:13px;color:var(--muted)"><li>Home rate — Eurostat · <a href="https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table" rel="nofollow noopener">source</a></li><li>Allego · <a href="https://www.allego.eu/pricing/" rel="nofollow noopener">tariff page</a> · verified 2026-08-04</li><li>Fastned · <a href="https://www.fastnedcharging.com/en/charging/tariffs" rel="nofollow noopener">tariff page</a> · verified 2026-08-04</li><li>IONITY · <a href="https://www.ionity.eu/subscriptions" rel="nofollow noopener">tariff page</a> · verified 2026-08-04</li><li>Fuel prices — petrolprice.xyz, 2026-07-27</li></ul>
+  <ul class="ev-list" style="margin:0;font-size:13px;color:var(--muted)"><li>Home rate — Eurostat · <a href="https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table" rel="nofollow noopener">source</a></li><li>Allego · <a href="https://www.allego.eu/pricing/" rel="nofollow noopener">tariff page</a> · verified 2026-08-04</li><li>Fastned · <a href="https://www.fastnedcharging.com/en/charging/tariffs" rel="nofollow noopener">tariff page</a> · verified 2026-08-04</li><li>IONITY · <a href="https://www.ionity.eu/subscriptions" rel="nofollow noopener">tariff page</a> · verified 2026-08-04</li><li>Fuel prices — petrolprice.xyz, 2026-08-03</li></ul>
 </section>
 </div>
 
@@ -593,12 +603,8 @@ public rates commonly run two to four times the home rate. Both are shown separa
     <div class="footer-contact"><a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a></div>
   </div>
 </footer>
-</div>
-</body>
-</html>
-
-</div>
-</div>
+</div><!-- /.app-home-scroll -->
+</div><!-- /.app-home -->
 <div id="app-nav-overlay" class="app-nav-overlay" hidden aria-hidden="true">
   <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
   <div class="app-nav-overlay-panel" role="presentation">
@@ -662,3 +668,5 @@ public rates commonly run two to four times the home rate. Both are shown separa
     } catch (_) {}
   })();
 </script>
+</body>
+</html>

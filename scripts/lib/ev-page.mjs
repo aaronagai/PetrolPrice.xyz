@@ -140,23 +140,25 @@ const PAGE_CSS = `
     .ev-market-link{ display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); text-decoration: none; color: var(--text); font-size: 14px; font-weight: 600; }
 
     /* ------------------------------------------------------------------
-       MIRRORED FROM app.html's inline <style>. The dashboard's table rules
-       and the --ppx-* tokens they depend on live there, not in app.css, so
-       loading app.min.css alone leaves the table unstyled — width falls back
-       to shrink-to-fit, which is why this page read as a narrow column next
-       to the real dashboard.
+       MIRRORED FROM app.html's inline <style> — tokens only.
 
-       Keep in sync with app.html. The proper fix is to extract these into a
-       shared stylesheet both surfaces load; that means editing the inline
-       block the dashboard depends on, so it belongs in its own change.
+       app.css already owns every .app-home-* rule this page borrows: the
+       table, the header cells, the rows, the flags, and the responsive steps
+       that go with them. What it does not define is this handful of tokens,
+       which live in app.html's inline block that this page never loads.
+
+       This block used to mirror the component rules too, and that quietly
+       cost us parity rather than buying it: our <style> sits *after*
+       app.min.css here and *before* it on the dashboard, so copies that are
+       inert there shadowed the real rules here. Phones kept desktop header
+       sizes, the header hairline doubled up against the sticky shadow, and
+       the row rules drifted from the dashboard's. Add tokens here if you
+       need them; do not add rules.
        ------------------------------------------------------------------ */
     :root{
       --ppx-bg: #f1f1f0;
       --ppx-muted: rgba(0, 0, 0, 0.55);
       --ppx-line: rgba(0, 0, 0, 0.1);
-      --ppx-dsh-flag-size: 24px;
-      --ppx-dsh-row-min-h: 52px;
-      --ppx-dsh-fs-table: 1rem;
     }
     @media (prefers-color-scheme: dark){
       :root:not([data-theme="light"]){
@@ -170,44 +172,6 @@ const PAGE_CSS = `
       --ppx-muted: rgba(255, 255, 255, 0.55);
       --ppx-line: rgba(255, 255, 255, 0.1);
     }
-    @media (max-width: 640px){
-      :root{ --ppx-dsh-flag-size: 22px; --ppx-dsh-row-min-h: 50px; --ppx-dsh-fs-table: 0.8125rem; }
-    }
-    .app-home-table-outer{ margin: 0 var(--ppx-dsh-page-inset); }
-    .app-home-table{
-      width: 100%;
-      table-layout: fixed;
-      border-collapse: separate;
-      border-spacing: 0;
-      font-size: var(--ppx-dsh-fs-table, 1rem);
-      font-family: var(--font);
-    }
-    .app-home-th{
-      padding: 6px 3px;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      text-align: left;
-      border-bottom: 1px solid var(--ppx-line);
-      background: var(--ppx-home-canvas);
-      vertical-align: bottom;
-      color: var(--ppx-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .app-home-th--rank{ width: 8%; }
-    .app-home-th--name{ width: 36%; }
-    .app-home-th--price{ width: 24%; text-align: right; }
-    .app-home-th--chg{ width: 32%; text-align: right; padding-right: 6px; }
-    .app-home-col-head-btn{ margin: 0; padding: 0; border: none; background: transparent; font: inherit; color: inherit; cursor: pointer; }
-    .app-home-flag{
-      flex-shrink: 0;
-      width: var(--ppx-dsh-flag-size); height: var(--ppx-dsh-flag-size);
-      min-width: var(--ppx-dsh-flag-size); min-height: var(--ppx-dsh-flag-size);
-      border-radius: 50%; box-sizing: border-box;
-    }
-    .app-home-table tbody tr.app-home-row{ min-height: var(--ppx-dsh-row-min-h); }
-    .app-home-td{ padding: 9px 4px; vertical-align: middle; border-bottom: 1px solid color-mix(in srgb, var(--ppx-line) 55%, transparent); }
-    .app-home-region-cell{ display: flex; align-items: center; gap: 8px; min-width: 0; }
     /* ------------------------- end mirrored block ------------------------- */
 
     /* Index-specific additions. */
@@ -220,11 +184,40 @@ const PAGE_CSS = `
        the documented way to get it wrong — so the active tab draws its own rule. */
     .ev-tabs .app-home-fuel-tab{ position: relative; }
     .ev-tabs .app-home-fuel-tab--active::after{ content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 999px; background: var(--orange); }
-    /* Mirrored from app.html: the period trigger's sizing lives inline there. */
-    .app-home-period-trigger.app-home-period-tabs-trigger{ width: auto; min-width: 0; height: 36px; min-height: 36px; padding: 0 10px; gap: 6px; font-size: 0.8125rem; font-weight: 600; }
+    /* app.html strips the UA button chrome off this trigger in the same rule as
+       the column-head buttons. Only that rule's other half was ever mirrored
+       here, so the button kept its default border — and app.css's
+       border-radius:999px turned it into an oval floating around the icon.
+       Sizing, colour and font all come from app.css; this is only the reset. */
+    .app-home-period-trigger{ margin: 0; border: none; background: transparent; cursor: pointer; }
     .ev-dd{ position: relative; }
-    /* The orange dot the dashboard uses to mark an active filter. */
-    .ev-dot{ position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+    /* The dashboard's country trigger can stay icon-only when it is filtering,
+       because it swaps the globe for the selected country's flag. A region has
+       no flag, so its name is the only thing that can say *what* is filtered —
+       show the label, and let app.css's own --filtered treatment tint the pill. */
+    .ev-dd .app-home-country-tabs-trigger--filtered .app-home-country-trigger-label{
+      position: static; width: auto; height: auto; margin: 0; padding: 0;
+      clip: auto; max-width: 14ch; overflow: hidden; text-overflow: ellipsis;
+    }
+    /* app.css's --filtered pill tint is written at a lower specificity than the
+       plain "background: transparent" two rules above it, so it never lands and
+       its orange status dot is left floating over bare canvas. Re-assert it at
+       a weight that sticks: the dot needs a pill to sit in to read as attached. */
+    .ev-dd .app-home-country-trigger.app-home-country-tabs-trigger--filtered{
+      background: color-mix(in srgb, var(--orange) 14%, transparent);
+      color: var(--text);
+    }
+    .ev-dd .app-home-country-trigger.app-home-country-tabs-trigger--filtered:hover{
+      background: color-mix(in srgb, var(--orange) 20%, transparent);
+    }
+    /* The light theme paints every country trigger #f8fafc at a specificity even
+       that can't reach, so tint over the top of it. */
+    html[data-theme="light"] .app-home .ev-dd .app-home-country-tabs-trigger--filtered{
+      background: color-mix(in srgb, var(--orange) 14%, #f8fafc);
+    }
+    /* The dot lands on top of the chevron once the label widens the pill. */
+    .ev-dd .app-home-country-tabs-trigger--filtered{ padding-inline-end: 8px; }
+    .ev-dd .app-home-country-tabs-trigger--filtered::before{ top: 5px; right: 5px; }
     .ev-menu{
       position: absolute; top: calc(100% + 6px); left: 0; z-index: 40;
       min-width: 200px; padding: 6px;
@@ -248,6 +241,23 @@ const PAGE_CSS = `
     #ev-search::placeholder{ color: var(--input-ph, var(--muted)); }
     #ev-search:focus-visible{ outline: none; border-color: color-mix(in srgb, var(--orange) 60%, transparent); }
     .ev-table-outer{ margin-bottom: 8px; }
+    /* Five columns here against the dashboard's four, so app.css's shared
+       percentages (40/24/24/30) sum past 100% and get renormalised into
+       whatever falls out. Pin them for this table only. */
+    .ev-table .app-home-th--rank{ width: 1.9rem; }
+    .ev-table .app-home-th--name{ width: auto; }
+    .ev-table .app-home-th--price{ width: 21%; }
+    .ev-table .app-home-th--chg{ width: 22%; }
+    /* app.css drops the change column on phones because on the dashboard it is
+       the least load-bearing one. Here it *is* the argument — whether charging
+       beats filling up — so vs fuel stays, and the raw per-kWh rate gives up
+       its width instead, since per-100-km already carries that number. */
+    @media (max-width: 639px){
+      .ev-table .app-home-th--chg{ display: table-cell; width: 26%; }
+      .ev-table .app-home-td--chg{ display: table-cell; }
+      .ev-table .ev-col-kwh{ display: none; }
+      .ev-table .app-home-th--price{ width: 30%; }
+    }
     .ev-trow-link{ text-decoration: none; color: inherit; display: block; }
     .ev-trow-link:hover span:last-child{ text-decoration: underline; }
     .ev-rank{ font-variant-numeric: tabular-nums; color: var(--muted); }
@@ -428,11 +438,7 @@ function footer() {
     </div>
     <div class="footer-contact"><a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a></div>
   </div>
-</footer>
-</div>
-</body>
-</html>
-`;
+</footer>`;
 }
 
 /* --------------------------------------------------------------------------
@@ -794,9 +800,12 @@ ${caveatsCard(notes)}
 </div>
 </main>
 ${footer()}
-</div>
-</div>
-${navOverlay('electricity')}`;
+</div><!-- /.app-home-scroll -->
+</div><!-- /.app-home -->
+${navOverlay('electricity')}
+</body>
+</html>
+`;
 }
 
 export function renderIndex(markets) {
@@ -865,8 +874,12 @@ export function renderIndex(markets) {
       }" data-sortopt="${k}">${esc(label)}</button>`,
   ).join('');
 
-  const CHEVRON =
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  /* The dashboard gives each trigger's chevron its own class so it renders
+     muted against the trigger's own colour. Without them the region chevron
+     inherited the trigger's full-strength text colour and read a full shade
+     darker than the one beside it. */
+  const chevron = (cls) =>
+    `<svg class="${cls}" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 
   const actions = `<div class="app-home-fuel-tabs-actions">
     <button type="button" id="ev-search-btn" class="app-home-fuel-tabs-search-btn" aria-label="Search markets" aria-expanded="false" aria-controls="ev-searchbar">
@@ -875,21 +888,19 @@ export function renderIndex(markets) {
       </svg>
     </button>
     <div class="app-home-country-dropdown ev-dd" id="ev-region-dd">
-      <button type="button" id="ev-region-trigger" class="app-home-country-trigger app-home-country-tabs-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Filter by region">
+      <button type="button" id="ev-region-trigger" class="app-home-country-trigger app-home-country-tabs-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Filter by region, all regions">
         <span class="app-home-country-trigger-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
         <span class="app-home-country-trigger-label" id="ev-region-label">All regions</span>
-        ${CHEVRON}
-        <span class="ev-dot" id="ev-region-dot" hidden aria-hidden="true"></span>
+        ${chevron('app-home-country-tabs-trigger-chevron')}
       </button>
-      <div class="ev-menu" id="ev-region-menu" role="menu" hidden>${regionOptions}</div>
+      <div class="ev-menu ev-menu--end" id="ev-region-menu" role="menu" hidden>${regionOptions}</div>
     </div>
     <div class="app-home-period-dropdown ev-dd" id="ev-sort-dd">
-      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Choose sort">
+      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Choose sort, cheapest per 100 km">
         <span class="app-home-period-trigger-label" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h12M3 18h6" /></svg>
         </span>
-        ${CHEVRON}
-        <span class="ev-dot" id="ev-sort-dot" hidden aria-hidden="true"></span>
+        ${chevron('app-home-period-tabs-trigger-chevron')}
       </button>
       <div class="ev-menu ev-menu--end" id="ev-sort-menu" role="menu" hidden>${sortOptions}</div>
     </div>
@@ -931,16 +942,25 @@ export function renderIndex(markets) {
       )}</span><span class="ev-name-sub">${esc(r.region || 'Household tariff')}</span></span></div>
     </a>
   </td>
-  <td class="app-home-td app-home-td--price"><span class="ev-stack">${cell(r.perKwhUsd, r.perKwh, true)}</span></td>
+  <td class="app-home-td app-home-td--price ev-col-kwh"><span class="ev-stack">${cell(r.perKwhUsd, r.perKwh, true)}</span></td>
   <td class="app-home-td app-home-td--price"><span class="ev-stack">${cell(r.per100kmUsd, r.per100km, false)}</span></td>
   <td class="app-home-td app-home-td--chg">${deltaCell}</td>
 </tr>`;
     })
     .join('\n');
 
-  const th = (label, col, cls = '') =>
-    `<th class="app-home-th ${cls} app-home-th--sortable" data-sort-col="${col}" scope="col">
-      <button type="button" class="app-home-col-head-btn" data-sort="${col}">${esc(label)}</button>
+  /* aria-sort plus the --active class is how the dashboard marks the column it
+     is sorted by: app.css hangs the ↑ / ↓ off the first and the full-strength
+     text off the second. Rendering it server-side means the arrow is on the
+     default (cheapest per 100 km) column before any script runs — which is
+     also the only thing telling a reader these headers are sortable at all. */
+  const th = (label, col, cls = '', sorted = false) =>
+    `<th class="app-home-th ${cls} app-home-th--sortable" data-sort-col="${col}" scope="col"${
+      sorted ? ' aria-sort="ascending"' : ''
+    }>
+      <button type="button" class="app-home-col-head-btn${
+        sorted ? ' app-home-col-head-btn--active' : ''
+      }" data-sort="${col}">${esc(label)}</button>
     </th>`;
 
   return `${head({ title, description, canonical: `${ORIGIN}/electricity`, noindex: !markets.some((m) => m.indexable) })}
@@ -974,8 +994,8 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
       <tr>
         <th class="app-home-th app-home-th--rank">#</th>
         ${th('Market', 'name', 'app-home-th--name')}
-        ${th('Per kWh', 'kwh', 'app-home-th--price')}
-        ${th('Per 100 km', 'per100', 'app-home-th--price')}<!-- both ranked in USD -->
+        ${th('Per kWh', 'kwh', 'app-home-th--price ev-col-kwh')}
+        ${th('Per 100 km', 'per100', 'app-home-th--price', true)}<!-- both ranked in USD -->
 
         ${th('vs fuel', 'delta', 'app-home-th--chg')}
       </tr>
@@ -993,9 +1013,12 @@ public fast-charging, which typically costs two to four times as much.</p>
 </main>
 ${INDEX_SCRIPT}
 ${footer()}
-</div>
-</div>
-${navOverlay('electricity')}`;
+</div><!-- /.app-home-scroll -->
+</div><!-- /.app-home -->
+${navOverlay('electricity')}
+</body>
+</html>
+`;
 }
 
 /* Progressive enhancement only: every row is already in the HTML, so with JS off
@@ -1010,6 +1033,11 @@ const INDEX_SCRIPT = `<script>
   var region = 'all';
   var sortCol = 'per100';
   var sortDir = 1;
+  /* A column's first click lands on the direction its own name promises.
+     Ascending is right for the two rate columns (cheapest first) and for
+     names, and wrong for "vs fuel": sorted up, the markets with the least to
+     gain from charging lead a list whose menu entry says "biggest saving". */
+  var FIRST_DIR = { name: 1, kwh: 1, per100: 1, delta: -1 };
 
   function num(el, key){ var v = el.getAttribute(key); return v === '' || v === null ? NaN : parseFloat(v); }
 
@@ -1033,8 +1061,33 @@ const INDEX_SCRIPT = `<script>
     if (empty) empty.hidden = shown !== 0;
   }
 
+  /* Same two hooks the dashboard uses — app.css draws the ↑ / ↓ off aria-sort
+     and the full-strength label off --active. Keeping the sort menu's tick in
+     step matters because the four menu entries and the four sortable columns
+     are the same four sorts reached two different ways. */
+  function markSort(col, dir){
+    document.querySelectorAll('.ev-table .app-home-th--sortable').forEach(function(th){
+      var on = th.getAttribute('data-sort-col') === col;
+      var btn = th.querySelector('.app-home-col-head-btn');
+      if (on) th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+      else th.removeAttribute('aria-sort');
+      if (btn) btn.classList.toggle('app-home-col-head-btn--active', on);
+    });
+    var menu = document.getElementById('ev-sort-menu');
+    var trigger = document.getElementById('ev-sort-trigger');
+    if (!menu) return;
+    var chosen = null;
+    menu.querySelectorAll('[data-sortopt]').forEach(function(o){
+      var on = o.getAttribute('data-sortopt') === col;
+      if (on) chosen = o;
+      o.classList.toggle('is-on', on);
+      o.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    if (trigger && chosen) trigger.setAttribute('aria-label', 'Choose sort, ' + chosen.textContent.toLowerCase());
+  }
+
   function sort(col){
-    if (sortCol === col) { sortDir = -sortDir; } else { sortCol = col; sortDir = 1; }
+    if (sortCol === col) { sortDir = -sortDir; } else { sortCol = col; sortDir = FIRST_DIR[col] || 1; }
     var sorted = rows.slice().sort(function(a,b){
       if (col === 'name') {
         return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name')) * sortDir;
@@ -1049,6 +1102,7 @@ const INDEX_SCRIPT = `<script>
     });
     sorted.forEach(function(r){ tbody.appendChild(r); });
     rows = sorted;
+    markSort(col, sortDir);
     apply();
   }
 
@@ -1097,9 +1151,15 @@ const INDEX_SCRIPT = `<script>
     b.addEventListener('click', function(){
       region = b.getAttribute('data-region');
       var label = document.getElementById('ev-region-label');
+      var trigger = document.getElementById('ev-region-trigger');
       if (label) label.textContent = b.textContent;
-      var dot = document.getElementById('ev-region-dot');
-      if (dot) dot.hidden = region === 'all';
+      /* The dashboard's own filtered treatment: tinted pill, and the name in
+         the accessible label. The name also becomes visible here (CSS), since
+         a region has no flag to stand in for it the way a country does. */
+      if (trigger) {
+        trigger.classList.toggle('app-home-country-tabs-trigger--filtered', region !== 'all');
+        trigger.setAttribute('aria-label', 'Filter by region, ' + b.textContent.toLowerCase());
+      }
       mark(regionMenu, b);
       closeMenus(null);
       apply();
@@ -1110,12 +1170,9 @@ const INDEX_SCRIPT = `<script>
   if (sortMenu) sortMenu.querySelectorAll('[data-sortopt]').forEach(function(b){
     b.addEventListener('click', function(){
       var col = b.getAttribute('data-sortopt');
-      // Always land ascending on an explicit pick, never toggle out from under it.
+      // Always land on the column's own default, never toggle out from under it.
       sortCol = null;
-      sort(col);
-      var dot = document.getElementById('ev-sort-dot');
-      if (dot) dot.hidden = col === 'per100';
-      mark(sortMenu, b);
+      sort(col); // markSort() inside ticks this option and flags the column
       closeMenus(null);
     });
   });
