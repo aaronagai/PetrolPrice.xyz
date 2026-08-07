@@ -86,6 +86,15 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();`;
 /* Only what app.css has no equivalent for. Everything structural above this
    uses the dashboard's own classes. */
 const PAGE_CSS = `
+    /* The dashboard declares this on html,body in app.html's inline <style> —
+       not in app.css — so every page that loads app.css without app.html gets
+       macOS's default subpixel antialiasing instead. Same font, same weight,
+       same size, visibly heavier strokes: it made every bold thing here (market
+       names, prices, column heads, the h1) read a notch bolder than the same
+       element on /home. Kept to the one property app.html sets, so the two
+       surfaces stay identical rather than merely both being deliberate. */
+    html, body{ -webkit-font-smoothing: antialiased; }
+
     /* .mk-header-cta lives in market.css, which the dashboard never loads —
        so the link gets its own minimal styling rather than a borrowed class. */
     .ev-cta{ font-size: 13px; font-weight: 600; text-decoration: none; color: var(--text); border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); border-radius: 999px; padding: 7px 12px; white-space: nowrap; }
@@ -153,7 +162,7 @@ const PAGE_CSS = `
        inert there shadowed the real rules here. Phones kept desktop header
        sizes, the header hairline doubled up against the sticky shadow, and
        the row rules drifted from the dashboard's. Add tokens here if you
-       need them; do not add rules.
+       need them; do not copy .app-home-* component rules back in.
        ------------------------------------------------------------------ */
     :root{
       --ppx-bg: #f1f1f0;
