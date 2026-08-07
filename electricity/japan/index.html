@@ -174,21 +174,9 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
     /* The dot lands on top of the chevron once the label widens the pill. */
     .ev-dd .app-home-country-tabs-trigger--filtered{ padding-inline-end: 8px; }
     .ev-dd .app-home-country-tabs-trigger--filtered::before{ top: 5px; right: 5px; }
-    .ev-menu{
-      position: absolute; top: calc(100% + 6px); left: 0; z-index: 40;
-      min-width: 200px; padding: 6px;
-      background: var(--surface, var(--ppx-home-canvas));
-      border: 1px solid color-mix(in srgb, var(--ppx-line) 90%, transparent);
-      border-radius: 12px; box-shadow: 0 18px 54px rgba(0,0,0,0.18);
-    }
-    .ev-menu--end{ left: auto; right: 0; }
-    .ev-menu-item{
-      display: block; width: 100%; text-align: start;
-      padding: 8px 10px; border: none; border-radius: 8px; background: transparent;
-      font: inherit; font-size: 0.875rem; color: var(--text); cursor: pointer;
-    }
-    .ev-menu-item:hover{ background: color-mix(in srgb, var(--ppx-line) 55%, transparent); }
-    .ev-menu-item.is-on{ font-weight: 600; color: var(--orange); }
+    /* Sort rows borrow the country option so they get its ✓; without a flag to
+       sit beside it, the label wants the gap back. */
+    .ev-sort-option{ gap: 0; }
     /* The two sheets are app.css's, but its search field lives inside the
        dashboard's own shell; these are the few properties that shell supplies. */
     .app-home-bottom-sheet .app-home-search{ display: flex; align-items: center; gap: 8px; padding: 0 16px 12px; border-bottom: 1px solid var(--hairline); }
@@ -202,21 +190,12 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
     .app-home-region-search-sheet a.app-home-search-suggest-item{ text-decoration: none; color: inherit; }
     .app-home-region-search-sheet-scroll{ overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
     .ev-table-outer{ margin-bottom: 8px; }
-    /* Five columns here against the dashboard's four, so app.css's shared
-       percentages (40/24/24/30) sum past 100% and get renormalised into
-       whatever falls out. Pin them for this table only. */
+    /* Two price columns where the dashboard has one, and no change column, so
+       app.css's shared percentages don't add up here either way. Pin them. */
     .ev-table .app-home-th--rank{ width: 1.9rem; }
     .ev-table .app-home-th--name{ width: auto; }
-    .ev-table .app-home-th--price{ width: 21%; }
-    .ev-table .app-home-th--chg{ width: 22%; }
-    /* app.css drops the change column on phones because on the dashboard it is
-       the least load-bearing one. Here it *is* the argument — whether charging
-       beats filling up — so vs fuel stays, and the raw per-kWh rate gives up
-       its width instead, since per-100-km already carries that number. */
+    .ev-table .app-home-th--price{ width: 26%; }
     @media (max-width: 639px){
-      .ev-table .app-home-th--chg{ display: table-cell; width: 26%; }
-      .ev-table .app-home-td--chg{ display: table-cell; }
-      .ev-table .ev-col-kwh{ display: none; }
       .ev-table .app-home-th--price{ width: 30%; }
     }
     .ev-trow-link{ text-decoration: none; color: inherit; display: block; }
@@ -227,7 +206,7 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
     /* Every rule that used to live here — a hand-rolled two-line market cell, a
        flex price stack, a native-currency subline, the up/down colours — has
        been dropped in favour of the dashboard's own classes on the markup side
-       (app-home-region-country / -place, app-home-price-native, app-dsh-pct).
+       (app-home-region-country / -place, app-home-price-native).
 
        The hand-rolled set was not merely duplicative, it was a shade off in
        every direction: .app-home-td--name sets font-weight 600, and where the

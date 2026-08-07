@@ -227,21 +227,9 @@ const PAGE_CSS = `
     /* The dot lands on top of the chevron once the label widens the pill. */
     .ev-dd .app-home-country-tabs-trigger--filtered{ padding-inline-end: 8px; }
     .ev-dd .app-home-country-tabs-trigger--filtered::before{ top: 5px; right: 5px; }
-    .ev-menu{
-      position: absolute; top: calc(100% + 6px); left: 0; z-index: 40;
-      min-width: 200px; padding: 6px;
-      background: var(--surface, var(--ppx-home-canvas));
-      border: 1px solid color-mix(in srgb, var(--ppx-line) 90%, transparent);
-      border-radius: 12px; box-shadow: 0 18px 54px rgba(0,0,0,0.18);
-    }
-    .ev-menu--end{ left: auto; right: 0; }
-    .ev-menu-item{
-      display: block; width: 100%; text-align: start;
-      padding: 8px 10px; border: none; border-radius: 8px; background: transparent;
-      font: inherit; font-size: 0.875rem; color: var(--text); cursor: pointer;
-    }
-    .ev-menu-item:hover{ background: color-mix(in srgb, var(--ppx-line) 55%, transparent); }
-    .ev-menu-item.is-on{ font-weight: 600; color: var(--orange); }
+    /* Sort rows borrow the country option so they get its ✓; without a flag to
+       sit beside it, the label wants the gap back. */
+    .ev-sort-option{ gap: 0; }
     /* The two sheets are app.css's, but its search field lives inside the
        dashboard's own shell; these are the few properties that shell supplies. */
     .app-home-bottom-sheet .app-home-search{ display: flex; align-items: center; gap: 8px; padding: 0 16px 12px; border-bottom: 1px solid var(--hairline); }
@@ -255,21 +243,12 @@ const PAGE_CSS = `
     .app-home-region-search-sheet a.app-home-search-suggest-item{ text-decoration: none; color: inherit; }
     .app-home-region-search-sheet-scroll{ overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
     .ev-table-outer{ margin-bottom: 8px; }
-    /* Five columns here against the dashboard's four, so app.css's shared
-       percentages (40/24/24/30) sum past 100% and get renormalised into
-       whatever falls out. Pin them for this table only. */
+    /* Two price columns where the dashboard has one, and no change column, so
+       app.css's shared percentages don't add up here either way. Pin them. */
     .ev-table .app-home-th--rank{ width: 1.9rem; }
     .ev-table .app-home-th--name{ width: auto; }
-    .ev-table .app-home-th--price{ width: 21%; }
-    .ev-table .app-home-th--chg{ width: 22%; }
-    /* app.css drops the change column on phones because on the dashboard it is
-       the least load-bearing one. Here it *is* the argument — whether charging
-       beats filling up — so vs fuel stays, and the raw per-kWh rate gives up
-       its width instead, since per-100-km already carries that number. */
+    .ev-table .app-home-th--price{ width: 26%; }
     @media (max-width: 639px){
-      .ev-table .app-home-th--chg{ display: table-cell; width: 26%; }
-      .ev-table .app-home-td--chg{ display: table-cell; }
-      .ev-table .ev-col-kwh{ display: none; }
       .ev-table .app-home-th--price{ width: 30%; }
     }
     .ev-trow-link{ text-decoration: none; color: inherit; display: block; }
@@ -280,7 +259,7 @@ const PAGE_CSS = `
     /* Every rule that used to live here — a hand-rolled two-line market cell, a
        flex price stack, a native-currency subline, the up/down colours — has
        been dropped in favour of the dashboard's own classes on the markup side
-       (app-home-region-country / -place, app-home-price-native, app-dsh-pct).
+       (app-home-region-country / -place, app-home-price-native).
 
        The hand-rolled set was not merely duplicative, it was a shade off in
        every direction: .app-home-td--name sets font-weight 600, and where the
@@ -855,6 +834,20 @@ function marketSheet() {
 </div>`;
 }
 
+function sortSheet(options) {
+  return `<div class="app-home-period-sheet app-home-bottom-sheet" id="ev-sort-sheet" hidden>
+  <button type="button" class="app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
+  <div class="app-home-period-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ev-sort-sheet-title">
+    <div class="app-home-bottom-sheet-handle" role="presentation"><span class="app-home-bottom-sheet-handle-bar"></span></div>
+    <div class="app-home-bottom-sheet-header">
+      <h2 class="app-home-bottom-sheet-title" id="ev-sort-sheet-title">Sort</h2>
+      <button type="button" class="app-home-bottom-sheet-close" aria-label="Close" data-ev-dismiss>&times;</button>
+    </div>
+    <div class="app-home-period-sheet-list app-home-bottom-sheet-list" id="ev-sort-list" role="listbox" aria-label="Sort">${options}</div>
+  </div>
+</div>`;
+}
+
 function searchSheet() {
   return `<div class="app-home-region-search-sheet app-home-bottom-sheet" id="ev-search-sheet" hidden>
   <button type="button" class="app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
@@ -878,8 +871,10 @@ function searchSheet() {
 
 export function renderIndex(markets) {
   const title = 'Electricity prices by country — cost to charge an EV | petrolprice.xyz';
+  /* Count came from the markets actually published, not a number typed once and
+     left behind — it said 39 while the table listed 63. */
   const description =
-    'Household electricity price per kWh in 39 markets, and what that costs to drive 100 km compared with petrol and diesel.';
+    `Household electricity price per kWh in ${markets.length} markets, and what that costs to drive 100 km in an electric car.`;
 
   /* Rows are rendered server-side so the table is complete without JS and
      crawlable; the script below only filters and sorts what is already here. */
@@ -893,7 +888,6 @@ export function renderIndex(markets) {
   const rows = markets
     .map((m) => {
       const c = m.cheapestCharge;
-      const delta = m.verdicts ? m.verdicts.home : null;
       const fx = m.fx || null;
       return {
         iso2: (m.iso2 || '').toLowerCase(),
@@ -904,30 +898,27 @@ export function renderIndex(markets) {
         perKwh: c ? c.perKwh : null,
         per100km: c ? c.per100km : null,
         currency: c ? c.currency : null,
-        delta,
         fx,
         perKwhUsd: c ? usdRate(c.perKwh, fx) : null,
         per100kmUsd: c ? usd(c.per100km, fx) : null,
-        deltaUsd: usd(delta, fx),
       };
     })
     .sort((a, b) => (a.per100kmUsd ?? Infinity) - (b.per100kmUsd ?? Infinity));
 
-  const regions = [...new Map(rows.filter((r) => r.regionSlug).map((r) => [r.regionSlug, r.region])).entries()].sort(
-    (a, b) => a[1].localeCompare(b[1]),
-  );
-
   const SORTS = [
     ['per100', 'Cheapest per 100 km'],
     ['kwh', 'Cheapest per kWh'],
-    ['delta', 'Biggest saving vs fuel'],
     ['name', 'Market A–Z'],
   ];
+  /* app-home-country-option rather than app-home-period-option: the period rows
+     app.css ships have no selected state at all, and this list needs to show
+     which sort is on. The country row is the generic sheet option — label plus
+     a ✓ on aria-selected — and without a flag span it is just the label. */
   const sortOptions = SORTS.map(
     ([k, label], i) =>
-      `<button type="button" class="ev-menu-item${i === 0 ? ' is-on' : ''}" role="menuitemradio" aria-checked="${
+      `<button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="${
         i === 0 ? 'true' : 'false'
-      }" data-sortopt="${k}">${esc(label)}</button>`,
+      }" data-sortopt="${k}"><span class="app-home-country-option-label">${esc(label)}</span></button>`,
   ).join('');
 
   /* The dashboard gives each trigger's chevron its own class so it renders
@@ -949,13 +940,12 @@ export function renderIndex(markets) {
       </button>
     </div>
     <div class="app-home-period-dropdown ev-dd" id="ev-sort-dd">
-      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Choose sort, cheapest per 100 km">
+      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-sort-sheet" aria-expanded="false" aria-label="Choose sort, cheapest per 100 km">
         <span class="app-home-period-trigger-label" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h12M3 18h6" /></svg>
         </span>
         ${chevron('app-home-period-tabs-trigger-chevron')}
       </button>
-      <div class="ev-menu ev-menu--end" id="ev-sort-menu" role="menu" hidden>${sortOptions}</div>
     </div>
   </div>`;
 
@@ -964,20 +954,6 @@ export function renderIndex(markets) {
       const flag = r.iso2
         ? `<span class="app-home-flag fi fi-${esc(r.iso2)}" aria-hidden="true"></span>`
         : '<span class="app-home-flag app-home-flag--placeholder" aria-hidden="true"></span>';
-      const d = r.deltaUsd != null ? r.deltaUsd : r.delta;
-      const dCur = r.deltaUsd != null ? 'USD' : r.currency;
-      /* app-dsh-pct is the dashboard's change cell, colours and all — the
-         driver's-eye mapping is already baked into --pct-up / --pct-down, so
-         "cheaper than fuel" takes the down class and points down. The triangle
-         is inline text at the cell's own size, as it is there; a shrunken one
-         in its own span was part of why this column read differently. */
-      const deltaCell =
-        d == null
-          ? '<span class="app-dsh-pct app-dsh-pct--na">—</span>'
-          : `<span class="app-dsh-pct app-dsh-pct--${d > 0 ? 'down' : 'up'}">${
-              d > 0 ? '▼' : '▲'
-            } ${esc(money(Math.abs(d), dCur))}</span>`;
-
       /* USD leads because the column is ranked; the local quote stays visible
          beneath in app-home-price-native — the same block the dashboard uses
          when a ranked table has to mix per-litre and per-gallon markets. */
@@ -995,7 +971,7 @@ export function renderIndex(markets) {
         r.regionSlug,
       )}" data-name="${esc(r.name.toLowerCase())}" data-kwh="${r.perKwhUsd ?? ''}" data-per100="${
         r.per100kmUsd ?? ''
-      }" data-delta="${r.deltaUsd ?? ''}">
+      }">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">${i + 1}</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/${esc(r.slug)}">
@@ -1006,9 +982,8 @@ export function renderIndex(markets) {
       )}</span></span></div></div></div>
     </a>
   </td>
-  <td class="app-home-td app-home-td--price ev-col-kwh">${cell(r.perKwhUsd, r.perKwh, true)}</td>
+  <td class="app-home-td app-home-td--price">${cell(r.perKwhUsd, r.perKwh, true)}</td>
   <td class="app-home-td app-home-td--price">${cell(r.per100kmUsd, r.per100km, false)}</td>
-  <td class="app-home-td app-home-td--chg">${deltaCell}</td>
 </tr>`;
     })
     .join('\n');
@@ -1034,8 +1009,8 @@ ${header('Electricity')}
   <div class="ev-hero-kicker">Electricity</div>
   <h1 class="ev-hero-title">What a kWh costs, and what that means per 100 km</h1>
 </div>
-<p class="ev-lede">Household electricity prices in ${rows.length} markets, converted to the cost of driving 100 km
-and set against the petrol and diesel we already track there. Sorted cheapest first.</p>
+<p class="ev-lede">Household electricity prices in ${rows.length} markets, converted to the cost of driving 100 km.
+Sorted cheapest first — open any market to see how it compares with the petrol and diesel we track there.</p>
 
 <div class="ev-controls">
   <nav class="app-home-fuel-tabs ev-tabs" aria-label="Energy type">
@@ -1052,10 +1027,8 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
       <tr>
         <th class="app-home-th app-home-th--rank">#</th>
         ${th('Market', 'name', 'app-home-th--name')}
-        ${th('Per kWh', 'kwh', 'app-home-th--price ev-col-kwh')}
+        ${th('Per kWh', 'kwh', 'app-home-th--price')}
         ${th('Per 100 km', 'per100', 'app-home-th--price', true)}<!-- both ranked in USD -->
-
-        ${th('vs fuel', 'delta', 'app-home-th--chg')}
       </tr>
     </thead>
     <tbody id="ev-tbody">
@@ -1065,9 +1038,9 @@ ${body}
 </div>
 <p class="ev-empty" id="ev-empty" hidden>No markets match that search.</p>
 <p class="ev-meta">Figures are shown in <strong>USD</strong> so the ranking means something, with each market's own
-currency beneath. “vs fuel” is the difference per 100 km against the cheapest fuel grade in that market — a minus
-sign means charging is cheaper. Assumes 18 kWh and 7 L per 100 km. These are <strong>household</strong> tariffs, not
-public fast-charging, which typically costs two to four times as much.</p>
+currency beneath. Per 100 km assumes 18 kWh. These are <strong>household</strong> tariffs, not public fast-charging,
+which typically costs two to four times as much. Each market's page sets its rate against the petrol and diesel
+we track there.</p>
 </main>
 ${footer()}
 </div><!-- /.app-home-scroll -->
@@ -1075,6 +1048,7 @@ ${footer()}
 ${navOverlay('electricity')}
 ${marketSheet()}
 ${searchSheet()}
+${sortSheet(sortOptions)}
 ${/* Last in the document on purpose: it resolves the sheets by id at start-up,
       and the sheets have to be siblings of .app-home (see marketSheet), so they
       are parsed after everything else. Run it any earlier — where it used to
@@ -1099,11 +1073,9 @@ const INDEX_SCRIPT = `<script>
   var pickedCount = 0;
   var sortCol = 'per100';
   var sortDir = 1;
-  /* A column's first click lands on the direction its own name promises.
-     Ascending is right for the two rate columns (cheapest first) and for
-     names, and wrong for "vs fuel": sorted up, the markets with the least to
-     gain from charging lead a list whose menu entry says "biggest saving". */
-  var FIRST_DIR = { name: 1, kwh: 1, per100: 1, delta: -1 };
+  /* A column's first click lands on the direction its own name promises —
+     cheapest first for the two rate columns, A→Z for names. */
+  var FIRST_DIR = { name: 1, kwh: 1, per100: 1 };
 
   function num(el, key){ var v = el.getAttribute(key); return v === '' || v === null ? NaN : parseFloat(v); }
 
@@ -1136,15 +1108,14 @@ const INDEX_SCRIPT = `<script>
       else th.removeAttribute('aria-sort');
       if (btn) btn.classList.toggle('app-home-col-head-btn--active', on);
     });
-    var menu = document.getElementById('ev-sort-menu');
+    var list = document.getElementById('ev-sort-list');
     var trigger = document.getElementById('ev-sort-trigger');
-    if (!menu) return;
+    if (!list) return;
     var chosen = null;
-    menu.querySelectorAll('[data-sortopt]').forEach(function(o){
+    list.querySelectorAll('[data-sortopt]').forEach(function(o){
       var on = o.getAttribute('data-sortopt') === col;
       if (on) chosen = o;
-      o.classList.toggle('is-on', on);
-      o.setAttribute('aria-checked', on ? 'true' : 'false');
+      o.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     if (trigger && chosen) trigger.setAttribute('aria-label', 'Choose sort, ' + chosen.textContent.toLowerCase());
   }
@@ -1155,7 +1126,7 @@ const INDEX_SCRIPT = `<script>
       if (col === 'name') {
         return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name')) * sortDir;
       }
-      var key = col === 'kwh' ? 'data-kwh' : col === 'delta' ? 'data-delta' : 'data-per100';
+      var key = col === 'kwh' ? 'data-kwh' : 'data-per100';
       var av = num(a, key), bv = num(b, key);
       // Missing values sink to the bottom whichever way the column is sorted.
       if (isNaN(av) && isNaN(bv)) return 0;
@@ -1174,40 +1145,6 @@ const INDEX_SCRIPT = `<script>
     b.addEventListener('click', function(){ sort(b.getAttribute('data-sort')); });
   });
 
-  function closeMenus(except){
-    [['ev-sort-menu','ev-sort-trigger']].forEach(function(p){
-      if (p[0] === except) return;
-      var m = document.getElementById(p[0]), t = document.getElementById(p[1]);
-      if (m) m.hidden = true;
-      if (t) t.setAttribute('aria-expanded','false');
-    });
-  }
-  function wireMenu(triggerId, menuId){
-    var t = document.getElementById(triggerId), m = document.getElementById(menuId);
-    if (!t || !m) return;
-    t.addEventListener('click', function(e){
-      e.stopPropagation();
-      var open = m.hidden;
-      closeMenus(open ? menuId : null);
-      m.hidden = !open;
-      t.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    m.addEventListener('click', function(e){ e.stopPropagation(); });
-  }
-  wireMenu('ev-sort-trigger','ev-sort-menu');
-  document.addEventListener('click', function(){ closeMenus(null); });
-
-  var sortMenu = document.getElementById('ev-sort-menu');
-  if (sortMenu) sortMenu.querySelectorAll('[data-sortopt]').forEach(function(b){
-    b.addEventListener('click', function(){
-      var col = b.getAttribute('data-sortopt');
-      // Always land on the column's own default, never toggle out from under it.
-      sortCol = null;
-      sort(col); // markSort() inside ticks this option and flags the column
-      closeMenus(null);
-    });
-  });
-
   /* ---------------------------------------------------------------- sheets */
 
   var GLOBE = ${JSON.stringify(GLOBE_SVG)};
@@ -1222,12 +1159,35 @@ const INDEX_SCRIPT = `<script>
       slug: r.getAttribute('data-slug'),
       name: (r.querySelector('.app-home-region-country') || {}).textContent || '',
       region: (r.querySelector('.app-home-region-place') || {}).textContent || '',
+      regionSlug: r.getAttribute('data-region') || '',
       iso: iso,
       href: (r.querySelector('.ev-trow-link') || {}).getAttribute
         ? r.querySelector('.ev-trow-link').getAttribute('href') : '',
       value: per100 ? per100.innerHTML : ''
     };
   }).sort(function(a,b){ return a.name.localeCompare(b.name); });
+
+  /* Picking a region one market at a time is ten taps for Europe, so the
+     regions are rows of their own — the bulk pick the old region menu used to
+     be, folded into the market list rather than living as a second control. */
+  var regions = [];
+  (function(){
+    var seen = {};
+    markets.forEach(function(m){
+      if (!m.regionSlug || seen[m.regionSlug]) return;
+      seen[m.regionSlug] = true;
+      regions.push({ slug: m.regionSlug, name: m.region });
+    });
+    regions.sort(function(a,b){ return a.name.localeCompare(b.name); });
+  })();
+
+  function regionMarkets(slug){
+    return markets.filter(function(m){ return m.regionSlug === slug; });
+  }
+  function regionFullyPicked(slug){
+    var inRegion = regionMarkets(slug);
+    return inRegion.length > 0 && inRegion.every(function(m){ return picked[m.slug] === true; });
+  }
 
   function flagSpan(m, cls){
     return m.iso
@@ -1250,7 +1210,6 @@ const INDEX_SCRIPT = `<script>
   }
 
   function showSheet(id, triggerId, focusId){
-    closeMenus(null);
     closeSheet();
     var el = document.getElementById(id);
     if (!el) return;
@@ -1270,8 +1229,7 @@ const INDEX_SCRIPT = `<script>
     if (d) { e.preventDefault(); closeSheet(); }
   });
   document.addEventListener('keydown', function(e){
-    if (e.key !== 'Escape') return;
-    if (openSheet) closeSheet(); else closeMenus(null);
+    if (e.key === 'Escape' && openSheet) closeSheet();
   });
 
   /* ------------------------------------------------- market filter sheet */
@@ -1283,6 +1241,9 @@ const INDEX_SCRIPT = `<script>
   function renderMarketList(q){
     if (!mList) return;
     q = (q || '').trim().toLowerCase();
+    var hitRegions = regions.filter(function(g){
+      return !q || g.name.toLowerCase().indexOf(q) !== -1;
+    });
     var hits = markets.filter(function(m){
       return !q || m.name.toLowerCase().indexOf(q) !== -1 || m.region.toLowerCase().indexOf(q) !== -1;
     });
@@ -1292,16 +1253,27 @@ const INDEX_SCRIPT = `<script>
       html += '<button type="button" class="app-home-country-option app-home-country-option--all" role="option" aria-selected="' +
         (pickedCount === 0) + '" data-pick="">' +
         '<span class="app-home-country-option-flag app-home-country-option-flag--globe" aria-hidden="true">' + GLOBE + '</span>' +
-        '<span class="app-home-country-option-label">All markets</span></button>' +
-        '<div class="app-home-country-sheet-section-label">All markets</div>';
+        '<span class="app-home-country-option-label">All markets</span></button>';
     }
-    hits.forEach(function(m){
-      html += '<button type="button" class="app-home-country-option" role="option" aria-selected="' +
-        (picked[m.slug] === true) + '" data-pick="' + m.slug + '">' +
-        flagSpan(m, 'app-home-country-option-flag') +
-        '<span class="app-home-country-option-label">' + m.name + '</span></button>';
-    });
-    if (!hits.length) html += '<p class="ev-empty">No markets match that search.</p>';
+    if (hitRegions.length) {
+      html += '<div class="app-home-country-sheet-section-label">Regions</div>';
+      hitRegions.forEach(function(g){
+        html += '<button type="button" class="app-home-country-option" role="option" aria-selected="' +
+          regionFullyPicked(g.slug) + '" data-pick-region="' + g.slug + '">' +
+          '<span class="app-home-country-option-flag app-home-country-option-flag--globe" aria-hidden="true">' + GLOBE + '</span>' +
+          '<span class="app-home-country-option-label">' + g.name + '</span></button>';
+      });
+    }
+    if (hits.length) {
+      html += '<div class="app-home-country-sheet-section-label">All markets</div>';
+      hits.forEach(function(m){
+        html += '<button type="button" class="app-home-country-option" role="option" aria-selected="' +
+          (picked[m.slug] === true) + '" data-pick="' + m.slug + '">' +
+          flagSpan(m, 'app-home-country-option-flag') +
+          '<span class="app-home-country-option-label">' + m.name + '</span></button>';
+      });
+    }
+    if (!hits.length && !hitRegions.length) html += '<p class="ev-empty">No markets match that search.</p>';
     mList.innerHTML = html;
   }
 
@@ -1324,22 +1296,43 @@ const INDEX_SCRIPT = `<script>
       else { icon.className = 'app-home-country-trigger-icon'; icon.innerHTML = GLOBE; }
       label.textContent = only.name;
     } else {
+      // Exactly one region's worth and nothing else? Name it — "Europe" tells
+      // you what you are looking at in a way "38 markets" never does.
+      var whole = null;
+      for (var j = 0; j < regions.length; j++) {
+        if (regionFullyPicked(regions[j].slug) && regionMarkets(regions[j].slug).length === pickedCount) {
+          whole = regions[j];
+          break;
+        }
+      }
       icon.className = 'app-home-country-trigger-icon';
       icon.innerHTML = GLOBE;
-      label.textContent = pickedCount + ' markets';
+      label.textContent = whole ? whole.name : pickedCount + ' markets';
     }
     mTrigger.classList.toggle('app-home-country-tabs-trigger--filtered', pickedCount > 0);
     mTrigger.classList.toggle('is-multi', pickedCount > 1);
     mTrigger.setAttribute('aria-label', 'Filter by market, ' + label.textContent.toLowerCase());
   }
 
+  function setPicked(slug, on){
+    if (on && !picked[slug]) { picked[slug] = true; pickedCount++; }
+    else if (!on && picked[slug]) { delete picked[slug]; pickedCount--; }
+  }
+
   if (mList) mList.addEventListener('click', function(e){
-    var b = e.target.closest('[data-pick]');
-    if (!b) return;
-    var slug = b.getAttribute('data-pick');
-    if (!slug) { picked = {}; pickedCount = 0; }
-    else if (picked[slug]) { delete picked[slug]; pickedCount--; }
-    else { picked[slug] = true; pickedCount++; }
+    var g = e.target.closest('[data-pick-region]');
+    if (g) {
+      var gs = g.getAttribute('data-pick-region');
+      // Already all in? Then the tap means "drop this region", not "re-add it".
+      var on = !regionFullyPicked(gs);
+      regionMarkets(gs).forEach(function(m){ setPicked(m.slug, on); });
+    } else {
+      var b = e.target.closest('[data-pick]');
+      if (!b) return;
+      var slug = b.getAttribute('data-pick');
+      if (!slug) { picked = {}; pickedCount = 0; }
+      else setPicked(slug, !picked[slug]);
+    }
     renderMarketList(mSearch ? mSearch.value : '');
     syncMarketTrigger();
     apply();
@@ -1391,5 +1384,22 @@ const INDEX_SCRIPT = `<script>
     showSheet('ev-search-sheet','ev-search-btn','ev-search');
   });
   if (sSearch) sSearch.addEventListener('input', function(){ renderSearchList(sSearch.value); });
+
+  /* ---------------------------------------------------------- sort sheet */
+
+  var sortTrigger = document.getElementById('ev-sort-trigger');
+  var sortList = document.getElementById('ev-sort-list');
+  if (sortTrigger) sortTrigger.addEventListener('click', function(e){
+    e.stopPropagation();
+    showSheet('ev-sort-sheet','ev-sort-trigger');
+  });
+  if (sortList) sortList.addEventListener('click', function(e){
+    var b = e.target.closest('[data-sortopt]');
+    if (!b) return;
+    // Always land on the column's own default, never toggle out from under it.
+    sortCol = null;
+    sort(b.getAttribute('data-sortopt')); // markSort() ticks the option
+    closeSheet();
+  });
 })();
 </script>`;
