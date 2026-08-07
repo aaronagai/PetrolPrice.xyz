@@ -147,11 +147,11 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
        Sizing, colour and font all come from app.css; this is only the reset. */
     .app-home-period-trigger{ margin: 0; border: none; background: transparent; cursor: pointer; }
     .ev-dd{ position: relative; }
-    /* The dashboard's country trigger can stay icon-only when it is filtering,
-       because it swaps the globe for the selected country's flag. A region has
-       no flag, so its name is the only thing that can say *what* is filtered —
-       show the label, and let app.css's own --filtered treatment tint the pill. */
-    .ev-dd .app-home-country-tabs-trigger--filtered .app-home-country-trigger-label{
+    /* One market picked and the trigger is the dashboard's exactly: the flag
+       says which, so the label stays screen-reader-only. Several picked is the
+       one case the dashboard reads poorly — it shows a bare globe and hides
+       "3 countries" from sight — so the count surfaces here. */
+    .ev-dd .app-home-country-tabs-trigger--filtered.is-multi .app-home-country-trigger-label{
       position: static; width: auto; height: auto; margin: 0; padding: 0;
       clip: auto; max-width: 14ch; overflow: hidden; text-overflow: ellipsis;
     }
@@ -189,13 +189,18 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
     }
     .ev-menu-item:hover{ background: color-mix(in srgb, var(--ppx-line) 55%, transparent); }
     .ev-menu-item.is-on{ font-weight: 600; color: var(--orange); }
-    .ev-searchbar{ margin: 0 var(--ppx-dsh-page-inset) 10px; }
-    .ev-search{ position: relative; display: block; max-width: 320px; }
-    .ev-search-label{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    /* The two sheets are app.css's, but its search field lives inside the
+       dashboard's own shell; these are the few properties that shell supplies. */
+    .app-home-bottom-sheet .app-home-search{ display: flex; align-items: center; gap: 8px; padding: 0 16px 12px; border-bottom: 1px solid var(--hairline); }
+    .app-home-bottom-sheet .app-home-search > svg{ flex: 0 0 auto; width: 16px; height: 16px; color: var(--muted); }
     /* 16px keeps iOS from auto-zooming the field on focus. */
-    #ev-search{ width: 100%; box-sizing: border-box; font-family: var(--font); font-size: 16px; color: var(--input-fg, var(--text)); background: var(--surface, transparent); border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); border-radius: 999px; padding: 9px 14px; }
-    #ev-search::placeholder{ color: var(--input-ph, var(--muted)); }
-    #ev-search:focus-visible{ outline: none; border-color: color-mix(in srgb, var(--orange) 60%, transparent); }
+    .app-home-bottom-sheet .app-home-search-input{ flex: 1 1 auto; min-width: 0; margin: 0; padding: 4px 0; border: none; background: transparent; font-family: var(--font); font-size: 16px; color: var(--text); }
+    .app-home-bottom-sheet .app-home-search-input:focus{ outline: none; }
+    .app-home-bottom-sheet .app-home-search-input::placeholder{ color: var(--muted); }
+    /* Rows in the search sheet navigate, so they are links, not the buttons the
+       dashboard uses — it opens an in-app detail sheet, this page has pages. */
+    .app-home-region-search-sheet a.app-home-search-suggest-item{ text-decoration: none; color: inherit; }
+    .app-home-region-search-sheet-scroll{ overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
     .ev-table-outer{ margin-bottom: 8px; }
     /* Five columns here against the dashboard's four, so app.css's shared
        percentages (40/24/24/30) sum past 100% and get renormalised into
@@ -282,18 +287,15 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
       <button type="button" role="tab" class="app-home-fuel-tab app-home-fuel-tab--active" aria-selected="true">Electricity</button>
     </div>
     <div class="app-home-fuel-tabs-actions">
-    <button type="button" id="ev-search-btn" class="app-home-fuel-tabs-search-btn" aria-label="Search markets" aria-expanded="false" aria-controls="ev-searchbar">
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
-      </svg>
+    <button type="button" id="ev-search-btn" class="app-home-fuel-tabs-search-btn" aria-label="Search markets" aria-haspopup="dialog" aria-controls="ev-search-sheet" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
     </button>
-    <div class="app-home-country-dropdown ev-dd" id="ev-region-dd">
-      <button type="button" id="ev-region-trigger" class="app-home-country-trigger app-home-country-tabs-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Filter by region, all regions">
-        <span class="app-home-country-trigger-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
-        <span class="app-home-country-trigger-label" id="ev-region-label">All regions</span>
+    <div class="app-home-country-dropdown ev-dd" id="ev-market-dd">
+      <button type="button" id="ev-market-trigger" class="app-home-country-trigger app-home-country-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-market-sheet" aria-expanded="false" aria-label="Filter by market, all markets">
+        <span class="app-home-country-trigger-icon" id="ev-market-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
+        <span class="app-home-country-trigger-label" id="ev-market-label">All markets</span>
         <svg class="app-home-country-tabs-trigger-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
-      <div class="ev-menu ev-menu--end" id="ev-region-menu" role="menu" hidden><button type="button" class="ev-menu-item is-on" role="menuitemradio" aria-checked="true" data-region="all">All regions</button><button type="button" class="ev-menu-item" role="menuitemradio" aria-checked="false" data-region="africa">Africa</button><button type="button" class="ev-menu-item" role="menuitemradio" aria-checked="false" data-region="central-asia">Central Asia</button><button type="button" class="ev-menu-item" role="menuitemradio" aria-checked="false" data-region="east-asia">East Asia</button><button type="button" class="ev-menu-item" role="menuitemradio" aria-checked="false" data-region="europe">Europe</button><button type="button" class="ev-menu-item" role="menuitemradio" aria-checked="false" data-region="north-america">North America</button><button type="button" class="ev-menu-item" role="menuitemradio" aria-checked="false" data-region="south-america">South America</button><button type="button" class="ev-menu-item" role="menuitemradio" aria-checked="false" data-region="south-asia">South Asia</button><button type="button" class="ev-menu-item" role="menuitemradio" aria-checked="false" data-region="southeast-asia">Southeast Asia</button><button type="button" class="ev-menu-item" role="menuitemradio" aria-checked="false" data-region="middle-east">the Middle East</button></div>
     </div>
     <div class="app-home-period-dropdown ev-dd" id="ev-sort-dd">
       <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Choose sort, cheapest per 100 km">
@@ -306,12 +308,6 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
     </div>
   </div>
   </nav>
-</div>
-<div class="ev-searchbar" id="ev-searchbar" hidden>
-  <label class="ev-search">
-    <span class="ev-search-label">Search markets</span>
-    <input type="search" id="ev-search" placeholder="Search markets…" autocomplete="off" spellcheck="false" />
-  </label>
 </div>
 
 <div class="app-home-table-outer ev-table-outer">
@@ -335,7 +331,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
       </tr>
     </thead>
     <tbody id="ev-tbody">
-<tr class="app-home-row ev-trow" data-region="africa" data-name="egypt" data-kwh="0.031" data-per100="0.64" data-delta="2.25">
+<tr class="app-home-row ev-trow" data-slug="egypt" data-region="africa" data-name="egypt" data-kwh="0.031" data-per100="0.64" data-delta="2.25">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">1</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/egypt">
@@ -346,7 +342,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$0.64</span><span class="app-home-price-native">31.70 EGP</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $2.25</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="middle-east" data-name="saudi arabia" data-kwh="0.055" data-per100="1.13" data-delta="2.21">
+<tr class="app-home-row ev-trow" data-slug="saudi-arabia" data-region="middle-east" data-name="saudi arabia" data-kwh="0.055" data-per100="1.13" data-delta="2.21">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">2</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/saudi-arabia">
@@ -357,7 +353,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$1.13</span><span class="app-home-price-native">4.23 SAR</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $2.21</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="middle-east" data-name="turkey" data-kwh="0.065" data-per100="1.32" data-delta="8.55">
+<tr class="app-home-row ev-trow" data-slug="turkey" data-region="middle-east" data-name="turkey" data-kwh="0.065" data-per100="1.32" data-delta="8.55">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">3</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/turkey">
@@ -368,7 +364,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$1.32</span><span class="app-home-price-native">62.98 TRY</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $8.55</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="middle-east" data-name="united arab emirates" data-kwh="0.073" data-per100="1.49" data-delta="5.05">
+<tr class="app-home-row ev-trow" data-slug="united-arab-emirates" data-region="middle-east" data-name="united arab emirates" data-kwh="0.073" data-per100="1.49" data-delta="5.05">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">4</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/united-arab-emirates">
@@ -379,7 +375,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$1.49</span><span class="app-home-price-native">5.48 AED</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $5.05</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="south-asia" data-name="bangladesh" data-kwh="0.074" data-per100="1.5" data-delta="5">
+<tr class="app-home-row ev-trow" data-slug="bangladesh" data-region="south-asia" data-name="bangladesh" data-kwh="0.074" data-per100="1.5" data-delta="5">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">5</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/bangladesh">
@@ -390,7 +386,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$1.50</span><span class="app-home-price-native">186.14 BDT</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $5.00</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="central-asia" data-name="uzbekistan" data-kwh="0.075" data-per100="1.54" data-delta="6.82">
+<tr class="app-home-row ev-trow" data-slug="uzbekistan" data-region="central-asia" data-name="uzbekistan" data-kwh="0.075" data-per100="1.54" data-delta="6.82">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">6</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/uzbekistan">
@@ -401,7 +397,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$1.54</span><span class="app-home-price-native">18,409 UZS</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $6.82</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="south-america" data-name="argentina" data-kwh="0.077" data-per100="1.57" data-delta="7.9">
+<tr class="app-home-row ev-trow" data-slug="argentina" data-region="south-america" data-name="argentina" data-kwh="0.077" data-per100="1.57" data-delta="7.9">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">7</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/argentina">
@@ -412,7 +408,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$1.57</span><span class="app-home-price-native">2,358 ARS</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $7.90</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="southeast-asia" data-name="indonesia" data-kwh="0.081" data-per100="1.66" data-delta="1.48">
+<tr class="app-home-row ev-trow" data-slug="indonesia" data-region="southeast-asia" data-name="indonesia" data-kwh="0.081" data-per100="1.66" data-delta="1.48">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">8</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/indonesia">
@@ -423,7 +419,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$1.66</span><span class="app-home-price-native">29,551 IDR</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $1.48</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="east-asia" data-name="taiwan" data-kwh="0.086" data-per100="1.76" data-delta="4.6">
+<tr class="app-home-row ev-trow" data-slug="taiwan" data-region="east-asia" data-name="taiwan" data-kwh="0.086" data-per100="1.76" data-delta="4.6">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">9</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/taiwan">
@@ -434,7 +430,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$1.76</span><span class="app-home-price-native">56.66 TWD</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $4.60</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="middle-east" data-name="qatar" data-kwh="0.088" data-per100="1.79" data-delta="2.04">
+<tr class="app-home-row ev-trow" data-slug="qatar" data-region="middle-east" data-name="qatar" data-kwh="0.088" data-per100="1.79" data-delta="2.04">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">10</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/qatar">
@@ -445,7 +441,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$1.79</span><span class="app-home-price-native">6.55 QAR</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $2.04</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="middle-east" data-name="georgia" data-kwh="0.088" data-per100="1.81" data-delta="8.26">
+<tr class="app-home-row ev-trow" data-slug="georgia" data-region="middle-east" data-name="georgia" data-kwh="0.088" data-per100="1.81" data-delta="8.26">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">11</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/georgia">
@@ -456,7 +452,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$1.81</span><span class="app-home-price-native">4.72 GEL</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $8.26</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="ukraine" data-kwh="0.097" data-per100="1.97" data-delta="10.96">
+<tr class="app-home-row ev-trow" data-slug="ukraine" data-region="europe" data-name="ukraine" data-kwh="0.097" data-per100="1.97" data-delta="10.96">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">12</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/ukraine">
@@ -467,7 +463,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$1.97</span><span class="app-home-price-native">88.36 UAH</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $10.96</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="southeast-asia" data-name="malaysia" data-kwh="0.109" data-per100="2.22" data-delta="1.37">
+<tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-name="malaysia" data-kwh="0.109" data-per100="2.22" data-delta="1.37">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">13</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/malaysia">
@@ -478,7 +474,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$2.22</span><span class="app-home-price-native">RM9.09</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $1.37</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="bosnia and herzegovina" data-kwh="0.112" data-per100="2.28" data-delta="9.73">
+<tr class="app-home-row ev-trow" data-slug="bosnia-and-herzegovina" data-region="europe" data-name="bosnia and herzegovina" data-kwh="0.112" data-per100="2.28" data-delta="9.73">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">14</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/bosnia-and-herzegovina">
@@ -489,7 +485,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$2.28</span><span class="app-home-price-native">3.87 BAM</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $9.73</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="montenegro" data-kwh="0.115" data-per100="2.35" data-delta="11.77">
+<tr class="app-home-row ev-trow" data-slug="montenegro" data-region="europe" data-name="montenegro" data-kwh="0.115" data-per100="2.35" data-delta="11.77">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">15</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/montenegro">
@@ -500,7 +496,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$2.35</span><span class="app-home-price-native">€2.04</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $11.77</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="south-asia" data-name="pakistan" data-kwh="0.119" data-per100="2.44" data-delta="5.85">
+<tr class="app-home-row ev-trow" data-slug="pakistan" data-region="south-asia" data-name="pakistan" data-kwh="0.119" data-per100="2.44" data-delta="5.85">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">16</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/pakistan">
@@ -511,7 +507,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$2.44</span><span class="app-home-price-native">677.05 PKR</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $5.85</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="southeast-asia" data-name="vietnam" data-kwh="0.124" data-per100="2.53" data-delta="3.71">
+<tr class="app-home-row ev-trow" data-slug="vietnam" data-region="southeast-asia" data-name="vietnam" data-kwh="0.124" data-per100="2.53" data-delta="3.71">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">17</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/vietnam">
@@ -522,7 +518,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$2.53</span><span class="app-home-price-native">66,229 VND</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $3.71</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="southeast-asia" data-name="thailand" data-kwh="0.128" data-per100="2.62" data-delta="5.16">
+<tr class="app-home-row ev-trow" data-slug="thailand" data-region="southeast-asia" data-name="thailand" data-kwh="0.128" data-per100="2.62" data-delta="5.16">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">18</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/thailand">
@@ -533,7 +529,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$2.62</span><span class="app-home-price-native">86.45 THB</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $5.16</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="hungary" data-kwh="0.134" data-per100="2.74" data-delta="10.47">
+<tr class="app-home-row ev-trow" data-slug="hungary" data-region="europe" data-name="hungary" data-kwh="0.134" data-per100="2.74" data-delta="10.47">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">19</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/hungary">
@@ -544,7 +540,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$2.74</span><span class="app-home-price-native">865.53 HUF</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $10.47</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="north macedonia" data-kwh="0.134" data-per100="2.74" data-delta="9.2">
+<tr class="app-home-row ev-trow" data-slug="north-macedonia" data-region="europe" data-name="north macedonia" data-kwh="0.134" data-per100="2.74" data-delta="9.2">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">20</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/north-macedonia">
@@ -555,7 +551,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$2.74</span><span class="app-home-price-native">146.21 MKD</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $9.20</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="serbia" data-kwh="0.137" data-per100="2.8" data-delta="11.09">
+<tr class="app-home-row ev-trow" data-slug="serbia" data-region="europe" data-name="serbia" data-kwh="0.137" data-per100="2.8" data-delta="11.09">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">21</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/serbia">
@@ -566,7 +562,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$2.80</span><span class="app-home-price-native">285.29 RSD</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $11.09</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="albania" data-kwh="0.141" data-per100="2.89" data-delta="13.49">
+<tr class="app-home-row ev-trow" data-slug="albania" data-region="europe" data-name="albania" data-kwh="0.141" data-per100="2.89" data-delta="13.49">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">22</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/albania">
@@ -577,7 +573,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$2.89</span><span class="app-home-price-native">233.18 ALL</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $13.49</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="malta" data-kwh="0.148" data-per100="3.02" data-delta="6.74">
+<tr class="app-home-row ev-trow" data-slug="malta" data-region="europe" data-name="malta" data-kwh="0.148" data-per100="3.02" data-delta="6.74">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">23</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/malta">
@@ -588,7 +584,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$3.02</span><span class="app-home-price-native">€2.62</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $6.74</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="bulgaria" data-kwh="0.156" data-per100="3.2" data-delta="3.13">
+<tr class="app-home-row ev-trow" data-slug="bulgaria" data-region="europe" data-name="bulgaria" data-kwh="0.156" data-per100="3.2" data-delta="3.13">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">24</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/bulgaria">
@@ -599,7 +595,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$3.20</span><span class="app-home-price-native">5.42 BGN</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $3.13</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="south-america" data-name="brazil" data-kwh="0.166" data-per100="3.41" data-delta="5.6">
+<tr class="app-home-row ev-trow" data-slug="brazil" data-region="south-america" data-name="brazil" data-kwh="0.166" data-per100="3.41" data-delta="5.6">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">25</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/brazil">
@@ -610,7 +606,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$3.41</span><span class="app-home-price-native">17.37 BRL</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $5.60</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="south-america" data-name="chile" data-kwh="0.174" data-per100="3.57" data-delta="5.54">
+<tr class="app-home-row ev-trow" data-slug="chile" data-region="south-america" data-name="chile" data-kwh="0.174" data-per100="3.57" data-delta="5.54">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">26</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/chile">
@@ -621,7 +617,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$3.57</span><span class="app-home-price-native">3,273 CLP</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $5.54</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="east-asia" data-name="hong kong" data-kwh="0.179" data-per100="3.67" data-delta="25.49">
+<tr class="app-home-row ev-trow" data-slug="hong-kong" data-region="east-asia" data-name="hong kong" data-kwh="0.179" data-per100="3.67" data-delta="25.49">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">27</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/hong-kong">
@@ -632,7 +628,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$3.67</span><span class="app-home-price-native">28.76 HKD</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $25.49</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="north-america" data-name="united states" data-kwh="0.184" data-per100="3.77" data-delta="3.09">
+<tr class="app-home-row ev-trow" data-slug="united-states" data-region="north-america" data-name="united states" data-kwh="0.184" data-per100="3.77" data-delta="3.09">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">28</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/united-states">
@@ -643,7 +639,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$3.77</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $3.09</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="croatia" data-kwh="0.191" data-per100="3.91" data-delta="9.74">
+<tr class="app-home-row ev-trow" data-slug="croatia" data-region="europe" data-name="croatia" data-kwh="0.191" data-per100="3.91" data-delta="9.74">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">29</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/croatia">
@@ -654,7 +650,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$3.91</span><span class="app-home-price-native">€3.39</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $9.74</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="slovakia" data-kwh="0.214" data-per100="4.37" data-delta="9.85">
+<tr class="app-home-row ev-trow" data-slug="slovakia" data-region="europe" data-name="slovakia" data-kwh="0.214" data-per100="4.37" data-delta="9.85">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">30</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/slovakia">
@@ -665,7 +661,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$4.37</span><span class="app-home-price-native">€3.79</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $9.85</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="middle-east" data-name="israel" data-kwh="0.214" data-per100="4.39" data-delta="15.07">
+<tr class="app-home-row ev-trow" data-slug="israel" data-region="middle-east" data-name="israel" data-kwh="0.214" data-per100="4.39" data-delta="15.07">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">31</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/israel">
@@ -676,7 +672,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$4.39</span><span class="app-home-price-native">13.16 ILS</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $15.07</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="moldova" data-kwh="0.223" data-per100="4.56" data-delta="7.79">
+<tr class="app-home-row ev-trow" data-slug="moldova" data-region="europe" data-name="moldova" data-kwh="0.223" data-per100="4.56" data-delta="7.79">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">32</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/moldova">
@@ -687,7 +683,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$4.56</span><span class="app-home-price-native">79.21 MDL</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $7.79</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="lithuania" data-kwh="0.225" data-per100="4.61" data-delta="9.92">
+<tr class="app-home-row ev-trow" data-slug="lithuania" data-region="europe" data-name="lithuania" data-kwh="0.225" data-per100="4.61" data-delta="9.92">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">33</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/lithuania">
@@ -698,7 +694,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$4.61</span><span class="app-home-price-native">€4.00</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $9.92</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="east-asia" data-name="japan" data-kwh="0.23" data-per100="4.7" data-delta="2.34">
+<tr class="app-home-row ev-trow" data-slug="japan" data-region="east-asia" data-name="japan" data-kwh="0.23" data-per100="4.7" data-delta="2.34">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">34</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/japan">
@@ -709,7 +705,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$4.70</span><span class="app-home-price-native">745 JPY</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $2.34</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="north-america" data-name="mexico" data-kwh="0.233" data-per100="4.77" data-delta="6.2">
+<tr class="app-home-row ev-trow" data-slug="mexico" data-region="north-america" data-name="mexico" data-kwh="0.233" data-per100="4.77" data-delta="6.2">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">35</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/mexico">
@@ -720,7 +716,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$4.77</span><span class="app-home-price-native">81.90 MXN</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $6.20</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="iceland" data-kwh="0.237" data-per100="4.85" data-delta="7.42">
+<tr class="app-home-row ev-trow" data-slug="iceland" data-region="europe" data-name="iceland" data-kwh="0.237" data-per100="4.85" data-delta="7.42">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">36</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/iceland">
@@ -731,7 +727,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$4.85</span><span class="app-home-price-native">600 ISK</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $7.42</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="norway" data-kwh="0.238" data-per100="4.86" data-delta="10.83">
+<tr class="app-home-row ev-trow" data-slug="norway" data-region="europe" data-name="norway" data-kwh="0.238" data-per100="4.86" data-delta="10.83">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">37</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/norway">
@@ -742,7 +738,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$4.86</span><span class="app-home-price-native">46.26 NOK</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $10.83</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="southeast-asia" data-name="philippines" data-kwh="0.243" data-per100="4.98" data-delta="4.76">
+<tr class="app-home-row ev-trow" data-slug="philippines" data-region="southeast-asia" data-name="philippines" data-kwh="0.243" data-per100="4.98" data-delta="4.76">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">38</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/philippines">
@@ -753,7 +749,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$4.98</span><span class="app-home-price-native">303.26 PHP</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $4.76</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="slovenia" data-kwh="0.245" data-per100="5" data-delta="8.3">
+<tr class="app-home-row ev-trow" data-slug="slovenia" data-region="europe" data-name="slovenia" data-kwh="0.245" data-per100="5" data-delta="8.3">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">39</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/slovenia">
@@ -764,7 +760,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$5.00</span><span class="app-home-price-native">€4.34</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $8.30</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="finland" data-kwh="0.26" data-per100="5.31" data-delta="12.41">
+<tr class="app-home-row ev-trow" data-slug="finland" data-region="europe" data-name="finland" data-kwh="0.26" data-per100="5.31" data-delta="12.41">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">40</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/finland">
@@ -775,7 +771,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$5.31</span><span class="app-home-price-native">€4.61</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $12.41</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="estonia" data-kwh="0.266" data-per100="5.43" data-delta="9.19">
+<tr class="app-home-row ev-trow" data-slug="estonia" data-region="europe" data-name="estonia" data-kwh="0.266" data-per100="5.43" data-delta="9.19">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">41</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/estonia">
@@ -786,7 +782,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$5.43</span><span class="app-home-price-native">€4.71</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $9.19</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="southeast-asia" data-name="singapore" data-kwh="0.271" data-per100="5.55" data-delta="12.7">
+<tr class="app-home-row ev-trow" data-slug="singapore" data-region="southeast-asia" data-name="singapore" data-kwh="0.271" data-per100="5.55" data-delta="12.7">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">42</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/singapore">
@@ -797,7 +793,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$5.55</span><span class="app-home-price-native">7.11 SGD</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $12.70</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="greece" data-kwh="0.274" data-per100="5.6" data-delta="10.7">
+<tr class="app-home-row ev-trow" data-slug="greece" data-region="europe" data-name="greece" data-kwh="0.274" data-per100="5.6" data-delta="10.7">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">43</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/greece">
@@ -808,7 +804,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$5.60</span><span class="app-home-price-native">€4.86</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $10.70</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="portugal" data-kwh="0.281" data-per100="5.74" data-delta="10.25">
+<tr class="app-home-row ev-trow" data-slug="portugal" data-region="europe" data-name="portugal" data-kwh="0.281" data-per100="5.74" data-delta="10.25">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">44</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/portugal">
@@ -819,7 +815,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$5.74</span><span class="app-home-price-native">€4.98</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $10.25</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="latvia" data-kwh="0.283" data-per100="5.79" data-delta="9.34">
+<tr class="app-home-row ev-trow" data-slug="latvia" data-region="europe" data-name="latvia" data-kwh="0.283" data-per100="5.79" data-delta="9.34">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">45</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/latvia">
@@ -830,7 +826,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$5.79</span><span class="app-home-price-native">€5.02</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $9.34</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="netherlands" data-kwh="0.295" data-per100="6.03" data-delta="13.1">
+<tr class="app-home-row ev-trow" data-slug="netherlands" data-region="europe" data-name="netherlands" data-kwh="0.295" data-per100="6.03" data-delta="13.1">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">46</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/netherlands">
@@ -841,7 +837,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$6.03</span><span class="app-home-price-native">€5.23</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $13.10</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="france" data-kwh="0.295" data-per100="6.04" data-delta="10.63">
+<tr class="app-home-row ev-trow" data-slug="france" data-region="europe" data-name="france" data-kwh="0.295" data-per100="6.04" data-delta="10.63">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">47</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/france">
@@ -852,7 +848,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$6.04</span><span class="app-home-price-native">€5.24</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $10.63</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="luxembourg" data-kwh="0.307" data-per100="6.28" data-delta="7.51">
+<tr class="app-home-row ev-trow" data-slug="luxembourg" data-region="europe" data-name="luxembourg" data-kwh="0.307" data-per100="6.28" data-delta="7.51">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">48</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/luxembourg">
@@ -863,7 +859,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$6.28</span><span class="app-home-price-native">€5.45</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $7.51</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="spain" data-kwh="0.308" data-per100="6.29" data-delta="7.32">
+<tr class="app-home-row ev-trow" data-slug="spain" data-region="europe" data-name="spain" data-kwh="0.308" data-per100="6.29" data-delta="7.32">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">49</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/spain">
@@ -874,7 +870,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$6.29</span><span class="app-home-price-native">€5.46</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $7.32</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="poland" data-kwh="0.309" data-per100="6.31" data-delta="7.96">
+<tr class="app-home-row ev-trow" data-slug="poland" data-region="europe" data-name="poland" data-kwh="0.309" data-per100="6.31" data-delta="7.96">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">50</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/poland">
@@ -885,7 +881,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$6.31</span><span class="app-home-price-native">23.53 PLN</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $7.96</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="sweden" data-kwh="0.315" data-per100="6.44" data-delta="5.3">
+<tr class="app-home-row ev-trow" data-slug="sweden" data-region="europe" data-name="sweden" data-kwh="0.315" data-per100="6.44" data-delta="5.3">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">51</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/sweden">
@@ -896,7 +892,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$6.44</span><span class="app-home-price-native">61.20 SEK</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $5.30</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="middle-east" data-name="cyprus" data-kwh="0.32" data-per100="6.54" data-delta="6.06">
+<tr class="app-home-row ev-trow" data-slug="cyprus" data-region="middle-east" data-name="cyprus" data-kwh="0.32" data-per100="6.54" data-delta="6.06">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">52</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/cyprus">
@@ -907,7 +903,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$6.54</span><span class="app-home-price-native">€5.67</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $6.06</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="romania" data-kwh="0.323" data-per100="6.6" data-delta="7.94">
+<tr class="app-home-row ev-trow" data-slug="romania" data-region="europe" data-name="romania" data-kwh="0.323" data-per100="6.6" data-delta="7.94">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">53</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/romania">
@@ -918,7 +914,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$6.60</span><span class="app-home-price-native">30.06 RON</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $7.94</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="switzerland" data-kwh="0.342" data-per100="6.99" data-delta="9.95">
+<tr class="app-home-row ev-trow" data-slug="switzerland" data-region="europe" data-name="switzerland" data-kwh="0.342" data-per100="6.99" data-delta="9.95">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">54</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/switzerland">
@@ -929,7 +925,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$6.99</span><span class="app-home-price-native">5.67 CHF</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $9.95</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="italy" data-kwh="0.342" data-per100="7" data-delta="9.07">
+<tr class="app-home-row ev-trow" data-slug="italy" data-region="europe" data-name="italy" data-kwh="0.342" data-per100="7" data-delta="9.07">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">55</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/italy">
@@ -940,7 +936,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$7.00</span><span class="app-home-price-native">€6.07</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $9.07</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="united kingdom" data-kwh="0.351" data-per100="7.18" data-delta="7.87">
+<tr class="app-home-row ev-trow" data-slug="united-kingdom" data-region="europe" data-name="united kingdom" data-kwh="0.351" data-per100="7.18" data-delta="7.87">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">56</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/united-kingdom">
@@ -951,7 +947,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$7.18</span><span class="app-home-price-native">£5.34</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $7.87</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="liechtenstein" data-kwh="0.352" data-per100="7.2" data-delta="9.11">
+<tr class="app-home-row ev-trow" data-slug="liechtenstein" data-region="europe" data-name="liechtenstein" data-kwh="0.352" data-per100="7.2" data-delta="9.11">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">57</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/liechtenstein">
@@ -962,7 +958,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$7.20</span><span class="app-home-price-native">5.84 CHF</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $9.11</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="czechia" data-kwh="0.373" data-per100="7.63" data-delta="6.41">
+<tr class="app-home-row ev-trow" data-slug="czechia" data-region="europe" data-name="czechia" data-kwh="0.373" data-per100="7.63" data-delta="6.41">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">58</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/czechia">
@@ -973,7 +969,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$7.63</span><span class="app-home-price-native">160.47 CZK</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $6.41</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="austria" data-kwh="0.377" data-per100="7.71" data-delta="7.12">
+<tr class="app-home-row ev-trow" data-slug="austria" data-region="europe" data-name="austria" data-kwh="0.377" data-per100="7.71" data-delta="7.12">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">59</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/austria">
@@ -984,7 +980,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$7.71</span><span class="app-home-price-native">€6.69</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $7.12</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="denmark" data-kwh="0.381" data-per100="7.8" data-delta="10.47">
+<tr class="app-home-row ev-trow" data-slug="denmark" data-region="europe" data-name="denmark" data-kwh="0.381" data-per100="7.8" data-delta="10.47">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">60</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/denmark">
@@ -995,7 +991,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$7.80</span><span class="app-home-price-native">50.58 DKK</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $10.47</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="belgium" data-kwh="0.403" data-per100="8.25" data-delta="6.94">
+<tr class="app-home-row ev-trow" data-slug="belgium" data-region="europe" data-name="belgium" data-kwh="0.403" data-per100="8.25" data-delta="6.94">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">61</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/belgium">
@@ -1006,7 +1002,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$8.25</span><span class="app-home-price-native">€7.16</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $6.94</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="germany" data-kwh="0.446" data-per100="9.12" data-delta="8.51">
+<tr class="app-home-row ev-trow" data-slug="germany" data-region="europe" data-name="germany" data-kwh="0.446" data-per100="9.12" data-delta="8.51">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">62</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/germany">
@@ -1017,7 +1013,7 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
   <td class="app-home-td app-home-td--price"><span>$9.12</span><span class="app-home-price-native">€7.91</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ $8.51</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-region="europe" data-name="ireland" data-kwh="0.466" data-per100="9.53" data-delta="5.15">
+<tr class="app-home-row ev-trow" data-slug="ireland" data-region="europe" data-name="ireland" data-kwh="0.466" data-per100="9.53" data-delta="5.15">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">63</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/ireland">
@@ -1037,172 +1033,6 @@ currency beneath. “vs fuel” is the difference per 100 km against the cheapes
 sign means charging is cheaper. Assumes 18 kWh and 7 L per 100 km. These are <strong>household</strong> tariffs, not
 public fast-charging, which typically costs two to four times as much.</p>
 </main>
-<script>
-(function(){
-  var tbody = document.getElementById('ev-tbody');
-  if (!tbody) return;
-  var rows = Array.prototype.slice.call(tbody.querySelectorAll('.ev-trow'));
-  var search = document.getElementById('ev-search');
-  var empty = document.getElementById('ev-empty');
-  var region = 'all';
-  var sortCol = 'per100';
-  var sortDir = 1;
-  /* A column's first click lands on the direction its own name promises.
-     Ascending is right for the two rate columns (cheapest first) and for
-     names, and wrong for "vs fuel": sorted up, the markets with the least to
-     gain from charging lead a list whose menu entry says "biggest saving". */
-  var FIRST_DIR = { name: 1, kwh: 1, per100: 1, delta: -1 };
-
-  function num(el, key){ var v = el.getAttribute(key); return v === '' || v === null ? NaN : parseFloat(v); }
-
-  function apply(){
-    var q = (search && search.value || '').trim().toLowerCase();
-    var shown = 0;
-    rows.forEach(function(r){
-      var okRegion = region === 'all' || r.getAttribute('data-region') === region;
-      var okQuery = !q || r.getAttribute('data-name').indexOf(q) !== -1;
-      var show = okRegion && okQuery;
-      r.hidden = !show;
-      if (show) shown++;
-    });
-    // Rank reflects what you can actually see, so it never skips numbers.
-    var n = 0;
-    rows.forEach(function(r){
-      if (r.hidden) return;
-      var cell = r.querySelector('.ev-rank');
-      if (cell) cell.textContent = ++n;
-    });
-    if (empty) empty.hidden = shown !== 0;
-  }
-
-  /* Same two hooks the dashboard uses — app.css draws the ↑ / ↓ off aria-sort
-     and the full-strength label off --active. Keeping the sort menu's tick in
-     step matters because the four menu entries and the four sortable columns
-     are the same four sorts reached two different ways. */
-  function markSort(col, dir){
-    document.querySelectorAll('.ev-table .app-home-th--sortable').forEach(function(th){
-      var on = th.getAttribute('data-sort-col') === col;
-      var btn = th.querySelector('.app-home-col-head-btn');
-      if (on) th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
-      else th.removeAttribute('aria-sort');
-      if (btn) btn.classList.toggle('app-home-col-head-btn--active', on);
-    });
-    var menu = document.getElementById('ev-sort-menu');
-    var trigger = document.getElementById('ev-sort-trigger');
-    if (!menu) return;
-    var chosen = null;
-    menu.querySelectorAll('[data-sortopt]').forEach(function(o){
-      var on = o.getAttribute('data-sortopt') === col;
-      if (on) chosen = o;
-      o.classList.toggle('is-on', on);
-      o.setAttribute('aria-checked', on ? 'true' : 'false');
-    });
-    if (trigger && chosen) trigger.setAttribute('aria-label', 'Choose sort, ' + chosen.textContent.toLowerCase());
-  }
-
-  function sort(col){
-    if (sortCol === col) { sortDir = -sortDir; } else { sortCol = col; sortDir = FIRST_DIR[col] || 1; }
-    var sorted = rows.slice().sort(function(a,b){
-      if (col === 'name') {
-        return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name')) * sortDir;
-      }
-      var key = col === 'kwh' ? 'data-kwh' : col === 'delta' ? 'data-delta' : 'data-per100';
-      var av = num(a, key), bv = num(b, key);
-      // Missing values sink to the bottom whichever way the column is sorted.
-      if (isNaN(av) && isNaN(bv)) return 0;
-      if (isNaN(av)) return 1;
-      if (isNaN(bv)) return -1;
-      return (av - bv) * sortDir;
-    });
-    sorted.forEach(function(r){ tbody.appendChild(r); });
-    rows = sorted;
-    markSort(col, sortDir);
-    apply();
-  }
-
-  if (search) search.addEventListener('input', apply);
-
-  // Column headers still sort, so the table works without touching the toolbar.
-  document.querySelectorAll('[data-sort]').forEach(function(b){
-    b.addEventListener('click', function(){ sort(b.getAttribute('data-sort')); });
-  });
-
-  function closeMenus(except){
-    [['ev-region-menu','ev-region-trigger'],['ev-sort-menu','ev-sort-trigger']].forEach(function(p){
-      if (p[0] === except) return;
-      var m = document.getElementById(p[0]), t = document.getElementById(p[1]);
-      if (m) m.hidden = true;
-      if (t) t.setAttribute('aria-expanded','false');
-    });
-  }
-  function wireMenu(triggerId, menuId){
-    var t = document.getElementById(triggerId), m = document.getElementById(menuId);
-    if (!t || !m) return;
-    t.addEventListener('click', function(e){
-      e.stopPropagation();
-      var open = m.hidden;
-      closeMenus(open ? menuId : null);
-      m.hidden = !open;
-      t.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    m.addEventListener('click', function(e){ e.stopPropagation(); });
-  }
-  wireMenu('ev-region-trigger','ev-region-menu');
-  wireMenu('ev-sort-trigger','ev-sort-menu');
-  document.addEventListener('click', function(){ closeMenus(null); });
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeMenus(null); });
-
-  function mark(menu, btn){
-    menu.querySelectorAll('.ev-menu-item').forEach(function(o){
-      var on = o === btn;
-      o.classList.toggle('is-on', on);
-      o.setAttribute('aria-checked', on ? 'true' : 'false');
-    });
-  }
-
-  var regionMenu = document.getElementById('ev-region-menu');
-  if (regionMenu) regionMenu.querySelectorAll('[data-region]').forEach(function(b){
-    b.addEventListener('click', function(){
-      region = b.getAttribute('data-region');
-      var label = document.getElementById('ev-region-label');
-      var trigger = document.getElementById('ev-region-trigger');
-      if (label) label.textContent = b.textContent;
-      /* The dashboard's own filtered treatment: tinted pill, and the name in
-         the accessible label. The name also becomes visible here (CSS), since
-         a region has no flag to stand in for it the way a country does. */
-      if (trigger) {
-        trigger.classList.toggle('app-home-country-tabs-trigger--filtered', region !== 'all');
-        trigger.setAttribute('aria-label', 'Filter by region, ' + b.textContent.toLowerCase());
-      }
-      mark(regionMenu, b);
-      closeMenus(null);
-      apply();
-    });
-  });
-
-  var sortMenu = document.getElementById('ev-sort-menu');
-  if (sortMenu) sortMenu.querySelectorAll('[data-sortopt]').forEach(function(b){
-    b.addEventListener('click', function(){
-      var col = b.getAttribute('data-sortopt');
-      // Always land on the column's own default, never toggle out from under it.
-      sortCol = null;
-      sort(col); // markSort() inside ticks this option and flags the column
-      closeMenus(null);
-    });
-  });
-
-  var searchBtn = document.getElementById('ev-search-btn');
-  var searchBar = document.getElementById('ev-searchbar');
-  if (searchBtn && searchBar) searchBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    closeMenus(null);
-    searchBar.hidden = !searchBar.hidden;
-    searchBtn.setAttribute('aria-expanded', searchBar.hidden ? 'false' : 'true');
-    if (!searchBar.hidden && search) search.focus();
-    else if (search) { search.value = ''; apply(); }
-  });
-})();
-</script>
 <footer class="site-footer site-footer--home">
   <div class="footer-row footer-row-top">
     <div class="footer-brand site-wordmark">petrolprice.xyz</div>
@@ -1290,6 +1120,344 @@ public fast-charging, which typically costs two to four times as much.</p>
       });
     } catch (_) {}
   })();
+</script>
+<div class="app-home-country-sheet app-home-bottom-sheet" id="ev-market-sheet" hidden>
+  <button type="button" class="app-home-country-sheet-backdrop app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
+  <div class="app-home-country-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ev-market-sheet-title">
+    <div class="app-home-country-sheet-handle app-home-bottom-sheet-handle" role="presentation"><span class="app-home-country-sheet-handle-bar app-home-bottom-sheet-handle-bar"></span></div>
+    <div class="app-home-country-sheet-header app-home-bottom-sheet-header">
+      <h2 class="app-home-country-sheet-title app-home-bottom-sheet-title" id="ev-market-sheet-title">Market</h2>
+      <button type="button" class="app-home-bottom-sheet-close" aria-label="Close" data-ev-dismiss>&times;</button>
+    </div>
+    <div class="app-home-country-sheet-search app-home-region-search-sheet-field search-field" role="search">
+      <div class="app-home-search search"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg><input class="app-home-search-input" id="ev-market-search" type="search" placeholder="Search markets…" autocomplete="off" spellcheck="false" aria-label="Search markets" /></div>
+    </div>
+    <div class="app-home-country-sheet-list app-home-bottom-sheet-list" id="ev-market-list" role="listbox" aria-multiselectable="true" aria-label="Markets"></div>
+  </div>
+</div>
+<div class="app-home-region-search-sheet app-home-bottom-sheet" id="ev-search-sheet" hidden>
+  <button type="button" class="app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
+  <div class="app-home-region-search-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-label="Search markets">
+    <div class="app-home-bottom-sheet-handle" role="presentation"><span class="app-home-bottom-sheet-handle-bar"></span></div>
+    <div class="app-home-region-search-sheet-field search-field" role="search">
+      <div class="app-home-search search"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg><input class="app-home-search-input" id="ev-search" type="search" placeholder="Search markets…" autocomplete="off" spellcheck="false" aria-label="Search markets" /></div>
+    </div>
+    <div class="app-home-region-search-sheet-scroll">
+      <div class="app-home-search-suggestions">
+        <section class="app-home-search-suggest-section">
+          <div class="app-home-search-suggest-head"><span class="app-home-search-suggest-title" id="ev-search-head">All markets</span></div>
+          <div class="app-home-search-suggest-list" role="list" id="ev-search-list"></div>
+          <p class="ev-empty" id="ev-search-empty" hidden>No markets match that search.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var tbody = document.getElementById('ev-tbody');
+  if (!tbody) return;
+  var rows = Array.prototype.slice.call(tbody.querySelectorAll('.ev-trow'));
+  var empty = document.getElementById('ev-empty');
+  /* Empty = no filter = every market, which is also the no-JS state. Same shape
+     as the dashboard's country filter, which is likewise a set, not one value. */
+  var picked = {};
+  var pickedCount = 0;
+  var sortCol = 'per100';
+  var sortDir = 1;
+  /* A column's first click lands on the direction its own name promises.
+     Ascending is right for the two rate columns (cheapest first) and for
+     names, and wrong for "vs fuel": sorted up, the markets with the least to
+     gain from charging lead a list whose menu entry says "biggest saving". */
+  var FIRST_DIR = { name: 1, kwh: 1, per100: 1, delta: -1 };
+
+  function num(el, key){ var v = el.getAttribute(key); return v === '' || v === null ? NaN : parseFloat(v); }
+
+  function apply(){
+    var shown = 0;
+    rows.forEach(function(r){
+      var show = pickedCount === 0 || picked[r.getAttribute('data-slug')] === true;
+      r.hidden = !show;
+      if (show) shown++;
+    });
+    // Rank reflects what you can actually see, so it never skips numbers.
+    var n = 0;
+    rows.forEach(function(r){
+      if (r.hidden) return;
+      var cell = r.querySelector('.ev-rank');
+      if (cell) cell.textContent = ++n;
+    });
+    if (empty) empty.hidden = shown !== 0;
+  }
+
+  /* Same two hooks the dashboard uses — app.css draws the ↑ / ↓ off aria-sort
+     and the full-strength label off --active. Keeping the sort menu's tick in
+     step matters because the four menu entries and the four sortable columns
+     are the same four sorts reached two different ways. */
+  function markSort(col, dir){
+    document.querySelectorAll('.ev-table .app-home-th--sortable').forEach(function(th){
+      var on = th.getAttribute('data-sort-col') === col;
+      var btn = th.querySelector('.app-home-col-head-btn');
+      if (on) th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+      else th.removeAttribute('aria-sort');
+      if (btn) btn.classList.toggle('app-home-col-head-btn--active', on);
+    });
+    var menu = document.getElementById('ev-sort-menu');
+    var trigger = document.getElementById('ev-sort-trigger');
+    if (!menu) return;
+    var chosen = null;
+    menu.querySelectorAll('[data-sortopt]').forEach(function(o){
+      var on = o.getAttribute('data-sortopt') === col;
+      if (on) chosen = o;
+      o.classList.toggle('is-on', on);
+      o.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    if (trigger && chosen) trigger.setAttribute('aria-label', 'Choose sort, ' + chosen.textContent.toLowerCase());
+  }
+
+  function sort(col){
+    if (sortCol === col) { sortDir = -sortDir; } else { sortCol = col; sortDir = FIRST_DIR[col] || 1; }
+    var sorted = rows.slice().sort(function(a,b){
+      if (col === 'name') {
+        return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name')) * sortDir;
+      }
+      var key = col === 'kwh' ? 'data-kwh' : col === 'delta' ? 'data-delta' : 'data-per100';
+      var av = num(a, key), bv = num(b, key);
+      // Missing values sink to the bottom whichever way the column is sorted.
+      if (isNaN(av) && isNaN(bv)) return 0;
+      if (isNaN(av)) return 1;
+      if (isNaN(bv)) return -1;
+      return (av - bv) * sortDir;
+    });
+    sorted.forEach(function(r){ tbody.appendChild(r); });
+    rows = sorted;
+    markSort(col, sortDir);
+    apply();
+  }
+
+  // Column headers still sort, so the table works without touching the toolbar.
+  document.querySelectorAll('[data-sort]').forEach(function(b){
+    b.addEventListener('click', function(){ sort(b.getAttribute('data-sort')); });
+  });
+
+  function closeMenus(except){
+    [['ev-sort-menu','ev-sort-trigger']].forEach(function(p){
+      if (p[0] === except) return;
+      var m = document.getElementById(p[0]), t = document.getElementById(p[1]);
+      if (m) m.hidden = true;
+      if (t) t.setAttribute('aria-expanded','false');
+    });
+  }
+  function wireMenu(triggerId, menuId){
+    var t = document.getElementById(triggerId), m = document.getElementById(menuId);
+    if (!t || !m) return;
+    t.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = m.hidden;
+      closeMenus(open ? menuId : null);
+      m.hidden = !open;
+      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    m.addEventListener('click', function(e){ e.stopPropagation(); });
+  }
+  wireMenu('ev-sort-trigger','ev-sort-menu');
+  document.addEventListener('click', function(){ closeMenus(null); });
+
+  var sortMenu = document.getElementById('ev-sort-menu');
+  if (sortMenu) sortMenu.querySelectorAll('[data-sortopt]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var col = b.getAttribute('data-sortopt');
+      // Always land on the column's own default, never toggle out from under it.
+      sortCol = null;
+      sort(col); // markSort() inside ticks this option and flags the column
+      closeMenus(null);
+    });
+  });
+
+  /* ---------------------------------------------------------------- sheets */
+
+  var GLOBE = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M2 12h20\"></path><path d=\"M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\"></path></svg>";
+  /* One market per row, so the row is the record: everything either sheet needs
+     is already on it. Read once, and neither list can drift from the table. */
+  var markets = rows.map(function(r){
+    var flag = r.querySelector('.app-home-flag');
+    var iso = (flag && (flag.className.match(/fi-([a-z]{2})\b/) || [])[1]) || '';
+    var prices = r.querySelectorAll('.app-home-td--price');
+    var per100 = prices[prices.length - 1];
+    return {
+      slug: r.getAttribute('data-slug'),
+      name: (r.querySelector('.app-home-region-country') || {}).textContent || '',
+      region: (r.querySelector('.app-home-region-place') || {}).textContent || '',
+      iso: iso,
+      href: (r.querySelector('.ev-trow-link') || {}).getAttribute
+        ? r.querySelector('.ev-trow-link').getAttribute('href') : '',
+      value: per100 ? per100.innerHTML : ''
+    };
+  }).sort(function(a,b){ return a.name.localeCompare(b.name); });
+
+  function flagSpan(m, cls){
+    return m.iso
+      ? '<span class="' + cls + ' fi fi-' + m.iso + '" aria-hidden="true"></span>'
+      : '<span class="' + cls + '" aria-hidden="true"></span>';
+  }
+
+  var openSheet = null;
+  var lastFocus = null;
+
+  function closeSheet(){
+    if (!openSheet) return;
+    var el = document.getElementById(openSheet.id);
+    if (el) el.hidden = true;
+    var t = document.getElementById(openSheet.trigger);
+    if (t) t.setAttribute('aria-expanded','false');
+    document.body.style.overflow = '';
+    openSheet = null;
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  function showSheet(id, triggerId, focusId){
+    closeMenus(null);
+    closeSheet();
+    var el = document.getElementById(id);
+    if (!el) return;
+    lastFocus = document.activeElement;
+    el.hidden = false;
+    var t = document.getElementById(triggerId);
+    if (t) t.setAttribute('aria-expanded','true');
+    // The sheet scrolls its own list; the page behind it must not scroll too.
+    document.body.style.overflow = 'hidden';
+    openSheet = { id: id, trigger: triggerId };
+    var f = focusId && document.getElementById(focusId);
+    if (f) setTimeout(function(){ f.focus(); }, 60);
+  }
+
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('[data-ev-dismiss]');
+    if (d) { e.preventDefault(); closeSheet(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    if (openSheet) closeSheet(); else closeMenus(null);
+  });
+
+  /* ------------------------------------------------- market filter sheet */
+
+  var mList = document.getElementById('ev-market-list');
+  var mSearch = document.getElementById('ev-market-search');
+  var mTrigger = document.getElementById('ev-market-trigger');
+
+  function renderMarketList(q){
+    if (!mList) return;
+    q = (q || '').trim().toLowerCase();
+    var hits = markets.filter(function(m){
+      return !q || m.name.toLowerCase().indexOf(q) !== -1 || m.region.toLowerCase().indexOf(q) !== -1;
+    });
+    var html = '';
+    // "All markets" is the reset, so it only belongs in an unfiltered list.
+    if (!q) {
+      html += '<button type="button" class="app-home-country-option app-home-country-option--all" role="option" aria-selected="' +
+        (pickedCount === 0) + '" data-pick="">' +
+        '<span class="app-home-country-option-flag app-home-country-option-flag--globe" aria-hidden="true">' + GLOBE + '</span>' +
+        '<span class="app-home-country-option-label">All markets</span></button>' +
+        '<div class="app-home-country-sheet-section-label">All markets</div>';
+    }
+    hits.forEach(function(m){
+      html += '<button type="button" class="app-home-country-option" role="option" aria-selected="' +
+        (picked[m.slug] === true) + '" data-pick="' + m.slug + '">' +
+        flagSpan(m, 'app-home-country-option-flag') +
+        '<span class="app-home-country-option-label">' + m.name + '</span></button>';
+    });
+    if (!hits.length) html += '<p class="ev-empty">No markets match that search.</p>';
+    mList.innerHTML = html;
+  }
+
+  /* The dashboard's trigger states, one for one: globe when nothing is picked,
+     the market's own flag when exactly one is, globe and a count beyond that. */
+  function syncMarketTrigger(){
+    var icon = document.getElementById('ev-market-icon');
+    var label = document.getElementById('ev-market-label');
+    if (!mTrigger || !icon || !label) return;
+    var only = null;
+    if (pickedCount === 1) {
+      for (var i = 0; i < markets.length; i++) if (picked[markets[i].slug]) { only = markets[i]; break; }
+    }
+    if (pickedCount === 0) {
+      icon.className = 'app-home-country-trigger-icon';
+      icon.innerHTML = GLOBE;
+      label.textContent = 'All markets';
+    } else if (only) {
+      if (only.iso) { icon.className = 'app-home-country-trigger-icon fi fi-' + only.iso; icon.innerHTML = ''; }
+      else { icon.className = 'app-home-country-trigger-icon'; icon.innerHTML = GLOBE; }
+      label.textContent = only.name;
+    } else {
+      icon.className = 'app-home-country-trigger-icon';
+      icon.innerHTML = GLOBE;
+      label.textContent = pickedCount + ' markets';
+    }
+    mTrigger.classList.toggle('app-home-country-tabs-trigger--filtered', pickedCount > 0);
+    mTrigger.classList.toggle('is-multi', pickedCount > 1);
+    mTrigger.setAttribute('aria-label', 'Filter by market, ' + label.textContent.toLowerCase());
+  }
+
+  if (mList) mList.addEventListener('click', function(e){
+    var b = e.target.closest('[data-pick]');
+    if (!b) return;
+    var slug = b.getAttribute('data-pick');
+    if (!slug) { picked = {}; pickedCount = 0; }
+    else if (picked[slug]) { delete picked[slug]; pickedCount--; }
+    else { picked[slug] = true; pickedCount++; }
+    renderMarketList(mSearch ? mSearch.value : '');
+    syncMarketTrigger();
+    apply();
+  });
+  if (mSearch) mSearch.addEventListener('input', function(){ renderMarketList(mSearch.value); });
+  if (mTrigger) mTrigger.addEventListener('click', function(e){
+    e.stopPropagation();
+    renderMarketList('');
+    if (mSearch) mSearch.value = '';
+    showSheet('ev-market-sheet','ev-market-trigger','ev-market-search');
+  });
+
+  /* -------------------------------------------------------- search sheet */
+
+  var sList = document.getElementById('ev-search-list');
+  var sSearch = document.getElementById('ev-search');
+  var sHead = document.getElementById('ev-search-head');
+  var sEmpty = document.getElementById('ev-search-empty');
+
+  function renderSearchList(q){
+    if (!sList) return;
+    q = (q || '').trim().toLowerCase();
+    var hits = markets.filter(function(m){
+      return !q || m.name.toLowerCase().indexOf(q) !== -1 || m.region.toLowerCase().indexOf(q) !== -1;
+    });
+    sList.innerHTML = hits.map(function(m){
+      return '<a class="app-home-search-suggest-item" role="listitem" href="' + m.href + '">' +
+        '<div class="app-home-search-suggest-item-main">' +
+          flagSpan(m, 'app-home-flag') +
+          '<div class="app-home-search-suggest-text">' +
+            '<div class="app-home-region-label">' +
+              '<span class="app-home-region-country">' + m.name + '</span>' +
+              '<span class="app-home-region-place-row"><span class="app-home-region-place">' + m.region + '</span></span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="app-home-search-suggest-value">' + m.value + '</div>' +
+      '</a>';
+    }).join('');
+    if (sHead) sHead.textContent = q ? hits.length + (hits.length === 1 ? ' market' : ' markets') : 'All markets';
+    if (sEmpty) sEmpty.hidden = hits.length !== 0;
+  }
+
+  var searchBtn = document.getElementById('ev-search-btn');
+  if (searchBtn) searchBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    renderSearchList('');
+    if (sSearch) sSearch.value = '';
+    showSheet('ev-search-sheet','ev-search-btn','ev-search');
+  });
+  if (sSearch) sSearch.addEventListener('input', function(){ renderSearchList(sSearch.value); });
+})();
 </script>
 </body>
 </html>

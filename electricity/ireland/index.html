@@ -147,11 +147,11 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
        Sizing, colour and font all come from app.css; this is only the reset. */
     .app-home-period-trigger{ margin: 0; border: none; background: transparent; cursor: pointer; }
     .ev-dd{ position: relative; }
-    /* The dashboard's country trigger can stay icon-only when it is filtering,
-       because it swaps the globe for the selected country's flag. A region has
-       no flag, so its name is the only thing that can say *what* is filtered —
-       show the label, and let app.css's own --filtered treatment tint the pill. */
-    .ev-dd .app-home-country-tabs-trigger--filtered .app-home-country-trigger-label{
+    /* One market picked and the trigger is the dashboard's exactly: the flag
+       says which, so the label stays screen-reader-only. Several picked is the
+       one case the dashboard reads poorly — it shows a bare globe and hides
+       "3 countries" from sight — so the count surfaces here. */
+    .ev-dd .app-home-country-tabs-trigger--filtered.is-multi .app-home-country-trigger-label{
       position: static; width: auto; height: auto; margin: 0; padding: 0;
       clip: auto; max-width: 14ch; overflow: hidden; text-overflow: ellipsis;
     }
@@ -189,13 +189,18 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
     }
     .ev-menu-item:hover{ background: color-mix(in srgb, var(--ppx-line) 55%, transparent); }
     .ev-menu-item.is-on{ font-weight: 600; color: var(--orange); }
-    .ev-searchbar{ margin: 0 var(--ppx-dsh-page-inset) 10px; }
-    .ev-search{ position: relative; display: block; max-width: 320px; }
-    .ev-search-label{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    /* The two sheets are app.css's, but its search field lives inside the
+       dashboard's own shell; these are the few properties that shell supplies. */
+    .app-home-bottom-sheet .app-home-search{ display: flex; align-items: center; gap: 8px; padding: 0 16px 12px; border-bottom: 1px solid var(--hairline); }
+    .app-home-bottom-sheet .app-home-search > svg{ flex: 0 0 auto; width: 16px; height: 16px; color: var(--muted); }
     /* 16px keeps iOS from auto-zooming the field on focus. */
-    #ev-search{ width: 100%; box-sizing: border-box; font-family: var(--font); font-size: 16px; color: var(--input-fg, var(--text)); background: var(--surface, transparent); border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); border-radius: 999px; padding: 9px 14px; }
-    #ev-search::placeholder{ color: var(--input-ph, var(--muted)); }
-    #ev-search:focus-visible{ outline: none; border-color: color-mix(in srgb, var(--orange) 60%, transparent); }
+    .app-home-bottom-sheet .app-home-search-input{ flex: 1 1 auto; min-width: 0; margin: 0; padding: 4px 0; border: none; background: transparent; font-family: var(--font); font-size: 16px; color: var(--text); }
+    .app-home-bottom-sheet .app-home-search-input:focus{ outline: none; }
+    .app-home-bottom-sheet .app-home-search-input::placeholder{ color: var(--muted); }
+    /* Rows in the search sheet navigate, so they are links, not the buttons the
+       dashboard uses — it opens an in-app detail sheet, this page has pages. */
+    .app-home-region-search-sheet a.app-home-search-suggest-item{ text-decoration: none; color: inherit; }
+    .app-home-region-search-sheet-scroll{ overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
     .ev-table-outer{ margin-bottom: 8px; }
     /* Five columns here against the dashboard's four, so app.css's shared
        percentages (40/24/24/30) sum past 100% and get renormalised into

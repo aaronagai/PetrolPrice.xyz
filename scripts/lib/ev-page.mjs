@@ -200,11 +200,11 @@ const PAGE_CSS = `
        Sizing, colour and font all come from app.css; this is only the reset. */
     .app-home-period-trigger{ margin: 0; border: none; background: transparent; cursor: pointer; }
     .ev-dd{ position: relative; }
-    /* The dashboard's country trigger can stay icon-only when it is filtering,
-       because it swaps the globe for the selected country's flag. A region has
-       no flag, so its name is the only thing that can say *what* is filtered —
-       show the label, and let app.css's own --filtered treatment tint the pill. */
-    .ev-dd .app-home-country-tabs-trigger--filtered .app-home-country-trigger-label{
+    /* One market picked and the trigger is the dashboard's exactly: the flag
+       says which, so the label stays screen-reader-only. Several picked is the
+       one case the dashboard reads poorly — it shows a bare globe and hides
+       "3 countries" from sight — so the count surfaces here. */
+    .ev-dd .app-home-country-tabs-trigger--filtered.is-multi .app-home-country-trigger-label{
       position: static; width: auto; height: auto; margin: 0; padding: 0;
       clip: auto; max-width: 14ch; overflow: hidden; text-overflow: ellipsis;
     }
@@ -242,13 +242,18 @@ const PAGE_CSS = `
     }
     .ev-menu-item:hover{ background: color-mix(in srgb, var(--ppx-line) 55%, transparent); }
     .ev-menu-item.is-on{ font-weight: 600; color: var(--orange); }
-    .ev-searchbar{ margin: 0 var(--ppx-dsh-page-inset) 10px; }
-    .ev-search{ position: relative; display: block; max-width: 320px; }
-    .ev-search-label{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    /* The two sheets are app.css's, but its search field lives inside the
+       dashboard's own shell; these are the few properties that shell supplies. */
+    .app-home-bottom-sheet .app-home-search{ display: flex; align-items: center; gap: 8px; padding: 0 16px 12px; border-bottom: 1px solid var(--hairline); }
+    .app-home-bottom-sheet .app-home-search > svg{ flex: 0 0 auto; width: 16px; height: 16px; color: var(--muted); }
     /* 16px keeps iOS from auto-zooming the field on focus. */
-    #ev-search{ width: 100%; box-sizing: border-box; font-family: var(--font); font-size: 16px; color: var(--input-fg, var(--text)); background: var(--surface, transparent); border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); border-radius: 999px; padding: 9px 14px; }
-    #ev-search::placeholder{ color: var(--input-ph, var(--muted)); }
-    #ev-search:focus-visible{ outline: none; border-color: color-mix(in srgb, var(--orange) 60%, transparent); }
+    .app-home-bottom-sheet .app-home-search-input{ flex: 1 1 auto; min-width: 0; margin: 0; padding: 4px 0; border: none; background: transparent; font-family: var(--font); font-size: 16px; color: var(--text); }
+    .app-home-bottom-sheet .app-home-search-input:focus{ outline: none; }
+    .app-home-bottom-sheet .app-home-search-input::placeholder{ color: var(--muted); }
+    /* Rows in the search sheet navigate, so they are links, not the buttons the
+       dashboard uses — it opens an in-app detail sheet, this page has pages. */
+    .app-home-region-search-sheet a.app-home-search-suggest-item{ text-decoration: none; color: inherit; }
+    .app-home-region-search-sheet-scroll{ overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
     .ev-table-outer{ margin-bottom: 8px; }
     /* Five columns here against the dashboard's four, so app.css's shared
        percentages (40/24/24/30) sum past 100% and get renormalised into
@@ -813,6 +818,64 @@ ${navOverlay('electricity')}
 `;
 }
 
+const MAGNIFIER =
+  '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>';
+
+const GLOBE_SVG =
+  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
+
+/* Both sheets are the dashboard's, markup-for-markup — app.css already carries
+   the whole vocabulary (backdrop, panel, grab handle, header, option rows, the
+   ✓ on aria-selected), so this borrows it rather than restyling a lookalike.
+
+   They sit as siblings of #app-home, exactly where the dashboard puts its own.
+   That is load-bearing, not incidental: below 900px app.css transforms
+   .app-home--page to push the page back behind a sheet, and a transform makes
+   an element a containing block — a fixed-position sheet nested inside would
+   re-anchor to the scaled box and shrink along with the page.
+
+   Both lists are left empty here and filled by script from the table rows on
+   first open. A sheet cannot open without JS anyway, so server-rendering them
+   would buy nothing and cost ~35 KB of markup duplicating the table — and a
+   second copy of the same 63 markets is a second thing to drift. */
+function marketSheet() {
+  return `<div class="app-home-country-sheet app-home-bottom-sheet" id="ev-market-sheet" hidden>
+  <button type="button" class="app-home-country-sheet-backdrop app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
+  <div class="app-home-country-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ev-market-sheet-title">
+    <div class="app-home-country-sheet-handle app-home-bottom-sheet-handle" role="presentation"><span class="app-home-country-sheet-handle-bar app-home-bottom-sheet-handle-bar"></span></div>
+    <div class="app-home-country-sheet-header app-home-bottom-sheet-header">
+      <h2 class="app-home-country-sheet-title app-home-bottom-sheet-title" id="ev-market-sheet-title">Market</h2>
+      <button type="button" class="app-home-bottom-sheet-close" aria-label="Close" data-ev-dismiss>&times;</button>
+    </div>
+    <div class="app-home-country-sheet-search app-home-region-search-sheet-field search-field" role="search">
+      <div class="app-home-search search">${MAGNIFIER}<input class="app-home-search-input" id="ev-market-search" type="search" placeholder="Search markets…" autocomplete="off" spellcheck="false" aria-label="Search markets" /></div>
+    </div>
+    <div class="app-home-country-sheet-list app-home-bottom-sheet-list" id="ev-market-list" role="listbox" aria-multiselectable="true" aria-label="Markets"></div>
+  </div>
+</div>`;
+}
+
+function searchSheet() {
+  return `<div class="app-home-region-search-sheet app-home-bottom-sheet" id="ev-search-sheet" hidden>
+  <button type="button" class="app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
+  <div class="app-home-region-search-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-label="Search markets">
+    <div class="app-home-bottom-sheet-handle" role="presentation"><span class="app-home-bottom-sheet-handle-bar"></span></div>
+    <div class="app-home-region-search-sheet-field search-field" role="search">
+      <div class="app-home-search search">${MAGNIFIER}<input class="app-home-search-input" id="ev-search" type="search" placeholder="Search markets…" autocomplete="off" spellcheck="false" aria-label="Search markets" /></div>
+    </div>
+    <div class="app-home-region-search-sheet-scroll">
+      <div class="app-home-search-suggestions">
+        <section class="app-home-search-suggest-section">
+          <div class="app-home-search-suggest-head"><span class="app-home-search-suggest-title" id="ev-search-head">All markets</span></div>
+          <div class="app-home-search-suggest-list" role="list" id="ev-search-list"></div>
+          <p class="ev-empty" id="ev-search-empty" hidden>No markets match that search.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
 export function renderIndex(markets) {
   const title = 'Electricity prices by country — cost to charge an EV | petrolprice.xyz';
   const description =
@@ -854,18 +917,6 @@ export function renderIndex(markets) {
     (a, b) => a[1].localeCompare(b[1]),
   );
 
-  /* One tab, because there is one energy type here. Region moved off the tab
-     strip into the country dropdown, matching the dashboard's toolbar. */
-  const regionOptions = [
-    `<button type="button" class="ev-menu-item is-on" role="menuitemradio" aria-checked="true" data-region="all">All regions</button>`,
-    ...regions.map(
-      ([slug, name]) =>
-        `<button type="button" class="ev-menu-item" role="menuitemradio" aria-checked="false" data-region="${esc(
-          slug,
-        )}">${esc(name)}</button>`,
-    ),
-  ].join('');
-
   const SORTS = [
     ['per100', 'Cheapest per 100 km'],
     ['kwh', 'Cheapest per kWh'],
@@ -887,18 +938,15 @@ export function renderIndex(markets) {
     `<svg class="${cls}" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 
   const actions = `<div class="app-home-fuel-tabs-actions">
-    <button type="button" id="ev-search-btn" class="app-home-fuel-tabs-search-btn" aria-label="Search markets" aria-expanded="false" aria-controls="ev-searchbar">
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
-      </svg>
+    <button type="button" id="ev-search-btn" class="app-home-fuel-tabs-search-btn" aria-label="Search markets" aria-haspopup="dialog" aria-controls="ev-search-sheet" aria-expanded="false">
+      ${MAGNIFIER}
     </button>
-    <div class="app-home-country-dropdown ev-dd" id="ev-region-dd">
-      <button type="button" id="ev-region-trigger" class="app-home-country-trigger app-home-country-tabs-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Filter by region, all regions">
-        <span class="app-home-country-trigger-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
-        <span class="app-home-country-trigger-label" id="ev-region-label">All regions</span>
+    <div class="app-home-country-dropdown ev-dd" id="ev-market-dd">
+      <button type="button" id="ev-market-trigger" class="app-home-country-trigger app-home-country-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-market-sheet" aria-expanded="false" aria-label="Filter by market, all markets">
+        <span class="app-home-country-trigger-icon" id="ev-market-icon" aria-hidden="true">${GLOBE_SVG}</span>
+        <span class="app-home-country-trigger-label" id="ev-market-label">All markets</span>
         ${chevron('app-home-country-tabs-trigger-chevron')}
       </button>
-      <div class="ev-menu ev-menu--end" id="ev-region-menu" role="menu" hidden>${regionOptions}</div>
     </div>
     <div class="app-home-period-dropdown ev-dd" id="ev-sort-dd">
       <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Choose sort, cheapest per 100 km">
@@ -943,9 +991,11 @@ export function renderIndex(markets) {
                   isRate ? rate(localVal, r.currency) : money(localVal, r.currency),
                 )}</span>`);
 
-      return `<tr class="app-home-row ev-trow" data-region="${esc(r.regionSlug)}" data-name="${esc(
-        r.name.toLowerCase(),
-      )}" data-kwh="${r.perKwhUsd ?? ''}" data-per100="${r.per100kmUsd ?? ''}" data-delta="${r.deltaUsd ?? ''}">
+      return `<tr class="app-home-row ev-trow" data-slug="${esc(r.slug)}" data-region="${esc(
+        r.regionSlug,
+      )}" data-name="${esc(r.name.toLowerCase())}" data-kwh="${r.perKwhUsd ?? ''}" data-per100="${
+        r.per100kmUsd ?? ''
+      }" data-delta="${r.deltaUsd ?? ''}">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">${i + 1}</span></td>
   <td class="app-home-td app-home-td--name">
     <a class="ev-trow-link" href="/electricity/${esc(r.slug)}">
@@ -995,12 +1045,6 @@ and set against the petrol and diesel we already track there. Sorted cheapest fi
     ${actions}
   </nav>
 </div>
-<div class="ev-searchbar" id="ev-searchbar" hidden>
-  <label class="ev-search">
-    <span class="ev-search-label">Search markets</span>
-    <input type="search" id="ev-search" placeholder="Search markets…" autocomplete="off" spellcheck="false" />
-  </label>
-</div>
 
 <div class="app-home-table-outer ev-table-outer">
   <table class="app-home-table ev-table" aria-label="Electricity prices by market">
@@ -1025,11 +1069,17 @@ currency beneath. “vs fuel” is the difference per 100 km against the cheapes
 sign means charging is cheaper. Assumes 18 kWh and 7 L per 100 km. These are <strong>household</strong> tariffs, not
 public fast-charging, which typically costs two to four times as much.</p>
 </main>
-${INDEX_SCRIPT}
 ${footer()}
 </div><!-- /.app-home-scroll -->
 </div><!-- /.app-home -->
 ${navOverlay('electricity')}
+${marketSheet()}
+${searchSheet()}
+${/* Last in the document on purpose: it resolves the sheets by id at start-up,
+      and the sheets have to be siblings of .app-home (see marketSheet), so they
+      are parsed after everything else. Run it any earlier — where it used to
+      sit, inside .app-home-scroll — and every getElementById for a sheet part
+      comes back null, silently, leaving both sheets to open empty. */ ''}${INDEX_SCRIPT}
 </body>
 </html>
 `;
@@ -1042,9 +1092,11 @@ const INDEX_SCRIPT = `<script>
   var tbody = document.getElementById('ev-tbody');
   if (!tbody) return;
   var rows = Array.prototype.slice.call(tbody.querySelectorAll('.ev-trow'));
-  var search = document.getElementById('ev-search');
   var empty = document.getElementById('ev-empty');
-  var region = 'all';
+  /* Empty = no filter = every market, which is also the no-JS state. Same shape
+     as the dashboard's country filter, which is likewise a set, not one value. */
+  var picked = {};
+  var pickedCount = 0;
   var sortCol = 'per100';
   var sortDir = 1;
   /* A column's first click lands on the direction its own name promises.
@@ -1056,12 +1108,9 @@ const INDEX_SCRIPT = `<script>
   function num(el, key){ var v = el.getAttribute(key); return v === '' || v === null ? NaN : parseFloat(v); }
 
   function apply(){
-    var q = (search && search.value || '').trim().toLowerCase();
     var shown = 0;
     rows.forEach(function(r){
-      var okRegion = region === 'all' || r.getAttribute('data-region') === region;
-      var okQuery = !q || r.getAttribute('data-name').indexOf(q) !== -1;
-      var show = okRegion && okQuery;
+      var show = pickedCount === 0 || picked[r.getAttribute('data-slug')] === true;
       r.hidden = !show;
       if (show) shown++;
     });
@@ -1120,15 +1169,13 @@ const INDEX_SCRIPT = `<script>
     apply();
   }
 
-  if (search) search.addEventListener('input', apply);
-
   // Column headers still sort, so the table works without touching the toolbar.
   document.querySelectorAll('[data-sort]').forEach(function(b){
     b.addEventListener('click', function(){ sort(b.getAttribute('data-sort')); });
   });
 
   function closeMenus(except){
-    [['ev-region-menu','ev-region-trigger'],['ev-sort-menu','ev-sort-trigger']].forEach(function(p){
+    [['ev-sort-menu','ev-sort-trigger']].forEach(function(p){
       if (p[0] === except) return;
       var m = document.getElementById(p[0]), t = document.getElementById(p[1]);
       if (m) m.hidden = true;
@@ -1147,38 +1194,8 @@ const INDEX_SCRIPT = `<script>
     });
     m.addEventListener('click', function(e){ e.stopPropagation(); });
   }
-  wireMenu('ev-region-trigger','ev-region-menu');
   wireMenu('ev-sort-trigger','ev-sort-menu');
   document.addEventListener('click', function(){ closeMenus(null); });
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeMenus(null); });
-
-  function mark(menu, btn){
-    menu.querySelectorAll('.ev-menu-item').forEach(function(o){
-      var on = o === btn;
-      o.classList.toggle('is-on', on);
-      o.setAttribute('aria-checked', on ? 'true' : 'false');
-    });
-  }
-
-  var regionMenu = document.getElementById('ev-region-menu');
-  if (regionMenu) regionMenu.querySelectorAll('[data-region]').forEach(function(b){
-    b.addEventListener('click', function(){
-      region = b.getAttribute('data-region');
-      var label = document.getElementById('ev-region-label');
-      var trigger = document.getElementById('ev-region-trigger');
-      if (label) label.textContent = b.textContent;
-      /* The dashboard's own filtered treatment: tinted pill, and the name in
-         the accessible label. The name also becomes visible here (CSS), since
-         a region has no flag to stand in for it the way a country does. */
-      if (trigger) {
-        trigger.classList.toggle('app-home-country-tabs-trigger--filtered', region !== 'all');
-        trigger.setAttribute('aria-label', 'Filter by region, ' + b.textContent.toLowerCase());
-      }
-      mark(regionMenu, b);
-      closeMenus(null);
-      apply();
-    });
-  });
 
   var sortMenu = document.getElementById('ev-sort-menu');
   if (sortMenu) sortMenu.querySelectorAll('[data-sortopt]').forEach(function(b){
@@ -1191,15 +1208,188 @@ const INDEX_SCRIPT = `<script>
     });
   });
 
-  var searchBtn = document.getElementById('ev-search-btn');
-  var searchBar = document.getElementById('ev-searchbar');
-  if (searchBtn && searchBar) searchBtn.addEventListener('click', function(e){
-    e.stopPropagation();
+  /* ---------------------------------------------------------------- sheets */
+
+  var GLOBE = ${JSON.stringify(GLOBE_SVG)};
+  /* One market per row, so the row is the record: everything either sheet needs
+     is already on it. Read once, and neither list can drift from the table. */
+  var markets = rows.map(function(r){
+    var flag = r.querySelector('.app-home-flag');
+    var iso = (flag && (flag.className.match(/fi-([a-z]{2})\\b/) || [])[1]) || '';
+    var prices = r.querySelectorAll('.app-home-td--price');
+    var per100 = prices[prices.length - 1];
+    return {
+      slug: r.getAttribute('data-slug'),
+      name: (r.querySelector('.app-home-region-country') || {}).textContent || '',
+      region: (r.querySelector('.app-home-region-place') || {}).textContent || '',
+      iso: iso,
+      href: (r.querySelector('.ev-trow-link') || {}).getAttribute
+        ? r.querySelector('.ev-trow-link').getAttribute('href') : '',
+      value: per100 ? per100.innerHTML : ''
+    };
+  }).sort(function(a,b){ return a.name.localeCompare(b.name); });
+
+  function flagSpan(m, cls){
+    return m.iso
+      ? '<span class="' + cls + ' fi fi-' + m.iso + '" aria-hidden="true"></span>'
+      : '<span class="' + cls + '" aria-hidden="true"></span>';
+  }
+
+  var openSheet = null;
+  var lastFocus = null;
+
+  function closeSheet(){
+    if (!openSheet) return;
+    var el = document.getElementById(openSheet.id);
+    if (el) el.hidden = true;
+    var t = document.getElementById(openSheet.trigger);
+    if (t) t.setAttribute('aria-expanded','false');
+    document.body.style.overflow = '';
+    openSheet = null;
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  function showSheet(id, triggerId, focusId){
     closeMenus(null);
-    searchBar.hidden = !searchBar.hidden;
-    searchBtn.setAttribute('aria-expanded', searchBar.hidden ? 'false' : 'true');
-    if (!searchBar.hidden && search) search.focus();
-    else if (search) { search.value = ''; apply(); }
+    closeSheet();
+    var el = document.getElementById(id);
+    if (!el) return;
+    lastFocus = document.activeElement;
+    el.hidden = false;
+    var t = document.getElementById(triggerId);
+    if (t) t.setAttribute('aria-expanded','true');
+    // The sheet scrolls its own list; the page behind it must not scroll too.
+    document.body.style.overflow = 'hidden';
+    openSheet = { id: id, trigger: triggerId };
+    var f = focusId && document.getElementById(focusId);
+    if (f) setTimeout(function(){ f.focus(); }, 60);
+  }
+
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('[data-ev-dismiss]');
+    if (d) { e.preventDefault(); closeSheet(); }
   });
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    if (openSheet) closeSheet(); else closeMenus(null);
+  });
+
+  /* ------------------------------------------------- market filter sheet */
+
+  var mList = document.getElementById('ev-market-list');
+  var mSearch = document.getElementById('ev-market-search');
+  var mTrigger = document.getElementById('ev-market-trigger');
+
+  function renderMarketList(q){
+    if (!mList) return;
+    q = (q || '').trim().toLowerCase();
+    var hits = markets.filter(function(m){
+      return !q || m.name.toLowerCase().indexOf(q) !== -1 || m.region.toLowerCase().indexOf(q) !== -1;
+    });
+    var html = '';
+    // "All markets" is the reset, so it only belongs in an unfiltered list.
+    if (!q) {
+      html += '<button type="button" class="app-home-country-option app-home-country-option--all" role="option" aria-selected="' +
+        (pickedCount === 0) + '" data-pick="">' +
+        '<span class="app-home-country-option-flag app-home-country-option-flag--globe" aria-hidden="true">' + GLOBE + '</span>' +
+        '<span class="app-home-country-option-label">All markets</span></button>' +
+        '<div class="app-home-country-sheet-section-label">All markets</div>';
+    }
+    hits.forEach(function(m){
+      html += '<button type="button" class="app-home-country-option" role="option" aria-selected="' +
+        (picked[m.slug] === true) + '" data-pick="' + m.slug + '">' +
+        flagSpan(m, 'app-home-country-option-flag') +
+        '<span class="app-home-country-option-label">' + m.name + '</span></button>';
+    });
+    if (!hits.length) html += '<p class="ev-empty">No markets match that search.</p>';
+    mList.innerHTML = html;
+  }
+
+  /* The dashboard's trigger states, one for one: globe when nothing is picked,
+     the market's own flag when exactly one is, globe and a count beyond that. */
+  function syncMarketTrigger(){
+    var icon = document.getElementById('ev-market-icon');
+    var label = document.getElementById('ev-market-label');
+    if (!mTrigger || !icon || !label) return;
+    var only = null;
+    if (pickedCount === 1) {
+      for (var i = 0; i < markets.length; i++) if (picked[markets[i].slug]) { only = markets[i]; break; }
+    }
+    if (pickedCount === 0) {
+      icon.className = 'app-home-country-trigger-icon';
+      icon.innerHTML = GLOBE;
+      label.textContent = 'All markets';
+    } else if (only) {
+      if (only.iso) { icon.className = 'app-home-country-trigger-icon fi fi-' + only.iso; icon.innerHTML = ''; }
+      else { icon.className = 'app-home-country-trigger-icon'; icon.innerHTML = GLOBE; }
+      label.textContent = only.name;
+    } else {
+      icon.className = 'app-home-country-trigger-icon';
+      icon.innerHTML = GLOBE;
+      label.textContent = pickedCount + ' markets';
+    }
+    mTrigger.classList.toggle('app-home-country-tabs-trigger--filtered', pickedCount > 0);
+    mTrigger.classList.toggle('is-multi', pickedCount > 1);
+    mTrigger.setAttribute('aria-label', 'Filter by market, ' + label.textContent.toLowerCase());
+  }
+
+  if (mList) mList.addEventListener('click', function(e){
+    var b = e.target.closest('[data-pick]');
+    if (!b) return;
+    var slug = b.getAttribute('data-pick');
+    if (!slug) { picked = {}; pickedCount = 0; }
+    else if (picked[slug]) { delete picked[slug]; pickedCount--; }
+    else { picked[slug] = true; pickedCount++; }
+    renderMarketList(mSearch ? mSearch.value : '');
+    syncMarketTrigger();
+    apply();
+  });
+  if (mSearch) mSearch.addEventListener('input', function(){ renderMarketList(mSearch.value); });
+  if (mTrigger) mTrigger.addEventListener('click', function(e){
+    e.stopPropagation();
+    renderMarketList('');
+    if (mSearch) mSearch.value = '';
+    showSheet('ev-market-sheet','ev-market-trigger','ev-market-search');
+  });
+
+  /* -------------------------------------------------------- search sheet */
+
+  var sList = document.getElementById('ev-search-list');
+  var sSearch = document.getElementById('ev-search');
+  var sHead = document.getElementById('ev-search-head');
+  var sEmpty = document.getElementById('ev-search-empty');
+
+  function renderSearchList(q){
+    if (!sList) return;
+    q = (q || '').trim().toLowerCase();
+    var hits = markets.filter(function(m){
+      return !q || m.name.toLowerCase().indexOf(q) !== -1 || m.region.toLowerCase().indexOf(q) !== -1;
+    });
+    sList.innerHTML = hits.map(function(m){
+      return '<a class="app-home-search-suggest-item" role="listitem" href="' + m.href + '">' +
+        '<div class="app-home-search-suggest-item-main">' +
+          flagSpan(m, 'app-home-flag') +
+          '<div class="app-home-search-suggest-text">' +
+            '<div class="app-home-region-label">' +
+              '<span class="app-home-region-country">' + m.name + '</span>' +
+              '<span class="app-home-region-place-row"><span class="app-home-region-place">' + m.region + '</span></span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="app-home-search-suggest-value">' + m.value + '</div>' +
+      '</a>';
+    }).join('');
+    if (sHead) sHead.textContent = q ? hits.length + (hits.length === 1 ? ' market' : ' markets') : 'All markets';
+    if (sEmpty) sEmpty.hidden = hits.length !== 0;
+  }
+
+  var searchBtn = document.getElementById('ev-search-btn');
+  if (searchBtn) searchBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    renderSearchList('');
+    if (sSearch) sSearch.value = '';
+    showSheet('ev-search-sheet','ev-search-btn','ev-search');
+  });
+  if (sSearch) sSearch.addEventListener('input', function(){ renderSearchList(sSearch.value); });
 })();
 </script>`;
