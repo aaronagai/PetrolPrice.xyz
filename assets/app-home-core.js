@@ -3069,14 +3069,16 @@ var MY_BULK_EN = {
     'Sarawak and Sabah buy bulk at the same unsubsidised market price as the Peninsula. The RM2.15 pump rate is a retail entitlement — a site tank cannot be filled at it.',
   'bulk.ledeWest':
     'Reference for fleet cards and site-tank delivery, anchored on the unsubsidised market price rather than any subsidised pump rate.',
-  'bulk.bandNote': 'per litre, delivered to site',
+  'bulk.bandValue': '{floor} + delivery',
+  'bulk.bandNote':
+    'per litre into a site tank. Delivery is typically {min}–{max} sen near a depot, and more for inland sites.',
   'bulk.rowProduct': 'Estimated product cost',
   'bulk.rowMargins': 'Regulated margins and costs',
   'bulk.rowPump': 'Unsubsidised pump',
   'bulk.rowDealer': 'Less dealer margin',
   'bulk.rowForecourt': 'Less forecourt handling',
   'bulk.rowFloor': 'Supplier floor',
-  'bulk.rowDelivery': 'Plus delivery to site',
+  'bulk.rowDelivery': 'Delivery to site (estimate)',
   'bulk.moveDown':
     'The market fell {sen} sen this week. A supplier holding your price is keeping the difference.',
   'bulk.moveUp':
@@ -3084,7 +3086,7 @@ var MY_BULK_EN = {
   'bulk.moveFlat':
     'The market did not move this week. Any increase you are quoted is margin, not cost.',
   'bulk.foot':
-    'Product cost is derived from the government pricing formula and cross-checked against Gulf Coast ULSD, which it tracks to within about 20 sen. A negotiating reference, not a quote — delivery varies with distance from depot and drop size.',
+    'Everything down to the floor is derived from published prices — the product cost tracks Gulf Coast ULSD to within about 20 sen. Delivery is the one estimated figure, and it varies with distance from depot and drop size. A negotiating reference, not a quote.',
 };
 
 /** Translate, falling back to authored English rather than to the raw key. */
@@ -3135,8 +3137,6 @@ function homeDetailRenderBulkDiesel(rSel, row, seriesAsc) {
 
   const K = MY_BULK_DIESEL;
   const floor = pump - K.dealerMargin - K.forecourtShare;
-  const low = floor + K.deliveryMin;
-  const high = floor + K.deliveryMax;
 
   const isEast = row.myRegion === 'SabahSarawak';
   const ledeEl = document.getElementById('app-home-detail-bulk-lede');
@@ -3146,12 +3146,23 @@ function homeDetailRenderBulkDiesel(rSel, row, seriesAsc) {
       : t('bulk.ledeWest');
   }
 
+  /* Headline the floor, not a band.
+     The floor moves with the observed pump price and only the margin split,
+     which sensitivity-tests to within ~8 sen across every plausible value. The
+     delivery term is a judgment call worth 15 sen of width on its own, and the
+     full envelope across all assumptions is ~67 sen — so printing "RM4.52–4.67"
+     advertised four times the precision the inputs support. "RM4.47 + delivery"
+     is also the more useful sentence: it is the one a buyer can put to a
+     supplier and get a real number back for. */
   const bandEl = document.getElementById('app-home-detail-bulk-band-value');
-  /* One currency mark, not two: "RM4.52–4.67" reads as a band, "RM4.52–RM4.67"
-     reads as two prices someone has to compare. */
-  if (bandEl) bandEl.textContent = myBulkMoney(low) + '–' + high.toFixed(2);
+  if (bandEl) bandEl.textContent = t('bulk.bandValue', { floor: myBulkMoney(floor) });
   const bandNoteEl = document.getElementById('app-home-detail-bulk-band-note');
-  if (bandNoteEl) bandNoteEl.textContent = t('bulk.bandNote');
+  if (bandNoteEl) {
+    bandNoteEl.textContent = t('bulk.bandNote', {
+      min: String(Math.round(K.deliveryMin * 100)),
+      max: String(Math.round(K.deliveryMax * 100)),
+    });
+  }
 
   /* The working, shown rather than asserted: this is a negotiating document, and
      a number someone cannot check is a number they cannot use at a table.
