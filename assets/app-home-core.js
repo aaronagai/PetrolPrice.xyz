@@ -3021,6 +3021,54 @@ function myBulkMoney(v) {
 }
 
 /**
+ * Authored English for this block, duplicated from `assets/i18n/en.json`.
+ *
+ * `/assets/i18n/en.json` is fetched without a cache-buster, so for up to a day
+ * after a deploy a browser can hold a dictionary that predates new keys — and
+ * `ppxT` then returns the key itself. `applyDom` already protects `data-i18n`
+ * elements by leaving their authored HTML alone; strings painted from JS have
+ * no such fallback, and this block is almost entirely prose, so a stale
+ * dictionary would render it as `bulk.rowPump` / `bulk.ledeEast`.
+ *
+ * en.json stays the source for translators; this is only the floor.
+ */
+var MY_BULK_EN = {
+  'bulk.ledeEast':
+    'Sarawak and Sabah buy bulk at the same unsubsidised market price as the Peninsula. The RM2.15 pump rate is a retail entitlement — a site tank cannot be filled at it.',
+  'bulk.ledeWest':
+    'Reference for fleet cards and site-tank delivery, anchored on the unsubsidised market price rather than any subsidised pump rate.',
+  'bulk.bandNote': 'per litre, delivered to site',
+  'bulk.rowPump': 'Unsubsidised pump',
+  'bulk.rowDealer': 'Less dealer margin',
+  'bulk.rowForecourt': 'Less forecourt handling',
+  'bulk.rowFloor': 'Supplier floor',
+  'bulk.rowDelivery': 'Plus delivery to site',
+  'bulk.moveDown':
+    'The market fell {sen} sen this week. A supplier holding your price is keeping the difference.',
+  'bulk.moveUp':
+    'The market rose {sen} sen this week. An increase larger than that is margin, not cost.',
+  'bulk.moveFlat':
+    'The market did not move this week. Any increase you are quoted is margin, not cost.',
+  'bulk.foot':
+    'A negotiating reference built from published retail components, not a quote. Delivery varies with distance from depot and drop size.',
+};
+
+/** Translate, falling back to authored English rather than to the raw key. */
+function myBulkT(key, vars) {
+  const p = typeof window.ppxT === 'function' ? window.ppxT : null;
+  let s = p ? p(key, vars) : key;
+  if (s === key) {
+    s = MY_BULK_EN[key] || key;
+    if (vars) {
+      s = String(s).replace(/\{(\w+)\}/g, function (m, name) {
+        return vars[name] != null ? String(vars[name]) : m;
+      });
+    }
+  }
+  return s;
+}
+
+/**
  * Paint the bulk-diesel reference. Malaysia only, and only when the sheet has a
  * finite unsubsidised market diesel price to anchor on.
  */
@@ -3040,7 +3088,7 @@ function homeDetailRenderBulkDiesel(rSel, row, seriesAsc) {
   const pump = rSel && Number.isFinite(+rSel.diesel) ? +rSel.diesel : null;
   if (pump == null) return hide();
 
-  const t = typeof window.ppxT === 'function' ? window.ppxT : function (k, v) { return k; };
+  const t = myBulkT;
 
   const K = MY_BULK_DIESEL;
   const floor = pump - K.dealerMargin - K.forecourtShare;
