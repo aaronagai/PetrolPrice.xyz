@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildMarkets, REGIONS, ORIGIN } from './lib/market-data.mjs';
+import { buildMarkets, REGIONS, ORIGIN, reportInvertedFx } from './lib/market-data.mjs';
 import { renderMarketPage, renderRegionHub, renderIndex, unmatchedSourceKeys } from './lib/market-page.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -152,6 +152,7 @@ async function main() {
   const { markets, skipped } = buildMarkets(bundle);
   console.log(`  markets: ${markets.length} resolved, ${skipped.length} skipped`);
   for (const s of skipped) console.log(`    ! ${s.iso2} ${s.name}: ${s.reason}`);
+  reportInvertedFx(markets);
 
   if (markets.length < MIN_RESOLVED) {
     console.error(

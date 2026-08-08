@@ -21,6 +21,7 @@ import {
   parseRowDateMs,
   isRowDateWithinCutoff,
 } from '../../api/_lib/v1-common.js';
+import FX_SNAPSHOT from '../../api/_lib/fx-snapshot.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..', '..');
@@ -270,6 +271,77 @@ function splitQuoted(line) {
   }
   out.push(cur);
   return out;
+}
+
+/* --------------------------------------------------------------------------
+   FX orientation
+
+   The `Currency` tab is meant to hold USD-per-unit (MYR 0.244, TRY 0.021) and
+   mostly does — but four rows hold the reciprocal, units-per-USD (HUF 311,
+   CZK 21.2, SEK 9.6, DKK 6.5). Multiplied blindly that put Hungary at
+   $785,154 a litre on its own live market page.
+
+   Direction is settled against the ECB snapshot already kept for
+   /api/v1/brent, not guessed from the petrol price. The guess is unsafe at
+   both ends and would have made things worse: Libya's pump price really is
+   about $0.03 a litre, so "too low to be real" flips a correct rate, and
+   Hong Kong's $4.06 really is the world's dearest, so "too high" flags one.
+   Arithmetic against a known rate has no such edges — and it happens to cover
+   all four bad rows, none of the awkward ones.
+
+   Only the *direction* is corrected, never the value: an inverted row is
+   flipped to its own reciprocal rather than replaced with the ECB figure,
+   which may be days older than the sheet's. Currencies the ECB does not
+   publish are left exactly as the sheet has them — an unprovable flip is
+   worse than a reported one.
+-------------------------------------------------------------------------- */
+
+/** The sheet reading must be this much closer, as a ratio, before we flip. */
+const FX_ORIENT_MARGIN = Math.log(1.5);
+
+function ecbUnitsPerUsd(currency) {
+  const series = FX_SNAPSHOT && FX_SNAPSHOT.fx ? FX_SNAPSHOT.fx[currency] : null;
+  if (!Array.isArray(series) || !series.length) return null;
+  const last = series[series.length - 1];
+  const v = Array.isArray(last) ? Number(last[1]) : NaN;
+  return Number.isFinite(v) && v > 0 ? v : null;
+}
+
+/**
+ * @param {number|null} sheetRate value as the Currency tab has it
+ * @param {string} currency ISO 4217
+ * @returns {{ rate: number|null, inverted: boolean }} rate is USD-per-unit
+ */
+export function orientFxRate(sheetRate, currency) {
+  if (!(sheetRate > 0)) return { rate: sheetRate, inverted: false };
+  const perUsd = ecbUnitsPerUsd(currency);
+  if (!perUsd) return { rate: sheetRate, inverted: false };
+  const usdPerUnit = 1 / perUsd;
+  /* Log space, so "ten times out" reads the same size whichever way it is out
+     — a plain difference would let big-number currencies dominate. */
+  const asUsdPerUnit = Math.abs(Math.log(sheetRate / usdPerUnit));
+  const asUnitsPerUsd = Math.abs(Math.log(sheetRate / perUsd));
+  if (asUnitsPerUsd + FX_ORIENT_MARGIN < asUsdPerUnit) {
+    return { rate: 1 / sheetRate, inverted: true };
+  }
+  return { rate: sheetRate, inverted: false };
+}
+
+/**
+ * Name the Currency rows that were upside down. Correcting them in code keeps
+ * the site right; only editing the sheet stops them coming back.
+ */
+export function reportInvertedFx(markets, log = console.log) {
+  const bad = (markets || []).filter((m) => m.fxSheetRate);
+  if (!bad.length) return bad;
+  log(
+    `\n  ⚠ Currency tab holds units-per-USD, not USD-per-unit, for ${bad.length} market(s).\n` +
+      '    Oriented against the ECB snapshot for this build; fix the sheet rows so it stops:\n' +
+      bad
+        .map((m) => `      ${m.iso2}  ${m.currency}  sheet ${m.fxSheetRate}  →  should be ${m.fx.toPrecision(6)}`)
+        .join('\n'),
+  );
+  return bad;
 }
 
 /**
@@ -636,7 +708,8 @@ export function buildMarkets(bundle, opts = {}) {
           : grades.find((g) => familyOf(columnOf[g]) === 'petrol') || grades[0];
 
     const tabKey = currencyTabKey(country.name);
-    const fxRate = fx[tabKey] || null;
+    const sheetFx = fx[tabKey] || null;
+    const { rate: fxRate, inverted: fxInverted } = orientFxRate(sheetFx, country.currency);
     const regionKey = region[tabKey] || null;
     const regionInfo = regionKey ? REGIONS[regionKey] : null;
 
@@ -668,6 +741,9 @@ export function buildMarkets(bundle, opts = {}) {
       currency: country.currency,
       unit: country.unit || 'L',
       fx: fxRate,
+      /* Set only when the sheet row was upside down, so a build can name the
+         rows that need fixing at source instead of quietly carrying them. */
+      fxSheetRate: fxInverted ? sheetFx : null,
       region: regionInfo,
       series,
       latest,
