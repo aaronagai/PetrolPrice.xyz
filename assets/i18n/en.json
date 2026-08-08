@@ -217,6 +217,6 @@
   "bulk.moveDown": "The market fell {sen} sen this week. A supplier holding your price is keeping the difference.",
   "bulk.moveUp": "The market rose {sen} sen this week. An increase larger than that is margin, not cost.",
   "bulk.moveFlat": "The market did not move this week. Any increase you are quoted is margin, not cost.",
-  "bulk.foot": "Malaysia’s Automatic Pricing Mechanism builds the pump price from MOPS gasoil (10ppm, FOB Singapore) plus alpha, operating cost and the oil company and dealer margins. This runs that formula backwards from the published pump price, stripping only what a bulk buyer never pays. Delivery is the one estimated figure and varies with distance from depot and drop size — a negotiating reference, not a quote.",
+  "bulk.foot": "Reverse-engineered from Malaysia’s Automatic Pricing Mechanism, which prices from MOPS gasoil (10ppm, FOB Singapore). Delivery is an estimate — a reference for negotiation, not a quote.",
   "bulk.bandValue": "{floor} + delivery"
 }

@@ -4945,7 +4945,8 @@
     }
     .app-home-detail-bulk-lede{
       margin: 0;
-      max-width: 38ch;
+      /* No 38ch cap: the price rows above span the full card, so a capped
+         paragraph beside them reads as truncated rather than measured. */
       font-family: var(--font);
       font-size: 0.8125rem;
       line-height: 1.5;
@@ -5017,7 +5018,8 @@
     }
     .app-home-detail-bulk-move{
       margin: 14px 0 0;
-      max-width: 38ch;
+      /* No 38ch cap: the price rows above span the full card, so a capped
+         paragraph beside them reads as truncated rather than measured. */
       font-family: var(--font);
       font-size: 0.8125rem;
       font-weight: 600;
@@ -5036,7 +5038,8 @@
     }
     .app-home-detail-bulk-foot{
       margin: 10px 0 0;
-      max-width: 38ch;
+      /* No 38ch cap: the price rows above span the full card, so a capped
+         paragraph beside them reads as truncated rather than measured. */
       font-family: var(--font);
       font-size: 0.72rem;
       line-height: 1.5;

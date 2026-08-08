@@ -3081,7 +3081,7 @@ var MY_BULK_EN = {
      stops short of publishing a MOPS figure — that is Platts-licensed data we do
      not hold. Describing the formula is not the same as republishing the feed. */
   'bulk.foot':
-    'Malaysia’s Automatic Pricing Mechanism builds the pump price from MOPS gasoil (10ppm, FOB Singapore) plus alpha, operating cost and the oil company and dealer margins. This runs that formula backwards from the published pump price, stripping only what a bulk buyer never pays. Delivery is the one estimated figure and varies with distance from depot and drop size — a negotiating reference, not a quote.',
+    'Reverse-engineered from Malaysia’s Automatic Pricing Mechanism, which prices from MOPS gasoil (10ppm, FOB Singapore). Delivery is an estimate — a reference for negotiation, not a quote.',
 };
 
 /** Translate, falling back to authored English rather than to the raw key. */
