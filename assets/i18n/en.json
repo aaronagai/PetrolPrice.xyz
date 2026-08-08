@@ -208,8 +208,7 @@
   "tm.note": "Each market in its own currency — exact, but not comparable between markets. Readings are irregular, so a market may not have published on this exact day.",
   "bulk.heading": "Bulk diesel for business",
   "bulk.ledeEast": "Sarawak and Sabah buy bulk at the same unsubsidised market price as the Peninsula. The RM2.15 pump rate is a retail entitlement — a site tank cannot be filled at it.",
-  "bulk.ledeWest": "Reference for fleet cards and site-tank delivery, anchored on the unsubsidised market price rather than any subsidised pump rate.",
-  "bulk.bandNote": "per litre into a site tank. Delivery is typically {min}–{max} sen near a depot, and more for inland sites.",
+  "bulk.bandNote": "per litre into a site tank",
   "bulk.rowPump": "Unsubsidised pump",
   "bulk.rowDealer": "Less dealer margin",
   "bulk.rowForecourt": "Less forecourt handling",
@@ -218,8 +217,6 @@
   "bulk.moveDown": "The market fell {sen} sen this week. A supplier holding your price is keeping the difference.",
   "bulk.moveUp": "The market rose {sen} sen this week. An increase larger than that is margin, not cost.",
   "bulk.moveFlat": "The market did not move this week. Any increase you are quoted is margin, not cost.",
-  "bulk.foot": "Everything down to the floor is derived from published prices — the product cost tracks Gulf Coast ULSD to within about 20 sen. Delivery is the one estimated figure, and it varies with distance from depot and drop size. A negotiating reference, not a quote.",
-  "bulk.rowProduct": "Estimated product cost",
-  "bulk.rowMargins": "Regulated margins and costs",
+  "bulk.foot": "Malaysia’s Automatic Pricing Mechanism builds the pump price from MOPS gasoil (10ppm, FOB Singapore) plus alpha, operating cost and the oil company and dealer margins. This runs that formula backwards from the published pump price, stripping only what a bulk buyer never pays. Delivery is the one estimated figure and varies with distance from depot and drop size — a negotiating reference, not a quote.",
   "bulk.bandValue": "{floor} + delivery"
 }

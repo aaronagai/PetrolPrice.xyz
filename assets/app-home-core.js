@@ -2996,32 +2996,33 @@ function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row, opts) {
  *   delivery         RM0.05–0.20/l  tanker to site. The wide end is a remote
  *                               Sarawak site taking a small drop
  *
- * The product-cost row inverts the APM: pump minus the regulated margins. An
- * earlier version of this file refused to show it, on the grounds that the
- * constants had gone stale — the implied gasoil crack had "drifted" to
- * +USD75/bbl against Brent. That reasoning was wrong: it benchmarked a refined
- * product against crude and read the crack spread as error. The crack really is
- * that wide (USGC ULSD was $3.868/gal = RM4.18/l on 2026-08-03, Brent $88.9).
+ * On the APM constants, since this has now been re-litigated twice: they are not
+ * stale. An early version of this block "proved" they were by comparing implied
+ * product cost against Brent and reading the resulting +USD75/bbl gasoil crack
+ * as error — but that benchmarks a refined product against crude, and the crack
+ * really is that wide (USGC ULSD $3.868/gal = RM4.18/l on 2026-08-03). Against a
+ * distillate benchmark over the 114 weeks since the float, `pump − RM0.267`
+ * tracks EIA USGC ULSD to a median +RM0.20/l. Do not re-derive this against
+ * crude.
  *
- * Re-tested against a distillate benchmark instead (EIA USGC ULSD, 114 weeks
- * since the 2024-06-10 float), `pump − regulatedMargins` tracks it to a median
- * +RM0.20/l, IQR +0.12 to +0.38, with the last 8 weeks near zero. The residual
- * is regional basis (Singapore vs Gulf Coast) plus any duty, not drift — so the
- * figure is sound to roughly ±20–30 sen and worth showing.
+ * That validated the *sum* of the APM components, not the split — and the floor
+ * below depends on the split (dealer + forecourt), so it rests on the published
+ * component values, not on that test. Sensitivity says it hardly matters: a
+ * dealer margin anywhere in 5–15 sen moves the floor by at most 8 sen.
  *
- * It is labelled "estimated product cost", never MOPS: it is not sourced from
- * Platts, and Platts licenses that mark.
+ * A product-cost row built on the above shipped briefly and was removed: it sat
+ * above the pump price and never entered a buyer's calculation, and adding the
+ * regulated margins only to subtract two of their slices back out read as
+ * double-counting.
  *
  * Every term is a fixed sen/litre offset from an *observed* price, so the whole
  * chain tracks the market exactly even where the absolute assumptions are soft.
  * Treat it as a negotiating reference, not a quote.
  */
 var MY_BULK_DIESEL = {
-  /* APM components, in RM/litre. Their sum is what separates product cost from
-     the pump price; `dealerMargin` is also the largest slice bulk avoids. */
-  alpha: 0.05,
-  opcost: 0.097,
-  oilcoMargin: 0.05,
+  /* The APM slices bulk avoids, in RM/litre — the station's commission, and a
+     deliberately small share of the ~RM0.097 operating cost (most of that is
+     depot and trucking, which bulk still pays, and which `delivery` covers). */
   dealerMargin: 0.07,
   forecourtShare: 0.03,
   deliveryMin: 0.05,
@@ -3040,12 +3041,6 @@ var MY_BULK_DIESEL = {
  * hidden, which is the safe direction for a number someone takes to a supplier.
  */
 var MY_BULK_MARKET_DIESEL_KEYS = ['diesel', 'diesel_b7'];
-
-/** Everything the APM adds between product cost and the pump (~RM0.27/litre). */
-function myBulkRegulatedMargins() {
-  const K = MY_BULK_DIESEL;
-  return K.alpha + K.opcost + K.oilcoMargin + K.dealerMargin;
-}
 
 /** Format a MYR figure the way the rest of the sheet does (tabular, 2dp). */
 function myBulkMoney(v) {
@@ -3067,13 +3062,10 @@ function myBulkMoney(v) {
 var MY_BULK_EN = {
   'bulk.ledeEast':
     'Sarawak and Sabah buy bulk at the same unsubsidised market price as the Peninsula. The RM2.15 pump rate is a retail entitlement — a site tank cannot be filled at it.',
-  'bulk.ledeWest':
-    'Reference for fleet cards and site-tank delivery, anchored on the unsubsidised market price rather than any subsidised pump rate.',
   'bulk.bandValue': '{floor} + delivery',
-  'bulk.bandNote':
-    'per litre into a site tank. Delivery is typically {min}–{max} sen near a depot, and more for inland sites.',
-  'bulk.rowProduct': 'Estimated product cost',
-  'bulk.rowMargins': 'Regulated margins and costs',
+  /* No delivery guidance here — the delivery row already carries the range, and
+     saying it twice on one card reads as padding. */
+  'bulk.bandNote': 'per litre into a site tank',
   'bulk.rowPump': 'Unsubsidised pump',
   'bulk.rowDealer': 'Less dealer margin',
   'bulk.rowForecourt': 'Less forecourt handling',
@@ -3085,8 +3077,11 @@ var MY_BULK_EN = {
     'The market rose {sen} sen this week. An increase larger than that is margin, not cost.',
   'bulk.moveFlat':
     'The market did not move this week. Any increase you are quoted is margin, not cost.',
+  /* Names the benchmark the APM itself prices from, which is public policy, and
+     stops short of publishing a MOPS figure — that is Platts-licensed data we do
+     not hold. Describing the formula is not the same as republishing the feed. */
   'bulk.foot':
-    'Everything down to the floor is derived from published prices — the product cost tracks Gulf Coast ULSD to within about 20 sen. Delivery is the one estimated figure, and it varies with distance from depot and drop size. A negotiating reference, not a quote.',
+    'Malaysia’s Automatic Pricing Mechanism builds the pump price from MOPS gasoil (10ppm, FOB Singapore) plus alpha, operating cost and the oil company and dealer margins. This runs that formula backwards from the published pump price, stripping only what a bulk buyer never pays. Delivery is the one estimated figure and varies with distance from depot and drop size — a negotiating reference, not a quote.',
 };
 
 /** Translate, falling back to authored English rather than to the raw key. */
@@ -3138,12 +3133,15 @@ function homeDetailRenderBulkDiesel(rSel, row, seriesAsc) {
   const K = MY_BULK_DIESEL;
   const floor = pump - K.dealerMargin - K.forecourtShare;
 
+  /* Only Sabah & Sarawak get a lede, because only there does the block have
+     something to explain: the RM2.15 pump price on screen is a retail
+     entitlement, not a rate a site tank can be filled at. On the Peninsula the
+     rows say everything the copy would have. */
   const isEast = row.myRegion === 'SabahSarawak';
   const ledeEl = document.getElementById('app-home-detail-bulk-lede');
   if (ledeEl) {
-    ledeEl.textContent = isEast
-      ? t('bulk.ledeEast')
-      : t('bulk.ledeWest');
+    ledeEl.textContent = isEast ? t('bulk.ledeEast') : '';
+    ledeEl.hidden = !isEast;
   }
 
   /* Headline the floor, not a band.
@@ -3157,22 +3155,15 @@ function homeDetailRenderBulkDiesel(rSel, row, seriesAsc) {
   const bandEl = document.getElementById('app-home-detail-bulk-band-value');
   if (bandEl) bandEl.textContent = t('bulk.bandValue', { floor: myBulkMoney(floor) });
   const bandNoteEl = document.getElementById('app-home-detail-bulk-band-note');
-  if (bandNoteEl) {
-    bandNoteEl.textContent = t('bulk.bandNote', {
-      min: String(Math.round(K.deliveryMin * 100)),
-      max: String(Math.round(K.deliveryMax * 100)),
-    });
-  }
+  if (bandNoteEl) bandNoteEl.textContent = t('bulk.bandNote');
 
   /* The working, shown rather than asserted: this is a negotiating document, and
      a number someone cannot check is a number they cannot use at a table.
-     Reads as one chain — product cost → regulated margins → pump → what bulk
-     drops → floor → delivery — with the three anchors carrying the emphasis. */
-  const margins = myBulkRegulatedMargins();
-  const productCost = pump - margins;
+     One subtraction, pump → floor → delivery. A product-cost row above the pump
+     was tried and removed: it never entered the buyer's calculation, and adding
+     RM0.27 of regulated margins only to subtract the dealer and forecourt slices
+     back out of it read as double-counting to anyone following the arithmetic. */
   const rows = [
-    { label: t('bulk.rowProduct'), value: myBulkMoney(productCost), strong: true },
-    { label: t('bulk.rowMargins'), value: '+' + margins.toFixed(2) },
     { label: t('bulk.rowPump'), value: myBulkMoney(pump), strong: true },
     { label: t('bulk.rowDealer'), value: '−' + K.dealerMargin.toFixed(2) },
     { label: t('bulk.rowForecourt'), value: '−' + K.forecourtShare.toFixed(2) },

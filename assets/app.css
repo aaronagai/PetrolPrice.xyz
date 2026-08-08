@@ -4940,6 +4940,9 @@
     .app-home-detail-bulk[hidden]{
       display: none;
     }
+    .app-home-detail-bulk-lede[hidden]{
+      display: none;
+    }
     .app-home-detail-bulk-lede{
       margin: 0;
       max-width: 38ch;
