@@ -173,11 +173,11 @@
   <link rel="preload" href="/assets/config.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/utils.min.js?v=my-geo-1" as="script" />
   <link rel="preload" href="/assets/market-sources.min.js?v=src-1" as="script" />
-  <link rel="preload" href="/assets/app-home-core.min.js?v=summary-tier-2" as="script" />
+  <link rel="preload" href="/assets/app-home-core.min.js?v=bulk-diesel-1" as="script" />
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=summary-tier-2" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=bulk-diesel-1" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -624,8 +624,8 @@
     onload="this.media='all'"
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
-  <link rel="stylesheet" href="assets/app.min.css?v=summary-tier-2" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=summary-tier-2" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=bulk-diesel-1" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=bulk-diesel-1" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -1200,6 +1200,17 @@
                   hidden
                   data-i18n="garage.detailPrompt"
                 >Add your car to see what a full tank costs here</button>
+                <div class="app-home-detail-bulk-heading" id="app-home-detail-bulk-heading" data-i18n="bulk.heading" hidden>Bulk diesel for business</div>
+                <div class="app-home-detail-bulk" id="app-home-detail-bulk" hidden>
+                  <p class="app-home-detail-bulk-lede" id="app-home-detail-bulk-lede"></p>
+                  <div class="app-home-detail-bulk-band">
+                    <div class="app-home-detail-bulk-band-value" id="app-home-detail-bulk-band-value">—</div>
+                    <div class="app-home-detail-bulk-band-note" id="app-home-detail-bulk-band-note"></div>
+                  </div>
+                  <div class="app-home-detail-bulk-rows" id="app-home-detail-bulk-rows" role="list"></div>
+                  <p class="app-home-detail-bulk-move" id="app-home-detail-bulk-move" hidden></p>
+                  <p class="app-home-detail-bulk-foot" id="app-home-detail-bulk-foot"></p>
+                </div>
                 <p class="app-home-detail-source" id="app-home-detail-source" hidden></p>
               </div>
             </div>
@@ -1738,7 +1749,7 @@
   <script defer src="assets/i18n.min.js?v=tm-title-0723"></script>
   <script defer src="assets/utils.min.js?v=my-geo-1"></script>
   <script defer src="assets/market-sources.min.js?v=src-1"></script>
-  <script defer src="assets/app-home-core.min.js?v=summary-tier-2"></script>
+  <script defer src="assets/app-home-core.min.js?v=bulk-diesel-1"></script>
   <script defer src="assets/app-settings.min.js?v=navcurrent-0723"></script>
   <script defer src="assets/app-nav-menu.min.js?v=navcurrent-0723"></script>
   <script defer src="assets/app-time-machine.min.js?v=navcurrent-0723"></script>

@@ -2974,6 +2974,162 @@ function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row, opts) {
   }
 }
 
+/**
+ * Malaysia bulk / fleet diesel reference — the sen/litre wedge between the
+ * unsubsidised pump price and a tanker delivered into a site tank.
+ *
+ * Why anchor on the pump price at all: Sarawak's RM2.15 diesel is a *retail*
+ * entitlement, not a wholesale rate. A construction fleet filling a site tank
+ * cannot buy at it, so the only honest published anchor is unsubsidised market
+ * diesel (`diesel`), which the APM sets nationwide — the same number in the
+ * Peninsula and in Sabah & Sarawak. That is why this block reads `diesel` for
+ * both regions and never `diesel_eastmsia`.
+ *
+ * Bulk drops the costs that exist only because a forecourt is involved, then
+ * adds haulage:
+ *
+ *   dealer margin    RM0.07/l   the station's commission; bulk skips the station
+ *   forecourt share  RM0.03/l   retail-attributable slice of the APM operating
+ *                               cost. Deliberately small: most of the ~RM0.097
+ *                               opcost is depot and trucking, which bulk still pays
+ *                               and which is already inside the delivery term below
+ *   delivery         RM0.05–0.20/l  tanker to site. The wide end is a remote
+ *                               Sarawak site taking a small drop
+ *
+ * What this deliberately does NOT do is invert the APM to solve for MOPS. That
+ * back-out needs the current alpha / opcost / margin / duty constants, and the
+ * government stopped republishing them through the 2024–25 subsidy
+ * rationalisation; checked against Brent, the implied gasoil crack drifts from
+ * a plausible +USD17/bbl in 2023 to +USD75/bbl now, i.e. an error near
+ * RM1.30/litre — an order of magnitude larger than the supplier margin anyone
+ * would be trying to audit.
+ *
+ * Every term here is instead a fixed sen/litre offset from an *observed* price,
+ * so the band tracks the market exactly even if the absolute cost assumptions
+ * are off. Treat it as a negotiating reference, not a quote.
+ */
+var MY_BULK_DIESEL = {
+  dealerMargin: 0.07,
+  forecourtShare: 0.03,
+  deliveryMin: 0.05,
+  deliveryMax: 0.20,
+};
+
+/** Format a MYR figure the way the rest of the sheet does (tabular, 2dp). */
+function myBulkMoney(v) {
+  return 'RM' + Number(v).toFixed(2);
+}
+
+/**
+ * Paint the bulk-diesel reference. Malaysia only, and only when the sheet has a
+ * finite unsubsidised market diesel price to anchor on.
+ */
+function homeDetailRenderBulkDiesel(rSel, row, seriesAsc) {
+  const headingEl = document.getElementById('app-home-detail-bulk-heading');
+  const wrap = document.getElementById('app-home-detail-bulk');
+  if (!wrap || !headingEl) return;
+
+  const hide = function () {
+    wrap.hidden = true;
+    headingEl.hidden = true;
+  };
+
+  const cid = row && row.countryId != null ? +row.countryId : null;
+  if (cid !== 458) return hide();
+
+  const pump = rSel && Number.isFinite(+rSel.diesel) ? +rSel.diesel : null;
+  if (pump == null) return hide();
+
+  const t = typeof window.ppxT === 'function' ? window.ppxT : function (k, v) { return k; };
+
+  const K = MY_BULK_DIESEL;
+  const floor = pump - K.dealerMargin - K.forecourtShare;
+  const low = floor + K.deliveryMin;
+  const high = floor + K.deliveryMax;
+
+  const isEast = row.myRegion === 'SabahSarawak';
+  const ledeEl = document.getElementById('app-home-detail-bulk-lede');
+  if (ledeEl) {
+    ledeEl.textContent = isEast
+      ? t('bulk.ledeEast')
+      : t('bulk.ledeWest');
+  }
+
+  const bandEl = document.getElementById('app-home-detail-bulk-band-value');
+  /* One currency mark, not two: "RM4.52–4.67" reads as a band, "RM4.52–RM4.67"
+     reads as two prices someone has to compare. */
+  if (bandEl) bandEl.textContent = myBulkMoney(low) + '–' + high.toFixed(2);
+  const bandNoteEl = document.getElementById('app-home-detail-bulk-band-note');
+  if (bandNoteEl) bandNoteEl.textContent = t('bulk.bandNote');
+
+  /* The working, shown rather than asserted: this is a negotiating document, and
+     a number someone cannot check is a number they cannot use at a table. */
+  const rows = [
+    { label: t('bulk.rowPump'), value: myBulkMoney(pump), strong: true },
+    { label: t('bulk.rowDealer'), value: '−' + K.dealerMargin.toFixed(2) },
+    { label: t('bulk.rowForecourt'), value: '−' + K.forecourtShare.toFixed(2) },
+    { label: t('bulk.rowFloor'), value: myBulkMoney(floor), strong: true },
+    {
+      label: t('bulk.rowDelivery'),
+      value: '+' + K.deliveryMin.toFixed(2) + '…' + K.deliveryMax.toFixed(2),
+    },
+  ];
+  const rowsEl = document.getElementById('app-home-detail-bulk-rows');
+  if (rowsEl) {
+    rowsEl.textContent = '';
+    rows.forEach(function (r) {
+      const el = document.createElement('div');
+      el.className = 'app-home-detail-bulk-row' + (r.strong ? ' is-strong' : '');
+      el.setAttribute('role', 'listitem');
+      const lab = document.createElement('span');
+      lab.className = 'app-home-detail-bulk-row-label';
+      lab.textContent = r.label;
+      const val = document.createElement('span');
+      val.className = 'app-home-detail-bulk-row-value';
+      val.textContent = r.value;
+      el.appendChild(lab);
+      el.appendChild(val);
+      rowsEl.appendChild(el);
+    });
+  }
+
+  /* Week-on-week move. The constants above cancel in a first difference, so this
+     line is exact in a way the band itself is not: whatever the true product cost
+     is, the pump moved by this much, and a supplier who moved further moved on
+     margin. That is the part of this block worth acting on. */
+  const moveEl = document.getElementById('app-home-detail-bulk-move');
+  if (moveEl) {
+    let prev = null;
+    if (Array.isArray(seriesAsc)) {
+      for (let i = seriesAsc.length - 2; i >= 0; i--) {
+        const v = seriesAsc[i] && +seriesAsc[i].diesel;
+        if (Number.isFinite(v) && seriesAsc[i] !== rSel) { prev = v; break; }
+      }
+    }
+    if (prev == null || Math.abs(pump - prev) < 0.0001) {
+      moveEl.hidden = false;
+      moveEl.className = 'app-home-detail-bulk-move';
+      moveEl.textContent = t('bulk.moveFlat');
+    } else {
+      const diff = pump - prev;
+      const sen = Math.round(Math.abs(diff) * 100);
+      moveEl.hidden = false;
+      /* Driver-side semantics, per DESIGN.md: a fall is good news. */
+      moveEl.className =
+        'app-home-detail-bulk-move ' + (diff < 0 ? 'is-down' : 'is-up');
+      moveEl.textContent = t(diff < 0 ? 'bulk.moveDown' : 'bulk.moveUp', {
+        sen: String(sen),
+      });
+    }
+  }
+
+  const footEl = document.getElementById('app-home-detail-bulk-foot');
+  if (footEl) footEl.textContent = t('bulk.foot');
+
+  headingEl.hidden = false;
+  wrap.hidden = false;
+}
+
 /** Brent re-priced into `ccy` from the endpoint's fx series (forward-fill).
     No fx for the ccy → USD Brent as-is, matching the backtester's fallback. */
 var _homeLocalCrudeCache = Object.create(null);
@@ -5885,6 +6041,9 @@ function homeDetailPaintFromSeries(row, seriesAsc, epoch) {
   /* My Car: the price as money, in its own sub-section so it never reads as
      more fuel prices. Hidden entirely without a saved profile. */
   homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row);
+  /* Bulk diesel reference (Malaysia only) — a business-facing benchmark, so it
+     sits below the consumer blocks and does not follow the selected grade. */
+  homeDetailRenderBulkDiesel(rSel, row, seriesAsc);
   void homeEnsureChartJs().then(function () {
     if (epoch != null && epoch !== _homeDetailRenderEpoch) return;
     const sliceRows = sliceRowsEarly;

@@ -4918,6 +4918,127 @@
     .app-home-detail-mycar[hidden]{
       display: none;
     }
+    /* Bulk diesel (Malaysia): a business benchmark, so it carries the same
+       section heading weight as My Car and shows its own arithmetic. */
+    .app-home-detail-bulk-heading{
+      margin: 22px 0 0;
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .app-home-detail-bulk-heading[hidden]{
+      display: none;
+    }
+    .app-home-detail-bulk{
+      margin-top: 10px;
+      box-sizing: border-box;
+      min-width: 0;
+    }
+    .app-home-detail-bulk[hidden]{
+      display: none;
+    }
+    .app-home-detail-bulk-lede{
+      margin: 0;
+      max-width: 38ch;
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    /* The answer, before the working. Boxed because it is the one number a
+       reader is meant to leave with. */
+    .app-home-detail-bulk-band{
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+      border-radius: 12px;
+      background: transparent;
+    }
+    .app-home-detail-bulk-band-value{
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .app-home-detail-bulk-band-note{
+      margin-top: 4px;
+      font-family: var(--font);
+      font-size: 0.75rem;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .app-home-detail-bulk-rows{
+      display: flex;
+      flex-direction: column;
+      margin-top: 14px;
+      min-width: 0;
+    }
+    .app-home-detail-bulk-row{
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 9px 0;
+      border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+      min-width: 0;
+    }
+    .app-home-detail-bulk-row:first-child{
+      border-top: 0;
+      padding-top: 2px;
+    }
+    .app-home-detail-bulk-row-label{
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      color: var(--muted);
+      min-width: 0;
+    }
+    .app-home-detail-bulk-row-value{
+      flex: 0 0 auto;
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+    /* Anchor and floor are the two figures a reader quotes back; the deductions
+       between them are supporting detail. */
+    .app-home-detail-bulk-row.is-strong .app-home-detail-bulk-row-label,
+    .app-home-detail-bulk-row.is-strong .app-home-detail-bulk-row-value{
+      color: var(--text);
+    }
+    .app-home-detail-bulk-move{
+      margin: 14px 0 0;
+      max-width: 38ch;
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .app-home-detail-bulk-move[hidden]{
+      display: none;
+    }
+    /* Driver-side semantics (DESIGN.md): a fall is good news, a rise is not. */
+    .app-home-detail-bulk-move.is-down{
+      color: var(--pct-down);
+    }
+    .app-home-detail-bulk-move.is-up{
+      color: var(--pct-up);
+    }
+    .app-home-detail-bulk-foot{
+      margin: 10px 0 0;
+      max-width: 38ch;
+      font-family: var(--font);
+      font-size: 0.72rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
     /* Provenance line under the Overview card content — quiet, centered. */
     .app-home-detail-source{
       margin: 14px 0 0;
