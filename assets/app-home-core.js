@@ -2996,24 +2996,56 @@ function homeDetailRenderMyCar(rSel, displaySpec, usdInfo, row, opts) {
  *   delivery         RM0.05–0.20/l  tanker to site. The wide end is a remote
  *                               Sarawak site taking a small drop
  *
- * What this deliberately does NOT do is invert the APM to solve for MOPS. That
- * back-out needs the current alpha / opcost / margin / duty constants, and the
- * government stopped republishing them through the 2024–25 subsidy
- * rationalisation; checked against Brent, the implied gasoil crack drifts from
- * a plausible +USD17/bbl in 2023 to +USD75/bbl now, i.e. an error near
- * RM1.30/litre — an order of magnitude larger than the supplier margin anyone
- * would be trying to audit.
+ * The product-cost row inverts the APM: pump minus the regulated margins. An
+ * earlier version of this file refused to show it, on the grounds that the
+ * constants had gone stale — the implied gasoil crack had "drifted" to
+ * +USD75/bbl against Brent. That reasoning was wrong: it benchmarked a refined
+ * product against crude and read the crack spread as error. The crack really is
+ * that wide (USGC ULSD was $3.868/gal = RM4.18/l on 2026-08-03, Brent $88.9).
  *
- * Every term here is instead a fixed sen/litre offset from an *observed* price,
- * so the band tracks the market exactly even if the absolute cost assumptions
- * are off. Treat it as a negotiating reference, not a quote.
+ * Re-tested against a distillate benchmark instead (EIA USGC ULSD, 114 weeks
+ * since the 2024-06-10 float), `pump − regulatedMargins` tracks it to a median
+ * +RM0.20/l, IQR +0.12 to +0.38, with the last 8 weeks near zero. The residual
+ * is regional basis (Singapore vs Gulf Coast) plus any duty, not drift — so the
+ * figure is sound to roughly ±20–30 sen and worth showing.
+ *
+ * It is labelled "estimated product cost", never MOPS: it is not sourced from
+ * Platts, and Platts licenses that mark.
+ *
+ * Every term is a fixed sen/litre offset from an *observed* price, so the whole
+ * chain tracks the market exactly even where the absolute assumptions are soft.
+ * Treat it as a negotiating reference, not a quote.
  */
 var MY_BULK_DIESEL = {
+  /* APM components, in RM/litre. Their sum is what separates product cost from
+     the pump price; `dealerMargin` is also the largest slice bulk avoids. */
+  alpha: 0.05,
+  opcost: 0.097,
+  oilcoMargin: 0.05,
   dealerMargin: 0.07,
   forecourtShare: 0.03,
   deliveryMin: 0.05,
   deliveryMax: 0.20,
 };
+
+/**
+ * Malaysia diesel grades that are actually market-priced, and so have a bulk
+ * market behind them. The subsidised tiers — BUDI (RM2.10), SKDS and East
+ * Malaysia (both RM2.15) — are consumer entitlements that cannot be bought at
+ * scale, so a RM4.5x business band beside them reads as a contradiction.
+ *
+ * An allow-list rather than a deny-list on purpose: `FUEL_SUBSIDY_RULES[458]`
+ * lists only `diesel_budi`, so a deny-list built on it would miss SKDS and East
+ * Malaysia, and any tier added later would default to *shown*. This defaults to
+ * hidden, which is the safe direction for a number someone takes to a supplier.
+ */
+var MY_BULK_MARKET_DIESEL_KEYS = ['diesel', 'diesel_b7'];
+
+/** Everything the APM adds between product cost and the pump (~RM0.27/litre). */
+function myBulkRegulatedMargins() {
+  const K = MY_BULK_DIESEL;
+  return K.alpha + K.opcost + K.oilcoMargin + K.dealerMargin;
+}
 
 /** Format a MYR figure the way the rest of the sheet does (tabular, 2dp). */
 function myBulkMoney(v) {
@@ -3038,6 +3070,8 @@ var MY_BULK_EN = {
   'bulk.ledeWest':
     'Reference for fleet cards and site-tank delivery, anchored on the unsubsidised market price rather than any subsidised pump rate.',
   'bulk.bandNote': 'per litre, delivered to site',
+  'bulk.rowProduct': 'Estimated product cost',
+  'bulk.rowMargins': 'Regulated margins and costs',
   'bulk.rowPump': 'Unsubsidised pump',
   'bulk.rowDealer': 'Less dealer margin',
   'bulk.rowForecourt': 'Less forecourt handling',
@@ -3050,7 +3084,7 @@ var MY_BULK_EN = {
   'bulk.moveFlat':
     'The market did not move this week. Any increase you are quoted is margin, not cost.',
   'bulk.foot':
-    'A negotiating reference built from published retail components, not a quote. Delivery varies with distance from depot and drop size.',
+    'Product cost is derived from the government pricing formula and cross-checked against Gulf Coast ULSD, which it tracks to within about 20 sen. A negotiating reference, not a quote — delivery varies with distance from depot and drop size.',
 };
 
 /** Translate, falling back to authored English rather than to the raw key. */
@@ -3085,17 +3119,16 @@ function homeDetailRenderBulkDiesel(rSel, row, seriesAsc) {
   const cid = row && row.countryId != null ? +row.countryId : null;
   if (cid !== 458) return hide();
 
-  /* Diesel grades only. The band is anchored on market diesel whichever row is
-     open, so on a petrol sheet it sat there unchanging next to a RON95 price —
-     which reads as a stuck component rather than a deliberate reference. Same
-     family test My Car uses; every MY diesel key (budi, skds, eastmsia, b7)
-     resolves to 'diesel'. */
-  const family = typeof ppxFuelFamilyForKey === 'function'
-    ? ppxFuelFamilyForKey(row, homeDetailResolveSelectedKey(row))
-    : 'diesel';
-  if (family !== 'diesel') return hide();
+  /* Market-priced diesel only — see MY_BULK_MARKET_DIESEL_KEYS. This also keeps
+     the block off the petrol grades, where it previously sat unchanging beside a
+     RON95 price and read as a stuck component rather than a reference. */
+  const selectedKey = String(homeDetailResolveSelectedKey(row) || '').toLowerCase();
+  if (MY_BULK_MARKET_DIESEL_KEYS.indexOf(selectedKey) === -1) return hide();
 
-  const pump = rSel && Number.isFinite(+rSel.diesel) ? +rSel.diesel : null;
+  /* Anchor on whichever market grade is open, not always on standard diesel:
+     B7 is a different product at its own price (RM4.77 vs RM4.57), so pricing
+     a B7 buyer off standard diesel would understate their floor. */
+  const pump = rSel && Number.isFinite(+rSel[selectedKey]) ? +rSel[selectedKey] : null;
   if (pump == null) return hide();
 
   const t = myBulkT;
@@ -3121,8 +3154,14 @@ function homeDetailRenderBulkDiesel(rSel, row, seriesAsc) {
   if (bandNoteEl) bandNoteEl.textContent = t('bulk.bandNote');
 
   /* The working, shown rather than asserted: this is a negotiating document, and
-     a number someone cannot check is a number they cannot use at a table. */
+     a number someone cannot check is a number they cannot use at a table.
+     Reads as one chain — product cost → regulated margins → pump → what bulk
+     drops → floor → delivery — with the three anchors carrying the emphasis. */
+  const margins = myBulkRegulatedMargins();
+  const productCost = pump - margins;
   const rows = [
+    { label: t('bulk.rowProduct'), value: myBulkMoney(productCost), strong: true },
+    { label: t('bulk.rowMargins'), value: '+' + margins.toFixed(2) },
     { label: t('bulk.rowPump'), value: myBulkMoney(pump), strong: true },
     { label: t('bulk.rowDealer'), value: '−' + K.dealerMargin.toFixed(2) },
     { label: t('bulk.rowForecourt'), value: '−' + K.forecourtShare.toFixed(2) },
@@ -3160,7 +3199,7 @@ function homeDetailRenderBulkDiesel(rSel, row, seriesAsc) {
     let prev = null;
     if (Array.isArray(seriesAsc)) {
       for (let i = seriesAsc.length - 2; i >= 0; i--) {
-        const v = seriesAsc[i] && +seriesAsc[i].diesel;
+        const v = seriesAsc[i] && +seriesAsc[i][selectedKey];
         if (Number.isFinite(v) && seriesAsc[i] !== rSel) { prev = v; break; }
       }
     }

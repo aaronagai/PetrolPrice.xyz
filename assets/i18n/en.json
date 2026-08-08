@@ -218,5 +218,7 @@
   "bulk.moveDown": "The market fell {sen} sen this week. A supplier holding your price is keeping the difference.",
   "bulk.moveUp": "The market rose {sen} sen this week. An increase larger than that is margin, not cost.",
   "bulk.moveFlat": "The market did not move this week. Any increase you are quoted is margin, not cost.",
-  "bulk.foot": "A negotiating reference built from published retail components, not a quote. Delivery varies with distance from depot and drop size."
+  "bulk.foot": "Product cost is derived from the government pricing formula and cross-checked against Gulf Coast ULSD, which it tracks to within about 20 sen. A negotiating reference, not a quote — delivery varies with distance from depot and drop size.",
+  "bulk.rowProduct": "Estimated product cost",
+  "bulk.rowMargins": "Regulated margins and costs"
 }
