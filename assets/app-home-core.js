@@ -3085,6 +3085,16 @@ function homeDetailRenderBulkDiesel(rSel, row, seriesAsc) {
   const cid = row && row.countryId != null ? +row.countryId : null;
   if (cid !== 458) return hide();
 
+  /* Diesel grades only. The band is anchored on market diesel whichever row is
+     open, so on a petrol sheet it sat there unchanging next to a RON95 price —
+     which reads as a stuck component rather than a deliberate reference. Same
+     family test My Car uses; every MY diesel key (budi, skds, eastmsia, b7)
+     resolves to 'diesel'. */
+  const family = typeof ppxFuelFamilyForKey === 'function'
+    ? ppxFuelFamilyForKey(row, homeDetailResolveSelectedKey(row))
+    : 'diesel';
+  if (family !== 'diesel') return hide();
+
   const pump = rSel && Number.isFinite(+rSel.diesel) ? +rSel.diesel : null;
   if (pump == null) return hide();
 
