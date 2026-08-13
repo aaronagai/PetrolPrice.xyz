@@ -921,8 +921,11 @@ export function renderIndex(markets) {
         iso2: (m.iso2 || '').toLowerCase(),
         name: m.name,
         slug: m.slug,
+        /* Geographic region — used by the market-filter sheet, not shown on the row. */
         region: m.region ? m.region.name : '',
         regionSlug: m.region ? m.region.slug : '',
+        /* Utility / tariff on the muted subline (replaces "Southeast Asia" etc.). */
+        provider: m.provider || 'Household tariff',
         perKwh: c ? c.perKwh : null,
         per100km: c ? c.per100km : null,
         currency: c ? c.currency : null,
@@ -997,6 +1000,8 @@ export function renderIndex(markets) {
 
       return `<tr class="app-home-row ev-trow" data-slug="${esc(r.slug)}" data-region="${esc(
         r.regionSlug,
+      )}" data-region-name="${esc(r.region)}" data-provider="${esc(
+        r.provider,
       )}" data-name="${esc(r.name.toLowerCase())}" data-kwh="${r.perKwhUsd ?? ''}" data-per100="${
         r.per100kmUsd ?? ''
       }">
@@ -1006,7 +1011,7 @@ export function renderIndex(markets) {
       <div class="app-home-region-cell">${flag}<div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">${esc(
         r.name,
       )}</span><span class="app-home-region-place-row"><span class="app-home-region-place">${esc(
-        r.region || 'Household tariff',
+        r.provider,
       )}</span></span></div></div></div>
     </a>
   </td>
@@ -1189,7 +1194,8 @@ const INDEX_SCRIPT = `<script>
     return {
       slug: r.getAttribute('data-slug'),
       name: (r.querySelector('.app-home-region-country') || {}).textContent || '',
-      region: (r.querySelector('.app-home-region-place') || {}).textContent || '',
+      provider: r.getAttribute('data-provider') || (r.querySelector('.app-home-region-place') || {}).textContent || '',
+      region: r.getAttribute('data-region-name') || '',
       regionSlug: r.getAttribute('data-region') || '',
       iso: iso,
       href: (r.querySelector('.ev-trow-link') || {}).getAttribute
@@ -1278,7 +1284,9 @@ const INDEX_SCRIPT = `<script>
       return !q || g.name.toLowerCase().indexOf(q) !== -1;
     });
     var hits = markets.filter(function(m){
-      return !q || m.name.toLowerCase().indexOf(q) !== -1 || m.region.toLowerCase().indexOf(q) !== -1;
+      return !q || m.name.toLowerCase().indexOf(q) !== -1
+        || (m.provider || '').toLowerCase().indexOf(q) !== -1
+        || (m.region || '').toLowerCase().indexOf(q) !== -1;
     });
     var html = '';
     // "All markets" is the reset, so it only belongs in an unfiltered list.
@@ -1389,7 +1397,9 @@ const INDEX_SCRIPT = `<script>
     if (!sList) return;
     q = (q || '').trim().toLowerCase();
     var hits = markets.filter(function(m){
-      return !q || m.name.toLowerCase().indexOf(q) !== -1 || m.region.toLowerCase().indexOf(q) !== -1;
+      return !q || m.name.toLowerCase().indexOf(q) !== -1
+        || (m.provider || '').toLowerCase().indexOf(q) !== -1
+        || (m.region || '').toLowerCase().indexOf(q) !== -1;
     });
     sList.innerHTML = hits.map(function(m){
       return '<a class="app-home-search-suggest-item" role="listitem" href="' + m.href + '">' +
@@ -1398,7 +1408,7 @@ const INDEX_SCRIPT = `<script>
           '<div class="app-home-search-suggest-text">' +
             '<div class="app-home-region-label">' +
               '<span class="app-home-region-country">' + m.name + '</span>' +
-              '<span class="app-home-region-place-row"><span class="app-home-region-place">' + m.region + '</span></span>' +
+              '<span class="app-home-region-place-row"><span class="app-home-region-place">' + m.provider + '</span></span>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -1455,7 +1465,7 @@ const INDEX_SCRIPT = `<script>
             '<div class="app-home-search-suggest-text app-home-near-table-text">' +
               '<div class="app-home-region-label">' +
                 '<span class="app-home-region-country">' + m.name + '</span>' +
-                '<span class="app-home-region-place-row"><span class="app-home-region-place">' + m.region + '</span></span>' +
+                '<span class="app-home-region-place-row"><span class="app-home-region-place">' + m.provider + '</span></span>' +
               '</div>' +
             '</div>' +
           '</div>' +

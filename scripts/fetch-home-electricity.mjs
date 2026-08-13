@@ -79,9 +79,12 @@ async function main() {
         skipped.push(`${r.iso2} — ${rates[r.iso2].manual ? 'curated entry' : 'an earlier source'} takes precedence`);
         continue;
       }
+      const prev = existing.rates[r.iso2] || {};
       rates[r.iso2] = {
         amount: r.amount,
         currency,
+        /* Keep a hand-set provider label across automated refreshes. */
+        ...(prev.provider ? { provider: prev.provider } : {}),
         basis: r.basis,
         period: r.period,
         authority: r.authority,

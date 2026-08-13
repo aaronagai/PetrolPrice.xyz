@@ -12,6 +12,7 @@
       "manual": true,
       "amount": 0.268,
       "currency": "AED",
+      "provider": "ADDC",
       "basis": "Abu Dhabi residential rate for expatriate residents (ADDC), excluding the fixed meter charge",
       "period": "2026",
       "authority": "Abu Dhabi Distribution Company (ADDC) / Abu Dhabi Department of Energy",
@@ -24,6 +25,7 @@
     "AL": {
       "amount": 11.4,
       "currency": "ALL",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -38,6 +40,7 @@
       "manual": true,
       "amount": 115.29,
       "currency": "ARS",
+      "provider": "EDENOR / EDESUR",
       "basis": "Full unsubsidised residential tariff, EDENOR/EDESUR variable charge, before taxes",
       "period": "2026-07",
       "authority": "ENRE — Ente Nacional Regulador de la Electricidad",
@@ -50,6 +53,7 @@
     "AT": {
       "amount": 0.3272,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -63,6 +67,7 @@
     "BA": {
       "amount": 0.189,
       "currency": "BAM",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -77,6 +82,7 @@
       "manual": true,
       "amount": 9.1,
       "currency": "BDT",
+      "provider": "BERC tariff",
       "basis": "Domestic slab 201–300 units/month",
       "period": "2026-06",
       "authority": "Bangladesh Energy Regulatory Commission (BERC) — retail tariff order",
@@ -89,6 +95,7 @@
     "BE": {
       "amount": 0.3499,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -102,6 +109,7 @@
     "BG": {
       "amount": 0.265,
       "currency": "BGN",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -116,6 +124,7 @@
       "manual": true,
       "amount": 0.849,
       "currency": "BRL",
+      "provider": "ANEEL average",
       "basis": "National average residential tariff (R$ 849/MWh)",
       "period": "2026",
       "authority": "ANEEL — Agência Nacional de Energia Elétrica, tariff bulletin",
@@ -129,6 +138,7 @@
       "manual": true,
       "amount": 0.277,
       "currency": "CHF",
+      "provider": "Household average",
       "basis": "Median basic-supply tariff, household profile H4 (4 500 kWh/year), all grid fees, levies and VAT included",
       "period": "2026",
       "authority": "ElCom — Federal Electricity Commission",
@@ -142,6 +152,7 @@
       "manual": true,
       "amount": 160,
       "currency": "CLP",
+      "provider": "CNE regulated",
       "basis": "Residential tariff, Región Metropolitana",
       "period": "2026",
       "authority": "Comisión Nacional de Energía (CNE) — regulated maximum tariff",
@@ -154,6 +165,7 @@
     "CY": {
       "amount": 0.2774,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -167,6 +179,7 @@
     "CZ": {
       "amount": 7.845,
       "currency": "CZK",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -180,6 +193,7 @@
     "DE": {
       "amount": 0.3869,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -193,6 +207,7 @@
     "DK": {
       "amount": 2.4728,
       "currency": "DKK",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -206,6 +221,7 @@
     "EE": {
       "amount": 0.2303,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -220,6 +236,7 @@
       "manual": true,
       "amount": 1.55,
       "currency": "EGP",
+      "provider": "EgyptERA tariff",
       "basis": "Fourth household block (201–350 kWh/month)",
       "period": "2026-04",
       "authority": "Egyptian Electric Utility and Consumer Protection Regulatory Agency (EgyptERA)",
@@ -232,6 +249,7 @@
     "ES": {
       "amount": 0.2669,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -245,6 +263,7 @@
     "FI": {
       "amount": 0.2254,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -258,6 +277,7 @@
     "FR": {
       "amount": 0.2561,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -272,6 +292,7 @@
       "manual": true,
       "amount": 0.2611,
       "currency": "GBP",
+      "provider": "Household average",
       "basis": "Ofgem default tariff cap, direct debit, England/Scotland/Wales average",
       "period": "2026-07-01/2026-09-30",
       "authority": "Ofgem",
@@ -283,6 +304,7 @@
     "GE": {
       "amount": 0.2307,
       "currency": "GEL",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -296,6 +318,7 @@
     "GR": {
       "amount": 0.2378,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -310,6 +333,7 @@
       "manual": true,
       "amount": 1.406,
       "currency": "HKD",
+      "provider": "CLP Power",
       "basis": "CLP Power average net tariff — basic tariff 101.2 plus fuel cost adjustment 39.4 HK cents/kWh",
       "period": "2026",
       "authority": "CLP Power Hong Kong — 2026 tariff review with the Environment and Ecology Bureau",
@@ -322,6 +346,7 @@
     "HR": {
       "amount": 0.1658,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -335,6 +360,7 @@
     "HU": {
       "amount": 42.3146,
       "currency": "HUF",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -349,6 +375,7 @@
       "manual": true,
       "amount": 1444.7,
       "currency": "IDR",
+      "provider": "PLN",
       "basis": "Household R-1/TR 1 300 VA, non-subsidised, quarterly adjusted tariff (excludes 11% VAT)",
       "period": "2026-07-01/2026-09-30",
       "authority": "PLN — tariff adjustment set quarterly by the Ministry of Energy and Mineral Resources (ESDM)",
@@ -361,6 +388,7 @@
     "IE": {
       "amount": 0.4042,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -375,6 +403,7 @@
       "manual": true,
       "amount": 0.6432,
       "currency": "ILS",
+      "provider": "IEC tariff",
       "basis": "Residential tariff, including 18% VAT",
       "period": "2026",
       "authority": "Israel Electricity Authority (Public Utility Authority — Electricity)",
@@ -387,6 +416,7 @@
     "IS": {
       "amount": 29.31,
       "currency": "ISK",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S1",
       "authority": "Eurostat",
@@ -400,6 +430,7 @@
     "IT": {
       "amount": 0.2966,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -414,6 +445,7 @@
       "manual": true,
       "amount": 36.4,
       "currency": "JPY",
+      "provider": "TEPCO",
       "basis": "TEPCO Juryo Dento B, second progressive step (120–300 kWh/month), tax included",
       "period": "2026-05",
       "authority": "TEPCO Energy Partner — regulated tariff",
@@ -426,6 +458,7 @@
     "LI": {
       "amount": 0.2856,
       "currency": "CHF",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -439,6 +472,7 @@
     "LT": {
       "amount": 0.1955,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -452,6 +486,7 @@
     "LU": {
       "amount": 0.2665,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -465,6 +500,7 @@
     "LV": {
       "amount": 0.2452,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -478,6 +514,7 @@
     "MD": {
       "amount": 3.8725,
       "currency": "MDL",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -491,6 +528,7 @@
     "ME": {
       "amount": 0.0998,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -504,6 +542,7 @@
     "MK": {
       "amount": 7.148,
       "currency": "MKD",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -517,6 +556,7 @@
     "MT": {
       "amount": 0.1282,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -531,6 +571,7 @@
       "manual": true,
       "amount": 4.004,
       "currency": "MXN",
+      "provider": "CFE",
       "basis": "Tarifa 1 excess block (above 140 kWh/month) — the rate an additional kWh is actually billed at",
       "period": "2026-06",
       "authority": "Comisión Federal de Electricidad (CFE) — domestic tariff schedule",
@@ -544,6 +585,7 @@
       "manual": true,
       "amount": 0.4443,
       "currency": "MYR",
+      "provider": "Tenaga Nasional",
       "basis": "Marginal all-in rate, general domestic tariff, usage up to 1 500 kWh/month (27.03 energy + 4.55 capacity + 12.85 network)",
       "tiered": false,
       "period": "2025-07-01/",
@@ -563,6 +605,7 @@
     "NL": {
       "amount": 0.2558,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -576,6 +619,7 @@
     "NO": {
       "amount": 2.2618,
       "currency": "NOK",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -590,6 +634,7 @@
       "manual": true,
       "amount": 14.8261,
       "currency": "PHP",
+      "provider": "Meralco",
       "basis": "Meralco overall residential rate, typical household at 200 kWh/month, all charges and taxes included",
       "period": "2026-07",
       "authority": "Meralco — monthly rate advisory, ERC-regulated",
@@ -603,6 +648,7 @@
       "manual": true,
       "amount": 33.1,
       "currency": "PKR",
+      "provider": "NEPRA tariff",
       "basis": "Domestic slab 201–300 units/month, unprotected consumer, NEPRA-notified base tariff",
       "period": "2025-07-01/2026-06-30",
       "authority": "National Electric Power Regulatory Authority (NEPRA) — uniform consumer-end tariff",
@@ -615,6 +661,7 @@
     "PL": {
       "amount": 1.1505,
       "currency": "PLN",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -628,6 +675,7 @@
     "PT": {
       "amount": 0.2434,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -642,6 +690,7 @@
       "manual": true,
       "amount": 0.32,
       "currency": "QAR",
+      "provider": "Kahramaa",
       "basis": "Flat residential tariff for non-Qatari residents",
       "period": "2026",
       "authority": "Kahramaa (Qatar General Electricity & Water Corporation)",
@@ -654,6 +703,7 @@
     "RO": {
       "amount": 1.4696,
       "currency": "RON",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -667,6 +717,7 @@
     "RS": {
       "amount": 13.9473,
       "currency": "RSD",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -681,6 +732,7 @@
       "manual": true,
       "amount": 0.207,
       "currency": "SAR",
+      "provider": "SEC",
       "basis": "Residential tariff, first 6 000 kWh per month, plus 15% VAT",
       "period": "2026",
       "authority": "Saudi Electricity Regulatory Authority (SERA) — SEC tariff schedule",
@@ -693,6 +745,7 @@
     "SE": {
       "amount": 2.992,
       "currency": "SEK",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -707,6 +760,7 @@
       "manual": true,
       "amount": 0.3478,
       "currency": "SGD",
+      "provider": "SP Group",
       "basis": "Regulated tariff for households, low tension, including 9% GST",
       "period": "2026-07-01/2026-09-30",
       "authority": "Energy Market Authority — regulated tariff, published quarterly by SP Group",
@@ -719,6 +773,7 @@
     "SI": {
       "amount": 0.2121,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -732,6 +787,7 @@
     "SK": {
       "amount": 0.1853,
       "currency": "EUR",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -746,6 +802,7 @@
       "manual": true,
       "amount": 4.2266,
       "currency": "THB",
+      "provider": "MEA / PEA",
       "basis": "Average residential rate including Ft fuel adjustment of 0.1623 THB/unit and 7% VAT",
       "period": "2026-05/2026-08",
       "authority": "Energy Regulatory Commission (ERC) — MEA and PEA retail tariff",
@@ -758,6 +815,7 @@
     "TR": {
       "amount": 3.0792,
       "currency": "TRY",
+      "provider": "Household average",
       "basis": "Household, band DC (2 500–4 999 kWh/year), all taxes and levies included",
       "period": "2025-S2",
       "authority": "Eurostat",
@@ -772,6 +830,7 @@
       "manual": true,
       "amount": 2.77,
       "currency": "TWD",
+      "provider": "Taipower",
       "basis": "Average residential rate across all progressive steps",
       "period": "2026",
       "authority": "Taiwan Power Company (Taipower) — rates set by the Electricity Price Review Committee",
@@ -785,6 +844,7 @@
       "manual": true,
       "amount": 4.32,
       "currency": "UAH",
+      "provider": "Household tariff",
       "basis": "Regulated household tariff, VAT included",
       "period": "2026-01-01/2026-10-31",
       "authority": "Cabinet of Ministers of Ukraine / NEURC — fixed household tariff",
@@ -798,6 +858,7 @@
       "manual": true,
       "amount": 0.1844,
       "currency": "USD",
+      "provider": "EIA average",
       "basis": "Residential sector average revenue per kWh, all charges included (Form EIA-861M)",
       "period": "2026-05",
       "authority": "U.S. Energy Information Administration — Electric Power Monthly, Table 5.6.A",
@@ -811,6 +872,7 @@
       "manual": true,
       "amount": 900,
       "currency": "UZS",
+      "provider": "National tariff",
       "basis": "Household step 201–500 kWh/month",
       "period": "2026-06-01/",
       "authority": "Ministry of Energy of Uzbekistan — regulated household tariff",
@@ -824,6 +886,7 @@
       "manual": true,
       "amount": 3237.84,
       "currency": "VND",
+      "provider": "EVN",
       "basis": "Tier 4 of the six-step household tariff (201–300 kWh/month), including 8% VAT",
       "period": "2026",
       "authority": "Ministry of Industry and Trade — Decision 1279/QD-BCT, retail tariff schedule applied by EVN",

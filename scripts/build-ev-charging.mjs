@@ -91,12 +91,16 @@ async function main() {
       missingMajor,
     });
 
+    const home = homeRates.rates[iso2] || null;
     out[iso2] = {
       ...result,
       name: market ? market.name : iso2,
       slug: market ? market.slug : iso2.toLowerCase(),
       fuelAsOf: market ? market.latest.date : null,
       region: market && market.region ? market.region : null,
+      /* Utility / tariff label for the index row — replaces the geographic
+         region subtitle (e.g. "Southeast Asia") with who supplies the kWh. */
+      provider: home && home.provider ? home.provider : null,
       /* Multiply local → USD. The index ranks these markets against each other,
          and a column interleaving €0.10 with CZK 7.85 is not a ranking.
          buildMarkets() has already oriented this; see orientFxRate. */

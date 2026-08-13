@@ -504,6 +504,7 @@ for (const [iso2, r] of Object.entries(homeRates.rates)) {
      utilities, and an entry nobody can trace back to its publisher is a number
      we made up. Provenance is the price of admission. */
   assert.ok(r.authority, `${iso2}: home rate needs an issuing authority`);
+  assert.ok(r.provider && String(r.provider).trim(), `${iso2}: home rate needs a short provider label`);
   assert.ok(r.url && r.url.startsWith('http'), `${iso2}: home rate needs a source URL`);
   assert.ok(r.basis, `${iso2}: home rate needs a stated basis — band, taxes, tiers`);
   assert.ok(r.period, `${iso2}: home rate needs the period it was published for`);
