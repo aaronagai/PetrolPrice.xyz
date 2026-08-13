@@ -1452,10 +1452,9 @@ const INDEX_SCRIPT = `<script>
      permission prompt on load to reorder a table nobody asked to reorder is a
      bad trade, and the dashboard doesn't make it either.
 
-     Your own market leads and the rest of its region follows cheapest-first,
-     because a rate on its own is a number without a verdict. */
-  var NEAR_MAX = 6;
-
+     One country only for now. Neighbour markets used to pad this section; when
+     the backend carries multiple region/provider rates inside a country, those
+     rows belong here instead. */
   function nearRow(m){
     return '<tr class="app-home-row ev-trow">' +
       '<td class="app-home-td app-home-td--name">' +
@@ -1487,13 +1486,8 @@ const INDEX_SCRIPT = `<script>
     }
     // No household rate for where they are: nothing here is "near you".
     if (!mine) return;
-    var others = markets
-      .filter(function(m){ return m !== mine && m.regionSlug && m.regionSlug === mine.regionSlug; })
-      .sort(function(a, b){ return a.per100 - b.per100; })
-      .slice(0, NEAR_MAX - 1);
-    var list = [mine].concat(others);
-    body.innerHTML = list.map(nearRow).join('');
-    title.textContent = others.length ? mine.name + ' and nearby' : mine.name;
+    body.innerHTML = nearRow(mine);
+    title.textContent = mine.name;
     section.hidden = false;
     section.removeAttribute('aria-hidden');
   }
