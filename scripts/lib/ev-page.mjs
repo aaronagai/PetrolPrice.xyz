@@ -496,7 +496,7 @@ function comparisonCard(m) {
   for (const r of m.charging) {
     rows.push(
       row({
-        label: r.kind === 'home' ? 'Home charging' : r.label,
+        label: r.kind === 'home' ? 'Household electricity' : r.label,
         value: money(r.per100km, r.currency),
         valueSub: `${rate(r.perKwh, r.currency)}/kWh`,
         /* The billed figure is the headline, but a reader whose car reports
@@ -544,7 +544,7 @@ function comparisonCard(m) {
      read, not the cheapest that exists, and the label has to carry that — an
      unverified operator could sit below it. */
   const publicLabel = m.mode === 'survey' ? 'The cheapest public rate we have verified' : 'Public fast charging';
-  const verdicts = [line('Charging at home', m.verdicts.home), line(publicLabel, m.verdicts.public)].filter(Boolean);
+  const verdicts = [line('Household electricity', m.verdicts.home), line(publicLabel, m.verdicts.public)].filter(Boolean);
   if (m.verdicts.public == null && m.cheapestFuel) {
     verdicts.push(
       'We have no verified public charging rate in this market yet, so there is no public-vs-fuel comparison to draw.',
@@ -895,7 +895,7 @@ function coverageNote(m) {
   }
 
   return `<div class="ev-note ev-span">
-  <div class="ev-note-title">Home charging only, for now</div>
+  <div class="ev-note-title">Household electricity only, for now</div>
   This page compares charging at home against fuel. We do not yet carry verified public
   charging rates for this market — operators here publish tariffs in their apps rather than on
   the web, so each one has to be entered by hand.
@@ -959,37 +959,48 @@ function caveatsCard(notes) {
 -------------------------------------------------------------------------- */
 
 export function renderMarketPage(m, { homeRate, notes }) {
-  const title = `EV charging cost in ${m.name} — per kWh and per 100 km`;
+  const title = `Electricity price in ${m.name} — per kWh for households`;
   const description =
-    `What it costs to charge an electric car in ${m.name}: home rate, every public network we have verified, ` +
-    `and how each compares with petrol and diesel per 100 km.`;
+    `What a kilowatt-hour of household electricity costs in ${m.name}, all taxes included, with its price ` +
+    `history — plus what that means for charging an electric car against petrol and diesel.`;
   const canonical = `${ORIGIN}/electricity/${m.slug}`;
 
+  /* The household rate is the page's headline now, not the cheapest way to
+     charge. They are usually the same row, but not always — a market with an
+     unusually cheap public network would otherwise headline a commercial
+     tariff as though it were the country's electricity price. */
+  const household = m.charging.find((r) => r.kind === 'home') || null;
   const cheapest = m.cheapestCharge;
   const hero = `<div class="ev-hero">
-  <div class="ev-hero-kicker">EV charging · ${esc(m.name)}</div>
-  <h1 class="ev-hero-title">What it costs to charge in ${esc(m.name)}</h1>
+  <div class="ev-hero-kicker">Electricity · ${esc(m.name)}</div>
+  <h1 class="ev-hero-title">What electricity costs in ${esc(m.name)}</h1>
   ${
-    cheapest
-      ? `<div class="ev-hero-figure">${esc(money(cheapest.per100km, cheapest.currency))} <span style="font-size:14px;font-weight:400;color:var(--muted)">per 100 km</span></div>
-  <div class="ev-hero-sub">${esc(cheapest.kind === 'home' ? 'Charging at home' : cheapest.label)} · ${esc(rate(cheapest.perKwh, cheapest.currency))}/kWh</div>
+    household
+      ? `<div class="ev-hero-figure">${esc(rate(household.perKwh, household.currency))} <span style="font-size:14px;font-weight:400;color:var(--muted)">per kWh</span></div>
+  <div class="ev-hero-sub">Household electricity, all taxes and levies included</div>
   ${
-    m.ev && m.ev.annual && m.ev.annual.savingHome != null
-      ? `<div class="ev-hero-sub">${
-          m.ev.annual.savingHome > 0
-            ? `About ${esc(money(m.ev.annual.savingHome, m.ev.annual.currency, 0))} a year less than running on fuel`
-            : `About ${esc(money(Math.abs(m.ev.annual.savingHome), m.ev.annual.currency, 0))} a year <em>more</em> than running on fuel`
-        }, at ${esc((m.ev.annual.km || 0).toLocaleString('en-GB'))} km</div>`
+    household.per100km != null
+      ? `<div class="ev-hero-sub">${esc(money(household.per100km, household.currency))} per 100 km in an electric car${
+          m.ev && m.ev.annual && m.ev.annual.savingHome != null
+            ? m.ev.annual.savingHome > 0
+              ? `, about ${esc(money(m.ev.annual.savingHome, m.ev.annual.currency, 0))} a year less than running on fuel`
+              : `, about ${esc(money(Math.abs(m.ev.annual.savingHome), m.ev.annual.currency, 0))} a year <em>more</em> than running on fuel`
+            : ''
+        }</div>`
       : ''
   }`
-      : '<div class="ev-hero-sub">No verified charging rate for this market yet.</div>'
+      : cheapest
+        ? `<div class="ev-hero-figure">${esc(rate(cheapest.perKwh, cheapest.currency))} <span style="font-size:14px;font-weight:400;color:var(--muted)">per kWh</span></div>
+  <div class="ev-hero-sub">${esc(cheapest.label)} — no household rate for this market yet</div>`
+        : '<div class="ev-hero-sub">No verified electricity rate for this market yet.</div>'
   }
 </div>
-<p class="ev-lede">Public fast charging and home charging are different products, and we never average them —
-public rates commonly run two to four times the home rate. Both are shown separately below.</p>`;
+<p class="ev-lede">This is the price a household pays per kilowatt-hour, taxes included. Public fast charging is a
+different product priced commercially — commonly two to four times the household rate — so it is listed
+separately below and never averaged in.</p>`;
 
   return `${head({ title, description, canonical, noindex: !m.indexable })}
-${header(`EV charging in ${m.name}`)}
+${header(`Electricity in ${m.name}`)}
 <main class="ev-wrap">
 ${hero}
 <div class="ev-grid">
@@ -1261,10 +1272,11 @@ ${header('Electricity')}
 <main class="ev-wrap">
 <div class="ev-hero">
   <div class="ev-hero-kicker">Electricity</div>
-  <h1 class="ev-hero-title">What a kWh costs, and what that means per 100 km</h1>
+  <h1 class="ev-hero-title">What a kilowatt-hour costs, country by country</h1>
 </div>
-<p class="ev-lede">Household electricity prices in ${rows.length} markets, converted to the cost of driving 100 km.
-Sorted cheapest first — open any market to see how it compares with the petrol and diesel we track there.</p>
+<p class="ev-lede">Household electricity prices in ${rows.length} markets, per kWh with all taxes and levies included.
+Sorted cheapest first — open any market for its price history, and for what that rate means per 100 km against
+the petrol and diesel we track there.</p>
 
 ${nearSection()}
 

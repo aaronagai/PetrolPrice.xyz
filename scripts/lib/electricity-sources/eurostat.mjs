@@ -3,31 +3,37 @@
  *
  * One series and only one, so every market is comparable:
  *
- *   nrg_cons = KWH5000-14999  band DD — the heavy-consumption household band
+ *   nrg_cons = KWH2500-4999   band DC — the typical household band
  *   tax      = I_TAX          all taxes and levies included
  *   currency = NAC            national currency, matching our fuel prices
  *
- * WHY BAND DD AND NOT THE DEFAULT DC (2 500–4 999 kWh/yr).
+ * WHY BAND DC — AND WHY THIS CHANGED BACK.
  *
- * DC is the band everyone quotes, because it is where the typical European
- * household sits — around 3 500 kWh a year. An EV is not typical: 15 000 km at
- * our own 18 kWh/100 km adds ~2 700 kWh, which lands that household squarely in
- * DD. Pricing an EV's electricity at the band it leaves the moment it buys the
- * car is the same error as quoting Malaysia's lowest tariff block for a car
- * that pushes the meter into the top one — an error this project has already
- * made once and corrected.
+ * This briefly used DD (5 000–14 999 kWh/yr), the band a household lands in once
+ * it charges an EV at home. That was correct while the product was "what does
+ * charging an EV cost". The product is now the general household electricity
+ * price — the number GlobalPetrolPrices publishes — and DC is what that means:
+ * around 3 500 kWh a year, where the typical European household actually sits.
  *
- * DD runs roughly 10% below DC because the EU's fixed network and levy costs
- * spread over more kWh. Moving to it therefore *lowers* every European figure
- * on the site. That direction is uncomfortable — it flatters EVs — so it is
- * worth being explicit that the reason is the marginal cost of the next kWh,
- * not the answer it produces. This also matches the band the EV workbook backs
- * its history with, so the page's chart and its headline are one series rather
- * than two methodologies spliced together.
+ * The rule is that the band must match the question. DD answers "what does the
+ * next kWh cost a household that already owns an EV", which is a narrower
+ * question than the one the site now asks. Publishing DD as a general household
+ * price would overstate consumption for almost every household on the page.
+ *
+ * Consequence, stated plainly because it is consumer-visible: this moves every
+ * European figure back. DC runs roughly 10% above DD across western Europe,
+ * where fixed network and levy costs spread over fewer kWh — but the spread is
+ * wide and it is not one-directional. Markets with increasing-block residential
+ * tariffs move the other way: Türkiye and Hungary are cheaper at DC, because
+ * their protected first block is where a typical household stays.
+ *
+ * If the EV comparison ever becomes the product again, this is the one constant
+ * to change — and `ev-expand.py` in the dashboard repo carries the same constant
+ * and must change with it, or the sheet and the site publish different bands.
  *
  * Tax-inclusive is not a preference. Our fuel prices are retail pump prices that
- * include tax; an ex-tax kWh price would tilt every petrol-vs-EV comparison in
- * the EV's favour.
+ * include tax; an ex-tax kWh price would tilt every petrol-vs-electricity
+ * comparison in electricity's favour.
  *
  * We ask for several periods rather than just the latest because Eurostat does
  * not publish every country on the same day. Iceland runs a release behind the
@@ -36,8 +42,8 @@
  * most recent non-null period, and the page says which.
  */
 
-/** Band DD. Overridable only so a migration can diff one band against another. */
-export const HOUSEHOLD_BAND = 'KWH5000-14999';
+/** Band DC. Overridable only so a migration can diff one band against another. */
+export const HOUSEHOLD_BAND = 'KWH2500-4999';
 
 const BAND_LABEL = {
   'KWH5000-14999': 'band DD (5 000–14 999 kWh/year)',
