@@ -214,7 +214,8 @@
           "country_code": { "type": ["string", "null"], "description": "ISO 3166-1 alpha-2, or null when it can't be resolved.", "example": "MY" },
           "latitude": { "type": "number", "example": 2.5 },
           "longitude": { "type": "number", "example": 112.5 },
-          "my_region": { "type": "string", "enum": ["Semenanjung", "SabahSarawak"], "description": "Malaysia sub-region, only when the client is in Malaysia." }
+          "my_region": { "type": "string", "enum": ["Semenanjung", "SabahSarawak"], "description": "Malaysia sub-region for fuel prices (West vs East), only when the client is in Malaysia." },
+          "my_electricity": { "type": "string", "enum": ["Semenanjung", "Sabah", "Sarawak"], "description": "Malaysia electricity utility territory (Tenaga Nasional / SESB / Sarawak Energy), only when the client is in Malaysia and the location is unambiguous." }
         }
       },
       "Error": {

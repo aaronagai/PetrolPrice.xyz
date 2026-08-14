@@ -264,9 +264,8 @@ const PAGE_CSS = `
     .app-home-bottom-sheet .app-home-search-input{ flex: 1 1 auto; min-width: 0; margin: 0; padding: 4px 0; border: none; background: transparent; font-family: var(--font); font-size: 16px; color: var(--text); }
     .app-home-bottom-sheet .app-home-search-input:focus{ outline: none; }
     .app-home-bottom-sheet .app-home-search-input::placeholder{ color: var(--muted); }
-    /* Rows in the search sheet navigate, so they are links, not the buttons the
-       dashboard uses — it opens an in-app detail sheet, this page has pages. */
-    .app-home-region-search-sheet a.app-home-search-suggest-item{ text-decoration: none; color: inherit; }
+    .app-home-region-search-sheet a.app-home-search-suggest-item,
+    .app-home-region-search-sheet button.app-home-search-suggest-item{ text-decoration: none; color: inherit; background: transparent; font: inherit; width: 100%; }
     .app-home-region-search-sheet-scroll{ overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
     .ev-table-outer{ margin-bottom: 8px; }
     /* Two price columns where the dashboard has one, and no change column, so
@@ -1678,11 +1677,12 @@ const INDEX_SCRIPT = `<script>
       slug: r.getAttribute('data-slug'),
       name: (r.querySelector('.app-home-region-country') || {}).textContent || '',
       provider: r.getAttribute('data-provider') || (r.querySelector('.app-home-region-place') || {}).textContent || '',
+      cls: r.getAttribute('data-class') || '',
       region: r.getAttribute('data-region-name') || '',
       regionSlug: r.getAttribute('data-region') || '',
       iso: iso,
-      href: (r.querySelector('.ev-trow-link') || {}).getAttribute
-        ? r.querySelector('.ev-trow-link').getAttribute('href') : '',
+      rowId: (r.querySelector('[data-ev-open]') || {}).getAttribute
+        ? r.querySelector('[data-ev-open]').getAttribute('data-ev-open') : '',
       kwhHtml: kwh ? kwh.innerHTML : '',
       kwhUsd: isNaN(n) ? Infinity : n
     };
@@ -1730,6 +1730,7 @@ const INDEX_SCRIPT = `<script>
     }
     classFilter = tab.getAttribute('data-ev-class') || 'all';
     apply();
+    if (nearIso) renderNear(nearIso, nearElectricity);
   });
 
   /* A market row opens the pull-up card rather than navigating. The card's
@@ -1920,7 +1921,11 @@ const INDEX_SCRIPT = `<script>
         || (m.region || '').toLowerCase().indexOf(q) !== -1;
     });
     sList.innerHTML = hits.map(function(m){
-      return '<a class="app-home-search-suggest-item" role="listitem" href="' + m.href + '">' +
+      var open = m.rowId
+        ? 'button type="button" class="app-home-search-suggest-item" role="listitem" data-ev-open="' + m.rowId + '" aria-haspopup="dialog" aria-controls="ev-market-detail"'
+        : 'span class="app-home-search-suggest-item" role="listitem"';
+      var close = m.rowId ? 'button' : 'span';
+      return '<' + open + '>' +
         '<div class="app-home-search-suggest-item-main">' +
           flagSpan(m, 'app-home-flag') +
           '<div class="app-home-search-suggest-text">' +
@@ -1930,7 +1935,7 @@ const INDEX_SCRIPT = `<script>
             '</div>' +
           '</div>' +
         '</div>' +
-      '</a>';
+      '</' + close + '>';
     }).join('');
     if (sHead) sHead.textContent = q ? hits.length + (hits.length === 1 ? ' market' : ' markets') : 'All markets';
     if (sEmpty) sEmpty.hidden = hits.length !== 0;
@@ -1969,51 +1974,68 @@ const INDEX_SCRIPT = `<script>
      permission prompt on load to reorder a table nobody asked to reorder is a
      bad trade, and the dashboard doesn't make it either.
 
-     One country only for now. Neighbour markets used to pad this section; when
-     the backend carries multiple region/provider rates inside a country, those
-     rows belong here instead. */
+     Country first; in Malaysia, the local utility if geo can name it.
+     Tenaga Nasional, SESB and Sarawak Energy do not share a grid, so a KL
+     visitor should not be shown a Kuching tariff. Ambiguous geo keeps every
+     Malaysian utility rather than guessing. */
+  var nearIso = '';
+  var nearElectricity = '';
+  var CLASS_NEAR = { household: 'Household', business: 'Business', industrial: 'Industrial' };
+
+  function providerMatchesElectricity(provider, region) {
+    if (!region) return true;
+    var p = String(provider || '').toLowerCase();
+    if (region === 'Semenanjung') return /tenaga|peninsular/.test(p);
+    if (region === 'Sabah') return /sabah/.test(p);
+    if (region === 'Sarawak') return /sarawak/.test(p);
+    return true;
+  }
+
   function nearRow(m){
+    var cls = CLASS_NEAR[m.cls] ? ' · ' + CLASS_NEAR[m.cls] : '';
+    var open = m.rowId
+      ? 'button type="button" class="ev-trow-link" data-ev-open="' + m.rowId + '" aria-haspopup="dialog" aria-controls="ev-market-detail"'
+      : 'a class="ev-trow-link" href="/electricity/' + m.slug + '"';
+    var close = m.rowId ? 'button' : 'a';
     return '<tr class="app-home-row ev-trow">' +
       '<td class="app-home-td app-home-td--name">' +
-        '<a class="ev-trow-link" href="' + m.href + '">' +
+        '<' + open + '>' +
           '<div class="app-home-region-cell">' +
             flagSpan(m, 'app-home-flag') +
             '<div class="app-home-search-suggest-text app-home-near-table-text">' +
               '<div class="app-home-region-label">' +
                 '<span class="app-home-region-country">' + m.name + '</span>' +
-                '<span class="app-home-region-place-row"><span class="app-home-region-place">' + m.provider + '</span></span>' +
+                '<span class="app-home-region-place-row"><span class="app-home-region-place">' + m.provider + '</span>' +
+                (cls ? '<span class="ev-row-class">' + cls + '</span>' : '') +
+                '</span>' +
               '</div>' +
             '</div>' +
           '</div>' +
-        '</a>' +
+        '</' + close + '>' +
       '</td>' +
       '<td class="app-home-td app-home-td--price">' + m.kwhHtml + '</td>' +
     '</tr>';
   }
 
-  function renderNear(iso){
+  function renderNear(iso, electricityRegion){
     var section = document.getElementById('ev-near-section');
     var body = document.getElementById('ev-near-body');
     var title = document.getElementById('ev-near-title');
     if (!section || !body || !title) return;
-    /* Every entry for the visitor's country, not the first one that matches.
-       Malaysia is billed by three separate utilities at materially different
-       rates, and the country is the honest unit here: we geolocate to a country
-       and no further, so picking one of the three would be presenting a guess
-       as a fact. Showing all of them says what we actually know.
-
-       Order is inherited from the markets list, already cheapest-first, and
-       the table still has no rank column — these are alternatives available in
-       one country, not a ranking. Markets with a single provider are unchanged:
-       the loop finds one entry and renders one row, exactly as before. */
     var mine = [];
     for (var i = 0; i < markets.length; i++) {
       if (markets[i].iso === iso) mine.push(markets[i]);
     }
     // No household rate for where they are: nothing here is "near you".
     if (!mine.length) return;
+    var local = mine.filter(function(m){ return providerMatchesElectricity(m.provider, electricityRegion); });
+    if (!local.length) local = mine;
+    if (classFilter && classFilter !== 'all') {
+      var inClass = local.filter(function(m){ return m.cls === classFilter; });
+      if (inClass.length) local = inClass;
+    }
     var html = '';
-    for (var j = 0; j < mine.length; j++) html += nearRow(mine[j]);
+    for (var j = 0; j < local.length; j++) html += nearRow(local[j]);
     body.innerHTML = html;
     title.textContent = mine[0].name;
     section.hidden = false;
@@ -2025,7 +2047,10 @@ const INDEX_SCRIPT = `<script>
       .then(function(r){ return r && r.ok ? r.json() : null; })
       .then(function(g){
         var iso = g && g.country_code ? String(g.country_code).toLowerCase() : '';
-        if (iso) renderNear(iso);
+        if (!iso) return;
+        nearIso = iso;
+        nearElectricity = (g && g.my_electricity) ? String(g.my_electricity) : '';
+        renderNear(nearIso, nearElectricity);
       })
       .catch(function(){ /* no geo, no section — never an error state */ });
   } catch (_) {}

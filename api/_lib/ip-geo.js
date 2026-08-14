@@ -37,9 +37,17 @@ export function isLatLonInMalaysia(lat, lon) {
 const MALAYSIAN_CITY_RE =
   /kuala lumpur|george town|ipoh|shah alam|petaling jaya|johor bahru|kuching|kota kinabalu|malacca|melaka|seremban|alor setar|kuantan|miri|sibu|sandakan|putrajaya|cyberjaya|kulim|kangar|kota bharu|kota kinabalu|labuan/i;
 
-/** East Malaysia cities (Sabah / Sarawak / Labuan). */
+/** East Malaysia cities (Sabah / Sarawak / Labuan). Fuel treats these as one region. */
 const EAST_MY_CITY_RE =
   /kuching|kota kinabalu|miri|sibu|sandakan|labuan|tawau|bintulu|kk|semporna|lahad datu|keningau|beaufort|kapit|mukah|limbang|sri aman/i;
+
+/** Sabah Electricity (SESB) covers Sabah and Labuan. */
+const SABAH_MY_CITY_RE =
+  /kota kinabalu|\bkk\b|sandakan|tawau|semporna|lahad datu|keningau|beaufort|kudat|ranau|papar|tuaran|kota belud|sipitang|labuan/i;
+
+/** Sarawak Energy covers Sarawak. */
+const SARAWAK_MY_CITY_RE =
+  /kuching|miri|sibu|bintulu|kapit|mukah|limbang|sri aman|sarikei|samarahan|betong|lawas/i;
 
 /** West / Peninsular Malaysia cities. */
 const WEST_MY_CITY_RE =
@@ -126,6 +134,69 @@ export function resolveMalaysiaRegion(geo) {
 }
 
 /**
+ * Electricity utility territory, stricter than fuel's West/East split.
+ * Tenaga Nasional / SESB / Sarawak Energy do not share a grid, so Near You
+ * has to name which one. Null = ambiguous → show every Malaysian utility.
+ *
+ * @param {number} lon
+ * @param {number} lat
+ * @returns {'Semenanjung'|'Sabah'|'Sarawak'|null}
+ */
+export function malaysiaElectricityRegionFromLngLat(lon, lat) {
+  if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
+  /* Labuan is SESB, but sits west of the Sabah/Sarawak longitude cut. */
+  if (lon >= 115.12 && lon <= 115.32 && lat >= 5.22 && lat <= 5.4) return 'Sabah';
+  const PEN = { minLon: 99.5, maxLon: 104.95, minLat: 0.75, maxLat: 6.95 };
+  if (lon >= PEN.minLon && lon <= PEN.maxLon && lat >= PEN.minLat && lat <= PEN.maxLat) {
+    return 'Semenanjung';
+  }
+  /* East of Brunei → Sabah. West of that, on Borneo → Sarawak. */
+  if (lon >= 115.5 && lon <= 119.6 && lat >= 4.0 && lat <= 7.55) return 'Sabah';
+  if (lon >= 109.4 && lon < 115.5 && lat >= 0.45 && lat <= 5.2) return 'Sarawak';
+  return null;
+}
+
+/**
+ * @param {string} regionRaw
+ * @returns {'Semenanjung'|'Sabah'|'Sarawak'|null}
+ */
+export function malaysiaElectricityRegionFromAdminRegion(regionRaw) {
+  const r = String(regionRaw || '').trim().toUpperCase();
+  if (!r) return null;
+  const code = r.replace(/^MY-?/, '');
+  if (/^(12|15|SBH|LBN|SABAH|LABUAN)$/.test(code)) return 'Sabah';
+  if (/^(13|SWK|SARAWAK)$/.test(code)) return 'Sarawak';
+  const west = malaysiaRegionFromAdminRegion(regionRaw);
+  return west === 'Semenanjung' ? 'Semenanjung' : null;
+}
+
+/**
+ * @param {string} city
+ * @returns {'Semenanjung'|'Sabah'|'Sarawak'|null}
+ */
+export function malaysiaElectricityRegionFromCity(city) {
+  const c = String(city || '').trim();
+  if (!c) return null;
+  if (SABAH_MY_CITY_RE.test(c)) return 'Sabah';
+  if (SARAWAK_MY_CITY_RE.test(c)) return 'Sarawak';
+  if (WEST_MY_CITY_RE.test(c)) return 'Semenanjung';
+  return null;
+}
+
+/**
+ * @param {{ region?: string, city?: string, lat?: number, lon?: number }} geo
+ * @returns {'Semenanjung'|'Sabah'|'Sarawak'|null}
+ */
+export function resolveMalaysiaElectricityRegion(geo) {
+  const g = geo || {};
+  const fromCoords = malaysiaElectricityRegionFromLngLat(+g.lon, +g.lat);
+  if (fromCoords) return fromCoords;
+  const fromAdmin = malaysiaElectricityRegionFromAdminRegion(g.region);
+  if (fromAdmin) return fromAdmin;
+  return malaysiaElectricityRegionFromCity(g.city);
+}
+
+/**
  * @param {{ vercelCountry: string|null, cfCountry: string|null, region: string, city: string, lat: number, lon: number }} geo
  * @returns {string|null} ISO2 country code
  */
@@ -170,9 +241,11 @@ export function resolveGeoFromRequest(req) {
     latitude: hasCoords ? headers.lat : null,
     longitude: hasCoords ? headers.lon : null,
     my_region: null,
+    my_electricity: null,
   };
   if (country_code === 'MY') {
     out.my_region = resolveMalaysiaRegion(headers);
+    out.my_electricity = resolveMalaysiaElectricityRegion(headers);
   }
   return out;
 }

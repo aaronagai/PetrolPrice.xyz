@@ -8,6 +8,10 @@ import {
   malaysiaRegionFromAdminRegion,
   malaysiaRegionFromCity,
   resolveMalaysiaRegion,
+  malaysiaElectricityRegionFromLngLat,
+  malaysiaElectricityRegionFromAdminRegion,
+  malaysiaElectricityRegionFromCity,
+  resolveMalaysiaElectricityRegion,
   resolveCountryCode,
 } from '../api/_lib/ip-geo.js';
 
@@ -56,6 +60,34 @@ assert.equal(
     lon: NaN,
   }),
   'MY',
+);
+
+assert.equal(malaysiaElectricityRegionFromLngLat(101.69, 3.14), 'Semenanjung'); // KL
+assert.equal(malaysiaElectricityRegionFromLngLat(110.35, 1.55), 'Sarawak'); // Kuching
+assert.equal(malaysiaElectricityRegionFromLngLat(116.07, 5.98), 'Sabah'); // Kota Kinabalu
+assert.equal(malaysiaElectricityRegionFromLngLat(115.25, 5.28), 'Sabah'); // Labuan (SESB)
+assert.equal(malaysiaElectricityRegionFromLngLat(106.5, 4.0), null);
+
+assert.equal(malaysiaElectricityRegionFromAdminRegion('14'), 'Semenanjung');
+assert.equal(malaysiaElectricityRegionFromAdminRegion('MY-12'), 'Sabah');
+assert.equal(malaysiaElectricityRegionFromAdminRegion('13'), 'Sarawak');
+assert.equal(malaysiaElectricityRegionFromAdminRegion('15'), 'Sabah');
+
+assert.equal(malaysiaElectricityRegionFromCity('Kuala Lumpur'), 'Semenanjung');
+assert.equal(malaysiaElectricityRegionFromCity('Kuching'), 'Sarawak');
+assert.equal(malaysiaElectricityRegionFromCity('Kota Kinabalu'), 'Sabah');
+
+assert.equal(
+  resolveMalaysiaElectricityRegion({ lat: 3.14, lon: 101.69, region: '', city: '' }),
+  'Semenanjung',
+);
+assert.equal(
+  resolveMalaysiaElectricityRegion({ lat: NaN, lon: NaN, region: '13', city: '' }),
+  'Sarawak',
+);
+assert.equal(
+  resolveMalaysiaElectricityRegion({ lat: NaN, lon: NaN, region: '', city: 'Kota Kinabalu' }),
+  'Sabah',
 );
 
 console.log('ip-geo-my-region.test.mjs: ok');

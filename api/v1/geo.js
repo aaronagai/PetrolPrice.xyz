@@ -4,7 +4,10 @@
  * Uses Vercel geo headers (and Cloudflare `cf-ipcountry` when present), with
  * corrections for Malaysia/Singapore mislabels. When the client is in Malaysia
  * and IP geo clearly maps to Peninsular vs Sabah/Sarawak/Labuan, also returns
- * `my_region` (`Semenanjung` | `SabahSarawak`) for Near You filtering.
+ * `my_region` (`Semenanjung` | `SabahSarawak`) for fuel Near You filtering.
+ * Electricity Near You uses the stricter `my_electricity`
+ * (`Semenanjung` | `Sabah` | `Sarawak`) because the three utilities do not
+ * share a grid.
  *
  * Local dev without headers returns `country_code: null`; the dashboard may
  * fall back to ipapi.co.

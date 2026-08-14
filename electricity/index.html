@@ -229,9 +229,8 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
     .app-home-bottom-sheet .app-home-search-input{ flex: 1 1 auto; min-width: 0; margin: 0; padding: 4px 0; border: none; background: transparent; font-family: var(--font); font-size: 16px; color: var(--text); }
     .app-home-bottom-sheet .app-home-search-input:focus{ outline: none; }
     .app-home-bottom-sheet .app-home-search-input::placeholder{ color: var(--muted); }
-    /* Rows in the search sheet navigate, so they are links, not the buttons the
-       dashboard uses — it opens an in-app detail sheet, this page has pages. */
-    .app-home-region-search-sheet a.app-home-search-suggest-item{ text-decoration: none; color: inherit; }
+    .app-home-region-search-sheet a.app-home-search-suggest-item,
+    .app-home-region-search-sheet button.app-home-search-suggest-item{ text-decoration: none; color: inherit; background: transparent; font: inherit; width: 100%; }
     .app-home-region-search-sheet-scroll{ overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
     .ev-table-outer{ margin-bottom: 8px; }
     /* Two price columns where the dashboard has one, and no change column, so
@@ -375,8 +374,17 @@ Sorted cheapest first — open any market for its rates by provider and customer
       </tr>
     </thead>
     <tbody id="ev-tbody">
-<tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Sarawak Energy (Sarawak)" data-class="household" data-name="malaysia" data-kwh="0.061">
+<tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Tenaga Nasional (Peninsular)" data-class="household" data-name="malaysia" data-kwh="0.054">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">1</span></td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="malaysia-household-tenaga-nasional-peninsular" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-my" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Malaysia</span><span class="app-home-region-place-row"><span class="app-home-region-place">Tenaga Nasional (Peninsular)</span><span class="ev-row-class"> · Household</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span>$0.054</span><span class="app-home-price-native">RM0.219</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Sarawak Energy (Sarawak)" data-class="household" data-name="malaysia" data-kwh="0.061">
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">2</span></td>
   <td class="app-home-td app-home-td--name">
     <button type="button" class="ev-trow-link" data-ev-open="malaysia-household-sarawak-energy-sarawak" aria-haspopup="dialog" aria-controls="ev-market-detail">
       <div class="app-home-region-cell"><span class="app-home-flag fi fi-my" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Malaysia</span><span class="app-home-region-place-row"><span class="app-home-region-place">Sarawak Energy (Sarawak)</span><span class="ev-row-class"> · Household</span></span></div></div></div>
@@ -385,7 +393,7 @@ Sorted cheapest first — open any market for its rates by provider and customer
   <td class="app-home-td app-home-td--price"><span>$0.061</span><span class="app-home-price-native">RM0.250</span></td>
 </tr>
 <tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Sarawak Energy (Sarawak)" data-class="industrial" data-name="malaysia" data-kwh="0.064">
-  <td class="app-home-td app-home-td--rank"><span class="ev-rank">2</span></td>
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">3</span></td>
   <td class="app-home-td app-home-td--name">
     <button type="button" class="ev-trow-link" data-ev-open="malaysia-industrial-sarawak-energy-sarawak" aria-haspopup="dialog" aria-controls="ev-market-detail">
       <div class="app-home-region-cell"><span class="app-home-flag fi fi-my" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Malaysia</span><span class="app-home-region-place-row"><span class="app-home-region-place">Sarawak Energy (Sarawak)</span><span class="ev-row-class"> · Industrial</span></span></div></div></div>
@@ -394,7 +402,7 @@ Sorted cheapest first — open any market for its rates by provider and customer
   <td class="app-home-td app-home-td--price"><span>$0.064</span><span class="app-home-price-native">RM0.260</span></td>
 </tr>
 <tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Sabah Electricity (Sabah &amp; Labuan)" data-class="household" data-name="malaysia" data-kwh="0.067">
-  <td class="app-home-td app-home-td--rank"><span class="ev-rank">3</span></td>
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">4</span></td>
   <td class="app-home-td app-home-td--name">
     <button type="button" class="ev-trow-link" data-ev-open="malaysia-household-sabah-electricity-sabah-labuan" aria-haspopup="dialog" aria-controls="ev-market-detail">
       <div class="app-home-region-cell"><span class="app-home-flag fi fi-my" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Malaysia</span><span class="app-home-region-place-row"><span class="app-home-region-place">Sabah Electricity (Sabah &amp; Labuan)</span><span class="ev-row-class"> · Household</span></span></div></div></div>
@@ -403,7 +411,7 @@ Sorted cheapest first — open any market for its rates by provider and customer
   <td class="app-home-td app-home-td--price"><span>$0.067</span><span class="app-home-price-native">RM0.273</span></td>
 </tr>
 <tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Sarawak Energy (Sarawak)" data-class="business" data-name="malaysia" data-kwh="0.077">
-  <td class="app-home-td app-home-td--rank"><span class="ev-rank">4</span></td>
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">5</span></td>
   <td class="app-home-td app-home-td--name">
     <button type="button" class="ev-trow-link" data-ev-open="malaysia-business-sarawak-energy-sarawak" aria-haspopup="dialog" aria-controls="ev-market-detail">
       <div class="app-home-region-cell"><span class="app-home-flag fi fi-my" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Malaysia</span><span class="app-home-region-place-row"><span class="app-home-region-place">Sarawak Energy (Sarawak)</span><span class="ev-row-class"> · Business</span></span></div></div></div>
@@ -412,19 +420,10 @@ Sorted cheapest first — open any market for its rates by provider and customer
   <td class="app-home-td app-home-td--price"><span>$0.077</span><span class="app-home-price-native">RM0.315</span></td>
 </tr>
 <tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Sabah Electricity (Sabah &amp; Labuan)" data-class="industrial" data-name="malaysia" data-kwh="0.109">
-  <td class="app-home-td app-home-td--rank"><span class="ev-rank">5</span></td>
+  <td class="app-home-td app-home-td--rank"><span class="ev-rank">6</span></td>
   <td class="app-home-td app-home-td--name">
     <button type="button" class="ev-trow-link" data-ev-open="malaysia-industrial-sabah-electricity-sabah-labuan" aria-haspopup="dialog" aria-controls="ev-market-detail">
       <div class="app-home-region-cell"><span class="app-home-flag fi fi-my" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Malaysia</span><span class="app-home-region-place-row"><span class="app-home-region-place">Sabah Electricity (Sabah &amp; Labuan)</span><span class="ev-row-class"> · Industrial</span></span></div></div></div>
-    </button>
-  </td>
-  <td class="app-home-td app-home-td--price"><span>$0.109</span><span class="app-home-price-native">RM0.444</span></td>
-</tr>
-<tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Tenaga Nasional (Peninsular)" data-class="household" data-name="malaysia" data-kwh="0.109">
-  <td class="app-home-td app-home-td--rank"><span class="ev-rank">6</span></td>
-  <td class="app-home-td app-home-td--name">
-    <button type="button" class="ev-trow-link" data-ev-open="malaysia-household-tenaga-nasional-peninsular" aria-haspopup="dialog" aria-controls="ev-market-detail">
-      <div class="app-home-region-cell"><span class="app-home-flag fi fi-my" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Malaysia</span><span class="app-home-region-place-row"><span class="app-home-region-place">Tenaga Nasional (Peninsular)</span><span class="ev-row-class"> · Household</span></span></div></div></div>
     </button>
   </td>
   <td class="app-home-td app-home-td--price"><span>$0.109</span><span class="app-home-price-native">RM0.444</span></td>
@@ -607,7 +606,13 @@ we track there.</p>
     <div class="app-home-detail-body sheet-scrollable" id="ev-detail-body"></div>
   </div>
 </div>
-<div hidden><div class="ev-detail-src" id="ev-detail-malaysia-household-sarawak-energy-sarawak" hidden><div class="ev-detail-figure"><span class="ev-detail-price">RM0.250</span><span class="ev-detail-unit"> per kWh</span></div>
+<div hidden><div class="ev-detail-src" id="ev-detail-malaysia-household-tenaga-nasional-peninsular" hidden><div class="ev-detail-figure"><span class="ev-detail-price">RM0.219</span><span class="ev-detail-unit"> per kWh</span></div>
+  <p class="ev-meta"><strong>Household</strong> tariff from <strong>Tenaga Nasional (Peninsular)</strong> in Malaysia, all taxes and levies included.</p>
+  <p class="ev-meta">About $0.054 per kWh.</p>
+  <p class="ev-meta">Household, business and industrial are different customers, not different
+  products. They are never ranked against each other: a business rate below the household one is how the
+  tariff is built, not a cheaper way to buy the same electricity.</p></div>
+<div class="ev-detail-src" id="ev-detail-malaysia-household-sarawak-energy-sarawak" hidden><div class="ev-detail-figure"><span class="ev-detail-price">RM0.250</span><span class="ev-detail-unit"> per kWh</span></div>
   <p class="ev-meta"><strong>Household</strong> tariff from <strong>Sarawak Energy (Sarawak)</strong> in Malaysia, all taxes and levies included.</p>
   <p class="ev-meta">About $0.061 per kWh.</p>
   <p class="ev-meta">Household, business and industrial are different customers, not different
@@ -633,12 +638,6 @@ we track there.</p>
   tariff is built, not a cheaper way to buy the same electricity.</p></div>
 <div class="ev-detail-src" id="ev-detail-malaysia-industrial-sabah-electricity-sabah-labuan" hidden><div class="ev-detail-figure"><span class="ev-detail-price">RM0.444</span><span class="ev-detail-unit"> per kWh</span></div>
   <p class="ev-meta"><strong>Industrial</strong> tariff from <strong>Sabah Electricity (Sabah &amp; Labuan)</strong> in Malaysia, all taxes and levies included.</p>
-  <p class="ev-meta">About $0.109 per kWh.</p>
-  <p class="ev-meta">Household, business and industrial are different customers, not different
-  products. They are never ranked against each other: a business rate below the household one is how the
-  tariff is built, not a cheaper way to buy the same electricity.</p></div>
-<div class="ev-detail-src" id="ev-detail-malaysia-household-tenaga-nasional-peninsular" hidden><div class="ev-detail-figure"><span class="ev-detail-price">RM0.444</span><span class="ev-detail-unit"> per kWh</span></div>
-  <p class="ev-meta"><strong>Household</strong> tariff from <strong>Tenaga Nasional (Peninsular)</strong> in Malaysia, all taxes and levies included.</p>
   <p class="ev-meta">About $0.109 per kWh.</p>
   <p class="ev-meta">Household, business and industrial are different customers, not different
   products. They are never ranked against each other: a business rate below the household one is how the
@@ -767,11 +766,12 @@ we track there.</p>
       slug: r.getAttribute('data-slug'),
       name: (r.querySelector('.app-home-region-country') || {}).textContent || '',
       provider: r.getAttribute('data-provider') || (r.querySelector('.app-home-region-place') || {}).textContent || '',
+      cls: r.getAttribute('data-class') || '',
       region: r.getAttribute('data-region-name') || '',
       regionSlug: r.getAttribute('data-region') || '',
       iso: iso,
-      href: (r.querySelector('.ev-trow-link') || {}).getAttribute
-        ? r.querySelector('.ev-trow-link').getAttribute('href') : '',
+      rowId: (r.querySelector('[data-ev-open]') || {}).getAttribute
+        ? r.querySelector('[data-ev-open]').getAttribute('data-ev-open') : '',
       kwhHtml: kwh ? kwh.innerHTML : '',
       kwhUsd: isNaN(n) ? Infinity : n
     };
@@ -819,6 +819,7 @@ we track there.</p>
     }
     classFilter = tab.getAttribute('data-ev-class') || 'all';
     apply();
+    if (nearIso) renderNear(nearIso, nearElectricity);
   });
 
   /* A market row opens the pull-up card rather than navigating. The card's
@@ -1009,7 +1010,11 @@ we track there.</p>
         || (m.region || '').toLowerCase().indexOf(q) !== -1;
     });
     sList.innerHTML = hits.map(function(m){
-      return '<a class="app-home-search-suggest-item" role="listitem" href="' + m.href + '">' +
+      var open = m.rowId
+        ? 'button type="button" class="app-home-search-suggest-item" role="listitem" data-ev-open="' + m.rowId + '" aria-haspopup="dialog" aria-controls="ev-market-detail"'
+        : 'span class="app-home-search-suggest-item" role="listitem"';
+      var close = m.rowId ? 'button' : 'span';
+      return '<' + open + '>' +
         '<div class="app-home-search-suggest-item-main">' +
           flagSpan(m, 'app-home-flag') +
           '<div class="app-home-search-suggest-text">' +
@@ -1019,7 +1024,7 @@ we track there.</p>
             '</div>' +
           '</div>' +
         '</div>' +
-      '</a>';
+      '</' + close + '>';
     }).join('');
     if (sHead) sHead.textContent = q ? hits.length + (hits.length === 1 ? ' market' : ' markets') : 'All markets';
     if (sEmpty) sEmpty.hidden = hits.length !== 0;
@@ -1058,51 +1063,68 @@ we track there.</p>
      permission prompt on load to reorder a table nobody asked to reorder is a
      bad trade, and the dashboard doesn't make it either.
 
-     One country only for now. Neighbour markets used to pad this section; when
-     the backend carries multiple region/provider rates inside a country, those
-     rows belong here instead. */
+     Country first; in Malaysia, the local utility if geo can name it.
+     Tenaga Nasional, SESB and Sarawak Energy do not share a grid, so a KL
+     visitor should not be shown a Kuching tariff. Ambiguous geo keeps every
+     Malaysian utility rather than guessing. */
+  var nearIso = '';
+  var nearElectricity = '';
+  var CLASS_NEAR = { household: 'Household', business: 'Business', industrial: 'Industrial' };
+
+  function providerMatchesElectricity(provider, region) {
+    if (!region) return true;
+    var p = String(provider || '').toLowerCase();
+    if (region === 'Semenanjung') return /tenaga|peninsular/.test(p);
+    if (region === 'Sabah') return /sabah/.test(p);
+    if (region === 'Sarawak') return /sarawak/.test(p);
+    return true;
+  }
+
   function nearRow(m){
+    var cls = CLASS_NEAR[m.cls] ? ' · ' + CLASS_NEAR[m.cls] : '';
+    var open = m.rowId
+      ? 'button type="button" class="ev-trow-link" data-ev-open="' + m.rowId + '" aria-haspopup="dialog" aria-controls="ev-market-detail"'
+      : 'a class="ev-trow-link" href="/electricity/' + m.slug + '"';
+    var close = m.rowId ? 'button' : 'a';
     return '<tr class="app-home-row ev-trow">' +
       '<td class="app-home-td app-home-td--name">' +
-        '<a class="ev-trow-link" href="' + m.href + '">' +
+        '<' + open + '>' +
           '<div class="app-home-region-cell">' +
             flagSpan(m, 'app-home-flag') +
             '<div class="app-home-search-suggest-text app-home-near-table-text">' +
               '<div class="app-home-region-label">' +
                 '<span class="app-home-region-country">' + m.name + '</span>' +
-                '<span class="app-home-region-place-row"><span class="app-home-region-place">' + m.provider + '</span></span>' +
+                '<span class="app-home-region-place-row"><span class="app-home-region-place">' + m.provider + '</span>' +
+                (cls ? '<span class="ev-row-class">' + cls + '</span>' : '') +
+                '</span>' +
               '</div>' +
             '</div>' +
           '</div>' +
-        '</a>' +
+        '</' + close + '>' +
       '</td>' +
       '<td class="app-home-td app-home-td--price">' + m.kwhHtml + '</td>' +
     '</tr>';
   }
 
-  function renderNear(iso){
+  function renderNear(iso, electricityRegion){
     var section = document.getElementById('ev-near-section');
     var body = document.getElementById('ev-near-body');
     var title = document.getElementById('ev-near-title');
     if (!section || !body || !title) return;
-    /* Every entry for the visitor's country, not the first one that matches.
-       Malaysia is billed by three separate utilities at materially different
-       rates, and the country is the honest unit here: we geolocate to a country
-       and no further, so picking one of the three would be presenting a guess
-       as a fact. Showing all of them says what we actually know.
-
-       Order is inherited from the markets list, already cheapest-first, and
-       the table still has no rank column — these are alternatives available in
-       one country, not a ranking. Markets with a single provider are unchanged:
-       the loop finds one entry and renders one row, exactly as before. */
     var mine = [];
     for (var i = 0; i < markets.length; i++) {
       if (markets[i].iso === iso) mine.push(markets[i]);
     }
     // No household rate for where they are: nothing here is "near you".
     if (!mine.length) return;
+    var local = mine.filter(function(m){ return providerMatchesElectricity(m.provider, electricityRegion); });
+    if (!local.length) local = mine;
+    if (classFilter && classFilter !== 'all') {
+      var inClass = local.filter(function(m){ return m.cls === classFilter; });
+      if (inClass.length) local = inClass;
+    }
     var html = '';
-    for (var j = 0; j < mine.length; j++) html += nearRow(mine[j]);
+    for (var j = 0; j < local.length; j++) html += nearRow(local[j]);
     body.innerHTML = html;
     title.textContent = mine[0].name;
     section.hidden = false;
@@ -1114,7 +1136,10 @@ we track there.</p>
       .then(function(r){ return r && r.ok ? r.json() : null; })
       .then(function(g){
         var iso = g && g.country_code ? String(g.country_code).toLowerCase() : '';
-        if (iso) renderNear(iso);
+        if (!iso) return;
+        nearIso = iso;
+        nearElectricity = (g && g.my_electricity) ? String(g.my_electricity) : '';
+        renderNear(nearIso, nearElectricity);
       })
       .catch(function(){ /* no geo, no section — never an error state */ });
   } catch (_) {}
