@@ -1379,6 +1379,10 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
   /* Class tabs must not re-render Near You. */
   assert.doesNotMatch(html, /if \(nearIso\) renderNear/);
   assert.match(html, /Near You is geo-picked and stays put/);
+  /* Petrol-style sliding ink bar on Household / Business / Industrial. */
+  assert.match(html, /app-home-fuel-tabs-indicator/);
+  assert.match(html, /positionClassTabIndicator/);
+  assert.doesNotMatch(html, /app-home-fuel-tab--active::after/);
 }
 
 /* ==========================================================================

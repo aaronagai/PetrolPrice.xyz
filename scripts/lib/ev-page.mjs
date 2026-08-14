@@ -286,11 +286,9 @@ const PAGE_CSS = `
     /* app.css gives .app-home-fuel-tabs width:100%, which would push the search
        box onto its own line. */
     .ev-tabs{ flex: 1 1 auto; min-width: 0; width: auto; }
-    /* The dashboard slides its indicator with JS that measures tab geometry.
-       This page has no boot script, and measuring before app.min.css applies is
-       the documented way to get it wrong — so the active tab draws its own rule. */
-    .ev-tabs .app-home-fuel-tab{ position: relative; }
-    .ev-tabs .app-home-fuel-tab--active::after{ content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 999px; background: var(--orange); }
+    /* Ink bar is .app-home-fuel-tabs-indicator from app.css — JS positions it
+       the same way as petrol (homePositionFuelTabIndicator). Do not draw a
+       per-tab ::after; that would stack on top of the sliding bar. */
     /* app.html strips the UA button chrome off this trigger in the same rule as
        the column-head buttons. Only that rule's other half was ever mirrored
        here, so the button kept its default border — and app.css's
@@ -407,8 +405,8 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" />
 <!-- Same two sheets the dashboard loads, in the same order: shared.min.css owns
      the wordmark lockup and footer, app.min.css owns the cards, rows and tokens.
-     Loaded plainly rather than with app.html's media=print swap — this page has no
-     boot scripts measuring layout, so there is nothing to race. -->
+     Loaded plainly (not media=print→all) so the class-tab ink bar can measure
+     offsetLeft/Width on first paint — same trap as petrol if CSS arrives late. -->
 <link rel="stylesheet" href="/assets/shared.min.css?v=272" />
 <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
 <link rel="stylesheet" href="/assets/app.min.css?v=src-1" />
@@ -1632,6 +1630,7 @@ ${nearSection()}
   <nav class="app-home-fuel-tabs ev-tabs" aria-label="Customer type" role="tablist">
     <div class="app-home-fuel-tabs-scroll" role="presentation">
       ${classTabs}
+      <span class="app-home-fuel-tabs-indicator" aria-hidden="true"></span>
     </div>
     ${actions}
   </nav>
@@ -1926,6 +1925,62 @@ function indexScript(usdRates, detailRows) {
   var openSheet = null;
   var lastFocus = null;
 
+  /* Same ink-bar placement as petrol homePositionFuelTabIndicator: width +
+     translateX of the selected tab. First place / resize snap instant; tab
+     switches tween via --tabs-dur / --tabs-ease on .app-home-fuel-tabs-indicator.
+     Refuse to place until offsetParent is the scroll strip (invalid geometry
+     if styles have not applied yet). */
+  var tabScroll = document.querySelector('.ev-tabs .app-home-fuel-tabs-scroll');
+  function positionClassTabIndicator(animate) {
+    if (!tabScroll) return;
+    var indicator = tabScroll.querySelector('.app-home-fuel-tabs-indicator');
+    if (!indicator) return;
+    var active = tabScroll.querySelector('.app-home-fuel-tab[aria-selected="true"]');
+    if (!active) {
+      indicator.hidden = true;
+      delete indicator.dataset.ppxPlaced;
+      return;
+    }
+    if (active.offsetParent !== tabScroll || !active.offsetWidth) {
+      indicator.hidden = true;
+      delete indicator.dataset.ppxPlaced;
+      return;
+    }
+    indicator.hidden = false;
+    var instant = !animate || !indicator.dataset.ppxPlaced;
+    if (instant) indicator.style.transition = 'none';
+    indicator.style.width = active.offsetWidth + 'px';
+    indicator.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+    if (instant) {
+      void indicator.offsetWidth;
+      indicator.style.transition = '';
+    }
+    indicator.dataset.ppxPlaced = '1';
+  }
+  function syncClassTabsUi() {
+    positionClassTabIndicator(true);
+    if (!tabScroll) return;
+    var activeTab = tabScroll.querySelector('.app-home-fuel-tab[aria-selected="true"]');
+    if (activeTab && typeof activeTab.scrollIntoView === 'function') {
+      try { activeTab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {}
+    }
+  }
+  if (tabScroll) {
+    tabScroll.addEventListener('scroll', function () { positionClassTabIndicator(false); });
+    window.addEventListener('resize', function () { positionClassTabIndicator(false); });
+    (function snapInkBarWhenReady(tries) {
+      positionClassTabIndicator(false);
+      var ind = tabScroll.querySelector('.app-home-fuel-tabs-indicator');
+      if ((!ind || !ind.dataset.ppxPlaced) && tries > 0) {
+        requestAnimationFrame(function () { snapInkBarWhenReady(tries - 1); });
+      }
+    })(180);
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+      document.fonts.ready.then(function () { positionClassTabIndicator(false); });
+    }
+    window.addEventListener('load', function () { positionClassTabIndicator(false); });
+  }
+
   document.addEventListener('click', function(e){
     var tab = e.target && e.target.closest ? e.target.closest('[data-ev-class]') : null;
     if (!tab) return;
@@ -1936,6 +1991,7 @@ function indexScript(usdRates, detailRows) {
       all[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
     classFilter = tab.getAttribute('data-ev-class') || 'all';
+    syncClassTabsUi();
     apply();
     /* Near You is geo-picked and stays put — class tabs only filter the main table. */
   });
