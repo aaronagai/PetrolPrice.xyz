@@ -119,7 +119,7 @@ const PAGE_CSS = `
        slide height. These are page cards, so they size to their content. */
     .ev-wrap .app-home-near-you-card{ min-height: 0; }
     .ev-hero{ margin: 20px 0 16px; }
-    .ev-hero-kicker{ font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .ev-hero-kicker{ font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
     .ev-hero-title{ font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 10px; }
     .ev-hero-figure{ font-family: var(--font-display); font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
     .ev-hero-sub{ font-size: 13px; color: var(--muted); margin-top: 4px; }
@@ -1534,11 +1534,8 @@ export function renderIndex(markets) {
 ${header('Electricity')}
 <main class="ev-wrap">
 <div class="ev-hero">
-  <div class="ev-hero-kicker">Electricity</div>
-  <h1 class="ev-hero-title">What a kilowatt-hour costs, country by country</h1>
+  <h1 class="ev-hero-kicker">Electricity</h1>
 </div>
-<p class="ev-lede">Household electricity prices in ${markets.length} markets, per kWh with all taxes and levies included.
-Sorted cheapest first — open any market for its rates by provider and customer class.</p>
 
 ${nearSection()}
 
