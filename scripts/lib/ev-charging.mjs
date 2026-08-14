@@ -169,6 +169,28 @@ export function costPer100km(pricePerUnit, unitsPer100km) {
 }
 
 /**
+ * Whether a market has earned an /electricity page.
+ *
+ * These pages publish the household electricity price, so a market needs a
+ * household rate — not merely some rate. A market carrying only public-charging
+ * tariffs has nothing to say on that question, and answering it anyway is not a
+ * gap but a wrong answer: Germany, once its household rate was removed, headlined
+ * a Fastned rapid-charging figure of €0.690 under "What electricity costs in
+ * Germany", roughly double the domestic rate, on an indexable page.
+ *
+ * Lives here rather than inline in the build so it can be tested. It replaces a
+ * registry-level rule — "every market with a network must also have a home rate"
+ * — that guarded the same failure one step earlier. That rule was right while
+ * every network market was priced; it made the registries unable to hold
+ * networks for a market we do not currently publish, which is now the normal
+ * case rather than a mistake.
+ */
+export function publishesHouseholdPrice(market) {
+  const rows = (market && market.charging) || [];
+  return rows.length > 0 && rows.some((r) => r.kind === 'home');
+}
+
+/**
  * Everything one market page needs.
  *
  * Charging rows and fuel rows come back separately and are each sorted cheapest

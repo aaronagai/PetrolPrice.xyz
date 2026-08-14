@@ -3,14 +3,37 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>EV charging cost in Malaysia — per kWh and per 100 km</title>
-<meta name="description" content="What it costs to charge an electric car in Malaysia: home rate, every public network we have verified, and how each compares with petrol and diesel per 100 km." />
+<title>Electricity price in Malaysia — per kWh for households</title>
+<meta name="description" content="What a kilowatt-hour of household electricity costs in Malaysia, all taxes included, with its price history — plus what that means for charging an electric car against petrol and diesel." />
 <link rel="canonical" href="https://petrolprice.xyz/electricity/malaysia" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0c0c" />
-<meta property="og:title" content="EV charging cost in Malaysia — per kWh and per 100 km" />
-<meta property="og:description" content="What it costs to charge an electric car in Malaysia: home rate, every public network we have verified, and how each compares with petrol and diesel per 100 km." />
+<!-- Same icons, same cache-bust versions, as the market pages and the dashboard.
+     These were missing here, so every /electricity page fell back to whatever the
+     browser guessed. -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+<link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+<script>
+  /* Non-prod icons: monochrome mark on localhost and staging so tabs
+     and Add-to-Home-Screen are never mistaken for live production. */
+  (function () {
+    try {
+      var h = window.location.hostname;
+      var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+      if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+      var icon = document.querySelector('link[rel="icon"]');
+      if (icon) icon.href = '/assets/favicon-mono-64.png';
+      document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+        el.href = '/assets/apple-touch-icon-mono.png';
+      });
+      var manifest = document.querySelector('link[rel="manifest"]');
+      if (manifest) manifest.href = '/manifest-staging.webmanifest';
+    } catch (_) {}
+  })();
+</script>
+<meta property="og:title" content="Electricity price in Malaysia — per kWh for households" />
+<meta property="og:description" content="What a kilowatt-hour of household electricity costs in Malaysia, all taxes included, with its price history — plus what that means for charging an electric car against petrol and diesel." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://petrolprice.xyz/electricity/malaysia" />
 <script>(function(){try{var KEY='ppx:theme';var LEGACY=['ppx_theme','app_theme','theme'];
@@ -94,6 +117,27 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
     .ev-tag{ font-size: 11px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); color: var(--muted); white-space: nowrap; }
     .ev-markets{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .ev-market-link{ display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); text-decoration: none; color: var(--text); font-size: 14px; font-weight: 600; }
+
+    /* History sparkline. Deliberately the same shape as the fuel market pages'
+       chart — server-rendered SVG, no canvas, no JS — but drawn with this
+       page's own tokens, because market.css is never loaded here. The accent
+       carries the series a reader came for; anything else is a hairline in the
+       text colour, so the chart stays monochrome-plus-one like the rest. */
+    .ev-chart-figure{ margin: 2px 0 0; }
+    .ev-chart{ display: block; width: 100%; height: 180px; overflow: visible; }
+    .ev-chart-line{ fill: none; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .ev-chart-line-0{ stroke: var(--orange); }
+    .ev-chart-line-1{ stroke: color-mix(in srgb, var(--text) 55%, transparent); }
+    .ev-chart-line-2{ stroke: color-mix(in srgb, var(--text) 35%, transparent); }
+    .ev-chart-line-3{ stroke: color-mix(in srgb, var(--text) 22%, transparent); }
+    .ev-chart-caption{ display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .ev-chart-legend{ display: flex; flex-wrap: wrap; gap: 10px; }
+    .ev-legend-item{ display: inline-flex; align-items: center; gap: 5px; }
+    .ev-swatch{ width: 10px; height: 2px; border-radius: 2px; display: inline-block; }
+    .ev-swatch-0{ background: var(--orange); }
+    .ev-swatch-1{ background: color-mix(in srgb, var(--text) 55%, transparent); }
+    .ev-swatch-2{ background: color-mix(in srgb, var(--text) 35%, transparent); }
+    .ev-swatch-3{ background: color-mix(in srgb, var(--text) 22%, transparent); }
 
     /* ------------------------------------------------------------------
        MIRRORED FROM app.html's inline <style> — tokens only.
@@ -218,7 +262,7 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
 </head>
 <body class="ppx-shell ppx-shell--home">
 <div class="app-home app-home--page" id="app-home">
-<header class="app-home-top" aria-label="EV charging in Malaysia">
+<header class="app-home-top" aria-label="Electricity in Malaysia">
   <div class="app-home-top-brand-row">
     <a href="https://app.petrolprice.xyz/" class="app-home-brand site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz dashboard">
       <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" fetchpriority="high" />
@@ -254,17 +298,18 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
 <div class="app-home-scroll">
 <main class="ev-wrap">
 <div class="ev-hero">
-  <div class="ev-hero-kicker">EV charging · Malaysia</div>
-  <h1 class="ev-hero-title">What it costs to charge in Malaysia</h1>
-  <div class="ev-hero-figure">RM9.09 <span style="font-size:14px;font-weight:400;color:var(--muted)">per 100 km</span></div>
-  <div class="ev-hero-sub">Charging at home · RM0.444/kWh</div>
-  <div class="ev-hero-sub">About RM841 a year less than running on fuel, at 15,000 km</div>
+  <div class="ev-hero-kicker">Electricity · Malaysia</div>
+  <h1 class="ev-hero-title">What electricity costs in Malaysia</h1>
+  <div class="ev-hero-figure">RM0.250 <span style="font-size:14px;font-weight:400;color:var(--muted)">per kWh</span></div>
+  <div class="ev-hero-sub">Household electricity, all taxes and levies included</div>
+  <div class="ev-hero-sub">RM5.11 per 100 km in an electric car, about RM1,438 a year less than running on fuel</div>
 </div>
-<p class="ev-lede">Public fast charging and home charging are different products, and we never average them —
-public rates commonly run two to four times the home rate. Both are shown separately below.</p>
+<p class="ev-lede">This is the price a household pays per kilowatt-hour, taxes included. Public fast charging is a
+different product priced commercially — commonly two to four times the household rate — so it is listed
+separately below and never averaged in.</p>
 <div class="ev-grid">
 <div class="ev-note ev-span">
-  <div class="ev-note-title">Home charging only, for now</div>
+  <div class="ev-note-title">Household electricity only, for now</div>
   This page compares charging at home against fuel. We do not yet carry verified public
   charging rates for this market — operators here publish tariffs in their apps rather than on
   the web, so each one has to be entered by hand.
@@ -279,15 +324,15 @@ public rates commonly run two to four times the home rate. Both are shown separa
 <div class="app-home-search-suggest-item" role="listitem">
   <div class="app-home-search-suggest-item-main">
     <div class="ev-row-label">
-      <span>Home charging</span>
+      <span>Household electricity</span>
       
     </div>
   </div>
   <div class="ev-cell">
-    <span class="ev-value ev-best">RM9.09</span>
-    <span class="ev-value-sub">RM0.444/kWh</span>
+    <span class="ev-value ev-best">RM5.11</span>
+    <span class="ev-value-sub">RM0.250/kWh</span>
   </div>
-</div><div class="ev-row-sub" style="padding:0 2px 4px">RM8.00 of it reaches the battery</div>
+</div><div class="ev-row-sub" style="padding:0 2px 4px">RM4.50 of it reaches the battery</div>
 <div class="ev-divider" aria-hidden="true"></div>
 <div class="ev-group-label">Fuel</div>
 <div class="app-home-search-suggest-item" role="listitem">
@@ -362,10 +407,55 @@ public rates commonly run two to four times the home rate. Both are shown separa
     <span class="ev-value-sub">RM4.67/L</span>
   </div>
 </div></div>
-  <div class="ev-verdicts"><p class="ev-meta"><strong>Charging at home</strong> is RM5.61 cheaper per 100 km than Diesel (BUDI subsidy).</p><p class="ev-meta">We have no verified public charging rate in this market yet, so there is no public-vs-fuel comparison to draw.</p></div>
+  <div class="ev-verdicts"><p class="ev-meta"><strong>Household electricity</strong> is RM9.59 cheaper per 100 km than Diesel (BUDI subsidy).</p><p class="ev-meta">We have no verified public charging rate in this market yet, so there is no public-vs-fuel comparison to draw.</p></div>
   <p class="ev-meta">Charging figures are what the meter bills. Some of every kWh is lost turning
   mains electricity into charge in the battery, so these sit above what a car's own consumption implies.
   Fuel is not adjusted — a pump meters what enters the tank.</p>
+</section>
+<section class="app-home-near-you-card ">
+  <div class="app-home-near-you-head">
+    <div class="app-home-near-you-title-wrap">
+      <h2 class="app-home-near-you-title">By provider</h2>
+    </div>
+  </div>
+  <div class="app-home-near-you-list" role="list"><div class="app-home-search-suggest-item" role="listitem">
+  <div class="app-home-search-suggest-item-main">
+    <div class="ev-row-label">
+      <span>Sarawak Energy (Sarawak)</span>
+      
+    </div>
+  </div>
+  <div class="ev-cell">
+    <span class="ev-value">RM0.250</span>
+    <span class="ev-value-sub">RM5.11 / 100 km</span>
+  </div>
+</div><div class="ev-row-sub" style="padding:0 2px 4px">Tariff D domestic, 1-300 units/month band = 25.0 sen/kWh flat; no published revision date, rate observed in force on 2026-08-14; excl. 25% household rebate Apr-Dec 2026</div>
+<div class="app-home-search-suggest-item" role="listitem">
+  <div class="app-home-search-suggest-item-main">
+    <div class="ev-row-label">
+      <span>Sabah Electricity (Sabah &amp; Labuan)</span>
+      
+    </div>
+  </div>
+  <div class="ev-cell">
+    <span class="ev-value">RM0.273</span>
+    <span class="ev-value-sub">RM5.57 / 100 km</span>
+  </div>
+</div><div class="ev-row-sub" style="padding:0 2px 4px">Domestic blocks at 300 kWh/month: 200 kWh @ 22.02 + 100 kWh @ 37.76 sen/kWh = 27.27 sen/kWh effective; tariff revised 2026-02-01; excl. rebates</div>
+<div class="app-home-search-suggest-item" role="listitem">
+  <div class="app-home-search-suggest-item-main">
+    <div class="ev-row-label">
+      <span>Tenaga Nasional (Peninsular)</span>
+      
+    </div>
+  </div>
+  <div class="ev-cell">
+    <span class="ev-value">RM0.444</span>
+    <span class="ev-value-sub">RM9.08 / 100 km</span>
+  </div>
+</div><div class="ev-row-sub" style="padding:0 2px 4px">Domestic RP4 all-in at 300 kWh/month: energy 27.03 + capacity 4.55 + network 12.85 sen/kWh; retail charge waived &lt;=600 kWh; excl. AFA, EEI, rebates</div></div>
+  <p class="ev-meta">Different utilities supply different parts of Malaysia, at prices set separately.
+  You pay the rate of whichever supplies your address, not an average of them.</p>
 </section>
 <section class="app-home-near-you-card ">
   <div class="app-home-near-you-head">
@@ -381,7 +471,7 @@ public rates commonly run two to four times the home rate. Both are shown separa
     </div>
   </div>
   <div class="ev-cell">
-    <span class="ev-value ev-best">RM1,364</span>
+    <span class="ev-value ev-best">RM767</span>
     <span class="ev-value-sub">at home</span>
   </div>
 </div>
@@ -397,10 +487,12 @@ public rates commonly run two to four times the home rate. Both are shown separa
     <span class="ev-value-sub">fuel</span>
   </div>
 </div></div>
-  <div class="ev-verdicts"><p class="ev-meta">Charging at home instead of buying fuel saves about <strong>RM841 a year</strong>.</p></div>
+  <div class="ev-verdicts"><p class="ev-meta">Charging at home instead of buying fuel saves about <strong>RM1,438 a year</strong>.</p></div>
   <p class="ev-meta">At <strong>15,000 km</strong> a year. Purchase price, insurance,
   servicing and depreciation are not in this — it is fuel against electricity, nothing else.</p>
 </section>
+
+
 <section class="app-home-near-you-card ">
   <div class="app-home-near-you-head">
     <div class="app-home-near-you-title-wrap">
@@ -415,7 +507,7 @@ public rates commonly run two to four times the home rate. Both are shown separa
     </div>
   </div>
   <div class="ev-cell">
-    <span class="ev-value ev-best">RM30.29</span>
+    <span class="ev-value ev-best">RM17.05</span>
     <span class="ev-value-sub">68.2 kWh metered</span>
   </div>
 </div></div>
@@ -437,7 +529,7 @@ public rates commonly run two to four times the home rate. Both are shown separa
     </div>
   </div>
   <div class="ev-cell">
-    <span class="ev-value">RM7.07</span>
+    <span class="ev-value">RM3.98</span>
     <span class="ev-value-sub">14 kWh/100 km</span>
   </div>
 </div>
@@ -449,7 +541,7 @@ public rates commonly run two to four times the home rate. Both are shown separa
     </div>
   </div>
   <div class="ev-cell">
-    <span class="ev-value ev-best">RM9.09</span>
+    <span class="ev-value ev-best">RM5.11</span>
     <span class="ev-value-sub">18 kWh/100 km</span>
   </div>
 </div>
@@ -461,7 +553,7 @@ public rates commonly run two to four times the home rate. Both are shown separa
     </div>
   </div>
   <div class="ev-cell">
-    <span class="ev-value">RM11.11</span>
+    <span class="ev-value">RM6.25</span>
     <span class="ev-value-sub">22 kWh/100 km</span>
   </div>
 </div></div>
@@ -487,7 +579,7 @@ public rates commonly run two to four times the home rate. Both are shown separa
       <h2 class="app-home-near-you-title">Sources</h2>
     </div>
   </div>
-  <ul class="ev-list" style="margin:0;font-size:13px;color:var(--muted)"><li>Home rate — Suruhanjaya Tenaga (Energy Commission) — gazetted RP4 tariff · <a href="https://www.mytnb.com.my/tariff" rel="nofollow noopener">source</a></li><li>Fuel prices — petrolprice.xyz, 2026-08-13</li></ul>
+  <ul class="ev-list" style="margin:0;font-size:13px;color:var(--muted)"><li>Home rate — Sarawak Energy Berhad · <a href="https://www.sarawakenergy.com/customers/tariffs" rel="nofollow noopener">source</a></li><li>Fuel prices — petrolprice.xyz, 2026-08-13</li></ul>
 </section>
 </div>
 <div class="ev-note ev-span">

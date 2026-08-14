@@ -30,7 +30,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildMarkets, ORIGIN, reportInvertedFx } from './lib/market-data.mjs';
-import { buildMarketCharging } from './lib/ev-charging.mjs';
+import { buildMarketCharging, publishesHouseholdPrice } from './lib/ev-charging.mjs';
 import { buildElectricityMarkets, seriesStats } from './lib/electricity-data.mjs';
 import { renderMarketPage, renderIndex } from './lib/ev-page.mjs';
 import { looksLikeElectricityBundle } from '../api/_lib/electricity-sheet.js';
@@ -414,6 +414,23 @@ async function main() {
     return;
   }
 
+  /* A market earns a page by having a household rate, not by having any rate at
+     all. These pages publish the household electricity price; a market with only
+     public-charging tariffs has nothing to say on that question, and saying it
+     anyway is not a gap — it is a wrong answer. Germany, once its household rate
+     was removed, headlined a Fastned rapid-charging figure of €0.690 under "What
+     electricity costs in Germany": a commercial rate roughly double the domestic
+     one, presented as the national price, on an indexable page.
+
+     `charging.length > 0` was the right gate while this priced cost-to-charge,
+     where any rate answered the question. It stopped being right when the
+     product changed.
+
+     Computed here rather than beside the page loop because the JSON below is a
+     public artifact at /assets/ev-charging-data.json. Writing 24 markets into it
+     while publishing 1 would have the file contradict the site. */
+  const publishable = Object.values(out).filter(publishesHouseholdPrice);
+
   fs.writeFileSync(
     OUT,
     JSON.stringify({
@@ -423,14 +440,13 @@ async function main() {
       built: TODAY,
       convention: registry.convention,
       assumptions: { kwhPer100km: 18, lPer100km: 7.0 },
-      markets: out,
+      markets: Object.fromEntries(publishable.map((m) => [m.iso2, m])),
     }),
   );
-  console.log(`\n  wrote assets/ev-charging-data.json (${covered.length} markets)`);
+  console.log(`\n  wrote assets/ev-charging-data.json (${publishable.length} markets)`);
 
   /* Pages. Only markets that actually have a charging row get one — a page whose
      table is nothing but petrol prices is a fuel page with a misleading title. */
-  const publishable = Object.values(out).filter((m) => m.charging.length > 0);
   fs.mkdirSync(PAGE_DIR, { recursive: true });
   for (const m of publishable) {
     const dir = path.join(PAGE_DIR, m.slug);

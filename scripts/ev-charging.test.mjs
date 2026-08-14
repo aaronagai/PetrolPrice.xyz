@@ -49,6 +49,7 @@ import {
   isVerificationStale,
   meteredKwh,
   sessionCost,
+  publishesHouseholdPrice,
 } from './lib/ev-charging.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -539,11 +540,39 @@ for (const [iso2, r] of Object.entries(homeRates.rates)) {
   }
 }
 
-// Every market with a network needs a home rate, or the page's cheapest row is
-// a fast charger and the comparison misrepresents what owning an EV costs.
+/* A market with networks but no household rate must never reach a page: its
+   cheapest row would be a fast charger, published as what electricity costs
+   there. Germany did exactly that once its household rate was removed —
+   headlining Fastned at €0.690, roughly double the domestic rate.
+
+   This used to be asserted one step earlier, as "every market in the network
+   registry also has a home rate". That held while every network market was
+   priced, and stopped holding when the site narrowed to household prices: the
+   registry now legitimately carries 51 hand-read tariffs across 23 markets we
+   do not currently publish. Deleting them to satisfy the old rule would have
+   thrown away real work to keep a test green, so the guard moved to the
+   condition that actually protects a reader. */
 for (const n of registry.networks) {
-  assert.ok(homeRates.rates[n.iso2], `${n.iso2} has networks but no home rate`);
+  assert.ok(
+    typeof n.iso2 === 'string' && n.iso2.length === 2,
+    `${n.network}: every network row needs an iso2, or it can never be matched to a market`,
+  );
 }
+
+assert.equal(
+  publishesHouseholdPrice({ charging: [{ kind: 'network', perKwh: 0.69 }] }),
+  false,
+  'a market with only public charging is not an electricity price and gets no page',
+);
+assert.equal(
+  publishesHouseholdPrice({
+    charging: [{ kind: 'network', perKwh: 0.69 }, { kind: 'home', perKwh: 0.34 }],
+  }),
+  true,
+  'a household rate earns the page, whatever else sits beside it',
+);
+assert.equal(publishesHouseholdPrice({ charging: [] }), false);
+assert.equal(publishesHouseholdPrice({}), false, 'and a market with no charging data at all');
 
 // Each pending network must say which markets it affects and whether its absence
 // breaks the ranking — otherwise the coverage gate silently passes markets it
@@ -559,6 +588,12 @@ for (const t of registry.todo) {
 // ever flips, someone has entered a rate in the wrong unit or currency.
 for (const n of registry.networks) {
   const home = homeRates.rates[n.iso2];
+  /* No household rate to compare against. Since the site narrowed to household
+     prices the registry legitimately carries networks for markets we do not
+     price, and those markets are not published at all — see
+     `publishesHouseholdPrice`. This check goes quiet for them rather than
+     inventing a comparison; it wakes up for any market that has both. */
+  if (!home) continue;
   const head = headlinePerKwh(n);
   if (home.currency !== head.currency) continue;
   assert.ok(head.amount > home.amount, `${n.id}: ad-hoc rate is at or below the home rate — check units`);
