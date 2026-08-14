@@ -582,7 +582,7 @@
       "notes": "Marginal rather than average, and the gap is enormous: the first 75 kWh cost 1.125 and the next 65 cost 1.369, but every kWh beyond 140 costs 4.004. Home charging lands entirely in that excess block, and sustained high consumption reclassifies a household to the unsubsidised DAC tariff at 6–7 MXN/kWh. Using the subsidised low blocks here would badly flatter EV running costs. Tarifa 1 also has warmer-climate variants (1A–1F) with higher thresholds. Adjusted monthly."
     },
     "MY": {
-      "manual": true,
+      "manual": false,
       "amount": 0.4443,
       "currency": "MYR",
       "provider": "Tenaga Nasional",
@@ -600,7 +600,7 @@
           "hours": "00:00–14:00 and 22:00–24:00 weekdays; all day weekends and public holidays"
         }
       },
-      "notes": "CORRECTS an earlier figure of RM0.727 that was built on the PRE-July-2025 block tariff (21.8/33.4/51.6/54.6 sen). Suruhanjaya Tenaga abolished those blocks in the RP4 restructure effective 2025-07-01, replacing them with a flat 27.03 sen/kWh up to 1 500 kWh (37.03 above). The old figure overstated home charging by about 64%. Marginal rather than average: the RM10 retail charge is fixed (and waived under 600 kWh), so it is not a cost of the next kWh. AFA is excluded — it is revised monthly within ±3 sen and was zero at introduction. The Energy Efficiency Incentive gives a further sliding rebate under 1 000 kWh/month, not applied here, so this errs high rather than flattering EVs. NOTE: unlike the Eurostat markets, which are household AVERAGES including fixed costs, this is a marginal rate — the right basis for cost-to-charge but not strictly like-for-like across the table."
+      "notes": "NO LONGER THE HEADLINE (2026-08-14): `manual` dropped to false so the workbook wins. Malaysia is billed by three regional utilities and the sheet now carries all three on one stated basis (a 300 kWh/month household), which is the comparable measure now that the page publishes household electricity prices rather than cost-to-charge. This entry remains the fallback if the sheet goes stale, and the marginal-rate reasoning below still applies to that use. CORRECTS an earlier figure of RM0.727 that was built on the PRE-July-2025 block tariff (21.8/33.4/51.6/54.6 sen). Suruhanjaya Tenaga abolished those blocks in the RP4 restructure effective 2025-07-01, replacing them with a flat 27.03 sen/kWh up to 1 500 kWh (37.03 above). The old figure overstated home charging by about 64%. Marginal rather than average: the RM10 retail charge is fixed (and waived under 600 kWh), so it is not a cost of the next kWh. AFA is excluded — it is revised monthly within ±3 sen and was zero at introduction. The Energy Efficiency Incentive gives a further sliding rebate under 1 000 kWh/month, not applied here, so this errs high rather than flattering EVs. NOTE: unlike the Eurostat markets, which are household AVERAGES including fixed costs, this is a marginal rate — the right basis for cost-to-charge but not strictly like-for-like across the table."
     },
     "NL": {
       "amount": 0.2558,

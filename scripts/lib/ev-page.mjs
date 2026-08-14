@@ -504,6 +504,43 @@ function row({ label, sub, value, valueSub, best, tag }) {
 </div>${sub ? `<div class="ev-row-sub" style="padding:0 2px 4px">${esc(sub)}</div>` : ''}`;
 }
 
+/**
+ * Every household tariff in the market, when there is more than one.
+ *
+ * The index lists a row per utility, and all of those rows link here. Without
+ * this card a reader who clicked "Tenaga Nasional, RM0.4443" would land on a
+ * page headlining RM0.250 with no mention of Tenaga anywhere on it — the index
+ * and the page telling different stories about the same country.
+ *
+ * Returns nothing for a single-tariff market, the same guard `subnationalTable`
+ * uses on the fuel side: a "by provider" table with one provider in it is not a
+ * breakdown, it is a repetition of the headline.
+ */
+function tariffsCard(m) {
+  const tariffs = Array.isArray(m.homeRates) ? m.homeRates : [];
+  if (tariffs.length < 2) return '';
+
+  const head = m.charging.find((r) => r.kind === 'home') || null;
+  const rows = tariffs.map((t) =>
+    row({
+      label: t.provider,
+      value: rate(t.amount, t.currency),
+      valueSub: t.per100km != null ? `${money(t.per100km, t.currency)} / 100 km` : null,
+      /* The headline is marked rather than re-stated, so the card explains the
+         figure at the top of the page instead of competing with it. */
+      best: head != null && t.provider === head.label,
+      sub: t.basis || null,
+    }),
+  );
+
+  return card(
+    'By provider',
+    `<div class="app-home-near-you-list" role="list">${rows.join('\n')}</div>
+  <p class="ev-meta">Different utilities supply different parts of ${esc(m.name)}, at prices set separately.
+  You pay the rate of whichever supplies your address, not an average of them.</p>`,
+  );
+}
+
 /** The comparison table: charging rows, a rule, then fuel. Never interleaved. */
 function comparisonCard(m) {
   const cur = m.cheapestCharge ? m.cheapestCharge.currency : null;
@@ -1029,6 +1066,7 @@ ${hero}
 <div class="ev-grid">
 ${coverageNote(m)}
 ${comparisonCard(m)}
+${tariffsCard(m)}
 ${annualCard(m)}
 ${/* After the two headline cards, not between them: this one spans the grid,
       and a full-width item placed after a single column-one card starts a new
