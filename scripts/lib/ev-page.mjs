@@ -302,6 +302,29 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0c0c" />
+<!-- Same icons, same cache-bust versions, as the market pages and the dashboard.
+     These were missing here, so every /electricity page fell back to whatever the
+     browser guessed. -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+<link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+<script>
+  /* Non-prod icons: monochrome mark on localhost and staging so tabs
+     and Add-to-Home-Screen are never mistaken for live production. */
+  (function () {
+    try {
+      var h = window.location.hostname;
+      var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+      if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+      var icon = document.querySelector('link[rel="icon"]');
+      if (icon) icon.href = '/assets/favicon-mono-64.png';
+      document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+        el.href = '/assets/apple-touch-icon-mono.png';
+      });
+      var manifest = document.querySelector('link[rel="manifest"]');
+      if (manifest) manifest.href = '/manifest-staging.webmanifest';
+    } catch (_) {}
+  })();
+</script>
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:type" content="website" />
