@@ -20,7 +20,17 @@ export function esc(s) {
   );
 }
 
-const SYMBOL = { EUR: '€', GBP: '£', USD: '$', MYR: 'RM' };
+const SYMBOL = {
+  EUR: '€',
+  GBP: '£',
+  USD: '$',
+  MYR: 'RM',
+  CNY: '¥',
+  JPY: '¥',
+  SGD: 'S$',
+  MXN: 'MX$',
+  RUB: '₽',
+};
 
 /** Provider name → a token safe for an element id. */
 function slugish(s) {
@@ -60,13 +70,9 @@ function rate(amount, currency) {
 /** Same currency codes the dashboard Settings list offers. */
 const PPX_CURRENCIES = ['local', 'USD', 'EUR', 'GBP', 'CNY', 'JPY', 'RUB', 'AED', 'SAR', 'MXN', 'MYR', 'SGD'];
 
-/** Fuel-table kWh amount: `$0.054/kWh` or `EUR 0.047/kWh`. */
+/** Table cell amount only — unit lives in the `/kWh` column header (`$0.054`, `€0.047`). */
 function formatKwh(amount, currency) {
-  if (amount == null || !Number.isFinite(amount)) return '—';
-  const d = Math.abs(amount) < 1 ? 3 : 2;
-  const n = amount.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
-  if (currency === 'USD') return `$${n}/kWh`;
-  return `${currency} ${n}/kWh`;
+  return rate(amount, currency);
 }
 
 /** 1M % against the nearest reading ~30 days before the latest, same window as fuel. */
@@ -334,7 +340,8 @@ const PAGE_CSS = `
     .app-home-region-search-sheet button.app-home-search-suggest-item{ text-decoration: none; color: inherit; background: transparent; font: inherit; width: 100%; }
     .app-home-region-search-sheet-scroll{ overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
     .ev-table-outer{ margin-bottom: 8px; }
-    .ev-table .app-home-th--rank{ width: 1.9rem; }
+    /* Column widths come from app.css (.app-home-th--rank / --name / --price / --chg)
+       — same rules the fuel table uses. Do not re-pin widths here. */
     .ev-hidden-class{ display: none !important; }
     .ev-row-class{ color: var(--muted); }
     .ev-detail-figure{ margin: 4px 0 10px; }
@@ -343,7 +350,6 @@ const PAGE_CSS = `
     .ev-trow-link{ text-decoration: none; color: inherit; display: block; width: 100%;
       background: none; border: 0; padding: 0; margin: 0; font: inherit; text-align: left; cursor: pointer; }
     .ev-trow-link:hover .app-home-region-country{ text-decoration: underline; }
-    .ev-rank{ font-variant-numeric: tabular-nums; color: var(--muted); }
     .ev-empty{ color: var(--muted); font-size: 14px; padding: 12px 2px; }
     .ev-table .app-home-col-head-btn{ cursor: pointer; }
     /* Every rule that used to live here — a hand-rolled two-line market cell, a
@@ -601,7 +607,7 @@ function splitProviderLabel(raw) {
 }
 
 function rowSubline(place, clsLabel) {
-  return [place, clsLabel].filter(Boolean).join(' • ');
+  return [place, clsLabel].filter(Boolean).join(' · ');
 }
 
 function tariffsCard(m) {
@@ -1267,12 +1273,9 @@ function nearSection() {
     <table class="app-home-table app-home-near-table ev-table" aria-label="Electricity rates near you">
       <thead>
         <tr>
-          <!-- No rank column. The dashboard's near table has one because it is a
-               genuine ranking; this list pins your own market to the top whatever
-               it costs, so numbering it would put "1 · $2.22" above "2 · $1.66"
-               and read as a ranking that had gone wrong. -->
+          <th class="app-home-th app-home-th--rank" scope="col">#</th>
           <th class="app-home-th app-home-th--name" scope="col">Market</th>
-          <th class="app-home-th app-home-th--price" scope="col">Price</th>
+          <th class="app-home-th app-home-th--price" scope="col">/kWh</th>
           <th class="app-home-th app-home-th--chg" scope="col">1M %</th>
         </tr>
       </thead>
@@ -1497,7 +1500,7 @@ export function renderIndex(markets, opts = {}) {
     .sort((a, b) => (a.perKwhUsd ?? Infinity) - (b.perKwhUsd ?? Infinity));
 
   const SORTS = [
-    ['kwh', 'Price'],
+    ['kwh', '/kWh'],
     ['chg', '1M %'],
     ['name', 'Market A–Z'],
   ];
@@ -1531,7 +1534,7 @@ export function renderIndex(markets, opts = {}) {
       </button>
     </div>
     <div class="app-home-period-dropdown ev-dd" id="ev-sort-dd">
-      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-sort-sheet" aria-expanded="false" aria-label="Choose sort, price">
+      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-sort-sheet" aria-expanded="false" aria-label="Choose sort, /kwh">
         <span class="app-home-period-trigger-label" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h12M3 18h6" /></svg>
         </span>
@@ -1576,7 +1579,7 @@ export function renderIndex(markets, opts = {}) {
       }" data-chg="${r.pct1m == null || !Number.isFinite(r.pct1m) ? '' : r.pct1m}" data-local="${esc(
         String(r.perKwh ?? ''),
       )}" data-ccy="${esc(r.currency || '')}" data-fx="${esc(r.fx == null ? '' : String(r.fx))}">
-  <td class="app-home-td app-home-td--rank"><span class="ev-rank">${i + 1}</span></td>
+  <td class="app-home-td app-home-td--rank">${i + 1}</td>
   <td class="app-home-td app-home-td--name">
     <button type="button" class="ev-trow-link" data-ev-open="${esc(r.rowId)}" aria-haspopup="dialog" aria-controls="ev-market-detail">
       <div class="app-home-region-cell">${flag}<div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">${esc(
@@ -1595,7 +1598,7 @@ export function renderIndex(markets, opts = {}) {
   /* aria-sort plus the --active class is how the dashboard marks the column it
      is sorted by: app.css hangs the ↑ / ↓ off the first and the full-strength
      text off the second. Rendering it server-side means the arrow is on the
-     default (cheapest per 100 km) column before any script runs — which is
+     default (cheapest /kWh) column before any script runs — which is
      also the only thing telling a reader these headers are sortable at all. */
   const th = (label, col, cls = '', sorted = false) =>
     `<th class="app-home-th ${cls} app-home-th--sortable" data-sort-col="${col}" scope="col"${
@@ -1630,7 +1633,7 @@ ${nearSection()}
       <tr>
         <th class="app-home-th app-home-th--rank">#</th>
         ${th('Market', 'name', 'app-home-th--name')}
-        ${th('Price', 'kwh', 'app-home-th--price', true)}
+        ${th('/kWh', 'kwh', 'app-home-th--price', true)}
         ${th('1M %', 'chg', 'app-home-th--chg')}
 
       </tr>
@@ -1682,15 +1685,19 @@ function indexScript(usdRates) {
   var sortCol = 'kwh';
   var sortDir = 1;
   /* A column's first click lands on the direction its own name promises —
-     cheapest first for Price, biggest movers first for 1M %, A→Z for names. */
+     cheapest first for /kWh, biggest movers first for 1M %, A→Z for names. */
   var FIRST_DIR = { name: 1, kwh: 1, chg: -1 };
 
+  var SYM = ${JSON.stringify(SYMBOL)};
   function formatKwhJs(amount, currency) {
     if (amount == null || !isFinite(amount)) return '—';
+    var code = String(currency || '').toUpperCase();
     var d = Math.abs(amount) < 1 ? 3 : 2;
     var n = Number(amount).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
-    if (currency === 'USD') return '$' + n + '/kWh';
-    return (currency ? currency + ' ' : '') + n + '/kWh';
+    var sym = SYM[code] || '';
+    if (sym === 'RM') return 'RM' + n;
+    if (sym) return sym + n;
+    return n + (code ? ' ' + code : '');
   }
   function currencyPref() {
     try {
@@ -1743,7 +1750,7 @@ function indexScript(usdRates) {
   var classFilter = 'all';
   var CLASS_NEAR = { household: 'Household', business: 'Business', industrial: 'Industrial' };
   function rowSublineJs(place, cls){
-    return [place, CLASS_NEAR[cls]].filter(Boolean).join(' • ');
+    return [place, CLASS_NEAR[cls]].filter(Boolean).join(' · ');
   }
 
   function apply(){
@@ -1759,7 +1766,7 @@ function indexScript(usdRates) {
     var n = 0;
     rows.forEach(function(r){
       if (r.hidden) return;
-      var cell = r.querySelector('.ev-rank');
+      var cell = r.querySelector('.app-home-td--rank');
       if (cell) cell.textContent = ++n;
     });
     if (empty) empty.hidden = shown !== 0;
@@ -2153,12 +2160,13 @@ function indexScript(usdRates) {
     return true;
   }
 
-  function nearRow(m){
+  function nearRow(m, idx){
     var open = m.rowId
       ? 'button type="button" class="ev-trow-link" data-ev-open="' + m.rowId + '" aria-haspopup="dialog" aria-controls="ev-market-detail"'
       : 'a class="ev-trow-link" href="/electricity/' + m.slug + '"';
     var close = m.rowId ? 'button' : 'a';
-    return '<tr class="app-home-row ev-trow">' +
+    return '<tr class="app-home-row ev-trow app-home-near-table-row">' +
+      '<td class="app-home-td app-home-td--rank">' + (idx + 1) + '</td>' +
       '<td class="app-home-td app-home-td--name">' +
         '<' + open + '>' +
           '<div class="app-home-region-cell">' +
@@ -2196,8 +2204,17 @@ function indexScript(usdRates) {
       var inClass = local.filter(function(m){ return m.cls === classFilter; });
       if (inClass.length) local = inClass;
     }
+    // Same as fuel Near You: cheapest first so the # column is a real ranking.
+    local = local.slice().sort(function(a, b){
+      var av = a.kwhUsd, bv = b.kwhUsd;
+      if (av === bv) return 0;
+      if (!(av < Infinity) && !(bv < Infinity)) return 0;
+      if (!(av < Infinity)) return 1;
+      if (!(bv < Infinity)) return -1;
+      return av - bv;
+    });
     var html = '';
-    for (var j = 0; j < local.length; j++) html += nearRow(local[j]);
+    for (var j = 0; j < local.length; j++) html += nearRow(local[j], j);
     body.innerHTML = html;
     title.textContent = mine[0].name;
     section.hidden = false;

@@ -1290,8 +1290,9 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
    Index table matches the fuel home columns, and follows Settings currency
    ========================================================================== */
 {
-  assert.equal(formatKwh(0.054, 'USD'), '$0.054/kWh');
-  assert.equal(formatKwh(0.047, 'EUR'), 'EUR 0.047/kWh');
+  assert.equal(formatKwh(0.054, 'USD'), '$0.054');
+  assert.equal(formatKwh(0.047, 'EUR'), '€0.047');
+  assert.equal(formatKwh(0.2193, 'MYR'), 'RM0.219');
   assert.equal(pct1mFromPoints([{ date: '2026-07-01', value: 0.2 }], 'household'), null);
   assert.equal(
     pct1mFromPoints(
@@ -1351,17 +1352,21 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
     { today: '2026-08-14', usdRates: { USD: 1, EUR: 1.08, MYR: 0.25 } },
   );
 
-  assert.match(html, />Price</);
+  assert.match(html, />\/kWh</);
   assert.match(html, />1M %</);
   assert.match(html, /ppx-price-val/);
-  assert.match(html, /\/kWh/);
+  assert.match(html, /app-home-th--price[^>]*>[\s\S]*?\/kWh/);
+  assert.doesNotMatch(html, /ppx-price-val[^>]*>[^<]*\/kWh/);
   assert.match(html, /ppx-freshness/);
   assert.match(html, /data-sort-col="chg"/);
   assert.match(html, /localStorage\.getItem\('ppx:currency'\)/);
   assert.match(html, /"EUR":1\.08/);
   assert.match(html, /data-local="0\.2193"/);
   assert.match(html, /data-ccy="MYR"/);
+  assert.match(html, / · Household/);
   assert.doesNotMatch(html, />Per kWh</);
+  assert.doesNotMatch(html, />Price</);
+  assert.match(html, /app-home-th--rank/);
 }
 
 /* ==========================================================================
