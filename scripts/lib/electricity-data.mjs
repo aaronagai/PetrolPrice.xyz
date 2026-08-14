@@ -467,6 +467,16 @@ export function buildElectricityMarkets(bundle, { fuelMarkets, committedRates = 
       if (cur === fuelMarket.currency) return amount;
       return convertRate(amount, cur, usdPerUnit(cur), fuelMarket.currency, usdPerUnit(fuelMarket.currency));
     };
+    const convertClasses = (classes, from) => {
+      if (!classes || typeof classes !== 'object') return classes;
+      const out = {};
+      for (const [k, v] of Object.entries(classes)) {
+        if (!Number.isFinite(v)) continue;
+        const c = toFuel(v, from);
+        if (c != null) out[k] = +c.toFixed(4);
+      }
+      return out;
+    };
 
     /* The guard against a tab whose rows have not caught up with the Overview's
        re-denomination. Checked after conversion, in the currency we would
@@ -490,6 +500,7 @@ export function buildElectricityMarkets(bundle, { fuelMarkets, committedRates = 
           ...read.home,
           amount: +amount.toFixed(4),
           currency: fuelMarket.currency,
+          classes: convertClasses(read.home.classes, read.home.currency),
           /* Published tariffs run on their publisher's cadence, not a 45-day
              countdown — see DEFAULT_HOME_REVIEW_DAYS. */
           reviewDays: DEFAULT_HOME_REVIEW_DAYS,
@@ -517,6 +528,7 @@ export function buildElectricityMarkets(bundle, { fuelMarkets, committedRates = 
         ...h,
         amount: +converted.toFixed(4),
         currency: fuelMarket.currency,
+        classes: convertClasses(h.classes, h.currency),
         reviewDays: DEFAULT_HOME_REVIEW_DAYS,
       });
     }

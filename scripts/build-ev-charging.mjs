@@ -355,6 +355,7 @@ async function main() {
          and a column interleaving €0.10 with CZK 7.85 is not a ranking.
          buildMarkets() has already oriented this; see orientFxRate. */
       fx: market ? market.fx : null,
+      series: live && Array.isArray(live.series) ? live.series : [],
       /* The rate the page actually used, whichever tier it came from — so the
          renderer never has to re-derive precedence. */
       homeRate: home,
@@ -451,7 +452,12 @@ async function main() {
   /* No per-market pages. A market row opens a pull-up card on the index — the
      same component the fuel markets use in the dashboard — so a separate page
      per market would be a second, divergent copy of the same figures. */
-  fs.writeFileSync(path.join(PAGE_DIR, 'index.html'), renderIndex(publishable));
+  fs.writeFileSync(path.join(PAGE_DIR, 'index.html'), renderIndex(publishable, {
+    today: TODAY,
+    usdRates: Object.fromEntries(
+      [['USD', 1], ...markets.filter((m) => m.currency && Number.isFinite(m.fx) && m.fx > 0).map((m) => [m.currency, m.fx])],
+    ),
+  }));
 
   const indexableCount = publishable.filter((m) => m.indexable).length;
   console.log(`\n  wrote /electricity (${publishable.length} market(s), ${indexableCount} indexable)`);

@@ -57,6 +57,72 @@ function rate(amount, currency) {
   return money(amount, currency, amount != null && amount < 1 ? 3 : 2);
 }
 
+/** Same currency codes the dashboard Settings list offers. */
+const PPX_CURRENCIES = ['local', 'USD', 'EUR', 'GBP', 'CNY', 'JPY', 'RUB', 'AED', 'SAR', 'MXN', 'MYR', 'SGD'];
+
+/** Fuel-table kWh amount: `$0.054/kWh` or `EUR 0.047/kWh`. */
+function formatKwh(amount, currency) {
+  if (amount == null || !Number.isFinite(amount)) return '—';
+  const d = Math.abs(amount) < 1 ? 3 : 2;
+  const n = amount.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+  if (currency === 'USD') return `$${n}/kWh`;
+  return `${currency} ${n}/kWh`;
+}
+
+/** 1M % against the nearest reading ~30 days before the latest, same window as fuel. */
+function pct1mFromPoints(points, tier) {
+  if (!points || points.length < 2) return null;
+  const series = tier
+    ? points.filter((p) => !p.tier || p.tier === tier)
+    : points;
+  if (series.length < 2) return null;
+  const latest = series[series.length - 1];
+  const now = latest.value;
+  if (!Number.isFinite(now) || now === 0) return null;
+  const targetMs = Date.parse(latest.date) - 30 * 86400000;
+  let best = null;
+  for (const p of series) {
+    if (!Number.isFinite(p.value)) continue;
+    const t = Date.parse(p.date);
+    if (t > targetMs) break;
+    best = p;
+  }
+  if (!best || best.date === latest.date) return null;
+  const spanDays = (Date.parse(latest.date) - Date.parse(best.date)) / 86400000;
+  if (spanDays < 15 || spanDays > 75) return null;
+  if (!best.value) return null;
+  return ((now - best.value) / best.value) * 100;
+}
+
+function freshnessDays(iso, today) {
+  if (!iso) return null;
+  const a = Date.parse(`${String(iso).slice(0, 10)}T00:00:00Z`);
+  const b = Date.parse(`${today}T00:00:00Z`);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  return Math.max(0, Math.floor((b - a) / 86400000));
+}
+
+function freshnessHtml(days) {
+  if (days == null || !Number.isFinite(days)) return '';
+  const band = days <= 7 ? 'fresh' : days <= 14 ? 'warn' : 'stale';
+  const label = days === 0 ? 'today' : `${days}d`;
+  return `<span class="ppx-freshness ppx-freshness--${band}"> ${esc(label)}</span>`;
+}
+
+function pctCellHtml(p) {
+  if (p == null || !Number.isFinite(p)) return '<span class="app-dsh-pct app-dsh-pct--na">—</span>';
+  const up = p > 0.0001;
+  const down = p < -0.0001;
+  const arrow = up ? '▲' : down ? '▼' : '';
+  const cls = up
+    ? 'app-dsh-pct app-dsh-pct--up'
+    : down
+      ? 'app-dsh-pct app-dsh-pct--down'
+      : 'app-dsh-pct app-dsh-pct--flat';
+  const s = `${Math.abs(p).toFixed(1)}%`;
+  return `<span class="${cls}">${arrow ? `${arrow} ` : ''}${esc(s)}</span>`;
+}
+
 function gradeLabel(g) {
   const named = {
     RON95: 'RON 95',
@@ -268,14 +334,7 @@ const PAGE_CSS = `
     .app-home-region-search-sheet button.app-home-search-suggest-item{ text-decoration: none; color: inherit; background: transparent; font: inherit; width: 100%; }
     .app-home-region-search-sheet-scroll{ overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
     .ev-table-outer{ margin-bottom: 8px; }
-    /* Two price columns where the dashboard has one, and no change column, so
-       app.css's shared percentages don't add up here either way. Pin them. */
     .ev-table .app-home-th--rank{ width: 1.9rem; }
-    .ev-table .app-home-th--name{ width: auto; }
-    .ev-table .app-home-th--price{ width: 26%; }
-    @media (max-width: 639px){
-      .ev-table .app-home-th--price{ width: 30%; }
-    }
     .ev-hidden-class{ display: none !important; }
     .ev-row-class{ color: var(--muted); }
     .ev-detail-figure{ margin: 4px 0 10px; }
@@ -1213,7 +1272,8 @@ function nearSection() {
                it costs, so numbering it would put "1 · $2.22" above "2 · $1.66"
                and read as a ranking that had gone wrong. -->
           <th class="app-home-th app-home-th--name" scope="col">Market</th>
-          <th class="app-home-th app-home-th--price" scope="col">Per kWh</th>
+          <th class="app-home-th app-home-th--price" scope="col">Price</th>
+          <th class="app-home-th app-home-th--chg" scope="col">1M %</th>
         </tr>
       </thead>
       <tbody id="ev-near-body"></tbody>
@@ -1232,16 +1292,17 @@ function nearSection() {
 function rowDetailBody(r) {
   const bits = [];
   bits.push(
-    `<div class="ev-detail-figure"><span class="ev-detail-price">${esc(rate(r.perKwh, r.currency))}</span>` +
+    `<div class="ev-detail-figure"><span class="ev-detail-price" data-local="${esc(
+      String(r.perKwh ?? ''),
+    )}" data-ccy="${esc(r.currency || '')}" data-fx="${esc(
+      r.fx == null ? '' : String(r.fx),
+    )}">${esc(formatKwh(r.perKwhUsd ?? r.perKwh, r.perKwhUsd != null ? 'USD' : r.currency))}</span>` +
       `<span class="ev-detail-unit"> per kWh</span></div>`,
   );
   bits.push(
     `<p class="ev-meta"><strong>${esc(r.clsLabel)}</strong> tariff from <strong>${esc(r.provider)}</strong>` +
       ` in ${esc(r.name)}, all taxes and levies included.</p>`,
   );
-  if (r.perKwhUsd != null && r.currency !== 'USD') {
-    bits.push(`<p class="ev-meta">About ${esc(rate(r.perKwhUsd, 'USD'))} per kWh.</p>`);
-  }
   if (r.basis) bits.push(`<p class="ev-meta">${esc(r.basis)}</p>`);
   bits.push(
     `<p class="ev-meta">Household, business and industrial are different customers, not different
@@ -1326,7 +1387,9 @@ function searchSheet() {
 </div>`;
 }
 
-export function renderIndex(markets) {
+export function renderIndex(markets, opts = {}) {
+  const today = opts.today || new Date().toISOString().slice(0, 10);
+  const usdRates = opts.usdRates && typeof opts.usdRates === 'object' ? opts.usdRates : { USD: 1 };
   const title = 'Electricity prices by country — cost to charge an EV | petrolprice.xyz';
   /* Count came from the markets actually published, not a number typed once and
      left behind — it said 39 while the table listed 63. */
@@ -1334,12 +1397,11 @@ export function renderIndex(markets) {
     `Household electricity price per kWh in ${markets.length} markets, and what that costs to drive 100 km in an electric car.`;
 
   /* Rows are rendered server-side so the table is complete without JS and
-     crawlable; the script below only filters and sorts what is already here. */
-  /* Every ranked figure is USD; the market's own currency drops to a subline.
-     Same rule DESIGN.md locked for the fuel tables on 2026-07-15 — a sorted
-     column mixing €0.10 with CZK 7.85 reads as a broken ranking, because it is
-     one. Markets without an FX rate keep their local figure and sort last. */
-  const usd = (v, fx) => (v == null || !fx ? null : +(v * fx).toFixed(2));
+     crawlable; the script below only filters, sorts, and paints the display
+     currency. Ranking stays in USD (`data-kwh`) so the order stays comparable
+     the way the fuel table does — a column mixing €0.10 with CZK 7.85 is not
+     a ranking. Markets without an FX rate keep their local figure and sort last.
+     Display follows Settings (`ppx:currency`), same path as homeFormatSpot. */
   const usdRate = (v, fx) => (v == null || !fx ? null : +(v * fx).toFixed(3));
 
   /* One row per household tariff, not per market. A country billed by several
@@ -1368,6 +1430,14 @@ export function renderIndex(markets) {
       regionSlug: m.region ? m.region.slug : '',
       fx,
     };
+    const seriesFor = (provider) => {
+      const all = Array.isArray(m.series) && m.series.length
+        ? m.series
+        : m.history && Array.isArray(m.history.series)
+          ? m.history.series
+          : [];
+      return all.find((s) => s.label === provider && s.kind === 'home') || all.find((s) => s.label === provider) || null;
+    };
     const tariffs = Array.isArray(m.homeRates) ? m.homeRates : [];
     const out = [];
     for (const h of tariffs) {
@@ -1375,6 +1445,7 @@ export function renderIndex(markets) {
       /* A tariff with no class breakdown is a household rate that predates the
          class columns — it still earns its row, under the class it actually is. */
       const byClass = h.classes || { household: h.amount ?? null };
+      const ser = seriesFor(provider);
       for (const cls of CLASS_ORDER) {
         const amount = byClass[cls];
         if (amount == null) continue;
@@ -1388,6 +1459,8 @@ export function renderIndex(markets) {
           perKwh: amount,
           currency: h.currency || null,
           perKwhUsd: usdRate(amount, fx),
+          pct1m: pct1mFromPoints(ser && ser.points, cls),
+          freshDays: freshnessDays(h.verified || h.period, today),
           basis: h.basis || null,
           authority: h.authority || null,
           url: h.url || null,
@@ -1401,6 +1474,7 @@ export function renderIndex(markets) {
        charging model settled on, rather than dropping it from the table. */
     const c = m.cheapestCharge;
     const provider = m.provider || 'Household tariff';
+    const fallbackSeries = seriesFor(provider);
     return [
       {
         ...base,
@@ -1412,6 +1486,8 @@ export function renderIndex(markets) {
         perKwh: c ? c.perKwh : null,
         currency: c ? c.currency : null,
         perKwhUsd: c ? usdRate(c.perKwh, fx) : null,
+        pct1m: pct1mFromPoints(fallbackSeries && fallbackSeries.points, 'household'),
+        freshDays: freshnessDays(c && (c.verified || c.period), today),
       },
     ];
   };
@@ -1421,7 +1497,8 @@ export function renderIndex(markets) {
     .sort((a, b) => (a.perKwhUsd ?? Infinity) - (b.perKwhUsd ?? Infinity));
 
   const SORTS = [
-    ['kwh', 'Cheapest per kWh'],
+    ['kwh', 'Price'],
+    ['chg', '1M %'],
     ['name', 'Market A–Z'],
   ];
   /* app-home-country-option rather than app-home-period-option: the period rows
@@ -1454,7 +1531,7 @@ export function renderIndex(markets) {
       </button>
     </div>
     <div class="app-home-period-dropdown ev-dd" id="ev-sort-dd">
-      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-sort-sheet" aria-expanded="false" aria-label="Choose sort, cheapest per kWh">
+      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-sort-sheet" aria-expanded="false" aria-label="Choose sort, price">
         <span class="app-home-period-trigger-label" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h12M3 18h6" /></svg>
         </span>
@@ -1481,18 +1558,12 @@ export function renderIndex(markets) {
       const flag = r.iso2
         ? `<span class="app-home-flag fi fi-${esc(r.iso2)}" aria-hidden="true"></span>`
         : '<span class="app-home-flag app-home-flag--placeholder" aria-hidden="true"></span>';
-      /* USD leads because the column is ranked; the local quote stays visible
-         beneath in app-home-price-native — the same block the dashboard uses
-         when a ranked table has to mix per-litre and per-gallon markets. */
-      const cell = (usdVal, localVal, isRate) =>
-        usdVal == null
-          ? `<span>${esc(isRate ? rate(localVal, r.currency) : money(localVal, r.currency))}</span>`
-          : `<span>${esc(isRate ? rate(usdVal, 'USD') : money(usdVal, 'USD'))}</span>` +
-            (r.currency === 'USD'
-              ? ''
-              : `<span class="app-home-price-native">${esc(
-                  isRate ? rate(localVal, r.currency) : money(localVal, r.currency),
-                )}</span>`);
+      const priceHtml =
+        `<span class="ppx-price-val" data-local="${esc(String(r.perKwh ?? ''))}" data-ccy="${esc(
+          r.currency || '',
+        )}" data-fx="${esc(r.fx == null ? '' : String(r.fx))}">${esc(
+          formatKwh(r.perKwhUsd ?? r.perKwh, r.perKwhUsd != null ? 'USD' : r.currency),
+        )}</span>` + freshnessHtml(r.freshDays);
 
       return `<tr class="app-home-row ev-trow" data-slug="${esc(r.slug)}" data-region="${esc(
         r.regionSlug,
@@ -1500,7 +1571,11 @@ export function renderIndex(markets) {
         r.provider,
       )}" data-place="${esc(r.place || r.name)}" data-country="${esc(
         r.name,
-      )}" data-class="${esc(r.cls)}" data-name="${esc((r.brand || r.name).toLowerCase())}" data-kwh="${r.perKwhUsd ?? ''}">
+      )}" data-class="${esc(r.cls)}" data-name="${esc((r.brand || r.name).toLowerCase())}" data-kwh="${
+        r.perKwhUsd ?? ''
+      }" data-chg="${r.pct1m == null || !Number.isFinite(r.pct1m) ? '' : r.pct1m}" data-local="${esc(
+        String(r.perKwh ?? ''),
+      )}" data-ccy="${esc(r.currency || '')}" data-fx="${esc(r.fx == null ? '' : String(r.fx))}">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">${i + 1}</span></td>
   <td class="app-home-td app-home-td--name">
     <button type="button" class="ev-trow-link" data-ev-open="${esc(r.rowId)}" aria-haspopup="dialog" aria-controls="ev-market-detail">
@@ -1511,7 +1586,8 @@ export function renderIndex(markets) {
       )}</span></span></div></div></div>
     </button>
   </td>
-  <td class="app-home-td app-home-td--price">${cell(r.perKwhUsd, r.perKwh, true)}</td>
+  <td class="app-home-td app-home-td--price">${priceHtml}</td>
+  <td class="app-home-td app-home-td--chg">${pctCellHtml(r.pct1m)}</td>
 </tr>`;
     })
     .join('\n');
@@ -1554,7 +1630,8 @@ ${nearSection()}
       <tr>
         <th class="app-home-th app-home-th--rank">#</th>
         ${th('Market', 'name', 'app-home-th--name')}
-        ${th('Per kWh', 'kwh', 'app-home-th--price')}
+        ${th('Price', 'kwh', 'app-home-th--price', true)}
+        ${th('1M %', 'chg', 'app-home-th--chg')}
 
       </tr>
     </thead>
@@ -1564,8 +1641,8 @@ ${body}
   </table>
 </div>
 <p class="ev-empty" id="ev-empty" hidden>No markets match that search.</p>
-<p class="ev-meta">Figures are shown in <strong>USD</strong> so the ranking means something, with each market's own
-currency beneath. These are <strong>household</strong> tariffs, not public fast-charging,
+<p class="ev-meta">Prices follow the currency in Settings, with each market ranked in USD so the
+order stays comparable. These are <strong>household</strong> tariffs, not public fast-charging,
 which typically costs two to four times as much. Each market's page sets its rate against the petrol and diesel
 we track there.</p>
 </main>
@@ -1581,7 +1658,7 @@ ${/* Last in the document on purpose: it resolves the sheets by id at start-up,
       and the sheets have to be siblings of .app-home (see marketSheet), so they
       are parsed after everything else. Run it any earlier — where it used to
       sit, inside .app-home-scroll — and every getElementById for a sheet part
-      comes back null, silently, leaving both sheets to open empty. */ ''}${INDEX_SCRIPT}
+      comes back null, silently, leaving both sheets to open empty. */ ''}${indexScript(usdRates)}
 </body>
 </html>
 `;
@@ -1589,8 +1666,11 @@ ${/* Last in the document on purpose: it resolves the sheets by id at start-up,
 
 /* Progressive enhancement only: every row is already in the HTML, so with JS off
    the table is complete and simply unfiltered. */
-const INDEX_SCRIPT = `<script>
+function indexScript(usdRates) {
+  return `<script>
 (function(){
+  var USD_RATES = ${JSON.stringify(usdRates && typeof usdRates === 'object' ? usdRates : { USD: 1 })};
+  var PPX_CURRENCIES = ${JSON.stringify(PPX_CURRENCIES)};
   var tbody = document.getElementById('ev-tbody');
   if (!tbody) return;
   var rows = Array.prototype.slice.call(tbody.querySelectorAll('.ev-trow'));
@@ -1602,8 +1682,58 @@ const INDEX_SCRIPT = `<script>
   var sortCol = 'kwh';
   var sortDir = 1;
   /* A column's first click lands on the direction its own name promises —
-     cheapest first for the two rate columns, A→Z for names. */
-  var FIRST_DIR = { name: 1, kwh: 1 };
+     cheapest first for Price, biggest movers first for 1M %, A→Z for names. */
+  var FIRST_DIR = { name: 1, kwh: 1, chg: -1 };
+
+  function formatKwhJs(amount, currency) {
+    if (amount == null || !isFinite(amount)) return '—';
+    var d = Math.abs(amount) < 1 ? 3 : 2;
+    var n = Number(amount).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+    if (currency === 'USD') return '$' + n + '/kWh';
+    return (currency ? currency + ' ' : '') + n + '/kWh';
+  }
+  function currencyPref() {
+    try {
+      var raw = new URLSearchParams(window.location.search || '').get('currency');
+      var code = raw == null ? '' : String(raw).trim();
+      if (code && PPX_CURRENCIES.indexOf(code) !== -1) return code;
+    } catch (_) {}
+    try {
+      var v = localStorage.getItem('ppx:currency');
+      if (v && PPX_CURRENCIES.indexOf(v) !== -1) return v;
+      if (localStorage.getItem('app_highlight_usd') === '1') return 'USD';
+    } catch (_) {}
+    return 'USD';
+  }
+  function usdMult(sym) {
+    var code = String(sym || '').trim().toUpperCase();
+    var x = USD_RATES[code];
+    return x != null && isFinite(x) && x > 0 ? Number(x) : null;
+  }
+  /* storage → USD via the row's fx (same oriented rate fuel uses), then into
+     the Settings currency. 'local' and missing FX both show the published unit. */
+  function displayOf(local, ccy, fx) {
+    var loc = parseFloat(local);
+    if (!isFinite(loc)) return '—';
+    var pref = currencyPref();
+    if (pref === 'local') return formatKwhJs(loc, ccy);
+    var mFrom = (fx != null && isFinite(fx) && fx > 0) ? fx : usdMult(ccy);
+    if (mFrom == null) return formatKwhJs(loc, ccy);
+    if (pref === 'USD') return formatKwhJs(loc * mFrom, 'USD');
+    var mTo = usdMult(pref);
+    if (mTo == null) return formatKwhJs(loc, ccy);
+    return formatKwhJs(loc * mFrom / mTo, pref);
+  }
+  function paintPrices() {
+    var nodes = document.querySelectorAll('.ppx-price-val, .ev-detail-price');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var local = el.getAttribute('data-local');
+      if (local == null || local === '') continue;
+      var fxRaw = parseFloat(el.getAttribute('data-fx'));
+      el.textContent = displayOf(local, el.getAttribute('data-ccy'), isFinite(fxRaw) ? fxRaw : null);
+    }
+  }
 
   function num(el, key){ var v = el.getAttribute(key); return v === '' || v === null ? NaN : parseFloat(v); }
 
@@ -1665,7 +1795,7 @@ const INDEX_SCRIPT = `<script>
       if (col === 'name') {
         return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name')) * sortDir;
       }
-      var key = 'data-kwh';
+      var key = col === 'chg' ? 'data-chg' : 'data-kwh';
       var av = num(a, key), bv = num(b, key);
       // Missing values sink to the bottom whichever way the column is sorted.
       if (isNaN(av) && isNaN(bv)) return 0;
@@ -1694,6 +1824,7 @@ const INDEX_SCRIPT = `<script>
     var iso = (flag && (flag.className.match(/fi-([a-z]{2})\\b/) || [])[1]) || '';
     var prices = r.querySelectorAll('.app-home-td--price');
     var kwh = prices[0];
+    var chg = r.querySelector('.app-home-td--chg');
     var n = parseFloat(r.getAttribute('data-kwh'));
     return {
       slug: r.getAttribute('data-slug'),
@@ -1708,6 +1839,7 @@ const INDEX_SCRIPT = `<script>
       rowId: (r.querySelector('[data-ev-open]') || {}).getAttribute
         ? r.querySelector('[data-ev-open]').getAttribute('data-ev-open') : '',
       kwhHtml: kwh ? kwh.innerHTML : '',
+      chgHtml: chg ? chg.innerHTML : '',
       kwhUsd: isNaN(n) ? Infinity : n
     };
   }).sort(function(a,b){ return a.name.localeCompare(b.name); });
@@ -1768,6 +1900,7 @@ const INDEX_SCRIPT = `<script>
     if (!src || !body || !title) return;
     body.innerHTML = src.innerHTML;
     title.textContent = name || '';
+    paintPrices();
     showSheet('ev-market-detail', null, null);
   }
 
@@ -2042,6 +2175,7 @@ const INDEX_SCRIPT = `<script>
         '</' + close + '>' +
       '</td>' +
       '<td class="app-home-td app-home-td--price">' + m.kwhHtml + '</td>' +
+      '<td class="app-home-td app-home-td--chg">' + (m.chgHtml || '') + '</td>' +
     '</tr>';
   }
 
@@ -2068,6 +2202,7 @@ const INDEX_SCRIPT = `<script>
     title.textContent = mine[0].name;
     section.hidden = false;
     section.removeAttribute('aria-hidden');
+    paintPrices();
   }
 
   try {
@@ -2082,5 +2217,16 @@ const INDEX_SCRIPT = `<script>
       })
       .catch(function(){ /* no geo, no section — never an error state */ });
   } catch (_) {}
+
+  paintPrices();
+  window.addEventListener('pageshow', paintPrices);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) paintPrices(); });
+  window.addEventListener('focus', paintPrices);
+  window.addEventListener('storage', function(e){
+    if (!e.key || e.key === 'ppx:currency' || e.key === 'app_highlight_usd') paintPrices();
+  });
 })();
 </script>`;
+}
+
+export { formatKwh, pct1mFromPoints, freshnessDays, freshnessHtml, pctCellHtml };

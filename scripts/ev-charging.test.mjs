@@ -51,6 +51,12 @@ import {
   sessionCost,
   publishesHouseholdPrice,
 } from './lib/ev-charging.mjs';
+import {
+  renderIndex,
+  formatKwh,
+  pct1mFromPoints,
+  freshnessDays,
+} from './lib/ev-page.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -1278,6 +1284,84 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
   assert.equal(isTabPopulated('Overview', evBundle.sheets.malaysia, ELECTRICITY_QUALITY_POLICY), false);
   assert.equal(isTabPopulated('malaysia', evBundle.sheets.malaysia, ELECTRICITY_QUALITY_POLICY), true);
   assert.equal(isTabPopulated('malaysia', evBundle.sheets.Overview, ELECTRICITY_QUALITY_POLICY), false);
+}
+
+/* ==========================================================================
+   Index table matches the fuel home columns, and follows Settings currency
+   ========================================================================== */
+{
+  assert.equal(formatKwh(0.054, 'USD'), '$0.054/kWh');
+  assert.equal(formatKwh(0.047, 'EUR'), 'EUR 0.047/kWh');
+  assert.equal(pct1mFromPoints([{ date: '2026-07-01', value: 0.2 }], 'household'), null);
+  assert.equal(
+    pct1mFromPoints(
+      [
+        { date: '2026-06-15', value: 0.2, tier: 'household' },
+        { date: '2026-07-15', value: 0.22, tier: 'household' },
+      ],
+      'household',
+    ).toFixed(1),
+    '10.0',
+  );
+  assert.equal(
+    pct1mFromPoints(
+      [
+        { date: '2014-01-01', value: 0.25, tier: 'household' },
+        { date: '2025-07-01', value: 0.22, tier: 'household' },
+      ],
+      'household',
+    ),
+    null,
+    'multi-year gaps are not a 1M change',
+  );
+  assert.equal(freshnessDays('2026-08-14', '2026-08-14'), 0);
+  assert.equal(freshnessDays('2026-08-01', '2026-08-14'), 13);
+
+  const html = renderIndex(
+    [
+      {
+        iso2: 'MY',
+        name: 'Malaysia',
+        slug: 'malaysia',
+        indexable: true,
+        fx: 0.25,
+        region: { slug: 'southeast-asia', name: 'Southeast Asia' },
+        homeRates: [
+          {
+            provider: 'Tenaga Nasional (Peninsular)',
+            amount: 0.2193,
+            classes: { household: 0.2193 },
+            currency: 'MYR',
+            verified: '2026-08-14',
+            period: '2025-07-01',
+          },
+        ],
+        series: [
+          {
+            label: 'Tenaga Nasional (Peninsular)',
+            kind: 'home',
+            points: [
+              { date: '2026-06-15', value: 0.2, tier: 'household' },
+              { date: '2026-07-15', value: 0.2193, tier: 'household' },
+            ],
+          },
+        ],
+      },
+    ],
+    { today: '2026-08-14', usdRates: { USD: 1, EUR: 1.08, MYR: 0.25 } },
+  );
+
+  assert.match(html, />Price</);
+  assert.match(html, />1M %</);
+  assert.match(html, /ppx-price-val/);
+  assert.match(html, /\/kWh/);
+  assert.match(html, /ppx-freshness/);
+  assert.match(html, /data-sort-col="chg"/);
+  assert.match(html, /localStorage\.getItem\('ppx:currency'\)/);
+  assert.match(html, /"EUR":1\.08/);
+  assert.match(html, /data-local="0\.2193"/);
+  assert.match(html, /data-ccy="MYR"/);
+  assert.doesNotMatch(html, />Per kWh</);
 }
 
 /* ==========================================================================
