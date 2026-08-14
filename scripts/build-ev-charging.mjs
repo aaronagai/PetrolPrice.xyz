@@ -82,9 +82,29 @@ async function loadBundle() {
  * committed registries with a loud warning instead of failing the build. The
  * transition must not be able to take /electricity down.
  */
+/**
+ * The bundle URL with a per-build cache key appended.
+ *
+ * `/api/electricity-bundle` is served `s-maxage=21600`, so the CDN will hand a
+ * build a six-hour-old copy — and did: a deploy made minutes after the workbook
+ * was re-expanded rendered every page from the pre-expansion bundle, with no
+ * error anywhere to say so. A build is the one caller that must never be served
+ * from cache; it is rendering static pages that then outlive the cache entry.
+ *
+ * A unique query string is a distinct CDN cache key, which is the only lever
+ * that works from the client side — request `Cache-Control` is advisory and the
+ * edge is free to ignore it. KV still absorbs the cost, so this is one origin
+ * fan-out per deploy, not per reader.
+ */
+function bundleUrlForBuild() {
+  const u = new URL(ELECTRICITY_BUNDLE_URL);
+  u.searchParams.set('build', String(Date.now()));
+  return u.toString();
+}
+
 async function loadElectricityBundle() {
   try {
-    const res = await fetch(ELECTRICITY_BUNDLE_URL, { headers: { accept: 'application/json' } });
+    const res = await fetch(bundleUrlForBuild(), { headers: { accept: 'application/json' } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const bundle = await res.json();
     if (!looksLikeElectricityBundle(bundle)) throw new Error('bundle has no sheets');
