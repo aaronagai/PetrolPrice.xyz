@@ -53,9 +53,30 @@ const REFRESH_SNAPSHOT = args.includes('--refresh-snapshot');
 
 /* ------------------------------------------------------------------------- */
 
+/**
+ * The bundle URL with a per-build cache key appended.
+ *
+ * `/api/home-bundle` is served `s-maxage=10800`, so the CDN will hand a build a
+ * three-hour-old copy and every one of these 196 pages will carry prices that
+ * old — with no error to say so, because the fetch succeeded and the bundle was
+ * complete. The electricity build was caught doing exactly this; the mechanism
+ * is identical here and the only difference was that nobody had looked.
+ *
+ * A build is the one caller that must never be served from cache: these pages
+ * are static and outlive the cache entry by days. A unique query string is a
+ * distinct CDN key, which is the only lever a client has — request
+ * `Cache-Control` is advisory and the edge may ignore it. KV still absorbs the
+ * work, so this costs one origin fan-out per deploy, not per reader.
+ */
+function bundleUrlForBuild() {
+  const u = new URL(BUNDLE_URL);
+  u.searchParams.set('build', String(Date.now()));
+  return u.toString();
+}
+
 async function loadBundle() {
   try {
-    const res = await fetch(BUNDLE_URL, { headers: { accept: 'application/json' } });
+    const res = await fetch(bundleUrlForBuild(), { headers: { accept: 'application/json' } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const bundle = await res.json();
     if (!bundle || !bundle.sheets) throw new Error('bundle has no sheets');
