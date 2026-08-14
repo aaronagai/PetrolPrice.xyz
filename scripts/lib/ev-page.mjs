@@ -1736,14 +1736,26 @@ const INDEX_SCRIPT = `<script>
     var body = document.getElementById('ev-near-body');
     var title = document.getElementById('ev-near-title');
     if (!section || !body || !title) return;
-    var mine = null;
+    /* Every entry for the visitor's country, not the first one that matches.
+       Malaysia is billed by three separate utilities at materially different
+       rates, and the country is the honest unit here: we geolocate to a country
+       and no further, so picking one of the three would be presenting a guess
+       as a fact. Showing all of them says what we actually know.
+
+       Order is inherited from the markets list, already cheapest-first, and
+       the table still has no rank column — these are alternatives available in
+       one country, not a ranking. Markets with a single provider are unchanged:
+       the loop finds one entry and renders one row, exactly as before. */
+    var mine = [];
     for (var i = 0; i < markets.length; i++) {
-      if (markets[i].iso === iso) { mine = markets[i]; break; }
+      if (markets[i].iso === iso) mine.push(markets[i]);
     }
     // No household rate for where they are: nothing here is "near you".
-    if (!mine) return;
-    body.innerHTML = nearRow(mine);
-    title.textContent = mine.name;
+    if (!mine.length) return;
+    var html = '';
+    for (var j = 0; j < mine.length; j++) html += nearRow(mine[j]);
+    body.innerHTML = html;
+    title.textContent = mine[0].name;
     section.hidden = false;
     section.removeAttribute('aria-hidden');
   }
