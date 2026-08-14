@@ -516,28 +516,70 @@ function row({ label, sub, value, valueSub, best, tag }) {
  * uses on the fuel side: a "by provider" table with one provider in it is not a
  * breakdown, it is a repetition of the headline.
  */
+const CLASS_LABEL = { household: 'Household', business: 'Business', industrial: 'Industrial' };
+const CLASS_ORDER = ['household', 'business', 'industrial'];
+
 function tariffsCard(m) {
   const tariffs = Array.isArray(m.homeRates) ? m.homeRates : [];
-  if (tariffs.length < 2) return '';
+  if (!tariffs.length) return '';
 
+  /* Only the classes somebody actually publishes get a column — the same rule
+     the fuel page's `subnationalTable` applies to grades, and for the same
+     reason: an all-empty column is a question the table cannot answer, dressed
+     up as one it can. */
+  const classes = CLASS_ORDER.filter((c) => tariffs.some((t) => t.classes && t.classes[c] != null));
+
+  /* Nothing to break out: one provider and no class detail is the headline
+     restated. The 62 single-tariff markets took this path before classes
+     existed and still do. */
+  if (tariffs.length < 2 && classes.length < 2) return '';
+
+  const cur = tariffs[0].currency;
   const head = m.charging.find((r) => r.kind === 'home') || null;
-  const rows = tariffs.map((t) =>
-    row({
-      label: t.provider,
-      value: rate(t.amount, t.currency),
-      valueSub: t.per100km != null ? `${money(t.per100km, t.currency)} / 100 km` : null,
-      /* The headline is marked rather than re-stated, so the card explains the
-         figure at the top of the page instead of competing with it. */
-      best: head != null && t.provider === head.label,
-      sub: t.basis || null,
-    }),
-  );
+
+  const body = tariffs
+    .map((t) => {
+      const cells = classes
+        .map((c) => {
+          const v = t.classes ? t.classes[c] : c === 'household' ? t.amount : null;
+          return `<td class="app-home-td app-home-td--price">${v == null ? '—' : esc(rate(v, t.currency))}</td>`;
+        })
+        .join('');
+      const isHead = head != null && t.provider === head.label;
+      return `<tr><th scope="row" class="app-home-td app-home-td--name">${esc(t.provider)}${
+        isHead ? ' <span class="ev-tag">headline</span>' : ''
+      }</th>${cells}</tr>`;
+    })
+    .join('\n');
 
   return card(
-    'By provider',
-    `<div class="app-home-near-you-list" role="list">${rows.join('\n')}</div>
-  <p class="ev-meta">Different utilities supply different parts of ${esc(m.name)}, at prices set separately.
-  You pay the rate of whichever supplies your address, not an average of them.</p>`,
+    'By provider and customer',
+    `<div class="app-home-table-outer">
+    <table class="app-home-table ev-table">
+      <thead>
+        <tr>
+          <th class="app-home-th app-home-th--name" scope="col">Provider</th>
+          ${classes.map((c) => `<th class="app-home-th app-home-th--price" scope="col">${esc(CLASS_LABEL[c])}</th>`).join('\n          ')}
+        </tr>
+      </thead>
+      <tbody>
+${body}
+      </tbody>
+    </table>
+  </div>
+  <p class="ev-meta">Per kWh in ${esc(cur)}, all taxes and levies included.${
+    tariffs.length > 1
+      ? ` Different utilities supply different parts of ${esc(m.name)}, at prices set separately —
+  you pay the rate of whichever supplies your address, not an average of them.`
+      : ''
+  }</p>
+  ${
+    classes.length > 1
+      ? `<p class="ev-meta">These are different customers, not different products, and they are never
+  ranked against each other: a business or industrial rate below the household one reflects how the
+  tariff is structured, not a cheaper way to buy the same electricity.</p>`
+      : ''
+  }`,
   );
 }
 

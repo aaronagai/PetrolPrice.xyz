@@ -59,8 +59,16 @@ const TIER_SPEED = { ac: 'ac', dc: 'dc', dc_ultra: 'dc-ultra' };
  */
 const HEADLINE_TIER_ORDER = ['dc', 'dc_ultra', 'ac'];
 
-/** A home row's rate lives in `ac`: charging at home is AC, by definition. */
+/**
+ * Where a row's household price lives.
+ *
+ * The class shape names it outright; the legacy charging shape put it in `ac`,
+ * because charging at home is AC by definition. Both are read, so a committed
+ * snapshot lagging the live workbook still parses.
+ */
 const HOME_TIER = 'ac';
+const CLASS_HOME = 'household';
+const homeKeyOf = (row) => (row && row.shape === 'class' ? CLASS_HOME : HOME_TIER);
 
 function slugId(s) {
   return String(s || '')
@@ -144,7 +152,7 @@ export function plausiblePerKwh(amount, usdPerUnit) {
 export function rankHomeProviders(providers) {
   const rank = (p) => (p.latest.confidence === 'derived' ? 1 : 0);
   return providers
-    .filter((p) => p.kind === 'home' && Number.isFinite(p.latest.rates[HOME_TIER]))
+    .filter((p) => p.kind === 'home' && Number.isFinite(p.latest.rates[homeKeyOf(p.latest)]))
     .sort((a, b) => {
       if (rank(a) !== rank(b)) return rank(a) - rank(b);
       if (a.latest.date !== b.latest.date) return a.latest.date < b.latest.date ? 1 : -1;
@@ -229,10 +237,14 @@ export function readMarketTab(csv, { market, currency, readAt = null }) {
   const inferred = rows.filter((r) => !r.kindDeclared).length;
 
   const homeOf = (rec) =>
-    rec && Number.isFinite(rec.latest.rates[HOME_TIER])
+    rec && Number.isFinite(rec.latest.rates[homeKeyOf(rec.latest)])
       ? {
           provider: rec.provider,
-          amount: rec.latest.rates[HOME_TIER],
+          amount: rec.latest.rates[homeKeyOf(rec.latest)],
+          /* Every customer class the utility publishes, so a page can show the
+             three side by side without a second read of the sheet. Absent on the
+             legacy charging shape, which had no notion of a class. */
+          classes: rec.latest.shape === 'class' ? { ...rec.latest.rates } : null,
           currency: curOf(rec.latest),
           basis: rec.latest.basis,
           authority: rec.latest.authority,
@@ -295,7 +307,7 @@ export function readMarketTab(csv, { market, currency, readAt = null }) {
     if (p.kind !== 'home' && p.kind !== 'operator') continue;
     const points = p.rows
       .map((r) => {
-        const tier = p.kind === 'home' ? HOME_TIER : headlineTier(r.rates);
+        const tier = p.kind === 'home' ? homeKeyOf(r) : headlineTier(r.rates);
         const value = tier ? r.rates[tier] : null;
         return Number.isFinite(value)
           ? { date: r.date, value, tier, currency: curOf(r), notes: r.notes }

@@ -415,47 +415,31 @@ separately below and never averaged in.</p>
 <section class="app-home-near-you-card ">
   <div class="app-home-near-you-head">
     <div class="app-home-near-you-title-wrap">
-      <h2 class="app-home-near-you-title">By provider</h2>
+      <h2 class="app-home-near-you-title">By provider and customer</h2>
     </div>
   </div>
-  <div class="app-home-near-you-list" role="list"><div class="app-home-search-suggest-item" role="listitem">
-  <div class="app-home-search-suggest-item-main">
-    <div class="ev-row-label">
-      <span>Sarawak Energy (Sarawak)</span>
-      
-    </div>
+  <div class="app-home-table-outer">
+    <table class="app-home-table ev-table">
+      <thead>
+        <tr>
+          <th class="app-home-th app-home-th--name" scope="col">Provider</th>
+          <th class="app-home-th app-home-th--price" scope="col">Household</th>
+          <th class="app-home-th app-home-th--price" scope="col">Business</th>
+          <th class="app-home-th app-home-th--price" scope="col">Industrial</th>
+        </tr>
+      </thead>
+      <tbody>
+<tr><th scope="row" class="app-home-td app-home-td--name">Sarawak Energy (Sarawak)</th><td class="app-home-td app-home-td--price">RM0.250</td><td class="app-home-td app-home-td--price">RM0.315</td><td class="app-home-td app-home-td--price">RM0.260</td></tr>
+<tr><th scope="row" class="app-home-td app-home-td--name">Sabah Electricity (Sabah &amp; Labuan)</th><td class="app-home-td app-home-td--price">RM0.273</td><td class="app-home-td app-home-td--price">RM0.459</td><td class="app-home-td app-home-td--price">RM0.444</td></tr>
+<tr><th scope="row" class="app-home-td app-home-td--name">Tenaga Nasional (Peninsular)</th><td class="app-home-td app-home-td--price">RM0.444</td><td class="app-home-td app-home-td--price">RM0.520</td><td class="app-home-td app-home-td--price">RM0.509</td></tr>
+      </tbody>
+    </table>
   </div>
-  <div class="ev-cell">
-    <span class="ev-value">RM0.250</span>
-    <span class="ev-value-sub">RM5.11 / 100 km</span>
-  </div>
-</div><div class="ev-row-sub" style="padding:0 2px 4px">Tariff D domestic, 1-300 units/month band = 25.0 sen/kWh flat; no published revision date, rate observed in force on 2026-08-14; excl. 25% household rebate Apr-Dec 2026</div>
-<div class="app-home-search-suggest-item" role="listitem">
-  <div class="app-home-search-suggest-item-main">
-    <div class="ev-row-label">
-      <span>Sabah Electricity (Sabah &amp; Labuan)</span>
-      
-    </div>
-  </div>
-  <div class="ev-cell">
-    <span class="ev-value">RM0.273</span>
-    <span class="ev-value-sub">RM5.57 / 100 km</span>
-  </div>
-</div><div class="ev-row-sub" style="padding:0 2px 4px">Domestic blocks at 300 kWh/month: 200 kWh @ 22.02 + 100 kWh @ 37.76 sen/kWh = 27.27 sen/kWh effective; tariff revised 2026-02-01; excl. rebates</div>
-<div class="app-home-search-suggest-item" role="listitem">
-  <div class="app-home-search-suggest-item-main">
-    <div class="ev-row-label">
-      <span>Tenaga Nasional (Peninsular)</span>
-      
-    </div>
-  </div>
-  <div class="ev-cell">
-    <span class="ev-value">RM0.444</span>
-    <span class="ev-value-sub">RM9.08 / 100 km</span>
-  </div>
-</div><div class="ev-row-sub" style="padding:0 2px 4px">Domestic RP4 all-in at 300 kWh/month: energy 27.03 + capacity 4.55 + network 12.85 sen/kWh; retail charge waived &lt;=600 kWh; excl. AFA, EEI, rebates</div></div>
-  <p class="ev-meta">Different utilities supply different parts of Malaysia, at prices set separately.
-  You pay the rate of whichever supplies your address, not an average of them.</p>
+  <p class="ev-meta">Per kWh in MYR, all taxes and levies included. Different utilities supply different parts of Malaysia, at prices set separately —
+  you pay the rate of whichever supplies your address, not an average of them.</p>
+  <p class="ev-meta">These are different customers, not different products, and they are never
+  ranked against each other: a business or industrial rate below the household one reflects how the
+  tariff is structured, not a cheaper way to buy the same electricity.</p>
 </section>
 <section class="app-home-near-you-card ">
   <div class="app-home-near-you-head">
@@ -579,7 +563,7 @@ separately below and never averaged in.</p>
       <h2 class="app-home-near-you-title">Sources</h2>
     </div>
   </div>
-  <ul class="ev-list" style="margin:0;font-size:13px;color:var(--muted)"><li>Home rate — Sarawak Energy Berhad · <a href="https://www.sarawakenergy.com/customers/tariffs" rel="nofollow noopener">source</a></li><li>Fuel prices — petrolprice.xyz, 2026-08-13</li></ul>
+  <ul class="ev-list" style="margin:0;font-size:13px;color:var(--muted)"><li>Home rate — composed from published components</li><li>Fuel prices — petrolprice.xyz, 2026-08-13</li></ul>
 </section>
 </div>
 <div class="ev-note ev-span">

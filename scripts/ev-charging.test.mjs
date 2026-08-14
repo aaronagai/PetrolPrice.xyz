@@ -963,6 +963,56 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
   assert.equal(skipped.length, 5, 'declared but absent tabs are reported, not silently dropped');
 }
 
+/* ---------- the customer-class shape ----------
+
+   The workbook replaced the charging-tier columns (ac/dc/dc_ultra) with customer
+   classes (household/business/industrial) when the product became household
+   electricity prices. Both shapes are read, because a committed snapshot can lag
+   the live sheet by a refresh.
+
+   This is pinned because the failure was silent and total: the class-shaped tab
+   has no `ac` column, so every row priced at null and was dropped, and the
+   parser returned zero rows for a tab that was completely valid. Nothing threw. */
+{
+  const CLASS_CSV =
+    'date,provider,household,business,industrial\n' +
+    '2025-07-01,Tenaga Nasional (Peninsular),0.4443,0.5201,0.5088\n' +
+    '2026-02-01,Sabah Electricity (Sabah & Labuan),0.2727,0.4594,0.4436\n' +
+    '2026-08-14,Sarawak Energy (Sarawak),0.25,0.315,0.26\n';
+
+  assert.equal(isElectricityMarketCsv(CLASS_CSV), true, 'a class-shaped tab is a market tab');
+
+  const parsed = parseElectricityMarketCsv(CLASS_CSV);
+  assert.equal(parsed.length, 3, 'every row parses — the old parser returned none of them');
+  assert.deepEqual(parsed[0].rates, { household: 0.4443, business: 0.5201, industrial: 0.5088 });
+  assert.equal(parsed[0].shape, 'class');
+  assert.ok(
+    parsed.every((r) => r.kind === 'home'),
+    'a class row is a utility tariff card, not a kind — provider-name inference would ' +
+      'call "Tenaga Nasional (Peninsular)" an operator and empty the household set',
+  );
+
+  const my = readMarketTab(CLASS_CSV, { market: 'malaysia', currency: 'MYR' });
+  assert.equal(my.homeAll.length, 3, 'all three utilities survive');
+  assert.equal(my.home.amount, 0.25, 'the household column is the home rate');
+  assert.deepEqual(
+    my.home.classes,
+    { household: 0.25, business: 0.315, industrial: 0.26 },
+    'and the other classes ride along for the by-customer table',
+  );
+
+  /* Business is no longer suppressed — it is a column now, shown beside the
+     household rate rather than loose among providers where it could undercut
+     the headline. The old `kind=business` rows stay excluded; that guard is
+     about rows, and this is not one. */
+  assert.equal(my.businessRows, 0, 'no business-kind rows in the class shape');
+
+  /* The legacy shape must keep working while a snapshot can still hold it. */
+  const legacy = parseElectricityMarketCsv(evBundle.sheets.malaysia);
+  assert.ok(legacy.length > 0, 'the charging-tier shape still parses');
+  assert.equal(legacy[0].shape, 'speed');
+}
+
 /* ---------- a country billed by more than one utility ----------
 
    Malaysia is supplied by three regional utilities at materially different

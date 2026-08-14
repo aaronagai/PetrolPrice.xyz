@@ -58,8 +58,31 @@ export const ELECTRICITY_KV_LAST_KEY = 'electricity:all:last';
 /** The registry tab. One name, not the fuel workbook's four aliases. */
 export const ELECTRICITY_OVERVIEW_TAB = 'Overview';
 
-/** Speed tiers, cheapest-charging first. Column order in the sheet. */
+/** Speed tiers, cheapest-charging first. Column order in the legacy sheet. */
 export const SPEED_TIERS = ['ac', 'dc', 'dc_ultra'];
+
+/**
+ * Customer classes, in the order a page shows them. Column order in the sheet.
+ *
+ * These replaced the speed tiers when the product became household electricity
+ * prices rather than EV charging costs. The two shapes are read by the same
+ * parser because a committed snapshot can lag the live workbook by a refresh,
+ * and because the fixture still exercises the old one.
+ *
+ * A class is not a tier. Speed tiers were three prices for the same customer at
+ * different chargers; classes are three different customers, and their prices
+ * must never be ranked against each other or averaged — an industrial rate
+ * undercutting a household one is a fact about tariff design, not a bargain.
+ */
+export const CUSTOMER_CLASSES = ['household', 'business', 'industrial'];
+
+/** Which shape a market tab is written in, from its header. */
+export function marketCsvShape(head) {
+  const h = String(head || '').toLowerCase();
+  if (CUSTOMER_CLASSES.some((c) => h.includes(c))) return 'class';
+  if (SPEED_TIERS.some((t) => h.includes(t))) return 'speed';
+  return null;
+}
 
 /**
  * gviz gives us a header row and nothing else to go on, so the predicates below
@@ -82,13 +105,13 @@ export function isElectricityOverviewCsv(text) {
   return head.includes('market') && head.includes('currency') && head.includes('fx_rate');
 }
 
-/** A market tab: dated provider rows with at least one speed-tier column. */
+/** A market tab: dated provider rows priced by customer class, or by speed tier. */
 export function isElectricityMarketCsv(text) {
   const head = headerOf(text);
   if (!head) return false;
   if (isElectricityOverviewCsv(text)) return false;
   if (!head.includes('date') || !head.includes('provider')) return false;
-  return SPEED_TIERS.some((tier) => head.includes(tier));
+  return marketCsvShape(head) !== null;
 }
 
 /** Tab names are already the workbook's own slugs, so there is nothing to guess. */
@@ -265,21 +288,40 @@ export function inferKindFromProvider(provider) {
  */
 export function parseElectricityMarketCsv(csv) {
   const rows = [];
+  const shape = marketCsvShape((String(csv || '').trim().split(/\r?\n/)[0] || ''));
+  /* Read the columns the tab actually has. Reading both unconditionally would
+     be worse than it looks: a class-shaped tab has no `ac`, so every row would
+     price at null and be dropped, which is how this schema change first showed
+     up — 0 rows parsed and a silently empty page. */
+  const priceCols = shape === 'class' ? CUSTOMER_CLASSES : SPEED_TIERS;
   for (const row of parseCsvRows(csv)) {
     const date = isoDate(row.date);
     if (!date) continue;
     const rates = {};
-    for (const tier of SPEED_TIERS) rates[tier] = num(row[tier]);
-    if (SPEED_TIERS.every((t) => rates[t] == null)) continue;
+    for (const col of priceCols) rates[col] = num(row[col]);
+    if (priceCols.every((c) => rates[c] == null)) continue;
     const provider = str(row.provider) || 'Unknown';
     const declared = (str(row.kind) || '').toLowerCase();
-    const kind = ROW_KINDS.includes(declared) ? declared : inferKindFromProvider(provider);
+    /* In the class shape a row is one utility's tariff card, carrying a price
+       for each customer class — so `kind` no longer describes the row and the
+       column is gone. It is fixed to `home` because that is the class the site
+       headlines, and because provider-name inference would be actively wrong
+       here: "Tenaga Nasional (Peninsular)" matches none of the home patterns
+       and would fall through to `operator`, dropping every utility in the
+       country out of the household set. */
+    const kind =
+      shape === 'class'
+        ? 'home'
+        : ROW_KINDS.includes(declared)
+          ? declared
+          : inferKindFromProvider(provider);
     rows.push({
       date,
       provider,
       rates,
+      shape,
       kind,
-      kindDeclared: ROW_KINDS.includes(declared),
+      kindDeclared: shape === 'class' || ROW_KINDS.includes(declared),
       /* Per-row currency overrides the Overview's. Blank means inherit, so null
          here is "ask the registry", never "unknown unit". */
       currency: (str(row.currency) || '').toUpperCase() || null,
