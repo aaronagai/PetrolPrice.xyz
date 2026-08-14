@@ -22,6 +22,11 @@ export function esc(s) {
 
 const SYMBOL = { EUR: '€', GBP: '£', USD: '$', MYR: 'RM' };
 
+/** Provider name → a token safe for an element id. */
+function slugish(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
 /**
  * Currencies with no circulating minor unit — the ISO 4217 zero-decimal set,
  * plus IDR, whose sen has not been in use for decades.
@@ -272,6 +277,11 @@ const PAGE_CSS = `
     @media (max-width: 639px){
       .ev-table .app-home-th--price{ width: 30%; }
     }
+    .ev-hidden-class{ display: none !important; }
+    .ev-row-class{ color: var(--muted); }
+    .ev-detail-figure{ margin: 4px 0 10px; }
+    .ev-detail-price{ font-family: var(--font-display); font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .ev-detail-unit{ font-size: 14px; color: var(--muted); }
     .ev-trow-link{ text-decoration: none; color: inherit; display: block; width: 100%;
       background: none; border: 0; padding: 0; margin: 0; font: inherit; text-align: left; cursor: pointer; }
     .ev-trow-link:hover .app-home-region-country{ text-decoration: underline; }
@@ -1198,63 +1208,39 @@ function nearSection() {
 }
 
 /**
- * What one market shows inside the pull-up card.
+ * What one row shows inside its pull-up card.
  *
- * Prices only — per kWh, by provider and customer class. No cost-per-100 km and
- * no petrol comparison: this publishes what electricity costs, and a running
- * cost for a car is a different question that the page no longer asks.
+ * A row is one utility's price for one class of customer, so the card is about
+ * that tariff and nothing else. Prices only — no cost-per-100 km and no petrol
+ * comparison: this publishes what electricity costs.
  */
-function marketDetailBody(m) {
-  const tariffs = Array.isArray(m.homeRates) && m.homeRates.length ? m.homeRates : [];
-  if (!tariffs.length) return '<p class="ev-meta">No published household tariff for this market yet.</p>';
-
-  const classes = CLASS_ORDER.filter((c) => tariffs.some((t) => t.classes && t.classes[c] != null));
-  const cols = classes.length ? classes : ['household'];
-  const cur = tariffs[0].currency;
-  const src = m.homeRate || tariffs[0];
-
-  const rows = tariffs
-    .map((t) => {
-      const cells = cols
-        .map((c) => {
-          const v = t.classes ? t.classes[c] : c === 'household' ? t.amount : null;
-          return `<td class="app-home-td app-home-td--price">${v == null ? '—' : esc(rate(v, t.currency))}</td>`;
-        })
-        .join('');
-      return `<tr><th scope="row" class="app-home-td app-home-td--name">${esc(t.provider)}</th>${cells}</tr>`;
-    })
-    .join('\n');
-
-  return `<div class="app-home-table-outer">
-    <table class="app-home-table ev-table">
-      <thead><tr><th class="app-home-th app-home-th--name" scope="col">Provider</th>${cols
-        .map((c) => `<th class="app-home-th app-home-th--price" scope="col">${esc(CLASS_LABEL[c])}</th>`)
-        .join('')}</tr></thead>
-      <tbody>
-${rows}
-      </tbody>
-    </table>
-  </div>
-  <p class="ev-meta">Per kWh in ${esc(cur)}, all taxes and levies included.${
-    tariffs.length > 1
-      ? ` Different utilities supply different parts of ${esc(m.name)} at prices set separately — you pay
-  whichever supplies your address, not an average.`
-      : ''
-  }</p>
-  ${
-    cols.length > 1
-      ? `<p class="ev-meta">Household, business and industrial are different customers, not different
-  products, and are never ranked against each other: a business rate below the household one is how the
-  tariff is built, not a cheaper way to buy the same electricity.</p>`
-      : ''
+function rowDetailBody(r) {
+  const bits = [];
+  bits.push(
+    `<div class="ev-detail-figure"><span class="ev-detail-price">${esc(rate(r.perKwh, r.currency))}</span>` +
+      `<span class="ev-detail-unit"> per kWh</span></div>`,
+  );
+  bits.push(
+    `<p class="ev-meta"><strong>${esc(r.clsLabel)}</strong> tariff from <strong>${esc(r.provider)}</strong>` +
+      ` in ${esc(r.name)}, all taxes and levies included.</p>`,
+  );
+  if (r.perKwhUsd != null && r.currency !== 'USD') {
+    bits.push(`<p class="ev-meta">About ${esc(rate(r.perKwhUsd, 'USD'))} per kWh.</p>`);
   }
-  ${
-    src && src.authority
-      ? `<p class="ev-meta">Source: ${
-          src.url ? `<a href="${esc(src.url)}" rel="nofollow noopener">${esc(src.authority)}</a>` : esc(src.authority)
-        }${src.verified ? ` · checked ${esc(src.verified)}` : ''}</p>`
-      : ''
-  }`;
+  if (r.basis) bits.push(`<p class="ev-meta">${esc(r.basis)}</p>`);
+  bits.push(
+    `<p class="ev-meta">Household, business and industrial are different customers, not different
+  products. They are never ranked against each other: a business rate below the household one is how the
+  tariff is built, not a cheaper way to buy the same electricity.</p>`,
+  );
+  if (r.authority) {
+    bits.push(
+      `<p class="ev-meta">Source: ${
+        r.url ? `<a href="${esc(r.url)}" rel="nofollow noopener">${esc(r.authority)}</a>` : esc(r.authority)
+      }${r.verified ? ` · checked ${esc(r.verified)}` : ''}</p>`,
+    );
+  }
+  return bits.join('\n  ');
 }
 
 /**
@@ -1269,10 +1255,10 @@ ${rows}
  * from data attributes. That keeps every figure crawlable and present without
  * JavaScript, which a page whose whole purpose is publishing prices should be.
  */
-function marketDetailSheet(markets) {
-  const blocks = markets
+function marketDetailSheet(rows) {
+  const blocks = rows
     .map(
-      (m) => `<div class="ev-detail-src" id="ev-detail-${esc(m.slug)}" hidden>${marketDetailBody(m)}</div>`,
+      (r) => `<div class="ev-detail-src" id="ev-detail-${esc(r.rowId)}" hidden>${rowDetailBody(r)}</div>`,
     )
     .join('\n');
 
@@ -1349,6 +1335,13 @@ export function renderIndex(markets) {
      Markets with a single tariff, which is every market but Malaysia, take the
      original path unchanged: the row still reads from `cheapestCharge`, so the
      133 rows that were correct yesterday are byte-identical today. */
+  /* One row per tariff AND per customer class, not per market.
+     
+     Household, business and industrial are separate products with separate
+     prices, exactly as RON 95, RON 97 and diesel are on the fuel side — so they
+     get a row each and a tab each, rather than three columns a reader has to
+     scan across. A market billed by three utilities across three classes is
+     nine rows, and the tab bar is what makes that legible. */
   const rowsFor = (m) => {
     const fx = m.fx || null;
     const base = {
@@ -1361,28 +1354,46 @@ export function renderIndex(markets) {
       fx,
     };
     const tariffs = Array.isArray(m.homeRates) ? m.homeRates : [];
-    if (tariffs.length > 1) {
-      return tariffs.map((h) => ({
-        ...base,
-        provider: h.provider || 'Household tariff',
-        perKwh: h.amount ?? null,
-        per100km: h.per100km ?? null,
-        currency: h.currency || null,
-        perKwhUsd: usdRate(h.amount ?? null, fx),
-        per100kmUsd: usd(h.per100km ?? null, fx),
-      }));
+    const out = [];
+    for (const h of tariffs) {
+      const provider = h.provider || 'Household tariff';
+      /* A tariff with no class breakdown is a household rate that predates the
+         class columns — it still earns its row, under the class it actually is. */
+      const byClass = h.classes || { household: h.amount ?? null };
+      for (const cls of CLASS_ORDER) {
+        const amount = byClass[cls];
+        if (amount == null) continue;
+        out.push({
+          ...base,
+          provider,
+          cls,
+          clsLabel: CLASS_LABEL[cls],
+          rowId: `${m.slug}-${cls}-${slugish(provider)}`,
+          perKwh: amount,
+          currency: h.currency || null,
+          perKwhUsd: usdRate(amount, fx),
+          basis: h.basis || null,
+          authority: h.authority || null,
+          url: h.url || null,
+          verified: h.verified || null,
+        });
+      }
     }
+    if (out.length) return out;
+
+    /* No tariff data at all: keep the market visible with whatever rate the
+       charging model settled on, rather than dropping it from the table. */
     const c = m.cheapestCharge;
     return [
       {
         ...base,
-        /* Utility / tariff on the muted subline (replaces "Southeast Asia" etc.). */
         provider: m.provider || 'Household tariff',
+        cls: 'household',
+        clsLabel: CLASS_LABEL.household,
+        rowId: `${m.slug}-household`,
         perKwh: c ? c.perKwh : null,
-        per100km: c ? c.per100km : null,
         currency: c ? c.currency : null,
         perKwhUsd: c ? usdRate(c.perKwh, fx) : null,
-        per100kmUsd: c ? usd(c.per100km, fx) : null,
       },
     ];
   };
@@ -1434,6 +1445,19 @@ export function renderIndex(markets) {
     </div>
   </div>`;
 
+  /* Only classes somebody publishes get a tab — the fuel tabs do the same with
+     grades, and an empty tab is a promise the table cannot keep. "All" leads
+     because it is the state the page loads in. */
+  const presentClasses = CLASS_ORDER.filter((c) => rows.some((r) => r.cls === c));
+  const classTabs = [['all', 'All'], ...presentClasses.map((c) => [c, CLASS_LABEL[c]])]
+    .map(
+      ([key, label], i) =>
+        `<button type="button" role="tab" class="app-home-fuel-tab${
+          i === 0 ? ' app-home-fuel-tab--active' : ''
+        }" data-ev-class="${esc(key)}" aria-selected="${i === 0 ? 'true' : 'false'}">${esc(label)}</button>`,
+    )
+    .join('\n      ');
+
   const body = rows
     .map((r, i) => {
       const flag = r.iso2
@@ -1456,15 +1480,15 @@ export function renderIndex(markets) {
         r.regionSlug,
       )}" data-region-name="${esc(r.region)}" data-provider="${esc(
         r.provider,
-      )}" data-name="${esc(r.name.toLowerCase())}" data-kwh="${r.perKwhUsd ?? ''}">
+      )}" data-class="${esc(r.cls)}" data-name="${esc(r.name.toLowerCase())}" data-kwh="${r.perKwhUsd ?? ''}">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">${i + 1}</span></td>
   <td class="app-home-td app-home-td--name">
-    <button type="button" class="ev-trow-link" data-ev-open="${esc(r.slug)}" aria-haspopup="dialog" aria-controls="ev-market-detail">
+    <button type="button" class="ev-trow-link" data-ev-open="${esc(r.rowId)}" aria-haspopup="dialog" aria-controls="ev-market-detail">
       <div class="app-home-region-cell">${flag}<div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">${esc(
         r.name,
       )}</span><span class="app-home-region-place-row"><span class="app-home-region-place">${esc(
         r.provider,
-      )}</span></span></div></div></div>
+      )}</span><span class="ev-row-class"> · ${esc(r.clsLabel)}</span></span></div></div></div>
     </button>
   </td>
   <td class="app-home-td app-home-td--price">${cell(r.perKwhUsd, r.perKwh, true)}</td>
@@ -1499,9 +1523,9 @@ Sorted cheapest first — open any market for its rates by provider and customer
 ${nearSection()}
 
 <div class="ev-controls">
-  <nav class="app-home-fuel-tabs ev-tabs" aria-label="Energy type">
+  <nav class="app-home-fuel-tabs ev-tabs" aria-label="Customer type" role="tablist">
     <div class="app-home-fuel-tabs-scroll" role="presentation">
-      <button type="button" role="tab" class="app-home-fuel-tab app-home-fuel-tab--active" aria-selected="true">Electricity</button>
+      ${classTabs}
     </div>
     ${actions}
   </nav>
@@ -1535,7 +1559,7 @@ ${navOverlay('electricity')}
 ${marketSheet()}
 ${searchSheet()}
 ${sortSheet(sortOptions)}
-${marketDetailSheet(markets)}
+${marketDetailSheet(rows)}
 ${/* Last in the document on purpose: it resolves the sheets by id at start-up,
       and the sheets have to be siblings of .app-home (see marketSheet), so they
       are parsed after everything else. Run it any earlier — where it used to
@@ -1566,10 +1590,17 @@ const INDEX_SCRIPT = `<script>
 
   function num(el, key){ var v = el.getAttribute(key); return v === '' || v === null ? NaN : parseFloat(v); }
 
+  /* The class tabs and the market picker both narrow the same table, so they
+     share one visibility pass. Two independent filters each toggling hidden
+     would fight: whichever ran last would reveal rows the other had hidden. */
+  var classFilter = 'all';
+
   function apply(){
     var shown = 0;
     rows.forEach(function(r){
-      var show = pickedCount === 0 || picked[r.getAttribute('data-slug')] === true;
+      var inMarket = pickedCount === 0 || picked[r.getAttribute('data-slug')] === true;
+      var inClass = classFilter === 'all' || r.getAttribute('data-class') === classFilter;
+      var show = inMarket && inClass;
       r.hidden = !show;
       if (show) shown++;
     });
@@ -1687,6 +1718,19 @@ const INDEX_SCRIPT = `<script>
 
   var openSheet = null;
   var lastFocus = null;
+
+  document.addEventListener('click', function(e){
+    var tab = e.target && e.target.closest ? e.target.closest('[data-ev-class]') : null;
+    if (!tab) return;
+    var all = document.querySelectorAll('[data-ev-class]');
+    for (var i = 0; i < all.length; i++) {
+      var on = all[i] === tab;
+      all[i].classList.toggle('app-home-fuel-tab--active', on);
+      all[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    classFilter = tab.getAttribute('data-ev-class') || 'all';
+    apply();
+  });
 
   /* A market row opens the pull-up card rather than navigating. The card's
      content is already on the page, rendered server-side per market, so this
