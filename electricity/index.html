@@ -242,7 +242,8 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
     @media (max-width: 639px){
       .ev-table .app-home-th--price{ width: 30%; }
     }
-    .ev-trow-link{ text-decoration: none; color: inherit; display: block; }
+    .ev-trow-link{ text-decoration: none; color: inherit; display: block; width: 100%;
+      background: none; border: 0; padding: 0; margin: 0; font: inherit; text-align: left; cursor: pointer; }
     .ev-trow-link:hover .app-home-region-country{ text-decoration: underline; }
     .ev-rank{ font-variant-numeric: tabular-nums; color: var(--muted); }
     .ev-empty{ color: var(--muted); font-size: 14px; padding: 12px 2px; }
@@ -302,8 +303,7 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
   <h1 class="ev-hero-title">What a kilowatt-hour costs, country by country</h1>
 </div>
 <p class="ev-lede">Household electricity prices in 1 markets, per kWh with all taxes and levies included.
-Sorted cheapest first — open any market for its price history, and for what that rate means per 100 km against
-the petrol and diesel we track there.</p>
+Sorted cheapest first — open any market for its rates by provider and customer class.</p>
 
 <section id="ev-near-section" class="app-home-near-table-section" hidden aria-hidden="true" aria-label="Electricity rates near you">
   <h2 class="app-home-near-table-title" id="ev-near-title"></h2>
@@ -317,7 +317,6 @@ the petrol and diesel we track there.</p>
                and read as a ranking that had gone wrong. -->
           <th class="app-home-th app-home-th--name" scope="col">Market</th>
           <th class="app-home-th app-home-th--price" scope="col">Per kWh</th>
-          <th class="app-home-th app-home-th--price" scope="col">Per 100 km</th>
         </tr>
       </thead>
       <tbody id="ev-near-body"></tbody>
@@ -342,7 +341,7 @@ the petrol and diesel we track there.</p>
       </button>
     </div>
     <div class="app-home-period-dropdown ev-dd" id="ev-sort-dd">
-      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-sort-sheet" aria-expanded="false" aria-label="Choose sort, cheapest per 100 km">
+      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-sort-sheet" aria-expanded="false" aria-label="Choose sort, cheapest per kWh">
         <span class="app-home-period-trigger-label" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h12M3 18h6" /></svg>
         </span>
@@ -364,48 +363,43 @@ the petrol and diesel we track there.</p>
         <th class="app-home-th app-home-th--price app-home-th--sortable" data-sort-col="kwh" scope="col">
       <button type="button" class="app-home-col-head-btn" data-sort="kwh">Per kWh</button>
     </th>
-        <th class="app-home-th app-home-th--price app-home-th--sortable" data-sort-col="per100" scope="col" aria-sort="ascending">
-      <button type="button" class="app-home-col-head-btn app-home-col-head-btn--active" data-sort="per100">Per 100 km</button>
-    </th><!-- both ranked in USD -->
+
       </tr>
     </thead>
     <tbody id="ev-tbody">
-<tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Sarawak Energy (Sarawak)" data-name="malaysia" data-kwh="0.061" data-per100="1.25">
+<tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Sarawak Energy (Sarawak)" data-name="malaysia" data-kwh="0.061">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">1</span></td>
   <td class="app-home-td app-home-td--name">
-    <a class="ev-trow-link" href="/electricity/malaysia">
+    <button type="button" class="ev-trow-link" data-ev-open="malaysia" aria-haspopup="dialog" aria-controls="ev-market-detail">
       <div class="app-home-region-cell"><span class="app-home-flag fi fi-my" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Malaysia</span><span class="app-home-region-place-row"><span class="app-home-region-place">Sarawak Energy (Sarawak)</span></span></div></div></div>
-    </a>
+    </button>
   </td>
   <td class="app-home-td app-home-td--price"><span>$0.061</span><span class="app-home-price-native">RM0.250</span></td>
-  <td class="app-home-td app-home-td--price"><span>$1.25</span><span class="app-home-price-native">RM5.11</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Sabah Electricity (Sabah &amp; Labuan)" data-name="malaysia" data-kwh="0.067" data-per100="1.36">
+<tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Sabah Electricity (Sabah &amp; Labuan)" data-name="malaysia" data-kwh="0.067">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">2</span></td>
   <td class="app-home-td app-home-td--name">
-    <a class="ev-trow-link" href="/electricity/malaysia">
+    <button type="button" class="ev-trow-link" data-ev-open="malaysia" aria-haspopup="dialog" aria-controls="ev-market-detail">
       <div class="app-home-region-cell"><span class="app-home-flag fi fi-my" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Malaysia</span><span class="app-home-region-place-row"><span class="app-home-region-place">Sabah Electricity (Sabah &amp; Labuan)</span></span></div></div></div>
-    </a>
+    </button>
   </td>
   <td class="app-home-td app-home-td--price"><span>$0.067</span><span class="app-home-price-native">RM0.273</span></td>
-  <td class="app-home-td app-home-td--price"><span>$1.36</span><span class="app-home-price-native">RM5.57</span></td>
 </tr>
-<tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Tenaga Nasional (Peninsular)" data-name="malaysia" data-kwh="0.109" data-per100="2.22">
+<tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Tenaga Nasional (Peninsular)" data-name="malaysia" data-kwh="0.109">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">3</span></td>
   <td class="app-home-td app-home-td--name">
-    <a class="ev-trow-link" href="/electricity/malaysia">
+    <button type="button" class="ev-trow-link" data-ev-open="malaysia" aria-haspopup="dialog" aria-controls="ev-market-detail">
       <div class="app-home-region-cell"><span class="app-home-flag fi fi-my" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Malaysia</span><span class="app-home-region-place-row"><span class="app-home-region-place">Tenaga Nasional (Peninsular)</span></span></div></div></div>
-    </a>
+    </button>
   </td>
   <td class="app-home-td app-home-td--price"><span>$0.109</span><span class="app-home-price-native">RM0.444</span></td>
-  <td class="app-home-td app-home-td--price"><span>$2.22</span><span class="app-home-price-native">RM9.08</span></td>
 </tr>
     </tbody>
   </table>
 </div>
 <p class="ev-empty" id="ev-empty" hidden>No markets match that search.</p>
 <p class="ev-meta">Figures are shown in <strong>USD</strong> so the ranking means something, with each market's own
-currency beneath. Per 100 km assumes 18 kWh. These are <strong>household</strong> tariffs, not public fast-charging,
+currency beneath. These are <strong>household</strong> tariffs, not public fast-charging,
 which typically costs two to four times as much. Each market's page sets its rate against the petrol and diesel
 we track there.</p>
 </main>
@@ -444,7 +438,7 @@ we track there.</p>
     </a>
       <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/electricity" data-app-path="/electricity" data-current="1" aria-disabled="true">
       <span>Electricity</span>
-      <span class="app-nav-menu-item-sub">Cost per kWh &amp; per 100 km</span>
+      <span class="app-nav-menu-item-sub">Household price per kWh</span>
     </a>
       <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/intelligence" data-app-path="/intelligence">
       <span>Intelligence</span>
@@ -537,9 +531,36 @@ we track there.</p>
       <h2 class="app-home-bottom-sheet-title" id="ev-sort-sheet-title">Sort</h2>
       <button type="button" class="app-home-bottom-sheet-close" aria-label="Close" data-ev-dismiss>&times;</button>
     </div>
-    <div class="app-home-period-sheet-list app-home-bottom-sheet-list" id="ev-sort-list" role="listbox" aria-label="Sort"><button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="true" data-sortopt="per100"><span class="app-home-country-option-label">Cheapest per 100 km</span></button><button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="false" data-sortopt="kwh"><span class="app-home-country-option-label">Cheapest per kWh</span></button><button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="false" data-sortopt="name"><span class="app-home-country-option-label">Market A–Z</span></button></div>
+    <div class="app-home-period-sheet-list app-home-bottom-sheet-list" id="ev-sort-list" role="listbox" aria-label="Sort"><button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="true" data-sortopt="kwh"><span class="app-home-country-option-label">Cheapest per kWh</span></button><button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="false" data-sortopt="name"><span class="app-home-country-option-label">Market A–Z</span></button></div>
   </div>
 </div>
+<div class="app-home-detail-sheet app-home-bottom-sheet" id="ev-market-detail" hidden>
+  <button type="button" class="app-home-detail-sheet-backdrop app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
+  <div class="app-home-detail-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ev-detail-title">
+    <div class="app-home-detail-sheet-handle app-home-bottom-sheet-handle" role="presentation"><span class="app-home-bottom-sheet-handle-bar"></span></div>
+    <div class="app-home-bottom-sheet-header">
+      <h2 class="app-home-bottom-sheet-title" id="ev-detail-title"></h2>
+      <button type="button" class="app-home-bottom-sheet-close" aria-label="Close" data-ev-dismiss>&times;</button>
+    </div>
+    <div class="app-home-detail-body sheet-scrollable" id="ev-detail-body"></div>
+  </div>
+</div>
+<div hidden><div class="ev-detail-src" id="ev-detail-malaysia" hidden><div class="app-home-table-outer">
+    <table class="app-home-table ev-table">
+      <thead><tr><th class="app-home-th app-home-th--name" scope="col">Provider</th><th class="app-home-th app-home-th--price" scope="col">Household</th><th class="app-home-th app-home-th--price" scope="col">Business</th><th class="app-home-th app-home-th--price" scope="col">Industrial</th></tr></thead>
+      <tbody>
+<tr><th scope="row" class="app-home-td app-home-td--name">Sarawak Energy (Sarawak)</th><td class="app-home-td app-home-td--price">RM0.250</td><td class="app-home-td app-home-td--price">RM0.315</td><td class="app-home-td app-home-td--price">RM0.260</td></tr>
+<tr><th scope="row" class="app-home-td app-home-td--name">Sabah Electricity (Sabah &amp; Labuan)</th><td class="app-home-td app-home-td--price">RM0.273</td><td class="app-home-td app-home-td--price">RM0.459</td><td class="app-home-td app-home-td--price">RM0.444</td></tr>
+<tr><th scope="row" class="app-home-td app-home-td--name">Tenaga Nasional (Peninsular)</th><td class="app-home-td app-home-td--price">RM0.444</td><td class="app-home-td app-home-td--price">RM0.520</td><td class="app-home-td app-home-td--price">RM0.509</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="ev-meta">Per kWh in MYR, all taxes and levies included. Different utilities supply different parts of Malaysia at prices set separately — you pay
+  whichever supplies your address, not an average.</p>
+  <p class="ev-meta">Household, business and industrial are different customers, not different
+  products, and are never ranked against each other: a business rate below the household one is how the
+  tariff is built, not a cheaper way to buy the same electricity.</p>
+  </div></div>
 <script>
 (function(){
   var tbody = document.getElementById('ev-tbody');
@@ -550,11 +571,11 @@ we track there.</p>
      as the dashboard's country filter, which is likewise a set, not one value. */
   var picked = {};
   var pickedCount = 0;
-  var sortCol = 'per100';
+  var sortCol = 'kwh';
   var sortDir = 1;
   /* A column's first click lands on the direction its own name promises —
      cheapest first for the two rate columns, A→Z for names. */
-  var FIRST_DIR = { name: 1, kwh: 1, per100: 1 };
+  var FIRST_DIR = { name: 1, kwh: 1 };
 
   function num(el, key){ var v = el.getAttribute(key); return v === '' || v === null ? NaN : parseFloat(v); }
 
@@ -605,7 +626,7 @@ we track there.</p>
       if (col === 'name') {
         return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name')) * sortDir;
       }
-      var key = col === 'kwh' ? 'data-kwh' : 'data-per100';
+      var key = 'data-kwh';
       var av = num(a, key), bv = num(b, key);
       // Missing values sink to the bottom whichever way the column is sorted.
       if (isNaN(av) && isNaN(bv)) return 0;
@@ -633,8 +654,8 @@ we track there.</p>
     var flag = r.querySelector('.app-home-flag');
     var iso = (flag && (flag.className.match(/fi-([a-z]{2})\b/) || [])[1]) || '';
     var prices = r.querySelectorAll('.app-home-td--price');
-    var kwh = prices[0], per100 = prices[prices.length - 1];
-    var n = parseFloat(r.getAttribute('data-per100'));
+    var kwh = prices[0];
+    var n = parseFloat(r.getAttribute('data-kwh'));
     return {
       slug: r.getAttribute('data-slug'),
       name: (r.querySelector('.app-home-region-country') || {}).textContent || '',
@@ -645,8 +666,7 @@ we track there.</p>
       href: (r.querySelector('.ev-trow-link') || {}).getAttribute
         ? r.querySelector('.ev-trow-link').getAttribute('href') : '',
       kwhHtml: kwh ? kwh.innerHTML : '',
-      per100Html: per100 ? per100.innerHTML : '',
-      per100: isNaN(n) ? Infinity : n
+      kwhUsd: isNaN(n) ? Infinity : n
     };
   }).sort(function(a,b){ return a.name.localeCompare(b.name); });
 
@@ -680,6 +700,29 @@ we track there.</p>
 
   var openSheet = null;
   var lastFocus = null;
+
+  /* A market row opens the pull-up card rather than navigating. The card's
+     content is already on the page, rendered server-side per market, so this
+     moves markup in rather than fetching or rebuilding it — the figures are in
+     the HTML whether or not this script ever runs. */
+  function openMarketDetail(slug, name){
+    var src = document.getElementById('ev-detail-' + slug);
+    var body = document.getElementById('ev-detail-body');
+    var title = document.getElementById('ev-detail-title');
+    if (!src || !body || !title) return;
+    body.innerHTML = src.innerHTML;
+    title.textContent = name || '';
+    showSheet('ev-market-detail', null, null);
+  }
+
+  document.addEventListener('click', function(e){
+    var btn = e.target && e.target.closest ? e.target.closest('[data-ev-open]') : null;
+    if (!btn) return;
+    e.preventDefault();
+    var row = btn.closest('.ev-trow');
+    var nameEl = btn.querySelector('.app-home-region-country');
+    openMarketDetail(btn.getAttribute('data-ev-open'), nameEl ? nameEl.textContent : (row ? row.getAttribute('data-name') : ''));
+  });
 
   function closeSheet(){
     if (!openSheet) return;
@@ -856,7 +899,6 @@ we track there.</p>
             '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="app-home-search-suggest-value">' + m.per100Html + '</div>' +
       '</a>';
     }).join('');
     if (sHead) sHead.textContent = q ? hits.length + (hits.length === 1 ? ' market' : ' markets') : 'All markets';
@@ -915,7 +957,6 @@ we track there.</p>
         '</a>' +
       '</td>' +
       '<td class="app-home-td app-home-td--price">' + m.kwhHtml + '</td>' +
-      '<td class="app-home-td app-home-td--price">' + m.per100Html + '</td>' +
     '</tr>';
   }
 

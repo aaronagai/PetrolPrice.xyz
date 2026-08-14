@@ -32,7 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { buildMarkets, ORIGIN, reportInvertedFx } from './lib/market-data.mjs';
 import { buildMarketCharging, publishesHouseholdPrice } from './lib/ev-charging.mjs';
 import { buildElectricityMarkets, seriesStats } from './lib/electricity-data.mjs';
-import { renderMarketPage, renderIndex } from './lib/ev-page.mjs';
+import { renderIndex } from './lib/ev-page.mjs';
 import { looksLikeElectricityBundle } from '../api/_lib/electricity-sheet.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -448,24 +448,13 @@ async function main() {
   /* Pages. Only markets that actually have a charging row get one — a page whose
      table is nothing but petrol prices is a fuel page with a misleading title. */
   fs.mkdirSync(PAGE_DIR, { recursive: true });
-  for (const m of publishable) {
-    const dir = path.join(PAGE_DIR, m.slug);
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(
-      path.join(dir, 'index.html'),
-      renderMarketPage(m, {
-        homeRate: m.homeRate || null,
-        notes: (registry.market_notes || {})[m.iso2] || [],
-      }),
-    );
-  }
+  /* No per-market pages. A market row opens a pull-up card on the index — the
+     same component the fuel markets use in the dashboard — so a separate page
+     per market would be a second, divergent copy of the same figures. */
   fs.writeFileSync(path.join(PAGE_DIR, 'index.html'), renderIndex(publishable));
 
   const indexableCount = publishable.filter((m) => m.indexable).length;
-  console.log(
-    `  wrote /electricity + ${publishable.length} market page(s) → electricity/ ` +
-      `(${indexableCount} indexable, ${publishable.length - indexableCount} noindex)`,
-  );
+  console.log(`\n  wrote /electricity (${publishable.length} market(s), ${indexableCount} indexable)`);
 }
 
 main().catch((err) => {

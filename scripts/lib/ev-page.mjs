@@ -272,7 +272,8 @@ const PAGE_CSS = `
     @media (max-width: 639px){
       .ev-table .app-home-th--price{ width: 30%; }
     }
-    .ev-trow-link{ text-decoration: none; color: inherit; display: block; }
+    .ev-trow-link{ text-decoration: none; color: inherit; display: block; width: 100%;
+      background: none; border: 0; padding: 0; margin: 0; font: inherit; text-align: left; cursor: pointer; }
     .ev-trow-link:hover .app-home-region-country{ text-decoration: underline; }
     .ev-rank{ font-variant-numeric: tabular-nums; color: var(--muted); }
     .ev-empty{ color: var(--muted); font-size: 14px; padding: 12px 2px; }
@@ -415,7 +416,7 @@ function navOverlay(current) {
   <div class="app-nav-overlay-panel" role="presentation">
     <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
       ${item('/', 'Petrol & Diesel', 'Pump prices in 196 markets', false, { id: 'app-nav-dashboard-link' })}
-      ${item('/electricity', 'Electricity', 'Cost per kWh & per 100 km', current === 'electricity')}
+      ${item('/electricity', 'Electricity', 'Household price per kWh', current === 'electricity')}
       ${item('/intelligence', 'Intelligence', 'What a million tokens costs', current === 'intelligence')}
       ${item('/compare', 'Compare Markets', 'Find the cheapest fuel', false)}
       ${item('/garage', 'My Garage', 'Know what every tank costs', false)}
@@ -1188,13 +1189,105 @@ function nearSection() {
                and read as a ranking that had gone wrong. -->
           <th class="app-home-th app-home-th--name" scope="col">Market</th>
           <th class="app-home-th app-home-th--price" scope="col">Per kWh</th>
-          <th class="app-home-th app-home-th--price" scope="col">Per 100 km</th>
         </tr>
       </thead>
       <tbody id="ev-near-body"></tbody>
     </table>
   </div>
 </section>`;
+}
+
+/**
+ * What one market shows inside the pull-up card.
+ *
+ * Prices only — per kWh, by provider and customer class. No cost-per-100 km and
+ * no petrol comparison: this publishes what electricity costs, and a running
+ * cost for a car is a different question that the page no longer asks.
+ */
+function marketDetailBody(m) {
+  const tariffs = Array.isArray(m.homeRates) && m.homeRates.length ? m.homeRates : [];
+  if (!tariffs.length) return '<p class="ev-meta">No published household tariff for this market yet.</p>';
+
+  const classes = CLASS_ORDER.filter((c) => tariffs.some((t) => t.classes && t.classes[c] != null));
+  const cols = classes.length ? classes : ['household'];
+  const cur = tariffs[0].currency;
+  const src = m.homeRate || tariffs[0];
+
+  const rows = tariffs
+    .map((t) => {
+      const cells = cols
+        .map((c) => {
+          const v = t.classes ? t.classes[c] : c === 'household' ? t.amount : null;
+          return `<td class="app-home-td app-home-td--price">${v == null ? '—' : esc(rate(v, t.currency))}</td>`;
+        })
+        .join('');
+      return `<tr><th scope="row" class="app-home-td app-home-td--name">${esc(t.provider)}</th>${cells}</tr>`;
+    })
+    .join('\n');
+
+  return `<div class="app-home-table-outer">
+    <table class="app-home-table ev-table">
+      <thead><tr><th class="app-home-th app-home-th--name" scope="col">Provider</th>${cols
+        .map((c) => `<th class="app-home-th app-home-th--price" scope="col">${esc(CLASS_LABEL[c])}</th>`)
+        .join('')}</tr></thead>
+      <tbody>
+${rows}
+      </tbody>
+    </table>
+  </div>
+  <p class="ev-meta">Per kWh in ${esc(cur)}, all taxes and levies included.${
+    tariffs.length > 1
+      ? ` Different utilities supply different parts of ${esc(m.name)} at prices set separately — you pay
+  whichever supplies your address, not an average.`
+      : ''
+  }</p>
+  ${
+    cols.length > 1
+      ? `<p class="ev-meta">Household, business and industrial are different customers, not different
+  products, and are never ranked against each other: a business rate below the household one is how the
+  tariff is built, not a cheaper way to buy the same electricity.</p>`
+      : ''
+  }
+  ${
+    src && src.authority
+      ? `<p class="ev-meta">Source: ${
+          src.url ? `<a href="${esc(src.url)}" rel="nofollow noopener">${esc(src.authority)}</a>` : esc(src.authority)
+        }${src.verified ? ` · checked ${esc(src.verified)}` : ''}</p>`
+      : ''
+  }`;
+}
+
+/**
+ * The market detail sheet — the pull-up card a row opens.
+ *
+ * Same `app-home-bottom-sheet` furniture as the sort and search sheets, which is
+ * the dashboard's own, so it reads as the same component the fuel markets use
+ * rather than a lookalike.
+ *
+ * Content is rendered server-side, once per market, into hidden blocks below the
+ * table: the sheet is populated by moving that markup in, not by rebuilding it
+ * from data attributes. That keeps every figure crawlable and present without
+ * JavaScript, which a page whose whole purpose is publishing prices should be.
+ */
+function marketDetailSheet(markets) {
+  const blocks = markets
+    .map(
+      (m) => `<div class="ev-detail-src" id="ev-detail-${esc(m.slug)}" hidden>${marketDetailBody(m)}</div>`,
+    )
+    .join('\n');
+
+  return `<div class="app-home-detail-sheet app-home-bottom-sheet" id="ev-market-detail" hidden>
+  <button type="button" class="app-home-detail-sheet-backdrop app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
+  <div class="app-home-detail-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ev-detail-title">
+    <div class="app-home-detail-sheet-handle app-home-bottom-sheet-handle" role="presentation"><span class="app-home-bottom-sheet-handle-bar"></span></div>
+    <div class="app-home-bottom-sheet-header">
+      <h2 class="app-home-bottom-sheet-title" id="ev-detail-title"></h2>
+      <button type="button" class="app-home-bottom-sheet-close" aria-label="Close" data-ev-dismiss>&times;</button>
+    </div>
+    <div class="app-home-detail-body sheet-scrollable" id="ev-detail-body"></div>
+  </div>
+</div>
+<div hidden>${blocks}</div>`;
 }
 
 function sortSheet(options) {
@@ -1296,10 +1389,9 @@ export function renderIndex(markets) {
 
   const rows = markets
     .flatMap(rowsFor)
-    .sort((a, b) => (a.per100kmUsd ?? Infinity) - (b.per100kmUsd ?? Infinity));
+    .sort((a, b) => (a.perKwhUsd ?? Infinity) - (b.perKwhUsd ?? Infinity));
 
   const SORTS = [
-    ['per100', 'Cheapest per 100 km'],
     ['kwh', 'Cheapest per kWh'],
     ['name', 'Market A–Z'],
   ];
@@ -1333,7 +1425,7 @@ export function renderIndex(markets) {
       </button>
     </div>
     <div class="app-home-period-dropdown ev-dd" id="ev-sort-dd">
-      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-sort-sheet" aria-expanded="false" aria-label="Choose sort, cheapest per 100 km">
+      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-sort-sheet" aria-expanded="false" aria-label="Choose sort, cheapest per kWh">
         <span class="app-home-period-trigger-label" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h12M3 18h6" /></svg>
         </span>
@@ -1364,21 +1456,18 @@ export function renderIndex(markets) {
         r.regionSlug,
       )}" data-region-name="${esc(r.region)}" data-provider="${esc(
         r.provider,
-      )}" data-name="${esc(r.name.toLowerCase())}" data-kwh="${r.perKwhUsd ?? ''}" data-per100="${
-        r.per100kmUsd ?? ''
-      }">
+      )}" data-name="${esc(r.name.toLowerCase())}" data-kwh="${r.perKwhUsd ?? ''}">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">${i + 1}</span></td>
   <td class="app-home-td app-home-td--name">
-    <a class="ev-trow-link" href="/electricity/${esc(r.slug)}">
+    <button type="button" class="ev-trow-link" data-ev-open="${esc(r.slug)}" aria-haspopup="dialog" aria-controls="ev-market-detail">
       <div class="app-home-region-cell">${flag}<div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">${esc(
         r.name,
       )}</span><span class="app-home-region-place-row"><span class="app-home-region-place">${esc(
         r.provider,
       )}</span></span></div></div></div>
-    </a>
+    </button>
   </td>
   <td class="app-home-td app-home-td--price">${cell(r.perKwhUsd, r.perKwh, true)}</td>
-  <td class="app-home-td app-home-td--price">${cell(r.per100kmUsd, r.per100km, false)}</td>
 </tr>`;
     })
     .join('\n');
@@ -1405,8 +1494,7 @@ ${header('Electricity')}
   <h1 class="ev-hero-title">What a kilowatt-hour costs, country by country</h1>
 </div>
 <p class="ev-lede">Household electricity prices in ${markets.length} markets, per kWh with all taxes and levies included.
-Sorted cheapest first — open any market for its price history, and for what that rate means per 100 km against
-the petrol and diesel we track there.</p>
+Sorted cheapest first — open any market for its rates by provider and customer class.</p>
 
 ${nearSection()}
 
@@ -1426,7 +1514,7 @@ ${nearSection()}
         <th class="app-home-th app-home-th--rank">#</th>
         ${th('Market', 'name', 'app-home-th--name')}
         ${th('Per kWh', 'kwh', 'app-home-th--price')}
-        ${th('Per 100 km', 'per100', 'app-home-th--price', true)}<!-- both ranked in USD -->
+
       </tr>
     </thead>
     <tbody id="ev-tbody">
@@ -1436,7 +1524,7 @@ ${body}
 </div>
 <p class="ev-empty" id="ev-empty" hidden>No markets match that search.</p>
 <p class="ev-meta">Figures are shown in <strong>USD</strong> so the ranking means something, with each market's own
-currency beneath. Per 100 km assumes 18 kWh. These are <strong>household</strong> tariffs, not public fast-charging,
+currency beneath. These are <strong>household</strong> tariffs, not public fast-charging,
 which typically costs two to four times as much. Each market's page sets its rate against the petrol and diesel
 we track there.</p>
 </main>
@@ -1447,6 +1535,7 @@ ${navOverlay('electricity')}
 ${marketSheet()}
 ${searchSheet()}
 ${sortSheet(sortOptions)}
+${marketDetailSheet(markets)}
 ${/* Last in the document on purpose: it resolves the sheets by id at start-up,
       and the sheets have to be siblings of .app-home (see marketSheet), so they
       are parsed after everything else. Run it any earlier — where it used to
@@ -1469,11 +1558,11 @@ const INDEX_SCRIPT = `<script>
      as the dashboard's country filter, which is likewise a set, not one value. */
   var picked = {};
   var pickedCount = 0;
-  var sortCol = 'per100';
+  var sortCol = 'kwh';
   var sortDir = 1;
   /* A column's first click lands on the direction its own name promises —
      cheapest first for the two rate columns, A→Z for names. */
-  var FIRST_DIR = { name: 1, kwh: 1, per100: 1 };
+  var FIRST_DIR = { name: 1, kwh: 1 };
 
   function num(el, key){ var v = el.getAttribute(key); return v === '' || v === null ? NaN : parseFloat(v); }
 
@@ -1524,7 +1613,7 @@ const INDEX_SCRIPT = `<script>
       if (col === 'name') {
         return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name')) * sortDir;
       }
-      var key = col === 'kwh' ? 'data-kwh' : 'data-per100';
+      var key = 'data-kwh';
       var av = num(a, key), bv = num(b, key);
       // Missing values sink to the bottom whichever way the column is sorted.
       if (isNaN(av) && isNaN(bv)) return 0;
@@ -1552,8 +1641,8 @@ const INDEX_SCRIPT = `<script>
     var flag = r.querySelector('.app-home-flag');
     var iso = (flag && (flag.className.match(/fi-([a-z]{2})\\b/) || [])[1]) || '';
     var prices = r.querySelectorAll('.app-home-td--price');
-    var kwh = prices[0], per100 = prices[prices.length - 1];
-    var n = parseFloat(r.getAttribute('data-per100'));
+    var kwh = prices[0];
+    var n = parseFloat(r.getAttribute('data-kwh'));
     return {
       slug: r.getAttribute('data-slug'),
       name: (r.querySelector('.app-home-region-country') || {}).textContent || '',
@@ -1564,8 +1653,7 @@ const INDEX_SCRIPT = `<script>
       href: (r.querySelector('.ev-trow-link') || {}).getAttribute
         ? r.querySelector('.ev-trow-link').getAttribute('href') : '',
       kwhHtml: kwh ? kwh.innerHTML : '',
-      per100Html: per100 ? per100.innerHTML : '',
-      per100: isNaN(n) ? Infinity : n
+      kwhUsd: isNaN(n) ? Infinity : n
     };
   }).sort(function(a,b){ return a.name.localeCompare(b.name); });
 
@@ -1599,6 +1687,29 @@ const INDEX_SCRIPT = `<script>
 
   var openSheet = null;
   var lastFocus = null;
+
+  /* A market row opens the pull-up card rather than navigating. The card's
+     content is already on the page, rendered server-side per market, so this
+     moves markup in rather than fetching or rebuilding it — the figures are in
+     the HTML whether or not this script ever runs. */
+  function openMarketDetail(slug, name){
+    var src = document.getElementById('ev-detail-' + slug);
+    var body = document.getElementById('ev-detail-body');
+    var title = document.getElementById('ev-detail-title');
+    if (!src || !body || !title) return;
+    body.innerHTML = src.innerHTML;
+    title.textContent = name || '';
+    showSheet('ev-market-detail', null, null);
+  }
+
+  document.addEventListener('click', function(e){
+    var btn = e.target && e.target.closest ? e.target.closest('[data-ev-open]') : null;
+    if (!btn) return;
+    e.preventDefault();
+    var row = btn.closest('.ev-trow');
+    var nameEl = btn.querySelector('.app-home-region-country');
+    openMarketDetail(btn.getAttribute('data-ev-open'), nameEl ? nameEl.textContent : (row ? row.getAttribute('data-name') : ''));
+  });
 
   function closeSheet(){
     if (!openSheet) return;
@@ -1775,7 +1886,6 @@ const INDEX_SCRIPT = `<script>
             '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="app-home-search-suggest-value">' + m.per100Html + '</div>' +
       '</a>';
     }).join('');
     if (sHead) sHead.textContent = q ? hits.length + (hits.length === 1 ? ' market' : ' markets') : 'All markets';
@@ -1834,7 +1944,6 @@ const INDEX_SCRIPT = `<script>
         '</a>' +
       '</td>' +
       '<td class="app-home-td app-home-td--price">' + m.kwhHtml + '</td>' +
-      '<td class="app-home-td app-home-td--price">' + m.per100Html + '</td>' +
     '</tr>';
   }
 
