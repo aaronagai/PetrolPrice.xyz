@@ -1367,6 +1367,18 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
   assert.doesNotMatch(html, />Per kWh</);
   assert.doesNotMatch(html, />Price</);
   assert.match(html, /app-home-th--rank/);
+  /* Fuel-matching detail sheet chrome + chart card, not the old prose card. */
+  assert.match(html, /id="ev-market-detail"/);
+  assert.match(html, /app-home-detail-chart-title/);
+  assert.match(html, /app-home-detail-chart-price/);
+  assert.match(html, /id="ev-detail-chart"/);
+  assert.match(html, /app-home-detail-chart-tabs/);
+  assert.match(html, /EV_DETAIL/);
+  assert.doesNotMatch(html, /ev-detail-figure/);
+  assert.doesNotMatch(html, /ev-detail-price/);
+  /* Class tabs must not re-render Near You. */
+  assert.doesNotMatch(html, /if \(nearIso\) renderNear/);
+  assert.match(html, /Near You is geo-picked and stays put/);
 }
 
 /* ==========================================================================

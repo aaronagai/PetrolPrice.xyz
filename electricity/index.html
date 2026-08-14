@@ -237,9 +237,6 @@ document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();</s
        — same rules the fuel table uses. Do not re-pin widths here. */
     .ev-hidden-class{ display: none !important; }
     .ev-row-class{ color: var(--muted); }
-    .ev-detail-figure{ margin: 4px 0 10px; }
-    .ev-detail-price{ font-family: var(--font-display); font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .ev-detail-unit{ font-size: 14px; color: var(--muted); }
     .ev-trow-link{ text-decoration: none; color: inherit; display: block; width: 100%;
       background: none; border: 0; padding: 0; margin: 0; font: inherit; text-align: left; cursor: pointer; }
     .ev-trow-link:hover .app-home-region-country{ text-decoration: underline; }
@@ -595,66 +592,70 @@ we track there.</p>
     <div class="app-home-period-sheet-list app-home-bottom-sheet-list" id="ev-sort-list" role="listbox" aria-label="Sort"><button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="true" data-sortopt="kwh"><span class="app-home-country-option-label">/kWh</span></button><button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="false" data-sortopt="chg"><span class="app-home-country-option-label">1M %</span></button><button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="false" data-sortopt="name"><span class="app-home-country-option-label">Market A–Z</span></button></div>
   </div>
 </div>
-<div class="app-home-detail-sheet app-home-bottom-sheet" id="ev-market-detail" hidden>
-  <button type="button" class="app-home-detail-sheet-backdrop app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
-  <div class="app-home-detail-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ev-detail-title">
-    <div class="app-home-detail-sheet-handle app-home-bottom-sheet-handle" role="presentation"><span class="app-home-bottom-sheet-handle-bar"></span></div>
-    <div class="app-home-bottom-sheet-header">
-      <h2 class="app-home-bottom-sheet-title" id="ev-detail-title"></h2>
-      <button type="button" class="app-home-bottom-sheet-close" aria-label="Close" data-ev-dismiss>&times;</button>
+<div class="app-home-detail-sheet app-home-bottom-sheet" id="ev-market-detail" hidden aria-hidden="true">
+  <button type="button" class="app-home-detail-sheet-backdrop app-home-bottom-sheet-backdrop" id="ev-detail-backdrop" tabindex="-1" aria-label="Close details" data-ev-dismiss></button>
+  <div class="app-home-detail-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ev-detail-sheet-title">
+    <div class="app-home-detail-sheet-handle app-home-bottom-sheet-handle" id="ev-detail-sheet-handle" role="button" tabindex="0" aria-label="Drag down to close">
+      <span class="app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
     </div>
-    <div class="app-home-detail-body sheet-scrollable" id="ev-detail-body"></div>
+    <div class="app-home-detail-actions">
+      <button type="button" class="app-home-detail-action" id="ev-detail-share" aria-label="Share this market">
+        <svg class="app-home-detail-action-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 15V3"></path>
+          <path d="M8 7l4-4 4 4"></path>
+          <path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"></path>
+        </svg>
+      </button>
+    </div>
+    <button type="button" class="app-home-detail-sheet-close app-home-bottom-sheet-close" id="ev-detail-sheet-close" aria-label="Close" data-ev-dismiss>&times;</button>
+    <h2 id="ev-detail-sheet-title" class="app-home-detail-sheet-sr-title" hidden>Market details</h2>
+    <div class="app-home-detail-body sheet" id="ev-detail-body" aria-label="Market details">
+      <div class="sheet-scroll app-home-detail-scroll" id="ev-detail-scroll">
+        <div class="sheet-cards-stack">
+          <div class="card" id="ev-detail-chart-card">
+            <div class="app-home-detail-chart-head">
+              <div class="app-home-detail-chart-title-row">
+                <span class="app-home-flag app-home-flag--placeholder" id="ev-detail-chart-flag" aria-hidden="true"></span>
+                <div class="app-home-detail-chart-title-stack">
+                  <div class="app-home-detail-chart-title" id="ev-detail-chart-title">—</div>
+                  <div class="app-home-detail-chart-sub" id="ev-detail-chart-sub">—</div>
+                </div>
+              </div>
+              <div class="app-home-detail-chart-metric">
+                <div class="app-home-detail-chart-price" id="ev-detail-chart-price">—</div>
+                <div class="app-home-detail-chart-delta" id="ev-detail-chart-delta">—</div>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="ev-detail-chart" aria-label="Price history chart"></canvas>
+              <div class="app-home-detail-chart-xfollow" id="ev-detail-chart-xfollow" aria-hidden="true"></div>
+            </div>
+            <div class="app-home-detail-chart-footer">
+              <div class="app-home-detail-chart-tabs" role="tablist" aria-label="Chart timeframe" id="ev-detail-chart-tabs">
+                <span class="app-home-detail-chart-tabs-pill" aria-hidden="true"></span>
+                <button type="button" class="app-home-detail-chart-tab" data-range="1w" role="tab" aria-selected="false">1W</button>
+                <button type="button" class="app-home-detail-chart-tab is-active" data-range="1m" role="tab" aria-selected="true">1M</button>
+                <button type="button" class="app-home-detail-chart-tab" data-range="1y" role="tab" aria-selected="false">1Y</button>
+                <button type="button" class="app-home-detail-chart-tab" data-range="5y" role="tab" aria-selected="false" hidden>5Y</button>
+              </div>
+            </div>
+          </div>
+          <div class="card" id="ev-detail-hi-card">
+            <div class="pad">
+              <div class="sub" id="ev-detail-hi-sub">—</div>
+              <p class="app-home-detail-source" id="ev-detail-source" hidden></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
-<div hidden><div class="ev-detail-src" id="ev-detail-malaysia-household-tenaga-nasional-peninsular" hidden><div class="ev-detail-figure"><span class="ev-detail-price" data-local="0.2193" data-ccy="MYR" data-fx="0.2447442">$0.054</span><span class="ev-detail-unit"> per kWh</span></div>
-  <p class="ev-meta"><strong>Household</strong> tariff from <strong>Tenaga Nasional (Peninsular)</strong> in Malaysia, all taxes and levies included.</p>
-  <p class="ev-meta">Household, business and industrial are different customers, not different
-  products. They are never ranked against each other: a business rate below the household one is how the
-  tariff is built, not a cheaper way to buy the same electricity.</p></div>
-<div class="ev-detail-src" id="ev-detail-malaysia-household-sarawak-energy-sarawak" hidden><div class="ev-detail-figure"><span class="ev-detail-price" data-local="0.25" data-ccy="MYR" data-fx="0.2447442">$0.061</span><span class="ev-detail-unit"> per kWh</span></div>
-  <p class="ev-meta"><strong>Household</strong> tariff from <strong>Sarawak Energy (Sarawak)</strong> in Malaysia, all taxes and levies included.</p>
-  <p class="ev-meta">Household, business and industrial are different customers, not different
-  products. They are never ranked against each other: a business rate below the household one is how the
-  tariff is built, not a cheaper way to buy the same electricity.</p></div>
-<div class="ev-detail-src" id="ev-detail-malaysia-industrial-sarawak-energy-sarawak" hidden><div class="ev-detail-figure"><span class="ev-detail-price" data-local="0.26" data-ccy="MYR" data-fx="0.2447442">$0.064</span><span class="ev-detail-unit"> per kWh</span></div>
-  <p class="ev-meta"><strong>Industrial</strong> tariff from <strong>Sarawak Energy (Sarawak)</strong> in Malaysia, all taxes and levies included.</p>
-  <p class="ev-meta">Household, business and industrial are different customers, not different
-  products. They are never ranked against each other: a business rate below the household one is how the
-  tariff is built, not a cheaper way to buy the same electricity.</p></div>
-<div class="ev-detail-src" id="ev-detail-malaysia-household-sabah-electricity-sabah-labuan" hidden><div class="ev-detail-figure"><span class="ev-detail-price" data-local="0.2727" data-ccy="MYR" data-fx="0.2447442">$0.067</span><span class="ev-detail-unit"> per kWh</span></div>
-  <p class="ev-meta"><strong>Household</strong> tariff from <strong>Sabah Electricity (Sabah &amp; Labuan)</strong> in Malaysia, all taxes and levies included.</p>
-  <p class="ev-meta">Household, business and industrial are different customers, not different
-  products. They are never ranked against each other: a business rate below the household one is how the
-  tariff is built, not a cheaper way to buy the same electricity.</p></div>
-<div class="ev-detail-src" id="ev-detail-malaysia-business-sarawak-energy-sarawak" hidden><div class="ev-detail-figure"><span class="ev-detail-price" data-local="0.315" data-ccy="MYR" data-fx="0.2447442">$0.077</span><span class="ev-detail-unit"> per kWh</span></div>
-  <p class="ev-meta"><strong>Business</strong> tariff from <strong>Sarawak Energy (Sarawak)</strong> in Malaysia, all taxes and levies included.</p>
-  <p class="ev-meta">Household, business and industrial are different customers, not different
-  products. They are never ranked against each other: a business rate below the household one is how the
-  tariff is built, not a cheaper way to buy the same electricity.</p></div>
-<div class="ev-detail-src" id="ev-detail-malaysia-industrial-sabah-electricity-sabah-labuan" hidden><div class="ev-detail-figure"><span class="ev-detail-price" data-local="0.4436" data-ccy="MYR" data-fx="0.2447442">$0.109</span><span class="ev-detail-unit"> per kWh</span></div>
-  <p class="ev-meta"><strong>Industrial</strong> tariff from <strong>Sabah Electricity (Sabah &amp; Labuan)</strong> in Malaysia, all taxes and levies included.</p>
-  <p class="ev-meta">Household, business and industrial are different customers, not different
-  products. They are never ranked against each other: a business rate below the household one is how the
-  tariff is built, not a cheaper way to buy the same electricity.</p></div>
-<div class="ev-detail-src" id="ev-detail-malaysia-business-sabah-electricity-sabah-labuan" hidden><div class="ev-detail-figure"><span class="ev-detail-price" data-local="0.4594" data-ccy="MYR" data-fx="0.2447442">$0.112</span><span class="ev-detail-unit"> per kWh</span></div>
-  <p class="ev-meta"><strong>Business</strong> tariff from <strong>Sabah Electricity (Sabah &amp; Labuan)</strong> in Malaysia, all taxes and levies included.</p>
-  <p class="ev-meta">Household, business and industrial are different customers, not different
-  products. They are never ranked against each other: a business rate below the household one is how the
-  tariff is built, not a cheaper way to buy the same electricity.</p></div>
-<div class="ev-detail-src" id="ev-detail-malaysia-industrial-tenaga-nasional-peninsular" hidden><div class="ev-detail-figure"><span class="ev-detail-price" data-local="0.5088" data-ccy="MYR" data-fx="0.2447442">$0.125</span><span class="ev-detail-unit"> per kWh</span></div>
-  <p class="ev-meta"><strong>Industrial</strong> tariff from <strong>Tenaga Nasional (Peninsular)</strong> in Malaysia, all taxes and levies included.</p>
-  <p class="ev-meta">Household, business and industrial are different customers, not different
-  products. They are never ranked against each other: a business rate below the household one is how the
-  tariff is built, not a cheaper way to buy the same electricity.</p></div>
-<div class="ev-detail-src" id="ev-detail-malaysia-business-tenaga-nasional-peninsular" hidden><div class="ev-detail-figure"><span class="ev-detail-price" data-local="0.5201" data-ccy="MYR" data-fx="0.2447442">$0.127</span><span class="ev-detail-unit"> per kWh</span></div>
-  <p class="ev-meta"><strong>Business</strong> tariff from <strong>Tenaga Nasional (Peninsular)</strong> in Malaysia, all taxes and levies included.</p>
-  <p class="ev-meta">Household, business and industrial are different customers, not different
-  products. They are never ranked against each other: a business rate below the household one is how the
-  tariff is built, not a cheaper way to buy the same electricity.</p></div></div>
 <script>
 (function(){
   var USD_RATES = {"USD":1,"MYR":0.2447442,"SGD":0.78158584,"BND":0.78238,"IDR":0.00005609,"THB":0.03014773,"PHP":0.01625276,"VND":0.00003824,"KHR":0.00024737,"LAK":0.00004433,"MMK":0.00047,"CNY":0.1482975,"TWD":0.03124278,"JPY":0.00627471,"KRW":0.00070615,"HKD":0.1274316,"INR":0.0104658,"MNT":0.00027856,"PKR":0.0036021,"BDT":0.00815193,"LKR":0.00300898,"NPR":0.00655669,"BTN":0.01049123,"MVR":0.06473577,"AFN":0.01528945,"KZT":0.00215831,"UZS":0.00008404,"KGS":0.01143511,"TJS":0.1083551,"TMT":0.2854215,"AED":0.27229408,"SAR":0.26615395,"QAR":0.27444216,"KWD":3.239429,"BHD":2.655197,"OMR":2.600846,"ILS":0.338398,"JOD":1.410455,"LBP":0.00001117,"IQD":0.00076401,"IRR":7.3e-7,"YER":0.00066445,"CAD":0.72047667,"MXN":0.0586734,"GTQ":0.1311966,"CRC":0.00222532,"PAB":1,"AUD":0.70797012,"GBP":1.353005,"EUR":1.156365,"CHF":1.229613,"NZD":0.5884,"FJD":0.4517973,"WST":0.3682,"TOP":0.4202,"DKK":0.1546909999322144,"NOK":0.105802,"SEK":0.10492599995222929,"PLN":0.2684495,"CZK":0.04772415999052359,"ALL":0.01246977,"DZD":0.00753111,"AOA":0.00108932,"XCD":0.37002091,"ARS":0.00067002,"AMD":0.00273358,"AZN":0.58823529,"BSD":1.000474,"BBD":0.4969661,"BYN":0.355,"BZD":0.4977025,"XOF":0.00176399,"BOB":0.08586501,"BAM":0.5916795,"BWP":0.07426947,"BRL":0.1907196,"BGN":0.59,"BIF":0.00033468,"XAF":0.00176408,"CVE":0.01048497,"CLP":0.00109256,"COP":0.00032122,"KMF":0.00234193,"CDF":0.00043644,"CUP":0.00833333,"DJF":0.00562,"DOP":0.01709442,"EGP":0.01988815,"ERN":0.0666,"SZL":0.06185734,"ETB":0.00618499,"GMD":0.01361111,"GEL":0.3832318,"GHS":0.0913687,"GNF":0.0001139,"GYD":0.00479132,"HTG":0.00764906,"HNL":0.03732992,"ISK":0.00813206,"JMD":0.00631813,"KES":0.00773635,"LSL":0.06190008,"LRD":0.00551209,"LYD":0.1571262,"MOP":0.1238416,"MGA":0.00023242,"MWK":0.00057699,"MRU":0.02491305,"MUR":0.021241,"MDL":0.057935,"MAD":0.1079753,"MZN":0.01564862,"NAD":0.06190061,"NIO":0.02718728,"NGN":0.00073553,"MKD":0.01880574,"PGK":0.2227682,"PYG":0.00016675,"PEN":0.2967473,"RON":0.220863,"RUB":0.01186949,"RWF":0.00068039,"STN":0.0469,"RSD":0.00985484,"SCR":0.07282261,"SLE":0.00004,"SBD":0.12425,"SOS":0.00175706,"ZAR":0.06165956,"SSP":0.00021,"SDG":0.00166528,"SRD":0.02633346,"SYP":0.00905,"TZS":0.00037736,"TTD":0.1477238,"TND":0.3412458,"TRY":0.02088402,"UGX":0.00026933,"UAH":0.02238386,"UYU":0.02496,"VUV":0.00845,"VES":0.00129852,"ZMW":0.05293869,"ZWL":0.001,"HUF":0.003180431000002357};
   var PPX_CURRENCIES = ["local","USD","EUR","GBP","CNY","JPY","RUB","AED","SAR","MXN","MYR","SGD"];
+  var EV_DETAIL = {"malaysia-household-tenaga-nasional-peninsular":{"brand":"Tenaga Nasional","place":"Peninsular","clsLabel":"Household","iso2":"my","name":"Malaysia","slug":"malaysia","perKwh":0.2193,"currency":"MYR","fx":0.2447442,"pct1m":null,"freshDays":0,"authority":"","url":"","verified":"2026-08-14","basis":"","points":[{"date":"2014-01-01","value":0.2567},{"date":"2021-01-01","value":0.2367},{"date":"2025-07-01","value":0.2193}]},"malaysia-household-sarawak-energy-sarawak":{"brand":"Sarawak Energy","place":"Sarawak","clsLabel":"Household","iso2":"my","name":"Malaysia","slug":"malaysia","perKwh":0.25,"currency":"MYR","fx":0.2447442,"pct1m":null,"freshDays":0,"authority":"","url":"","verified":"2026-08-14","basis":"","points":[{"date":"2026-08-14","value":0.25}]},"malaysia-industrial-sarawak-energy-sarawak":{"brand":"Sarawak Energy","place":"Sarawak","clsLabel":"Industrial","iso2":"my","name":"Malaysia","slug":"malaysia","perKwh":0.26,"currency":"MYR","fx":0.2447442,"pct1m":null,"freshDays":0,"authority":"","url":"","verified":"2026-08-14","basis":"","points":[]},"malaysia-household-sabah-electricity-sabah-labuan":{"brand":"Sabah Electricity","place":"Sabah & Labuan","clsLabel":"Household","iso2":"my","name":"Malaysia","slug":"malaysia","perKwh":0.2727,"currency":"MYR","fx":0.2447442,"pct1m":null,"freshDays":0,"authority":"","url":"","verified":"2026-08-14","basis":"","points":[{"date":"2014-01-01","value":0.23},{"date":"2026-02-01","value":0.2727}]},"malaysia-business-sarawak-energy-sarawak":{"brand":"Sarawak Energy","place":"Sarawak","clsLabel":"Business","iso2":"my","name":"Malaysia","slug":"malaysia","perKwh":0.315,"currency":"MYR","fx":0.2447442,"pct1m":null,"freshDays":0,"authority":"","url":"","verified":"2026-08-14","basis":"","points":[]},"malaysia-industrial-sabah-electricity-sabah-labuan":{"brand":"Sabah Electricity","place":"Sabah & Labuan","clsLabel":"Industrial","iso2":"my","name":"Malaysia","slug":"malaysia","perKwh":0.4436,"currency":"MYR","fx":0.2447442,"pct1m":null,"freshDays":0,"authority":"","url":"","verified":"2026-08-14","basis":"","points":[]},"malaysia-business-sabah-electricity-sabah-labuan":{"brand":"Sabah Electricity","place":"Sabah & Labuan","clsLabel":"Business","iso2":"my","name":"Malaysia","slug":"malaysia","perKwh":0.4594,"currency":"MYR","fx":0.2447442,"pct1m":null,"freshDays":0,"authority":"","url":"","verified":"2026-08-14","basis":"","points":[]},"malaysia-industrial-tenaga-nasional-peninsular":{"brand":"Tenaga Nasional","place":"Peninsular","clsLabel":"Industrial","iso2":"my","name":"Malaysia","slug":"malaysia","perKwh":0.5088,"currency":"MYR","fx":0.2447442,"pct1m":null,"freshDays":0,"authority":"","url":"","verified":"2026-08-14","basis":"","points":[]},"malaysia-business-tenaga-nasional-peninsular":{"brand":"Tenaga Nasional","place":"Peninsular","clsLabel":"Business","iso2":"my","name":"Malaysia","slug":"malaysia","perKwh":0.5201,"currency":"MYR","fx":0.2447442,"pct1m":null,"freshDays":0,"authority":"","url":"","verified":"2026-08-14","basis":"","points":[]}};
   var tbody = document.getElementById('ev-tbody');
   if (!tbody) return;
   var rows = Array.prototype.slice.call(tbody.querySelectorAll('.ev-trow'));
@@ -712,8 +713,20 @@ we track there.</p>
     if (mTo == null) return formatKwhJs(loc, ccy);
     return formatKwhJs(loc * mFrom / mTo, pref);
   }
+  function displayAmount(local, ccy, fx) {
+    var loc = parseFloat(local);
+    if (!isFinite(loc)) return null;
+    var pref = currencyPref();
+    if (pref === 'local') return { amount: loc, ccy: ccy };
+    var mFrom = (fx != null && isFinite(fx) && fx > 0) ? fx : usdMult(ccy);
+    if (mFrom == null) return { amount: loc, ccy: ccy };
+    if (pref === 'USD') return { amount: loc * mFrom, ccy: 'USD' };
+    var mTo = usdMult(pref);
+    if (mTo == null) return { amount: loc, ccy: ccy };
+    return { amount: loc * mFrom / mTo, ccy: pref };
+  }
   function paintPrices() {
-    var nodes = document.querySelectorAll('.ppx-price-val, .ev-detail-price');
+    var nodes = document.querySelectorAll('.ppx-price-val, .app-home-detail-chart-price[data-local]');
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       var local = el.getAttribute('data-local');
@@ -874,21 +887,266 @@ we track there.</p>
     }
     classFilter = tab.getAttribute('data-ev-class') || 'all';
     apply();
-    if (nearIso) renderNear(nearIso, nearElectricity);
+    /* Near You is geo-picked and stays put — class tabs only filter the main table. */
   });
 
-  /* A market row opens the pull-up card rather than navigating. The card's
-     content is already on the page, rendered server-side per market, so this
-     moves markup in rather than fetching or rebuilding it — the figures are in
-     the HTML whether or not this script ever runs. */
-  function openMarketDetail(slug, name){
-    var src = document.getElementById('ev-detail-' + slug);
-    var body = document.getElementById('ev-detail-body');
-    var title = document.getElementById('ev-detail-title');
-    if (!src || !body || !title) return;
-    body.innerHTML = src.innerHTML;
-    title.textContent = name || '';
-    paintPrices();
+  /* Detail card: same shell as the fuel market sheet. Fill title / price / delta /
+     chart / source from EV_DETAIL when a row is tapped. */
+  var evDetailChart = null;
+  var evDetailRange = '1m';
+  var evDetailActiveId = null;
+  var evChartJsPromise = null;
+
+  function loadChartJs() {
+    if (typeof window.Chart !== 'undefined') return Promise.resolve(window.Chart);
+    if (evChartJsPromise) return evChartJsPromise;
+    evChartJsPromise = new Promise(function(resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
+      s.onload = function(){ resolve(window.Chart); };
+      s.onerror = function(){ reject(new Error('chart.js')); };
+      document.head.appendChild(s);
+    });
+    return evChartJsPromise;
+  }
+
+  function destroyEvChart() {
+    if (evDetailChart) {
+      try { evDetailChart.destroy(); } catch (_) {}
+      evDetailChart = null;
+    }
+  }
+
+  function rangeLookbackDays(range) {
+    if (range === '1w') return 7;
+    if (range === '1m') return 30;
+    if (range === '1y') return 365;
+    if (range === '5y') return 1825;
+    return 30;
+  }
+
+  function slicePoints(points, range) {
+    if (!points || !points.length) return [];
+    var days = rangeLookbackDays(range);
+    var last = points[points.length - 1];
+    var endMs = Date.parse(last.date);
+    if (!isFinite(endMs)) return points.slice();
+    var cut = endMs - days * 86400000;
+    return points.filter(function(p) {
+      var t = Date.parse(p.date);
+      return isFinite(t) && t >= cut;
+    });
+  }
+
+  function visibleRanges(points) {
+    var all = ['1w', '1m', '1y', '5y'];
+    var out = [];
+    for (var i = 0; i < all.length; i++) {
+      if (slicePoints(points, all[i]).length >= 2) out.push(all[i]);
+    }
+    /* Sparse series (semi-annual tariffs): if no short window has 2 points,
+       show the full series under the longest tab that still fits. */
+    if (!out.length && points && points.length >= 2) {
+      if (points.length >= 2) out.push('5y');
+    }
+    return out;
+  }
+
+  function syncRangeTabs(points) {
+    var wrap = document.getElementById('ev-detail-chart-tabs');
+    if (!wrap) return;
+    var vis = visibleRanges(points);
+    if (vis.length && vis.indexOf(evDetailRange) === -1) evDetailRange = vis[0];
+    var tabs = wrap.querySelectorAll('.app-home-detail-chart-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var r = tabs[i].getAttribute('data-range');
+      var on = vis.indexOf(r) !== -1;
+      tabs[i].hidden = !on;
+      var active = r === evDetailRange;
+      tabs[i].classList.toggle('is-active', active);
+      tabs[i].setAttribute('aria-selected', active ? 'true' : 'false');
+    }
+    var pill = wrap.querySelector('.app-home-detail-chart-tabs-pill');
+    var activeBtn = wrap.querySelector('.app-home-detail-chart-tab[aria-selected="true"]');
+    if (pill && activeBtn) {
+      pill.style.width = activeBtn.offsetWidth + 'px';
+      pill.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
+    }
+  }
+
+  function formatDelta(d, ccy, fx) {
+    if (d == null || !isFinite(d) || Math.abs(d) < 0.0001) {
+      return { text: '—', dir: 'flat' };
+    }
+    var up = d > 0;
+    var dir = up ? 'up' : 'down';
+    var pctStr = Math.abs(d).toFixed(2);
+    return {
+      text: (up ? '↑' : '↓') + ' ' + (up ? '+' : '-') + pctStr + '%',
+      dir: dir,
+    };
+  }
+
+  function paintEvDelta(el, delta) {
+    if (!el) return;
+    el.classList.toggle('is-up', delta.dir === 'up');
+    el.classList.toggle('is-down', delta.dir === 'down');
+    el.textContent = delta.text || '—';
+  }
+
+  function paintEvSource(d) {
+    var el = document.getElementById('ev-detail-source');
+    if (!el) return;
+    el.textContent = '';
+    if (!d.authority && !d.basis) {
+      el.hidden = true;
+      return;
+    }
+    var parts = [];
+    if (d.authority) {
+      var wrap = document.createElement('span');
+      wrap.appendChild(document.createTextNode('Source: '));
+      if (d.url) {
+        var a = document.createElement('a');
+        a.href = d.url;
+        a.target = '_blank';
+        a.rel = 'noopener nofollow';
+        a.textContent = d.authority;
+        wrap.appendChild(a);
+      } else {
+        wrap.appendChild(document.createTextNode(d.authority));
+      }
+      parts.push(wrap);
+    }
+    if (d.slug) {
+      var link = document.createElement('a');
+      link.href = '/electricity/' + d.slug;
+      link.textContent = 'Full history';
+      parts.push(link);
+    }
+    parts.forEach(function(node, i) {
+      if (i) el.appendChild(document.createTextNode(' · '));
+      el.appendChild(node);
+    });
+    el.hidden = !parts.length;
+  }
+
+  function paintEvHiSub(d) {
+    var el = document.getElementById('ev-detail-hi-sub');
+    if (!el) return;
+    var bits = [];
+    if (d.freshDays != null && isFinite(d.freshDays)) {
+      bits.push(d.freshDays === 0 ? 'Updated today' : ('Updated ' + d.freshDays + 'd ago'));
+    } else if (d.verified) {
+      bits.push('Checked ' + d.verified);
+    }
+    if (d.basis) bits.push(d.basis);
+    el.textContent = bits.length ? bits.join(' · ') : '—';
+  }
+
+  function drawEvChart(points, ccy, fx) {
+    destroyEvChart();
+    var cv = document.getElementById('ev-detail-chart');
+    if (!cv) return Promise.resolve();
+    var sliced = slicePoints(points, evDetailRange);
+    if (sliced.length < 2) sliced = points && points.length >= 2 ? points : [];
+    return loadChartJs().then(function(Chart) {
+      var ctx = cv.getContext('2d');
+      if (!ctx) return;
+      if (sliced.length < 2) {
+        evDetailChart = new Chart(ctx, {
+          type: 'line',
+          data: { labels: ['—'], datasets: [{ data: [null], showLine: false }] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+          },
+        });
+        return;
+      }
+      var labels = sliced.map(function(p) {
+        try {
+          return new Date(p.date + 'T00:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        } catch (_) { return p.date; }
+      });
+      var data = sliced.map(function(p) {
+        var disp = displayAmount(p.value, ccy, fx);
+        return disp ? disp.amount : p.value;
+      });
+      var stroke = getComputedStyle(document.documentElement).getPropertyValue('--orange').trim() || '#ff6a00';
+      evDetailChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: data,
+            borderColor: stroke,
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            tension: 0.25,
+            spanGaps: true,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { display: false }, tooltip: { displayColors: false } },
+          scales: {
+            x: { display: false, grid: { display: false } },
+            y: {
+              display: true,
+              position: 'right',
+              grid: { color: 'rgba(128,128,128,0.12)', drawBorder: false },
+              ticks: { maxTicksLimit: 4, font: { size: 11 } },
+            },
+          },
+        },
+      });
+    }).catch(function(){ /* chart optional */ });
+  }
+
+  function fillMarketDetail(id) {
+    var d = EV_DETAIL[id];
+    if (!d) return false;
+    evDetailActiveId = id;
+    var title = document.getElementById('ev-detail-chart-title');
+    var sub = document.getElementById('ev-detail-chart-sub');
+    var price = document.getElementById('ev-detail-chart-price');
+    var delta = document.getElementById('ev-detail-chart-delta');
+    var flag = document.getElementById('ev-detail-chart-flag');
+    var scroll = document.getElementById('ev-detail-scroll');
+    if (scroll) scroll.scrollTop = 0;
+    if (title) title.textContent = d.brand || '—';
+    var pref = currencyPref();
+    var ccyLabel = pref === 'local' ? (d.currency || '') : (pref === 'USD' ? 'USD' : pref);
+    if (sub) {
+      sub.textContent = [d.place || d.name, d.clsLabel, ccyLabel].filter(Boolean).join(' · ');
+    }
+    if (flag) {
+      if (d.iso2) flag.className = 'app-home-flag fi fi-' + d.iso2;
+      else flag.className = 'app-home-flag app-home-flag--placeholder';
+    }
+    if (price) {
+      price.setAttribute('data-local', d.perKwh == null ? '' : String(d.perKwh));
+      price.setAttribute('data-ccy', d.currency || '');
+      price.setAttribute('data-fx', d.fx == null ? '' : String(d.fx));
+      price.textContent = displayOf(d.perKwh, d.currency, d.fx);
+    }
+    paintEvDelta(delta, formatDelta(d.pct1m, d.currency, d.fx));
+    paintEvHiSub(d);
+    paintEvSource(d);
+    syncRangeTabs(d.points || []);
+    drawEvChart(d.points || [], d.currency, d.fx);
+    return true;
+  }
+
+  function openMarketDetail(slug) {
+    if (!fillMarketDetail(slug)) return;
     showSheet('ev-market-detail', null, null);
   }
 
@@ -896,19 +1154,57 @@ we track there.</p>
     var btn = e.target && e.target.closest ? e.target.closest('[data-ev-open]') : null;
     if (!btn) return;
     e.preventDefault();
-    var row = btn.closest('.ev-trow');
-    var nameEl = btn.querySelector('.app-home-region-country');
-    openMarketDetail(btn.getAttribute('data-ev-open'), nameEl ? nameEl.textContent : (row ? row.getAttribute('data-name') : ''));
+    openMarketDetail(btn.getAttribute('data-ev-open'));
   });
+
+  var tabsRoot = document.getElementById('ev-detail-chart-tabs');
+  if (tabsRoot) {
+    tabsRoot.addEventListener('click', function(ev) {
+      var tab = ev.target && ev.target.closest && ev.target.closest('.app-home-detail-chart-tab');
+      if (!tab || tab.hidden) return;
+      var r = tab.getAttribute('data-range');
+      if (!r || r === evDetailRange) return;
+      evDetailRange = r;
+      if (!evDetailActiveId || !EV_DETAIL[evDetailActiveId]) return;
+      var d = EV_DETAIL[evDetailActiveId];
+      syncRangeTabs(d.points || []);
+      drawEvChart(d.points || [], d.currency, d.fx);
+    });
+  }
+
+  var shareBtn = document.getElementById('ev-detail-share');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', function() {
+      var d = evDetailActiveId ? EV_DETAIL[evDetailActiveId] : null;
+      var title = d ? (d.brand + ' electricity') : 'Electricity prices';
+      var url = window.location.href.split('#')[0];
+      if (navigator.share) {
+        navigator.share({ title: title, url: url }).catch(function(){});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(function(){});
+      }
+    });
+  }
+
+  function syncHomeSheetOpen() {
+    var home = document.getElementById('app-home');
+    if (!home) return;
+    home.classList.toggle('app-home--sheet-open', !!openSheet);
+  }
 
   function closeSheet(){
     if (!openSheet) return;
     var el = document.getElementById(openSheet.id);
-    if (el) el.hidden = true;
+    if (el) {
+      el.hidden = true;
+      el.setAttribute('aria-hidden', 'true');
+    }
     var t = document.getElementById(openSheet.trigger);
     if (t) t.setAttribute('aria-expanded','false');
     document.body.style.overflow = '';
+    if (openSheet.id === 'ev-market-detail') destroyEvChart();
     openSheet = null;
+    syncHomeSheetOpen();
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
@@ -918,11 +1214,13 @@ we track there.</p>
     if (!el) return;
     lastFocus = document.activeElement;
     el.hidden = false;
+    el.setAttribute('aria-hidden', 'false');
     var t = document.getElementById(triggerId);
     if (t) t.setAttribute('aria-expanded','true');
     // The sheet scrolls its own list; the page behind it must not scroll too.
     document.body.style.overflow = 'hidden';
     openSheet = { id: id, trigger: triggerId };
+    syncHomeSheetOpen();
     var f = focusId && document.getElementById(focusId);
     if (f) setTimeout(function(){ f.focus(); }, 60);
   }
@@ -1181,10 +1479,8 @@ we track there.</p>
     if (!mine.length) return;
     var local = mine.filter(function(m){ return providerMatchesElectricity(m.provider, electricityRegion); });
     if (!local.length) local = mine;
-    if (classFilter && classFilter !== 'all') {
-      var inClass = local.filter(function(m){ return m.cls === classFilter; });
-      if (inClass.length) local = inClass;
-    }
+    /* Do not re-filter by Household/Business/Industrial — those tabs only
+       narrow the main table. Near You stays on the geo-picked utility's rows. */
     // Same as fuel Near You: cheapest first so the # column is a real ranking.
     local = local.slice().sort(function(a, b){
       var av = a.kwhUsd, bv = b.kwhUsd;
