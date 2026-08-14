@@ -529,6 +529,22 @@ function row({ label, sub, value, valueSub, best, tag }) {
 const CLASS_LABEL = { household: 'Household', business: 'Business', industrial: 'Industrial' };
 const CLASS_ORDER = ['household', 'business', 'industrial'];
 
+/**
+ * "Sarawak Energy (Sarawak)" → brand on the first line, territory on the
+ * second. A name with no parenthetical stays the brand; the country fills
+ * the place line instead.
+ */
+function splitProviderLabel(raw) {
+  const s = String(raw || '').trim();
+  const m = s.match(/^(.*?)\s*\((.+)\)\s*$/);
+  if (m) return { brand: m[1].trim(), place: m[2].trim() };
+  return { brand: s || 'Household tariff', place: '' };
+}
+
+function rowSubline(place, clsLabel) {
+  return [place, clsLabel].filter(Boolean).join(' • ');
+}
+
 function tariffsCard(m) {
   const tariffs = Array.isArray(m.homeRates) ? m.homeRates : [];
   if (!tariffs.length) return '';
@@ -1365,6 +1381,7 @@ export function renderIndex(markets) {
         out.push({
           ...base,
           provider,
+          ...splitProviderLabel(provider),
           cls,
           clsLabel: CLASS_LABEL[cls],
           rowId: `${m.slug}-${cls}-${slugish(provider)}`,
@@ -1383,10 +1400,12 @@ export function renderIndex(markets) {
     /* No tariff data at all: keep the market visible with whatever rate the
        charging model settled on, rather than dropping it from the table. */
     const c = m.cheapestCharge;
+    const provider = m.provider || 'Household tariff';
     return [
       {
         ...base,
-        provider: m.provider || 'Household tariff',
+        provider,
+        ...splitProviderLabel(provider),
         cls: 'household',
         clsLabel: CLASS_LABEL.household,
         rowId: `${m.slug}-household`,
@@ -1479,15 +1498,17 @@ export function renderIndex(markets) {
         r.regionSlug,
       )}" data-region-name="${esc(r.region)}" data-provider="${esc(
         r.provider,
-      )}" data-class="${esc(r.cls)}" data-name="${esc(r.name.toLowerCase())}" data-kwh="${r.perKwhUsd ?? ''}">
+      )}" data-place="${esc(r.place || r.name)}" data-country="${esc(
+        r.name,
+      )}" data-class="${esc(r.cls)}" data-name="${esc((r.brand || r.name).toLowerCase())}" data-kwh="${r.perKwhUsd ?? ''}">
   <td class="app-home-td app-home-td--rank"><span class="ev-rank">${i + 1}</span></td>
   <td class="app-home-td app-home-td--name">
     <button type="button" class="ev-trow-link" data-ev-open="${esc(r.rowId)}" aria-haspopup="dialog" aria-controls="ev-market-detail">
       <div class="app-home-region-cell">${flag}<div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">${esc(
-        r.name,
+        r.brand || r.provider,
       )}</span><span class="app-home-region-place-row"><span class="app-home-region-place">${esc(
-        r.provider,
-      )}</span><span class="ev-row-class"> · ${esc(r.clsLabel)}</span></span></div></div></div>
+        rowSubline(r.place || r.name, r.clsLabel),
+      )}</span></span></div></div></div>
     </button>
   </td>
   <td class="app-home-td app-home-td--price">${cell(r.perKwhUsd, r.perKwh, true)}</td>
@@ -1593,6 +1614,10 @@ const INDEX_SCRIPT = `<script>
      share one visibility pass. Two independent filters each toggling hidden
      would fight: whichever ran last would reveal rows the other had hidden. */
   var classFilter = 'all';
+  var CLASS_NEAR = { household: 'Household', business: 'Business', industrial: 'Industrial' };
+  function rowSublineJs(place, cls){
+    return [place, CLASS_NEAR[cls]].filter(Boolean).join(' • ');
+  }
 
   function apply(){
     var shown = 0;
@@ -1675,8 +1700,10 @@ const INDEX_SCRIPT = `<script>
     var n = parseFloat(r.getAttribute('data-kwh'));
     return {
       slug: r.getAttribute('data-slug'),
-      name: (r.querySelector('.app-home-region-country') || {}).textContent || '',
-      provider: r.getAttribute('data-provider') || (r.querySelector('.app-home-region-place') || {}).textContent || '',
+      name: r.getAttribute('data-country') || (r.querySelector('.app-home-region-country') || {}).textContent || '',
+      brand: (r.querySelector('.app-home-region-country') || {}).textContent || '',
+      provider: r.getAttribute('data-provider') || '',
+      place: r.getAttribute('data-place') || '',
       cls: r.getAttribute('data-class') || '',
       region: r.getAttribute('data-region-name') || '',
       regionSlug: r.getAttribute('data-region') || '',
@@ -1804,6 +1831,8 @@ const INDEX_SCRIPT = `<script>
     });
     var hits = markets.filter(function(m){
       return !q || m.name.toLowerCase().indexOf(q) !== -1
+        || (m.brand || '').toLowerCase().indexOf(q) !== -1
+        || (m.place || '').toLowerCase().indexOf(q) !== -1
         || (m.provider || '').toLowerCase().indexOf(q) !== -1
         || (m.region || '').toLowerCase().indexOf(q) !== -1;
     });
@@ -1917,6 +1946,8 @@ const INDEX_SCRIPT = `<script>
     q = (q || '').trim().toLowerCase();
     var hits = markets.filter(function(m){
       return !q || m.name.toLowerCase().indexOf(q) !== -1
+        || (m.brand || '').toLowerCase().indexOf(q) !== -1
+        || (m.place || '').toLowerCase().indexOf(q) !== -1
         || (m.provider || '').toLowerCase().indexOf(q) !== -1
         || (m.region || '').toLowerCase().indexOf(q) !== -1;
     });
@@ -1930,8 +1961,10 @@ const INDEX_SCRIPT = `<script>
           flagSpan(m, 'app-home-flag') +
           '<div class="app-home-search-suggest-text">' +
             '<div class="app-home-region-label">' +
-              '<span class="app-home-region-country">' + m.name + '</span>' +
-              '<span class="app-home-region-place-row"><span class="app-home-region-place">' + m.provider + '</span></span>' +
+              '<span class="app-home-region-country">' + (m.brand || m.provider) + '</span>' +
+              '<span class="app-home-region-place-row"><span class="app-home-region-place">' +
+                rowSublineJs(m.place || m.name, m.cls) +
+              '</span></span>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -1980,7 +2013,6 @@ const INDEX_SCRIPT = `<script>
      Malaysian utility rather than guessing. */
   var nearIso = '';
   var nearElectricity = '';
-  var CLASS_NEAR = { household: 'Household', business: 'Business', industrial: 'Industrial' };
 
   function providerMatchesElectricity(provider, region) {
     if (!region) return true;
@@ -1992,7 +2024,6 @@ const INDEX_SCRIPT = `<script>
   }
 
   function nearRow(m){
-    var cls = CLASS_NEAR[m.cls] ? ' · ' + CLASS_NEAR[m.cls] : '';
     var open = m.rowId
       ? 'button type="button" class="ev-trow-link" data-ev-open="' + m.rowId + '" aria-haspopup="dialog" aria-controls="ev-market-detail"'
       : 'a class="ev-trow-link" href="/electricity/' + m.slug + '"';
@@ -2004,10 +2035,10 @@ const INDEX_SCRIPT = `<script>
             flagSpan(m, 'app-home-flag') +
             '<div class="app-home-search-suggest-text app-home-near-table-text">' +
               '<div class="app-home-region-label">' +
-                '<span class="app-home-region-country">' + m.name + '</span>' +
-                '<span class="app-home-region-place-row"><span class="app-home-region-place">' + m.provider + '</span>' +
-                (cls ? '<span class="ev-row-class">' + cls + '</span>' : '') +
-                '</span>' +
+                '<span class="app-home-region-country">' + (m.brand || m.provider) + '</span>' +
+                '<span class="app-home-region-place-row"><span class="app-home-region-place">' +
+                  rowSublineJs(m.place || m.name, m.cls) +
+                '</span></span>' +
               '</div>' +
             '</div>' +
           '</div>' +
