@@ -209,6 +209,33 @@ const MAX_HISTORY_SERIES = 4;
  * quoted differently is left off, because the alternative is a chart whose
  * lines are in different money.
  */
+/**
+ * The market's household tariffs, each carrying the per-100 km figure the index
+ * ranks on.
+ *
+ * `buildMarketCharging` computes per-100 km for the headline tariff only, from
+ * the battery efficiency and metering losses. Rather than re-derive those
+ * constants here — two copies of an assumption is how they drift — each extra
+ * tariff is scaled from the headline by the ratio of their per-kWh prices. The
+ * relation is linear (kWh per 100 km × price per kWh), so this is exact, not an
+ * approximation.
+ *
+ * Markets with one tariff, which is all but Malaysia, return a single entry and
+ * the scaling is a no-op.
+ */
+function homeRatesFor(result, live, home) {
+  const list = live && live.homeRates && live.homeRates.length ? live.homeRates : home ? [home] : [];
+  const head = (result.charging || []).find((c) => c.kind === 'home') || null;
+  if (!head || !Number.isFinite(head.perKwh) || head.perKwh <= 0 || !Number.isFinite(head.per100km)) {
+    return list;
+  }
+  return list.map((h) =>
+    Number.isFinite(h.amount)
+      ? { ...h, per100km: +((head.per100km * h.amount) / head.perKwh).toFixed(2) }
+      : h,
+  );
+}
+
 function historyFor(live) {
   const usable = live.series.filter((s) => s.points.length > 1);
   if (!usable.length) return null;
@@ -332,6 +359,11 @@ async function main() {
          renderer never has to re-derive precedence. */
       homeRate: home,
       homeRateFrom: live ? live.homeRateFrom : home ? 'committed' : null,
+      /* Every household tariff in the market, headline first — one entry for
+         all but the markets billed by more than one utility. The index lists a
+         row per entry, so a country with three utilities appears three times
+         rather than behind whichever one happened to rank first. */
+      homeRates: homeRatesFor(result, live, home),
       history: live ? historyFor(live) : null,
     };
     allWarnings.push(...result.warnings);

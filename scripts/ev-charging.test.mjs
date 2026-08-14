@@ -928,6 +928,56 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
   assert.equal(skipped.length, 5, 'declared but absent tabs are reported, not silently dropped');
 }
 
+/* ---------- a country billed by more than one utility ----------
+
+   Malaysia is supplied by three regional utilities at materially different
+   rates, and none of them is "the" Malaysian price. `rankHomeProviders` still
+   picks one to headline the market page, because a page needs a single figure —
+   but the index lists a row per tariff, so the other two are not represented by
+   whichever happened to rank first.
+
+   Written against the 12-column shape the workbook now uses, which also pins
+   that the post-`notes` schema parses. */
+{
+  const HEAD = 'date,provider,ac,dc,dc_ultra,kind,basis,authority,url,confidence,verified,currency';
+  const tariff = (provider, rate) =>
+    `2026-07-01,${provider},${rate},-,-,home,Regional utility tariff,${provider},https://example.my/,official,,MYR`;
+  const threeUtilities = [
+    HEAD,
+    tariff('Tenaga Nasional', '0.4443'),
+    tariff('Sabah Electricity', '0.3970'),
+    tariff('Sarawak Energy', '0.2650'),
+    '',
+  ].join('\n');
+
+  const { markets: em } = buildElectricityMarkets(
+    { sheets: { ...evBundle.sheets, malaysia: threeUtilities } },
+    { fuelMarkets: evFuelMarkets, committedRates: {}, today: TODAY, readAt: EV_READ_AT },
+  );
+
+  const my = em.MY;
+  assert.equal(my.homeRates.length, 3, 'all three utilities survive to the page layer');
+  assert.deepEqual(
+    my.homeRates.map((h) => h.provider).sort(),
+    ['Sabah Electricity', 'Sarawak Energy', 'Tenaga Nasional'],
+    'and they are the three the sheet declared, not a deduplicated one',
+  );
+  assert.equal(
+    my.homeRate.provider,
+    my.homeRates[0].provider,
+    'the headline is the head of the list, so the page and the index cannot disagree',
+  );
+  assert.ok(
+    my.homeRates.every((h) => h.currency === 'MYR'),
+    'each is published in the market currency, never a mix',
+  );
+
+  /* The other 133 markets must not notice. A single-tariff market gets a
+     one-entry list, so every consumer treats this as the general case. */
+  assert.equal(em.DE.homeRates.length, 1);
+  assert.equal(em.DE.homeRates[0].provider, em.DE.homeRate.provider);
+}
+
 /* ---------- "when did we last check" is not "what period is this for" ----------
 
    The six-column tabs carry no `verified` column, and judging them by the row

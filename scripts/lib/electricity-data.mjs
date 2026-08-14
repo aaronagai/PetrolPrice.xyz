@@ -228,22 +228,41 @@ export function readMarketTab(csv, { market, currency, readAt = null }) {
   const businessRows = providers.filter((p) => p.kind === 'business').length;
   const inferred = rows.filter((r) => !r.kindDeclared).length;
 
-  const home = homeRec && Number.isFinite(homeRec.latest.rates[HOME_TIER])
-    ? {
-        provider: homeRec.provider,
-        amount: homeRec.latest.rates[HOME_TIER],
-        currency: curOf(homeRec.latest),
-        basis: homeRec.latest.basis,
-        authority: homeRec.latest.authority,
-        url: homeRec.latest.url,
-        confidence: homeRec.latest.confidence === 'derived' ? 'derived' : 'official',
-        verified: verifiedOf(homeRec.latest),
-        verifiedFrom: verifiedFrom(homeRec.latest),
-        period: homeRec.latest.date,
-        notes: homeRec.latest.notes,
-        source: 'sheet',
-      }
-    : null;
+  const homeOf = (rec) =>
+    rec && Number.isFinite(rec.latest.rates[HOME_TIER])
+      ? {
+          provider: rec.provider,
+          amount: rec.latest.rates[HOME_TIER],
+          currency: curOf(rec.latest),
+          basis: rec.latest.basis,
+          authority: rec.latest.authority,
+          url: rec.latest.url,
+          confidence: rec.latest.confidence === 'derived' ? 'derived' : 'official',
+          verified: verifiedOf(rec.latest),
+          verifiedFrom: verifiedFrom(rec.latest),
+          period: rec.latest.date,
+          notes: rec.latest.notes,
+          source: 'sheet',
+        }
+      : null;
+
+  const home = homeOf(homeRec);
+
+  /**
+   * Every household tariff in the market, best-ranked first — `home` is simply
+   * this list's head.
+   *
+   * A market can have more than one for a reason that is not contention:
+   * Malaysia is billed by three regional utilities at materially different
+   * rates, and none of them is "the" Malaysian price. `rankHomeProviders` still
+   * decides which one headlines the market page, because a page needs one
+   * figure; this list exists so the surfaces that can show all of them do,
+   * rather than presenting the winner as the whole country.
+   *
+   * Single-tariff markets — 133 of the 134 today — get a one-entry list, so
+   * every consumer can treat this as the general case without branching.
+   */
+  const homeAll = homeRanked.map(homeOf).filter(Boolean);
 
   const operators = [];
   for (const rec of operatorRecs) {
@@ -317,7 +336,17 @@ export function readMarketTab(csv, { market, currency, readAt = null }) {
     series.push({ label: p.provider, kind: p.kind, currency: kept[0].currency, points: kept });
   }
 
-  return { market, currency, home, operators, series, businessRows, inferredKinds: inferred, droppedPoints };
+  return {
+    market,
+    currency,
+    home,
+    homeAll,
+    operators,
+    series,
+    businessRows,
+    inferredKinds: inferred,
+    droppedPoints,
+  };
 }
 
 /** First/last/min/max over a series, plus the change between the ends. */
@@ -456,6 +485,30 @@ export function buildElectricityMarkets(bundle, { fuelMarkets, committedRates = 
       }
     }
 
+    /* The market's other household tariffs, converted on exactly the same terms
+       — same fx, same plausibility band. A regional utility that cannot be
+       published in the market's own currency is dropped rather than shown in a
+       foreign one, and said so; the headline's own failure is already reported
+       above, so it is not reported twice. */
+    const homeAll = [];
+    for (const h of read.homeAll || []) {
+      const converted = toFuel(h.amount, h.currency);
+      if (converted == null || !believable(converted)) {
+        if (!read.home || h.provider !== read.home.provider) {
+          warnings.push(
+            `${key}: ${h.provider} reads as ${converted == null ? 'unconvertible' : `${converted} ${fuelMarket.currency}/kWh`}; not published`,
+          );
+        }
+        continue;
+      }
+      homeAll.push({
+        ...h,
+        amount: +converted.toFixed(4),
+        currency: fuelMarket.currency,
+        reviewDays: DEFAULT_HOME_REVIEW_DAYS,
+      });
+    }
+
     const networks = [];
     for (const op of read.operators) {
       const amount = toFuel(op.adhoc.amount, op.adhoc.currency);
@@ -498,6 +551,22 @@ export function buildElectricityMarkets(bundle, { fuelMarkets, committedRates = 
       seriesFx: meta.fx,
       homeRate: choice.rate,
       homeRateFrom: choice.from,
+      /**
+       * Every household tariff to show for this market, headline first.
+       *
+       * Only populated from the sheet's full list when the sheet actually won
+       * `chooseHomeRate`. A curated or committed rate beating the sheet means
+       * the headline and the list would come from different sources, and a page
+       * listing three sheet utilities under a registry headline would be
+       * showing two answers to one question. In that case — and in the 133
+       * single-tariff markets — this is just the chosen rate on its own.
+       */
+      homeRates:
+        choice.from === 'sheet' && homeAll.length > 1
+          ? homeAll
+          : choice.rate
+            ? [choice.rate]
+            : [],
       networks,
       series: read.series,
       notes: meta.notes,

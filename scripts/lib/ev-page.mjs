@@ -1168,27 +1168,54 @@ export function renderIndex(markets) {
   const usd = (v, fx) => (v == null || !fx ? null : +(v * fx).toFixed(2));
   const usdRate = (v, fx) => (v == null || !fx ? null : +(v * fx).toFixed(3));
 
-  const rows = markets
-    .map((m) => {
-      const c = m.cheapestCharge;
-      const fx = m.fx || null;
-      return {
-        iso2: (m.iso2 || '').toLowerCase(),
-        name: m.name,
-        slug: m.slug,
-        /* Geographic region — used by the market-filter sheet, not shown on the row. */
-        region: m.region ? m.region.name : '',
-        regionSlug: m.region ? m.region.slug : '',
+  /* One row per household tariff, not per market. A country billed by several
+     regional utilities earns a row each — Malaysia's three sit at genuinely
+     different prices, and collapsing them to whichever ranked first would put a
+     Peninsular figure against a Sarawak reader's bill.
+
+     Markets with a single tariff, which is every market but Malaysia, take the
+     original path unchanged: the row still reads from `cheapestCharge`, so the
+     133 rows that were correct yesterday are byte-identical today. */
+  const rowsFor = (m) => {
+    const fx = m.fx || null;
+    const base = {
+      iso2: (m.iso2 || '').toLowerCase(),
+      name: m.name,
+      slug: m.slug,
+      /* Geographic region — used by the market-filter sheet, not shown on the row. */
+      region: m.region ? m.region.name : '',
+      regionSlug: m.region ? m.region.slug : '',
+      fx,
+    };
+    const tariffs = Array.isArray(m.homeRates) ? m.homeRates : [];
+    if (tariffs.length > 1) {
+      return tariffs.map((h) => ({
+        ...base,
+        provider: h.provider || 'Household tariff',
+        perKwh: h.amount ?? null,
+        per100km: h.per100km ?? null,
+        currency: h.currency || null,
+        perKwhUsd: usdRate(h.amount ?? null, fx),
+        per100kmUsd: usd(h.per100km ?? null, fx),
+      }));
+    }
+    const c = m.cheapestCharge;
+    return [
+      {
+        ...base,
         /* Utility / tariff on the muted subline (replaces "Southeast Asia" etc.). */
         provider: m.provider || 'Household tariff',
         perKwh: c ? c.perKwh : null,
         per100km: c ? c.per100km : null,
         currency: c ? c.currency : null,
-        fx,
         perKwhUsd: c ? usdRate(c.perKwh, fx) : null,
         per100kmUsd: c ? usd(c.per100km, fx) : null,
-      };
-    })
+      },
+    ];
+  };
+
+  const rows = markets
+    .flatMap(rowsFor)
     .sort((a, b) => (a.per100kmUsd ?? Infinity) - (b.per100kmUsd ?? Infinity));
 
   const SORTS = [
@@ -1297,7 +1324,7 @@ ${header('Electricity')}
   <div class="ev-hero-kicker">Electricity</div>
   <h1 class="ev-hero-title">What a kilowatt-hour costs, country by country</h1>
 </div>
-<p class="ev-lede">Household electricity prices in ${rows.length} markets, per kWh with all taxes and levies included.
+<p class="ev-lede">Household electricity prices in ${markets.length} markets, per kWh with all taxes and levies included.
 Sorted cheapest first — open any market for its price history, and for what that rate means per 100 km against
 the petrol and diesel we track there.</p>
 
