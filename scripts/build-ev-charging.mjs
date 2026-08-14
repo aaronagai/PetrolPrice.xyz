@@ -1,13 +1,25 @@
 #!/usr/bin/env node
 /**
- * Merges the EV charging tariff registry with live fuel prices into the
- * per-market comparison payload. See EV-CHARGING-PLAN.md.
+ * Merges electricity tariffs with live fuel prices into the per-market
+ * comparison payload. See EV-CHARGING-PLAN.md.
  *
  *   node scripts/build-ev-charging.mjs              # build + write
  *   node scripts/build-ev-charging.mjs --dry-run    # report only
+ *   node scripts/build-ev-charging.mjs --electricity-snapshot path.json
+ *   node scripts/build-ev-charging.mjs --refresh-electricity-snapshot
  *
- * Data comes from the same home-bundle payload the market pages use, with the
- * same snapshot fallback, so this never depends on the site being up.
+ * TWO bundles, two workbooks, deliberately independent:
+ *
+ *   fuel        /api/home-bundle        → data/prices-snapshot.json
+ *   electricity /api/electricity-bundle → data/electricity-snapshot.json
+ *
+ * Each has the same belt-and-braces fallback the market-page build uses, so a
+ * build never depends on the site being up. Electricity has one further tier:
+ * the committed registries (`data/home-electricity-rates.json`,
+ * `data/ev-charging-networks.json`) that used to be the only source. They still
+ * cover markets the workbook does not — 23 markets of hand-read operator
+ * tariffs among them — so they are merged rather than replaced. Dropping them
+ * to "go live" would make the site smaller, which is not an upgrade.
  *
  * Writes the data layer and the /electricity pages. The dashboard "Charge vs
  * fill" card is still v1 scope in the plan and not built yet.
@@ -19,7 +31,9 @@ import { fileURLToPath } from 'node:url';
 
 import { buildMarkets, ORIGIN, reportInvertedFx } from './lib/market-data.mjs';
 import { buildMarketCharging } from './lib/ev-charging.mjs';
+import { buildElectricityMarkets, seriesStats } from './lib/electricity-data.mjs';
 import { renderMarketPage, renderIndex } from './lib/ev-page.mjs';
+import { looksLikeElectricityBundle } from '../api/_lib/electricity-sheet.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -27,8 +41,21 @@ const SNAPSHOT = path.join(ROOT, 'data', 'prices-snapshot.json');
 const OUT = path.join(ROOT, 'assets', 'ev-charging-data.json');
 const PAGE_DIR = path.join(ROOT, 'electricity');
 
+function argValue(flag) {
+  const i = process.argv.indexOf(flag);
+  return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : null;
+}
+
+const ELECTRICITY_SNAPSHOT =
+  argValue('--electricity-snapshot') ||
+  process.env.PPX_ELECTRICITY_SNAPSHOT ||
+  path.join(ROOT, 'data', 'electricity-snapshot.json');
+
 const BUNDLE_URL = process.env.PPX_BUNDLE_URL || `${ORIGIN}/api/home-bundle`;
+const ELECTRICITY_BUNDLE_URL =
+  process.env.PPX_ELECTRICITY_BUNDLE_URL || `${ORIGIN}/api/electricity-bundle`;
 const DRY = process.argv.includes('--dry-run');
+const REFRESH_ELECTRICITY_SNAPSHOT = process.argv.includes('--refresh-electricity-snapshot');
 const TODAY = new Date().toISOString().slice(0, 10);
 
 async function loadBundle() {
@@ -46,10 +73,152 @@ async function loadBundle() {
   }
 }
 
+/**
+ * The electricity bundle, same pattern — with one difference at the end.
+ *
+ * The fuel build throws when it has neither bundle nor snapshot, because
+ * without fuel prices there is no site. Here there is a third source that
+ * predates the pipeline and still works, so a missing bundle degrades to the
+ * committed registries with a loud warning instead of failing the build. The
+ * transition must not be able to take /electricity down.
+ */
+async function loadElectricityBundle() {
+  try {
+    const res = await fetch(ELECTRICITY_BUNDLE_URL, { headers: { accept: 'application/json' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const bundle = await res.json();
+    if (!looksLikeElectricityBundle(bundle)) throw new Error('bundle has no sheets');
+    console.log(
+      `  electricity: fetched from ${ELECTRICITY_BUNDLE_URL} (${Object.keys(bundle.sheets).length} tabs)`,
+    );
+
+    /* The snapshot is a break-glass fallback, not a cache — same rule as the
+       fuel build. Rewriting ~1.2 MB on every build would add tens of MB a year
+       to git history for a file that is only ever read when the site is down. */
+    const bootstrap = !fs.existsSync(ELECTRICITY_SNAPSHOT);
+    if (!DRY && (bootstrap || REFRESH_ELECTRICITY_SNAPSHOT)) {
+      fs.mkdirSync(path.dirname(ELECTRICITY_SNAPSHOT), { recursive: true });
+      fs.writeFileSync(ELECTRICITY_SNAPSHOT, JSON.stringify(bundle));
+      console.log(
+        `  electricity: snapshot ${bootstrap ? 'created' : 'refreshed'} → ${path.relative(ROOT, ELECTRICITY_SNAPSHOT)}`,
+      );
+    }
+    return bundle;
+  } catch (err) {
+    console.warn(`  electricity: fetch failed (${err.message}); falling back to snapshot`);
+    if (!fs.existsSync(ELECTRICITY_SNAPSHOT)) {
+      console.warn(
+        `  electricity: no snapshot at ${path.relative(ROOT, ELECTRICITY_SNAPSHOT)} — ` +
+          'building from the committed registries only',
+      );
+      return null;
+    }
+    const bundle = JSON.parse(fs.readFileSync(ELECTRICITY_SNAPSHOT, 'utf8'));
+    if (!looksLikeElectricityBundle(bundle)) {
+      console.warn('  electricity: snapshot is not a bundle — building from the committed registries only');
+      return null;
+    }
+    console.log(
+      `  electricity: snapshot ${path.relative(ROOT, ELECTRICITY_SNAPSHOT)} ` +
+        `(${Object.keys(bundle.sheets).length} tabs, fetched ${bundle.fetchedAt || 'unknown'})`,
+    );
+    return bundle;
+  }
+}
+
+/**
+ * Sheet tariffs on top of the committed registry, per market.
+ *
+ * A sheet row for a network we already carry replaces it — same operator, newer
+ * read. Everything else survives, which is what keeps the 23 hand-curated
+ * markets on the site while the workbook only carries Malaysian operators.
+ */
+function mergeNetworks(iso2, committed, sheetNetworks) {
+  const fromSheet = sheetNetworks || [];
+  const seen = new Set(fromSheet.map((n) => n.network.toLowerCase()));
+  const kept = committed.filter((n) => n.iso2 === iso2 && !seen.has(String(n.network).toLowerCase()));
+  return [...fromSheet.map((n) => ({ ...n, iso2 })), ...kept];
+}
+
+const normName = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+/**
+ * The pending list is hand-maintained against the committed registry, so the
+ * moment the sheet starts supplying operators it goes out of date — and out of
+ * date in the worst direction: the page would print "we have not yet verified
+ * Gentari" directly above a Gentari tariff read this morning. A `todo` entry is
+ * therefore only still missing if nothing we publish answers to that name.
+ *
+ * Matched on alphanumerics with the slash aliases split out, because the two
+ * lists are written by different hands: `ChargEV / TNB Electron` in the pending
+ * list is `ChargEV` on the sheet. Substring matching is allowed only from four
+ * characters up — "Mer" is a real Norwegian network, and a three-letter
+ * substring would happily claim it was covered by anything containing "mer".
+ */
+function stillMissing(todoNetwork, published) {
+  const aliases = String(todoNetwork).split('/').map(normName).filter(Boolean);
+  return !published.some((n) => {
+    const name = normName(n.network);
+    return aliases.some(
+      (a) => name === a || (a.length >= 4 && (name.includes(a) || a.includes(name))),
+    );
+  });
+}
+
 function money(n, currency) {
   if (n == null) return '—';
   const sym = { EUR: '€', GBP: '£', USD: '$' }[currency] || `${currency} `;
   return `${sym}${n.toFixed(2)}`;
+}
+
+/** At most this many series on one chart before it stops being readable. */
+const MAX_HISTORY_SERIES = 4;
+
+/**
+ * The market's price history, ready to render.
+ *
+ * Left in the currency the workbook published it in — see the header of
+ * `electricity-data.mjs`. The home series leads because every market has one;
+ * operator series follow, longest first, and only where there is more than one
+ * reading. A single dot is not a history.
+ *
+ * One chart, one currency. The workbook is re-denominating markets from USD to
+ * local, and `readMarketTab` has already trimmed each series to the unit its
+ * latest reading is in — but two series on the same tab can still land on
+ * opposite sides of that migration. The home series sets the axis and anything
+ * quoted differently is left off, because the alternative is a chart whose
+ * lines are in different money.
+ */
+function historyFor(live) {
+  const usable = live.series.filter((s) => s.points.length > 1);
+  if (!usable.length) return null;
+
+  const home = usable.filter((s) => s.kind === 'home');
+  const operators = usable
+    .filter((s) => s.kind !== 'home')
+    .sort((a, b) => b.points.length - a.points.length);
+  const ordered = [...home, ...operators];
+
+  const currency = ordered[0].currency || live.seriesCurrency;
+  const sameUnit = ordered.filter((s) => (s.currency || live.seriesCurrency) === currency);
+  const series = sameUnit.slice(0, MAX_HISTORY_SERIES).map((s) => ({
+    ...s,
+    stats: seriesStats(s.points),
+  }));
+
+  return {
+    currency,
+    fx: live.seriesFx,
+    series,
+    stats: series[0].stats,
+    /* Series we hold but are not drawing, so the page can stay quiet about the
+       cap while the build stays honest about it. */
+    omittedSeries: usable.length - series.length,
+    /* Readings dropped for being in another currency. The page says so: a chart
+       that stops in 2020 with no explanation looks like missing data, and this
+       one is a deliberate refusal to plot two currencies on one axis. */
+    omittedPoints: live.droppedPoints || 0,
+  };
 }
 
 async function main() {
@@ -57,18 +226,46 @@ async function main() {
 
   const registry = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ev-charging-networks.json'), 'utf8'));
   const homeRates = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'home-electricity-rates.json'), 'utf8'));
-  const bundle = await loadBundle();
+  const [bundle, elecBundle] = await Promise.all([loadBundle(), loadElectricityBundle()]);
   const { markets } = buildMarkets(bundle);
+
+  const elec = elecBundle
+    ? buildElectricityMarkets(elecBundle, {
+        fuelMarkets: markets,
+        committedRates: homeRates.rates,
+        today: TODAY,
+        /* When the workbook was last read. Rows that carry no `verified` column
+           are judged against this rather than the period they price — see
+           `verifiedOf`. A stale snapshot therefore ages its own contents, which
+           is the behaviour we want from a fallback. */
+        readAt: (elecBundle.fetchedAt || '').slice(0, 10) || null,
+      })
+    : { markets: {}, warnings: [], skipped: [] };
+
+  if (elecBundle) {
+    const fromSheet = Object.values(elec.markets).filter((m) => m.homeRateFrom === 'sheet').length;
+    const withHistory = Object.values(elec.markets).filter((m) =>
+      m.series.some((s) => s.points.length > 1),
+    ).length;
+    console.log(
+      `  electricity: ${Object.keys(elec.markets).length} market(s) read ` +
+        `(${fromSheet} home rate(s) from the sheet, ${withHistory} with history, ${elec.skipped.length} skipped)`,
+    );
+  }
 
   /* Markets in progress count too: one with a home rate and nothing but pending
      networks still belongs in the report, or the gap is invisible. */
   const covered = [
-    ...new Set([...registry.networks.map((n) => n.iso2), ...Object.keys(homeRates.rates)]),
+    ...new Set([
+      ...registry.networks.map((n) => n.iso2),
+      ...Object.keys(homeRates.rates),
+      ...Object.keys(elec.markets),
+    ]),
   ].sort();
   console.log(`  registry: ${registry.networks.length} tariffs across ${covered.join(', ')} (${registry.todo.length} pending)`);
 
   const out = {};
-  const allWarnings = [];
+  const allWarnings = [...elec.warnings];
 
   for (const iso2 of covered) {
     const market = markets.find((m) => m.iso2 === iso2);
@@ -76,22 +273,28 @@ async function main() {
       allWarnings.push(`${iso2}: no fuel prices in the bundle; charging rows built without a comparison`);
     }
 
+    const live = elec.markets[iso2] || null;
+    /* Sheet first, committed registry behind it — see `chooseHomeRate`, which
+       has already decided between them for markets the sheet covers. */
+    const home = (live && live.homeRate) || homeRates.rates[iso2] || null;
+    const networks = mergeNetworks(iso2, registry.networks, live ? live.networks : []);
+
     const missingMajor = registry.todo
       .filter((t) => t.major && (t.iso2 || []).includes(iso2))
-      .map((t) => t.network);
+      .map((t) => t.network)
+      .filter((name) => stillMissing(name, networks));
 
     const result = buildMarketCharging({
       iso2,
       today: TODAY,
-      networks: registry.networks,
-      homeRate: homeRates.rates[iso2] || null,
+      networks,
+      homeRate: home,
       fuel: market
         ? { currency: market.currency, date: market.latest.date, prices: market.latest.prices }
         : null,
       missingMajor,
     });
 
-    const home = homeRates.rates[iso2] || null;
     out[iso2] = {
       ...result,
       name: market ? market.name : iso2,
@@ -105,6 +308,11 @@ async function main() {
          and a column interleaving €0.10 with CZK 7.85 is not a ranking.
          buildMarkets() has already oriented this; see orientFxRate. */
       fx: market ? market.fx : null,
+      /* The rate the page actually used, whichever tier it came from — so the
+         renderer never has to re-derive precedence. */
+      homeRate: home,
+      homeRateFrom: live ? live.homeRateFrom : home ? 'committed' : null,
+      history: live ? historyFor(live) : null,
     };
     allWarnings.push(...result.warnings);
 
@@ -158,6 +366,8 @@ async function main() {
     OUT,
     JSON.stringify({
       updated_at: bundle.updated_at || null,
+      electricity_fetched_at: elecBundle ? elecBundle.fetchedAt || null : null,
+      electricity_source: elecBundle ? elecBundle.source || null : 'committed-registries',
       built: TODAY,
       convention: registry.convention,
       assumptions: { kwhPer100km: 18, lPer100km: 7.0 },
@@ -176,7 +386,7 @@ async function main() {
     fs.writeFileSync(
       path.join(dir, 'index.html'),
       renderMarketPage(m, {
-        homeRate: homeRates.rates[m.iso2] || null,
+        homeRate: m.homeRate || null,
         notes: (registry.market_notes || {})[m.iso2] || [],
       }),
     );

@@ -87,7 +87,13 @@ export function urlSlug(name) {
   return URL_SLUG_OVERRIDES[name] || slugifyWith(name, '-');
 }
 
-function currencyTabKey(name) {
+/**
+ * Registry name → workbook market key (`United Kingdom` → `uk`). Exported
+ * because the EV workbook keys its tabs by exactly this slug — the dashboard
+ * copies the fuel Overview's `market` column when it creates them — so the two
+ * sheets can be joined without a second, drifting copy of these aliases.
+ */
+export function currencyTabKey(name) {
   return CURRENCY_TAB_ALIASES[name] || slugifyWith(name, '_');
 }
 

@@ -9,7 +9,30 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+
+import {
+  ELECTRICITY_MIN_RATIO,
+  ELECTRICITY_QUALITY_POLICY,
+  electricityBundleTabs,
+  electricityMarketTabs,
+  inferKindFromProvider,
+  isElectricityMarketCsv,
+  isElectricityOverviewCsv,
+  parseElectricityMarketCsv,
+  parseElectricityOverview,
+} from '../api/_lib/electricity-sheet.js';
+import { bundleSheetQuality, isBundleServeable, isTabPopulated } from '../api/_lib/bundle-quality.js';
+import { isMarketFuelSheetCsv, isRegistryMarketCsv } from '../api/_lib/sheet-tab-resolve.js';
+import {
+  buildElectricityMarkets,
+  chooseHomeRate,
+  convertRate,
+  plausiblePerKwh,
+  readMarketTab,
+  seriesStats,
+} from './lib/electricity-data.mjs';
 
 import {
   MAX_VERIFY_AGE_DAYS,
@@ -541,7 +564,632 @@ for (const n of registry.networks) {
   assert.ok(head.amount > home.amount, `${n.id}: ad-hoc rate is at or below the home rate — check units`);
 }
 
+/* ==========================================================================
+   The sheet pipeline
+   ==========================================================================
+
+   /electricity used to be built from two committed JSON files. It is now built
+   from a Google Sheet, fetched through KV and served as a bundle, with that
+   JSON kept only as the last fallback. Everything below guards the two
+   properties that transition must not lose:
+
+     1. it still builds with the network down, and
+     2. a broken or half-empty workbook can never blank the page.
+
+   The fixture is a hand-written stand-in for the real workbook snapshot,
+   matching the agreed bundle contract exactly. Five markets, chosen for what
+   each one breaks, and holding BOTH tab shapes at once because that is the
+   state the workbook is genuinely in while its schema migration lands:
+
+     malaysia  13-column, `kind` declared, own currency, home + operator rows
+     germany   6-column legacy, Business interleaved with Home, kind inferred
+     france    13-column, re-denominated mid-series: USD history, EUR from 2025
+     japan     6-column, one household reading — no history to chart
+     kosovo    electricity but no fuel prices, so nothing to compare against */
+
+const FIXTURE = path.join(ROOT, 'scripts', 'fixtures', 'electricity-bundle.json');
+const evBundle = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
+
+/* ---------- the bundle contract ---------- */
+{
+  assert.ok(evBundle.sheets && typeof evBundle.sheets === 'object', 'a bundle is { sheets, fetchedAt, source }');
+  assert.ok(typeof evBundle.fetchedAt === 'string' && !Number.isNaN(Date.parse(evBundle.fetchedAt)),
+    'fetchedAt must be an ISO 8601 timestamp, not epoch millis');
+  assert.ok(typeof evBundle.source === 'string');
+  for (const [tab, csv] of Object.entries(evBundle.sheets)) {
+    assert.equal(typeof csv, 'string', `${tab}: every tab is raw CSV, never a parsed object`);
+  }
+}
+
+/* ---------- telling one kind of tab from another ----------
+
+   Both predicates exist to stop the same two failures: Google answering with an
+   HTML error page under a 200, and the Overview being counted as a market (it
+   would then satisfy the "most tabs populated" gate on its own). */
+{
+  assert.equal(isElectricityOverviewCsv(evBundle.sheets.Overview), true);
+  assert.equal(isElectricityMarketCsv(evBundle.sheets.Overview), false, 'the registry is not a market tab');
+  assert.equal(isElectricityMarketCsv(evBundle.sheets.malaysia), true);
+  assert.equal(isElectricityOverviewCsv(evBundle.sheets.malaysia), false);
+  assert.equal(isElectricityMarketCsv('<!DOCTYPE html><title>Error 401</title>'), false, 'an error page is not data');
+  assert.equal(isElectricityMarketCsv(''), false);
+  assert.equal(isElectricityMarketCsv('date,provider\n2026-01-01,X'), false, 'no speed-tier column, no rates');
+
+  assert.deepEqual(electricityMarketTabs(evBundle.sheets.Overview),
+    ['malaysia', 'germany', 'france', 'japan', 'kosovo']);
+
+  /* Both shapes are a market tab. The 6-column form is what the live workbook
+     still serves; the 13-column form is what it is migrating to, and a
+     committed snapshot can lag the sheet by a refresh. */
+  assert.equal(evBundle.sheets.germany.split('\n')[0].split(',').length, 6, 'germany is the legacy shape');
+  assert.equal(evBundle.sheets.malaysia.split('\n')[0].split(',').length, 13, 'malaysia is the new shape');
+  assert.equal(isElectricityMarketCsv(evBundle.sheets.germany), true);
+  assert.equal(isElectricityMarketCsv(evBundle.sheets.malaysia), true);
+}
+
+/* ---------- rows ---------- */
+{
+  const rows = parseElectricityMarketCsv(evBundle.sheets.malaysia);
+  assert.ok(rows.length >= 8);
+  assert.deepEqual(
+    rows.map((r) => r.date),
+    [...rows.map((r) => r.date)].sort(),
+    'rows must come back oldest→latest whatever order the sheet is in',
+  );
+
+  const home = rows.find((r) => r.kind === 'home');
+  assert.equal(home.rates.ac, 0.454, 'a home row carries its tariff in the ac column');
+  assert.equal(home.authority, 'Tenaga Nasional Berhad', 'provenance columns are read, not dropped');
+  assert.equal(home.kindDeclared, true, 'the 13-column shape says what a row is');
+
+  const quoted = rows.find((r) => r.notes && r.notes.includes(','));
+  assert.ok(quoted, 'a quoted field containing a comma must survive parsing as one cell');
+
+  const overview = parseElectricityOverview(evBundle.sheets.Overview);
+  assert.equal(overview.malaysia.currency, 'MYR');
+  assert.equal(overview.malaysia.fx, 0.2246, 'fx_rate is USD per 1 unit, as declared');
+  assert.equal(overview.germany.currency, 'USD');
+}
+
+/* ---------- "not offered" is not zero ----------
+
+   The sheet writes `-`; gviz rewrites that to an empty string in any column it
+   decides is numeric, so the live workbook contains 5 900 of the first and 10
+   of the second. Read either as 0 and the page publishes free charging. */
+{
+  const my = parseElectricityMarketCsv(evBundle.sheets.malaysia);
+  const blank = my.find((r) => r.provider === 'Home (TNB domestic)');
+  assert.equal(blank.rates.dc, null, 'an empty cell is "not offered", never 0');
+  assert.equal(blank.rates.dc_ultra, null);
+
+  const de = parseElectricityMarketCsv(evBundle.sheets.germany);
+  assert.equal(de[0].rates.dc, null, 'and a dash is the same thing written the other way');
+
+  for (const row of [...my, ...de]) {
+    for (const v of Object.values(row.rates)) {
+      assert.ok(v === null || v > 0, 'a rate is a positive number or absent — 0 is neither');
+    }
+  }
+
+  const tesla = my.filter((r) => r.provider === 'Tesla Supercharger');
+  assert.equal(tesla[0].rates.ac, null, 'an ultra-only operator has no AC rate, which is data');
+  assert.equal(tesla[0].rates.dc_ultra, 1.13);
+}
+
+/* ---------- three kinds, and the 1 447 rows that must never reach a page ----------
+
+   Nearly half the workbook is `business` — Eurostat's non-household band IB and
+   EIA commercial. It is cheaper than the household rate in most of Europe, so
+   if it leaked through as an operator it would sort to the top of the charging
+   table, take the "cheapest" marker, and become the headline figure: a
+   commercial tariff presented as what it costs to charge a car at home. */
+{
+  assert.equal(inferKindFromProvider('Business'), 'business');
+  assert.equal(inferKindFromProvider('Home (residential)'), 'home');
+  assert.equal(inferKindFromProvider('Home (TNB domestic)'), 'home');
+  assert.equal(inferKindFromProvider('Household average'), 'home');
+  assert.equal(inferKindFromProvider('Gentari'), 'operator');
+  assert.equal(inferKindFromProvider('Tesla Supercharger'), 'operator');
+  assert.equal(inferKindFromProvider(''), null);
+
+  /* Inference is only ever consulted for the legacy shape. A declared `kind`
+     wins outright, including where it disagrees with the provider name. */
+  const declared = parseElectricityMarketCsv(
+    'date,provider,ac,dc,dc_ultra,notes,kind\n2026-01-01,Home Charge Ltd,0.5,-,-,,operator\n',
+  );
+  assert.equal(declared[0].kind, 'operator', 'the column beats the name');
+  assert.equal(declared[0].kindDeclared, true);
+
+  const inferredRows = parseElectricityMarketCsv(evBundle.sheets.germany);
+  assert.ok(inferredRows.every((r) => r.kindDeclared === false), 'the legacy shape declares nothing');
+  assert.equal(inferredRows.filter((r) => r.kind === 'business').length, 10);
+  assert.equal(inferredRows.filter((r) => r.kind === 'home').length, 10);
+  assert.equal(inferredRows.filter((r) => r.kind === 'operator').length, 0);
+
+  const de = readMarketTab(evBundle.sheets.germany, { market: 'germany', currency: 'USD' });
+  assert.equal(de.businessRows, 1, 'the business provider is seen…');
+  assert.equal(de.operators.length, 0, '…and is not an operator');
+  assert.equal(de.home.provider, 'Home (residential)');
+  assert.equal(de.home.amount, 0.3312, 'the household row is the home rate, not the cheaper business one');
+  assert.deepEqual(de.series.map((s) => s.kind), ['home'], 'nor does it get a line on the chart');
+  assert.equal(de.inferredKinds, 20, 'and the build can see how much of the tab is still guesswork');
+
+  const jp = readMarketTab(evBundle.sheets.japan, { market: 'japan', currency: 'USD' });
+  assert.equal(jp.home.amount, 0.221, 'a two-row tab still picks the household row');
+  assert.equal(jp.operators.length, 0);
+}
+
+/* ---------- a regulator beats an estimate, even a newer one ----------
+
+   `rankHomeProviders` sorts on `confidence` BEFORE date. Twenty-one markets
+   carry a national utility beside the GlobalPetrolPrices series, and in twenty
+   of them the curated row is also the newer one — so date-first ordering would
+   agree with confidence-first and the tests would still pass. Pakistan is the
+   single market where the two disagree: NEPRA's regulated tariff is effective
+   2025-07-01 and the GPP estimate of it is dated 2025-12-01.
+
+   That makes this the only case that can catch the ordering being flipped, and
+   nothing pinned it. Written as an inline tab rather than a fixture because the
+   fixture is the shape of the workbook, and this is the shape of one argument. */
+{
+  const HEAD = 'date,provider,ac,dc,dc_ultra,notes,kind,basis,authority,url,confidence,verified,currency';
+  const nepra = '2025-07-01,Home (NEPRA),33.1,-,-,,home,,NEPRA,https://nepra.org.pk/,official,,PKR';
+  const gpp = '2025-12-01,Household average,31.4,-,-,,home,,GlobalPetrolPrices,,derived,,PKR';
+
+  const pk = readMarketTab(`${HEAD}\n${nepra}\n${gpp}\n`, { market: 'pakistan', currency: 'PKR' });
+  assert.equal(pk.home.provider, 'Home (NEPRA)', 'the regulator wins over the newer estimate');
+  assert.equal(pk.home.amount, 33.1);
+  assert.equal(pk.home.confidence, 'official');
+  assert.equal(pk.home.period, '2025-07-01', 'and the page reports the period it is actually for');
+
+  /* The control. Confidence outranks date; it does not replace it. With the
+     estimate removed the newer official row must win on date as it always has,
+     otherwise this test would also pass against a rule that simply preferred
+     whichever row came first in the tab. */
+  const newerOfficial = '2025-12-01,Home (K-Electric),35.2,-,-,,home,,KE,https://ke.com.pk/,official,,PKR';
+  const both = readMarketTab(`${HEAD}\n${nepra}\n${newerOfficial}\n`, { market: 'pakistan', currency: 'PKR' });
+  assert.equal(both.home.provider, 'Home (K-Electric)', 'between two official rows the newer one wins');
+  assert.equal(both.home.amount, 35.2);
+}
+
+/* ---------- currency ----------
+
+   The workbook publishes in USD and the fuel side in local currency. Getting
+   this wrong does not produce a wrong comparison, it produces a suppressed one:
+   buildMarketCharging refuses to compare across currencies, so every European
+   page would quietly lose its verdict. */
+{
+  assert.equal(convertRate(0.3312, 'USD', 1, 'EUR', 1.1524), 0.2874, 'USD → EUR via the pivot');
+  assert.equal(convertRate(0.4443, 'MYR', 0.2246, 'MYR', 0.2246), 0.4443, 'same currency is a no-op');
+  assert.equal(convertRate(0.33, 'USD', 1, 'EUR', null), null, 'a missing rate must not be guessed at');
+  assert.equal(convertRate(0.33, 'USD', 1, 'EUR', 0), null, 'nor divided by zero');
+  assert.equal(convertRate(null, 'USD', 1, 'EUR', 1.15), null);
+}
+
+/* ---------- one market tab ---------- */
+{
+  const my = readMarketTab(evBundle.sheets.malaysia, { market: 'malaysia', currency: 'MYR' });
+  assert.equal(my.home.amount, 0.4443, 'the latest home row wins, not the first');
+  assert.equal(my.home.confidence, 'official');
+
+  const gentari = my.operators.find((o) => o.network === 'Gentari');
+  assert.equal(gentari.adhoc.amount, 1.4, 'DC fast is the headline tier a driver actually meets');
+  assert.equal(gentari.speed, 'dc');
+  assert.equal(gentari.adhoc.unit, 'per_kwh');
+  assert.deepEqual(gentari.tiers, { ac: 1, dc: 1.4, dc_ultra: 1.8 }, 'the other tiers are kept, not discarded');
+
+  const tesla = my.operators.find((o) => o.network === 'Tesla Supercharger');
+  assert.equal(tesla.speed, 'dc-ultra', 'an ultra-only operator falls back to the tier it has');
+  assert.equal(tesla.adhoc.amount, 1.8);
+
+  /* Home and operator rows share a tab, which is the point of the schema — the
+     interesting number in Malaysia is the multiple, and you cannot see it
+     without both. They must never merge into one series. */
+  const kinds = new Set(my.series.map((s) => s.kind));
+  assert.ok(kinds.has('home') && kinds.has('operator'));
+  assert.equal(my.series.find((s) => s.kind === 'home').points.length, 2);
+  assert.equal(my.series.find((s) => s.label === 'Gentari').points.length, 3);
+
+  const de = readMarketTab(evBundle.sheets.germany, { market: 'germany', currency: 'USD' });
+  assert.equal(de.operators.length, 0, 'no operator rows is a normal state, not a failure');
+  assert.equal(de.series[0].points.length, 10);
+  assert.equal(de.series[0].points[0].date, '2007-01-01', 'history goes back to 2007 and must not be truncated');
+}
+
+/* ---------- a tab is not one currency ----------
+
+   The workbook is re-denominating ~61 markets from USD to local currency, so a
+   single tab holds its old unit above the changeover and its new one below.
+   Plotting both on one axis would draw a cliff at the join that never happened
+   — the same splice-two-methodologies error the sheet side refuses to make.
+
+   The chart takes the longest single-currency run, not the newest. Both shapes
+   occur and they pull opposite ways: a re-denominated market has a long tail in
+   the old currency, while the UK has 26 Eurostat readings in GBP followed by
+   one GlobalPetrolPrices row in USD that the sheet itself marks as a source
+   change. Preferring the newest would trade 26 readings for one and leave the
+   market with no chart — and unlike a migration, a source change never heals. */
+{
+  const fr = readMarketTab(evBundle.sheets.france, { market: 'france', currency: 'USD' });
+  assert.equal(fr.home.currency, 'EUR', 'the row says EUR, and the row outranks the Overview');
+  assert.equal(fr.home.amount, 0.2285, 'the published rate always comes from the newest row');
+  assert.equal(fr.series[0].currency, 'USD', 'the chart takes the longer run: 4 USD readings against 2 EUR');
+  assert.deepEqual(fr.series[0].points.map((p) => p.date),
+    ['2019-01-01', '2021-01-01', '2023-01-01', '2024-01-01']);
+  assert.equal(fr.droppedPoints, 2, 'and the two it cannot plot are counted, not silently dropped');
+  assert.ok(fr.series[0].points.every((p) => p.currency === 'USD'));
+
+  /* The reverse shape — one new reading, a long history behind it — must keep
+     the history. This is the UK, and it is the case that made the rule. */
+  const uk = readMarketTab(
+    'date,provider,ac,dc,dc_ultra,notes,kind,currency\n' +
+      ['2018-01-01,Home (residential),0.1701,-,-,Eurostat,home,GBP',
+       '2019-01-01,Home (residential),0.1735,-,-,Eurostat,home,GBP',
+       '2020-01-01,Home (residential),0.1769,-,-,Eurostat,home,GBP',
+       '2025-12-01,Home (residential),0.402,-,-,⚠ SOURCE CHANGE,home,USD'].join('\n') + '\n',
+    { market: 'uk', currency: 'GBP' },
+  );
+  assert.equal(uk.series[0].currency, 'GBP', 'three readings beat one');
+  assert.equal(uk.series[0].points.length, 3);
+  assert.equal(uk.droppedPoints, 1);
+  assert.equal(uk.home.currency, 'USD', 'while the published rate is still the newest row');
+  assert.equal(uk.home.amount, 0.402);
+
+  /* A blank currency cell inherits the Overview's, which is what most rows do. */
+  const my = readMarketTab(evBundle.sheets.malaysia, { market: 'malaysia', currency: 'MYR' });
+  assert.equal(my.home.currency, 'MYR');
+  assert.ok(my.series.every((s) => s.currency === 'MYR'));
+  assert.equal(my.droppedPoints, 0);
+}
+
+/* ---------- series stats ---------- */
+{
+  const de = readMarketTab(evBundle.sheets.germany, { market: 'germany', currency: 'USD' });
+  const st = seriesStats(de.series[0].points);
+  assert.equal(st.n, 10);
+  assert.equal(st.first.date, '2007-01-01');
+  assert.equal(st.last.date, '2025-07-01');
+  assert.equal(st.max.value, 0.3688);
+  assert.equal(st.min.value, 0.251, 'the low is the cheapest household reading…');
+  assert.ok(st.min.value > 0.2183, '…not the cheapest business one, which is lower and not ours to plot');
+  assert.equal(st.changePct, 32);
+  assert.equal(seriesStats([{ date: '2025-01-01', value: 1 }]), null, 'one dot is not a history');
+  assert.equal(seriesStats([]), null);
+}
+
+/* ---------- the whole workbook ---------- */
+const evFuelMarkets = [
+  { iso2: 'MY', name: 'Malaysia', slug: 'malaysia', currency: 'MYR', fx: 0.2246 },
+  { iso2: 'DE', name: 'Germany', slug: 'germany', currency: 'EUR', fx: 1.1524 },
+  { iso2: 'FR', name: 'France', slug: 'france', currency: 'EUR', fx: 1.1524 },
+  { iso2: 'JP', name: 'Japan', slug: 'japan', currency: 'JPY', fx: 0.00607 },
+];
+
+const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
+
+{
+  const { markets: em, warnings, skipped } = buildElectricityMarkets(evBundle, {
+    fuelMarkets: evFuelMarkets,
+    committedRates: {},
+    today: TODAY,
+    readAt: EV_READ_AT,
+  });
+
+  assert.deepEqual(Object.keys(em).sort(), ['DE', 'FR', 'JP', 'MY']);
+  assert.deepEqual(skipped.map((s) => s.market), ['kosovo'],
+    'a market with no fuel prices has nothing to compare against, so it is not published');
+  assert.deepEqual(
+    warnings,
+    ['france: 2 reading(s) published in a different currency to the rest of the series; ' +
+      'left off the chart rather than plotted against the wrong axis'],
+    'the re-denomination is reported to whoever runs the build, not hidden',
+  );
+
+  assert.equal(em.MY.homeRate.currency, 'MYR');
+  assert.equal(em.MY.homeRate.amount, 0.4443, 'a market already in its own currency is left alone');
+  assert.equal(em.DE.homeRate.currency, 'EUR');
+  assert.equal(em.DE.homeRate.amount, 0.2874, '0.3312 USD is 0.2874 EUR — the page compares against EUR fuel');
+  /* France's latest row is already EUR, so it needs no conversion at all — and
+     must not be run through the Overview's stale USD rate on the way past. */
+  assert.equal(em.FR.homeRate.currency, 'EUR');
+  assert.equal(em.FR.homeRate.amount, 0.2285, 'a row already in the fuel currency is passed through untouched');
+  assert.equal(em.MY.networks[0].iso2, 'MY', 'networks are stamped with the market they belong to');
+  assert.ok(
+    em.MY.networks.every((n) => n.adhoc.currency === 'MYR'),
+    'a network quoted in the wrong currency would suppress the whole verdict',
+  );
+
+  /* The series stays in the currency it was published in. Re-pricing 2007 at
+     today's rate would invent a trend: EUR/USD was 1.33 then. */
+  assert.equal(em.DE.seriesCurrency, 'USD');
+  assert.equal(em.DE.series[0].points[0].value, 0.251, 'history is never converted');
+  assert.equal(em.FR.series[0].currency, 'USD', 'and the chart keeps the longer run, whatever unit that is in');
+  assert.equal(em.FR.homeRate.currency, 'EUR', 'while the published rate follows the newest row');
+
+  /* And the converted rate must survive the trip into the charging model. */
+  const de = buildMarketCharging({
+    iso2: 'DE',
+    today: TODAY,
+    networks: em.DE.networks,
+    homeRate: em.DE.homeRate,
+    fuel: { currency: 'EUR', date: TODAY, prices: { RON95: 1.85 } },
+  });
+  assert.equal(de.comparable, true, 'sheet rate and fuel price must land in one currency');
+  assert.ok(de.verdicts.home > 0);
+}
+
+/* ---------- a market missing from the workbook is not a market that vanishes ---------- */
+{
+  const { markets: em, skipped } = buildElectricityMarkets(
+    { sheets: { Overview: evBundle.sheets.Overview } },
+    { fuelMarkets: evFuelMarkets, committedRates: {}, today: TODAY },
+  );
+  assert.deepEqual(em, {});
+  assert.equal(skipped.length, 5, 'declared but absent tabs are reported, not silently dropped');
+}
+
+/* ---------- "when did we last check" is not "what period is this for" ----------
+
+   The six-column tabs carry no `verified` column, and judging them by the row
+   date would make every published series permanently stale by construction:
+   Eurostat dates 2025-S2 as 2025-07-01 and publishes it the following spring,
+   so the newest figure in existence is already 400 days "old" the day it lands.
+   Every European page would lose its verdict and its index. Rows without a
+   verified column are therefore judged against when we last read the workbook,
+   while `period` keeps saying what the price is actually for. */
+{
+  const { markets: em } = buildElectricityMarkets(evBundle, {
+    fuelMarkets: evFuelMarkets,
+    committedRates: {},
+    today: TODAY,
+    readAt: EV_READ_AT,
+  });
+
+  assert.equal(em.DE.homeRate.period, '2025-07-01', 'the period is what the price is for');
+  assert.equal(em.DE.homeRate.verified, EV_READ_AT, 'the verification date is when we last read the sheet');
+  assert.equal(em.DE.homeRate.verifiedFrom, 'bundle', 'and the page can tell which is which');
+  assert.equal(em.MY.homeRate.verifiedFrom, 'row', 'a sheet that states `verified` is believed over the bundle');
+  assert.equal(em.MY.homeRate.verified, '2026-08-10');
+
+  const de = buildMarketCharging({
+    iso2: 'DE',
+    today: TODAY,
+    networks: [],
+    homeRate: em.DE.homeRate,
+    fuel: { currency: 'EUR', date: TODAY, prices: { RON95: 1.85 } },
+  });
+  assert.equal(de.charging[0].stale, false, 'the newest Eurostat figure there is must not read as stale');
+  assert.ok(de.verdicts.home > 0, 'and the page keeps its verdict');
+  assert.equal(de.indexable, true);
+
+  /* A snapshot ages its own contents, which is exactly what a fallback should
+     do — six months of serving the same file must eventually show. */
+  const oldRead = buildElectricityMarkets(evBundle, {
+    fuelMarkets: evFuelMarkets,
+    committedRates: {},
+    today: TODAY,
+    readAt: '2025-01-01',
+  });
+  const staleDe = buildMarketCharging({
+    iso2: 'DE',
+    today: TODAY,
+    networks: [],
+    homeRate: oldRead.markets.DE.homeRate,
+    fuel: { currency: 'EUR', date: TODAY, prices: { RON95: 1.85 } },
+  });
+  assert.equal(staleDe.charging[0].stale, true, 'a bundle read 19 months ago is not evidence of a current price');
+}
+
+/* ---------- the mid-migration trap: a tab that lags its own registry ----------
+
+   The Overview flips a market to its local currency before that market's tab is
+   rewritten. For the hours in between, a row reading `0.227` means USD while
+   the registry says the tab is JPY — nothing is malformed, and we would publish
+   ¥0.227/kWh and a running cost of ¥4 per 100 km. Wrong by a factor of 160 and
+   entirely ordinary-looking, which is what makes it worth a guard. */
+{
+  assert.equal(plausiblePerKwh(0.227, 1), true, '$0.227/kWh is an ordinary household rate');
+  assert.equal(plausiblePerKwh(36.4, 0.00619), true, '¥36.4/kWh is the same price in yen');
+  assert.equal(plausiblePerKwh(0.227, 0.00619), false, '¥0.227/kWh is not a price any grid charges');
+  assert.equal(plausiblePerKwh(36.4, 1), false, 'and $36.40/kWh is the same error inverted');
+  assert.equal(plausiblePerKwh(0.5, null), true, 'no rate to check against is not evidence of a fault');
+  assert.equal(plausiblePerKwh(0, 1), false);
+
+  /* End to end: a JPY-denominated market whose rows are still USD values. */
+  const lagging = {
+    sheets: {
+      Overview: 'group,market,currency,fx_rate,live,notes\neast asia,japan,JPY,0.00619,Yes,mid-migration\n',
+      japan:
+        'date,provider,ac,dc,dc_ultra,notes,kind,currency\n' +
+        '2025-12-01,Home (residential),0.227,-,-,GPP residential USD/kWh,home,\n',
+    },
+  };
+  const { markets: em, warnings } = buildElectricityMarkets(lagging, {
+    fuelMarkets: evFuelMarkets,
+    committedRates: {},
+    today: TODAY,
+    readAt: EV_READ_AT,
+  });
+  assert.equal(em.JP.homeRate, null, 'the implausible rate is refused, not published');
+  assert.ok(
+    warnings.some((w) => w.includes('outside any plausible price')),
+    'and the build says why',
+  );
+}
+
+/* ---------- precedence: turning the sheet on must not make a page worse ---------- */
+{
+  const sheetRate = { amount: 0.30, currency: 'EUR', verified: TODAY, confidence: 'official' };
+  const curated = { amount: 0.2611, currency: 'GBP', verified: TODAY, manual: true, confidence: 'official' };
+  const committed = { amount: 0.3869, currency: 'EUR', verified: TODAY, confidence: 'official' };
+
+  assert.equal(chooseHomeRate(sheetRate, curated, TODAY).from, 'curated',
+    'a hand-read national tariff beats a cross-country average — the rule that predates the sheet');
+  assert.equal(chooseHomeRate(sheetRate, committed, TODAY).from, 'sheet');
+  assert.equal(chooseHomeRate(null, committed, TODAY).from, 'committed',
+    'a market the workbook does not cover keeps the figure it has');
+  assert.equal(chooseHomeRate(sheetRate, null, TODAY).from, 'sheet');
+  assert.equal(chooseHomeRate(null, null, TODAY).rate, null);
+
+  // A stale sheet row must not displace a fresh committed one.
+  const stale = { ...sheetRate, verified: '2024-01-01' };
+  assert.equal(chooseHomeRate(stale, committed, TODAY).from, 'committed-fresher');
+  assert.equal(chooseHomeRate(stale, committed, TODAY).rate.amount, 0.3869);
+  // …but curated still outranks both, stale or not.
+  assert.equal(chooseHomeRate(stale, curated, TODAY).from, 'curated');
+}
+
+/* ==========================================================================
+   The quality gate
+
+   This is the one that stops the feature blanking the page. The fuel path
+   refuses to serve a bundle that is mostly empty strings, and electricity has
+   to refuse just as hard: a served-but-empty bundle is a page of dashes
+   presented as current prices, which is worse than a stale page.
+   ========================================================================== */
+{
+  const tabs = electricityBundleTabs(evBundle);
+  assert.deepEqual(tabs, ['Overview', 'malaysia', 'germany', 'france', 'japan', 'kosovo'],
+    'judged against what the Overview declares, not against what happened to arrive');
+
+  const q = bundleSheetQuality(evBundle, tabs, ELECTRICITY_QUALITY_POLICY);
+  assert.equal(q.filled, 6);
+  assert.equal(q.ratio, 1);
+  assert.equal(
+    isBundleServeable(evBundle, tabs, { minRatio: ELECTRICITY_MIN_RATIO, policy: ELECTRICITY_QUALITY_POLICY }),
+    true,
+  );
+
+  const serveable = (b) =>
+    isBundleServeable(b, electricityBundleTabs(b), {
+      minRatio: ELECTRICITY_MIN_RATIO,
+      policy: ELECTRICITY_QUALITY_POLICY,
+    });
+
+  // No Overview: no currencies, no declared markets, nothing safe to publish.
+  const noOverview = { ...evBundle, sheets: { ...evBundle.sheets, Overview: '' } };
+  assert.equal(serveable(noOverview), false, 'a bundle without its registry must never be served');
+
+  /* Nor one whose Overview is some other CSV. The fuel gate is deliberately
+     lenient here — that workbook's registry has been renamed four times and a
+     header drift must not take the site down — but this one has a single tab of
+     known shape, and an unparseable Overview yields a page with no markets. */
+  const wrongOverview = { ...evBundle, sheets: { ...evBundle.sheets, Overview: evBundle.sheets.japan } };
+  assert.equal(serveable(wrongOverview), false, 'a market tab is not a registry, however CSV-shaped');
+  assert.equal(
+    isTabPopulated('overview', evBundle.sheets.japan),
+    true,
+    'while the fuel policy still accepts a usable-but-unrecognised registry, as it always has',
+  );
+
+  // Half the tabs lost to a gviz wobble.
+  const halfEmpty = {
+    ...evBundle,
+    sheets: { ...evBundle.sheets, germany: '', japan: '', kosovo: '' },
+  };
+  assert.equal(bundleSheetQuality(halfEmpty, electricityBundleTabs(halfEmpty), ELECTRICITY_QUALITY_POLICY).filled, 3);
+  assert.equal(serveable(halfEmpty), false, `3 of 6 is below the ${ELECTRICITY_MIN_RATIO} floor`);
+
+  // One tab short is a wobble, not an outage — that one must still serve, or a
+  // single flaky market would take the whole feature offline every night.
+  const oneShort = { ...evBundle, sheets: { ...evBundle.sheets, kosovo: '' } };
+  assert.equal(serveable(oneShort), true, '5 of 6 is above the floor');
+
+  // Google answering an unauthenticated read with an error page, under a 200.
+  const errorPage = {
+    ...evBundle,
+    sheets: Object.fromEntries(Object.keys(evBundle.sheets).map((k) => [k, '<html><title>401</title></html>'])),
+  };
+  assert.equal(serveable(errorPage), false, 'an HTML error page must not be cached as a workbook');
+
+  assert.equal(serveable({}), false);
+  assert.equal(serveable(null), false);
+
+  /* The electricity policy must not have loosened the fuel one. An electricity
+     bundle has no `my` payload and no fuel tabs, so the fuel gate must reject
+     it — if this ever passes, the two policies have been crossed. */
+  assert.equal(
+    isBundleServeable(evBundle, ['Overview', 'malaysia']),
+    false,
+    'the fuel gate still demands a fuel-shaped bundle',
+  );
+}
+
+/* ---------- the registry tab is not a market tab, and asking twice never helped ----------
+
+   `isMarketFuelSheetCsv` is defined as "usable AND NOT the registry", so a
+   perfectly good overview CSV fails it by construction. The fan-out used to
+   test every tab with that one predicate when deciding what to re-fetch, which
+   put `overview` in the retry set on every refresh and then threw the retry's
+   answer away for failing the very same check: one guaranteed-useless request
+   per cron run, and a tab that could never be recovered if the first read had
+   genuinely failed. Both callers now share `isTabPopulated`, which judges a
+   registry tab by the registry predicate. */
+{
+  const registryCsv = 'group,market,currency,fx_rate\nsea,malaysia,MYR,0.2246\n';
+  const fuelTabCsv = 'date,city,RON95,diesel\n2026-07-01,KL,3.37,3.97\n';
+
+  assert.equal(isMarketFuelSheetCsv(registryCsv), false, 'this is why the old filter never terminated');
+  assert.equal(isRegistryMarketCsv(registryCsv), true);
+
+  assert.equal(isTabPopulated('overview', registryCsv), true, 'a good registry tab has arrived — do not retry it');
+  assert.equal(isTabPopulated('Overview', registryCsv), true);
+  assert.equal(isTabPopulated('overview', ''), false, 'a genuinely missing one still gets retried');
+  assert.equal(isTabPopulated('Singapore', fuelTabCsv), true);
+  assert.equal(isTabPopulated('Singapore', registryCsv), false, 'the registry must not stand in for a market');
+
+  /* Same rule, electricity's predicates. */
+  assert.equal(isTabPopulated('Overview', evBundle.sheets.Overview, ELECTRICITY_QUALITY_POLICY), true);
+  assert.equal(isTabPopulated('Overview', evBundle.sheets.malaysia, ELECTRICITY_QUALITY_POLICY), false);
+  assert.equal(isTabPopulated('malaysia', evBundle.sheets.malaysia, ELECTRICITY_QUALITY_POLICY), true);
+  assert.equal(isTabPopulated('malaysia', evBundle.sheets.Overview, ELECTRICITY_QUALITY_POLICY), false);
+}
+
+/* ==========================================================================
+   It has to build with the network down
+
+   Not a unit test — the actual build, in a subprocess, with both bundle URLs
+   pointed at a closed port. This is the property the snapshot exists for, and
+   it is only worth anything if it is exercised end to end.
+   ========================================================================== */
+{
+  const offline = (snapshot) =>
+    spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'build-ev-charging.mjs'), '--dry-run'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      timeout: 120_000,
+      env: {
+        ...process.env,
+        PPX_BUNDLE_URL: 'http://127.0.0.1:1/offline',
+        PPX_ELECTRICITY_BUNDLE_URL: 'http://127.0.0.1:1/offline',
+        PPX_ELECTRICITY_SNAPSHOT: snapshot,
+      },
+    });
+
+  /* The fallback notice is a console.warn, so it lands on stderr — read both. */
+  const output = (r) => `${r.stdout || ''}${r.stderr || ''}`;
+
+  const withSnapshot = offline(FIXTURE);
+  assert.equal(withSnapshot.status, 0, `offline build failed:\n${withSnapshot.stderr}`);
+  assert.match(output(withSnapshot), /electricity: fetch failed .*falling back to snapshot/);
+  assert.match(output(withSnapshot), /electricity: \d+ market\(s\) read/);
+  assert.match(output(withSnapshot), /--dry-run: nothing written/);
+  /* The sheet's Malaysian operators have to reach the page, or the fallback is
+     serving the shape of the data without the data. */
+  assert.match(output(withSnapshot), /Gentari/);
+
+  /* No snapshot either: the build degrades to the committed registries rather
+     than failing. /electricity predates this pipeline and must outlive a bad
+     day on it. */
+  const noSnapshot = offline(path.join(ROOT, 'data', 'no-such-electricity-snapshot.json'));
+  assert.equal(noSnapshot.status, 0, `build must survive a missing snapshot:\n${noSnapshot.stderr}`);
+  assert.match(output(noSnapshot), /building from the committed registries only/);
+  assert.match(output(noSnapshot), /--dry-run: nothing written/);
+  assert.doesNotMatch(output(noSnapshot), /market\(s\) read/, 'and it must not pretend it read a workbook');
+}
+
 console.log(
   `ev-charging: all checks passed (${registry.networks.length} tariffs, ` +
-    `${Object.keys(homeRates.rates).length} home rates, ${registry.todo.length} pending)`,
+    `${Object.keys(homeRates.rates).length} home rates, ${registry.todo.length} pending, ` +
+    `${Object.keys(evBundle.sheets).length - 1} fixture markets)`,
 );

@@ -454,6 +454,10 @@
     {
       "path": "/api/cron/refresh-prices",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/refresh-electricity",
+      "schedule": "30 6 * * *"
     }
   ]
 }

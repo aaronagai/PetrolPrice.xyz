@@ -26,6 +26,7 @@
  */
 
 import { applySheetFuelColumnRemap } from './fuel-column-remap.js';
+import { splitCSVLine } from './csv-line.js';
 
 const PER_REGION_KEY_BY_COUNTRY = {
   // ISO2 → region column name in the sheet (after canonicalization).
@@ -490,28 +491,6 @@ function jsonResponse(status, payload, extraHeaders) {
 
 function preflightResponse() {
   return new Response(null, { status: 204, headers: corsHeaders() });
-}
-
-/** Split one CSV line respecting quoted fields and "" escapes. (Subset of utils.js#splitCSVLine.) */
-function splitCSVLine(line) {
-  const out = [];
-  let cur = '';
-  let inQ = false;
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i];
-    if (inQ) {
-      if (c === '"') {
-        if (line[i + 1] === '"') { cur += '"'; i++; continue; }
-        inQ = false; continue;
-      }
-      cur += c; continue;
-    }
-    if (c === '"') { inQ = true; continue; }
-    if (c === ',') { out.push(cur.trim()); cur = ''; continue; }
-    cur += c;
-  }
-  out.push(cur.trim());
-  return out.map((c) => c.replace(/^"|"$/g, '').trim());
 }
 
 /**
@@ -983,6 +962,10 @@ export {
   corsHeaders,
   jsonResponse,
   preflightResponse,
+  /* Re-exported from `csv-line.js` (it used to be defined here) so existing
+     importers are unaffected; `parseSheetCsv` canonicalises fuel headers and is
+     the wrong tool for any sheet that is not a fuel tab. */
+  splitCSVLine,
   parseSheetCsv,
   parseRowDateMs,
   isRowDateWithinCutoff,

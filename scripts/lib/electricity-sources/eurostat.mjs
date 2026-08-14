@@ -3,9 +3,27 @@
  *
  * One series and only one, so every market is comparable:
  *
- *   nrg_cons = KWH2500-4999   the standard "typical household" band
+ *   nrg_cons = KWH5000-14999  band DD — the heavy-consumption household band
  *   tax      = I_TAX          all taxes and levies included
  *   currency = NAC            national currency, matching our fuel prices
+ *
+ * WHY BAND DD AND NOT THE DEFAULT DC (2 500–4 999 kWh/yr).
+ *
+ * DC is the band everyone quotes, because it is where the typical European
+ * household sits — around 3 500 kWh a year. An EV is not typical: 15 000 km at
+ * our own 18 kWh/100 km adds ~2 700 kWh, which lands that household squarely in
+ * DD. Pricing an EV's electricity at the band it leaves the moment it buys the
+ * car is the same error as quoting Malaysia's lowest tariff block for a car
+ * that pushes the meter into the top one — an error this project has already
+ * made once and corrected.
+ *
+ * DD runs roughly 10% below DC because the EU's fixed network and levy costs
+ * spread over more kWh. Moving to it therefore *lowers* every European figure
+ * on the site. That direction is uncomfortable — it flatters EVs — so it is
+ * worth being explicit that the reason is the marginal cost of the next kWh,
+ * not the answer it produces. This also matches the band the EV workbook backs
+ * its history with, so the page's chart and its headline are one series rather
+ * than two methodologies spliced together.
  *
  * Tax-inclusive is not a preference. Our fuel prices are retail pump prices that
  * include tax; an ex-tax kWh price would tilt every petrol-vs-EV comparison in
@@ -18,9 +36,17 @@
  * most recent non-null period, and the page says which.
  */
 
+/** Band DD. Overridable only so a migration can diff one band against another. */
+export const HOUSEHOLD_BAND = 'KWH5000-14999';
+
+const BAND_LABEL = {
+  'KWH5000-14999': 'band DD (5 000–14 999 kWh/year)',
+  'KWH2500-4999': 'band DC (2 500–4 999 kWh/year)',
+};
+
 const BASE =
   'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_204' +
-  '?format=JSON&lang=EN&nrg_cons=KWH2500-4999&tax=I_TAX&currency=NAC';
+  '?format=JSON&lang=EN&tax=I_TAX&currency=NAC';
 
 /** How many half-years back to accept a figure from. Beyond this it is history. */
 const PERIODS = 4;
@@ -52,8 +78,8 @@ export default {
   /* Semi-annual releases, and a country is often a release behind. */
   reviewDays: 210,
 
-  async fetchRates() {
-    const url = `${BASE}&lastTimePeriod=${PERIODS}`;
+  async fetchRates({ band = HOUSEHOLD_BAND } = {}) {
+    const url = `${BASE}&nrg_cons=${encodeURIComponent(band)}&lastTimePeriod=${PERIODS}`;
     const res = await fetch(url, { headers: { accept: 'application/json' } });
     if (!res.ok) throw new Error(`Eurostat HTTP ${res.status}`);
     const d = await res.json();
@@ -90,7 +116,7 @@ export default {
           iso2: GEO_TO_ISO2[geo] || geo,
           name: geoLabel[geo],
           amount: +value.toFixed(4),
-          basis: 'Household, band DC (2 500–4 999 kWh/year), all taxes and levies included',
+          basis: `Household, ${BAND_LABEL[band] || band}, all taxes and levies included`,
           period,
           authority: 'Eurostat',
           url: 'https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table',

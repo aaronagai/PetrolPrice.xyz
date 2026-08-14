@@ -148,6 +148,27 @@ const PAGE_CSS = `
     .ev-markets{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .ev-market-link{ display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); text-decoration: none; color: var(--text); font-size: 14px; font-weight: 600; }
 
+    /* History sparkline. Deliberately the same shape as the fuel market pages'
+       chart — server-rendered SVG, no canvas, no JS — but drawn with this
+       page's own tokens, because market.css is never loaded here. The accent
+       carries the series a reader came for; anything else is a hairline in the
+       text colour, so the chart stays monochrome-plus-one like the rest. */
+    .ev-chart-figure{ margin: 2px 0 0; }
+    .ev-chart{ display: block; width: 100%; height: 180px; overflow: visible; }
+    .ev-chart-line{ fill: none; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .ev-chart-line-0{ stroke: var(--orange); }
+    .ev-chart-line-1{ stroke: color-mix(in srgb, var(--text) 55%, transparent); }
+    .ev-chart-line-2{ stroke: color-mix(in srgb, var(--text) 35%, transparent); }
+    .ev-chart-line-3{ stroke: color-mix(in srgb, var(--text) 22%, transparent); }
+    .ev-chart-caption{ display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .ev-chart-legend{ display: flex; flex-wrap: wrap; gap: 10px; }
+    .ev-legend-item{ display: inline-flex; align-items: center; gap: 5px; }
+    .ev-swatch{ width: 10px; height: 2px; border-radius: 2px; display: inline-block; }
+    .ev-swatch-0{ background: var(--orange); }
+    .ev-swatch-1{ background: color-mix(in srgb, var(--text) 55%, transparent); }
+    .ev-swatch-2{ background: color-mix(in srgb, var(--text) 35%, transparent); }
+    .ev-swatch-3{ background: color-mix(in srgb, var(--text) 22%, transparent); }
+
     /* ------------------------------------------------------------------
        MIRRORED FROM app.html's inline <style> — tokens only.
 
@@ -656,6 +677,202 @@ function bandCard(m) {
   );
 }
 
+/* --------------------------------------------------------------------------
+   History
+-------------------------------------------------------------------------- */
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function monthYear(iso) {
+  const m = /^(\d{4})-(\d{2})/.exec(String(iso || ''));
+  return m ? `${MONTHS[Number(m[2]) - 1]} ${m[1]}` : String(iso || '');
+}
+
+function yearOf(iso) {
+  return String(iso || '').slice(0, 4);
+}
+
+/**
+ * Server-rendered sparkline, x-scaled by date rather than by index.
+ *
+ * That distinction is not cosmetic here. These series are irregular by nature —
+ * Eurostat lands twice a year, an operator reprices when it feels like it, and
+ * the Malaysian home tariff sat unchanged from 2014 to 2025. Spacing readings
+ * evenly would draw eleven years of stability as a steady climb, which is a
+ * chart telling a story the data does not.
+ */
+function historyChart(series) {
+  const W = 720;
+  const H = 180;
+  const PAD = { t: 10, r: 12, b: 8, l: 12 };
+
+  const times = [];
+  const values = [];
+  for (const s of series) {
+    for (const p of s.points) {
+      const t = Date.parse(`${p.date}T00:00:00Z`);
+      if (Number.isFinite(t)) {
+        times.push(t);
+        values.push(p.value);
+      }
+    }
+  }
+  if (values.length < 2) return '';
+
+  const t0 = Math.min(...times);
+  const t1 = Math.max(...times);
+  let min = Math.min(...values);
+  let max = Math.max(...values);
+  if (max === min) {
+    max = min * 1.05 || 1;
+    min = min * 0.95;
+  }
+  const padY = (max - min) * 0.12;
+  min -= padY;
+  max += padY;
+
+  const x = (iso) => {
+    const t = Date.parse(`${iso}T00:00:00Z`);
+    const frac = t1 === t0 ? 0.5 : (t - t0) / (t1 - t0);
+    return PAD.l + frac * (W - PAD.l - PAD.r);
+  };
+  const y = (v) => PAD.t + (1 - (v - min) / (max - min)) * (H - PAD.t - PAD.b);
+
+  const lines = series
+    .map((s, i) => {
+      const pts = s.points.map((p) => `${x(p.date).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
+      if (!pts) return '';
+      return `<polyline class="ev-chart-line ev-chart-line-${i}" points="${pts}" />`;
+    })
+    .filter(Boolean)
+    .join('\n        ');
+
+  /* No end marker, deliberately. `preserveAspectRatio="none"` stretches the box
+     horizontally to whatever width it lands in, so a circle draws as an oval —
+     the strokes escape it via `vector-effect`, a filled shape cannot. The fuel
+     market pages solve it the same way: the caption's two dates say which end
+     is which, and the "Latest" row underneath gives the current figure. */
+  return { W, H, lines };
+}
+
+/**
+ * The price history — the one thing these pages have never had.
+ *
+ * The workbook behind them carries readings back to 2007, and until now the
+ * site showed a single current number per market: true, and mute on the only
+ * question a tariff invites, which is whether it is high or low *for here*.
+ *
+ * Shown in the currency the figures were published in, which for most markets
+ * is USD and is stated plainly. Re-pricing 2007 at today's exchange rate would
+ * manufacture movement that never happened — EUR/USD was 1.33 then.
+ */
+function historyCard(m) {
+  const h = m.history;
+  if (!h || !h.series || !h.series.length) return '';
+  const total = h.series.reduce((n, s) => n + s.points.length, 0);
+  if (total < 3) return '';
+
+  const chart = historyChart(h.series);
+  if (!chart) return '';
+
+  const cur = h.currency;
+  const primary = h.series[0];
+  const st = primary.stats;
+  const multi = h.series.length > 1;
+
+  const legend = multi
+    ? `<span class="ev-chart-legend">${h.series
+        .map(
+          (s, i) =>
+            `<span class="ev-legend-item"><i class="ev-swatch ev-swatch-${i}"></i>${esc(s.label)}</span>`,
+        )
+        .join('')}</span>`
+    : '';
+
+  const first = primary.points[0];
+  const last = primary.points[primary.points.length - 1];
+
+  /* The axis is shared, so the caption has to describe the whole chart, not the
+     first line on it — a market whose operator rows run a year past the home
+     tariff was labelling its right-hand edge with the wrong date. */
+  const allDates = h.series.flatMap((s) => s.points.map((p) => p.date)).sort();
+  const spanFrom = allDates[0];
+  const spanTo = allDates[allDates.length - 1];
+
+  const rows = [];
+  rows.push(
+    row({
+      label: 'Latest',
+      value: `${rate(last.value, cur)}/kWh`,
+      valueSub: monthYear(last.date),
+      best: true,
+    }),
+  );
+  if (st) {
+    rows.push(
+      row({
+        label: 'Highest we hold',
+        value: `${rate(st.max.value, cur)}/kWh`,
+        valueSub: monthYear(st.max.date),
+      }),
+    );
+    rows.push(
+      row({
+        label: 'Lowest we hold',
+        value: `${rate(st.min.value, cur)}/kWh`,
+        valueSub: monthYear(st.min.date),
+      }),
+    );
+  }
+
+  /* Prose, not just a table: "electricity price history <market>" is the query
+     this section answers, and a number in a cell is not a sentence. */
+  const changeLine =
+    st && st.changePct != null
+      ? `<p class="ev-meta"><strong>${esc(primary.label)}</strong> in ${esc(m.name)} has gone from
+    ${esc(rate(first.value, cur))} to ${esc(rate(last.value, cur))} per kWh since ${esc(monthYear(first.date))} —
+    ${
+      st.changePct > 0
+        ? `up <strong>${Math.abs(st.changePct)}%</strong>`
+        : st.changePct < 0
+          ? `down <strong>${Math.abs(st.changePct)}%</strong>`
+          : '<strong>unchanged</strong>'
+    } across ${st.n} readings.</p>`
+      : '';
+
+  return card(
+    /* `card()` escapes its own title. */
+    `Price history since ${yearOf(spanFrom)}`,
+    `<figure class="ev-chart-figure">
+    <svg class="ev-chart" viewBox="0 0 ${chart.W} ${chart.H}" role="img" preserveAspectRatio="none"
+         aria-label="Electricity price history for ${esc(m.name)}, ${esc(monthYear(spanFrom))} to ${esc(
+           monthYear(spanTo),
+         )}, in ${esc(cur)} per kWh. The same figures are listed below.">
+      <g>
+        ${chart.lines}
+      </g>
+    </svg>
+    <figcaption class="ev-chart-caption">
+      <span>${esc(monthYear(spanFrom))}</span>
+      ${legend}
+      <span>${esc(monthYear(spanTo))}</span>
+    </figcaption>
+  </figure>
+  <div class="app-home-near-you-list" role="list">${rows.join('\n')}</div>
+  ${changeLine}
+  <p class="ev-meta">In <strong>${esc(cur)} per kWh</strong> — the currency each figure was published in, not
+  today's exchange rate applied backwards. Household tariffs are published, not traded: these move on a
+  publisher's cadence of months, not by the day.${
+    h.omittedPoints
+      ? ` ${h.omittedPoints} further reading${h.omittedPoints === 1 ? ' is' : 's are'} published in a different
+  currency and ${h.omittedPoints === 1 ? 'is' : 'are'} left off rather than converted at a rate that would
+  invent movement.`
+      : ''
+  }</p>`,
+    'ev-span',
+  );
+}
+
 function coverageNote(m) {
   if (m.mode === 'ranked') return '';
 
@@ -779,6 +996,10 @@ ${hero}
 ${coverageNote(m)}
 ${comparisonCard(m)}
 ${annualCard(m)}
+${/* After the two headline cards, not between them: this one spans the grid,
+      and a full-width item placed after a single column-one card starts a new
+      row and leaves column two empty — a hole beside "Cost per 100 km". */ ''}
+${historyCard(m)}
 ${sessionsCard(m)}
 ${bandCard(m)}
 <div style="display:grid;gap:12px">
