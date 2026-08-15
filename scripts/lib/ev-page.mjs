@@ -1894,6 +1894,23 @@ function indexScript(usdRates, detailRows) {
     };
   }).sort(function(a,b){ return a.name.localeCompare(b.name); });
 
+  /* One entry per country for the market picker.
+     
+     The table carries a row per provider and per customer class, so feeding
+     the markets array straight into the picker listed Malaysia nine times — once per
+     row rather than once per country. The picker filters by market, so market
+     is the unit it must be built from. */
+  var countries = (function(){
+    var seen = {};
+    var out = [];
+    markets.forEach(function(m){
+      if (seen[m.slug]) return;
+      seen[m.slug] = true;
+      out.push(m);
+    });
+    return out;
+  })();
+
   /* Picking a region one market at a time is ten taps for Europe, so the
      regions are rows of their own — the bulk pick the old region menu used to
      be, folded into the market list rather than living as a second control. */
@@ -2348,10 +2365,7 @@ function indexScript(usdRates, detailRows) {
   function renderMarketList(q){
     if (!mList) return;
     q = (q || '').trim().toLowerCase();
-    var hitRegions = regions.filter(function(g){
-      return !q || g.name.toLowerCase().indexOf(q) !== -1;
-    });
-    var hits = markets.filter(function(m){
+    var hits = countries.filter(function(m){
       return !q || m.name.toLowerCase().indexOf(q) !== -1
         || (m.brand || '').toLowerCase().indexOf(q) !== -1
         || (m.place || '').toLowerCase().indexOf(q) !== -1
@@ -2366,17 +2380,7 @@ function indexScript(usdRates, detailRows) {
         '<span class="app-home-country-option-flag app-home-country-option-flag--globe" aria-hidden="true">' + GLOBE + '</span>' +
         '<span class="app-home-country-option-label">All markets</span></button>';
     }
-    if (hitRegions.length) {
-      html += '<div class="app-home-country-sheet-section-label">Regions</div>';
-      hitRegions.forEach(function(g){
-        html += '<button type="button" class="app-home-country-option" role="option" aria-selected="' +
-          regionFullyPicked(g.slug) + '" data-pick-region="' + g.slug + '">' +
-          '<span class="app-home-country-option-flag app-home-country-option-flag--globe" aria-hidden="true">' + GLOBE + '</span>' +
-          '<span class="app-home-country-option-label">' + g.name + '</span></button>';
-      });
-    }
     if (hits.length) {
-      html += '<div class="app-home-country-sheet-section-label">All markets</div>';
       hits.forEach(function(m){
         html += '<button type="button" class="app-home-country-option" role="option" aria-selected="' +
           (picked[m.slug] === true) + '" data-pick="' + m.slug + '">' +
@@ -2384,7 +2388,7 @@ function indexScript(usdRates, detailRows) {
           '<span class="app-home-country-option-label">' + m.name + '</span></button>';
       });
     }
-    if (!hits.length && !hitRegions.length) html += '<p class="ev-empty">No markets match that search.</p>';
+    if (!hits.length) html += '<p class="ev-empty">No markets match that search.</p>';
     mList.innerHTML = html;
   }
 
@@ -2396,7 +2400,7 @@ function indexScript(usdRates, detailRows) {
     if (!mTrigger || !icon || !label) return;
     var only = null;
     if (pickedCount === 1) {
-      for (var i = 0; i < markets.length; i++) if (picked[markets[i].slug]) { only = markets[i]; break; }
+      for (var i = 0; i < countries.length; i++) if (picked[countries[i].slug]) { only = countries[i]; break; }
     }
     if (pickedCount === 0) {
       icon.className = 'app-home-country-trigger-icon';
