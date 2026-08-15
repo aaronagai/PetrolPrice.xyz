@@ -230,7 +230,20 @@ export function parseElectricityOverview(csv) {
       currency: (str(row.currency) || 'USD').toUpperCase(),
       /* A declared rate of 0 or a blank is "unknown", never "worthless". */
       fx: fx == null ? null : fx,
-      live: !/^no$|^false$|^0$/i.test(String(row.live || 'yes').trim()),
+      /* Live is opt-in, not opt-out.
+       *
+       * This read `!/^no$|^false$|^0$/` against a default of `yes`, so a market
+       * was published unless it explicitly said no — and the Overview carries
+       * two rows marked `Skip`, which is plainly "do not fetch this" and was
+       * being read as "publish this". The bundle then asked for `north_korea`
+       * and `palestine`, tabs that do not exist, got nothing back, and failed
+       * its own quality gate at 2 filled of 4: the daily refresh stopped
+       * updating KV entirely, and said so only in the cron's response body.
+       *
+       * A market now has to say yes. Anything else — no, Skip, a typo, a blank
+       * — means not published, which is the safe direction for a gate that
+       * decides what the site fetches and shows. */
+      live: /^(yes|y|true|1)$/i.test(String(row.live || '').trim()),
       notes: str(row.notes),
     };
   }

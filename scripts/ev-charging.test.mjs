@@ -969,6 +969,42 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
   assert.equal(skipped.length, 5, 'declared but absent tabs are reported, not silently dropped');
 }
 
+/* ---------- `live` is opt-in ----------
+
+   The Overview's live column decides which tabs the bundle fetches. It used to
+   default to yes and only accept "no"/"false"/"0" as a refusal, so the two rows
+   marked `Skip` were read as publish-me: the bundle asked for north_korea and
+   palestine, tabs that have never existed, got empty CSV back, and failed its
+   own quality gate at 2 of 4. The daily refresh stopped writing KV and said so
+   only in the cron response body — nothing on the site changed, which is why it
+   went unnoticed. */
+{
+  const OV =
+    'group,market,currency,fx_rate,live\n' +
+    'sea,malaysia,MYR,0.2447,Yes\n' +
+    'asia,north_korea,,0,Skip\n' +
+    'asia,palestine,,0.338,Skip\n' +
+    'asia,japan,JPY,0.0063,No\n';
+
+  assert.deepEqual(
+    electricityMarketTabs(OV),
+    ['malaysia'],
+    'only a market that says yes is fetched — Skip is not a yes',
+  );
+
+  const ov = parseElectricityOverview(OV);
+  assert.equal(ov.north_korea.live, false, 'Skip means skip');
+  assert.equal(ov.japan.live, false);
+  assert.equal(ov.malaysia.live, true);
+
+  /* A gate deciding what the site fetches fails closed: an unrecognised value
+     is not a licence to publish. */
+  const odd = parseElectricityOverview('group,market,currency,fx_rate,live\nx,ruritania,EUR,1,maybe\n');
+  assert.equal(odd.ruritania.live, false, 'an unrecognised flag is not live');
+  const blank = parseElectricityOverview('group,market,currency,fx_rate,live\nx,ruritania,EUR,1,\n');
+  assert.equal(blank.ruritania.live, false, 'nor is a blank one');
+}
+
 /* ---------- the customer-class shape ----------
 
    The workbook replaced the charging-tier columns (ac/dc/dc_ultra) with customer
