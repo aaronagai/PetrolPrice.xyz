@@ -115,6 +115,28 @@ function freshnessHtml(days) {
   return `<span class="ppx-freshness ppx-freshness--${band}"> ${esc(label)}</span>`;
 }
 
+/**
+ * When a tariff took effect.
+ *
+ * The rows carried a fuel-style freshness age computed from `verified`, which is
+ * the date we last read the workbook — so every row read "today", including
+ * Sarawak Energy's, whose rate has been in force since January 2015. A price the
+ * page fetched today is not a price set today, and saying so was simply wrong.
+ *
+ * The age idiom does not transfer either. A pump price from 2015 is stale; a
+ * regulated tariff from 2015 is current, because the regulator has not changed
+ * it. Showing "4245d" would trade one wrong answer for another, so the row shows
+ * the date the tariff has applied from and leaves the reader to judge it.
+ */
+function sinceHtml(period) {
+  const iso = String(period || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return '';
+  const label = d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return `<span class="ppx-freshness ppx-freshness--since"> since ${esc(label)}</span>`;
+}
+
 function pctCellHtml(p) {
   if (p == null || !Number.isFinite(p)) return '<span class="app-dsh-pct app-dsh-pct--na">—</span>';
   const up = p > 0.0001;
@@ -1466,7 +1488,7 @@ export function renderIndex(markets, opts = {}) {
           currency: h.currency || null,
           perKwhUsd: usdRate(amount, fx),
           pct1m: pct1mFromPoints(ser && ser.points, cls),
-          freshDays: freshnessDays(h.verified || h.period, today),
+          effectiveFrom: h.period || null,
           basis: h.basis || null,
           authority: h.authority || null,
           url: h.url || null,
@@ -1497,7 +1519,7 @@ export function renderIndex(markets, opts = {}) {
         currency: c ? c.currency : null,
         perKwhUsd: c ? usdRate(c.perKwh, fx) : null,
         pct1m: pct1mFromPoints(fallbackSeries && fallbackSeries.points, 'household'),
-        freshDays: freshnessDays(c && (c.verified || c.period), today),
+        effectiveFrom: (c && (c.period || c.verified)) || null,
         points: fbPts,
       },
     ];
@@ -1574,7 +1596,7 @@ export function renderIndex(markets, opts = {}) {
           r.currency || '',
         )}" data-fx="${esc(r.fx == null ? '' : String(r.fx))}">${esc(
           formatKwh(r.perKwhUsd ?? r.perKwh, r.perKwhUsd != null ? 'USD' : r.currency),
-        )}</span>` + freshnessHtml(r.freshDays);
+        )}</span>` + sinceHtml(r.effectiveFrom);
 
       return `<tr class="app-home-row ev-trow" data-slug="${esc(r.slug)}" data-region="${esc(
         r.regionSlug,
