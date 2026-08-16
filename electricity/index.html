@@ -1001,6 +1001,14 @@ we track there.</p>
   var evDetailActiveId = null;
   var evChartJsPromise = null;
 
+  /* #rrggbb + alpha → rgba(). The fuel chart's withAlpha does the same job. */
+  function withAlphaHex(hex, a) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return hex;
+    var n = parseInt(m[1], 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
   function loadChartJs() {
     if (typeof window.Chart !== 'undefined') return Promise.resolve(window.Chart);
     if (evChartJsPromise) return evChartJsPromise;
@@ -1178,7 +1186,41 @@ we track there.</p>
         var disp = displayAmount(p.value, ccy, fx);
         return disp ? disp.amount : p.value;
       });
-      var stroke = getComputedStyle(document.documentElement).getPropertyValue('--orange').trim() || '#ff6a00';
+      /* Stroke follows the trend of the window, the same reading as every other
+         delta on the site: a price that ROSE is bad news for the buyer (red),
+         one that FELL is good (green). Flat is grey. The fuel detail chart uses
+         these exact three values — see HOME_DETAIL_DELTA_*_COLOR in
+         app-home-core.js — so the two charts cannot disagree about what a colour
+         means, which matters more than sharing the code. */
+      var first = null, last = null;
+      for (var di = 0; di < data.length; di++) {
+        var dv = data[di];
+        if (dv == null || !isFinite(dv)) continue;
+        if (first === null) first = dv;
+        last = dv;
+      }
+      var dir = (first === null || last === null || Math.abs(last - first) < 1e-12)
+        ? 'flat'
+        : (last > first ? 'up' : 'down');
+      var stroke = dir === 'up' ? '#dc2626' : dir === 'down' ? '#16a34a' : '#9ca3af';
+
+      /* Fill under the line, rebuilt against the plot area rather than the
+         canvas: a gradient anchored to the canvas drifts as the sheet resizes. */
+      var fill = (function(){
+        try {
+          var area = null;
+          return {
+            gradient: function(chart){
+              area = chart.chartArea;
+              if (!area) return 'transparent';
+              var g = ctx.createLinearGradient(0, area.top, 0, area.bottom);
+              g.addColorStop(0, withAlphaHex(stroke, 0.35));
+              g.addColorStop(1, withAlphaHex(stroke, 0));
+              return g;
+            }
+          };
+        } catch (_) { return null; }
+      })();
       evDetailChart = new Chart(ctx, {
         type: 'line',
         data: {
@@ -1186,7 +1228,10 @@ we track there.</p>
           datasets: [{
             data: data,
             borderColor: stroke,
-            backgroundColor: 'transparent',
+            backgroundColor: function(c){
+              return fill && c && c.chart ? fill.gradient(c.chart) : 'transparent';
+            },
+            fill: true,
             borderWidth: 2,
             pointRadius: 0,
             pointHoverRadius: 4,
@@ -1198,6 +1243,9 @@ we track there.</p>
           responsive: true,
           maintainAspectRatio: false,
           animation: false,
+          /* Same insets the fuel chart uses, so the line does not touch the
+             card edge and the top tick has room. */
+          layout: { padding: { top: 14, bottom: 6, left: 0, right: 0 } },
           interaction: { mode: 'index', intersect: false },
           plugins: { legend: { display: false }, tooltip: { displayColors: false } },
           scales: {
