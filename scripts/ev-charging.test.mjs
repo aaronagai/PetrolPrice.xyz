@@ -1426,6 +1426,12 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
   assert.match(html, /app-home-fuel-tabs-indicator/);
   assert.match(html, /positionClassTabIndicator/);
   assert.doesNotMatch(html, /app-home-fuel-tab--active::after/);
+  /* Petrol-matching pull-up: drag-to-dismiss, close animation, Back closes. */
+  assert.match(html, /wireEvDetailPullDismiss/);
+  assert.match(html, /is-closing/);
+  assert.match(html, /Drag down to close/);
+  assert.match(html, /params\.set\('market'/);
+  assert.match(html, /ev-detail-chart-xfollow/);
 }
 
 /* ==========================================================================
