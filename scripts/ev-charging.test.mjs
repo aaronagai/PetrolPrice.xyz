@@ -1326,9 +1326,16 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
    Index table matches the fuel home columns, and follows Settings currency
    ========================================================================== */
 {
-  assert.equal(formatKwh(0.054, 'USD'), '$0.054');
-  assert.equal(formatKwh(0.047, 'EUR'), '€0.047');
-  assert.equal(formatKwh(0.2193, 'MYR'), 'RM0.219');
+  /* ISO codes, never symbols. A symbol set has to be complete to be safe: the
+     markets without one fell back to a code, so one table could read "RM0.44"
+     beside "0.31 SGD" and the reader had to know those were the same kind of
+     thing. "$" is worse — eleven currencies use it, and this table ranks markets
+     against each other in USD. */
+  assert.equal(formatKwh(0.054, 'USD'), '0.054 USD');
+  assert.equal(formatKwh(0.047, 'EUR'), '0.047 EUR');
+  assert.equal(formatKwh(0.2193, 'MYR'), '0.219 MYR');
+  assert.equal(formatKwh(0.3191, 'SGD'), '0.319 SGD');
+  assert.equal(formatKwh(null, 'MYR'), '—', 'a missing rate is still a dash');
   assert.equal(pct1mFromPoints([{ date: '2026-07-01', value: 0.2 }], 'household'), null);
   assert.equal(
     pct1mFromPoints(

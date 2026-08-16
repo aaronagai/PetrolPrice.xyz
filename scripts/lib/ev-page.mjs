@@ -20,17 +20,14 @@ export function esc(s) {
   );
 }
 
-const SYMBOL = {
-  EUR: '€',
-  GBP: '£',
-  USD: '$',
-  MYR: 'RM',
-  CNY: '¥',
-  JPY: '¥',
-  SGD: 'S$',
-  MXN: 'MX$',
-  RUB: '₽',
-};
+/* Currencies are written as ISO codes, never symbols.
+ *
+ * A symbol set has to be complete to be safe: the markets without one fell back
+ * to a code, so one table could read "RM0.44" beside "0.31 SGD" and a reader had
+ * to know that RM and MYR were the same thing. "$" is worse — it is eleven
+ * different currencies, and this page ranks markets against each other in USD.
+ * A code is unambiguous everywhere and needs no lookup table to stay correct as
+ * markets are added. */
 
 /** Provider name → a token safe for an element id. */
 function slugish(s) {
@@ -48,7 +45,6 @@ const ZERO_DECIMAL = new Set([
 
 function money(amount, currency, dp = 2) {
   if (amount == null || !Number.isFinite(amount)) return '—';
-  const sym = SYMBOL[currency] || '';
   /* Annual figures run to four and five digits, and in the weaker currencies to
      seven — "1029" and "2437500" are not numbers anyone reads at a glance.
 
@@ -59,7 +55,7 @@ function money(amount, currency, dp = 2) {
      that they cannot matter regardless of currency. */
   const places = dp === 2 && (ZERO_DECIMAL.has(currency) || Math.abs(amount) >= 1000) ? 0 : dp;
   const n = amount.toLocaleString('en-GB', { minimumFractionDigits: places, maximumFractionDigits: places });
-  return sym === 'RM' ? `RM${n}` : sym ? `${sym}${n}` : `${n} ${currency}`;
+  return currency ? `${n} ${currency}` : n;
 }
 
 /** Per-kWh and per-litre need more precision than a per-100km total. */
@@ -1577,12 +1573,16 @@ export function renderIndex(markets, opts = {}) {
      grades, and an empty tab is a promise the table cannot keep. "All" leads
      because it is the state the page loads in. */
   const presentClasses = CLASS_ORDER.filter((c) => rows.some((r) => r.cls === c));
+  /* Household is the default, not All. Most readers want what a home pays, and
+     an All view mixes three customers into one ranking where the cheapest row
+     may be an industrial tariff nobody reading can buy. All stays available. */
+  const defaultClass = presentClasses.includes('household') ? 'household' : 'all';
   const classTabs = [['all', 'All'], ...presentClasses.map((c) => [c, CLASS_LABEL[c]])]
     .map(
-      ([key, label], i) =>
+      ([key, label]) =>
         `<button type="button" role="tab" class="app-home-fuel-tab${
-          i === 0 ? ' app-home-fuel-tab--active' : ''
-        }" data-ev-class="${esc(key)}" aria-selected="${i === 0 ? 'true' : 'false'}">${esc(label)}</button>`,
+          key === defaultClass ? ' app-home-fuel-tab--active' : ''
+        }" data-ev-class="${esc(key)}" aria-selected="${key === defaultClass ? 'true' : 'false'}">${esc(label)}</button>`,
     )
     .join('\n      ');
 
@@ -1741,15 +1741,11 @@ function indexScript(usdRates, detailRows) {
      cheapest first for /kWh, biggest movers first for 1M %, A→Z for names. */
   var FIRST_DIR = { name: 1, kwh: 1, chg: -1 };
 
-  var SYM = ${JSON.stringify(SYMBOL)};
   function formatKwhJs(amount, currency) {
     if (amount == null || !isFinite(amount)) return '—';
     var code = String(currency || '').toUpperCase();
     var d = Math.abs(amount) < 1 ? 3 : 2;
     var n = Number(amount).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
-    var sym = SYM[code] || '';
-    if (sym === 'RM') return 'RM' + n;
-    if (sym) return sym + n;
     return n + (code ? ' ' + code : '');
   }
   function currencyPref() {
@@ -1812,7 +1808,12 @@ function indexScript(usdRates, detailRows) {
   /* The class tabs and the market picker both narrow the same table, so they
      share one visibility pass. Two independent filters each toggling hidden
      would fight: whichever ran last would reveal rows the other had hidden. */
-  var classFilter = 'all';
+  /* Matches the tab the server rendered as active. Read from the DOM rather
+     than hardcoded, so the two cannot drift apart. */
+  var classFilter = (function(){
+    var on = document.querySelector('[data-ev-class].app-home-fuel-tab--active');
+    return (on && on.getAttribute('data-ev-class')) || 'all';
+  })();
   var CLASS_NEAR = { household: 'Household', business: 'Business', industrial: 'Industrial' };
   function rowSublineJs(place, cls){
     return [place, CLASS_NEAR[cls]].filter(Boolean).join(' · ');
@@ -2631,6 +2632,27 @@ function indexScript(usdRates, detailRows) {
     paintPrices();
   }
 
+  /* Open on the reader's own market when we publish it.
+     
+     Deliberately conditional. Preselecting a country we do not carry would show
+     an empty table to someone who had chosen nothing, which is worse than the
+     full list — so a reader in a market we have no tariff for keeps All markets.
+     It also yields to any choice already made: geo resolves asynchronously, and
+     a reader who picked a market in the meantime should not have it overwritten
+     from under them. */
+  function preselectOwnMarket(iso){
+    if (pickedCount !== 0) return;
+    var mine = null;
+    for (var i = 0; i < countries.length; i++) {
+      if ((countries[i].iso || '').toLowerCase() === iso) { mine = countries[i]; break; }
+    }
+    if (!mine) return;
+    setPicked(mine.slug, true);
+    renderMarketList(mSearch ? mSearch.value : '');
+    syncMarketTrigger();
+    apply();
+  }
+
   try {
     fetch('/api/v1/geo', { headers: { accept: 'application/json' } })
       .then(function(r){ return r && r.ok ? r.json() : null; })
@@ -2640,9 +2662,13 @@ function indexScript(usdRates, detailRows) {
         nearIso = iso;
         nearElectricity = (g && g.my_electricity) ? String(g.my_electricity) : '';
         renderNear(nearIso, nearElectricity);
+        preselectOwnMarket(iso);
       })
       .catch(function(){ /* no geo, no section — never an error state */ });
   } catch (_) {}
+
+  /* The default tab is rendered active, so narrow the table to match it. */
+  apply();
 
   paintPrices();
   window.addEventListener('pageshow', paintPrices);
