@@ -1009,6 +1009,13 @@ we track there.</p>
     return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
   }
 
+  /* Scrub state for the detail chart: which point the finger is on, and the two
+     closures that move the header there and back. Reassigned per chart build
+     because they close over that window's points. */
+  var evScrubIndex = null;
+  var scrubTo = function(){};
+  var scrubEnd = function(){};
+
   function loadChartJs() {
     if (typeof window.Chart !== 'undefined') return Promise.resolve(window.Chart);
     if (evChartJsPromise) return evChartJsPromise;
@@ -1204,6 +1211,54 @@ we track there.</p>
         : (last > first ? 'up' : 'down');
       var stroke = dir === 'up' ? '#dc2626' : dir === 'down' ? '#16a34a' : '#9ca3af';
 
+      /* The header as it reads with no finger on the chart: the latest value and
+         the window's own change. Captured before any scrub so leaving the chart
+         restores exactly what was there, rather than a recomputation that might
+         round differently. */
+      var priceEl = document.getElementById('ev-detail-chart-price');
+      var subEl = document.getElementById('ev-detail-chart-sub');
+      var idlePrice = priceEl ? priceEl.textContent : '';
+      var idleSub = subEl ? subEl.textContent : '';
+      var idleDeltaHtml = (function(){
+        var d = document.getElementById('ev-detail-chart-delta');
+        return d ? d.innerHTML : '';
+      })();
+      var base = null;
+      for (var bi = 0; bi < data.length; bi++) {
+        if (data[bi] != null && isFinite(data[bi])) { base = data[bi]; break; }
+      }
+
+      scrubTo = function(i) {
+        var pt = sliced[i];
+        var v = data[i];
+        if (!pt || v == null || !isFinite(v)) return;
+        if (priceEl) priceEl.textContent = displayOf(pt.value, ccy, fx);
+        if (subEl) {
+          try {
+            subEl.textContent = new Date(pt.date + 'T00:00:00Z')
+              .toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+          } catch (_) { subEl.textContent = pt.date; }
+        }
+        /* Change from the start of the window to the point under the finger —
+           the same basis as the idle delta, which is the whole window. */
+        var d = document.getElementById('ev-detail-chart-delta');
+        if (d && base != null && base !== 0) {
+          paintEvDelta(d, formatDelta(((v - base) / base) * 100, ccy, fx));
+        }
+      };
+
+      scrubEnd = function() {
+        evScrubIndex = null;
+        if (priceEl) priceEl.textContent = idlePrice;
+        if (subEl) subEl.textContent = idleSub;
+        var d = document.getElementById('ev-detail-chart-delta');
+        if (d) d.innerHTML = idleDeltaHtml;
+      };
+
+      cv.onmouseleave = scrubEnd;
+      cv.onpointerleave = scrubEnd;
+      cv.onpointercancel = scrubEnd;
+
       /* Fill under the line, rebuilt against the plot area rather than the
          canvas: a gradient anchored to the canvas drifts as the sheet resizes. */
       var fill = (function(){
@@ -1247,6 +1302,18 @@ we track there.</p>
              card edge and the top tick has room. */
           layout: { padding: { top: 14, bottom: 6, left: 0, right: 0 } },
           interaction: { mode: 'index', intersect: false },
+          /* Scrubbing the line rewrites the card header, the way the fuel chart
+             does: the big figure follows your finger instead of staying pinned
+             to the latest reading. Chart.js's own hover hook drives it rather
+             than a bespoke pointer listener, so it agrees with the tooltip about
+             which point is active and needs no hit-testing of its own. */
+          onHover: function(evt, els, chart) {
+            if (!els || !els.length) return;
+            var i = els[0].index;
+            if (i == null || i === evScrubIndex) return;
+            evScrubIndex = i;
+            scrubTo(i);
+          },
           plugins: { legend: { display: false }, tooltip: { displayColors: false } },
           scales: {
             x: { display: false, grid: { display: false } },
