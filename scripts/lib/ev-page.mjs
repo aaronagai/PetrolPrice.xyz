@@ -428,6 +428,8 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
 <link rel="stylesheet" href="/assets/shared.min.css?v=272" />
 <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
 <link rel="stylesheet" href="/assets/app.min.css?v=src-1" />
+<script type="module" src="/assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>
+<script type="module" src="/assets/app-market-detail.mjs?v=md-1"></script>
 <style>${PAGE_CSS}</style>
 </head>`;
 }
@@ -1306,8 +1308,9 @@ function nearSection() {
  * source card. Pin is omitted (no electricity pin list); share stays. My Car /
  * bulk diesel / forecast are fuel-only and are not invented here.
  *
- * The shell is static; `indexScript` fills title, price, delta, chart and
- * source from the per-row payload when a table row is tapped.
+ * The shell is static; `indexScript` supplies `{ title, subtitle, series,
+ * unit, currency }` to `assets/app-market-detail.mjs` (same chart/hover/
+ * NumberFlow petrol uses) and fills the source card itself.
  */
 function marketDetailSheet() {
   return `<div class="app-home-detail-sheet app-home-bottom-sheet" id="ev-market-detail" hidden aria-hidden="true">
@@ -2036,158 +2039,38 @@ function indexScript(usdRates, detailRows) {
     /* Near You is geo-picked and stays put — class tabs only filter the main table. */
   });
 
-  /* Detail card: same shell as the fuel market sheet. Fill title / price / delta /
-     chart / source from EV_DETAIL when a row is tapped. */
-  var evDetailChart = null;
-  var evDetailRange = '1m';
+  /* Detail card: petrol's shared pull-up (assets/app-market-detail.mjs).
+     This page only supplies { title, subtitle, series, currency }. */
   var evDetailActiveId = null;
-  var evChartJsPromise = null;
-
-  /* #rrggbb + alpha → rgba(). The fuel chart's withAlpha does the same job. */
-  function withAlphaHex(hex, a) {
-    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
-    if (!m) return hex;
-    var n = parseInt(m[1], 16);
-    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
-  }
-
-  /* Scrub state for the detail chart: which point the finger is on, and the two
-     closures that move the header there and back. Reassigned per chart build
-     because they close over that window's points. */
-  var evScrubIndex = null;
-  var evScrubPointerActive = false;
-  var scrubTo = function(){};
-  var scrubEnd = function(){};
+  var evDetailCard = null;
   var evDetailBound = false;
   var evDetailHistoryDepth = 0;
   var evDetailClosingFromPopstate = false;
   var evDetailFromNear = false;
-  var evChartResizeT = 0;
 
-  function loadChartJs() {
-    if (typeof window.Chart !== 'undefined') return Promise.resolve(window.Chart);
-    if (evChartJsPromise) return evChartJsPromise;
-    evChartJsPromise = new Promise(function(resolve, reject) {
-      var s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
-      s.onload = function(){ resolve(window.Chart); };
-      s.onerror = function(){ reject(new Error('chart.js')); };
-      document.head.appendChild(s);
+  function evDetailApi() {
+    if (window.PpxMarketDetail) return Promise.resolve(window.PpxMarketDetail);
+    return import('/assets/app-market-detail.mjs').then(function(m) {
+      window.PpxMarketDetail = m.default || m;
+      return window.PpxMarketDetail;
     });
-    return evChartJsPromise;
+  }
+
+  function evCardCtl() {
+    if (evDetailCard) return Promise.resolve(evDetailCard);
+    return evDetailApi().then(function(api) {
+      var sheet = document.getElementById('ev-market-detail');
+      evDetailCard = api.mountMarketDetail(sheet);
+      return evDetailCard;
+    });
   }
 
   function destroyEvChart() {
-    if (evDetailChart) {
-      try { evDetailChart.destroy(); } catch (_) {}
-      evDetailChart = null;
-    }
+    if (evDetailCard && evDetailCard.close) evDetailCard.close();
   }
 
-  function rangeLookbackDays(range) {
-    if (range === '1w') return 7;
-    if (range === '1m') return 30;
-    if (range === '1y') return 365;
-    if (range === '5y') return 1825;
-    return 30;
-  }
-
-  function slicePoints(points, range) {
-    if (!points || !points.length) return [];
-    var days = rangeLookbackDays(range);
-    var last = points[points.length - 1];
-    var endMs = Date.parse(last.date);
-    if (!isFinite(endMs)) return points.slice();
-    var cut = endMs - days * 86400000;
-    return points.filter(function(p) {
-      var t = Date.parse(p.date);
-      return isFinite(t) && t >= cut;
-    });
-  }
-
-  function visibleRanges(points) {
-    var all = ['1w', '1m', '1y', '5y'];
-    var out = [];
-    for (var i = 0; i < all.length; i++) {
-      if (slicePoints(points, all[i]).length >= 2) out.push(all[i]);
-    }
-    /* Sparse series (semi-annual tariffs): if no short window has 2 points,
-       show the full series under the longest tab that still fits. */
-    if (!out.length && points && points.length >= 2) {
-      if (points.length >= 2) out.push('5y');
-    }
-    return out;
-  }
-
-  function syncRangeTabs(points) {
-    var wrap = document.getElementById('ev-detail-chart-tabs');
-    if (!wrap) return;
-    var vis = visibleRanges(points);
-    if (vis.length && vis.indexOf(evDetailRange) === -1) evDetailRange = vis[0];
-    var tabs = wrap.querySelectorAll('.app-home-detail-chart-tab');
-    for (var i = 0; i < tabs.length; i++) {
-      var r = tabs[i].getAttribute('data-range');
-      var on = vis.indexOf(r) !== -1;
-      tabs[i].hidden = !on;
-      var active = r === evDetailRange;
-      tabs[i].classList.toggle('is-active', active);
-      tabs[i].setAttribute('aria-selected', active ? 'true' : 'false');
-    }
-    var pill = wrap.querySelector('.app-home-detail-chart-tabs-pill');
-    var activeBtn = wrap.querySelector('.app-home-detail-chart-tab[aria-selected="true"]');
-    if (pill && activeBtn && activeBtn.offsetWidth) {
-      var instant = !pill.dataset.ppxPlaced;
-      if (instant) pill.style.transition = 'none';
-      pill.style.width = activeBtn.offsetWidth + 'px';
-      pill.style.height = activeBtn.offsetHeight + 'px';
-      pill.style.top = activeBtn.offsetTop + 'px';
-      pill.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
-      if (instant) {
-        void pill.offsetWidth;
-        pill.style.transition = '';
-      }
-      pill.dataset.ppxPlaced = '1';
-    } else if (pill) {
-      delete pill.dataset.ppxPlaced;
-    }
-  }
-
-  function formatDelta(pct, ccy, fx, absLocal) {
-    if (pct == null || !isFinite(pct) || Math.abs(pct) < 0.0001) {
-      return { text: '—', dir: 'flat' };
-    }
-    var up = pct > 0;
-    var dir = up ? 'up' : 'down';
-    var pctStr = Math.abs(pct).toFixed(2);
-    var absBit = '';
-    if (absLocal != null && isFinite(absLocal) && Math.abs(absLocal) > 0) {
-      absBit = displayOf(Math.abs(absLocal), ccy, fx) + ' ';
-    }
-    return {
-      text: (up ? '↑' : '↓') + ' ' + absBit + '(' + (up ? '+' : '-') + pctStr + '%)',
-      dir: dir,
-    };
-  }
-
-  function windowDeltaSpec(points, range, ccy, fx) {
-    var sliced = slicePoints(points, range);
-    if (sliced.length < 2) sliced = points && points.length >= 2 ? points : [];
-    var first = null, last = null;
-    for (var i = 0; i < sliced.length; i++) {
-      var v = sliced[i] && sliced[i].value;
-      if (v == null || !isFinite(v)) continue;
-      if (first === null) first = v;
-      last = v;
-    }
-    if (first == null || last == null || !first) return formatDelta(null);
-    return formatDelta(((last - first) / first) * 100, ccy, fx, last - first);
-  }
-
-  function paintEvDelta(el, delta) {
-    if (!el) return;
-    el.classList.toggle('is-up', delta.dir === 'up');
-    el.classList.toggle('is-down', delta.dir === 'down');
-    el.textContent = delta.text || '—';
+  function resizeOpenDetailChart() {
+    if (evDetailCard && evDetailCard.resize) evDetailCard.resize();
   }
 
   function paintEvSource(d) {
@@ -2240,264 +2123,38 @@ function indexScript(usdRates, detailRows) {
     el.textContent = bits.length ? bits.join(' · ') : '—';
   }
 
-  function setXFollow(xPx, text) {
-    var el = document.getElementById('ev-detail-chart-xfollow');
-    if (!el) return;
-    if (!text) {
-      el.textContent = '';
-      el.classList.remove('is-on');
-      return;
-    }
-    el.textContent = String(text);
-    el.classList.add('is-on');
-    var chart = evDetailChart;
-    var area = chart && chart.chartArea;
-    if (!area) return;
-    var x = Number(xPx);
-    if (!isFinite(x)) return;
-    var xc = Math.max(area.left + 10, Math.min(area.right - 10, x));
-    el.style.left = xc + 'px';
-    el.style.transform = 'translateX(-50%)';
-  }
-
-  var evCrosshairPlugin = {
-    id: 'evDetailCrosshair',
-    afterDraw: function(chart) {
-      if (evScrubIndex == null || !chart) return;
-      var meta = chart.getDatasetMeta(0);
-      var pt = meta && meta.data && meta.data[evScrubIndex];
-      if (!pt || !isFinite(pt.x)) return;
-      var area = chart.chartArea;
-      if (!area) return;
-      var c = chart.ctx;
-      c.save();
-      c.beginPath();
-      c.moveTo(pt.x, area.top);
-      c.lineTo(pt.x, area.bottom);
-      c.lineWidth = 1;
-      c.strokeStyle = 'rgba(128,128,128,0.45)';
-      c.stroke();
-      c.restore();
-    }
-  };
-
-  function scheduleEvChartResize() {
-    if (evChartResizeT) window.clearTimeout(evChartResizeT);
-    evChartResizeT = window.setTimeout(function() {
-      evChartResizeT = 0;
-      try { if (evDetailChart) evDetailChart.resize(); } catch (_) {}
-    }, 72);
-  }
-
-  function drawEvChart(points, ccy, fx) {
-    destroyEvChart();
-    setXFollow(0, '');
-    var cv = document.getElementById('ev-detail-chart');
-    if (!cv) return Promise.resolve();
-    var sliced = slicePoints(points, evDetailRange);
-    if (sliced.length < 2) sliced = points && points.length >= 2 ? points : [];
-    return loadChartJs().then(function(Chart) {
-      var ctx = cv.getContext('2d');
-      if (!ctx) return;
-      if (sliced.length < 2) {
-        evDetailChart = new Chart(ctx, {
-          type: 'line',
-          data: { labels: ['—'], datasets: [{ data: [null], showLine: false }] },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false }, tooltip: { enabled: false } },
-            scales: { x: { display: false }, y: { display: false } },
-          },
-        });
-        return;
-      }
-      var labels = sliced.map(function(p) {
-        try {
-          return new Date(p.date + 'T00:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-        } catch (_) { return p.date; }
-      });
-      var data = sliced.map(function(p) {
-        var disp = displayAmount(p.value, ccy, fx);
-        return disp ? disp.amount : p.value;
-      });
-      /* Stroke follows the trend of the window, the same reading as every other
-         delta on the site: a price that ROSE is bad news for the buyer (red),
-         one that FELL is good (green). Flat is grey. The fuel detail chart uses
-         these exact three values — see HOME_DETAIL_DELTA_*_COLOR in
-         app-home-core.js — so the two charts cannot disagree about what a colour
-         means, which matters more than sharing the code. */
-      var first = null, last = null;
-      for (var di = 0; di < data.length; di++) {
-        var dv = data[di];
-        if (dv == null || !isFinite(dv)) continue;
-        if (first === null) first = dv;
-        last = dv;
-      }
-      var dir = (first === null || last === null || Math.abs(last - first) < 1e-12)
-        ? 'flat'
-        : (last > first ? 'up' : 'down');
-      var stroke = dir === 'up' ? '#dc2626' : dir === 'down' ? '#16a34a' : '#9ca3af';
-
-      /* The header as it reads with no finger on the chart: the latest value and
-         the window's own change. Captured before any scrub so leaving the chart
-         restores exactly what was there, rather than a recomputation that might
-         round differently. */
-      var priceEl = document.getElementById('ev-detail-chart-price');
-      var subEl = document.getElementById('ev-detail-chart-sub');
-      var idlePrice = priceEl ? priceEl.textContent : '';
-      var idleSub = subEl ? subEl.textContent : '';
-      var idleDeltaHtml = (function(){
-        var d = document.getElementById('ev-detail-chart-delta');
-        return d ? d.innerHTML : '';
-      })();
-      var base = null;
-      var baseLocal = null;
-      for (var bi = 0; bi < sliced.length; bi++) {
-        var bv = sliced[bi] && sliced[bi].value;
-        if (bv != null && isFinite(bv)) { base = data[bi]; baseLocal = bv; break; }
-      }
-
-      function dateLabel(iso) {
-        try {
-          return new Date(iso + 'T00:00:00Z').toLocaleDateString(undefined, {
-            day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
-          });
-        } catch (_) { return iso; }
-      }
-
-      scrubTo = function(i) {
-        var pt = sliced[i];
-        var v = data[i];
-        if (!pt || v == null || !isFinite(v)) return;
-        if (priceEl) priceEl.textContent = displayOf(pt.value, ccy, fx);
-        var d = document.getElementById('ev-detail-chart-delta');
-        if (d && base != null && base !== 0) {
-          paintEvDelta(d, formatDelta(((v - base) / base) * 100, ccy, fx, pt.value - baseLocal));
-        }
-        var chart = evDetailChart;
-        var meta = chart && chart.getDatasetMeta && chart.getDatasetMeta(0);
-        var elPt = meta && meta.data && meta.data[i];
-        setXFollow(elPt ? elPt.x : 0, dateLabel(pt.date));
-      };
-
-      scrubEnd = function() {
-        evScrubIndex = null;
-        evScrubPointerActive = false;
-        if (priceEl) priceEl.textContent = idlePrice;
-        if (subEl) subEl.textContent = idleSub;
-        var d = document.getElementById('ev-detail-chart-delta');
-        if (d) d.innerHTML = idleDeltaHtml;
-        setXFollow(0, '');
-        var wrap = cv.closest && cv.closest('.chart-wrap');
-        if (wrap) wrap.classList.remove('is-chart-scrubbing');
-        try { if (evDetailChart) evDetailChart.update('none'); } catch (_) {}
-      };
-
-      /* Fill under the line, rebuilt against the plot area rather than the
-         canvas: a gradient anchored to the canvas drifts as the sheet resizes. */
-      var fill = (function(){
-        try {
-          return {
-            gradient: function(chart){
-              var area = chart && chart.chartArea;
-              if (!area) return 'transparent';
-              var g = ctx.createLinearGradient(0, area.top, 0, area.bottom);
-              g.addColorStop(0, withAlphaHex(stroke, 0.35));
-              g.addColorStop(1, withAlphaHex(stroke, 0));
-              return g;
-            }
-          };
-        } catch (_) { return null; }
-      })();
-      evDetailChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: labels,
-          datasets: [{
-            data: data,
-            borderColor: stroke,
-            backgroundColor: function(c){
-              return fill && c && c.chart ? fill.gradient(c.chart) : 'transparent';
-            },
-            fill: true,
-            borderWidth: 2,
-            pointRadius: 0,
-            pointHoverRadius: 4,
-            pointBackgroundColor: stroke,
-            pointBorderColor: stroke,
-            borderCapStyle: 'round',
-            borderJoinStyle: 'round',
-            tension: 0.4,
-            cubicInterpolationMode: 'monotone',
-            spanGaps: true,
-          }],
-        },
-        plugins: [evCrosshairPlugin],
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: false,
-          /* Same insets the fuel chart uses, so the line does not touch the
-             card edge and the top tick has room. */
-          layout: { padding: { top: 14, bottom: 6, left: 0, right: 0 } },
-          interaction: { mode: 'index', intersect: false, axis: 'x' },
-          /* Axes stay off — petrol's chart is the line plus the header, not a
-             labelled plot. Hover/drag rewrites the big figure instead. */
-          onHover: function(evt, els) {
-            if (evScrubPointerActive) return;
-            if (!evt || evt.type === 'mouseout') return;
-            if (!els || !els.length) return;
-            var i = els[0].index;
-            if (i == null || i === evScrubIndex) return;
-            evScrubIndex = i;
-            scrubTo(i);
-            try { if (evDetailChart) evDetailChart.update('none'); } catch (_) {}
-          },
-          plugins: { legend: { display: false }, tooltip: { enabled: false } },
-          scales: {
-            x: { display: false, border: { display: false }, grid: { display: false } },
-            y: { display: false, border: { display: false }, grid: { display: false } },
-          },
-        },
-      });
-      scheduleEvChartResize();
-    }).catch(function(){ /* chart optional */ });
+  function evDetailPayload(d) {
+    var pref = currencyPref();
+    var ccyLabel = pref === 'local' ? (d.currency || '') : (pref === 'USD' ? 'USD' : pref);
+    var series = (d.points || []).map(function(pt) {
+      var disp = displayAmount(pt.value, d.currency, d.fx);
+      return { date: pt.date, value: disp ? disp.amount : pt.value };
+    });
+    var latest = displayAmount(d.perKwh, d.currency, d.fx);
+    var subParts = [d.place || d.name, d.clsLabel, ccyLabel];
+    var subtitle = (window.PpxMarketDetail && typeof window.PpxMarketDetail.chartHeaderSubtitle === 'function')
+      ? window.PpxMarketDetail.chartHeaderSubtitle(subParts)
+      : subParts.filter(Boolean).join(' · ');
+    return {
+      title: d.brand || '—',
+      subtitle: subtitle,
+      iso2: d.iso2 || '',
+      series: series,
+      currency: (latest && latest.ccy) || ccyLabel || d.currency || '',
+      unit: '/kWh',
+      value: latest ? latest.amount : d.perKwh
+    };
   }
 
   function fillMarketDetail(id) {
     var d = EV_DETAIL[id];
     if (!d) return false;
     evDetailActiveId = id;
-    evDetailRange = '1m';
-    var title = document.getElementById('ev-detail-chart-title');
-    var sub = document.getElementById('ev-detail-chart-sub');
-    var price = document.getElementById('ev-detail-chart-price');
-    var delta = document.getElementById('ev-detail-chart-delta');
-    var flag = document.getElementById('ev-detail-chart-flag');
     var scroll = document.getElementById('ev-detail-scroll');
     if (scroll) {
       scroll.scrollTop = 0;
       scroll.style.setProperty('--sheet-top-fade', '0px');
     }
-    if (title) title.textContent = d.brand || '—';
-    var pref = currencyPref();
-    var ccyLabel = pref === 'local' ? (d.currency || '') : (pref === 'USD' ? 'USD' : pref);
-    if (sub) {
-      sub.textContent = [d.place || d.name, d.clsLabel, ccyLabel].filter(Boolean).join(' · ');
-    }
-    if (flag) {
-      if (d.iso2) flag.className = 'app-home-flag fi fi-' + d.iso2;
-      else flag.className = 'app-home-flag app-home-flag--placeholder';
-    }
-    if (price) {
-      price.setAttribute('data-local', d.perKwh == null ? '' : String(d.perKwh));
-      price.setAttribute('data-ccy', d.currency || '');
-      price.setAttribute('data-fx', d.fx == null ? '' : String(d.fx));
-      price.textContent = displayOf(d.perKwh, d.currency, d.fx);
-    }
-    syncRangeTabs(d.points || []);
-    paintEvDelta(delta, windowDeltaSpec(d.points || [], evDetailRange, d.currency, d.fx));
     paintEvHiSub(d);
     paintEvSource(d);
     var sr = document.getElementById('ev-detail-sheet-title');
@@ -2508,24 +2165,14 @@ function indexScript(usdRates, detailRows) {
   function paintOpenDetailChart() {
     if (!evDetailActiveId || !EV_DETAIL[evDetailActiveId]) return;
     var d = EV_DETAIL[evDetailActiveId];
-    var pill = document.querySelector('#ev-detail-chart-tabs .app-home-detail-chart-tabs-pill');
-    if (pill) delete pill.dataset.ppxPlaced;
-    syncRangeTabs(d.points || []);
-    drawEvChart(d.points || [], d.currency, d.fx);
+    evCardCtl().then(function(ctl) {
+      ctl.open(evDetailPayload(d));
+    }).catch(function(){});
   }
 
   function refreshOpenDetailCurrency() {
     var sheet = document.getElementById('ev-market-detail');
     if (!sheet || sheet.hidden || !evDetailActiveId || !EV_DETAIL[evDetailActiveId]) return;
-    var d = EV_DETAIL[evDetailActiveId];
-    var sub = document.getElementById('ev-detail-chart-sub');
-    var pref = currencyPref();
-    var ccyLabel = pref === 'local' ? (d.currency || '') : (pref === 'USD' ? 'USD' : pref);
-    if (sub && !evScrubPointerActive) {
-      sub.textContent = [d.place || d.name, d.clsLabel, ccyLabel].filter(Boolean).join(' · ');
-    }
-    var delta = document.getElementById('ev-detail-chart-delta');
-    paintEvDelta(delta, windowDeltaSpec(d.points || [], evDetailRange, d.currency, d.fx));
     paintOpenDetailChart();
   }
 
@@ -2616,7 +2263,6 @@ function indexScript(usdRates, detailRows) {
     detailSyncUrl(slug, { push: !(opts && opts.fromHistory) && !already });
     requestAnimationFrame(function() {
       paintOpenDetailChart();
-      scheduleEvChartResize();
     });
   }
 
@@ -2627,23 +2273,6 @@ function indexScript(usdRates, detailRows) {
     evDetailFromNear = !!(btn.closest && btn.closest('#ev-near-body'));
     openMarketDetail(btn.getAttribute('data-ev-open'));
   });
-
-  var tabsRoot = document.getElementById('ev-detail-chart-tabs');
-  if (tabsRoot) {
-    tabsRoot.addEventListener('click', function(ev) {
-      var tab = ev.target && ev.target.closest && ev.target.closest('.app-home-detail-chart-tab');
-      if (!tab || tab.hidden) return;
-      var r = tab.getAttribute('data-range');
-      if (!r || r === evDetailRange) return;
-      evDetailRange = r;
-      if (!evDetailActiveId || !EV_DETAIL[evDetailActiveId]) return;
-      var d = EV_DETAIL[evDetailActiveId];
-      var delta = document.getElementById('ev-detail-chart-delta');
-      paintEvDelta(delta, windowDeltaSpec(d.points || [], evDetailRange, d.currency, d.fx));
-      syncRangeTabs(d.points || []);
-      drawEvChart(d.points || [], d.currency, d.fx);
-    });
-  }
 
   var shareBtn = document.getElementById('ev-detail-share');
   if (shareBtn) {
@@ -2866,7 +2495,7 @@ function indexScript(usdRates, detailRows) {
       }
     };
     var onPointerMove = function(ev) {
-      if (evScrubPointerActive) {
+      if (evDetailCard && evDetailCard.isScrubbing && evDetailCard.isScrubbing()) {
         if (pendingScroll) pendingScroll = null;
         if (dragging) {
           dragging = false;
@@ -2948,7 +2577,6 @@ function indexScript(usdRates, detailRows) {
     evDetailBound = true;
     var panel = sheet.querySelector('.app-home-detail-sheet-panel');
     var scrollEl = document.getElementById('ev-detail-scroll');
-    var chartCanvas = document.getElementById('ev-detail-chart');
     if (scrollEl) {
       var lastFade = -1;
       scrollEl.addEventListener('scroll', function() {
@@ -2978,61 +2606,18 @@ function indexScript(usdRates, detailRows) {
       }, { passive: true });
       panel.addEventListener('pointercancel', function() { swipeTracking = false; }, { passive: true });
     }
-    if (chartCanvas && chartCanvas.dataset.ppxScrubWired !== '1') {
-      chartCanvas.dataset.ppxScrubWired = '1';
-      chartCanvas.addEventListener('pointerdown', function(ev) {
-        if (!ev || (ev.button != null && ev.button !== 0)) return;
-        if (!evDetailChart) return;
-        ev.stopPropagation();
-        if (ev.cancelable) ev.preventDefault();
-        evScrubPointerActive = true;
-        var wrap = chartCanvas.closest('.chart-wrap');
-        if (wrap) wrap.classList.add('is-chart-scrubbing');
-        try { chartCanvas.setPointerCapture(ev.pointerId); } catch (_) {}
-        try {
-          var els = evDetailChart.getElementsAtEventForMode(ev, 'index', { intersect: false }, false);
-          if (els && els.length && els[0] && isFinite(els[0].index)) {
-            evScrubIndex = els[0].index;
-            scrubTo(evScrubIndex);
-            evDetailChart.update('none');
-          }
-        } catch (_) {}
-      });
-      chartCanvas.addEventListener('pointermove', function(ev) {
-        if (!evScrubPointerActive || !evDetailChart) return;
-        try {
-          var els = evDetailChart.getElementsAtEventForMode(ev, 'index', { intersect: false }, false);
-          if (els && els.length && els[0] && isFinite(els[0].index) && els[0].index !== evScrubIndex) {
-            evScrubIndex = els[0].index;
-            scrubTo(evScrubIndex);
-            evDetailChart.update('none');
-          }
-        } catch (_) {}
-      });
-      var endScrub = function(ev) {
-        if (!evScrubPointerActive) {
-          if (ev && ev.pointerType === 'mouse') scrubEnd();
-          return;
-        }
-        try { if (ev) chartCanvas.releasePointerCapture(ev.pointerId); } catch (_) {}
-        scrubEnd();
-      };
-      chartCanvas.addEventListener('pointerup', endScrub);
-      chartCanvas.addEventListener('pointercancel', endScrub);
-      chartCanvas.addEventListener('pointerleave', endScrub);
-    }
     window.addEventListener('resize', function() {
       var sheetNow = document.getElementById('ev-market-detail');
       if (!sheetNow || sheetNow.hidden) return;
       applyDetailSheetHeight();
-      scheduleEvChartResize();
+      resizeOpenDetailChart();
     });
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', function() {
         var sheetNow = document.getElementById('ev-market-detail');
         if (!sheetNow || sheetNow.hidden) return;
         applyDetailSheetHeight();
-        scheduleEvChartResize();
+        resizeOpenDetailChart();
       });
     }
     window.addEventListener('popstate', function() {

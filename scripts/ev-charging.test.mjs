@@ -57,10 +57,36 @@ import {
   pct1mFromPoints,
   freshnessDays,
 } from './lib/ev-page.mjs';
+import {
+  chartHeaderSubtitle,
+  detailChartScaleOptions,
+} from '../assets/app-market-detail.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 const TODAY = '2026-07-29';
+
+/* Shared pull-up: subtitle never takes a hovered date; chart has no Y-axis. */
+{
+  assert.equal(
+    chartHeaderSubtitle(['Peninsular', 'Household', 'MYR']),
+    'Peninsular · Household · MYR',
+  );
+  assert.equal(
+    chartHeaderSubtitle(['Peninsular', 'Household', 'MYR'], {
+      includeDate: true,
+      dateLabel: '1 JUL 2022',
+    }),
+    'Peninsular · Household · MYR',
+    'hovered dates stay on the x-follow label, never the subtitle',
+  );
+  const scales = detailChartScaleOptions();
+  assert.equal(scales.x.grid.display, false);
+  assert.equal(scales.x.ticks.display, false);
+  assert.equal(scales.y.display, false);
+  assert.equal(scales.y.grid.display, false);
+  assert.equal(scales.y.ticks.display, false);
+}
 
 /* ---------- arithmetic ---------- */
 
@@ -1432,6 +1458,16 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
   assert.match(html, /Drag down to close/);
   assert.match(html, /params\.set\('market'/);
   assert.match(html, /ev-detail-chart-xfollow/);
+  /* Shared petrol pull-up: electricity only supplies data. */
+  assert.match(html, /assets\/app-market-detail\.mjs/);
+  assert.match(html, /vendor\/number-flow/);
+  assert.match(html, /mountMarketDetail/);
+  assert.match(html, /PpxMarketDetail/);
+  assert.match(html, /chartHeaderSubtitle/);
+  assert.doesNotMatch(html, /function drawEvChart/);
+  assert.doesNotMatch(html, /var evDetailChart/);
+  assert.doesNotMatch(html, /evScrubPointerActive/);
+  assert.doesNotMatch(html, /includeDate/);
 }
 
 /* ==========================================================================

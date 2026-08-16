@@ -4271,6 +4271,39 @@ function homeDetailScheduleChartResize() {
   }, 72);
 }
 
+/** Shared with electricity / later energy pages (`assets/app-market-detail.mjs`). */
+function homeDetailSharedScaleOptions(opts) {
+  const api = typeof window !== 'undefined' ? window.PpxMarketDetail : null;
+  if (api && typeof api.detailChartScaleOptions === 'function') {
+    return api.detailChartScaleOptions(opts);
+  }
+  /* Module not loaded yet — still never show a Y-axis or horizontal grid. */
+  const o = opts || {};
+  return {
+    x: {
+      border: { display: false },
+      grid: { display: false },
+      ticks: { display: false },
+    },
+    y: {
+      display: false,
+      border: { display: false },
+      suggestedMin: o.suggestedMin,
+      suggestedMax: o.suggestedMax,
+      grid: { display: false },
+      ticks: { display: false },
+    },
+  };
+}
+
+function homeDetailSharedSubtitle(parts) {
+  const api = typeof window !== 'undefined' ? window.PpxMarketDetail : null;
+  if (api && typeof api.chartHeaderSubtitle === 'function') {
+    return api.chartHeaderSubtitle(parts);
+  }
+  return (Array.isArray(parts) ? parts.filter(Boolean) : []).join(' · ');
+}
+
 /** @deprecated Prefer homeCurrencyForCountryId — kept for chart paths loaded before config map. */
 const HOME_DETAIL_CHART_CCY = {
   458: 'MYR', 702: 'SGD', 96: 'BND', 360: 'IDR', 764: 'THB', 608: 'PHP', 116: 'KHR',
@@ -5233,11 +5266,7 @@ function homeDetailApplyChartHeaderFromRow(pointRow, opts) {
   var fuelLabel = ctx.fuelLabel;
   var ccyLabel = ctx.ccyLabel;
   if (chartSubEl) {
-    var d = typeof fmtDateFromRow === 'function' ? fmtDateFromRow(pointRow) : String(pointRow.date || '');
-    var chunks = (opts && opts.includeDate)
-      ? [d, regionLabel, fuelLabel, ccyLabel].filter(Boolean)
-      : [regionLabel, fuelLabel, ccyLabel].filter(Boolean);
-    homeSwapTextEl(chartSubEl, chunks.join(' · '));
+    homeSwapTextEl(chartSubEl, homeDetailSharedSubtitle([regionLabel, fuelLabel, ccyLabel]));
   }
   if (chartPriceEl) {
     var dur = _homeDetailScrubActive ? 150 : 340;
@@ -5509,7 +5538,8 @@ function homeDetailEmptyChart(message) {
       responsive: true,
       maintainAspectRatio: false,
       layout: { padding: { top: 14, bottom: 6, left: 0, right: 0 } },
-      plugins: { legend: { display: false } },
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: homeDetailSharedScaleOptions(),
     },
   });
   try {
@@ -5668,10 +5698,21 @@ function homeDetailUpdateChart(payload) {
     chart.$ppxForecastRevealProgress = 0;
     homeDetailSyncForecastToggleUi(chart);
   };
-  const tickColor = cssVar('--chart-tick', 'rgba(0,0,0,0.45)');
-  const gridColor = cssVar('--chart-grid', 'rgba(0,0,0,0.06)');
-  const yTickColor = cssVar('--chart-tick-muted', 'rgba(0,0,0,0.32)');
-  const yGridColor = cssVar('--chart-grid-muted', 'rgba(0,0,0,0.035)');
+  const scaleOptions = homeDetailSharedScaleOptions({
+    fmtShortDate: fmtShortDate,
+    suggestedMin: fcMin != null ? fcMin : undefined,
+    suggestedMax: fcMax != null ? fcMax : undefined,
+    yTickCallback: function (v) {
+      if (typeof formatPriceChartYTick === 'function') {
+        return formatPriceChartYTick(v, {
+          usdMode: !!usdInfo.usdMode,
+          countryId: countryId != null ? +countryId : null,
+          isoCurrency: usdInfo && usdInfo.ccy ? usdInfo.ccy : null,
+        });
+      }
+      return v;
+    },
+  });
   if (_homeDetailChart) {
     try {
       homeDetailResetCrosshairPluginState(_homeDetailChart);
@@ -5683,45 +5724,7 @@ function homeDetailUpdateChart(payload) {
       _homeDetailChart.options.interaction = { mode: 'index', intersect: false, axis: 'x' };
       _homeDetailChart.options.plugins = _homeDetailChart.options.plugins || {};
       _homeDetailChart.options.plugins.tooltip = { enabled: false };
-      _homeDetailChart.options.scales = _homeDetailChart.options.scales || {};
-      _homeDetailChart.options.scales.x = Object.assign({}, _homeDetailChart.options.scales.x, {
-        border: { display: false },
-        grid: { display: false },
-        ticks: {
-          display: false,
-          color: tickColor,
-          autoSkip: true,
-          maxTicksLimit: 7,
-          callback: function (value) {
-            const label = typeof this.getLabelForValue === 'function' ? this.getLabelForValue(value) : value;
-            return fmtShortDate(label);
-          },
-        },
-      });
-      _homeDetailChart.options.scales.y = Object.assign({}, _homeDetailChart.options.scales.y, {
-        display: false,
-        border: { display: false },
-        // Keep the predicted values inside the y-range so the gutter dots never clip.
-        suggestedMin: fcMin != null ? fcMin : undefined,
-        suggestedMax: fcMax != null ? fcMax : undefined,
-        grid: { display: false, color: yGridColor, lineWidth: 1 },
-        ticks: {
-          display: false,
-          color: yTickColor,
-          font: { size: 11 },
-          maxTicksLimit: 4,
-          callback: function (v) {
-            if (typeof formatPriceChartYTick === 'function') {
-              return formatPriceChartYTick(v, {
-                usdMode: !!usdInfo.usdMode,
-                countryId: countryId != null ? +countryId : null,
-                isoCurrency: usdInfo && usdInfo.ccy ? usdInfo.ccy : null,
-              });
-            }
-            return v;
-          },
-        },
-      });
+      _homeDetailChart.options.scales = scaleOptions;
       _homeDetailChart.data.labels = chartLabels;
       _homeDetailChart.data.datasets = nextDs;
       try {
@@ -5751,45 +5754,7 @@ function homeDetailUpdateChart(payload) {
         legend: { display: false },
         tooltip: { enabled: false },
       },
-      scales: {
-        x: {
-          border: { display: false },
-          grid: { display: false },
-          ticks: {
-            display: false,
-            color: tickColor,
-            autoSkip: true,
-            maxTicksLimit: 7,
-            callback: function (value) {
-              const label = typeof this.getLabelForValue === 'function' ? this.getLabelForValue(value) : value;
-              return fmtShortDate(label);
-            },
-          },
-        },
-        y: {
-          display: false,
-          border: { display: false },
-          suggestedMin: fcMin != null ? fcMin : undefined,
-          suggestedMax: fcMax != null ? fcMax : undefined,
-          grid: { display: false, color: yGridColor, lineWidth: 1 },
-          ticks: {
-            display: false,
-            color: yTickColor,
-            font: { size: 11 },
-            maxTicksLimit: 4,
-            callback: function (v) {
-              if (typeof formatPriceChartYTick === 'function') {
-                return formatPriceChartYTick(v, {
-                  usdMode: !!usdInfo.usdMode,
-                  countryId: countryId != null ? +countryId : null,
-                  isoCurrency: usdInfo && usdInfo.ccy ? usdInfo.ccy : null,
-                });
-              }
-              return v;
-            },
-          },
-        },
-      },
+      scales: scaleOptions,
     },
   });
   stashForecastRefs(_homeDetailChart);
