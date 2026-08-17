@@ -4,9 +4,10 @@
  * New energy pages pass `{ title, subtitle, series, unit, currency }` to
  * `mountMarketDetail(sheet).open(payload)` and get this card: the same Chart.js
  * scales petrol uses (no y-axis labels, no horizontal grid), NumberFlow on the
- * big price with the in-house digit-roll while the pointer is down, and a
- * subtitle that is never replaced with a hovered date. The date follows the
- * crosshair on the x-follow label only.
+ * settled big price, and the in-house digit-roll while the pointer inspects
+ * history (hover or pointer-down — not only on release). A subtitle that is
+ * never replaced with a hovered date. The date follows the crosshair on the
+ * x-follow label only.
  *
  * Petrol's dashboard still owns fuel-only extras (forecast, My Car, grade chips)
  * in `app-home-core.js`. Chart scale options live here so those extras cannot
@@ -279,8 +280,21 @@ export function applyBigPrice(el, raw, opts) {
   const roll = layers.roll;
 
   if (o.scrub) {
+    /* Keep NumberFlow's internal value on the hovered price so pointer-up
+       can NumberFlow-animate back to idle. Do that while the host is hidden —
+       NumberFlow's WAAPI path is what we are opting out of for the live scrub. */
     nf.hidden = true;
+    try {
+      nf.animated = false;
+      nf.update(x);
+    } catch (_) {}
+    const prevTextS = String(roll.dataset.ppxRollText || roll.textContent || '');
+    const wasHidden = !!roll.hidden;
+    if (wasHidden && prevTextS && !String(roll.textContent || '').trim()) {
+      roll.textContent = prevTextS;
+    }
     roll.hidden = false;
+    if (wasHidden) void roll.offsetWidth;
     const popDurS = Number.isFinite(o.durationMs)
       ? Math.max(120, Math.min(500, Math.floor(o.durationMs)))
       : 340;
@@ -288,9 +302,9 @@ export function applyBigPrice(el, raw, opts) {
       cancelDigitFinalize(roll);
       roll.className = 'app-home-bigprice-roll';
       roll.textContent = targetText;
+      try { roll.dataset.ppxRollText = targetText; } catch (_) {}
       return;
     }
-    const prevTextS = String(roll.dataset.ppxRollText || roll.textContent || '');
     roll.className = 'app-home-bigprice-roll t-digit-group is-animating';
     roll.style.setProperty('--digit-dur', popDurS + 'ms');
     const extraBlurS = Number.isFinite(o.extraBlurPx) ? o.extraBlurPx : 0;
@@ -929,12 +943,16 @@ export function mountMarketDetail(sheet) {
     if (!p || !pt || !Number.isFinite(pt.value)) return;
     const base = state.sliced[0];
     const baseVal = base && Number.isFinite(base.value) ? base.value : pt.value;
+    /* Always the in-house odometer while the pointer is inspecting history —
+       desktop hover included. `scrubActive` is only pointer-down (capture /
+       sheet-dismiss); gating the roll on it left hover on NumberFlow, which
+       does not keep up with pointermove and only visibly spun on pointerup. */
     applyBigPrice(els.price, pt.value, {
       currency: p.currency,
       decimals: p.decimals,
-      scrub: state.scrubActive,
-      extraBlurPx: state.scrubActive ? state.blurPx : 0,
-      durationMs: state.scrubActive ? 150 : 340,
+      scrub: true,
+      extraBlurPx: state.blurPx,
+      durationMs: 150,
     });
     paintDelta(els.delta, formatDelta(pt.value, baseVal, p.currency, p.decimals));
     /* Subtitle stays territory · class · currency. Date is x-follow only. */

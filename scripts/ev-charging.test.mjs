@@ -66,8 +66,23 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 const TODAY = '2026-07-29';
 
-/* Shared pull-up: subtitle never takes a hovered date; chart has no Y-axis. */
+/* Shared pull-up: subtitle never takes a hovered date; chart has no Y-axis.
+   Hover/scrub must digit-roll the big price on pointermove, not only pointerup. */
 {
+  const md = fs.readFileSync(path.join(ROOT, 'assets/app-market-detail.mjs'), 'utf8');
+  const applyPoint = md.match(/function applyPoint\([\s\S]*?\n  \}/);
+  assert.ok(applyPoint, 'applyPoint is in the shared market-detail module');
+  assert.match(
+    applyPoint[0],
+    /scrub:\s*true/,
+    'chart hover uses the in-house digit roll, same as a pointer-down scrub',
+  );
+  assert.doesNotMatch(
+    applyPoint[0],
+    /scrub:\s*state\.scrubActive/,
+    'gating the odometer on pointer-down skips live rolls while hovering',
+  );
+
   assert.equal(
     chartHeaderSubtitle(['Peninsular', 'Household', 'MYR']),
     'Peninsular · Household · MYR',
