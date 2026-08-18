@@ -204,13 +204,14 @@
     }
     .lt-h1 {
       margin: 0 auto;
-      max-width: 18ch;
-      font-size: clamp(2.15rem, 6.2vw, 4.35rem);
+      max-width: 14.5em;
+      font-size: clamp(1.85rem, 5.2vw, 3.4rem);
       font-weight: 700;
       letter-spacing: -0.045em;
-      line-height: 1.08;
+      line-height: 1.12;
       color: var(--lt-ink);
     }
+    .lt-hero-place { white-space: nowrap; }
     .lt-icon {
       display: inline-flex;
       align-items: center;
@@ -218,15 +219,24 @@
       width: 0.92em;
       height: 0.92em;
       border-radius: 50%;
-      vertical-align: -0.08em;
-      margin: 0 0.06em;
+      vertical-align: -0.12em;
+      margin: 0 0.08em;
     }
-    .lt-icon svg { width: 56%; height: 56%; display: block; }
-    .lt-icon--pump { background: var(--lt-orange); }
-    .lt-icon--globe { background: var(--lt-purple); }
+    .lt-icon--flag {
+      overflow: hidden;
+      background: #e8e8e8;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+    .lt-icon--flag .fi {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+    }
     .lt-lede {
       margin: 16px auto 0;
-      max-width: 42ch;
+      max-width: 46ch;
       font-size: clamp(16px, 1.6vw, 18px);
       line-height: 1.5;
       color: var(--lt-muted);
@@ -469,27 +479,17 @@
   <main>
     <section class="lt-wrap lt-hero">
       <h1 class="lt-h1">
-        Need a
-        <span class="lt-icon lt-icon--pump" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 21V8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v13" />
-            <path d="M3 21h14" />
-            <rect x="7" y="9" width="6" height="4" rx="0.5" />
-            <path d="M15 12h2.2a1.8 1.8 0 0 1 1.8 1.8V17a1.5 1.5 0 0 0 3 0V10l-2-3" />
-          </svg>
-        </span>
-        pump price?<br />
-        We’ll show you
-        <span class="lt-icon lt-icon--globe" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M3 12h18M12 3c2.5 3 3.8 6 3.8 9S14.5 18 12 21c-2.5-3-3.8-6-3.8-9S9.5 6 12 3z" />
-          </svg>
-        </span>
-        196 markets
+        What’s the average pump price
+        <span class="lt-hero-place">
+          <span class="lt-icon lt-icon--flag" id="lt-hero-flag" aria-hidden="true">
+            <span class="fi fi-my fis" id="lt-hero-flag-icon"></span>
+          </span>
+          ‘<span id="lt-hero-country">Malaysia</span>’?
+        </span><br />
+        We make energy markets easy.
       </h1>
       <p class="lt-lede">
-        Live petrol and diesel from official publishers, household electricity, and a JSON API. Compare any two markets in one view.
+        We made it easier than before to track, analyse and predict live energy markets, and we made it fun!
       </p>
       <div class="lt-hero-ctas">
         <a class="lt-btn lt-btn--fill lt-btn--lg" data-app-path="/" href="https://app.petrolprice.xyz/">Open dashboard</a>
@@ -616,6 +616,64 @@
           el.setAttribute('href', appBase + el.getAttribute('data-app-path'));
         });
       } catch (_) {}
+    })();
+
+    /* IP geo from /api/v1/geo (Vercel headers) — same as electricity Near You.
+       No navigator.geolocation prompt. HTML already reads Malaysia for no-JS. */
+    (function () {
+      var FALLBACK_ISO = 'MY';
+      var FALLBACK_NAME = 'Malaysia';
+      var SKIP = { XX: 1, T1: 1, A1: 1, A2: 1, ZZ: 1 };
+
+      function json(url) {
+        return fetch(url, { headers: { accept: 'application/json' } })
+          .then(function (r) { return r && r.ok ? r.json() : null; })
+          .catch(function () { return null; });
+      }
+
+      function flagIso(code) {
+        var iso = String(code || '').toUpperCase();
+        if (iso === 'UK') iso = 'GB';
+        if (!/^[A-Z]{2}$/.test(iso) || SKIP[iso]) return null;
+        return iso;
+      }
+
+      function nameFromIso(iso, countries) {
+        if (countries && countries.length) {
+          for (var i = 0; i < countries.length; i++) {
+            var row = countries[i];
+            if (row && String(row.country_code || '').toUpperCase() === iso) {
+              return row.country || null;
+            }
+          }
+        }
+        try {
+          var n = new Intl.DisplayNames(['en'], { type: 'region' }).of(iso);
+          if (n && n !== iso) return n;
+        } catch (_) {}
+        return null;
+      }
+
+      function apply(iso, name) {
+        var flagEl = document.getElementById('lt-hero-flag-icon');
+        var nameEl = document.getElementById('lt-hero-country');
+        if (!flagEl || !nameEl) return;
+        if (iso === FALLBACK_ISO && name === FALLBACK_NAME) return;
+        flagEl.className = 'fi fi-' + iso.toLowerCase() + ' fis';
+        nameEl.textContent = name;
+      }
+
+      Promise.all([json('/api/v1/geo'), json('/api/v1/countries')])
+        .then(function (res) {
+          var geo = res[0] || {};
+          var countries = (res[1] && res[1].data) || [];
+          var iso = flagIso(geo.country_code);
+          if (!iso) return;
+          var name = nameFromIso(iso, countries);
+          if (!name) return;
+          apply(iso, name);
+        })
+        .catch(function () {});
     })();
   </script>
 </body>
