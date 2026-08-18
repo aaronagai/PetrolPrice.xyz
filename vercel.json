@@ -290,6 +290,14 @@
       "destination": "/api.html"
     },
     {
+      "source": "/landingtest",
+      "destination": "/landingtest/index.html"
+    },
+    {
+      "source": "/landingtest/",
+      "destination": "/landingtest/index.html"
+    },
+    {
       "source": "/",
       "has": [
         {
@@ -362,7 +370,7 @@
       ]
     },
     {
-      "source": "/(api|compare)",
+      "source": "/(api|compare|landingtest)",
       "headers": [
         {
           "key": "Cache-Control",
