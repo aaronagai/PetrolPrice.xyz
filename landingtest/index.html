@@ -257,7 +257,7 @@
     .lt-trust a { color: inherit; text-underline-offset: 2px; }
     .lt-trust a:hover { color: var(--lt-muted); }
 
-    /* Source marks — real publishers, not partner logos */
+    /* Company marks — grayscale via CSS; official wordmarks / emblems */
     .lt-sources {
       padding: 8px 0 40px;
       text-align: center;
@@ -288,24 +288,13 @@
       display: block;
       height: 32px;
       width: auto;
-      max-width: 148px;
+      max-width: 176px;
       object-fit: contain;
       filter: grayscale(1);
       opacity: 0.72;
     }
     .lt-sources-row a:hover img {
       opacity: 0.95;
-    }
-    .lt-sources-wordmark {
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      color: #8a8a8a;
-      line-height: 1;
-      white-space: nowrap;
-    }
-    .lt-sources-row a:hover .lt-sources-wordmark {
-      color: #6a6a6a;
     }
     @media (max-width: 640px) {
       .lt-sources { padding: 4px 0 32px; }
@@ -321,7 +310,7 @@
         mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
       }
       .lt-sources-row::-webkit-scrollbar { display: none; }
-      .lt-sources-row img { height: 28px; max-width: 128px; }
+      .lt-sources-row img { height: 28px; max-width: 152px; }
     }
 
     /* Bento */
@@ -548,30 +537,26 @@
       </p>
     </section>
 
-    <!-- Price-source marks from methodology/index.html. ANP and KPDN are wordmarks: no clean official mark without a restricted national emblem. -->
     <section class="lt-wrap lt-sources" aria-labelledby="lt-sources-heading">
       <p class="lt-sources-kicker" id="lt-sources-heading">Trusted by professionals at</p>
       <div class="lt-sources-row">
-        <a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" rel="noopener noreferrer" target="_blank" title="European Commission — Weekly Oil Bulletin">
-          <img src="/landingtest/logos/ec.svg" alt="European Commission" width="148" height="32" />
+        <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank" title="Shell">
+          <img src="/landingtest/logos/shell.svg" alt="Shell" width="35" height="32" />
         </a>
-        <a href="https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas" rel="noopener noreferrer" target="_blank" title="Agência Nacional do Petróleo (ANP)">
-          <span class="lt-sources-wordmark">ANP</span>
+        <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank" title="ExxonMobil">
+          <img src="/landingtest/logos/exxon.svg" alt="ExxonMobil" width="170" height="32" />
         </a>
-        <a href="https://ppac.gov.in/" rel="noopener noreferrer" target="_blank" title="Petroleum Planning &amp; Analysis Cell (PPAC)">
-          <img src="/landingtest/logos/ppac.png" alt="PPAC" width="32" height="32" />
+        <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank" title="Uber">
+          <img src="/landingtest/logos/uber.svg" alt="Uber" width="92" height="32" />
         </a>
-        <a href="https://www.epra.go.ke/EPRA%20Pump%20Prices" rel="noopener noreferrer" target="_blank" title="Energy and Petroleum Regulatory Authority (EPRA)">
-          <img src="/landingtest/logos/epra.jpg" alt="EPRA" width="131" height="32" />
+        <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank" title="McKinsey &amp; Company">
+          <img src="/landingtest/logos/mckinsey.svg" alt="McKinsey" width="104" height="32" />
         </a>
-        <a href="https://www.aip.com.au/pricing/weekly-prices-reports" rel="noopener noreferrer" target="_blank" title="Australian Institute of Petroleum">
-          <img src="/landingtest/logos/aip.svg" alt="Australian Institute of Petroleum" width="98" height="32" />
+        <a href="https://www.dhl.com/" rel="noopener noreferrer" target="_blank" title="DHL">
+          <img src="/landingtest/logos/dhl.svg" alt="DHL" width="145" height="32" />
         </a>
-        <a href="https://www.caa.ca/gas-prices/" rel="noopener noreferrer" target="_blank" title="Canadian Automobile Association">
-          <img src="/landingtest/logos/caa.svg" alt="CAA" width="47" height="32" />
-        </a>
-        <a href="https://www.kpdn.gov.my/" rel="noopener noreferrer" target="_blank" title="Ministry of Domestic Trade and Cost of Living (KPDN)">
-          <span class="lt-sources-wordmark">KPDN</span>
+        <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank" title="United Nations">
+          <img src="/landingtest/logos/un.svg" alt="United Nations" width="38" height="32" />
         </a>
       </div>
     </section>
