@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
+  <title>Media Kit | PetrolPrice.xyz</title>
+  <meta name="description" content="Advertise on PetrolPrice.xyz — audience figures, ad formats, rates and brand assets for partners reaching drivers, fleets and fuel-price readers across 196 markets." />
+  <link rel="canonical" href="https://petrolprice.xyz/mediakit" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://petrolprice.xyz/mediakit" />
+  <meta property="og:title" content="Media Kit — PetrolPrice.xyz" />
+  <meta property="og:description" content="Audience figures, ad formats, rates and brand assets for partners reaching drivers, fleets and fuel-price readers across 196 markets." />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Media Kit — PetrolPrice.xyz" />
+  <meta name="twitter:description" content="Audience figures, ad formats, rates and brand assets for partners reaching drivers, fleets and fuel-price readers across 196 markets." />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
+  </noscript>
+  <link rel="stylesheet" href="../assets/shared.css?v=5" />
+  <link rel="stylesheet" href="../assets/careers.css?v=5" />
+  <link rel="stylesheet" href="../assets/mediakit.css?v=1" />
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/assets/posthog.min.js?v=2"></script>
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</head>
+<body>
+  <header>
+    <div class="logo-block">
+      <div class="logo-block-lockup-row">
+        <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
+          <img src="../assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <span>petrolprice.xyz</span>
+        </a>
+        <span class="header-context-sep" aria-hidden="true">|</span>
+        <span class="header-context-label" aria-current="page">Media Kit</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="mk-main">
+    <h1 class="mk-title">Media Kit</h1>
+    <p class="mk-lede">
+      Live petrol, diesel and electricity prices across 196 markets. If you sell to
+      drivers, fleets or the people who fuel them, this is who reads us.
+    </p>
+    <p class="mk-asof">
+      <span class="mk-asof-dot" aria-hidden="true"></span>
+      Figures for the 30 days to 18&nbsp;August&nbsp;2026
+    </p>
+
+    <!-- ── Audience ─────────────────────────────────────────── -->
+    <section class="mk-section" aria-labelledby="mk-audience">
+      <h2 class="mk-section-title" id="mk-audience">Audience</h2>
+      <div class="mk-stats">
+        <div class="mk-stat">
+          <div class="mk-stat-value">302</div>
+          <div class="mk-stat-label">Visitors</div>
+        </div>
+        <div class="mk-stat">
+          <div class="mk-stat-value">981</div>
+          <div class="mk-stat-label">Pageviews</div>
+        </div>
+        <div class="mk-stat">
+          <div class="mk-stat-value">468</div>
+          <div class="mk-stat-label">Sessions</div>
+        </div>
+        <div class="mk-stat">
+          <div class="mk-stat-value">2.09</div>
+          <div class="mk-stat-label">Pages per session</div>
+        </div>
+      </div>
+      <p class="mk-note">
+        We are early and these numbers are small — we would rather you saw the real
+        figure than a rounded-up one. What they do show is intent: at just over two
+        pages a session, people who arrive are looking something up, not bouncing off
+        a headline. Measured in PostHog, production traffic only, with our own staging
+        and development visits excluded.
+      </p>
+    </section>
+
+    <!-- ── Where they are / what they use ───────────────────── -->
+    <section class="mk-section" aria-labelledby="mk-profile">
+      <h2 class="mk-section-title" id="mk-profile">Geography &amp; devices</h2>
+      <div class="mk-cols">
+        <div>
+          <ul class="mk-bars">
+            <li class="mk-bar-row" data-lead>
+              <span class="mk-bar-name">Malaysia</span>
+              <span class="mk-bar-pct">68.3%</span>
+              <span class="mk-bar-track"><span class="mk-bar-fill" style="width:100%"></span></span>
+            </li>
+            <li class="mk-bar-row">
+              <span class="mk-bar-name">India</span>
+              <span class="mk-bar-pct">8.8%</span>
+              <span class="mk-bar-track"><span class="mk-bar-fill" style="width:12.9%"></span></span>
+            </li>
+            <li class="mk-bar-row">
+              <span class="mk-bar-name">United States</span>
+              <span class="mk-bar-pct">6.5%</span>
+              <span class="mk-bar-track"><span class="mk-bar-fill" style="width:9.6%"></span></span>
+            </li>
+            <li class="mk-bar-row">
+              <span class="mk-bar-name">Singapore</span>
+              <span class="mk-bar-pct">4.3%</span>
+              <span class="mk-bar-track"><span class="mk-bar-fill" style="width:6.3%"></span></span>
+            </li>
+            <li class="mk-bar-row">
+              <span class="mk-bar-name">Kenya</span>
+              <span class="mk-bar-pct">1.6%</span>
+              <span class="mk-bar-track"><span class="mk-bar-fill" style="width:2.4%"></span></span>
+            </li>
+            <li class="mk-bar-row">
+              <span class="mk-bar-name">United Kingdom</span>
+              <span class="mk-bar-pct">1.3%</span>
+              <span class="mk-bar-track"><span class="mk-bar-fill" style="width:1.9%"></span></span>
+            </li>
+          </ul>
+          <p class="mk-note">
+            Traffic reaches 30+ countries, but Malaysia dominates today. A campaign
+            aimed anywhere else should be planned around the absolute numbers above,
+            not the percentages.
+          </p>
+        </div>
+        <div>
+          <ul class="mk-bars">
+            <li class="mk-bar-row" data-lead>
+              <span class="mk-bar-name">Desktop</span>
+              <span class="mk-bar-pct">52.3%</span>
+              <span class="mk-bar-track"><span class="mk-bar-fill" style="width:100%"></span></span>
+            </li>
+            <li class="mk-bar-row">
+              <span class="mk-bar-name">Mobile</span>
+              <span class="mk-bar-pct">47.4%</span>
+              <span class="mk-bar-track"><span class="mk-bar-fill" style="width:90.6%"></span></span>
+            </li>
+            <li class="mk-bar-row">
+              <span class="mk-bar-name">Tablet</span>
+              <span class="mk-bar-pct">0.3%</span>
+              <span class="mk-bar-track"><span class="mk-bar-fill" style="width:0.6%"></span></span>
+            </li>
+          </ul>
+          <p class="mk-note">
+            A near-even desktop/mobile split. Creative needs to work at both ends —
+            we will not run a desktop-only banner.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Who they are ─────────────────────────────────────── -->
+    <section class="mk-section" aria-labelledby="mk-who">
+      <h2 class="mk-section-title" id="mk-who">Who reads us</h2>
+      <div class="careers-intro">
+        <p>
+          Drivers checking what a tank costs before they fill up. Fleet and logistics
+          people watching diesel across borders. Analysts, journalists and developers
+          who need the underlying numbers — some of whom buy our API.
+        </p>
+        <p>
+          Categories that fit naturally: fuel cards and fleet payment, telematics and
+          fleet management, EV charging networks, freight and logistics software, and
+          motor insurance.
+        </p>
+      </div>
+    </section>
+
+    <!-- ── Inventory ────────────────────────────────────────── -->
+    <section class="mk-section" aria-labelledby="mk-inventory">
+      <h2 class="mk-section-title" id="mk-inventory">What we can offer</h2>
+      <div class="mk-formats">
+        <div class="mk-format">
+          <div class="mk-format-name">Market page placement</div>
+          <div class="mk-format-price">$75 <span>/ month</span></div>
+          <p class="mk-format-desc">
+            One market's page — say <em>United Kingdom</em> or <em>Malaysia</em>. Geo-relevant
+            by construction: a UK fuel card reaches only UK readers.
+          </p>
+        </div>
+        <div class="mk-format">
+          <div class="mk-format-name">Region bundle</div>
+          <div class="mk-format-price">$200 <span>/ month</span></div>
+          <p class="mk-format-desc">
+            Every market page in one of our 11 regional hubs — Western Europe,
+            Southeast Asia, East Africa and so on.
+          </p>
+        </div>
+        <div class="mk-format">
+          <div class="mk-format-name">Site-wide banner</div>
+          <div class="mk-format-price">$300 <span>/ month</span></div>
+          <p class="mk-format-desc">
+            One placement across the landing page, all 207 market pages and the
+            dashboard. Single advertiser at a time — we do not stack banners.
+          </p>
+        </div>
+        <div class="mk-format">
+          <div class="mk-format-name">Data partnership</div>
+          <div class="mk-format-price">Let's talk</div>
+          <p class="mk-format-desc">
+            Co-branded tools, a sponsored fuel-cost calculator, or a licensed feed for
+            your own site. Usually a better fit than a banner.
+          </p>
+        </div>
+      </div>
+      <p class="mk-note">
+        Rates are founding-partner pricing and reflect the audience size above. They
+        buy an uncrowded page and a category to yourself, not scale — if you need
+        reach today, we are not yet your best spend, and we would rather say so.
+      </p>
+    </section>
+
+    <!-- ── Reach & specs ────────────────────────────────────── -->
+    <section class="mk-section" aria-labelledby="mk-specs">
+      <h2 class="mk-section-title" id="mk-specs">Reach &amp; specifications</h2>
+      <div class="mk-table-wrap">
+        <table class="mk-table">
+          <thead>
+            <tr><th scope="col">Item</th><th scope="col">Detail</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Markets covered</td><td>196</td></tr>
+            <tr><td>Market pages</td><td>207</td></tr>
+            <tr><td>Regional hubs</td><td>11</td></tr>
+            <tr><td>Price update cadence</td><td>Daily (06:00 UTC), intraday on traffic</td></tr>
+            <tr><td>Banner asset</td><td>PNG or SVG, 2× for retina, under 150&nbsp;KB</td></tr>
+            <tr><td>Banner sizes</td><td>970×90 desktop, 320×100 mobile</td></tr>
+            <tr><td>Minimum commitment</td><td>One month</td></tr>
+            <tr><td>Creative turnaround</td><td>Live within two business days</td></tr>
+            <tr><td>Reporting</td><td>Impressions and clicks, monthly</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mk-note">
+        No third-party ad networks, no tracking pixels, no retargeting. Placements are
+        served as static assets from our own domain, which is why they load fast and
+        survive ad blockers — and why we can promise readers, in our
+        <a href="../privacy/">privacy policy</a>, that we do not profile them.
+      </p>
+    </section>
+
+    <!-- ── Brand assets ─────────────────────────────────────── -->
+    <section class="mk-section" aria-labelledby="mk-brand">
+      <h2 class="mk-section-title" id="mk-brand">Brand assets</h2>
+      <ul class="mk-swatches">
+        <li class="mk-swatch">
+          <div class="mk-swatch-chip" style="background:#ff6a00"></div>
+          <div class="mk-swatch-meta">Accent<br /><span class="mk-swatch-hex">#ff6a00</span></div>
+        </li>
+        <li class="mk-swatch">
+          <div class="mk-swatch-chip" style="background:#17171a"></div>
+          <div class="mk-swatch-meta">Ink<br /><span class="mk-swatch-hex">#17171a</span></div>
+        </li>
+        <li class="mk-swatch">
+          <div class="mk-swatch-chip" style="background:#fafaf8"></div>
+          <div class="mk-swatch-meta">Canvas<br /><span class="mk-swatch-hex">#fafaf8</span></div>
+        </li>
+        <li class="mk-swatch">
+          <div class="mk-swatch-chip" style="background:#0a0a0b"></div>
+          <div class="mk-swatch-meta">Canvas dark<br /><span class="mk-swatch-hex">#0a0a0b</span></div>
+        </li>
+      </ul>
+      <div class="mk-asset-links">
+        <a class="mk-asset-link" href="../assets/logo.svg" target="_blank" rel="noopener">Logo mark (SVG)</a>
+        <a class="mk-asset-link" href="../assets/og-image.png" target="_blank" rel="noopener">Social card (PNG)</a>
+      </div>
+      <p class="mk-note">
+        The wordmark is set in DM Sans; body text is Inter. Please keep clear space of
+        at least the mark's height on all sides, and do not recolour the mark.
+      </p>
+    </section>
+
+    <!-- ── Contact ──────────────────────────────────────────── -->
+    <section class="mk-section" aria-labelledby="mk-contact">
+      <h2 class="mk-section-title" id="mk-contact">Work with us</h2>
+      <div class="mk-contact">
+        <div class="mk-contact-copy">
+          <strong>Tell us who you want to reach.</strong>
+          <p>
+            Which markets, which months, and what you are trying to sell. We will say
+            plainly whether this audience is a fit — and if it is not yet, when to
+            come back.
+          </p>
+        </div>
+        <a class="mk-cta" href="mailto:hello@petrolprice.xyz?subject=Advertising%20enquiry">
+          hello@petrolprice.xyz
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── Footer ────────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="footer-row footer-row-top">
+      <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+      <nav class="footer-nav-primary" aria-label="Footer">
+        <a href="../about/">About</a>
+        <a href="../careers/">Careers</a>
+        <a href="../investors/">Investors</a>
+        <a href="../faq/">FAQ</a>
+        <a href="../methodology/">Methodology</a>
+        <a href="../api">API</a>
+      </nav>
+    </div>
+    <div class="footer-divider" aria-hidden="true"></div>
+    <div class="footer-row footer-row-bottom">
+      <div class="footer-legal">
+        <span class="footer-copyright">© 2026 petrolprice.xyz. <br class="footer-copyright-break" aria-hidden="true">All rights reserved.</span>
+        <span class="footer-legal-sep" aria-hidden="true">·</span>
+        <a href="../privacy/">Privacy Policy</a>
+        <span class="footer-legal-sep" aria-hidden="true">·</span>
+        <a href="../terms/">Terms of Service</a>
+      </div>
+      <div class="footer-contact">
+        <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
+        <a href="https://x.com/petrolprice_xyz" target="_blank" rel="noopener noreferrer" class="footer-social-x">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+          <span>@petrolprice_xyz</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
