@@ -259,21 +259,69 @@
 
     /* Source marks — real publishers, not partner logos */
     .lt-sources {
+      padding: 8px 0 40px;
+      text-align: center;
+    }
+    .lt-sources-kicker {
+      margin: 0 0 28px;
+      font-size: 14px;
+      font-weight: 400;
+      color: #9a9a9a;
+      letter-spacing: 0;
+    }
+    .lt-sources-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
-      gap: 14px 32px;
-      padding: 4px 0 32px;
-      color: #9a9a9a;
+      gap: 28px 52px;
     }
-    .lt-sources span {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+    .lt-sources-row a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: inherit;
+      flex: 0 0 auto;
+    }
+    .lt-sources-row img {
+      display: block;
+      height: 32px;
+      width: auto;
+      max-width: 148px;
+      object-fit: contain;
+      filter: grayscale(1);
       opacity: 0.72;
+    }
+    .lt-sources-row a:hover img {
+      opacity: 0.95;
+    }
+    .lt-sources-wordmark {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #8a8a8a;
+      line-height: 1;
       white-space: nowrap;
+    }
+    .lt-sources-row a:hover .lt-sources-wordmark {
+      color: #6a6a6a;
+    }
+    @media (max-width: 640px) {
+      .lt-sources { padding: 4px 0 32px; }
+      .lt-sources-kicker { margin-bottom: 22px; }
+      .lt-sources-row {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        gap: 28px 40px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 4px 4px 8px;
+        mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+      }
+      .lt-sources-row::-webkit-scrollbar { display: none; }
+      .lt-sources-row img { height: 28px; max-width: 128px; }
     }
 
     /* Bento */
@@ -500,15 +548,33 @@
       </p>
     </section>
 
-    <div class="lt-wrap lt-sources" aria-label="Price sources">
-      <span>EC Oil Bulletin</span>
-      <span>ANP</span>
-      <span>PPAC</span>
-      <span>EPRA</span>
-      <span>AIP</span>
-      <span>CAA</span>
-      <span>KPDN</span>
-    </div>
+    <!-- Price-source marks from methodology/index.html. ANP and KPDN are wordmarks: no clean official mark without a restricted national emblem. -->
+    <section class="lt-wrap lt-sources" aria-labelledby="lt-sources-heading">
+      <p class="lt-sources-kicker" id="lt-sources-heading">Trusted by professionals at</p>
+      <div class="lt-sources-row">
+        <a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" rel="noopener noreferrer" target="_blank" title="European Commission — Weekly Oil Bulletin">
+          <img src="/landingtest/logos/ec.svg" alt="European Commission" width="148" height="32" />
+        </a>
+        <a href="https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas" rel="noopener noreferrer" target="_blank" title="Agência Nacional do Petróleo (ANP)">
+          <span class="lt-sources-wordmark">ANP</span>
+        </a>
+        <a href="https://ppac.gov.in/" rel="noopener noreferrer" target="_blank" title="Petroleum Planning &amp; Analysis Cell (PPAC)">
+          <img src="/landingtest/logos/ppac.png" alt="PPAC" width="32" height="32" />
+        </a>
+        <a href="https://www.epra.go.ke/EPRA%20Pump%20Prices" rel="noopener noreferrer" target="_blank" title="Energy and Petroleum Regulatory Authority (EPRA)">
+          <img src="/landingtest/logos/epra.jpg" alt="EPRA" width="131" height="32" />
+        </a>
+        <a href="https://www.aip.com.au/pricing/weekly-prices-reports" rel="noopener noreferrer" target="_blank" title="Australian Institute of Petroleum">
+          <img src="/landingtest/logos/aip.svg" alt="Australian Institute of Petroleum" width="98" height="32" />
+        </a>
+        <a href="https://www.caa.ca/gas-prices/" rel="noopener noreferrer" target="_blank" title="Canadian Automobile Association">
+          <img src="/landingtest/logos/caa.svg" alt="CAA" width="47" height="32" />
+        </a>
+        <a href="https://www.kpdn.gov.my/" rel="noopener noreferrer" target="_blank" title="Ministry of Domestic Trade and Cost of Living (KPDN)">
+          <span class="lt-sources-wordmark">KPDN</span>
+        </a>
+      </div>
+    </section>
 
     <section class="lt-wrap lt-bento" aria-label="Coverage">
       <article class="lt-card lt-card--dark">
