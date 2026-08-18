@@ -288,6 +288,7 @@ export function siteFooter() {
         <a data-app-path="/intelligence" href="https://app.petrolprice.xyz/intelligence">Intelligence</a>
         <a href="/about/">About</a>
         <a href="/faq/">FAQ</a>
+        <a href="/mediakit/">Media</a>
         <a href="/api">API</a>
       </nav>
     </div>

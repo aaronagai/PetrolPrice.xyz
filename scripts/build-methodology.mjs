@@ -269,6 +269,7 @@ ${[...primary, ...crossChecked].sort(byName).map(row).join('\n')}
         <a href="../about/">About</a>
         <a href="../careers/">Careers</a>
         <a href="../investors/">Investors</a>
+        <a href="../mediakit/">Media</a>
         <a href="../faq/">FAQ</a>
         <a href="../methodology/" aria-current="page">Methodology</a>
         <a href="../api">API</a>
