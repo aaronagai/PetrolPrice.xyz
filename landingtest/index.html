@@ -103,22 +103,24 @@
       .lt-wrap { width: min(var(--lt-max), calc(100% - 64px)); }
     }
 
-    /* Header — three-up: wordmark | nav | pills */
+    /* Header — Hex: logo centered, nav split, framed Get started */
     .lt-header {
       position: sticky;
       top: 0;
       z-index: 20;
       background: color-mix(in srgb, var(--lt-bg) 92%, transparent);
       backdrop-filter: blur(12px);
-      padding: max(16px, env(safe-area-inset-top, 0px)) 0 16px;
+      padding: max(14px, env(safe-area-inset-top, 0px)) 0 14px;
     }
     .lt-header-inner {
       display: grid;
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: 1fr auto;
       align-items: center;
       gap: 16px;
       min-height: 48px;
     }
+    .lt-nav--left,
+    .lt-header-end { display: none; }
     .lt-brand {
       display: inline-flex;
       align-items: center;
@@ -132,6 +134,7 @@
       line-height: 1;
       color: inherit;
       white-space: nowrap;
+      justify-self: start;
     }
     .lt-brand:hover { opacity: 0.88; }
     .lt-brand img {
@@ -152,12 +155,12 @@
       .lt-brand img { height: 1.375rem; }
     }
     .lt-nav {
-      display: none;
-      justify-content: center;
-      gap: 28px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
     }
     .lt-nav a {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 500;
       letter-spacing: 0;
       line-height: 1;
@@ -165,14 +168,19 @@
       color: #282624;
     }
     .lt-nav a:hover { opacity: 0.65; }
-    .lt-actions { display: none; align-items: center; gap: 12px; }
+    .lt-header-end {
+      align-items: center;
+      justify-self: end;
+      gap: 22px;
+    }
+    .lt-actions { display: flex; align-items: center; gap: 16px; }
     .lt-login {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 500;
       letter-spacing: -0.09px;
       text-decoration: none;
       color: var(--lt-ink);
-      padding: 8px 4px;
+      padding: 8px 0;
     }
     .lt-login:hover { opacity: 0.65; }
     .lt-burger { display: block; position: relative; justify-self: end; }
@@ -213,11 +221,13 @@
     .lt-burger-panel .lt-btn { justify-content: center; margin-top: 4px; }
 
     @media (min-width: 960px) {
-      .lt-nav { display: flex; }
-      .lt-actions { display: flex; }
+      .lt-header-inner {
+        grid-template-columns: 1fr auto 1fr;
+      }
+      .lt-nav--left { display: flex; justify-self: start; }
+      .lt-header-end { display: flex; }
+      .lt-brand { justify-self: center; }
       .lt-burger { display: none; }
-      .lt-header-inner { grid-template-columns: 1fr auto 1fr; }
-      .lt-actions { justify-self: end; }
     }
 
     .lt-btn {
@@ -262,6 +272,28 @@
       height: 3rem;
       min-height: 48px;
     }
+    .lt-btn--frame {
+      position: relative;
+      background: #fff;
+      color: #171717;
+      border: 1px solid #d0d0d0;
+      border-radius: 2px;
+      height: 36px;
+      min-height: 36px;
+      padding: 0 16px;
+    }
+    .lt-btn--frame:hover { border-color: #b8b8b8; }
+    .lt-tick {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      pointer-events: none;
+      color: #c4a484;
+    }
+    .lt-tick--tl { top: -3px; left: -3px; border-top: 1.5px solid currentColor; border-left: 1.5px solid currentColor; }
+    .lt-tick--tr { top: -3px; right: -3px; border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; }
+    .lt-tick--bl { bottom: -3px; left: -3px; border-bottom: 1.5px solid currentColor; border-left: 1.5px solid currentColor; }
+    .lt-tick--br { bottom: -3px; right: -3px; border-bottom: 1.5px solid currentColor; border-right: 1.5px solid currentColor; }
 
     /* Hero — first-screen fit: header + kicker + H1 + lede + CTAs + trust */
     .lt-hero {
@@ -1821,20 +1853,30 @@
 <body>
   <header class="lt-header">
     <div class="lt-wrap lt-header-inner">
+      <nav class="lt-nav lt-nav--left" aria-label="Primary">
+        <a data-app-path="/" href="https://app.petrolprice.xyz/">Prices</a>
+        <a href="/electricity">Electricity</a>
+        <a data-app-path="/compare" href="https://app.petrolprice.xyz/compare">Compare</a>
+      </nav>
       <a class="lt-brand" href="/" aria-label="PetrolPrice.xyz home">
         <img src="/assets/logo.svg" alt="" width="28" height="28" />
         <span>petrolprice.xyz</span>
       </a>
-      <nav class="lt-nav" aria-label="Primary">
-        <a data-app-path="/" href="https://app.petrolprice.xyz/">Prices</a>
-        <a href="/electricity">Electricity</a>
-        <a data-app-path="/compare" href="https://app.petrolprice.xyz/compare">Compare</a>
-        <a href="/about/">About</a>
-        <a href="/api">API</a>
-      </nav>
-      <div class="lt-actions">
-        <a class="lt-login" data-app-path="/me" href="https://app.petrolprice.xyz/me">Log in</a>
-        <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://app.petrolprice.xyz/">Get started</a>
+      <div class="lt-header-end">
+        <nav class="lt-nav lt-nav--right" aria-label="More">
+          <a href="/about/">About</a>
+          <a href="/api">API</a>
+        </nav>
+        <div class="lt-actions">
+          <a class="lt-login" data-app-path="/me" href="https://app.petrolprice.xyz/me">Log in</a>
+          <a class="lt-btn lt-btn--frame" data-app-path="/" href="https://app.petrolprice.xyz/">
+            <span class="lt-tick lt-tick--tl" aria-hidden="true"></span>
+            <span class="lt-tick lt-tick--tr" aria-hidden="true"></span>
+            <span class="lt-tick lt-tick--bl" aria-hidden="true"></span>
+            <span class="lt-tick lt-tick--br" aria-hidden="true"></span>
+            Get started
+          </a>
+        </div>
       </div>
       <details class="lt-burger">
         <summary aria-label="Open menu">
