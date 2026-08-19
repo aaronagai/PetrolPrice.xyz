@@ -886,21 +886,6 @@
       border-radius: 50%;
       background: #22c55e;
     }
-    .lt-timeline { display: grid; gap: 10px; font-size: 13px; color: #555; }
-    .lt-timeline-item {
-      display: grid;
-      grid-template-columns: 10px 1fr auto;
-      gap: 10px;
-      align-items: center;
-    }
-    .lt-timeline-item i {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #d4d4d4;
-      font-style: normal;
-    }
-    .lt-timeline-item.is-now i { background: var(--lt-orange); }
     .lt-stat-chip {
       font-size: 13px;
       font-weight: 600;
@@ -1247,58 +1232,40 @@
       letter-spacing: -0.1px;
     }
 
-    /* Six feature cards — Family Send/Receive/Swap analog: gray tiles + product UI */
+    /* Six features — Family 2×3 text list: accent heading + body, no cards */
     .lt-six {
       display: grid;
-      gap: 20px;
-      padding: 56px 0 24px;
+      grid-template-columns: 1fr;
+      column-gap: 80px;
+      row-gap: 56px;
+      padding: 80px 0 72px;
+      text-align: left;
     }
     @media (min-width: 760px) {
-      .lt-six { grid-template-columns: repeat(2, 1fr); gap: 22px; }
-    }
-    @media (min-width: 1020px) {
-      .lt-six { grid-template-columns: repeat(3, 1fr); gap: 24px; }
-    }
-    .lt-six-card {
-      background: #f4f4f3;
-      border-radius: var(--lt-radius);
-      padding: 22px 22px 26px;
-      display: flex;
-      flex-direction: column;
-      min-height: 320px;
-      transition:
-        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .lt-six-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 22px 44px -28px rgba(0, 0, 0, 0.22);
+      .lt-six {
+        grid-template-columns: 1fr 1fr;
+        row-gap: 72px;
       }
     }
-    .lt-six-visual {
-      flex: 1 1 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 168px;
-      padding: 8px 4px 22px;
+    .lt-six-item {
+      max-width: 38ch;
     }
-    .lt-six-card h3 {
-      margin: 0 0 6px;
+    .lt-six-item h3 {
+      margin: 0 0 10px;
+      font-family: var(--lt-display);
       font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.4px;
-      line-height: 1.2;
+      font-weight: 500;
+      letter-spacing: -0.3px;
+      line-height: 1.25;
+      color: #7eb6d4;
     }
-    .lt-six-card p {
+    .lt-six-item p {
       margin: 0;
-      font-size: 15px;
+      font-size: 17px;
       font-weight: 400;
-      line-height: 22px;
-      letter-spacing: -0.13px;
-      color: var(--lt-muted);
-      max-width: 32ch;
+      line-height: 26px;
+      letter-spacing: -0.22px;
+      color: var(--lt-body);
     }
     .lt-spark {
       display: flex;
@@ -1319,99 +1286,6 @@
     .lt-spark i:nth-child(4) { height: 40px; }
     .lt-spark i:nth-child(5) { height: 34px; }
     .lt-spark i:nth-child(6) { height: 48px; background: var(--lt-orange); }
-    .lt-spark-meta {
-      margin-top: 10px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--lt-faint);
-      letter-spacing: -0.1px;
-      text-align: center;
-    }
-    .lt-mini-code {
-      width: 100%;
-      max-width: 240px;
-      background: #171717;
-      color: rgba(255,255,255,0.72);
-      border-radius: 18px;
-      padding: 14px 16px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      line-height: 1.5;
-      margin: 0;
-      white-space: pre;
-    }
-    .lt-garage {
-      width: 100%;
-      max-width: 240px;
-      background: #fff;
-      border-radius: 18px;
-      padding: 8px;
-    }
-    .lt-garage-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      padding: 10px 12px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--lt-ink);
-    }
-    .lt-garage-row + .lt-garage-row { border-top: 1px solid #f0f0ef; }
-    .lt-garage-row span {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--lt-faint);
-    }
-
-    /* Split feature rows */
-    .lt-split {
-      display: grid;
-      gap: 40px;
-      padding: 56px 0;
-      align-items: center;
-    }
-    @media (min-width: 880px) {
-      .lt-split {
-        grid-template-columns: 1fr 1fr;
-        gap: 56px;
-      }
-      .lt-split--flip .lt-split-copy { order: 2; }
-    }
-    .lt-split-copy h3 {
-      font-family: var(--lt-display);
-      font-size: 44px;
-      font-weight: 500;
-      letter-spacing: -1.35px;
-      line-height: 48px;
-      color: var(--lt-ink);
-      margin: 0 0 12px;
-    }
-    @media (max-width: 420px) {
-      .lt-split-copy h3 {
-        font-size: 32px;
-        line-height: 35px;
-        letter-spacing: -0.69px;
-      }
-    }
-    .lt-split-copy p {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 500;
-      line-height: 26px;
-      letter-spacing: -0.22px;
-      color: var(--lt-body);
-      max-width: 440px;
-    }
-    .lt-split-visual {
-      background: #f7f7f7;
-      border-radius: var(--lt-radius);
-      min-height: 280px;
-      padding: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
 
     /* Details that matter */
     .lt-details {
@@ -1636,7 +1510,6 @@
       }
       .lt-fuel-word { opacity: 0; transform: none; }
       .lt-fuel-word.is-on { opacity: 1; }
-      .lt-six-card { transform: none; transition: none; }
     }
   </style>
   <script>
@@ -1903,92 +1776,30 @@
     </section>
 
     <section class="lt-wrap lt-six" aria-label="What you can do">
-      <article class="lt-six-card">
-        <div class="lt-six-visual" aria-hidden="true">
-          <div class="lt-ui lt-ui--light" style="width:100%;max-width:240px;padding:10px">
-            <div class="lt-ui-row is-on"><span class="lt-ui-dot lt-ui-dot--o"></span> Malaysia · RM 2.05</div>
-            <div class="lt-ui-row"><span class="lt-ui-dot lt-ui-dot--p"></span> Singapore · S$ 2.91</div>
-          </div>
-        </div>
-        <h3 class="lt-h3">Track &amp; compare</h3>
+      <article class="lt-six-item">
+        <h3>Track &amp; compare</h3>
         <p>Pin markets, flip petrol and diesel, and see USD next to local currency on the same row.</p>
       </article>
-      <article class="lt-six-card">
-        <div class="lt-six-visual" aria-hidden="true">
-          <div>
-            <div class="lt-spark"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="lt-spark-meta">2016 → now</div>
-          </div>
-        </div>
-        <h3 class="lt-h3">History</h3>
+      <article class="lt-six-item">
+        <h3>History</h3>
         <p>Most series start in 2016. Macau reaches 1994. Charts and tables share the same history.</p>
       </article>
-      <article class="lt-six-card">
-        <div class="lt-six-visual" aria-hidden="true">
-          <div class="lt-float-card">Household · kWh</div>
-        </div>
-        <h3 class="lt-h3">Electricity</h3>
+      <article class="lt-six-item">
+        <h3>Electricity</h3>
         <p>Household tariffs beside pump prices — one place to read energy as people actually pay it.</p>
       </article>
-      <article class="lt-six-card">
-        <div class="lt-six-visual" aria-hidden="true">
-          <pre class="lt-mini-code">{ "country": "MY",
-  "ron95": 2.05 }</pre>
-        </div>
-        <h3 class="lt-h3">JSON API</h3>
+      <article class="lt-six-item">
+        <h3>JSON API</h3>
         <p>The public prices endpoint matches the dashboard. Same countries, same timestamps.</p>
       </article>
-      <article class="lt-six-card">
-        <div class="lt-six-visual" aria-hidden="true">
-          <div class="lt-backup-pill">
-            <span class="lt-ring"></span>
-            Sources checked
-          </div>
-        </div>
-        <h3 class="lt-h3">Sources</h3>
+      <article class="lt-six-item">
+        <h3>Sources</h3>
         <p>Official publishers and open data, not scraped pump apps. Methodology is public.</p>
       </article>
-      <article class="lt-six-card">
-        <div class="lt-six-visual" aria-hidden="true">
-          <div class="lt-garage">
-            <div class="lt-garage-row">Bezza <span>42 L</span></div>
-            <div class="lt-garage-row">Last fill <span>MY</span></div>
-          </div>
-        </div>
-        <h3 class="lt-h3">Your garage</h3>
+      <article class="lt-six-item">
+        <h3>Your garage</h3>
         <p>Sign in to keep fills, vehicles, and pinned markets. Signing out doesn’t wipe the app.</p>
       </article>
-    </section>
-
-    <section class="lt-wrap lt-split" aria-labelledby="lt-markets-title">
-      <div class="lt-split-copy">
-        <h3 id="lt-markets-title">196 market pages, not a sample</h3>
-        <p>Every inhabited continent, quoted in local money. Built for analysts who need the full set — and drivers who just want today’s pump price.</p>
-      </div>
-      <div class="lt-split-visual">
-        <div class="lt-ui lt-ui--dark" style="width:100%;max-width:340px" aria-hidden="true">
-          <div class="lt-ui-row is-on"><span class="lt-ui-dot lt-ui-dot--o"></span> Malaysia · RM</div>
-          <div class="lt-ui-row"><span class="lt-ui-dot lt-ui-dot--p"></span> United States · USD</div>
-          <div class="lt-ui-row"><span class="lt-ui-dot lt-ui-dot--g"></span> Germany · EUR</div>
-          <div class="lt-ui-row"><span class="lt-ui-dot lt-ui-dot--b"></span> Kenya · KES</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="lt-wrap lt-split lt-split--flip" aria-labelledby="lt-activity-title">
-      <div class="lt-split-copy">
-        <h3 id="lt-activity-title">Readable activity, not a spreadsheet dump</h3>
-        <p>Deltas are from the driver’s side: a fall is good news. Charts, tables, and the API stay on one schema.</p>
-      </div>
-      <div class="lt-split-visual">
-        <div class="lt-ui lt-ui--light" style="width:100%;max-width:340px" aria-hidden="true">
-          <div class="lt-timeline">
-            <div class="lt-timeline-item is-now"><i></i><span>RON 95 down 4 sen</span><span class="lt-down">good</span></div>
-            <div class="lt-timeline-item"><i></i><span>Diesel unchanged</span><span>—</span></div>
-            <div class="lt-timeline-item"><i></i><span>Electricity tariff held</span><span>—</span></div>
-          </div>
-        </div>
-      </div>
     </section>
 
     <section class="lt-wrap lt-block" aria-labelledby="lt-details-title">
