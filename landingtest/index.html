@@ -58,6 +58,13 @@
       --lt-wordmark: "DM Sans", system-ui, sans-serif;
       --resize-dur: 300ms;
       --resize-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --tabs-dur: 250ms;
+      --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --tabs-text-muted: rgba(15, 15, 15, 0.8);
+      --tabs-text-active: #0f0f0f;
+      --tabs-bar-bg: #f1f1f1;
+      --tabs-pill-bg: #ffffff;
+      --blur-small: 2px;
     }
 
     /* Transitions.dev — Card resize */
@@ -69,6 +76,53 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .t-resize { transition: none !important; }
+    }
+
+    /* Transitions.dev — Tabs sliding */
+    .t-tabs {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 48px;
+      background: var(--tabs-bar-bg);
+    }
+    .t-tab {
+      position: relative;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      height: 30px;
+      padding: 4px 12px;
+      color: var(--tabs-text-muted);
+      cursor: pointer;
+      border-radius: 48px;
+      z-index: 1;
+      transition: color var(--tabs-dur) var(--tabs-ease);
+    }
+    .t-tab:not([aria-selected="true"]):hover,
+    .t-tab[aria-selected="true"] {
+      color: var(--tabs-text-active);
+    }
+    .t-tabs-pill {
+      position: absolute;
+      top: 3px;
+      left: 0;
+      height: 30px;
+      width: 0;
+      background: var(--tabs-pill-bg);
+      border-radius: 48px;
+      transform: translateX(0);
+      transition:
+        transform var(--tabs-dur) var(--tabs-ease),
+        width     var(--tabs-dur) var(--tabs-ease);
+      will-change: transform, width;
+      z-index: 0;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .t-tabs-pill, .t-tab { transition: none !important; }
     }
     @property --lt-ring {
       syntax: "<angle>";
@@ -685,42 +739,40 @@
       color: var(--lt-body);
     }
     .lt-how-widget {
+      --tabs-text-muted: rgba(255, 255, 255, 0.62);
+      --tabs-text-active: #171717;
+      --tabs-bar-bg: #2a2a2a;
+      --tabs-pill-bg: #ffffff;
       background: #171717;
       color: #fff;
       border-radius: 28px;
       padding: 18px 16px 10px;
-      min-height: 428px;
       display: flex;
       flex-direction: column;
       box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.55);
       overflow: hidden;
+      position: relative;
     }
-    .lt-how-tabs {
+    .lt-how-tabs.t-tabs {
       display: flex;
+      width: 100%;
       gap: 4px;
       padding: 4px;
-      border-radius: 999px;
-      background: #2a2a2a;
       margin-bottom: 8px;
+      flex: 0 0 auto;
     }
-    .lt-how-tab {
+    .lt-how-tab.t-tab {
       flex: 1 1 0;
-      appearance: none;
-      border: 0;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.62);
+      height: 36px;
       font-family: inherit;
       font-size: 13px;
       font-weight: 500;
       letter-spacing: -0.1px;
       line-height: 1;
-      height: 36px;
-      border-radius: 999px;
-      cursor: pointer;
     }
-    .lt-how-tab[aria-selected="true"] {
-      background: #fff;
-      color: #171717;
+    .lt-how-tabs .t-tabs-pill {
+      top: 4px;
+      height: 36px;
     }
     .lt-how-tab:focus-visible {
       outline: 2px solid var(--lt-orange);
@@ -731,6 +783,16 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
+      transition:
+        opacity var(--tabs-dur) var(--tabs-ease),
+        filter var(--tabs-dur) var(--tabs-ease);
+    }
+    .lt-how-list.is-swap {
+      opacity: 0;
+      filter: blur(var(--blur-small));
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lt-how-list { transition: none !important; }
     }
     .lt-how-row {
       display: grid;
@@ -795,7 +857,8 @@
     .lt-how-pct.is-down { color: #4ade80; }
     .lt-how-pct.is-flat { color: rgba(255, 255, 255, 0.42); }
     .lt-how-foot {
-      margin: 4px 8px 8px;
+      margin: auto 8px 8px;
+      flex: 0 0 auto;
       text-align: center;
       font-size: 13px;
       font-weight: 500;
@@ -2099,12 +2162,14 @@
         <a class="lt-btn lt-btn--fill lt-btn--lg" data-app-path="/" href="https://app.petrolprice.xyz/">Open dashboard</a>
       </div>
       <div class="lt-how-widget t-resize" id="lt-how-widget">
-        <div class="lt-how-tabs" role="tablist" aria-label="Price lists">
-          <button type="button" class="lt-how-tab" role="tab" id="lt-how-tab-petrol" aria-controls="lt-how-panel" aria-selected="true" data-how-tab="petrol">Petrol</button>
-          <button type="button" class="lt-how-tab" role="tab" id="lt-how-tab-diesel" aria-controls="lt-how-panel" aria-selected="false" data-how-tab="diesel">Diesel</button>
-          <button type="button" class="lt-how-tab" role="tab" id="lt-how-tab-electricity" aria-controls="lt-how-panel" aria-selected="false" data-how-tab="electricity">Electricity</button>
+        <div class="lt-how-tabs t-tabs" role="tablist" aria-label="Price lists">
+          <span class="t-tabs-pill" aria-hidden="true"></span>
+          <button type="button" class="lt-how-tab t-tab" role="tab" id="lt-how-tab-petrol" aria-controls="lt-how-panel" aria-selected="true" data-how-tab="petrol">Petrol</button>
+          <button type="button" class="lt-how-tab t-tab" role="tab" id="lt-how-tab-diesel" aria-controls="lt-how-panel" aria-selected="false" data-how-tab="diesel">Diesel</button>
+          <button type="button" class="lt-how-tab t-tab" role="tab" id="lt-how-tab-electricity" aria-controls="lt-how-panel" aria-selected="false" data-how-tab="electricity">Electricity</button>
         </div>
         <div class="lt-how-list" id="lt-how-panel" role="tabpanel" aria-labelledby="lt-how-tab-petrol">
+          <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
           <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
           <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
           <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
@@ -2584,9 +2649,12 @@
     (function () {
       var panel = document.getElementById('lt-how-panel');
       var widget = document.getElementById('lt-how-widget');
+      var tabBar = document.querySelector('.lt-how-tabs');
+      var pill = tabBar ? tabBar.querySelector('.t-tabs-pill') : null;
       var tabs = document.querySelectorAll('.lt-how-tab');
       if (!panel || !tabs.length) return;
 
+      /* Seed list is a short showcase — Malaysia stays out even if geo/local preview is MY. */
       var MARKETS = [
         { iso: 'SG', sheet: 'Singapore', ev: 'singapore', slug: 'singapore' },
         { iso: 'US', sheet: 'USA', ev: 'usa', slug: 'united-states' },
@@ -2595,7 +2663,7 @@
         { iso: 'JP', sheet: 'Japan', ev: 'japan', slug: 'japan' },
         { iso: 'IN', sheet: 'India', ev: 'india', slug: 'india' },
         { iso: 'AU', sheet: 'Australia', ev: 'australia', slug: 'australia' }
-      ];
+      ].filter(function (m) { return m.iso !== 'MY'; });
       var DAY_MS = 86400000;
       var LOOKBACK_DAYS = 7;
 
@@ -2852,8 +2920,77 @@
         return a;
       }
 
+      function reduceMotion() {
+        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+
+      function tabsDurMs() {
+        var raw = getComputedStyle(document.documentElement).getPropertyValue('--tabs-dur');
+        var n = parseFloat(raw);
+        return Number.isFinite(n) ? n : 250;
+      }
+
+      function movePill(tabEl, animate) {
+        if (!pill || !tabEl) return;
+        if (!animate || reduceMotion()) {
+          var prev = pill.style.transition;
+          pill.style.transition = 'none';
+          pill.style.transform = 'translateX(' + tabEl.offsetLeft + 'px)';
+          pill.style.width = tabEl.offsetWidth + 'px';
+          void pill.offsetWidth;
+          pill.style.transition = prev;
+        } else {
+          pill.style.transform = 'translateX(' + tabEl.offsetLeft + 'px)';
+          pill.style.width = tabEl.offsetWidth + 'px';
+        }
+      }
+
+      function measureRowsHeight(rows) {
+        if (!rows.length) return 0;
+        var probe = document.createElement('div');
+        probe.setAttribute('aria-hidden', 'true');
+        probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:' + panel.clientWidth + 'px;display:flex;flex-direction:column';
+        for (var i = 0; i < rows.length; i++) probe.appendChild(rowEl(rows[i]));
+        widget.appendChild(probe);
+        var h = probe.offsetHeight;
+        widget.removeChild(probe);
+        return h;
+      }
+
+      function lockListHeight() {
+        var petrolH = measureRowsHeight(rowsForFuel('petrol'));
+        var dieselH = measureRowsHeight(rowsForFuel('diesel'));
+        var elecH = measureRowsHeight(rowsForElec());
+        var sample = panel.querySelector('.lt-how-row');
+        var floor = sample ? Math.round(sample.getBoundingClientRect().height * MARKETS.length) : 0;
+        var h = Math.max(petrolH, dieselH, elecH, floor, panel.scrollHeight);
+        if (h > 0) panel.style.minHeight = h + 'px';
+      }
+
+      var swapTimer = 0;
+      var hasPainted = false;
+
+      function swapPanel(mutate) {
+        if (swapTimer) {
+          clearTimeout(swapTimer);
+          swapTimer = 0;
+        }
+        var apply = function () {
+          mutate();
+          lockListHeight();
+          panel.classList.remove('is-swap');
+          hasPainted = true;
+        };
+        if (reduceMotion() || !hasPainted) {
+          apply();
+          return;
+        }
+        panel.classList.add('is-swap');
+        swapTimer = window.setTimeout(apply, tabsDurMs());
+      }
+
       function renderEmpty(msg) {
-        ltResizeTween(widget, function () {
+        swapPanel(function () {
           panel.replaceChildren();
           var p = document.createElement('p');
           p.className = 'lt-how-empty';
@@ -2919,28 +3056,37 @@
         }
         var frag = document.createDocumentFragment();
         for (var i = 0; i < rows.length; i++) frag.appendChild(rowEl(rows[i]));
-        ltResizeTween(widget, function () {
+        swapPanel(function () {
           panel.replaceChildren(frag);
         });
       }
 
-      function selectTab(next) {
+      function selectTab(next, animatePill) {
         tab = next;
+        var active = null;
         for (var i = 0; i < tabs.length; i++) {
           var on = tabs[i].getAttribute('data-how-tab') === next;
           tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+          if (on) active = tabs[i];
         }
-        var active = document.getElementById('lt-how-tab-' + next);
         if (active) panel.setAttribute('aria-labelledby', active.id);
+        movePill(active, animatePill !== false);
         paint();
       }
 
       for (var t = 0; t < tabs.length; t++) {
         tabs[t].addEventListener('click', function (ev) {
           var next = ev.currentTarget.getAttribute('data-how-tab');
-          if (next) selectTab(next);
+          if (!next || next === tab) return;
+          selectTab(next, true);
         });
       }
+
+      requestAnimationFrame(function () { movePill(tabs[0], false); });
+      window.addEventListener('resize', function () {
+        movePill(document.getElementById('lt-how-tab-' + tab) || tabs[0], false);
+        lockListHeight();
+      });
 
       Promise.all([
         json('/api/v1/prices'),
