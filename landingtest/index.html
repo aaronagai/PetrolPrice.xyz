@@ -972,25 +972,25 @@
       .lt-how-skel { animation: none; }
     }
 
-    /* Social proof — Mobbin Phantom 6b0f6114: heading + tweet cards carousel */
+    /* Social proof — Mobbin Phantom (Trending X carousel): lavender band, pill + round nav, square cards */
     .lt-voices {
-      background: #f3f1f8;
-      padding: 72px 0 64px;
+      background: #f6f5ff;
+      padding: 88px 0 80px;
       overflow: hidden;
     }
     .lt-voices-title {
-      margin: 0 auto 10px;
+      margin: 0 auto 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       flex-wrap: wrap;
       font-family: var(--lt-display);
-      font-size: 40px;
+      font-size: 42px;
       font-weight: 600;
-      letter-spacing: -1.1px;
-      line-height: 1.15;
-      color: var(--lt-ink);
+      letter-spacing: -1.2px;
+      line-height: 1.12;
+      color: #1a1630;
       text-align: center;
     }
     .lt-voices-title img {
@@ -1001,104 +1001,101 @@
       object-fit: contain;
     }
     .lt-voices-sub {
-      margin: 0 auto 36px;
+      margin: 0 auto 40px;
       text-align: center;
       font-size: 16px;
       font-weight: 400;
       line-height: 24px;
-      color: var(--lt-muted);
+      color: #8a8799;
     }
     .lt-voices-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 22px;
     }
     .lt-voices-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      height: 36px;
-      padding: 0 14px;
+      height: 38px;
+      padding: 0 16px;
       border-radius: 999px;
+      border: 1px solid #e6e3ee;
       background: #fff;
-      color: var(--lt-ink);
-      font-size: 13px;
+      color: #1a1630;
+      font-size: 14px;
       font-weight: 500;
       letter-spacing: -0.1px;
       text-decoration: none;
-      box-shadow: 0 1px 2px rgba(20, 16, 40, 0.06);
+      box-shadow: 0 1px 2px rgba(40, 28, 80, 0.04);
     }
     .lt-voices-pill svg { display: block; }
     .lt-voices-nav {
       display: flex;
-      gap: 8px;
+      gap: 10px;
     }
     .lt-voices-nav button {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      background: #fff;
-      color: var(--lt-ink);
-      box-shadow: 0 1px 2px rgba(20, 16, 40, 0.08);
-    }
-    .lt-voices-nav button[data-dir="next"] {
-      background: var(--lt-ink);
-      color: #fff;
+      background: #ddd6f8;
+      color: #3d2e86;
     }
     .lt-voices-nav button:disabled {
-      opacity: 0.35;
+      background: #eceaf2;
+      color: #c4c0ce;
       cursor: default;
     }
     .lt-voices-track {
       display: flex;
-      gap: 16px;
+      gap: 24px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
-      padding: 4px 0 8px;
+      padding: 6px 2px 16px;
       -webkit-overflow-scrolling: touch;
     }
     .lt-voices-track::-webkit-scrollbar { display: none; }
     .lt-voice {
-      flex: 0 0 min(300px, 82vw);
+      flex: 0 0 min(320px, 82vw);
       scroll-snap-align: start;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 220px;
-      padding: 24px 24px 20px;
+      min-height: 280px;
+      padding: 28px 28px 24px;
       background: #fff;
-      border-radius: 16px;
-      box-shadow: 0 8px 24px rgba(40, 28, 72, 0.06);
+      border-radius: 20px;
+      box-shadow: 0 10px 28px rgba(70, 50, 120, 0.08);
     }
     .lt-voice p {
       margin: 0;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 500;
-      line-height: 24px;
-      letter-spacing: -0.2px;
-      color: var(--lt-ink);
+      line-height: 26px;
+      letter-spacing: -0.25px;
+      color: #1a1630;
     }
     .lt-voice-who {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-top: 28px;
+      gap: 12px;
+      margin-top: 32px;
     }
     .lt-voice-who img,
     .lt-voice-av {
-      width: 36px;
-      height: 36px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       object-fit: contain;
-      background: var(--lt-gray);
+      background: #eeeef2;
       flex-shrink: 0;
     }
     .lt-voice-av {
@@ -1106,28 +1103,35 @@
       align-items: center;
       justify-content: center;
       font-family: var(--lt-wordmark);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--lt-heading);
+      color: #3d3a4a;
     }
     .lt-voice-who strong {
       display: block;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
-      line-height: 16px;
-      color: var(--lt-ink);
+      line-height: 18px;
+      color: #1a1630;
     }
     .lt-voice-who span {
       display: block;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 400;
-      line-height: 16px;
-      color: var(--lt-muted);
+      line-height: 18px;
+      color: #8a8799;
+    }
+    @media (min-width: 880px) {
+      .lt-voice {
+        flex-basis: calc((100% - 48px) / 3);
+        min-height: 300px;
+      }
     }
     @media (max-width: 579px) {
-      .lt-voices { padding: 48px 0 40px; }
+      .lt-voices { padding: 56px 0 48px; }
       .lt-voices-title { font-size: 28px; }
       .lt-voices-title img { width: 32px; height: 32px; }
+      .lt-voice { min-height: 240px; padding: 22px 20px 18px; }
     }
 
     /* Section chrome */
@@ -3454,7 +3458,7 @@
       var next = document.querySelector('.lt-voices-nav [data-dir="next"]');
       function step() {
         var card = track.querySelector('.lt-voice');
-        return card ? card.getBoundingClientRect().width + 16 : 316;
+        return card ? card.getBoundingClientRect().width + 24 : 344;
       }
       function sync() {
         var max = track.scrollWidth - track.clientWidth - 1;
