@@ -350,18 +350,3 @@
   }
 }
 
-/* Sample-data preview banner. Present only while the figures on the page are
-   illustrative; it ships with a noindex meta in the same commit. Deliberately
-   loud — a media kit is read by people deciding where to spend money, and a
-   placeholder that reads as real is worse than no page at all. */
-.mk-sample {
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--text);
-  padding: 12px 14px;
-  margin: 0 0 24px;
-  font-size: 0.875rem;
-  line-height: 1.55;
-  max-width: var(--pp-measure);
-}

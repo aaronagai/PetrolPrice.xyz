@@ -4,6 +4,50 @@
   "outputDirectory": ".",
   "redirects": [
     {
+      "source": "/landingtest/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "petrolprice.xyz"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/landingtest/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.petrolprice.xyz"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/landingtest",
+      "has": [
+        {
+          "type": "host",
+          "value": "petrolprice.xyz"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/landingtest",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.petrolprice.xyz"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/about.html",
       "destination": "/about",
       "permanent": true
