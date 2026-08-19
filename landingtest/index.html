@@ -283,7 +283,7 @@
     .lt-name-roll-size,
     .lt-name-roll-old,
     .lt-name-roll-new {
-      font-weight: inherit;
+      font-weight: 500;
     }
     .lt-kicker-lead,
     .lt-hero-place {
@@ -1584,36 +1584,18 @@
       color: var(--lt-muted);
     }
     .lt-easter {
-      min-height: min(52vh, 420px);
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding: 56px 24px 120px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 400;
-      letter-spacing: -0.08px;
-      line-height: 18px;
-      color: var(--lt-faint);
-      pointer-events: none;
-      user-select: none;
-    }
-    .lt-egg {
-      min-height: 72vh;
+      margin: 0;
+      min-height: 56vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 32px 24px calc(48px + env(safe-area-inset-bottom, 0px));
-    }
-    .lt-egg p {
-      margin: 0;
-      max-width: 36ch;
+      padding: 48px 24px calc(64px + env(safe-area-inset-bottom, 0px));
+      text-align: center;
       font-size: 13px;
       font-weight: 400;
       letter-spacing: -0.13px;
       line-height: 18px;
       color: var(--lt-faint);
-      text-align: center;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2177,10 +2159,6 @@
     </div>
   </footer>
   <p class="lt-easter">Made with love in Kuching, Singapore and Stockholm</p>
-
-  <div class="lt-egg">
-    <p>Made with love in Kuching, Singapore and Stockholm</p>
-  </div>
 
   <script>
     (function () {
