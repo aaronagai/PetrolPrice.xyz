@@ -798,17 +798,24 @@
       var FALLBACK_NAME = 'Malaysia';
       var SKIP = { XX: 1, T1: 1, A1: 1, A2: 1, ZZ: 1 };
 
-      // Demo ticker shortlist (changes every few seconds).
-      var SHORTLIST_ISO2 = ['MY', 'SG', 'TH', 'ID', 'VN', 'PH'];
+      // Major-market ticker shortlist (changes every few seconds).
+      // Canonical source: `assets/landing.js` → `TICKER_MARKETS`.
+      var SHORTLIST_ISO2 = ['MY', 'SG', 'US', 'GB', 'DE', 'JP', 'IN', 'ID', 'TH', 'AE', 'AU', 'BR'];
 
       // Used when `/api/v1/countries` is unavailable.
       var STATIC_NAME_BY_ISO2 = {
         MY: 'Malaysia',
         SG: 'Singapore',
-        TH: 'Thailand',
+        US: 'United States',
+        GB: 'United Kingdom',
+        DE: 'Germany',
+        JP: 'Japan',
+        IN: 'India',
         ID: 'Indonesia',
-        VN: 'Vietnam',
-        PH: 'Philippines',
+        TH: 'Thailand',
+        AE: 'United Arab Emirates',
+        AU: 'Australia',
+        BR: 'Brazil',
       };
 
       var TICK_INTERVAL_MS = 3000;
