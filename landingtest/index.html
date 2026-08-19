@@ -56,6 +56,19 @@
       --lt-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol";
       --lt-display: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
       --lt-wordmark: "DM Sans", system-ui, sans-serif;
+      --resize-dur: 300ms;
+      --resize-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Transitions.dev — Card resize */
+    .t-resize {
+      transition:
+        width  var(--resize-dur) var(--resize-ease),
+        height var(--resize-dur) var(--resize-ease);
+      will-change: width, height;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .t-resize { transition: none !important; }
     }
     @property --lt-ring {
       syntax: "<angle>";
@@ -565,6 +578,7 @@
       display: flex;
       flex-direction: column;
       box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
     }
     .lt-how-tabs {
       display: flex;
@@ -1550,6 +1564,7 @@
     }
     .lt-faq details {
       border-top: 1px solid var(--lt-line);
+      overflow: hidden;
     }
     .lt-faq details:last-of-type { border-bottom: 1px solid var(--lt-line); }
     .lt-faq summary {
@@ -1894,7 +1909,7 @@
         <p class="lt-how-lede">Official petrol, diesel, and household electricity from the same feed as the dashboard. Switch a tab — the list is live, not a mock.</p>
         <a class="lt-btn lt-btn--fill lt-btn--lg" data-app-path="/" href="https://app.petrolprice.xyz/">Open dashboard</a>
       </div>
-      <div class="lt-how-widget" id="lt-how-widget">
+      <div class="lt-how-widget t-resize" id="lt-how-widget">
         <div class="lt-how-tabs" role="tablist" aria-label="Price lists">
           <button type="button" class="lt-how-tab" role="tab" id="lt-how-tab-petrol" aria-controls="lt-how-panel" aria-selected="true" data-how-tab="petrol">Petrol</button>
           <button type="button" class="lt-how-tab" role="tab" id="lt-how-tab-diesel" aria-controls="lt-how-panel" aria-selected="false" data-how-tab="diesel">Diesel</button>
@@ -2191,27 +2206,27 @@
           <p class="lt-faq-lede">How the feed works, what it covers, and how to get in touch.</p>
         </div>
         <div class="lt-faq">
-          <details>
+          <details class="t-resize">
             <summary>What is PetrolPrice.xyz?</summary>
             <p>A fuel price intelligence platform. We collect, structure, and analyse petrol and diesel across countries so global pricing is easier to read — plus household electricity on a sister view.</p>
           </details>
-          <details>
+          <details class="t-resize">
             <summary>Where do you get the data?</summary>
             <p>Public sources, official announcements, and open listings. We validate and clean so the dashboard and API stay on one schema.</p>
           </details>
-          <details>
+          <details class="t-resize">
             <summary>How often is it updated?</summary>
             <p>It depends on the market. Some publishers post daily, others weekly or on announcement. The live bundle refreshes on a daily cron and when the 3-hour cache lapses.</p>
           </details>
-          <details>
+          <details class="t-resize">
             <summary>Which countries do you cover?</summary>
             <p>196 markets worldwide, with about a decade of history in most of them. Coverage grows as we add publishers.</p>
           </details>
-          <details>
+          <details class="t-resize">
             <summary>Is it free?</summary>
             <p>Yes — the app and public API are free to use today. Some advanced datasets may become premium later.</p>
           </details>
-          <details>
+          <details class="t-resize">
             <summary>How do I get in touch?</summary>
             <p>Partnerships, data, or questions: <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>
           </details>
@@ -2299,9 +2314,34 @@
       } catch (_) {}
     })();
 
+    function ltResizeTween(el, mutate) {
+      if (!el) {
+        mutate();
+        return;
+      }
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || !el.classList.contains('t-resize')) {
+        mutate();
+        return;
+      }
+      var from = el.getBoundingClientRect().height;
+      el.style.height = from + 'px';
+      mutate();
+      var to = el.scrollHeight;
+      void el.offsetHeight;
+      el.style.height = to + 'px';
+      var done = function (ev) {
+        if (ev && ev.propertyName && ev.propertyName !== 'height') return;
+        el.style.height = '';
+        el.removeEventListener('transitionend', done);
+      };
+      el.addEventListener('transitionend', done);
+    }
+
     /* Live How it works widget: /api/v1/prices, home-bundle trends, electricity-bundle. */
     (function () {
       var panel = document.getElementById('lt-how-panel');
+      var widget = document.getElementById('lt-how-widget');
       var tabs = document.querySelectorAll('.lt-how-tab');
       if (!panel || !tabs.length) return;
 
@@ -2586,11 +2626,13 @@
       }
 
       function renderEmpty(msg) {
-        panel.replaceChildren();
-        var p = document.createElement('p');
-        p.className = 'lt-how-empty';
-        p.textContent = msg;
-        panel.appendChild(p);
+        ltResizeTween(widget, function () {
+          panel.replaceChildren();
+          var p = document.createElement('p');
+          p.className = 'lt-how-empty';
+          p.textContent = msg;
+          panel.appendChild(p);
+        });
       }
 
       function rowsForFuel(kind) {
@@ -2650,7 +2692,9 @@
         }
         var frag = document.createDocumentFragment();
         for (var i = 0; i < rows.length; i++) frag.appendChild(rowEl(rows[i]));
-        panel.replaceChildren(frag);
+        ltResizeTween(widget, function () {
+          panel.replaceChildren(frag);
+        });
       }
 
       function selectTab(next) {
@@ -2693,6 +2737,22 @@
       }).catch(function () {
         renderEmpty('Prices unavailable right now.');
       });
+    })();
+
+    (function () {
+      var items = document.querySelectorAll('.lt-faq details.t-resize');
+      for (var i = 0; i < items.length; i++) {
+        (function (details) {
+          var summary = details.querySelector('summary');
+          if (!summary) return;
+          summary.addEventListener('click', function (e) {
+            e.preventDefault();
+            ltResizeTween(details, function () {
+              details.open = !details.open;
+            });
+          });
+        })(items[i]);
+      }
     })();
 
     /* IP geo from /api/v1/geo (Vercel headers) — same as electricity Near You.
