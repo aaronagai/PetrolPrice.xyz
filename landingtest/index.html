@@ -2355,7 +2355,7 @@
         <div class="lt-home-sheet-stage">
           <div class="app-home-detail-sheet app-home-bottom-sheet" id="lt-home-detail-sheet" aria-hidden="false">
             <button type="button" class="app-home-detail-sheet-backdrop app-home-bottom-sheet-backdrop" tabindex="-1" aria-hidden="true"></button>
-            <div class="app-home-detail-sheet-panel app-home-bottom-sheet-panel" role="img" aria-label="Singapore market detail: SPC Premium, SGD 3.88">
+            <div class="app-home-detail-sheet-panel app-home-bottom-sheet-panel">
               <div class="app-home-detail-sheet-handle app-home-bottom-sheet-handle" aria-hidden="true">
                 <span class="app-home-bottom-sheet-handle-bar"></span>
               </div>
@@ -2389,7 +2389,7 @@
                         </div>
                         <div class="app-home-detail-chart-metric">
                           <div class="app-home-detail-chart-price">SGD 3.88</div>
-                          <div class="app-home-detail-chart-delta is-up" id="lt-home-detail-delta">↑ 0.12 (+3.19%)</div>
+                          <div class="app-home-detail-chart-delta is-up" id="lt-home-detail-delta">↑ 0.71 (+22.40%)</div>
                         </div>
                       </div>
                       <div class="chart-wrap">
@@ -3586,6 +3586,133 @@
 
       io.observe(root);
       for (var v = 0; v < tiles.length; v++) io.observe(tiles[v]);
+    })();
+
+    (function () {
+      var canvas = document.getElementById('lt-home-detail-chart');
+      var tabs = document.getElementById('lt-home-detail-chart-tabs');
+      var deltaEl = document.getElementById('lt-home-detail-delta');
+      if (!canvas || !tabs) return;
+
+      var SERIES = {
+        '1w': [3.76, 3.76, 3.76, 3.88, 3.88, 3.88, 3.88],
+        '1m': [3.64, 3.64, 3.76, 3.76, 3.76, 3.88, 3.88],
+        '1y': [3.17, 3.17, 3.24, 3.24, 3.31, 3.31, 3.45, 3.45, 3.52, 3.52, 3.64, 3.64, 3.76, 3.76, 3.88],
+        '5y': [2.14, 2.14, 2.45, 2.45, 2.92, 2.92, 3.17, 3.17, 3.45, 3.45, 3.64, 3.76, 3.88]
+      };
+      var DELTAS = {
+        '1w': '↑ 0.12 (+3.19%)',
+        '1m': '↑ 0.24 (+6.59%)',
+        '1y': '↑ 0.71 (+22.40%)',
+        '5y': '↑ 1.74 (+81.31%)'
+      };
+      var STROKE = '#dc2626';
+      var range = '1y';
+
+      function placePill(instant) {
+        var pill = tabs.querySelector('.app-home-detail-chart-tabs-pill');
+        var active = tabs.querySelector('.app-home-detail-chart-tab[aria-selected="true"]');
+        if (!pill || !active || !active.offsetWidth) return;
+        if (instant) pill.style.transition = 'none';
+        pill.style.width = active.offsetWidth + 'px';
+        pill.style.height = active.offsetHeight + 'px';
+        pill.style.top = active.offsetTop + 'px';
+        pill.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+        if (instant) {
+          void pill.offsetWidth;
+          pill.style.transition = '';
+        }
+      }
+
+      function draw(values) {
+        var wrap = canvas.parentElement;
+        var cssW = wrap.clientWidth || 400;
+        var cssH = wrap.clientHeight || 300;
+        var dpr = Math.max(1, window.devicePixelRatio || 1);
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cssW, cssH);
+
+        var gutter = 96;
+        var padT = 14;
+        var padB = 24;
+        var padL = 4;
+        var plotW = Math.max(8, cssW - gutter - padL);
+        var plotH = Math.max(8, cssH - padT - padB);
+        var n = values.length;
+        var min = Math.min.apply(null, values);
+        var max = Math.max.apply(null, values);
+        var span = max - min || 0.08;
+        min -= span * 0.08;
+        max += span * 0.12;
+        span = max - min;
+
+        function xAt(i) {
+          if (n <= 1) return padL;
+          return padL + (plotW * i) / (n - 1);
+        }
+        function yAt(v) {
+          return padT + plotH * (1 - (v - min) / span);
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(xAt(0), yAt(values[0]));
+        for (var i = 1; i < n; i++) {
+          ctx.lineTo(xAt(i), yAt(values[i - 1]));
+          ctx.lineTo(xAt(i), yAt(values[i]));
+        }
+        ctx.lineTo(xAt(n - 1), padT + plotH);
+        ctx.lineTo(padL, padT + plotH);
+        ctx.closePath();
+        var fill = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+        fill.addColorStop(0, 'rgba(220, 38, 38, 0.35)');
+        fill.addColorStop(1, 'rgba(220, 38, 38, 0)');
+        ctx.fillStyle = fill;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(xAt(0), yAt(values[0]));
+        for (var j = 1; j < n; j++) {
+          ctx.lineTo(xAt(j), yAt(values[j - 1]));
+          ctx.lineTo(xAt(j), yAt(values[j]));
+        }
+        ctx.strokeStyle = STROKE;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      function setRange(next, instantPill) {
+        range = next;
+        var buttons = tabs.querySelectorAll('.app-home-detail-chart-tab');
+        for (var i = 0; i < buttons.length; i++) {
+          var on = buttons[i].getAttribute('data-range') === range;
+          buttons[i].classList.toggle('is-active', on);
+          buttons[i].setAttribute('aria-selected', on ? 'true' : 'false');
+        }
+        if (deltaEl) deltaEl.textContent = DELTAS[range] || DELTAS['1y'];
+        draw(SERIES[range] || SERIES['1y']);
+        placePill(instantPill);
+      }
+
+      tabs.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('.app-home-detail-chart-tab');
+        if (!btn) return;
+        setRange(btn.getAttribute('data-range') || '1y', false);
+      });
+
+      window.addEventListener('resize', function () {
+        draw(SERIES[range] || SERIES['1y']);
+        placePill(true);
+      });
+
+      requestAnimationFrame(function () {
+        setRange('1y', true);
+      });
     })();
   </script>
 </body>
