@@ -57,6 +57,11 @@
       --lt-display: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
       --lt-wordmark: "DM Sans", system-ui, sans-serif;
     }
+    @property --lt-ring {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 260deg;
+    }
 
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
@@ -424,58 +429,96 @@
       .lt-name-group.is-animating .lt-name-roll-new{ animation: none !important; }
     }
 
-    /* Social proof — Mobbin Base/Figma pattern: kicker + monochrome logo grid */
-    .lt-sources {
-      padding: 28px 0 56px;
+    /* Social proof — Mobbin Vercel 5511a166: “Trusted by.” lined grid + corner pluses */
+    .lt-trust {
+      padding: 48px 0 64px;
+    }
+    .lt-trust-frame {
+      position: relative;
+      border: 1px solid #ebebeb;
+      background: #fff;
+    }
+    .lt-trust-plus {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      color: #c4c4c4;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .lt-trust-plus::before,
+    .lt-trust-plus::after {
+      content: "";
+      position: absolute;
+      background: currentColor;
+    }
+    .lt-trust-plus::before {
+      width: 11px;
+      height: 1px;
+      top: 5px;
+      left: 0;
+    }
+    .lt-trust-plus::after {
+      width: 1px;
+      height: 11px;
+      left: 5px;
+      top: 0;
+    }
+    .lt-trust-plus--tl { top: -5px; left: -5px; }
+    .lt-trust-plus--tr { top: -5px; right: -5px; }
+    .lt-trust-plus--bl { bottom: -5px; left: -5px; }
+    .lt-trust-plus--br { bottom: -5px; right: -5px; }
+    .lt-trust-title {
+      margin: 0;
+      padding: 28px 24px 26px;
+      border-bottom: 1px solid #ebebeb;
+      text-align: center;
+      font-family: var(--lt-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.8px;
+      line-height: 1.15;
+      color: var(--lt-ink);
+    }
+    .lt-trust-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .lt-trust-grid a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 108px;
+      padding: 28px 20px;
+      text-decoration: none;
+      color: inherit;
+      border-right: 1px solid #ebebeb;
+      border-bottom: 1px solid #ebebeb;
+    }
+    .lt-trust-grid a:nth-child(3n) { border-right: none; }
+    .lt-trust-grid a:nth-last-child(-n+3) { border-bottom: none; }
+    .lt-trust-grid img {
+      display: block;
+      height: 28px;
+      width: auto;
+      max-width: 140px;
+      object-fit: contain;
+      filter: grayscale(1) contrast(1.05);
+      opacity: 0.82;
+    }
+    .lt-trust-grid a:hover img { opacity: 1; }
+    .lt-sources-backed {
+      margin: 28px auto 0;
       text-align: center;
     }
     .lt-sources-kicker {
-      margin: 0 0 28px;
+      margin: 0 0 14px;
       font-size: 12px;
       font-weight: 500;
       line-height: 16px;
       color: var(--lt-faint);
       letter-spacing: 0.14em;
       text-transform: uppercase;
-    }
-    .lt-sources-row {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      align-items: center;
-      justify-items: center;
-      gap: 28px 32px;
-      max-width: 960px;
-      margin: 0 auto;
-    }
-    .lt-sources-row a {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      color: inherit;
-      min-height: 32px;
-      width: 100%;
-    }
-    .lt-sources-row img {
-      display: block;
-      height: 28px;
-      width: auto;
-      max-width: 140px;
-      object-fit: contain;
-      filter: grayscale(1);
-      opacity: 0.78;
-    }
-    .lt-sources-row a:hover img {
-      opacity: 0.95;
-    }
-    .lt-sources-backed {
-      margin: 36px auto 0;
-      padding-top: 28px;
-      border-top: 1px solid var(--lt-line);
-      max-width: 960px;
-    }
-    .lt-sources-backed .lt-sources-kicker {
-      margin-bottom: 18px;
     }
     .lt-backers {
       display: flex;
@@ -495,20 +538,16 @@
       line-height: 1.2;
       color: var(--lt-heading);
     }
-    @media (max-width: 1023px) {
-      .lt-sources-row {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 24px 20px;
-      }
-    }
-    @media (max-width: 579px) {
-      .lt-sources { padding: 16px 0 40px; }
-      .lt-sources-kicker { margin-bottom: 20px; }
-      .lt-sources-row {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 20px 16px;
-      }
-      .lt-sources-row img { height: 24px; max-width: 120px; }
+    @media (max-width: 719px) {
+      .lt-trust { padding: 32px 0 48px; }
+      .lt-trust-title { font-size: 22px; padding: 22px 16px 20px; }
+      .lt-trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lt-trust-grid a { min-height: 88px; padding: 22px 14px; }
+      .lt-trust-grid a:nth-child(3n) { border-right: 1px solid #ebebeb; }
+      .lt-trust-grid a:nth-child(2n) { border-right: none; }
+      .lt-trust-grid a:nth-last-child(-n+3) { border-bottom: 1px solid #ebebeb; }
+      .lt-trust-grid a:nth-last-child(-n+2) { border-bottom: none; }
+      .lt-trust-grid img { height: 24px; max-width: 120px; }
     }
 
     /* Social proof — Mobbin Phantom 6b0f6114: heading + tweet cards carousel */
@@ -724,6 +763,35 @@
       display: flex;
       flex-direction: column;
       min-height: 280px;
+      box-shadow: 0 0 0 0 transparent;
+      transform: translateY(0);
+      transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lt-explore .lt-tile {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    .lt-explore .lt-tile.is-in {
+      opacity: 1;
+      transform: translateY(0);
+      transition:
+        opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lt-explore .lt-tile.is-in:nth-child(1) { transition-delay: 0ms; }
+    .lt-explore .lt-tile.is-in:nth-child(2) { transition-delay: 60ms; }
+    .lt-explore .lt-tile.is-in:nth-child(3) { transition-delay: 110ms; }
+    .lt-explore .lt-tile.is-in:nth-child(4) { transition-delay: 160ms; }
+    .lt-explore .lt-tile.is-in:nth-child(5) { transition-delay: 210ms; }
+    @media (hover: hover) and (pointer: fine) {
+      .lt-explore .lt-tile.is-in:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 22px 44px -28px rgba(0, 0, 0, 0.28);
+        transition-delay: 0ms;
+      }
     }
     .lt-tile--tall { min-height: 560px; }
     .lt-tile-visual {
@@ -882,6 +950,8 @@
       gap: 12px;
       padding: 11px 12px;
       border-radius: 16px;
+      background: transparent;
+      transition: background 0.5s ease;
     }
     .lt-menu-row.is-on { background: #2a2a2a; }
     .lt-menu-row strong {
@@ -924,10 +994,17 @@
       width: 22px;
       height: 22px;
       border-radius: 50%;
+      --lt-ring: 260deg;
       background:
-        conic-gradient(#22c55e 0 260deg, #dcfce7 260deg 360deg);
+        conic-gradient(#22c55e 0 var(--lt-ring), #dcfce7 var(--lt-ring) 360deg);
       mask: radial-gradient(farthest-side, transparent 58%, #000 60%);
       -webkit-mask: radial-gradient(farthest-side, transparent 58%, #000 60%);
+    }
+    .lt-explore.is-playing .lt-ring {
+      animation: lt-ring-fill 3.6s ease-in-out infinite;
+    }
+    .lt-explore.is-playing .lt-backup-pill {
+      animation: lt-pill-breathe 3.6s ease-in-out infinite;
     }
     .lt-float-card {
       display: inline-flex;
@@ -941,6 +1018,27 @@
       font-weight: 600;
       letter-spacing: -0.25px;
       color: var(--lt-ink);
+    }
+    .lt-fuel-cycle {
+      position: relative;
+      display: inline-grid;
+      min-width: 11ch;
+      height: 1.2em;
+      overflow: hidden;
+      text-align: left;
+    }
+    .lt-fuel-word {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lt-fuel-word.is-on {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .lt-explore.is-playing .lt-float-card {
+      animation: lt-chip-float 5.5s ease-in-out infinite;
     }
     .lt-dots {
       display: flex;
@@ -957,6 +1055,7 @@
     .lt-dots i:nth-child(1) { background: var(--lt-orange); }
     .lt-dots i:nth-child(2) { background: var(--lt-purple); }
     .lt-dots i:nth-child(3) { background: #3b82f6; }
+    .lt-dots i:nth-child(4) { background: #3d9a5f; }
     .lt-step {
       display: grid;
       gap: 0;
@@ -999,6 +1098,7 @@
       border: 2px solid #d4d4d4;
       position: relative;
       z-index: 1;
+      transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
     }
     .lt-step-item.is-done .lt-step-dot {
       background: #3b82f6;
@@ -1017,6 +1117,33 @@
       box-shadow: 0 0 0 3px #f4f4f3;
     }
     .lt-avatars .lt-flag:first-child { margin-left: 0; }
+    .lt-explore.is-playing .lt-avatars .lt-flag,
+    .lt-explore.is-playing .lt-avatars .lt-more {
+      animation: lt-flag-shift 6s ease-in-out infinite;
+    }
+    .lt-explore.is-playing .lt-avatars .lt-flag:nth-child(2) { animation-delay: 0.35s; }
+    .lt-explore.is-playing .lt-avatars .lt-flag:nth-child(3) { animation-delay: 0.7s; }
+    .lt-explore.is-playing .lt-avatars .lt-flag:nth-child(4) { animation-delay: 1.05s; }
+    .lt-explore.is-playing .lt-avatars .lt-more { animation-delay: 1.4s; }
+    .lt-dots i { transition: transform 0.4s ease, opacity 0.4s ease; }
+    .lt-dots i.is-on { transform: scale(1.25); }
+    .lt-dots:has(.is-on) i:not(.is-on) { opacity: 0.45; }
+    @keyframes lt-ring-fill {
+      0%, 100% { --lt-ring: 210deg; }
+      50% { --lt-ring: 330deg; }
+    }
+    @keyframes lt-pill-breathe {
+      0%, 100% { box-shadow: 0 8px 24px -12px rgba(21, 128, 61, 0.35); }
+      50% { box-shadow: 0 12px 28px -10px rgba(21, 128, 61, 0.48); }
+    }
+    @keyframes lt-chip-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes lt-flag-shift {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(3px); }
+    }
 
     /* Triple product cards */
     .lt-triple {
@@ -1089,27 +1216,121 @@
       overflow: auto;
     }
 
-    /* Six feature copy blocks */
+    /* Six feature cards — Family Send/Receive/Swap analog: gray tiles + product UI */
     .lt-six {
       display: grid;
-      gap: 32px 28px;
+      gap: 20px;
       padding: 56px 0 24px;
     }
     @media (min-width: 760px) {
-      .lt-six { grid-template-columns: repeat(2, 1fr); }
+      .lt-six { grid-template-columns: repeat(2, 1fr); gap: 22px; }
     }
     @media (min-width: 1020px) {
-      .lt-six { grid-template-columns: repeat(3, 1fr); }
+      .lt-six { grid-template-columns: repeat(3, 1fr); gap: 24px; }
     }
-    .lt-six h3 { margin-bottom: 8px; }
-    .lt-six p {
+    .lt-six-card {
+      background: #f4f4f3;
+      border-radius: var(--lt-radius);
+      padding: 22px 22px 26px;
+      display: flex;
+      flex-direction: column;
+      min-height: 320px;
+      transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .lt-six-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 22px 44px -28px rgba(0, 0, 0, 0.22);
+      }
+    }
+    .lt-six-visual {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 168px;
+      padding: 8px 4px 22px;
+    }
+    .lt-six-card h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+      line-height: 1.2;
+    }
+    .lt-six-card p {
       margin: 0;
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 400;
-      line-height: 26px;
-      letter-spacing: -0.22px;
-      color: var(--lt-body);
-      max-width: 36ch;
+      line-height: 22px;
+      letter-spacing: -0.13px;
+      color: var(--lt-muted);
+      max-width: 32ch;
+    }
+    .lt-spark {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 56px;
+    }
+    .lt-spark i {
+      display: block;
+      width: 8px;
+      border-radius: 99px;
+      background: #d6d6d4;
+      font-style: normal;
+    }
+    .lt-spark i:nth-child(1) { height: 18px; }
+    .lt-spark i:nth-child(2) { height: 28px; }
+    .lt-spark i:nth-child(3) { height: 22px; }
+    .lt-spark i:nth-child(4) { height: 40px; }
+    .lt-spark i:nth-child(5) { height: 34px; }
+    .lt-spark i:nth-child(6) { height: 48px; background: var(--lt-orange); }
+    .lt-spark-meta {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--lt-faint);
+      letter-spacing: -0.1px;
+      text-align: center;
+    }
+    .lt-mini-code {
+      width: 100%;
+      max-width: 240px;
+      background: #171717;
+      color: rgba(255,255,255,0.72);
+      border-radius: 18px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      margin: 0;
+      white-space: pre;
+    }
+    .lt-garage {
+      width: 100%;
+      max-width: 240px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 8px;
+    }
+    .lt-garage-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--lt-ink);
+    }
+    .lt-garage-row + .lt-garage-row { border-top: 1px solid #f0f0ef; }
+    .lt-garage-row span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--lt-faint);
     }
 
     /* Split feature rows */
@@ -1355,6 +1576,22 @@
 
     @media (prefers-reduced-motion: reduce) {
       .lt-btn { transition: none; }
+      .lt-explore .lt-tile,
+      .lt-explore .lt-tile.is-in {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+      .lt-explore.is-playing .lt-ring,
+      .lt-explore.is-playing .lt-backup-pill,
+      .lt-explore.is-playing .lt-float-card,
+      .lt-explore.is-playing .lt-avatars .lt-flag,
+      .lt-explore.is-playing .lt-avatars .lt-more {
+        animation: none !important;
+      }
+      .lt-fuel-word { opacity: 0; transform: none; }
+      .lt-fuel-word.is-on { opacity: 1; }
+      .lt-six-card { transform: none; transition: none; }
     }
   </style>
   <script>
@@ -1431,27 +1668,33 @@
       </p>
     </section>
 
-    <section class="lt-wrap lt-sources" aria-labelledby="lt-sources-heading">
-      <p class="lt-sources-kicker" id="lt-sources-heading">Trusted by professionals at</p>
-      <div class="lt-sources-row">
-        <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank" title="Shell">
-          <img src="/landingtest/logos/shell.svg" alt="Shell" width="35" height="32" />
-        </a>
-        <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank" title="ExxonMobil">
-          <img src="/landingtest/logos/exxon.svg" alt="ExxonMobil" width="170" height="32" />
-        </a>
-        <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank" title="Uber">
-          <img src="/landingtest/logos/uber.svg" alt="Uber" width="92" height="32" />
-        </a>
-        <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank" title="McKinsey &amp; Company">
-          <img src="/landingtest/logos/mckinsey.svg" alt="McKinsey" width="104" height="32" />
-        </a>
-        <a href="https://www.dhl.com/" rel="noopener noreferrer" target="_blank" title="DHL">
-          <img src="/landingtest/logos/dhl.svg" alt="DHL" width="145" height="32" />
-        </a>
-        <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank" title="United Nations">
-          <img src="/landingtest/logos/un.svg" alt="United Nations" width="38" height="32" />
-        </a>
+    <section class="lt-wrap lt-trust" aria-labelledby="lt-trust-heading">
+      <div class="lt-trust-frame">
+        <span class="lt-trust-plus lt-trust-plus--tl" aria-hidden="true"></span>
+        <span class="lt-trust-plus lt-trust-plus--tr" aria-hidden="true"></span>
+        <span class="lt-trust-plus lt-trust-plus--bl" aria-hidden="true"></span>
+        <span class="lt-trust-plus lt-trust-plus--br" aria-hidden="true"></span>
+        <h2 class="lt-trust-title" id="lt-trust-heading">Trusted by.</h2>
+        <div class="lt-trust-grid">
+          <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank" title="Shell">
+            <img src="/landingtest/logos/shell.svg" alt="Shell" width="35" height="32" />
+          </a>
+          <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank" title="ExxonMobil">
+            <img src="/landingtest/logos/exxon.svg" alt="ExxonMobil" width="170" height="32" />
+          </a>
+          <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank" title="Uber">
+            <img src="/landingtest/logos/uber.svg" alt="Uber" width="92" height="32" />
+          </a>
+          <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank" title="McKinsey &amp; Company">
+            <img src="/landingtest/logos/mckinsey.svg" alt="McKinsey" width="104" height="32" />
+          </a>
+          <a href="https://www.dhl.com/" rel="noopener noreferrer" target="_blank" title="DHL">
+            <img src="/landingtest/logos/dhl.svg" alt="DHL" width="145" height="32" />
+          </a>
+          <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank" title="United Nations">
+            <img src="/landingtest/logos/un.svg" alt="United Nations" width="38" height="32" />
+          </a>
+        </div>
       </div>
       <div class="lt-sources-backed">
         <p class="lt-sources-kicker">Backed by</p>
@@ -1543,13 +1786,18 @@
         <article class="lt-tile">
           <div class="lt-tile-visual">
             <div class="lt-float-card" aria-hidden="true">
-              Electricity · kWh
-              <span class="lt-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="lt-fuel-cycle">
+                <span class="lt-fuel-word is-on">Petrol</span>
+                <span class="lt-fuel-word">Diesel</span>
+                <span class="lt-fuel-word">Electricity</span>
+                <span class="lt-fuel-word">LPG</span>
+              </span>
+              <span class="lt-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i></span>
             </div>
           </div>
           <div class="lt-tile-copy">
             <h3 class="lt-h3">Power</h3>
-            <p>Household tariffs sit beside pump prices — energy as people actually pay it.</p>
+            <p>Petrol, diesel, electricity, and LPG in one feed — energy as people actually pay it.</p>
           </div>
         </article>
         <article class="lt-tile">
@@ -1612,27 +1860,58 @@
     </section>
 
     <section class="lt-wrap lt-six" aria-label="What you can do">
-      <article>
+      <article class="lt-six-card">
+        <div class="lt-six-visual" aria-hidden="true">
+          <div class="lt-ui lt-ui--light" style="width:100%;max-width:240px;padding:10px">
+            <div class="lt-ui-row is-on"><span class="lt-ui-dot lt-ui-dot--o"></span> Malaysia · RM 2.05</div>
+            <div class="lt-ui-row"><span class="lt-ui-dot lt-ui-dot--p"></span> Singapore · S$ 2.91</div>
+          </div>
+        </div>
         <h3 class="lt-h3">Track &amp; compare</h3>
         <p>Pin markets, flip petrol and diesel, and see USD next to local currency on the same row.</p>
       </article>
-      <article>
+      <article class="lt-six-card">
+        <div class="lt-six-visual" aria-hidden="true">
+          <div>
+            <div class="lt-spark"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="lt-spark-meta">2016 → now</div>
+          </div>
+        </div>
         <h3 class="lt-h3">History</h3>
         <p>Most series start in 2016. Macau reaches 1994. Charts and tables share the same history.</p>
       </article>
-      <article>
+      <article class="lt-six-card">
+        <div class="lt-six-visual" aria-hidden="true">
+          <div class="lt-float-card">Household · kWh</div>
+        </div>
         <h3 class="lt-h3">Electricity</h3>
         <p>Household tariffs beside pump prices — one place to read energy as people actually pay it.</p>
       </article>
-      <article>
+      <article class="lt-six-card">
+        <div class="lt-six-visual" aria-hidden="true">
+          <pre class="lt-mini-code">{ "country": "MY",
+  "ron95": 2.05 }</pre>
+        </div>
         <h3 class="lt-h3">JSON API</h3>
         <p>The public prices endpoint matches the dashboard. Same countries, same timestamps.</p>
       </article>
-      <article>
+      <article class="lt-six-card">
+        <div class="lt-six-visual" aria-hidden="true">
+          <div class="lt-backup-pill">
+            <span class="lt-ring"></span>
+            Sources checked
+          </div>
+        </div>
         <h3 class="lt-h3">Sources</h3>
         <p>Official publishers and open data, not scraped pump apps. Methodology is public.</p>
       </article>
-      <article>
+      <article class="lt-six-card">
+        <div class="lt-six-visual" aria-hidden="true">
+          <div class="lt-garage">
+            <div class="lt-garage-row">Bezza <span>42 L</span></div>
+            <div class="lt-garage-row">Last fill <span>MY</span></div>
+          </div>
+        </div>
         <h3 class="lt-h3">Your garage</h3>
         <p>Sign in to keep fills, vehicles, and pinned markets. Signing out doesn’t wipe the app.</p>
       </article>
@@ -2147,6 +2426,98 @@
       });
       track.addEventListener('scroll', sync, { passive: true });
       sync();
+    })();
+  </script>
+  <script>
+    (function () {
+      var root = document.querySelector('.lt-explore');
+      if (!root) return;
+
+      var reduced = false;
+      try {
+        reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (_) {}
+
+      var tiles = root.querySelectorAll('.lt-tile');
+      var menuRows = root.querySelectorAll('.lt-menu-row');
+      var stepItems = root.querySelectorAll('.lt-step-item');
+      var fuelWords = root.querySelectorAll('.lt-fuel-word');
+      var fuelDots = root.querySelectorAll('.lt-float-card .lt-dots i');
+      var timers = [];
+      var playing = false;
+      var menuIdx = 0;
+      var stepIdx = 1;
+      var fuelIdx = 0;
+
+      function clearTimers() {
+        while (timers.length) clearInterval(timers.pop());
+      }
+
+      function setOn(nodes, idx) {
+        for (var i = 0; i < nodes.length; i++) {
+          if (i === idx) nodes[i].classList.add('is-on');
+          else nodes[i].classList.remove('is-on');
+        }
+      }
+
+      function applySteps(now) {
+        for (var i = 0; i < stepItems.length; i++) {
+          stepItems[i].classList.remove('is-done', 'is-now');
+          if (i < now) stepItems[i].classList.add('is-done');
+          else if (i === now) stepItems[i].classList.add('is-now');
+        }
+      }
+
+      function startLoops() {
+        if (playing || reduced) return;
+        playing = true;
+        root.classList.add('is-playing');
+        timers.push(setInterval(function () {
+          menuIdx = (menuIdx + 1) % menuRows.length;
+          setOn(menuRows, menuIdx);
+        }, 2200));
+        timers.push(setInterval(function () {
+          stepIdx = (stepIdx + 1) % stepItems.length;
+          applySteps(stepIdx);
+        }, 2400));
+        timers.push(setInterval(function () {
+          fuelIdx = (fuelIdx + 1) % fuelWords.length;
+          setOn(fuelWords, fuelIdx);
+          setOn(fuelDots, fuelIdx);
+        }, 2600));
+      }
+
+      function stopLoops() {
+        playing = false;
+        root.classList.remove('is-playing');
+        clearTimers();
+      }
+
+      if (reduced) {
+        for (var t = 0; t < tiles.length; t++) tiles[t].classList.add('is-in');
+        return;
+      }
+
+      if (!('IntersectionObserver' in window)) {
+        for (var u = 0; u < tiles.length; u++) tiles[u].classList.add('is-in');
+        startLoops();
+        return;
+      }
+
+      var io = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          var entry = entries[i];
+          if (entry.target === root) {
+            if (entry.isIntersecting) startLoops();
+            else stopLoops();
+            continue;
+          }
+          if (entry.isIntersecting) entry.target.classList.add('is-in');
+        }
+      }, { threshold: 0.22, rootMargin: '0px 0px -8% 0px' });
+
+      io.observe(root);
+      for (var v = 0; v < tiles.length; v++) io.observe(tiles[v]);
     })();
   </script>
 </body>
