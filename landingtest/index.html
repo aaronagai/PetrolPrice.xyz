@@ -1310,38 +1310,12 @@
       padding: 14px 16px;
       letter-spacing: -0.02em;
     }
-    .lt-flags {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .lt-flag {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      overflow: hidden;
-      flex-shrink: 0;
-      box-shadow: 0 0 0 3px #fff;
-      background: #ddd;
-    }
-    .lt-flag .fi {
+    .lt-tile-globe {
       display: block;
-      width: 40px;
-      height: 40px;
-      background-size: cover;
-    }
-    .lt-more {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: var(--lt-purple);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 600;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 0 0 3px #fff;
+      width: 100%;
+      height: 132px;
+      object-fit: contain;
+      object-position: center;
     }
 
     /* Family-style product fragments inside explore tiles */
@@ -1571,25 +1545,6 @@
       box-shadow: inset 0 0 0 3px #fff;
     }
     .lt-step-item.is-now .lt-step-dot { border-color: #3b82f6; }
-    .lt-avatars {
-      display: flex;
-      align-items: center;
-      padding-left: 4px;
-    }
-    .lt-avatars .lt-flag,
-    .lt-avatars .lt-more {
-      margin-left: -8px;
-      box-shadow: 0 0 0 3px #f4f4f3;
-    }
-    .lt-avatars .lt-flag:first-child { margin-left: 0; }
-    .lt-explore.is-playing .lt-avatars .lt-flag,
-    .lt-explore.is-playing .lt-avatars .lt-more {
-      animation: lt-flag-shift 6s ease-in-out infinite;
-    }
-    .lt-explore.is-playing .lt-avatars .lt-flag:nth-child(2) { animation-delay: 0.35s; }
-    .lt-explore.is-playing .lt-avatars .lt-flag:nth-child(3) { animation-delay: 0.7s; }
-    .lt-explore.is-playing .lt-avatars .lt-flag:nth-child(4) { animation-delay: 1.05s; }
-    .lt-explore.is-playing .lt-avatars .lt-more { animation-delay: 1.4s; }
     .lt-dots i { transition: transform 0.4s ease, opacity 0.4s ease; }
     .lt-dots i.is-on { transform: scale(1.25); }
     .lt-dots:has(.is-on) i:not(.is-on) { opacity: 0.45; }
@@ -1605,11 +1560,6 @@
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-6px); }
     }
-    @keyframes lt-flag-shift {
-      0%, 100% { transform: translateX(0); }
-      50% { transform: translateX(3px); }
-    }
-
     /* In-page clone of the home market detail sheet (app.html #app-home-detail-sheet). */
     .lt-home-sheet {
       --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -1996,9 +1946,7 @@
       }
       .lt-explore.is-playing .lt-ring,
       .lt-explore.is-playing .lt-backup-pill,
-      .lt-explore.is-playing .lt-float-card,
-      .lt-explore.is-playing .lt-avatars .lt-flag,
-      .lt-explore.is-playing .lt-avatars .lt-more {
+      .lt-explore.is-playing .lt-float-card {
         animation: none !important;
       }
       .lt-fuel-word { opacity: 0; transform: none; }
@@ -2333,13 +2281,7 @@
         </article>
         <article class="lt-tile">
           <div class="lt-tile-visual">
-            <div class="lt-avatars" aria-hidden="true">
-              <span class="lt-flag" title="Malaysia"><span class="fi fi-my fis"></span></span>
-              <span class="lt-flag" title="United States"><span class="fi fi-us fis"></span></span>
-              <span class="lt-flag" title="Germany"><span class="fi fi-de fis"></span></span>
-              <span class="lt-flag" title="India"><span class="fi fi-in fis"></span></span>
-              <span class="lt-more">+192</span>
-            </div>
+            <img class="lt-tile-globe" src="/assets/globedot.svg" alt="" width="263" height="136" />
           </div>
           <div class="lt-tile-copy">
             <h3 class="lt-h3">Compare</h3>
