@@ -428,10 +428,9 @@
       .lt-name-group.is-animating .lt-name-roll-new{ animation: none !important; }
     }
 
-    /* Social proof — Mobbin Aave 9baad300: heading + infinite logo marquee */
+    /* Social proof — Mobbin 991481b9 (Grammarly): heading + static logo row */
     .lt-logos {
       padding: 64px 0 72px;
-      overflow: hidden;
     }
     .lt-trust-copy {
       margin: 0 auto 40px;
@@ -454,28 +453,24 @@
       line-height: 24px;
       color: var(--lt-muted);
     }
-    .lt-marquee {
-      overflow: hidden;
-      margin-inline: calc(50% - 50vw);
-      width: 100vw;
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    .lt-logo-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 36px 56px;
+      width: 100%;
+      max-width: 920px;
+      margin-inline: auto;
     }
-    .lt-marquee-track {
+    .lt-logo-row a {
       display: flex;
       align-items: center;
-      gap: 56px;
-      width: max-content;
-      animation: lt-marquee 36s linear infinite;
-    }
-    .lt-marquee-track a {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
+      justify-content: center;
       height: 40px;
       text-decoration: none;
     }
-    .lt-marquee-track img {
+    .lt-logo-row img {
       display: block;
       height: 28px;
       width: auto;
@@ -484,16 +479,12 @@
       filter: grayscale(1) brightness(0);
       opacity: 0.7;
     }
-    .lt-marquee-track a:hover img { opacity: 1; }
-    @keyframes lt-marquee {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
+    .lt-logo-row a:hover img { opacity: 1; }
     @media (max-width: 719px) {
       .lt-logos { padding: 40px 0 48px; }
       .lt-trust-title { font-size: 24px; }
-      .lt-marquee-track { gap: 40px; }
-      .lt-marquee-track img { height: 22px; max-width: 120px; }
+      .lt-logo-row { gap: 28px 40px; }
+      .lt-logo-row img { height: 22px; max-width: 120px; }
     }
 
     /* Social proof — Mobbin Phantom 6b0f6114: heading + tweet cards carousel */
@@ -1566,7 +1557,6 @@
       }
       .lt-fuel-word { opacity: 0; transform: none; }
       .lt-fuel-word.is-on { opacity: 1; }
-      .lt-marquee-track { animation: none; }
     }
   </style>
   <script>
@@ -1642,24 +1632,15 @@
 
     <section class="lt-wrap lt-logos" aria-labelledby="lt-trust-heading">
       <div class="lt-trust-copy">
-        <h2 class="lt-trust-title" id="lt-trust-heading">Trusted by the best.</h2>
+        <h2 class="lt-trust-title" id="lt-trust-heading">Trusted by teams at</h2>
         <p class="lt-trust-lede">PetrolPrice is used by energy, logistics, and research teams who need official pump prices in one feed.</p>
       </div>
-      <div class="lt-marquee" aria-hidden="true">
-        <div class="lt-marquee-track">
-          <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/shell.svg" alt="" width="35" height="32" /></a>
-          <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/exxon.svg" alt="" width="170" height="32" /></a>
-          <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/uber.svg" alt="" width="92" height="32" /></a>
-          <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/mckinsey.svg" alt="" width="104" height="32" /></a>
-          <a href="https://www.dhl.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/dhl.svg" alt="" width="145" height="32" /></a>
-          <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/un.svg" alt="" width="38" height="32" /></a>
-          <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/shell.svg" alt="" width="35" height="32" /></a>
-          <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/exxon.svg" alt="" width="170" height="32" /></a>
-          <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/uber.svg" alt="" width="92" height="32" /></a>
-          <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/mckinsey.svg" alt="" width="104" height="32" /></a>
-          <a href="https://www.dhl.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/dhl.svg" alt="" width="145" height="32" /></a>
-          <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/un.svg" alt="" width="38" height="32" /></a>
-        </div>
+      <div class="lt-logo-row">
+        <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/shell.svg" alt="Shell" width="35" height="32" /></a>
+        <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/exxon.svg" alt="ExxonMobil" width="170" height="32" /></a>
+        <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/uber.svg" alt="Uber" width="92" height="32" /></a>
+        <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/mckinsey.svg" alt="McKinsey &amp; Company" width="104" height="32" /></a>
+        <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/un.svg" alt="United Nations" width="38" height="32" /></a>
       </div>
     </section>
 
