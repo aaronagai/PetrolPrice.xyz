@@ -103,19 +103,19 @@
       .lt-wrap { width: min(var(--lt-max), calc(100% - 64px)); }
     }
 
-    /* Header — three-up: wordmark | nav | pills */
+    /* Header — Aave: wordmark left, nav + CTA right, sliding pill, under-link menus */
     .lt-header {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 40;
       background: color-mix(in srgb, var(--lt-bg) 92%, transparent);
       backdrop-filter: blur(12px);
-      padding: max(16px, env(safe-area-inset-top, 0px)) 0 16px;
+      padding: max(12px, env(safe-area-inset-top, 0px)) 0 12px;
     }
     .lt-header-inner {
-      display: grid;
-      grid-template-columns: auto 1fr auto;
+      display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 16px;
       min-height: 48px;
     }
@@ -151,31 +151,142 @@
       .lt-brand { font-size: 1.125rem; }
       .lt-brand img { height: 1.375rem; }
     }
-    .lt-nav {
+    .lt-header-end {
       display: none;
-      justify-content: center;
-      gap: 28px;
+      align-items: center;
+      gap: 10px;
     }
-    .lt-nav a {
+    .lt-nav {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .lt-nav-glide {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 36px;
+      border-radius: 10px;
+      background: #efefef;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 0;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 160ms ease;
+    }
+    .lt-nav-item { position: relative; }
+    .lt-nav-trigger {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      background: none;
+      border: 0;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-family: inherit;
       font-size: 15px;
       font-weight: 500;
       letter-spacing: 0;
       line-height: 1;
-      text-decoration: none;
       color: #282624;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
     }
-    .lt-nav a:hover { opacity: 0.65; }
-    .lt-actions { display: none; align-items: center; gap: 12px; }
+    .lt-nav-trigger:hover,
+    .lt-nav-item.is-open .lt-nav-trigger,
+    .lt-nav-item:focus-within .lt-nav-trigger {
+      color: #111;
+    }
+    .lt-nav-item:last-of-type .lt-drop { left: auto; right: 0; }
+    .lt-drop {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      padding-top: 10px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 180ms;
+      z-index: 5;
+    }
+    .lt-nav-item.is-open .lt-drop,
+    .lt-nav-item:focus-within .lt-drop {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+      transition: opacity 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+    }
+    .lt-drop-inner {
+      min-width: 280px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 12px 40px -16px rgba(0,0,0,0.28), 0 0 0 1px rgba(0,0,0,0.04);
+    }
+    .lt-drop a {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .lt-drop a:hover { background: #f5f5f5; }
+    .lt-drop-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #f3f3f3;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .lt-drop-ico img {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+    .lt-drop-copy { min-width: 0; }
+    .lt-drop-copy strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+      color: var(--lt-ink);
+    }
+    .lt-drop-copy small {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--lt-faint);
+    }
     .lt-login {
+      position: relative;
+      z-index: 1;
       font-size: 15px;
       font-weight: 500;
       letter-spacing: -0.09px;
       text-decoration: none;
       color: var(--lt-ink);
-      padding: 8px 4px;
+      padding: 8px 10px;
+      border-radius: 10px;
     }
-    .lt-login:hover { opacity: 0.65; }
-    .lt-burger { display: block; position: relative; justify-self: end; }
+    .lt-login:hover { background: #efefef; }
+    .lt-burger { display: block; position: relative; margin-left: auto; }
     .lt-burger summary {
       list-style: none;
       cursor: pointer;
@@ -213,14 +324,18 @@
     .lt-burger-panel .lt-btn { justify-content: center; margin-top: 4px; }
 
     @media (min-width: 960px) {
-      .lt-nav { display: flex; }
-      .lt-actions { display: flex; }
+      .lt-header-end { display: flex; }
       .lt-burger { display: none; }
-      .lt-header-inner { grid-template-columns: 1fr auto 1fr; }
-      .lt-actions { justify-self: end; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lt-nav-glide,
+      .lt-drop {
+        transition: none;
+      }
     }
 
     .lt-btn {
+
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1792,14 +1907,84 @@
         <img src="/assets/logo.svg" alt="" width="28" height="28" />
         <span>petrolprice.xyz</span>
       </a>
-      <nav class="lt-nav" aria-label="Primary">
-        <a data-app-path="/" href="https://app.petrolprice.xyz/">Prices</a>
-        <a href="/electricity">Electricity</a>
-        <a data-app-path="/compare" href="https://app.petrolprice.xyz/compare">Compare</a>
-        <a href="/about/">About</a>
-        <a href="/api">API</a>
-      </nav>
-      <div class="lt-actions">
+      <div class="lt-header-end">
+        <nav class="lt-nav" aria-label="Primary">
+          <span class="lt-nav-glide" aria-hidden="true"></span>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Products</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a data-app-path="/" href="https://app.petrolprice.xyz/">
+                  <span class="lt-drop-ico"><img src="/assets/ppoil.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Petrol and Diesel</strong><small>Live pump prices across 196 markets.</small></span>
+                </a>
+                <a href="/electricity">
+                  <span class="lt-drop-ico"><img src="/assets/ppelectricity.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Electricity</strong><small>Household tariffs and charts.</small></span>
+                </a>
+                <a data-app-path="/compare" href="https://app.petrolprice.xyz/compare">
+                  <span class="lt-drop-ico"><img src="/assets/ppgas.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Compare</strong><small>Cross-border tank cost in one view.</small></span>
+                </a>
+                <a data-app-path="/" href="https://app.petrolprice.xyz/">
+                  <span class="lt-drop-ico"><img src="/assets/ppflame.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Natural gas</strong><small>Spot the live series in the app.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Resources</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a href="/faq/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M8 9a4 4 0 1 1 4.7 3.94c-.8.16-1.2.7-1.2 1.31V15" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="#6b6b6b" stroke="none"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>FAQ</strong><small>Answers to common questions.</small></span>
+                </a>
+                <a href="/methodology/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M6 4h9l3 3v13H6z" stroke-linejoin="round"/><path d="M15 4v3h3" stroke-linejoin="round"/><path d="M9 12h6M9 16h4" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Methodology</strong><small>How we source and date prices.</small></span>
+                </a>
+                <a href="/mediakit/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Media kit</strong><small>Logos, examples and guides.</small></span>
+                </a>
+                <a href="/fuel-prices/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M3 12h18M12 4a14 14 0 0 1 0 16M12 4a14 14 0 0 0 0 16" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>All markets</strong><small>196 country fuel-price pages.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Developers</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a href="/api">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>JSON API</strong><small>Live prices as a public feed.</small></span>
+                </a>
+                <a href="/methodology/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M4 19V5h11l5 5v9z" stroke-linejoin="round"/><path d="M15 5v5h5" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Docs</strong><small>How the series is built.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <a class="lt-nav-trigger" href="/about/">About</a>
+        </nav>
         <a class="lt-login" data-app-path="/me" href="https://app.petrolprice.xyz/me">Log in</a>
         <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://app.petrolprice.xyz/">Get started</a>
       </div>
@@ -1815,12 +2000,14 @@
           <a data-app-path="/compare" href="https://app.petrolprice.xyz/compare">Compare</a>
           <a href="/about/">About</a>
           <a href="/api">API</a>
+          <a href="/faq/">FAQ</a>
           <a class="lt-btn lt-btn--ghost" data-app-path="/me" href="https://app.petrolprice.xyz/me">Log in</a>
           <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://app.petrolprice.xyz/">Get started</a>
         </div>
       </details>
     </div>
   </header>
+
 
   <main>
     <section class="lt-wrap lt-hero">
@@ -2274,6 +2461,73 @@
           el.setAttribute('href', appBase + el.getAttribute('data-app-path'));
         });
       } catch (_) {}
+    })();
+
+    (function () {
+      var nav = document.querySelector('.lt-nav');
+      if (!nav) return;
+      var glide = nav.querySelector('.lt-nav-glide');
+      var items = nav.querySelectorAll('.lt-nav-item');
+      var triggers = nav.querySelectorAll('.lt-nav-trigger');
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var closeTimer = 0;
+
+      function moveGlide(el) {
+        if (!glide || !el) return;
+        var nr = nav.getBoundingClientRect();
+        var r = el.getBoundingClientRect();
+        glide.style.width = r.width + 'px';
+        glide.style.height = r.height + 'px';
+        glide.style.transform = 'translate(' + (r.left - nr.left) + 'px,' + (r.top - nr.top) + 'px)';
+        glide.style.opacity = '1';
+      }
+      function hideGlide() {
+        if (glide) glide.style.opacity = '0';
+      }
+      function setOpen(item) {
+        items.forEach(function (it) {
+          var on = it === item;
+          it.classList.toggle('is-open', on);
+          var btn = it.querySelector('button.lt-nav-trigger');
+          if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+        });
+        if (item) moveGlide(item.querySelector('.lt-nav-trigger'));
+      }
+      function scheduleClose() {
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(function () {
+          setOpen(null);
+          hideGlide();
+        }, reduce ? 0 : 140);
+      }
+
+      triggers.forEach(function (el) {
+        el.addEventListener('mouseenter', function () {
+          clearTimeout(closeTimer);
+          var item = el.closest('.lt-nav-item');
+          moveGlide(el);
+          setOpen(item);
+        });
+        el.addEventListener('focus', function () {
+          clearTimeout(closeTimer);
+          var item = el.closest('.lt-nav-item');
+          moveGlide(el);
+          setOpen(item);
+        });
+      });
+      items.forEach(function (item) {
+        item.addEventListener('mouseenter', function () {
+          clearTimeout(closeTimer);
+        });
+        item.addEventListener('mouseleave', scheduleClose);
+      });
+      nav.addEventListener('mouseleave', scheduleClose);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          setOpen(null);
+          hideGlide();
+        }
+      });
     })();
 
     function ltResizeTween(el, mutate) {
