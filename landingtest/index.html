@@ -35,7 +35,7 @@
        ship those files — Inter Medium at Family's sizes is the public equivalent. -->
   <link
     rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&family=Inter:wght@400;500;600&display=swap"
   />
   <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
   <style>
@@ -55,11 +55,13 @@
       --lt-max: 1120px;
       --lt-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol";
       --lt-display: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --lt-wordmark: "DM Sans", system-ui, sans-serif;
     }
 
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
-    html { -webkit-text-size-adjust: 100%; }
+    html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+    body { overflow-x: clip; }
     body {
       font-family: var(--lt-font);
       font-weight: 400;
@@ -103,16 +105,34 @@
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      font-family: var(--lt-font);
-      font-weight: 500;
-      font-size: 16px;
-      letter-spacing: 0;
+      font-family: var(--lt-wordmark);
+      font-weight: 600;
+      font-style: normal;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
       text-decoration: none;
       line-height: 1;
-      color: var(--lt-body);
+      color: inherit;
       white-space: nowrap;
     }
-    .lt-brand img { width: 28px; height: 28px; display: block; }
+    .lt-brand:hover { opacity: 0.88; }
+    .lt-brand img {
+      flex-shrink: 0;
+      height: 1.5rem;
+      width: auto;
+      display: block;
+    }
+    .lt-brand span {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: inherit;
+      letter-spacing: inherit;
+      line-height: 1;
+    }
+    @media (max-width: 639px) {
+      .lt-brand { font-size: 1.125rem; }
+      .lt-brand img { height: 1.375rem; }
+    }
     .lt-nav {
       display: none;
       justify-content: center;
@@ -225,16 +245,16 @@
       min-height: 48px;
     }
 
-    /* Hero */
+    /* Hero — first-screen fit: header + kicker + H1 + lede + CTAs + trust */
     .lt-hero {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 48px 0 32px;
+      padding: clamp(28px, 5.5vh, 56px) 0 clamp(20px, 3.5vh, 36px);
     }
-    @media (min-width: 880px) {
-      .lt-hero { padding: 72px 0 56px; }
+    @media (min-width: 1024px) {
+      .lt-hero { padding: clamp(32px, 7vh, 64px) 0 40px; }
     }
     .lt-kicker {
       display: flex;
@@ -261,34 +281,33 @@
       color: inherit;
     }
     .lt-h1 {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
       margin: 0 auto;
-      width: fit-content;
       max-width: 100%;
       font-family: var(--lt-display);
-      font-size: 68px;
+      font-size: clamp(2.25rem, 1.15rem + 3.6vw, 4.25rem);
       font-weight: 500;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
       color: var(--lt-heading);
       text-align: center;
+      text-wrap: balance;
+      overflow-wrap: break-word;
     }
-    @media (max-width: 900px) {
+    @media (min-width: 1280px) {
       .lt-h1 {
-        font-size: clamp(44px, 7.2vw, 68px);
+        font-size: 68px;
+        letter-spacing: -0.02em;
+        max-width: none;
+        white-space: nowrap;
       }
     }
-    @media (max-width: 580px) {
+    @media (max-width: 579px) {
       .lt-h1 {
-        font-size: 44px;
-        line-height: 48px;
-        letter-spacing: -1.35px;
+        max-width: 9.4em;
+        font-size: clamp(2rem, 8.8vw, 2.5rem);
+        line-height: 1.12;
+        letter-spacing: -0.035em;
       }
-    }
-    .lt-h1-line {
-      white-space: nowrap;
     }
     .lt-icon {
       display: inline-flex;
@@ -313,8 +332,9 @@
       background-position: center;
     }
     .lt-lede {
-      margin: 20px auto 0;
+      margin: 16px auto 0;
       max-width: 440px;
+      padding: 0 8px;
       font-size: 17px;
       line-height: 26px;
       letter-spacing: -0.22px;
@@ -326,10 +346,10 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
-      margin-top: 24px;
+      margin-top: 20px;
     }
     .lt-trust {
-      margin: 16px 0 0;
+      margin: 14px 0 0;
       font-size: 13px;
       font-weight: 400;
       letter-spacing: -0.13px;
@@ -404,25 +424,28 @@
       .lt-name-group.is-animating .lt-name-roll-new{ animation: none !important; }
     }
 
-    /* Company marks — grayscale via CSS; official wordmarks / emblems */
+    /* Social proof — Mobbin Base/Figma pattern: kicker + monochrome logo grid */
     .lt-sources {
-      padding: 24px 0 48px;
+      padding: 28px 0 56px;
       text-align: center;
     }
     .lt-sources-kicker {
-      margin: 0 0 24px;
-      font-size: 13px;
-      font-weight: 400;
-      line-height: 18px;
+      margin: 0 0 28px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 16px;
       color: var(--lt-faint);
-      letter-spacing: -0.13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
     }
     .lt-sources-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       align-items: center;
-      gap: 40px;
+      justify-items: center;
+      gap: 28px 32px;
+      max-width: 960px;
+      margin: 0 auto;
     }
     .lt-sources-row a {
       display: inline-flex;
@@ -430,35 +453,62 @@
       justify-content: center;
       text-decoration: none;
       color: inherit;
-      flex: 0 0 auto;
+      min-height: 32px;
+      width: 100%;
     }
     .lt-sources-row img {
       display: block;
       height: 28px;
       width: auto;
-      max-width: 160px;
+      max-width: 140px;
       object-fit: contain;
       filter: grayscale(1);
-      opacity: 0.72;
+      opacity: 0.78;
     }
     .lt-sources-row a:hover img {
       opacity: 0.95;
     }
-    @media (max-width: 640px) {
+    .lt-sources-backed {
+      margin: 36px auto 0;
+      padding-top: 28px;
+      border-top: 1px solid var(--lt-line);
+      max-width: 960px;
+    }
+    .lt-sources-backed .lt-sources-kicker {
+      margin-bottom: 18px;
+    }
+    .lt-backers {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px 40px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .lt-backers li {
+      font-family: var(--lt-wordmark);
+      font-weight: 600;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--lt-heading);
+    }
+    @media (max-width: 1023px) {
+      .lt-sources-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px 20px;
+      }
+    }
+    @media (max-width: 579px) {
       .lt-sources { padding: 16px 0 40px; }
       .lt-sources-kicker { margin-bottom: 20px; }
       .lt-sources-row {
-        flex-wrap: nowrap;
-        justify-content: flex-start;
-        gap: 32px;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        padding: 4px 4px 8px;
-        mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 16px;
       }
-      .lt-sources-row::-webkit-scrollbar { display: none; }
-      .lt-sources-row img { height: 24px; max-width: 144px; }
+      .lt-sources-row img { height: 24px; max-width: 120px; }
     }
 
     /* Section chrome */
@@ -934,10 +984,11 @@
       .lt-footer-grid { grid-template-columns: 1.2fr 1fr 1fr 1fr; }
     }
     .lt-footer-brand {
-      font-family: var(--lt-font);
-      font-weight: 500;
-      letter-spacing: 0;
-      font-size: 16px;
+      font-family: var(--lt-wordmark);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-size: 1.125rem;
+      line-height: 1.15;
       color: var(--lt-ink);
     }
     .lt-footer h4 {
@@ -1040,10 +1091,7 @@
           </span>
         </span>
       </p>
-      <h1 class="lt-h1">
-        <span class="lt-h1-line">We made energy markets</span>
-        <span class="lt-h1-line">fun again</span>
-      </h1>
+      <h1 class="lt-h1">Making energy markets fun</h1>
       <p class="lt-lede">
         We made it easier than before to track, analyse and predict live energy markets.
       </p>
@@ -1077,6 +1125,13 @@
         <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank" title="United Nations">
           <img src="/landingtest/logos/un.svg" alt="United Nations" width="38" height="32" />
         </a>
+      </div>
+      <div class="lt-sources-backed">
+        <p class="lt-sources-kicker">Backed by</p>
+        <ul class="lt-backers">
+          <li>Balaji Fund</li>
+          <li>Shell Livewire</li>
+        </ul>
       </div>
     </section>
 
