@@ -714,7 +714,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 0;
       flex-wrap: wrap;
       font-family: var(--lt-display);
       font-size: 40px;
@@ -730,6 +730,7 @@
       display: block;
       flex-shrink: 0;
       object-fit: contain;
+      margin-inline: -2px;
     }
     .lt-voices-sub {
       margin: 0 auto 36px;
@@ -2112,9 +2113,7 @@
     <section class="lt-voices" aria-labelledby="lt-voices-title">
       <div class="lt-wrap">
         <h2 class="lt-voices-title" id="lt-voices-title">
-          People
-          <img src="/assets/pplove.svg" alt="" width="42" height="42" />
-          PetrolPrice.
+          People<img src="/assets/pplove.svg" alt="" width="42" height="42" />PetrolPrice.
         </h2>
         <p class="lt-voices-sub">See what people have to say about us.</p>
         <div class="lt-voices-bar">
