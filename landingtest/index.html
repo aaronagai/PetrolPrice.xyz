@@ -2290,41 +2290,40 @@
       } catch (_) {}
     })();
 
-    /* Live How it works widget: /api/v1/prices + optional 30d history, electricity-bundle. */
+    /* Live How it works widget: /api/v1/prices, home-bundle trends, electricity-bundle. */
     (function () {
       var panel = document.getElementById('lt-how-panel');
       var tabs = document.querySelectorAll('.lt-how-tab');
       if (!panel || !tabs.length) return;
 
-      var FEATURED = ['MY', 'SG', 'US', 'GB', 'DE', 'JP', 'IN', 'AU'];
-      var ELEC_SHEET = {
-        MY: 'malaysia', SG: 'singapore', US: 'usa', GB: 'uk',
-        DE: 'germany', JP: 'japan', IN: 'india', AU: 'australia'
-      };
+      var MARKETS = [
+        { iso: 'MY', sheet: null, ev: 'malaysia', slug: 'malaysia' },
+        { iso: 'SG', sheet: 'Singapore', ev: 'singapore', slug: 'singapore' },
+        { iso: 'US', sheet: 'USA', ev: 'usa', slug: 'united-states' },
+        { iso: 'GB', sheet: 'UK', ev: 'uk', slug: 'united-kingdom' },
+        { iso: 'DE', sheet: 'Germany', ev: 'germany', slug: 'germany' },
+        { iso: 'JP', sheet: 'Japan', ev: 'japan', slug: 'japan' },
+        { iso: 'IN', sheet: 'India', ev: 'india', slug: 'india' },
+        { iso: 'AU', sheet: 'Australia', ev: 'australia', slug: 'australia' }
+      ];
       var DAY_MS = 86400000;
-      var LOOKBACK_DAYS = 30;
+      var LOOKBACK_DAYS = 7;
 
       var tab = 'petrol';
       var priceByIso = null;
-      var histByIso = {};
-      var histTried = false;
-      var elecSheets = null;
-      var dashHref = 'https://app.petrolprice.xyz/';
-
-      try {
-        var host = location.hostname;
-        var port = location.port ? ':' + location.port : '';
-        var known = /(^|\.)petrolprice\.xyz$/.test(host) || host === 'localhost' || host === '127.0.0.1';
-        if (known) {
-          var onApp = host.indexOf('app.') === 0 || host === 'localhost' || host === '127.0.0.1';
-          dashHref = location.protocol + '//' + (onApp ? host : 'app.' + host.replace(/^www\./, '')) + port + '/';
-        }
-      } catch (_) {}
+      var pctByIso = { petrol: {}, diesel: {} };
+      var elecByIso = {};
+      var fxUsd = {};
 
       function json(url) {
         return fetch(url, { headers: { accept: 'application/json' } })
           .then(function (r) { return r && r.ok ? r.json() : null; })
           .catch(function () { return null; });
+      }
+
+      function num(v) {
+        var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '').replace(/^"|"$/g, ''));
+        return Number.isFinite(n) ? n : null;
       }
 
       function splitCsvLine(line) {
@@ -2344,6 +2343,39 @@
         }
         out.push(cur);
         return out;
+      }
+
+      function parseCsv(text) {
+        var lines = String(text || '').split(/\r?\n/);
+        var headers = lines.length ? splitCsvLine(lines[0]).map(function (h) {
+          return String(h || '').trim().replace(/^"|"$/g, '').toLowerCase();
+        }) : [];
+        var rows = [];
+        for (var i = 1; i < lines.length; i++) {
+          if (!lines[i].trim()) continue;
+          var cells = splitCsvLine(lines[i]);
+          var obj = {};
+          for (var j = 0; j < headers.length; j++) obj[headers[j]] = cells[j] == null ? '' : String(cells[j]).trim();
+          rows.push(obj);
+        }
+        return { headers: headers, rows: rows };
+      }
+
+      function currencyPref() {
+        try {
+          var v = localStorage.getItem('ppx:currency');
+          if (v && v !== 'local' && /^[A-Z]{3}$/.test(v)) return v;
+        } catch (_) {}
+        return 'local';
+      }
+
+      function convert(amount, from) {
+        var want = currencyPref();
+        var ccy = String(from || '').toUpperCase();
+        if (!want || want === 'local' || want === ccy) return { n: amount, ccy: ccy || '' };
+        if (want === 'USD' && ccy === 'USD') return { n: amount, ccy: 'USD' };
+        if (want === 'USD' && fxUsd[ccy] != null) return { n: amount * fxUsd[ccy], ccy: 'USD' };
+        return { n: amount, ccy: ccy || '' };
       }
 
       function petrolKey(prices) {
@@ -2367,36 +2399,130 @@
         return null;
       }
 
-      function formatPrice(value, currency) {
-        try {
-          return new Intl.NumberFormat(undefined, {
-            style: 'currency',
-            currency: currency,
-            currencyDisplay: 'narrowSymbol',
-            maximumFractionDigits: 2,
-          }).format(value);
-        } catch (_) {
-          return (Number(value).toFixed(2) + ' ' + (currency || '')).trim();
+      function fuelCol(headers, kind) {
+        var i, h;
+        if (kind === 'petrol') {
+          var order = [/^ron95$/, /^regular$/, /^gasoline$/, /^gasohol_95$/, /ron95/, /^ron92$/, /^ron91$/, /^unleaded/, /^standard_petrol$/];
+          for (var o = 0; o < order.length; o++) {
+            for (i = 0; i < headers.length; i++) if (order[o].test(headers[i])) return headers[i];
+          }
+          return null;
         }
+        for (i = 0; i < headers.length; i++) if (headers[i] === 'diesel') return headers[i];
+        for (i = 0; i < headers.length; i++) {
+          h = headers[i];
+          if (h.indexOf('diesel') !== -1 && !/plus|premium|budi|vpower/.test(h)) return h;
+        }
+        return null;
       }
 
-      function pctFromSeries(series, latest) {
+      function seriesFromRows(rows, col) {
+        var by = {};
+        for (var i = 0; i < rows.length; i++) {
+          var d = String(rows[i].date || '').replace(/^"|"$/g, '').slice(0, 10);
+          var v = num(rows[i][col]);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || v == null) continue;
+          if (!by[d]) by[d] = [];
+          by[d].push(v);
+        }
+        return Object.keys(by).sort().map(function (d) {
+          var a = by[d];
+          var s = 0;
+          for (var i = 0; i < a.length; i++) s += a[i];
+          return { date: d, v: s / a.length };
+        });
+      }
+
+      function pctFromSeries(series) {
         if (!series || series.length < 2) return null;
-        var last = series[series.length - 1];
-        var lastV = latest != null ? latest : last[1];
-        var lastT = Date.parse(String(last[0]) + 'T00:00:00Z');
-        if (!Number.isFinite(lastV) || !lastV || !Number.isFinite(lastT)) return null;
+        var latest = series[series.length - 1];
+        var lastT = Date.parse(latest.date + 'T00:00:00Z');
+        if (!Number.isFinite(lastT) || !latest.v) return null;
         var target = lastT - LOOKBACK_DAYS * DAY_MS;
         var past = null;
         for (var i = series.length - 1; i >= 0; i--) {
-          var t = Date.parse(String(series[i][0]) + 'T00:00:00Z');
-          if (Number.isFinite(t) && t <= target && Number.isFinite(series[i][1])) {
-            past = series[i][1];
-            break;
-          }
+          var t = Date.parse(series[i].date + 'T00:00:00Z');
+          if (Number.isFinite(t) && t <= target && series[i].v) { past = series[i].v; break; }
         }
+        if (past == null && series.length >= 2) past = series[series.length - 2].v;
         if (past == null || !past) return null;
-        return ((lastV - past) / past) * 100;
+        return ((latest.v - past) / past) * 100;
+      }
+
+      function ingestFuelTrends(bundle) {
+        if (!bundle) return;
+        for (var i = 0; i < MARKETS.length; i++) {
+          var m = MARKETS[i];
+          var parsed;
+          if (m.iso === 'MY') {
+            var raw;
+            try { raw = typeof bundle.my === 'string' ? JSON.parse(bundle.my) : bundle.my; } catch (_) { raw = null; }
+            var rows = Array.isArray(raw) ? raw : (raw && raw.data) || [];
+            var mapped = [];
+            for (var r = 0; r < rows.length; r++) {
+              var row = rows[r];
+              if (!row || String(row.series_type || '').toLowerCase() !== 'level') continue;
+              mapped.push({ date: row.date, ron95: row.ron95, diesel: row.diesel });
+            }
+            pctByIso.petrol[m.iso] = pctFromSeries(seriesFromRows(mapped, 'ron95'));
+            pctByIso.diesel[m.iso] = pctFromSeries(seriesFromRows(mapped, 'diesel'));
+            continue;
+          }
+          var csv = bundle.sheets && bundle.sheets[m.sheet];
+          if (!csv) continue;
+          parsed = parseCsv(csv);
+          var pcol = fuelCol(parsed.headers, 'petrol');
+          var dcol = fuelCol(parsed.headers, 'diesel');
+          if (pcol) pctByIso.petrol[m.iso] = pctFromSeries(seriesFromRows(parsed.rows, pcol));
+          if (dcol) pctByIso.diesel[m.iso] = pctFromSeries(seriesFromRows(parsed.rows, dcol));
+        }
+      }
+
+      function ingestElectricity(bundle) {
+        if (!bundle || !bundle.sheets) return;
+        var ov = parseCsv(bundle.sheets.Overview || '');
+        var meta = {};
+        for (var i = 0; i < ov.rows.length; i++) {
+          var market = String(ov.rows[i].market || '').toLowerCase();
+          var ccy = String(ov.rows[i].currency || '').toUpperCase();
+          var fx = num(ov.rows[i].fx_rate);
+          if (ccy && fx != null && fx > 0) fxUsd[ccy] = fx;
+          if (market) meta[market] = { currency: ccy || 'USD', fx: fx };
+        }
+        for (var j = 0; j < MARKETS.length; j++) {
+          var m = MARKETS[j];
+          var csv = bundle.sheets[m.ev];
+          if (!csv) continue;
+          var parsed = parseCsv(csv);
+          var hhCol = parsed.headers.indexOf('household') >= 0 ? 'household' : (parsed.headers.indexOf('ac') >= 0 ? 'ac' : null);
+          if (!hhCol) continue;
+          var points = [];
+          for (var k = 0; k < parsed.rows.length; k++) {
+            var row = parsed.rows[k];
+            var kind = String(row.kind || '').toLowerCase();
+            if (hhCol === 'ac' && kind && kind !== 'home') continue;
+            var v = num(row[hhCol]);
+            var d = String(row.date || '').slice(0, 10);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || v == null) continue;
+            points.push({ date: d, v: v, ccy: String(row.currency || '').toUpperCase() });
+          }
+          if (!points.length) continue;
+          points.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+          var last = points[points.length - 1];
+          var info = meta[m.ev] || {};
+          elecByIso[m.iso] = {
+            value: last.v,
+            pct: pctFromSeries(points),
+            currency: last.ccy || info.currency || 'USD'
+          };
+        }
+      }
+
+      function formatPrice(value, currency, unit) {
+        var digits = unit === 'kWh' && value < 1 ? 4 : 2;
+        var n = Number(value);
+        var body = Number.isFinite(n) ? n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }) : '—';
+        return currency ? body + ' ' + currency : body;
       }
 
       function formatPct(pct) {
@@ -2404,39 +2530,7 @@
         var abs = Math.abs(pct);
         if (abs < 0.05) return { text: '0.0%', cls: 'is-flat' };
         var sign = pct > 0 ? '+' : '−';
-        return {
-          text: sign + abs.toFixed(1) + '%',
-          cls: pct < 0 ? 'lt-down' : 'lt-up',
-        };
-      }
-
-      function latestHousehold(csv) {
-        var lines = String(csv || '').split('\n');
-        if (lines.length < 2) return null;
-        var headers = splitCsvLine(lines[0]).map(function (h) {
-          return String(h || '').trim().replace(/^"|"$/g, '').toLowerCase();
-        });
-        var hi = headers.indexOf('household');
-        var di = headers.indexOf('date');
-        if (hi < 0 || di < 0) return null;
-        var points = [];
-        for (var i = 1; i < lines.length; i++) {
-          if (!lines[i].trim()) continue;
-          var c = splitCsvLine(lines[i]);
-          var date = String(c[di] || '').trim().replace(/^"|"$/g, '');
-          var val = parseFloat(String(c[hi] || '').replace(/^"|"$/g, ''));
-          if (/^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(val) && val > 0) {
-            points.push({ date: date, value: val });
-          }
-        }
-        if (!points.length) return null;
-        points.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
-        var last = points[points.length - 1];
-        var pct = null;
-        if (points.length >= 2 && points[points.length - 2].value) {
-          pct = ((last.value - points[points.length - 2].value) / points[points.length - 2].value) * 100;
-        }
-        return { value: last.value, pct: pct };
+        return { text: sign + abs.toFixed(1) + '%', cls: pct < 0 ? 'is-up' : 'is-down' };
       }
 
       function flagIso(code) {
@@ -2448,7 +2542,7 @@
       function rowEl(item) {
         var a = document.createElement('a');
         a.className = 'lt-how-row';
-        a.href = item.href || dashHref;
+        a.href = item.href;
         var flag = document.createElement('span');
         flag.className = 'lt-how-flag';
         flag.setAttribute('aria-hidden', 'true');
@@ -2493,43 +2587,41 @@
       function rowsForFuel(kind) {
         if (!priceByIso) return [];
         var out = [];
-        for (var i = 0; i < FEATURED.length; i++) {
-          var iso = FEATURED[i];
-          var rec = priceByIso[iso];
+        for (var i = 0; i < MARKETS.length; i++) {
+          var m = MARKETS[i];
+          var rec = priceByIso[m.iso];
           if (!rec || !rec.prices) continue;
           var key = kind === 'diesel' ? dieselKey(rec.prices) : petrolKey(rec.prices);
           var val = key != null ? rec.prices[key] : null;
           if (typeof val !== 'number') continue;
-          var series = histByIso[iso] && key ? histByIso[iso][key] : null;
+          var conv = convert(val, rec.currency);
           out.push({
-            iso: iso,
-            name: rec.country || iso,
-            sub: key + ' · ' + (rec.currency || '') + '/L',
-            price: formatPrice(val, rec.currency),
-            pct: pctFromSeries(series, val),
-            href: dashHref,
+            iso: m.iso,
+            name: rec.country || m.iso,
+            sub: (kind === 'diesel' ? 'Diesel' : 'Petrol') + ' · /L',
+            price: formatPrice(conv.n, conv.ccy, 'L'),
+            pct: pctByIso[kind][m.iso],
+            href: '/fuel-prices/' + m.slug
           });
         }
         return out;
       }
 
       function rowsForElec() {
-        if (!elecSheets) return [];
         var out = [];
-        for (var i = 0; i < FEATURED.length; i++) {
-          var iso = FEATURED[i];
-          var sheet = ELEC_SHEET[iso];
-          var rec = priceByIso && priceByIso[iso];
-          var hh = latestHousehold(elecSheets[sheet]);
+        for (var i = 0; i < MARKETS.length; i++) {
+          var m = MARKETS[i];
+          var rec = priceByIso && priceByIso[m.iso];
+          var hh = elecByIso[m.iso];
           if (!hh) continue;
-          var ccy = rec && rec.currency ? rec.currency : '';
+          var conv = convert(hh.value, hh.currency);
           out.push({
-            iso: iso,
-            name: rec && rec.country ? rec.country : iso,
-            sub: 'Household · ' + (ccy ? ccy + '/kWh' : 'kWh'),
-            price: formatPrice(hh.value, ccy || 'USD'),
+            iso: m.iso,
+            name: rec && rec.country ? rec.country : m.iso,
+            sub: 'Household · /kWh',
+            price: formatPrice(conv.n, conv.ccy, 'kWh'),
             pct: hh.pct,
-            href: '/electricity',
+            href: '/electricity/' + m.ev
           });
         }
         return out;
@@ -2538,7 +2630,11 @@
       function paint() {
         var rows = tab === 'electricity' ? rowsForElec() : rowsForFuel(tab);
         if (!rows.length) {
-          if (tab === 'electricity' && !elecSheets) return;
+          if (tab === 'electricity' && !Object.keys(elecByIso).length) {
+            if (!priceByIso) return;
+            renderEmpty('Electricity prices unavailable right now.');
+            return;
+          }
           if ((tab === 'petrol' || tab === 'diesel') && !priceByIso) return;
           renderEmpty('Prices unavailable right now.');
           return;
@@ -2556,12 +2652,6 @@
         }
         var active = document.getElementById('lt-how-tab-' + next);
         if (active) panel.setAttribute('aria-labelledby', active.id);
-        if (next === 'electricity' && !elecSheets) {
-          json('/api/electricity-bundle').then(function (bundle) {
-            elecSheets = (bundle && bundle.sheets) || {};
-            paint();
-          });
-        }
         paint();
       }
 
@@ -2572,7 +2662,12 @@
         });
       }
 
-      json('/api/v1/prices').then(function (payload) {
+      Promise.all([
+        json('/api/v1/prices'),
+        json('/api/home-bundle?tier=summary'),
+        json('/api/electricity-bundle')
+      ]).then(function (res) {
+        var payload = res[0];
         var list = payload && payload.data;
         if (!list || !list.length) {
           renderEmpty('Prices unavailable right now.');
@@ -2583,14 +2678,9 @@
           var rec = list[i];
           if (rec && rec.country_code) priceByIso[rec.country_code] = rec;
         }
+        ingestFuelTrends(res[1]);
+        ingestElectricity(res[2]);
         paint();
-        if (histTried) return;
-        histTried = true;
-        Promise.all(FEATURED.map(function (iso) {
-          return json('/api/v1/history?country=' + iso).then(function (h) {
-            histByIso[iso] = h && h.series ? h.series : null;
-          });
-        })).then(paint);
       }).catch(function () {
         renderEmpty('Prices unavailable right now.');
       });
