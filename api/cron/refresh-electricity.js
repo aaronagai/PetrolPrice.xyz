@@ -1,20 +1,21 @@
 import { kvReady } from '../_lib/kv-rest.js';
 import { kvGetBundle, kvSetBundle } from '../_lib/bundle-kv.js';
-import { bundleSheetQuality, isBundleServeable } from '../_lib/bundle-quality.js';
+import { bundleSheetQuality } from '../_lib/bundle-quality.js';
 import {
   ELECTRICITY_KV_KEY,
   ELECTRICITY_KV_LAST_KEY,
-  ELECTRICITY_MIN_RATIO,
   ELECTRICITY_QUALITY_POLICY,
+  electricityBundleMayReplace,
   electricityBundleTabs,
   fetchElectricityBundlePayload,
+  mergeElectricityBundles,
 } from '../_lib/electricity-sheet.js';
 
 export const config = {
   runtime: 'nodejs',
   // Same reason as refresh-prices: a full workbook fan-out takes tens of
   // seconds and the Hobby default duration would kill it mid-run.
-  maxDuration: 60,
+  maxDuration: 300,
 };
 
 /**
@@ -46,20 +47,18 @@ export default async function handler(req, res) {
 
   const startedAt = Date.now();
   try {
-    const bundle = await fetchElectricityBundlePayload({ source: 'cron/refresh-electricity' });
+    const incoming = await fetchElectricityBundlePayload({ source: 'cron/refresh-electricity' });
+    const last = await kvGetBundle(ELECTRICITY_KV_LAST_KEY);
+    const bundle = mergeElectricityBundles(incoming, last);
     const tabs = electricityBundleTabs(bundle);
     const quality = bundleSheetQuality(bundle, tabs, ELECTRICITY_QUALITY_POLICY);
 
     /* The gate is the whole reason this route exists rather than the edge
        function writing KV on its own: a half-empty workbook must not be able
-       to overwrite a good one. On failure KV is left exactly as it was, so the
-       site keeps serving yesterday's tariffs instead of a page of dashes. */
-    if (
-      !isBundleServeable(bundle, tabs, {
-        minRatio: ELECTRICITY_MIN_RATIO,
-        policy: ELECTRICITY_QUALITY_POLICY,
-      })
-    ) {
+       to overwrite a good one. Expansion below the 80% ratio is allowed when
+       the new book is strictly fuller than last-known-good — otherwise adding
+       Yes rows on Overview bricks the refresh and the site stays on Malaysia. */
+    if (!electricityBundleMayReplace(bundle, last)) {
       res.status(502).json({
         ok: false,
         tookMs: Date.now() - startedAt,

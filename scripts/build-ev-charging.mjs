@@ -29,11 +29,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildMarkets, ORIGIN, reportInvertedFx } from './lib/market-data.mjs';
+import { buildMarkets, ORIGIN, reportInvertedFx, urlSlug } from './lib/market-data.mjs';
 import { buildMarketCharging, publishesHouseholdPrice } from './lib/ev-charging.mjs';
 import { buildElectricityMarkets, seriesStats } from './lib/electricity-data.mjs';
 import { renderIndex } from './lib/ev-page.mjs';
-import { looksLikeElectricityBundle } from '../api/_lib/electricity-sheet.js';
+import {
+  electricityBundleReadable,
+  fetchElectricityBundlePayload,
+  looksLikeElectricityBundle,
+} from '../api/_lib/electricity-sheet.js';
+import { COUNTRIES } from '../api/_lib/v1-common.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -52,8 +57,7 @@ const ELECTRICITY_SNAPSHOT =
   path.join(ROOT, 'data', 'electricity-snapshot.json');
 
 const BUNDLE_URL = process.env.PPX_BUNDLE_URL || `${ORIGIN}/api/home-bundle`;
-const ELECTRICITY_BUNDLE_URL =
-  process.env.PPX_ELECTRICITY_BUNDLE_URL || `${ORIGIN}/api/electricity-bundle`;
+const ELECTRICITY_BUNDLE_URL = process.env.PPX_ELECTRICITY_BUNDLE_URL || null;
 const DRY = process.argv.includes('--dry-run');
 const REFRESH_ELECTRICITY_SNAPSHOT = process.argv.includes('--refresh-electricity-snapshot');
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -96,53 +100,89 @@ async function loadBundle() {
  * edge is free to ignore it. KV still absorbs the cost, so this is one origin
  * fan-out per deploy, not per reader.
  */
-function bundleUrlForBuild() {
-  const u = new URL(ELECTRICITY_BUNDLE_URL);
+function bundleUrlForBuild(url) {
+  const u = new URL(url);
   u.searchParams.set('build', String(Date.now()));
   return u.toString();
 }
 
-async function loadElectricityBundle() {
-  try {
-    const res = await fetch(bundleUrlForBuild(), { headers: { accept: 'application/json' } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const bundle = await res.json();
-    if (!looksLikeElectricityBundle(bundle)) throw new Error('bundle has no sheets');
-    console.log(
-      `  electricity: fetched from ${ELECTRICITY_BUNDLE_URL} (${Object.keys(bundle.sheets).length} tabs)`,
+function snapshotFallback(err) {
+  console.warn(`  electricity: fetch failed (${err.message}); falling back to snapshot`);
+  if (!fs.existsSync(ELECTRICITY_SNAPSHOT)) {
+    console.warn(
+      `  electricity: no snapshot at ${path.relative(ROOT, ELECTRICITY_SNAPSHOT)} — ` +
+        'building from the committed registries only',
     );
+    return null;
+  }
+  const bundle = JSON.parse(fs.readFileSync(ELECTRICITY_SNAPSHOT, 'utf8'));
+  if (!looksLikeElectricityBundle(bundle)) {
+    console.warn('  electricity: snapshot is not a bundle — building from the committed registries only');
+    return null;
+  }
+  console.log(
+    `  electricity: snapshot ${path.relative(ROOT, ELECTRICITY_SNAPSHOT)} ` +
+      `(${Object.keys(bundle.sheets).length} tabs, fetched ${bundle.fetchedAt || 'unknown'})`,
+  );
+  return bundle;
+}
 
-    /* The snapshot is a break-glass fallback, not a cache — same rule as the
-       fuel build. Rewriting ~1.2 MB on every build would add tens of MB a year
-       to git history for a file that is only ever read when the site is down. */
-    const bootstrap = !fs.existsSync(ELECTRICITY_SNAPSHOT);
-    if (!DRY && (bootstrap || REFRESH_ELECTRICITY_SNAPSHOT)) {
-      fs.mkdirSync(path.dirname(ELECTRICITY_SNAPSHOT), { recursive: true });
-      fs.writeFileSync(ELECTRICITY_SNAPSHOT, JSON.stringify(bundle));
-      console.log(
-        `  electricity: snapshot ${bootstrap ? 'created' : 'refreshed'} → ${path.relative(ROOT, ELECTRICITY_SNAPSHOT)}`,
+function maybeWriteSnapshot(bundle) {
+  const bootstrap = !fs.existsSync(ELECTRICITY_SNAPSHOT);
+  if (!DRY && (bootstrap || REFRESH_ELECTRICITY_SNAPSHOT)) {
+    fs.mkdirSync(path.dirname(ELECTRICITY_SNAPSHOT), { recursive: true });
+    fs.writeFileSync(ELECTRICITY_SNAPSHOT, JSON.stringify(bundle));
+    console.log(
+      `  electricity: snapshot ${bootstrap ? 'created' : 'refreshed'} → ${path.relative(ROOT, ELECTRICITY_SNAPSHOT)}`,
+    );
+  }
+}
+
+async function loadElectricityFromUrl(url) {
+  const res = await fetch(bundleUrlForBuild(url), { headers: { accept: 'application/json' } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const bundle = await res.json();
+  if (!looksLikeElectricityBundle(bundle)) throw new Error('bundle has no sheets');
+  console.log(`  electricity: fetched from ${url} (${Object.keys(bundle.sheets).length} tabs)`);
+  maybeWriteSnapshot(bundle);
+  return bundle;
+}
+
+/**
+ * Prefer the live workbook over `/api/electricity-bundle`.
+ *
+ * KV can be a serveable one-market leftover from before Overview grew; a build
+ * that trusted that API would keep rendering Malaysia while the sheet already
+ * lists a hundred live tabs. Tests that set `PPX_ELECTRICITY_BUNDLE_URL` still
+ * go through that URL (including the offline closed-port case).
+ */
+async function loadElectricityBundle() {
+  if (ELECTRICITY_BUNDLE_URL) {
+    try {
+      return await loadElectricityFromUrl(ELECTRICITY_BUNDLE_URL);
+    } catch (err) {
+      return snapshotFallback(err);
+    }
+  }
+
+  try {
+    const bundle = await fetchElectricityBundlePayload({ source: 'build-ev-charging' });
+    if (!electricityBundleReadable(bundle)) {
+      throw new Error(
+        `sheet fan-out not readable (${Object.keys(bundle.sheets || {}).length} tabs)`,
       );
     }
+    console.log(
+      `  electricity: fetched from Google Sheet (${Object.keys(bundle.sheets).length} tabs)`,
+    );
+    maybeWriteSnapshot(bundle);
     return bundle;
   } catch (err) {
-    console.warn(`  electricity: fetch failed (${err.message}); falling back to snapshot`);
-    if (!fs.existsSync(ELECTRICITY_SNAPSHOT)) {
-      console.warn(
-        `  electricity: no snapshot at ${path.relative(ROOT, ELECTRICITY_SNAPSHOT)} — ` +
-          'building from the committed registries only',
-      );
-      return null;
+    try {
+      return await loadElectricityFromUrl(`${ORIGIN}/api/electricity-bundle`);
+    } catch {
+      return snapshotFallback(err);
     }
-    const bundle = JSON.parse(fs.readFileSync(ELECTRICITY_SNAPSHOT, 'utf8'));
-    if (!looksLikeElectricityBundle(bundle)) {
-      console.warn('  electricity: snapshot is not a bundle — building from the committed registries only');
-      return null;
-    }
-    console.log(
-      `  electricity: snapshot ${path.relative(ROOT, ELECTRICITY_SNAPSHOT)} ` +
-        `(${Object.keys(bundle.sheets).length} tabs, fetched ${bundle.fetchedAt || 'unknown'})`,
-    );
-    return bundle;
   }
 }
 
@@ -279,6 +319,13 @@ async function main() {
   const elec = elecBundle
     ? buildElectricityMarkets(elecBundle, {
         fuelMarkets: markets,
+        catalog: COUNTRIES.map((c) => ({
+          iso2: c.iso2,
+          name: c.name,
+          slug: urlSlug(c.name),
+          currency: c.currency,
+          fx: null,
+        })),
         committedRates: homeRates.rates,
         today: TODAY,
         /* When the workbook was last read. Rows that carry no `verified` column
@@ -344,8 +391,8 @@ async function main() {
 
     out[iso2] = {
       ...result,
-      name: market ? market.name : iso2,
-      slug: market ? market.slug : iso2.toLowerCase(),
+      name: market ? market.name : live && live.name ? live.name : iso2,
+      slug: market ? market.slug : live && live.slug ? live.slug : iso2.toLowerCase(),
       fuelAsOf: market ? market.latest.date : null,
       region: market && market.region ? market.region : null,
       /* Utility / tariff label for the index row — replaces the geographic

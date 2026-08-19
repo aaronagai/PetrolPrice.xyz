@@ -45,7 +45,7 @@
  */
 
 import { splitCSVLine } from './csv-line.js';
-import { isUsableSheetCsv } from './bundle-quality.js';
+import { bundleSheetQuality, isTabPopulated, isUsableSheetCsv } from './bundle-quality.js';
 import { fetchSheetTabs, fetchText, gvizUrl, sheetFetchInit } from './bundle-fetch.js';
 
 /** Workbook id; the same value lives in the dashboard repo's `ev-config.json`. */
@@ -394,6 +394,64 @@ export function electricityBundleTabs(bundle) {
     ? declared
     : Object.keys(bundle.sheets).filter((k) => k.toLowerCase() !== 'overview');
   return [ELECTRICITY_OVERVIEW_TAB, ...tabs];
+}
+
+/**
+ * Overlay a freshly fetched workbook onto last-known-good.
+ *
+ * Expanding Overview `live` from 1 market to ~130 used to fail the 80% fill
+ * gate whenever gviz dropped a handful of new tabs, so KV stayed on the tiny
+ * last-known-good forever. Keep every still-valid previous tab and take any
+ * populated incoming one; Overview always comes from incoming when it parses.
+ */
+export function mergeElectricityBundles(incoming, previous) {
+  if (!looksLikeElectricityBundle(incoming)) return previous || incoming;
+  if (!looksLikeElectricityBundle(previous)) return incoming;
+  const sheets = { ...(previous.sheets || {}) };
+  for (const [tab, csv] of Object.entries(incoming.sheets || {})) {
+    if (isTabPopulated(tab, csv, ELECTRICITY_QUALITY_POLICY) || !isTabPopulated(tab, sheets[tab], ELECTRICITY_QUALITY_POLICY)) {
+      sheets[tab] = csv;
+    }
+  }
+  const incomingOverview = incoming.sheets[ELECTRICITY_OVERVIEW_TAB] || incoming.sheets.overview || '';
+  if (isElectricityOverviewCsv(incomingOverview)) {
+    sheets[ELECTRICITY_OVERVIEW_TAB] = incomingOverview;
+  }
+  return {
+    ...electricityBundle(sheets, incoming.source || previous.source || 'sheets'),
+    fetchedAt: incoming.fetchedAt || previous.fetchedAt || new Date().toISOString(),
+  };
+}
+
+function electricityQuality(bundle) {
+  return bundleSheetQuality(bundle, electricityBundleTabs(bundle), ELECTRICITY_QUALITY_POLICY);
+}
+
+/**
+ * Safe to *serve* — a page of real tariffs, even if the live Overview lists
+ * tabs we have not fetched yet. The 80% gate must not hide a 100-market
+ * workbook behind a 1-market last-known-good.
+ */
+export function electricityBundleReadable(bundle) {
+  if (!looksLikeElectricityBundle(bundle)) return false;
+  const overview = bundle.sheets[ELECTRICITY_OVERVIEW_TAB] || bundle.sheets.overview || '';
+  if (!isElectricityOverviewCsv(overview)) return false;
+  const q = electricityQuality(bundle);
+  const overviewFilled = isTabPopulated(ELECTRICITY_OVERVIEW_TAB, overview, ELECTRICITY_QUALITY_POLICY) ? 1 : 0;
+  return q.filled - overviewFilled >= 1;
+}
+
+/**
+ * Safe to *overwrite KV*. A half-empty fetch must not replace a fuller book,
+ * but a larger book that is still below 80% of a newly expanded live list must
+ * be allowed through — otherwise adding Yes rows bricks the daily refresh.
+ */
+export function electricityBundleMayReplace(incoming, previous) {
+  if (!electricityBundleReadable(incoming)) return false;
+  const q = electricityQuality(incoming);
+  if (q.ratio >= ELECTRICITY_MIN_RATIO) return true;
+  if (!previous || !electricityBundleReadable(previous)) return true;
+  return q.filled > electricityQuality(previous).filled;
 }
 
 /* --------------------------------------------------------------------------

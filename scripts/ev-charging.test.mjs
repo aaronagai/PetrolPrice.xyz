@@ -15,11 +15,14 @@ import { fileURLToPath } from 'node:url';
 import {
   ELECTRICITY_MIN_RATIO,
   ELECTRICITY_QUALITY_POLICY,
+  electricityBundleMayReplace,
+  electricityBundleReadable,
   electricityBundleTabs,
   electricityMarketTabs,
   inferKindFromProvider,
   isElectricityMarketCsv,
   isElectricityOverviewCsv,
+  mergeElectricityBundles,
   parseElectricityMarketCsv,
   parseElectricityOverview,
 } from '../api/_lib/electricity-sheet.js';
@@ -667,7 +670,7 @@ for (const n of registry.networks) {
      germany   6-column legacy, Business interleaved with Home, kind inferred
      france    13-column, re-denominated mid-series: USD history, EUR from 2025
      japan     6-column, one household reading — no history to chart
-     kosovo    electricity but no fuel prices, so nothing to compare against */
+     kosovo    electricity with no petrol COUNTRIES row — still publishes */
 
 const FIXTURE = path.join(ROOT, 'scripts', 'fixtures', 'electricity-bundle.json');
 const evBundle = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
@@ -957,9 +960,16 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
     readAt: EV_READ_AT,
   });
 
-  assert.deepEqual(Object.keys(em).sort(), ['DE', 'FR', 'JP', 'MY']);
-  assert.deepEqual(skipped.map((s) => s.market), ['kosovo'],
-    'a market with no fuel prices has nothing to compare against, so it is not published');
+  assert.deepEqual(Object.keys(em).sort(), ['DE', 'FR', 'JP', 'MY', 'XK']);
+  assert.equal(
+    skipped.filter((s) => s.market === 'kosovo').length,
+    0,
+    'electricity-only markets still publish; they just have no petrol comparison',
+  );
+  assert.equal(em.XK.iso2, 'XK');
+  assert.equal(em.XK.name, 'Kosovo');
+  assert.equal(em.XK.homeRate.currency, 'USD');
+  assert.equal(em.XK.homeRate.amount, 0.0891);
   assert.deepEqual(
     warnings,
     ['france: 2 reading(s) published in a different currency to the rest of the series; ' +
@@ -1331,6 +1341,38 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
     false,
     'the fuel gate still demands a fuel-shaped bundle',
   );
+}
+
+/* ---------- expansion must not brick KV behind the 80% fill gate ---------- */
+{
+  const malaysiaOnly = {
+    ...evBundle,
+    sheets: { Overview: evBundle.sheets.Overview, malaysia: evBundle.sheets.malaysia },
+  };
+  /* Overview still declares five live markets, so ratio is 2/6. */
+  assert.equal(electricityBundleReadable(malaysiaOnly), true, 'one real market is a page, not dashes');
+  assert.equal(
+    electricityBundleMayReplace(malaysiaOnly, null),
+    true,
+    'cold start: a readable book stores even below 80% of a large live list',
+  );
+  assert.equal(
+    electricityBundleMayReplace(malaysiaOnly, evBundle),
+    false,
+    'a thinner book must not overwrite a fuller last-known-good',
+  );
+  assert.equal(electricityBundleMayReplace(evBundle, malaysiaOnly), true, 'a fuller book replaces Malaysia-only KV');
+
+  const halfEmpty = {
+    ...evBundle,
+    sheets: { ...evBundle.sheets, germany: '', japan: '', kosovo: '' },
+  };
+  assert.equal(electricityBundleReadable(halfEmpty), true);
+  assert.equal(electricityBundleMayReplace(halfEmpty, evBundle), false);
+
+  const merged = mergeElectricityBundles(halfEmpty, evBundle);
+  assert.ok(merged.sheets.germany && merged.sheets.germany.includes('Home'), 'merge keeps last-known-good tabs');
+  assert.equal(electricityBundleMayReplace(merged, evBundle), true, 'merged book is at least as full');
 }
 
 /* ---------- the registry tab is not a market tab, and asking twice never helped ----------

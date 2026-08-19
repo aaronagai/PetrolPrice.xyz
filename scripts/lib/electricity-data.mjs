@@ -45,8 +45,63 @@ import {
   parseElectricityMarketCsv,
   parseElectricityOverview,
 } from '../../api/_lib/electricity-sheet.js';
-import { currencyTabKey } from './market-data.mjs';
+import { currencyTabKey, urlSlug } from './market-data.mjs';
 import { DEFAULT_HOME_REVIEW_DAYS, isVerificationStale, homeReviewDays } from './ev-charging.mjs';
+
+/**
+ * Electricity tabs that are live on the workbook but have no petrol COUNTRIES
+ * row (so `currencyTabKey(name)` never produces them). Flags + URL slug only;
+ * currency still comes from Overview.
+ */
+export const ELECTRICITY_ONLY_MARKETS = {
+  kosovo: { iso2: 'XK', name: 'Kosovo', slug: 'kosovo' },
+};
+
+function titleFromTabKey(key) {
+  return String(key || '')
+    .split('_')
+    .filter(Boolean)
+    .map((w) => (w.length <= 3 ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(' ');
+}
+
+function identityByTabKey(fuelMarkets, catalog) {
+  const byKey = new Map();
+  for (const [key, extra] of Object.entries(ELECTRICITY_ONLY_MARKETS)) {
+    byKey.set(key, { ...extra, currency: extra.currency || null, fx: extra.fx ?? null });
+  }
+  for (const m of catalog || []) {
+    if (!m || !m.name) continue;
+    byKey.set(currencyTabKey(m.name), {
+      iso2: m.iso2,
+      name: m.name,
+      slug: m.slug || urlSlug(m.name),
+      currency: m.currency || null,
+      fx: Number.isFinite(m.fx) ? m.fx : null,
+    });
+  }
+  /* Fuel last: it carries the site's FX and is the comparison currency. */
+  for (const m of fuelMarkets || []) {
+    if (!m || !m.name) continue;
+    byKey.set(currencyTabKey(m.name), m);
+  }
+  return byKey;
+}
+
+/** Resolve a workbook tab key to iso2 / name / slug, with or without petrol prices. */
+export function identityForElectricityTab(key, { fuelMarkets = [], catalog = [] } = {}) {
+  const found = identityByTabKey(fuelMarkets, catalog).get(String(key || '').toLowerCase());
+  if (found) return found;
+  const extra = ELECTRICITY_ONLY_MARKETS[String(key || '').toLowerCase()];
+  if (extra) return extra;
+  return {
+    iso2: null,
+    name: titleFromTabKey(key),
+    slug: String(key || '').replace(/_/g, '-'),
+    currency: null,
+    fx: null,
+  };
+}
 
 /** Sheet speed tier → the `speed` label the charging model and page already use. */
 const TIER_SPEED = { ac: 'ac', dc: 'dc', dc_ultra: 'dc-ultra' };
@@ -401,19 +456,21 @@ export function chooseHomeRate(sheetRate, committed, today) {
  * @param {{sheets: Record<string,string>}} bundle  electricity bundle
  * @param {{
  *   fuelMarkets: Array<{iso2:string,name:string,slug:string,currency:string,fx:number|null}>,
+ *   catalog?: Array<{iso2:string,name:string,slug?:string,currency?:string,fx?:number|null}>,
  *   committedRates?: Record<string, object>,
  *   today: string,
  *   readAt?: string,   when the bundle was fetched; see `verifiedOf`
  * }} opts
  */
-export function buildElectricityMarkets(bundle, { fuelMarkets, committedRates = {}, today, readAt = null }) {
+export function buildElectricityMarkets(bundle, { fuelMarkets, catalog = [], committedRates = {}, today, readAt = null }) {
   const sheets = (bundle && bundle.sheets) || {};
   const overviewCsv = sheets[ELECTRICITY_OVERVIEW_TAB] || sheets.overview || '';
   const overview = parseElectricityOverview(overviewCsv);
 
-  /* Join on the workbook slug the dashboard copied out of the fuel Overview. */
-  const fuelByKey = new Map();
-  for (const m of fuelMarkets) fuelByKey.set(currencyTabKey(m.name), m);
+  /* Join on the workbook slug. Fuel markets win when present (FX + comparison);
+     the petrol COUNTRIES catalog (and electricity-only extras) cover tabs the
+     fuel build skipped or never carried. */
+  const byKey = identityByTabKey(fuelMarkets, catalog);
 
   const markets = {};
   const warnings = [];
@@ -426,13 +483,30 @@ export function buildElectricityMarkets(bundle, { fuelMarkets, committedRates = 
       skipped.push({ market: key, reason: 'no tab in bundle' });
       continue;
     }
-    const fuelMarket = fuelByKey.get(key);
-    if (!fuelMarket) {
-      /* Kosovo and friends: real electricity data, no fuel prices to set it
-         against. The page is a comparison, so there is nothing to publish. */
-      skipped.push({ market: key, reason: 'no fuel market to compare against' });
+    const identity = byKey.get(key) || ELECTRICITY_ONLY_MARKETS[key] || null;
+    if (!identity || !identity.iso2) {
+      skipped.push({ market: key, reason: 'no iso2 mapping' });
       continue;
     }
+    /* Fuel identity includes FX and is the comparison currency. A catalog hit
+       without FX must not steal the unit — Overview declared USD while COUNTRIES
+       says EUR would republish a dollar tariff as euros. */
+    const hasFuelFx = Number.isFinite(identity.fx) && identity.fx > 0;
+    const displayCurrency = hasFuelFx && identity.currency
+      ? identity.currency
+      : meta.currency || identity.currency || 'USD';
+    const displayFx = hasFuelFx
+      ? identity.fx
+      : displayCurrency === 'USD'
+        ? 1
+        : meta.fx;
+    const fuelMarket = {
+      iso2: identity.iso2,
+      name: identity.name || titleFromTabKey(key),
+      slug: identity.slug || urlSlug(identity.name || key),
+      currency: displayCurrency,
+      fx: displayFx,
+    };
 
     const read = readMarketTab(csv, { market: key, currency: meta.currency, readAt });
     if (!read) {

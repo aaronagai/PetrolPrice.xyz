@@ -1,13 +1,15 @@
 import { kvReady } from './_lib/kv-rest.js';
 import { kvGetBundle, kvSetBundle } from './_lib/bundle-kv.js';
-import { bundleSheetQuality, isBundleServeable } from './_lib/bundle-quality.js';
+import { bundleSheetQuality } from './_lib/bundle-quality.js';
 import {
   ELECTRICITY_KV_KEY,
   ELECTRICITY_KV_LAST_KEY,
-  ELECTRICITY_MIN_RATIO,
   ELECTRICITY_QUALITY_POLICY,
+  electricityBundleMayReplace,
+  electricityBundleReadable,
   electricityBundleTabs,
   fetchElectricityBundlePayload,
+  mergeElectricityBundles,
 } from './_lib/electricity-sheet.js';
 
 /**
@@ -44,14 +46,12 @@ function corsHeaders() {
  */
 const SUCCESS_CACHE = 'public, max-age=900, s-maxage=21600, stale-while-revalidate=604800';
 
-const SERVEABLE = { minRatio: ELECTRICITY_MIN_RATIO, policy: ELECTRICITY_QUALITY_POLICY };
-
 function quality(bundle) {
   return bundleSheetQuality(bundle, electricityBundleTabs(bundle), ELECTRICITY_QUALITY_POLICY);
 }
 
 function serveable(bundle) {
-  return isBundleServeable(bundle, electricityBundleTabs(bundle), SERVEABLE);
+  return electricityBundleReadable(bundle);
 }
 
 function jsonBundleResponse(bundle, extraHeaders) {
@@ -101,11 +101,13 @@ async function loadServeableKvBundle(key) {
   }
 }
 
-async function storeBundleIfServeable(bundle) {
-  if (!serveable(bundle)) return false;
+async function storeBundleIfImproved(bundle) {
   try {
-    await kvSetBundle(ELECTRICITY_KV_KEY, bundle, { ex: 3 * 60 * 60 });
-    await kvSetBundle(ELECTRICITY_KV_LAST_KEY, bundle);
+    const last = await kvGetBundle(ELECTRICITY_KV_LAST_KEY);
+    const merged = mergeElectricityBundles(bundle, last);
+    if (!electricityBundleMayReplace(merged, last)) return false;
+    await kvSetBundle(ELECTRICITY_KV_KEY, merged, { ex: 3 * 60 * 60 });
+    await kvSetBundle(ELECTRICITY_KV_LAST_KEY, merged);
     return true;
   } catch (_) {
     return false;
@@ -114,7 +116,7 @@ async function storeBundleIfServeable(bundle) {
 
 async function refreshKvBundleInBackground() {
   try {
-    await storeBundleIfServeable(
+    await storeBundleIfImproved(
       await fetchElectricityBundlePayload({ source: 'electricity-bundle/background' }),
     );
   } catch (_) {
@@ -157,7 +159,7 @@ export default async function handler(req, ctx) {
   let bundle;
   try {
     bundle = await fetchElectricityBundlePayload({ source: 'electricity-bundle' });
-    await storeBundleIfServeable(bundle);
+    await storeBundleIfImproved(bundle);
   } catch (_) {
     return errorResponse(502, { error: 'Upstream electricity bundle fetch failed' });
   }
