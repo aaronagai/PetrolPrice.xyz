@@ -359,6 +359,74 @@
     .lt-trust a { color: inherit; text-underline-offset: 2px; }
     .lt-trust a:hover { color: var(--lt-muted); }
 
+    /* Hero illustration — real artwork on black, staged as a Family-style cluster */
+    .lt-hero-art {
+      margin: 28px 0 0;
+      width: 100%;
+      max-width: 920px;
+      border-radius: 24px;
+      background: #000;
+      overflow: hidden;
+      line-height: 0;
+    }
+    .lt-hero-art img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: min(42vh, 420px);
+      object-fit: contain;
+      object-position: center bottom;
+      background: #000;
+    }
+    @media (min-width: 1024px) {
+      .lt-hero-art {
+        margin-top: 36px;
+        border-radius: 32px;
+        max-width: 100%;
+      }
+      .lt-hero-art img {
+        max-height: min(46vh, 480px);
+      }
+    }
+    @media (max-width: 579px) {
+      .lt-hero-art {
+        margin-top: 22px;
+        border-radius: 18px;
+      }
+      .lt-hero-art img {
+        max-height: min(34vh, 220px);
+      }
+    }
+
+    /* Hero illustration — kawaii energy crew on black, framed on the white page */
+    .lt-hero-art {
+      width: min(100%, 920px);
+      margin: clamp(24px, 4.5vh, 40px) auto 0;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #000;
+      line-height: 0;
+      box-shadow: 0 24px 48px -32px rgba(0, 0, 0, 0.45);
+    }
+    .lt-hero-art img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1024 / 514;
+      object-fit: contain;
+      object-position: center;
+    }
+    @media (min-width: 880px) {
+      .lt-hero-art { border-radius: var(--lt-radius); }
+    }
+    @media (max-width: 579px) {
+      .lt-hero-art {
+        width: calc(100% + 8px);
+        margin-inline: -4px;
+        border-radius: 20px;
+      }
+    }
+
     /* Screen-reader only helper (used for aria-live without affecting layout). */
     .lt-sr-only{
       position: absolute;
@@ -1259,6 +1327,16 @@
       <p class="lt-trust">
         Backed by the Balaji Fund and Shell Livewire
       </p>
+      <figure class="lt-hero-art">
+        <img
+          src="/assets/landingtest-hero-friends.png"
+          width="1024"
+          height="514"
+          alt="Four kawaii energy characters — a solar square, oil drop, water barrel, and lightning bolt — standing together on a sparkly black stage"
+          decoding="async"
+          fetchpriority="high"
+        />
+      </figure>
     </section>
 
     <section class="lt-wrap lt-sources" aria-labelledby="lt-sources-heading">
