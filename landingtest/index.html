@@ -2308,7 +2308,6 @@
       if (!panel || !tabs.length) return;
 
       var MARKETS = [
-        { iso: 'MY', sheet: null, ev: 'malaysia', slug: 'malaysia' },
         { iso: 'SG', sheet: 'Singapore', ev: 'singapore', slug: 'singapore' },
         { iso: 'US', sheet: 'USA', ev: 'usa', slug: 'united-states' },
         { iso: 'GB', sheet: 'UK', ev: 'uk', slug: 'united-kingdom' },
@@ -2465,20 +2464,6 @@
         for (var i = 0; i < MARKETS.length; i++) {
           var m = MARKETS[i];
           var parsed;
-          if (m.iso === 'MY') {
-            var raw;
-            try { raw = typeof bundle.my === 'string' ? JSON.parse(bundle.my) : bundle.my; } catch (_) { raw = null; }
-            var rows = Array.isArray(raw) ? raw : (raw && raw.data) || [];
-            var mapped = [];
-            for (var r = 0; r < rows.length; r++) {
-              var row = rows[r];
-              if (!row || String(row.series_type || '').toLowerCase() !== 'level') continue;
-              mapped.push({ date: row.date, ron95: row.ron95, diesel: row.diesel });
-            }
-            pctByIso.petrol[m.iso] = pctFromSeries(seriesFromRows(mapped, 'ron95'));
-            pctByIso.diesel[m.iso] = pctFromSeries(seriesFromRows(mapped, 'diesel'));
-            continue;
-          }
           var csv = bundle.sheets && bundle.sheets[m.sheet];
           if (!csv) continue;
           parsed = parseCsv(csv);
