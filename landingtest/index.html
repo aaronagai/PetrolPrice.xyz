@@ -1181,6 +1181,19 @@
       width: 20px;
       height: 20px;
     }
+    .lt-menu-ico img {
+      display: block;
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+    }
+    .lt-tile--tall .lt-menu-ico img {
+      width: 32px;
+      height: 32px;
+    }
+    .lt-menu-ico--art {
+      background: transparent;
+    }
     .lt-backup-pill {
       display: inline-flex;
       align-items: center;
@@ -1934,46 +1947,46 @@
           <div class="lt-tile-visual">
             <div class="lt-menu" aria-hidden="true">
               <div class="lt-menu-row is-on">
+                <span class="lt-menu-ico lt-menu-ico--art">
+                  <img src="/assets/ppoil.svg" alt="" width="32" height="32" />
+                </span>
+                <div>
+                  <strong>Petrol and Diesel</strong>
+                  <small>Official pump prices as published</small>
+                </div>
+              </div>
+              <div class="lt-menu-row">
+                <span class="lt-menu-ico lt-menu-ico--art">
+                  <img src="/assets/ppelectricity.svg" alt="" width="32" height="32" />
+                </span>
+                <div>
+                  <strong>Electricity</strong>
+                  <small>Household tariffs, per kWh</small>
+                </div>
+              </div>
+              <div class="lt-menu-row">
                 <span class="lt-menu-ico lt-ui-dot--o">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18V9M10 18V6M16 18v-5M22 18V4"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 4 4 6 4 10a4 4 0 1 1-8 0c0-4 3-6 4-10Z"/></svg>
                 </span>
                 <div>
-                  <strong>Prices</strong>
-                  <small>Official petrol and diesel for every market we cover</small>
-                </div>
-              </div>
-              <div class="lt-menu-row">
-                <span class="lt-menu-ico lt-ui-dot--p">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
-                </span>
-                <div>
-                  <strong>Compare</strong>
-                  <small>Tank cost across borders in the money people pay</small>
-                </div>
-              </div>
-              <div class="lt-menu-row">
-                <span class="lt-menu-ico lt-ui-dot--g">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-5 4 4 7-8"/></svg>
-                </span>
-                <div>
-                  <strong>Charts</strong>
-                  <small>History on one schema, same as the tables</small>
+                  <strong>LPG</strong>
+                  <small>Cylinder and autogas markets</small>
                 </div>
               </div>
               <div class="lt-menu-row">
                 <span class="lt-menu-ico lt-ui-dot--b">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6L4 12l4 6M16 6l4 6-4 6"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M4 19c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/></svg>
                 </span>
                 <div>
-                  <strong>API</strong>
-                  <small>JSON matching the dashboard, cached at the edge</small>
+                  <strong>Natural gas</strong>
+                  <small>Piped gas where we publish it</small>
                 </div>
               </div>
             </div>
           </div>
           <div class="lt-tile-copy">
             <h3 class="lt-h3">Live</h3>
-            <p>One feed for official petrol, diesel, and household electricity — not a sample of stations.</p>
+            <p>Petrol, diesel, electricity, LPG, and natural gas — one feed, not a sample of stations.</p>
           </div>
         </article>
         <article class="lt-tile">
