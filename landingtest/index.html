@@ -363,17 +363,6 @@
       gap: 8px;
       margin-top: 20px;
     }
-    .lt-trust {
-      margin: 14px 0 0;
-      font-size: 13px;
-      font-weight: 400;
-      letter-spacing: -0.13px;
-      line-height: 18px;
-      color: var(--lt-faint);
-    }
-    .lt-trust a { color: inherit; text-underline-offset: 2px; }
-    .lt-trust a:hover { color: var(--lt-muted); }
-
     /* Screen-reader only helper (used for aria-live without affecting layout). */
     .lt-sr-only{
       position: absolute;
@@ -439,125 +428,72 @@
       .lt-name-group.is-animating .lt-name-roll-new{ animation: none !important; }
     }
 
-    /* Social proof — Mobbin Vercel 5511a166: “Trusted by.” lined grid + corner pluses */
+    /* Social proof — Mobbin Aave 9baad300: heading + infinite logo marquee */
     .lt-logos {
-      padding: 48px 0 64px;
+      padding: 64px 0 72px;
+      overflow: hidden;
     }
-    .lt-trust-frame {
-      position: relative;
-      border: 1px solid #ebebeb;
-      background: #fff;
-    }
-    .lt-trust-plus {
-      position: absolute;
-      width: 11px;
-      height: 11px;
-      color: #c4c4c4;
-      pointer-events: none;
-      z-index: 1;
-    }
-    .lt-trust-plus::before,
-    .lt-trust-plus::after {
-      content: "";
-      position: absolute;
-      background: currentColor;
-    }
-    .lt-trust-plus::before {
-      width: 11px;
-      height: 1px;
-      top: 5px;
-      left: 0;
-    }
-    .lt-trust-plus::after {
-      width: 1px;
-      height: 11px;
-      left: 5px;
-      top: 0;
-    }
-    .lt-trust-plus--tl { top: -5px; left: -5px; }
-    .lt-trust-plus--tr { top: -5px; right: -5px; }
-    .lt-trust-plus--bl { bottom: -5px; left: -5px; }
-    .lt-trust-plus--br { bottom: -5px; right: -5px; }
-    .lt-trust-title {
-      margin: 0;
-      padding: 28px 24px 26px;
-      border-bottom: 1px solid #ebebeb;
+    .lt-trust-copy {
+      margin: 0 auto 40px;
+      max-width: 38ch;
       text-align: center;
+    }
+    .lt-trust-title {
+      margin: 0 0 8px;
       font-family: var(--lt-display);
-      font-size: 28px;
+      font-size: 32px;
       font-weight: 600;
       letter-spacing: -0.8px;
       line-height: 1.15;
       color: var(--lt-ink);
     }
-    .lt-trust-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    .lt-trust-lede {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 24px;
+      color: var(--lt-muted);
     }
-    .lt-trust-grid a {
+    .lt-marquee {
+      overflow: hidden;
+      margin-inline: calc(50% - 50vw);
+      width: 100vw;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+    .lt-marquee-track {
       display: flex;
       align-items: center;
-      justify-content: center;
-      min-height: 108px;
-      padding: 28px 20px;
-      text-decoration: none;
-      color: inherit;
-      border-right: 1px solid #ebebeb;
-      border-bottom: 1px solid #ebebeb;
+      gap: 56px;
+      width: max-content;
+      animation: lt-marquee 36s linear infinite;
     }
-    .lt-trust-grid a:nth-child(3n) { border-right: none; }
-    .lt-trust-grid a:nth-last-child(-n+3) { border-bottom: none; }
-    .lt-trust-grid img {
+    .lt-marquee-track a {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      height: 40px;
+      text-decoration: none;
+    }
+    .lt-marquee-track img {
       display: block;
       height: 28px;
       width: auto;
-      max-width: 140px;
+      max-width: 148px;
       object-fit: contain;
-      filter: grayscale(1) contrast(1.05);
-      opacity: 0.82;
+      filter: grayscale(1) brightness(0);
+      opacity: 0.7;
     }
-    .lt-trust-grid a:hover img { opacity: 1; }
-    .lt-sources-backed {
-      margin: 28px auto 0;
-      text-align: center;
-    }
-    .lt-sources-kicker {
-      margin: 0 0 14px;
-      font-size: 12px;
-      font-weight: 500;
-      line-height: 16px;
-      color: var(--lt-faint);
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-    .lt-backers {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 12px 40px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .lt-backers li {
-      font-family: var(--lt-wordmark);
-      font-weight: 600;
-      font-size: 17px;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-      color: var(--lt-heading);
+    .lt-marquee-track a:hover img { opacity: 1; }
+    @keyframes lt-marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
     }
     @media (max-width: 719px) {
-      .lt-logos { padding: 32px 0 48px; }
-      .lt-trust-title { font-size: 22px; padding: 22px 16px 20px; }
-      .lt-trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .lt-trust-grid a { min-height: 88px; padding: 22px 14px; }
-      .lt-trust-grid a:nth-child(3n) { border-right: 1px solid #ebebeb; }
-      .lt-trust-grid a:nth-child(2n) { border-right: none; }
-      .lt-trust-grid a:nth-last-child(-n+3) { border-bottom: 1px solid #ebebeb; }
-      .lt-trust-grid a:nth-last-child(-n+2) { border-bottom: none; }
-      .lt-trust-grid img { height: 24px; max-width: 120px; }
+      .lt-logos { padding: 40px 0 48px; }
+      .lt-trust-title { font-size: 24px; }
+      .lt-marquee-track { gap: 40px; }
+      .lt-marquee-track img { height: 22px; max-width: 120px; }
     }
 
     /* Social proof — Mobbin Phantom 6b0f6114: heading + tweet cards carousel */
@@ -1338,32 +1274,6 @@
     .lt-spark i:nth-child(5) { height: 34px; }
     .lt-spark i:nth-child(6) { height: 48px; background: var(--lt-orange); }
 
-    /* Details that matter */
-    .lt-details {
-      display: grid;
-      gap: 14px;
-      padding-bottom: 32px;
-    }
-    @media (min-width: 760px) {
-      .lt-details { grid-template-columns: 1fr 1fr; }
-    }
-    .lt-detail {
-      background: #f7f7f7;
-      border-radius: var(--lt-radius);
-      padding: 28px;
-      min-height: 200px;
-    }
-    .lt-detail h3 { margin-bottom: 8px; }
-    .lt-detail p {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 400;
-      line-height: 22px;
-      letter-spacing: -0.13px;
-      color: var(--lt-muted);
-      max-width: 38ch;
-    }
-
     /* Use cases — not fake tweets */
     .lt-friends {
       display: grid;
@@ -1397,15 +1307,35 @@
       color: var(--lt-faint);
     }
 
-    /* FAQ — Family: left title, orange +/- */
-    .lt-faq {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 24px 0 48px;
+    /* FAQ — Mobbin Aave 5f74c1ef: left title, right accordion, blue +/- */
+    .lt-faq-block {
+      display: grid;
+      gap: 28px;
+      padding: 72px 0 48px;
+    }
+    @media (min-width: 880px) {
+      .lt-faq-block {
+        grid-template-columns: minmax(160px, 0.36fr) 1fr;
+        gap: 40px 80px;
+        align-items: start;
+      }
+    }
+    .lt-faq-intro .lt-h2 {
+      margin: 0 0 10px;
+      max-width: none;
+      text-align: left;
+    }
+    .lt-faq-lede {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 24px;
+      color: var(--lt-muted);
     }
     .lt-faq details {
-      border-bottom: 1px solid var(--lt-line);
+      border-top: 1px solid var(--lt-line);
     }
+    .lt-faq details:last-of-type { border-bottom: 1px solid var(--lt-line); }
     .lt-faq summary {
       list-style: none;
       cursor: pointer;
@@ -1413,17 +1343,17 @@
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      padding: 20px 0;
-      font-size: 19px;
+      padding: 22px 0;
+      font-size: 18px;
       font-weight: 500;
       letter-spacing: -0.3px;
-      line-height: 27px;
+      line-height: 26px;
       color: var(--lt-ink);
     }
     .lt-faq summary::-webkit-details-marker { display: none; }
     .lt-faq summary::after {
       content: "+";
-      color: var(--lt-orange);
+      color: #3b82f6;
       font-size: 22px;
       font-weight: 400;
       line-height: 1;
@@ -1431,103 +1361,178 @@
     }
     .lt-faq details[open] summary::after { content: "−"; }
     .lt-faq details p {
-      margin: 0 0 20px;
+      margin: 0 0 22px;
       color: var(--lt-body);
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 400;
       line-height: 26px;
       letter-spacing: -0.22px;
-      max-width: 440px;
+      max-width: 52ch;
     }
     .lt-faq a { color: var(--lt-ink); }
+    .lt-faq-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 18px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #3b82f6;
+      text-decoration: none;
+    }
+    .lt-faq-more:hover { text-decoration: underline; }
 
-    /* Explore CTA band */
-    .lt-cta-band {
-      background: #f7f7f7;
-      border-radius: 40px;
-      padding: 56px 28px;
-      text-align: center;
+    /* Pre-footer — Mobbin Aave 79864318: Stay updated + email pill */
+    .lt-news {
+      display: grid;
+      gap: 28px;
+      align-items: center;
+      background: #f6f6f5;
+      border-radius: 24px;
+      padding: 40px 32px;
       margin: 24px 0 64px;
     }
-    .lt-cta-band h2 {
-      margin: 0 0 12px;
-      font-family: var(--lt-display);
-      font-size: 44px;
-      font-weight: 500;
-      letter-spacing: -1.35px;
-      line-height: 48px;
-      color: var(--lt-ink);
-    }
-    @media (max-width: 420px) {
-      .lt-cta-band h2 {
-        font-size: 32px;
-        line-height: 35px;
-        letter-spacing: -0.69px;
+    @media (min-width: 800px) {
+      .lt-news {
+        grid-template-columns: 1fr 1.15fr;
+        gap: 48px;
+        padding: 48px 44px;
       }
     }
-    .lt-cta-band p {
-      margin: 0 auto 24px;
-      max-width: 440px;
-      font-size: 17px;
-      font-weight: 500;
-      line-height: 26px;
-      letter-spacing: -0.22px;
-      color: var(--lt-body);
-    }
-
-    .lt-footer {
-      padding: 16px 0 48px;
-      padding-bottom: max(48px, env(safe-area-inset-bottom, 0px));
-    }
-    .lt-footer-grid {
-      display: grid;
-      gap: 32px;
-      padding-bottom: 32px;
-    }
-    @media (min-width: 760px) {
-      .lt-footer-grid { grid-template-columns: 1.2fr 1fr 1fr 1fr; }
-    }
-    .lt-footer-brand {
-      font-family: var(--lt-wordmark);
+    .lt-news h2 {
+      margin: 0 0 8px;
+      font-family: var(--lt-display);
+      font-size: 32px;
       font-weight: 600;
-      letter-spacing: -0.02em;
-      font-size: 1.125rem;
+      letter-spacing: -0.8px;
       line-height: 1.15;
       color: var(--lt-ink);
     }
-    .lt-footer h4 {
-      margin: 0 0 12px;
+    .lt-news p {
+      margin: 0;
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--lt-muted);
+    }
+    .lt-news-form label {
+      display: block;
+      margin-bottom: 8px;
       font-size: 13px;
-      font-weight: 500;
-      letter-spacing: -0.13px;
-      line-height: 18px;
+      font-weight: 600;
       color: var(--lt-ink);
+    }
+    .lt-news-form label span { color: var(--lt-purple); }
+    .lt-news-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 6px 6px 18px;
+      border: 1px solid #ececec;
+    }
+    .lt-news-pill input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--lt-ink);
+    }
+    .lt-news-pill input::placeholder { color: #b4b4b2; }
+    .lt-news-pill .lt-btn { flex-shrink: 0; }
+
+    .lt-footer {
+      padding: 32px 0 40px;
+      padding-bottom: max(40px, env(safe-area-inset-bottom, 0px));
+    }
+    .lt-footer-grid {
+      display: grid;
+      gap: 28px 32px;
+      padding-bottom: 40px;
+    }
+    @media (min-width: 900px) {
+      .lt-footer-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    @media (min-width: 620px) and (max-width: 899px) {
+      .lt-footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .lt-footer h4 {
+      margin: 0 0 14px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.1px;
+      line-height: 18px;
+      color: var(--lt-purple);
     }
     .lt-footer-col {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
-    .lt-footer a {
-      font-size: 16px;
+    .lt-footer-col a {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
       font-weight: 400;
-      color: var(--lt-faint);
+      color: var(--lt-body);
       text-decoration: none;
     }
-    .lt-footer a:hover { color: rgba(34, 34, 34, 0.8); }
-    .lt-rule {
-      height: 1px;
-      background: var(--lt-line);
-      margin: 0 0 24px;
-      border: 0;
+    .lt-footer-col a:hover { color: var(--lt-ink); }
+    .lt-foot-ico {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      flex-shrink: 0;
     }
-    .lt-legal {
+    .lt-footer-brandrow {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      gap: 8px 16px;
-      font-size: 13px;
-      color: var(--lt-muted);
+      gap: 16px;
+      padding: 8px 0 28px;
+    }
+    .lt-footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--lt-wordmark);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-size: 1.125rem;
+      line-height: 1;
+      color: var(--lt-ink);
+      text-decoration: none;
+    }
+    .lt-footer-brand img {
+      height: 1.375rem;
+      width: auto;
+      display: block;
+    }
+    .lt-footer-social {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .lt-footer-social a {
+      display: grid;
+      place-items: center;
+      color: #9a9a98;
+      text-decoration: none;
+    }
+    .lt-footer-social a:hover { color: var(--lt-ink); }
+    .lt-footer-disclaimer {
+      margin: 0;
+      max-width: 72ch;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 18px;
+      letter-spacing: -0.1px;
+      color: var(--lt-faint);
     }
     .lt-easter {
       margin: 0;
@@ -1561,6 +1566,7 @@
       }
       .lt-fuel-word { opacity: 0; transform: none; }
       .lt-fuel-word.is-on { opacity: 1; }
+      .lt-marquee-track { animation: none; }
     }
   </style>
   <script>
@@ -1632,45 +1638,28 @@
         <a class="lt-btn lt-btn--fill lt-btn--lg" data-app-path="/" href="https://app.petrolprice.xyz/">Open dashboard</a>
         <a class="lt-btn lt-btn--ghost lt-btn--lg" href="/electricity">Electricity</a>
       </div>
-      <p class="lt-trust">
-        Backed by the Balaji Fund and Shell Livewire
-      </p>
     </section>
 
     <section class="lt-wrap lt-logos" aria-labelledby="lt-trust-heading">
-      <div class="lt-trust-frame">
-        <span class="lt-trust-plus lt-trust-plus--tl" aria-hidden="true"></span>
-        <span class="lt-trust-plus lt-trust-plus--tr" aria-hidden="true"></span>
-        <span class="lt-trust-plus lt-trust-plus--bl" aria-hidden="true"></span>
-        <span class="lt-trust-plus lt-trust-plus--br" aria-hidden="true"></span>
-        <h2 class="lt-trust-title" id="lt-trust-heading">Trusted by.</h2>
-        <div class="lt-trust-grid">
-          <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank" title="Shell">
-            <img src="/landingtest/logos/shell.svg" alt="Shell" width="35" height="32" />
-          </a>
-          <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank" title="ExxonMobil">
-            <img src="/landingtest/logos/exxon.svg" alt="ExxonMobil" width="170" height="32" />
-          </a>
-          <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank" title="Uber">
-            <img src="/landingtest/logos/uber.svg" alt="Uber" width="92" height="32" />
-          </a>
-          <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank" title="McKinsey &amp; Company">
-            <img src="/landingtest/logos/mckinsey.svg" alt="McKinsey" width="104" height="32" />
-          </a>
-          <a href="https://www.dhl.com/" rel="noopener noreferrer" target="_blank" title="DHL">
-            <img src="/landingtest/logos/dhl.svg" alt="DHL" width="145" height="32" />
-          </a>
-          <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank" title="United Nations">
-            <img src="/landingtest/logos/un.svg" alt="United Nations" width="38" height="32" />
-          </a>
-        </div>
+      <div class="lt-trust-copy">
+        <h2 class="lt-trust-title" id="lt-trust-heading">Trusted by the best.</h2>
+        <p class="lt-trust-lede">PetrolPrice is used by energy, logistics, and research teams who need official pump prices in one feed.</p>
       </div>
-      <div class="lt-sources-backed">
-        <p class="lt-sources-kicker">Backed by</p>
-        <ul class="lt-backers">
-          <li>Balaji Fund</li>
-          <li>Shell Livewire</li>
-        </ul>
+      <div class="lt-marquee" aria-hidden="true">
+        <div class="lt-marquee-track">
+          <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/shell.svg" alt="" width="35" height="32" /></a>
+          <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/exxon.svg" alt="" width="170" height="32" /></a>
+          <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/uber.svg" alt="" width="92" height="32" /></a>
+          <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/mckinsey.svg" alt="" width="104" height="32" /></a>
+          <a href="https://www.dhl.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/dhl.svg" alt="" width="145" height="32" /></a>
+          <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/un.svg" alt="" width="38" height="32" /></a>
+          <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/shell.svg" alt="" width="35" height="32" /></a>
+          <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/exxon.svg" alt="" width="170" height="32" /></a>
+          <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/uber.svg" alt="" width="92" height="32" /></a>
+          <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/mckinsey.svg" alt="" width="104" height="32" /></a>
+          <a href="https://www.dhl.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/dhl.svg" alt="" width="145" height="32" /></a>
+          <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/un.svg" alt="" width="38" height="32" /></a>
+        </div>
       </div>
     </section>
 
@@ -1861,28 +1850,6 @@
       </article>
     </section>
 
-    <section class="lt-wrap lt-block" aria-labelledby="lt-details-title">
-      <h2 class="lt-h2" id="lt-details-title">Details that matter</h2>
-      <div class="lt-details">
-        <article class="lt-detail">
-          <h3 class="lt-h3">Local currency first</h3>
-          <p>145 currencies. USD sits alongside — it never replaces the number people pay at the pump.</p>
-        </article>
-        <article class="lt-detail">
-          <h3 class="lt-h3">Cadence-aware freshness</h3>
-          <p>A market is stale only when it’s overdue for its own publishing rhythm — not an arbitrary day count.</p>
-        </article>
-        <article class="lt-detail">
-          <h3 class="lt-h3">Same schema everywhere</h3>
-          <p>Dashboard, country pages, and <code>/api/v1/prices</code> share one bundle. No private CSV fork.</p>
-        </article>
-        <article class="lt-detail">
-          <h3 class="lt-h3">Accounts that don’t steal the app</h3>
-          <p>Sign-in syncs garage and pins. Sign-out leaves prices, compare, and electricity working as before.</p>
-        </article>
-      </div>
-    </section>
-
     <section class="lt-wrap lt-block lt-block--tight" aria-labelledby="lt-friends-title">
       <h2 class="lt-h2" id="lt-friends-title">What teams use it for</h2>
       <div class="lt-friends">
@@ -1947,22 +1914,22 @@
             </div>
           </article>
           <article class="lt-voice">
-            <p>Backed by the Balaji Fund — a vote of confidence in transparent fuel prices worldwide.</p>
+            <p>Compare a tank across borders in the currency people actually pay — USD sits beside it, never instead of it.</p>
             <div class="lt-voice-who">
-              <span class="lt-voice-av" aria-hidden="true">BF</span>
+              <span class="lt-voice-av" aria-hidden="true">FX</span>
               <div>
-                <strong>Balaji Fund</strong>
-                <span>Backer</span>
+                <strong>Compare</strong>
+                <span>Local currency first</span>
               </div>
             </div>
           </article>
           <article class="lt-voice">
-            <p>Supported through Shell Livewire, alongside the teams who already use the live feed.</p>
+            <p>Dashboard, country pages, and the public JSON endpoint share one bundle. No private CSV fork.</p>
             <div class="lt-voice-who">
-              <img src="/landingtest/logos/shell.svg" alt="" width="36" height="36" />
+              <span class="lt-voice-av" aria-hidden="true">API</span>
               <div>
-                <strong>Shell Livewire</strong>
-                <span>Backer</span>
+                <strong>JSON API</strong>
+                <span>/api/v1/prices</span>
               </div>
             </div>
           </article>
@@ -1971,43 +1938,55 @@
     </section>
 
     <section class="lt-wrap" aria-labelledby="lt-faq-title">
-      <h2 class="lt-h2" id="lt-faq-title">FAQs</h2>
-      <div class="lt-faq">
-        <details>
-          <summary>What is PetrolPrice.xyz?</summary>
-          <p>A fuel price intelligence platform. We collect, structure, and analyse petrol and diesel across countries so global pricing is easier to read — plus household electricity on a sister view.</p>
-        </details>
-        <details>
-          <summary>Where do you get the data?</summary>
-          <p>Public sources, official announcements, and open listings. We validate and clean so the dashboard and API stay on one schema.</p>
-        </details>
-        <details>
-          <summary>How often is it updated?</summary>
-          <p>It depends on the market. Some publishers post daily, others weekly or on announcement. The live bundle refreshes on a daily cron and when the 3-hour cache lapses.</p>
-        </details>
-        <details>
-          <summary>Which countries do you cover?</summary>
-          <p>196 markets worldwide, with about a decade of history in most of them. Coverage grows as we add publishers.</p>
-        </details>
-        <details>
-          <summary>Is it free?</summary>
-          <p>Yes — the app and public API are free to use today. Some advanced datasets may become premium later.</p>
-        </details>
-        <details>
-          <summary>How do I get in touch?</summary>
-          <p>Partnerships, data, or questions: <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>
-        </details>
+      <div class="lt-faq-block">
+        <div class="lt-faq-intro">
+          <h2 class="lt-h2" id="lt-faq-title">FAQ</h2>
+          <p class="lt-faq-lede">How the feed works, what it covers, and how to get in touch.</p>
+        </div>
+        <div class="lt-faq">
+          <details>
+            <summary>What is PetrolPrice.xyz?</summary>
+            <p>A fuel price intelligence platform. We collect, structure, and analyse petrol and diesel across countries so global pricing is easier to read — plus household electricity on a sister view.</p>
+          </details>
+          <details>
+            <summary>Where do you get the data?</summary>
+            <p>Public sources, official announcements, and open listings. We validate and clean so the dashboard and API stay on one schema.</p>
+          </details>
+          <details>
+            <summary>How often is it updated?</summary>
+            <p>It depends on the market. Some publishers post daily, others weekly or on announcement. The live bundle refreshes on a daily cron and when the 3-hour cache lapses.</p>
+          </details>
+          <details>
+            <summary>Which countries do you cover?</summary>
+            <p>196 markets worldwide, with about a decade of history in most of them. Coverage grows as we add publishers.</p>
+          </details>
+          <details>
+            <summary>Is it free?</summary>
+            <p>Yes — the app and public API are free to use today. Some advanced datasets may become premium later.</p>
+          </details>
+          <details>
+            <summary>How do I get in touch?</summary>
+            <p>Partnerships, data, or questions: <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>
+          </details>
+          <a class="lt-faq-more" href="/faq/">See more</a>
+        </div>
       </div>
     </section>
 
     <div class="lt-wrap">
-      <section class="lt-cta-band" aria-labelledby="lt-cta-title">
-        <h2 id="lt-cta-title">Explore PetrolPrice</h2>
-        <p>Open the dashboard for live petrol and diesel, or read household electricity beside it.</p>
-        <div class="lt-hero-ctas">
-          <a class="lt-btn lt-btn--fill lt-btn--lg" data-app-path="/" href="https://app.petrolprice.xyz/">Open dashboard</a>
-          <a class="lt-btn lt-btn--ghost lt-btn--lg" href="/electricity">Electricity</a>
+      <section class="lt-news" aria-labelledby="lt-news-title">
+        <div>
+          <h2 id="lt-news-title">Stay updated</h2>
+          <p>Open the dashboard for live petrol and diesel, or write us if you want the feed in your stack.</p>
         </div>
+        <form class="lt-news-form" action="mailto:hello@petrolprice.xyz" method="get">
+          <input type="hidden" name="subject" value="Stay updated" />
+          <label for="lt-news-email">Email <span>*</span></label>
+          <div class="lt-news-pill">
+            <input id="lt-news-email" type="email" name="body" placeholder="you@company.com" required autocomplete="email" />
+            <button class="lt-btn lt-btn--fill" type="submit">Subscribe</button>
+          </div>
+        </form>
       </section>
     </div>
   </main>
@@ -2015,36 +1994,57 @@
   <footer class="lt-footer">
     <div class="lt-wrap">
       <div class="lt-footer-grid">
-        <div class="lt-footer-brand">petrolprice.xyz</div>
         <div class="lt-footer-col">
-          <h4>Product</h4>
-          <a data-app-path="/" href="https://app.petrolprice.xyz/">Prices</a>
-          <a href="/electricity">Electricity</a>
-          <a data-app-path="/compare" href="https://app.petrolprice.xyz/compare">Compare</a>
-          <a href="/api">API</a>
-          <a href="/fuel-prices/">Market pages</a>
+          <h4>Products</h4>
+          <a data-app-path="/" href="https://app.petrolprice.xyz/"><span class="lt-foot-ico" style="background:#ff6a00"></span>Prices</a>
+          <a href="/electricity"><span class="lt-foot-ico" style="background:#f5c518"></span>Electricity</a>
+          <a data-app-path="/compare" href="https://app.petrolprice.xyz/compare"><span class="lt-foot-ico" style="background:#6f5cff"></span>Compare</a>
+          <a href="/api"><span class="lt-foot-ico" style="background:#3b82f6"></span>API</a>
+          <a href="/fuel-prices/"><span class="lt-foot-ico" style="background:#2db87a"></span>Market pages</a>
         </div>
         <div class="lt-footer-col">
-          <h4>Company</h4>
+          <h4>Resources</h4>
+          <a href="/methodology/">Methodology</a>
+          <a href="/faq/">FAQ</a>
+          <a href="/mediakit/">Media kit</a>
+          <a href="/fuel-prices/">All markets</a>
+        </div>
+        <div class="lt-footer-col">
+          <h4>Developers</h4>
+          <a href="/api">Public API</a>
+          <a href="https://github.com/aaronagai/PetrolPrice.xyz" rel="noopener noreferrer" target="_blank">GitHub</a>
+          <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
+        </div>
+        <div class="lt-footer-col">
+          <h4>About</h4>
           <a href="/about/">About</a>
           <a href="/careers/">Careers</a>
           <a href="/investors/">Investors</a>
-          <a href="/faq/">FAQ</a>
-          <a href="/methodology/">Methodology</a>
         </div>
         <div class="lt-footer-col">
           <h4>Legal</h4>
           <a href="/privacy/">Privacy</a>
           <a href="/terms/">Terms</a>
-          <a href="/mediakit/">Media kit</a>
-          <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
         </div>
       </div>
-      <hr class="lt-rule" />
-      <div class="lt-legal">
-        <span>© 2026 petrolprice.xyz. All rights reserved.</span>
-        <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
+      <div class="lt-footer-brandrow">
+        <a class="lt-footer-brand" href="/" aria-label="PetrolPrice.xyz home">
+          <img src="/assets/logo.svg" alt="" width="28" height="28" />
+          petrolprice.xyz
+        </a>
+        <div class="lt-footer-social">
+          <a href="https://x.com/petrolprice_xyz" rel="noopener noreferrer" target="_blank" aria-label="PetrolPrice on X">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2H21.5l-7.5 8.57L22.5 22h-6.56l-5.14-6.72L5.2 22H1.94l8.02-9.16L1.5 2h6.72l4.64 6.16L18.244 2Zm-1.15 18.08h1.8L6.98 3.82H5.06l12.03 16.26Z"/></svg>
+          </a>
+          <a href="https://github.com/aaronagai/PetrolPrice.xyz" rel="noopener noreferrer" target="_blank" aria-label="PetrolPrice on GitHub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.52 2.87 8.35 6.84 9.71.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.9-1.32 2.74-1.05 2.74-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.03 10.03 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/></svg>
+          </a>
+          <a href="mailto:hello@petrolprice.xyz" aria-label="Email PetrolPrice">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+          </a>
+        </div>
       </div>
+      <p class="lt-footer-disclaimer">PetrolPrice.xyz publishes official pump prices and household electricity for research and comparison. Figures are as published by each market’s source and may lag. This is not financial, investment, or legal advice. © 2026 petrolprice.xyz.</p>
     </div>
   </footer>
   <p class="lt-easter">Made with love in Kuching, Singapore and Stockholm</p>
