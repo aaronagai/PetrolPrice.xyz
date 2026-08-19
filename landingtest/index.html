@@ -269,10 +269,21 @@
       gap: 0.35em;
       margin: 0 auto 16px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 500;
       line-height: 20px;
       color: var(--lt-body);
       letter-spacing: -0.09px;
+    }
+    .lt-kicker-lead,
+    .lt-hero-place,
+    .lt-hero-country,
+    .lt-name-group,
+    .lt-name-static,
+    .lt-name-roll,
+    .lt-name-roll-size,
+    .lt-name-roll-old,
+    .lt-name-roll-new {
+      font-weight: inherit;
     }
     .lt-kicker-lead,
     .lt-hero-place {
@@ -282,7 +293,6 @@
       display: inline-flex;
       align-items: center;
       gap: 0.35em;
-      font-weight: 400;
       color: inherit;
     }
     .lt-h1 {
@@ -430,7 +440,7 @@
     }
 
     /* Social proof — Mobbin Vercel 5511a166: “Trusted by.” lined grid + corner pluses */
-    .lt-trust {
+    .lt-logos {
       padding: 48px 0 64px;
     }
     .lt-trust-frame {
@@ -539,7 +549,7 @@
       color: var(--lt-heading);
     }
     @media (max-width: 719px) {
-      .lt-trust { padding: 32px 0 48px; }
+      .lt-logos { padding: 32px 0 48px; }
       .lt-trust-title { font-size: 22px; padding: 22px 16px 20px; }
       .lt-trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .lt-trust-grid a { min-height: 88px; padding: 22px 14px; }
@@ -1573,6 +1583,38 @@
       font-size: 13px;
       color: var(--lt-muted);
     }
+    .lt-easter {
+      min-height: min(52vh, 420px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 56px 24px 120px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: -0.08px;
+      line-height: 18px;
+      color: var(--lt-faint);
+      pointer-events: none;
+      user-select: none;
+    }
+    .lt-egg {
+      min-height: 72vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px calc(48px + env(safe-area-inset-bottom, 0px));
+    }
+    .lt-egg p {
+      margin: 0;
+      max-width: 36ch;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: -0.13px;
+      line-height: 18px;
+      color: var(--lt-faint);
+      text-align: center;
+    }
 
     @media (prefers-reduced-motion: reduce) {
       .lt-btn { transition: none; }
@@ -1668,7 +1710,7 @@
       </p>
     </section>
 
-    <section class="lt-wrap lt-trust" aria-labelledby="lt-trust-heading">
+    <section class="lt-wrap lt-logos" aria-labelledby="lt-trust-heading">
       <div class="lt-trust-frame">
         <span class="lt-trust-plus lt-trust-plus--tl" aria-hidden="true"></span>
         <span class="lt-trust-plus lt-trust-plus--tr" aria-hidden="true"></span>
@@ -2134,6 +2176,11 @@
       </div>
     </div>
   </footer>
+  <p class="lt-easter">Made with love in Kuching, Singapore and Stockholm</p>
+
+  <div class="lt-egg">
+    <p>Made with love in Kuching, Singapore and Stockholm</p>
+  </div>
 
   <script>
     (function () {
