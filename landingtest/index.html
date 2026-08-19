@@ -199,16 +199,62 @@
     .lt-btn--ghost:hover { border-color: #bbb; }
     .lt-btn--lg { padding: 14px 24px; font-size: 15px; font-weight: 600; min-height: 48px; }
 
-    /* Hero — 8px rhythm, one type scale */
+    /* Hero — Family.co whimsical layout */
     .lt-hero {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       padding: 48px 0 32px;
+      overflow: hidden;
+      min-height: 480px;
     }
     @media (min-width: 880px) {
-      .lt-hero { padding: 64px 0 40px; }
+      .lt-hero { padding: 72px 0 56px; min-height: 560px; }
+    }
+
+    /* Floating illustration clusters */
+    .lt-hero-deco {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 260px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .lt-hero-deco--left { left: -20px; }
+    .lt-hero-deco--right { right: -20px; }
+    .lt-hero-deco svg {
+      position: absolute;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.06));
+    }
+    @keyframes lt-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes lt-float-slow {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(3deg); }
+    }
+    .lt-hero-deco svg { animation: lt-float 4s ease-in-out infinite; }
+    .lt-hero-deco svg:nth-child(2n) { animation: lt-float-slow 5s ease-in-out infinite; }
+    .lt-hero-deco svg:nth-child(3n) { animation-delay: -1.5s; }
+    .lt-hero-deco svg:nth-child(4n) { animation-delay: -2.8s; }
+    .lt-hero-deco svg:nth-child(5n) { animation-delay: -0.7s; }
+
+    .lt-hero > * { position: relative; z-index: 1; }
+
+    @media (max-width: 879px) {
+      .lt-hero-deco { width: 120px; opacity: 0.45; }
+      .lt-hero-deco--left { left: -30px; }
+      .lt-hero-deco--right { right: -30px; }
+    }
+    @media (max-width: 560px) {
+      .lt-hero-deco { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lt-hero-deco svg { animation: none !important; }
     }
     .lt-kicker {
       display: flex;
@@ -629,6 +675,121 @@
 
   <main>
     <section class="lt-wrap lt-hero">
+      <!-- Left decoration cluster -->
+      <div class="lt-hero-deco lt-hero-deco--left" aria-hidden="true">
+        <!-- Fuel pump blob -->
+        <svg width="90" height="90" viewBox="0 0 90 90" style="top:8%;left:40%">
+          <ellipse cx="45" cy="45" rx="42" ry="40" fill="#4DABF7" opacity="0.18"/>
+          <rect x="32" y="28" width="26" height="34" rx="4" fill="#4DABF7"/>
+          <rect x="36" y="32" width="18" height="12" rx="2" fill="#fff"/>
+          <rect x="54" y="36" width="6" height="3" rx="1" fill="#339AF0"/>
+          <circle cx="45" cy="52" r="4" fill="#fff"/>
+        </svg>
+        <!-- Lightning bolt -->
+        <svg width="36" height="52" viewBox="0 0 36 52" style="top:5%;left:80%">
+          <polygon points="20,0 6,22 16,22 10,52 30,20 18,20 24,0" fill="#FFD43B"/>
+        </svg>
+        <!-- Orange circle -->
+        <svg width="22" height="22" viewBox="0 0 22 22" style="top:28%;left:15%">
+          <circle cx="11" cy="11" r="11" fill="#FF6A00"/>
+        </svg>
+        <!-- Green dot -->
+        <svg width="14" height="14" viewBox="0 0 14 14" style="top:50%;left:5%">
+          <circle cx="7" cy="7" r="7" fill="#51CF66"/>
+        </svg>
+        <!-- Chart icon -->
+        <svg width="44" height="40" viewBox="0 0 44 40" style="top:42%;left:55%">
+          <rect x="0" y="0" width="44" height="40" rx="8" fill="#E8E8E8"/>
+          <rect x="8" y="22" width="6" height="12" rx="2" fill="#6F5CFF"/>
+          <rect x="19" y="14" width="6" height="20" rx="2" fill="#FF6A00"/>
+          <rect x="30" y="18" width="6" height="16" rx="2" fill="#4DABF7"/>
+        </svg>
+        <!-- Purple diamond -->
+        <svg width="20" height="20" viewBox="0 0 20 20" style="top:18%;left:60%">
+          <rect x="3" y="3" width="14" height="14" rx="3" fill="#6F5CFF" transform="rotate(45 10 10)"/>
+        </svg>
+        <!-- Oil drop -->
+        <svg width="30" height="42" viewBox="0 0 30 42" style="top:65%;left:35%">
+          <path d="M15 4 C15 4 4 18 4 26 C4 33 9 38 15 38 C21 38 26 33 26 26 C26 18 15 4 15 4Z" fill="#111"/>
+          <ellipse cx="15" cy="28" rx="5" ry="3" fill="#333" opacity="0.4"/>
+        </svg>
+        <!-- Yellow star -->
+        <svg width="18" height="18" viewBox="0 0 18 18" style="top:80%;left:60%">
+          <polygon points="9,1 11.5,6.5 17,7 13,11 14,17 9,14 4,17 5,11 1,7 6.5,6.5" fill="#FFD43B"/>
+        </svg>
+        <!-- Red heart -->
+        <svg width="20" height="18" viewBox="0 0 20 18" style="top:35%;left:85%">
+          <path d="M10 16 C4 11 1 7.5 1 5 C1 2.5 3 1 5.5 1 C7.5 1 9 2.5 10 4 C11 2.5 12.5 1 14.5 1 C17 1 19 2.5 19 5 C19 7.5 16 11 10 16Z" fill="#FF6B6B"/>
+        </svg>
+        <!-- Gear -->
+        <svg width="28" height="28" viewBox="0 0 28 28" style="top:75%;left:10%">
+          <circle cx="14" cy="14" r="10" fill="none" stroke="#CCC" stroke-width="3"/>
+          <circle cx="14" cy="14" r="5" fill="#CCC"/>
+          <rect x="12" y="0" width="4" height="6" rx="1" fill="#CCC"/>
+          <rect x="12" y="22" width="4" height="6" rx="1" fill="#CCC"/>
+          <rect x="0" y="12" width="6" height="4" rx="1" fill="#CCC"/>
+          <rect x="22" y="12" width="6" height="4" rx="1" fill="#CCC"/>
+        </svg>
+      </div>
+
+      <!-- Right decoration cluster -->
+      <div class="lt-hero-deco lt-hero-deco--right" aria-hidden="true">
+        <!-- Globe blob -->
+        <svg width="70" height="70" viewBox="0 0 70 70" style="top:10%;right:30%">
+          <circle cx="35" cy="35" r="32" fill="#51CF66" opacity="0.2"/>
+          <circle cx="35" cy="35" r="24" fill="none" stroke="#51CF66" stroke-width="2"/>
+          <ellipse cx="35" cy="35" rx="12" ry="24" fill="none" stroke="#51CF66" stroke-width="1.5"/>
+          <line x1="11" y1="35" x2="59" y2="35" stroke="#51CF66" stroke-width="1.5"/>
+        </svg>
+        <!-- Orange triangle character -->
+        <svg width="40" height="44" viewBox="0 0 40 44" style="top:52%;right:10%">
+          <polygon points="20,4 38,40 2,40" fill="#FF922B" rx="4"/>
+          <circle cx="14" cy="30" r="3" fill="#fff"/>
+          <circle cx="26" cy="30" r="3" fill="#fff"/>
+          <circle cx="14" cy="30.5" r="1.5" fill="#333"/>
+          <circle cx="26" cy="30.5" r="1.5" fill="#333"/>
+        </svg>
+        <!-- Chat bubble -->
+        <svg width="42" height="36" viewBox="0 0 42 36" style="top:5%;right:70%">
+          <rect x="1" y="1" width="40" height="28" rx="10" fill="#51CF66"/>
+          <polygon points="12,29 18,35 22,29" fill="#51CF66"/>
+          <circle cx="14" cy="15" r="2.5" fill="#fff"/>
+          <circle cx="21" cy="15" r="2.5" fill="#fff"/>
+          <circle cx="28" cy="15" r="2.5" fill="#fff"/>
+        </svg>
+        <!-- Red fish -->
+        <svg width="38" height="24" viewBox="0 0 38 24" style="top:28%;right:55%">
+          <ellipse cx="18" cy="12" rx="16" ry="10" fill="#FF6B6B"/>
+          <polygon points="34,12 38,4 38,20" fill="#FF6B6B"/>
+          <circle cx="12" cy="10" r="2.5" fill="#fff"/>
+          <circle cx="12.5" cy="10" r="1.2" fill="#333"/>
+        </svg>
+        <!-- Blue coin -->
+        <svg width="26" height="26" viewBox="0 0 26 26" style="top:40%;right:80%">
+          <circle cx="13" cy="13" r="12" fill="#FFD43B" stroke="#F59F00" stroke-width="1.5"/>
+          <text x="13" y="17" text-anchor="middle" font-size="12" font-weight="700" fill="#F59F00" font-family="sans-serif">$</text>
+        </svg>
+        <!-- Wavy lines -->
+        <svg width="40" height="20" viewBox="0 0 40 20" style="top:72%;right:45%">
+          <path d="M2 6 Q10 2 18 6 Q26 10 34 6" fill="none" stroke="#4DABF7" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M2 14 Q10 10 18 14 Q26 18 34 14" fill="none" stroke="#4DABF7" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+        </svg>
+        <!-- Checkmark -->
+        <svg width="28" height="28" viewBox="0 0 28 28" style="top:20%;right:10%">
+          <circle cx="14" cy="14" r="13" fill="#40C057"/>
+          <polyline points="8,14 12,19 20,9" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <!-- Purple dot -->
+        <svg width="12" height="12" viewBox="0 0 12 12" style="top:60%;right:70%">
+          <circle cx="6" cy="6" r="6" fill="#6F5CFF"/>
+        </svg>
+        <!-- Bell -->
+        <svg width="24" height="28" viewBox="0 0 24 28" style="top:82%;right:25%">
+          <path d="M12 2 C12 2 5 6 5 14 L3 18 L21 18 L19 14 C19 6 12 2 12 2Z" fill="#FFD43B"/>
+          <circle cx="12" cy="21" r="3" fill="#F59F00"/>
+        </svg>
+      </div>
+
       <p class="lt-kicker">
         <span class="lt-kicker-lead">Live energy markets in</span>
         <span class="lt-hero-place">
