@@ -1450,24 +1450,20 @@
 
     /* Six features — Family 2×3 text list: accent heading + body, no cards */
     .lt-six {
+      background: var(--lt-gray);
+      padding: 80px 0 72px;
+    }
+    .lt-six-grid {
       display: grid;
       grid-template-columns: 1fr;
       column-gap: 80px;
       row-gap: 56px;
-      padding: 80px 0 72px;
       text-align: left;
     }
     @media (min-width: 760px) {
-      .lt-six {
+      .lt-six-grid {
         grid-template-columns: 1fr 1fr;
         row-gap: 72px;
-      }
-    }
-    @media (min-width: 960px) {
-      .lt-six {
-        grid-template-columns: 1fr 1fr 1fr;
-        column-gap: 48px;
-        row-gap: 64px;
       }
     }
     .lt-six-item {
@@ -2093,7 +2089,8 @@
       </div>
     </section>
 
-    <section class="lt-wrap lt-six" aria-label="What you can do">
+    <section class="lt-six" aria-label="What you can do">
+      <div class="lt-wrap lt-six-grid">
       <article class="lt-six-item">
         <h3>Track &amp; compare</h3>
         <p>Pin markets, flip petrol and diesel, and see USD next to local currency on the same row.</p>
@@ -2118,6 +2115,7 @@
         <h3>Your garage</h3>
         <p>Sign in to keep fills, vehicles, and pinned markets. Signing out doesn’t wipe the app.</p>
       </article>
+      </div>
     </section>
 
     <section class="lt-wrap lt-block lt-block--tight" aria-labelledby="lt-friends-title">
