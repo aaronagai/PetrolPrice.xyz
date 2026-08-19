@@ -77,6 +77,10 @@
       --dropdown-pre-scale: 0.97;
       --dropdown-closing-scale: 0.99;
       --dropdown-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --text-swap-dur: 150ms;
+      --text-swap-translate-y: 4px;
+      --text-swap-blur: 2px;
+      --text-swap-ease: ease-in-out;
     }
 
     /* Transitions.dev — Number pop-in */
@@ -115,6 +119,34 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .t-resize { transition: none !important; }
+    }
+
+
+    /* transitions.dev text-states-swap: whole kicker exits up + blurred, new line enters from below. */
+    .t-text-swap {
+      display: inline-block;
+      transform: translateY(0);
+      filter: blur(0);
+      opacity: 1;
+      transition:
+        transform var(--text-swap-dur) var(--text-swap-ease),
+        filter var(--text-swap-dur) var(--text-swap-ease),
+        opacity var(--text-swap-dur) var(--text-swap-ease);
+      will-change: transform, filter, opacity;
+    }
+    .t-text-swap.is-exit {
+      transform: translateY(calc(var(--text-swap-translate-y) * -1));
+      filter: blur(var(--text-swap-blur));
+      opacity: 0;
+    }
+    .t-text-swap.is-enter-start {
+      transform: translateY(var(--text-swap-translate-y));
+      filter: blur(var(--text-swap-blur));
+      opacity: 0;
+      transition: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .t-text-swap { transition: none !important; }
     }
 
     /* Transitions.dev — Tabs sliding */
@@ -522,15 +554,16 @@
       color: var(--lt-body);
       letter-spacing: -0.09px;
     }
+    .lt-kicker .t-text-swap {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.35em;
+    }
     .lt-kicker-lead,
     .lt-hero-place,
-    .lt-hero-country,
-    .lt-name-group,
-    .lt-name-static,
-    .lt-name-roll,
-    .lt-name-roll-size,
-    .lt-name-roll-old,
-    .lt-name-roll-new {
+    .lt-hero-country {
       font-weight: 500;
     }
     .lt-kicker-lead,
@@ -622,58 +655,6 @@
       clip: rect(0, 0, 0, 0);
       white-space: nowrap;
       border: 0;
-    }
-
-    /* Hero country name ticker (digit-roll-like per-character roll). */
-    .lt-name-group{
-      display: inline-flex;
-      align-items: baseline;
-      vertical-align: baseline;
-      white-space: pre;
-    }
-    .lt-name-group.is-animating .lt-name-roll-old{
-      animation: lt-name-roll-out var(--lt-name-dur, 520ms) var(--lt-name-ease, cubic-bezier(0.2, 0.7, 0.2, 1)) both;
-    }
-    .lt-name-group.is-animating .lt-name-roll-new{
-      animation: lt-name-roll-in var(--lt-name-dur, 520ms) var(--lt-name-ease, cubic-bezier(0.2, 0.7, 0.2, 1)) both;
-    }
-    .lt-name-static{
-      display: inline-block;
-      vertical-align: baseline;
-      white-space: pre;
-    }
-    .lt-name-roll{
-      position: relative;
-      display: inline-block;
-      overflow: hidden;
-      overflow-clip-margin: content-box;
-      vertical-align: baseline;
-    }
-    .lt-name-roll-size{
-      visibility: hidden;
-      display: inline-block;
-      white-space: pre;
-    }
-    .lt-name-roll-old,
-    .lt-name-roll-new{
-      position: absolute;
-      inset: 0;
-      display: block;
-      white-space: pre;
-    }
-    @keyframes lt-name-roll-out{
-      0%{ transform: translateY(0); filter: blur(0); }
-      45%, 55%{ filter: blur(var(--lt-name-blur, 3px)); }
-      100%{ transform: translateY(var(--lt-name-exit-y, -100%)); filter: blur(0); }
-    }
-    @keyframes lt-name-roll-in{
-      0%{ transform: translateY(var(--lt-name-enter-y, 100%)); filter: blur(0); }
-      45%, 55%{ filter: blur(var(--lt-name-blur, 3px)); }
-      100%{ transform: translateY(0); filter: blur(0); }
-    }
-    @media (prefers-reduced-motion: reduce){
-      .lt-name-group.is-animating .lt-name-roll-old,
-      .lt-name-group.is-animating .lt-name-roll-new{ animation: none !important; }
     }
 
     /* Social proof — Mobbin 991481b9 (Grammarly): content-width marquee + edge mask */
@@ -2159,16 +2140,13 @@
   <main>
     <section class="lt-wrap lt-hero">
       <p class="lt-kicker">
-        <span class="lt-kicker-lead">Live energy markets in</span>
-        <span class="lt-hero-place">
-          <span class="lt-icon lt-icon--flag" id="lt-hero-flag" aria-hidden="true">
-            <span class="fi fi-my fis" id="lt-hero-flag-icon"></span>
-          </span>
-          <span class="lt-hero-country">
-            <span id="lt-hero-country" aria-live="polite" aria-atomic="true">
-              <span id="lt-hero-country-live" class="lt-sr-only">Malaysia</span>
-              <span id="lt-hero-country-anim" aria-hidden="true" class="lt-name-group">Malaysia</span>
+        <span class="t-text-swap" id="lt-hero-kicker-swap">
+          <span class="lt-kicker-lead">Live energy markets in</span>
+          <span class="lt-hero-place">
+            <span class="lt-icon lt-icon--flag" id="lt-hero-flag" aria-hidden="true">
+              <span class="fi fi-my fis" id="lt-hero-flag-icon"></span>
             </span>
+            <span class="lt-hero-country" id="lt-hero-country" aria-live="polite" aria-atomic="true">Malaysia</span>
           </span>
         </span>
       </p>
@@ -3303,11 +3281,7 @@
       };
 
       var TICK_INTERVAL_MS = 3000;
-
-      // Digit-roll-like per-character animation params.
-      var NAME_ROLL_DUR_MS = 520;
-      var NAME_ROLL_STAGGER_MS = 26;
-      var NAME_ROLL_BLUR_PX = 2;
+      var TEXT_SWAP_DUR_MS = 150; /* keep in sync with --text-swap-dur */
 
       var reducedMotion = false;
       try {
@@ -3315,13 +3289,12 @@
       } catch (_) {}
 
       var tickerTimer = null;
-      var finalizeTimer = null;
+      var swapTimer = null;
+      var pendingSwap = null;
 
       var currentIso = FALLBACK_ISO;
       var currentName = FALLBACK_NAME;
       var cycleIdx = -1;
-      var maxNameLen = 1;
-      var rollDir = 1;
 
       var isoToName = null; // built from /api/v1/countries when available
 
@@ -3361,104 +3334,35 @@
         flagEl.className = 'fi fi-' + iso.toLowerCase() + ' fis';
       }
 
-      function cancelFinalize() {
-        if (finalizeTimer) clearTimeout(finalizeTimer);
-        finalizeTimer = null;
+      function applyKicker(iso, name) {
+        var nameEl = document.getElementById('lt-hero-country');
+        setFlag(iso);
+        if (nameEl) nameEl.textContent = name;
+        currentIso = iso;
+        currentName = name;
       }
 
-      function padText(s, len, padCh) {
-        var str = String(s == null ? '' : s);
-        if (str.length >= len) return str.slice(0, len);
-        var out = str;
-        while (out.length < len) out += padCh;
-        return out;
-      }
-
-      function renderNameStatic(animEl, text, len) {
-        if (!animEl) return;
-        var padded = padText(text, len, ' ');
-        var frag = document.createDocumentFragment();
-        for (var ci = 0; ci < len; ci++) {
-          var ch = padded[ci] || ' ';
-          var st = document.createElement('span');
-          st.className = 'lt-name-static';
-          st.textContent = ch;
-          frag.appendChild(st);
-        }
-        animEl.replaceChildren(frag);
-      }
-
-      function rollToName(animEl, prevName, nextName, len) {
-        if (!animEl) return;
-
-        // Reduced motion still cycles, but without the roll animation.
-        if (reducedMotion) {
-          renderNameStatic(animEl, nextName, len);
+      function swapKicker(iso, name) {
+        var wrap = document.getElementById('lt-hero-kicker-swap');
+        pendingSwap = { iso: iso, name: name };
+        if (!wrap || reducedMotion) {
+          applyKicker(iso, name);
+          pendingSwap = null;
           return;
         }
-
-        cancelFinalize();
-        rollDir = rollDir >= 0 ? -1 : 1;
-
-        animEl.style.setProperty('--lt-name-dur', NAME_ROLL_DUR_MS + 'ms');
-        animEl.classList.add('is-animating');
-
-        var prevP = padText(prevName, len, ' ');
-        var nextP = padText(nextName, len, ' ');
-        var frag = document.createDocumentFragment();
-
-        for (var ci = 0; ci < len; ci++) {
-          var prevCh = prevP[ci] || ' ';
-          var nextCh = nextP[ci] || ' ';
-
-          if (prevCh === nextCh) {
-            var st = document.createElement('span');
-            st.className = 'lt-name-static';
-            st.textContent = nextCh;
-            frag.appendChild(st);
-            continue;
-          }
-
-          var wrap = document.createElement('span');
-          wrap.className = 'lt-name-roll';
-          wrap.style.whiteSpace = 'pre';
-
-          var sizeSpan = document.createElement('span');
-          sizeSpan.className = 'lt-name-roll-size';
-          sizeSpan.setAttribute('aria-hidden', 'true');
-          sizeSpan.textContent = nextCh;
-
-          var oldSpan = document.createElement('span');
-          oldSpan.className = 'lt-name-roll-old';
-          oldSpan.setAttribute('aria-hidden', 'true');
-          oldSpan.textContent = prevCh;
-          oldSpan.style.setProperty('--lt-name-exit-y', (rollDir >= 0 ? '-100%' : '100%'));
-          oldSpan.style.setProperty('--lt-name-blur', (NAME_ROLL_BLUR_PX * 1.5).toFixed(1) + 'px');
-          oldSpan.style.animationDelay = (ci * NAME_ROLL_STAGGER_MS) + 'ms';
-
-          var newSpan = document.createElement('span');
-          newSpan.className = 'lt-name-roll-new';
-          newSpan.setAttribute('aria-hidden', 'true');
-          newSpan.textContent = nextCh;
-          newSpan.style.setProperty('--lt-name-enter-y', (rollDir >= 0 ? '100%' : '-100%'));
-          newSpan.style.setProperty('--lt-name-blur', (NAME_ROLL_BLUR_PX * 1.5).toFixed(1) + 'px');
-          newSpan.style.animationDelay = (ci * NAME_ROLL_STAGGER_MS) + 'ms';
-
-          wrap.appendChild(sizeSpan);
-          wrap.appendChild(oldSpan);
-          wrap.appendChild(newSpan);
-          frag.appendChild(wrap);
-        }
-
-        animEl.replaceChildren(frag);
-
-        var cleanupMs =
-          NAME_ROLL_DUR_MS + ((len - 1) * NAME_ROLL_STAGGER_MS) + 80;
-        finalizeTimer = setTimeout(function () {
-          animEl.classList.remove('is-animating');
-          renderNameStatic(animEl, nextName, len);
-          finalizeTimer = null;
-        }, cleanupMs);
+        if (swapTimer) return;
+        wrap.classList.remove('is-enter-start');
+        wrap.classList.add('is-exit');
+        swapTimer = setTimeout(function () {
+          swapTimer = null;
+          var next = pendingSwap;
+          pendingSwap = null;
+          if (next) applyKicker(next.iso, next.name);
+          wrap.classList.remove('is-exit');
+          wrap.classList.add('is-enter-start');
+          void wrap.offsetWidth;
+          wrap.classList.remove('is-enter-start');
+        }, TEXT_SWAP_DUR_MS);
       }
 
       function cycleTick() {
@@ -3468,15 +3372,7 @@
         cycleIdx = (cycleIdx + 1) % SHORTLIST_ISO2.length;
         var nextIso = SHORTLIST_ISO2[cycleIdx];
         var nextName = isoToName[nextIso] || nextIso;
-
-        var nameLiveEl = document.getElementById('lt-hero-country-live');
-        var nameAnimEl = document.getElementById('lt-hero-country-anim');
-        if (nameLiveEl) nameLiveEl.textContent = nextName;
-
-        setFlag(nextIso);
-        rollToName(nameAnimEl, currentName, nextName, maxNameLen);
-        currentIso = nextIso;
-        currentName = nextName;
+        swapKicker(nextIso, nextName);
 
         tickerTimer = setTimeout(cycleTick, TICK_INTERVAL_MS);
       }
@@ -3498,29 +3394,11 @@
           var geoIso = flagIso(geo.country_code);
           var geoName = geoIso ? nameFromIso(geoIso, countries) : null;
 
-          currentIso = geoIso || FALLBACK_ISO;
-          currentName = geoName || FALLBACK_NAME;
-
-          var nameLiveEl = document.getElementById('lt-hero-country-live');
-          var nameAnimEl = document.getElementById('lt-hero-country-anim');
-          if (nameLiveEl) nameLiveEl.textContent = currentName;
-
-          setFlag(currentIso);
-
-          // Keep visible width stable by padding to the longest name.
-          maxNameLen = String(currentName).length;
-          for (var j = 0; j < SHORTLIST_ISO2.length; j++) {
-            var n = isoToName[SHORTLIST_ISO2[j]] || SHORTLIST_ISO2[j];
-            if (String(n).length > maxNameLen) maxNameLen = String(n).length;
-          }
-          if (!Number.isFinite(maxNameLen) || maxNameLen < 1) maxNameLen = 1;
-
-          renderNameStatic(nameAnimEl, currentName, maxNameLen);
+          applyKicker(geoIso || FALLBACK_ISO, geoName || FALLBACK_NAME);
 
           // If the geo country is in the shortlist, advance to the next one.
           cycleIdx = SHORTLIST_ISO2.indexOf(currentIso);
           if (cycleIdx < 0) cycleIdx = -1;
-          rollDir = 1;
 
           if (tickerTimer) clearTimeout(tickerTimer);
           tickerTimer = setTimeout(cycleTick, TICK_INTERVAL_MS);
