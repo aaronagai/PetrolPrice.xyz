@@ -206,6 +206,72 @@
     },
     {
       "source": "/home",
+      "destination": "https://app.staging.petrolprice.xyz/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/home.html",
+      "destination": "https://app.staging.petrolprice.xyz/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/dashboard",
+      "destination": "https://app.staging.petrolprice.xyz/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/dashboard.html",
+      "destination": "https://app.staging.petrolprice.xyz/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/app",
+      "destination": "https://app.staging.petrolprice.xyz/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/app.html",
+      "destination": "https://app.staging.petrolprice.xyz/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/home",
       "destination": "/",
       "permanent": true,
       "has": [
@@ -271,6 +337,72 @@
       ]
     },
     {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/home.html",
+      "destination": "/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/dashboard.html",
+      "destination": "/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/app",
+      "destination": "/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/app.html",
+      "destination": "/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
       "source": "/fuel-prices/(.*)",
       "destination": "https://petrolprice.xyz/fuel-prices/$1",
       "permanent": true,
@@ -278,6 +410,17 @@
         {
           "type": "host",
           "value": "app.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/fuel-prices/(.*)",
+      "destination": "https://staging.petrolprice.xyz/fuel-prices/$1",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
         }
       ]
     },
@@ -320,6 +463,17 @@
         {
           "type": "host",
           "value": "www.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/intelligence",
+      "destination": "https://app.staging.petrolprice.xyz/intelligence",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "staging.petrolprice.xyz"
         }
       ]
     }
