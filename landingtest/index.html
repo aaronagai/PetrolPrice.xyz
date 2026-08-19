@@ -428,10 +428,9 @@
       .lt-name-group.is-animating .lt-name-roll-new{ animation: none !important; }
     }
 
-    /* Social proof — Mobbin 991481b9 (Grammarly): slow infinite logo marquee */
+    /* Social proof — Mobbin 991481b9 (Grammarly): content-width marquee + edge mask */
     .lt-logos {
       padding: 64px 0 72px;
-      overflow-x: clip;
     }
     .lt-trust-copy {
       margin: 0 auto 40px;
@@ -459,8 +458,9 @@
       width: 100%;
       overflow: hidden;
       background: transparent;
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 80px, #000 calc(100% - 80px), transparent);
-      mask-image: linear-gradient(90deg, transparent, #000 80px, #000 calc(100% - 80px), transparent);
+      /* Fade is on the row viewport only — logos in the track stay uncropped */
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
     }
     .lt-logo-track {
       display: flex;
@@ -506,10 +506,6 @@
       .lt-trust-title { font-size: 24px; }
       .lt-logo-viewport { --lt-logo-gap: 40px; }
       .lt-logo-set img { height: 22px; max-width: 120px; }
-      .lt-logo-viewport {
-        -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
-        mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
-      }
     }
     @media (prefers-reduced-motion: reduce) {
       .lt-logo-viewport {
@@ -1676,12 +1672,10 @@
       </div>
     </section>
 
-    <section class="lt-logos" aria-labelledby="lt-trust-heading">
-      <div class="lt-wrap">
+    <section class="lt-wrap lt-logos" aria-labelledby="lt-trust-heading">
       <div class="lt-trust-copy">
         <h2 class="lt-trust-title" id="lt-trust-heading">Trusted by teams at</h2>
         <p class="lt-trust-lede">PetrolPrice is used by energy, logistics, and research teams who need official pump prices in one feed.</p>
-      </div>
       </div>
       <div class="lt-logo-viewport">
         <div class="lt-logo-track">
