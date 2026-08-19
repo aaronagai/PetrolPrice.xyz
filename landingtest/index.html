@@ -1225,6 +1225,27 @@
       white-space: pre;
       overflow: auto;
     }
+    .lt-device .lt-spark {
+      height: 88px;
+      gap: 6px;
+      margin: 4px 0 16px;
+    }
+    .lt-device .lt-spark i {
+      width: 11px;
+      background: rgba(255,255,255,0.22);
+    }
+    .lt-device .lt-spark i.is-now { background: var(--lt-orange); }
+    .lt-device .lt-spark i.is-proj {
+      background: rgba(59, 130, 246, 0.38);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.28);
+    }
+    .lt-device-meta {
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.42);
+      letter-spacing: -0.1px;
+    }
 
     /* Six feature cards — Family Send/Receive/Swap analog: gray tiles + product UI */
     .lt-six {
@@ -1843,10 +1864,21 @@
     </section>
 
     <section class="lt-wrap lt-block lt-block--tight" aria-labelledby="lt-triple-title">
-      <h2 class="lt-h2 lt-h2--wide" id="lt-triple-title">Track, compare, query. All in one place.</h2>
+      <h2 class="lt-h2 lt-h2--wide" id="lt-triple-title">Past, present, and a forecast.</h2>
       <div class="lt-triple">
         <article class="lt-phone">
-          <div class="lt-phone-label"><span class="lt-ui-dot lt-ui-dot--o"></span> Dashboard</div>
+          <div class="lt-phone-label"><span class="lt-ui-dot lt-ui-dot--o"></span> Past</div>
+          <div class="lt-device" aria-hidden="true">
+            <div class="lt-device-bar"></div>
+            <h4>Pump history</h4>
+            <div class="lt-spark"><i></i><i></i><i></i><i></i><i></i><i class="is-now"></i></div>
+            <div class="lt-price-row"><span>Most series</span><strong>2016–</strong></div>
+            <div class="lt-price-row"><span>Macau</span><strong>1994–</strong></div>
+            <div class="lt-device-meta">Same series as the charts and tables.</div>
+          </div>
+        </article>
+        <article class="lt-phone">
+          <div class="lt-phone-label"><span class="lt-ui-dot lt-ui-dot--p"></span> Present</div>
           <div class="lt-device" aria-hidden="true">
             <div class="lt-device-bar"></div>
             <h4>Live petrol</h4>
@@ -1857,27 +1889,14 @@
           </div>
         </article>
         <article class="lt-phone">
-          <div class="lt-phone-label"><span class="lt-ui-dot lt-ui-dot--p"></span> Compare</div>
+          <div class="lt-phone-label"><span class="lt-ui-dot lt-ui-dot--b"></span> Future</div>
           <div class="lt-device" aria-hidden="true">
             <div class="lt-device-bar"></div>
-            <h4>Tank cost</h4>
-            <div class="lt-price-row"><span>MY → SG</span><strong>+42%</strong></div>
-            <div class="lt-price-row"><span>Fuel</span><strong>RON 95</strong></div>
-            <div class="lt-price-row"><span>Tank</span><strong>50 L</strong></div>
-            <div class="lt-price-row"><span>Delta</span><strong class="lt-up">+S$ 43</strong></div>
-          </div>
-        </article>
-        <article class="lt-phone">
-          <div class="lt-phone-label"><span class="lt-ui-dot lt-ui-dot--b"></span> API</div>
-          <div class="lt-device" aria-hidden="true">
-            <div class="lt-device-bar"></div>
-            <h4>/api/v1/prices</h4>
-            <pre class="lt-code">{
-  "country": "MY",
-  "ron95": 2.05,
-  "diesel": 2.15,
-  "updated_at": "…"
-}</pre>
+            <h4>7-day forecast</h4>
+            <div class="lt-spark"><i></i><i></i><i></i><i class="is-now"></i><i class="is-proj"></i><i class="is-proj"></i></div>
+            <div class="lt-price-row"><span>Malaysia now</span><strong>RM 2.05</strong></div>
+            <div class="lt-price-row"><span>Model range</span><strong>2.03–2.09</strong></div>
+            <div class="lt-device-meta">A prediction, not a posted price.</div>
           </div>
         </article>
       </div>
