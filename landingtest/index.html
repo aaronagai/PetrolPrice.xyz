@@ -433,24 +433,16 @@
       padding: 64px 0 72px;
     }
     .lt-trust-copy {
-      margin: 0 auto 40px;
-      max-width: 38ch;
+      margin: 0 auto 28px;
       text-align: center;
     }
     .lt-trust-title {
-      margin: 0 0 8px;
-      font-family: var(--lt-display);
-      font-size: 32px;
-      font-weight: 600;
-      letter-spacing: -0.8px;
-      line-height: 1.15;
-      color: var(--lt-ink);
-    }
-    .lt-trust-lede {
       margin: 0;
-      font-size: 16px;
-      font-weight: 400;
-      line-height: 24px;
+      font-family: var(--lt-font);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.09px;
+      line-height: 20px;
       color: var(--lt-muted);
     }
     .lt-logo-viewport {
@@ -503,7 +495,7 @@
     }
     @media (max-width: 719px) {
       .lt-logos { padding: 40px 0 48px; }
-      .lt-trust-title { font-size: 24px; }
+      .lt-trust-copy { margin-bottom: 20px; }
       .lt-logo-viewport { --lt-logo-gap: 40px; }
       .lt-logo-set img { height: 22px; max-width: 120px; }
     }
@@ -527,6 +519,188 @@
         gap: 28px 40px;
       }
       .lt-logo-set[aria-hidden="true"] { display: none; }
+    }
+
+    /* How it works — Coinbase-style: left copy + pill, right live widget */
+    .lt-how {
+      display: grid;
+      gap: 36px;
+      align-items: center;
+      padding: 24px 0 64px;
+    }
+    @media (min-width: 900px) {
+      .lt-how {
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+        gap: 56px;
+        padding: 16px 0 80px;
+      }
+    }
+    .lt-how-kicker {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.1px;
+      color: var(--lt-muted);
+    }
+    .lt-how-copy .lt-h2 {
+      margin: 0 0 14px;
+      max-width: 11ch;
+      text-align: left;
+    }
+    .lt-how-lede {
+      margin: 0 0 24px;
+      max-width: 36ch;
+      font-size: 17px;
+      font-weight: 400;
+      line-height: 26px;
+      letter-spacing: -0.22px;
+      color: var(--lt-body);
+    }
+    .lt-how-widget {
+      background: #171717;
+      color: #fff;
+      border-radius: 28px;
+      padding: 18px 16px 10px;
+      min-height: 428px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.55);
+    }
+    .lt-how-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: #2a2a2a;
+      margin-bottom: 8px;
+    }
+    .lt-how-tab {
+      flex: 1 1 0;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.62);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.1px;
+      line-height: 1;
+      height: 36px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lt-how-tab[aria-selected="true"] {
+      background: #fff;
+      color: #171717;
+    }
+    .lt-how-tab:focus-visible {
+      outline: 2px solid var(--lt-orange);
+      outline-offset: 2px;
+    }
+    .lt-how-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .lt-how-row {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 8px;
+      border-radius: 14px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .lt-how-row:hover { background: #2a2a2a; }
+    .lt-how-flag {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #2a2a2a;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    .lt-how-flag .fi {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+    }
+    .lt-how-meta strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+    }
+    .lt-how-meta small {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.3;
+      color: rgba(255, 255, 255, 0.48);
+    }
+    .lt-how-quote {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .lt-how-quote strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+    .lt-how-pct {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .lt-how-pct.is-up { color: #f87171; }
+    .lt-how-pct.is-down { color: #4ade80; }
+    .lt-how-pct.is-flat { color: rgba(255, 255, 255, 0.42); }
+    .lt-how-foot {
+      margin: 4px 8px 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.42);
+    }
+    .lt-how-foot a {
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+    }
+    .lt-how-foot a:hover { color: #fff; }
+    .lt-how-empty,
+    .lt-how-status {
+      margin: 0;
+      padding: 28px 8px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.48);
+    }
+    .lt-how-skel {
+      height: 14px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #2a2a2a 0%, #333 50%, #2a2a2a 100%);
+      background-size: 200% 100%;
+      animation: lt-how-shimmer 1.2s ease-in-out infinite;
+    }
+    .lt-how-skel--name { width: 42%; margin-bottom: 8px; }
+    .lt-how-skel--sub { width: 28%; height: 10px; }
+    .lt-how-skel--px { width: 72px; margin-left: auto; margin-bottom: 8px; }
+    .lt-how-skel--pct { width: 40px; height: 10px; margin-left: auto; }
+    @keyframes lt-how-shimmer {
+      from { background-position: 100% 0; }
+      to { background-position: -100% 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lt-how-skel { animation: none; }
     }
 
     /* Social proof — Mobbin Phantom 6b0f6114: heading + tweet cards carousel */
@@ -1675,7 +1849,6 @@
     <section class="lt-wrap lt-logos" aria-labelledby="lt-trust-heading">
       <div class="lt-trust-copy">
         <h2 class="lt-trust-title" id="lt-trust-heading">Trusted by teams at</h2>
-        <p class="lt-trust-lede">PetrolPrice is used by energy, logistics, and research teams who need official pump prices in one feed.</p>
       </div>
       <div class="lt-logo-viewport">
         <div class="lt-logo-track">
@@ -1700,6 +1873,31 @@
             <a href="https://asiafoundation.org/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/asia-foundation.svg" alt="" width="160" height="32" /></a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="lt-wrap lt-how" aria-labelledby="lt-how-title">
+      <div class="lt-how-copy">
+        <p class="lt-how-kicker">How it works</p>
+        <h2 class="lt-h2" id="lt-how-title">And it actually works</h2>
+        <p class="lt-how-lede">Official petrol, diesel, and household electricity from the same feed as the dashboard. Switch a tab — the list is live, not a mock.</p>
+        <a class="lt-btn lt-btn--fill lt-btn--lg" data-app-path="/" href="https://app.petrolprice.xyz/">Open dashboard</a>
+      </div>
+      <div class="lt-how-widget" id="lt-how-widget">
+        <div class="lt-how-tabs" role="tablist" aria-label="Price lists">
+          <button type="button" class="lt-how-tab" role="tab" id="lt-how-tab-petrol" aria-controls="lt-how-panel" aria-selected="true" data-how-tab="petrol">Petrol</button>
+          <button type="button" class="lt-how-tab" role="tab" id="lt-how-tab-diesel" aria-controls="lt-how-panel" aria-selected="false" data-how-tab="diesel">Diesel</button>
+          <button type="button" class="lt-how-tab" role="tab" id="lt-how-tab-electricity" aria-controls="lt-how-panel" aria-selected="false" data-how-tab="electricity">Electricity</button>
+        </div>
+        <div class="lt-how-list" id="lt-how-panel" role="tabpanel" aria-labelledby="lt-how-tab-petrol">
+          <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
+          <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
+          <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
+          <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
+          <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
+          <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
+        </div>
+        <p class="lt-how-foot"><a data-app-path="/" href="https://app.petrolprice.xyz/">See every market</a></p>
       </div>
     </section>
 
@@ -2090,6 +2288,312 @@
           el.setAttribute('href', appBase + el.getAttribute('data-app-path'));
         });
       } catch (_) {}
+    })();
+
+    /* Live How it works widget: /api/v1/prices + optional 30d history, electricity-bundle. */
+    (function () {
+      var panel = document.getElementById('lt-how-panel');
+      var tabs = document.querySelectorAll('.lt-how-tab');
+      if (!panel || !tabs.length) return;
+
+      var FEATURED = ['MY', 'SG', 'US', 'GB', 'DE', 'JP', 'IN', 'AU'];
+      var ELEC_SHEET = {
+        MY: 'malaysia', SG: 'singapore', US: 'usa', GB: 'uk',
+        DE: 'germany', JP: 'japan', IN: 'india', AU: 'australia'
+      };
+      var DAY_MS = 86400000;
+      var LOOKBACK_DAYS = 30;
+
+      var tab = 'petrol';
+      var priceByIso = null;
+      var histByIso = {};
+      var histTried = false;
+      var elecSheets = null;
+      var dashHref = 'https://app.petrolprice.xyz/';
+
+      try {
+        var host = location.hostname;
+        var port = location.port ? ':' + location.port : '';
+        var known = /(^|\.)petrolprice\.xyz$/.test(host) || host === 'localhost' || host === '127.0.0.1';
+        if (known) {
+          var onApp = host.indexOf('app.') === 0 || host === 'localhost' || host === '127.0.0.1';
+          dashHref = location.protocol + '//' + (onApp ? host : 'app.' + host.replace(/^www\./, '')) + port + '/';
+        }
+      } catch (_) {}
+
+      function json(url) {
+        return fetch(url, { headers: { accept: 'application/json' } })
+          .then(function (r) { return r && r.ok ? r.json() : null; })
+          .catch(function () { return null; });
+      }
+
+      function splitCsvLine(line) {
+        var out = [];
+        var cur = '';
+        var q = false;
+        for (var i = 0; i < line.length; i++) {
+          var ch = line[i];
+          if (q) {
+            if (ch === '"') {
+              if (line[i + 1] === '"') { cur += '"'; i++; }
+              else q = false;
+            } else cur += ch;
+          } else if (ch === '"') q = true;
+          else if (ch === ',') { out.push(cur); cur = ''; }
+          else cur += ch;
+        }
+        out.push(cur);
+        return out;
+      }
+
+      function petrolKey(prices) {
+        if (!prices) return null;
+        if (prices.RON95 != null) return 'RON95';
+        if (prices.RON97 != null) return 'RON97';
+        var keys = Object.keys(prices);
+        for (var i = 0; i < keys.length; i++) {
+          if (String(keys[i]).toLowerCase().indexOf('diesel') === -1) return keys[i];
+        }
+        return null;
+      }
+
+      function dieselKey(prices) {
+        if (!prices) return null;
+        if (prices.diesel != null) return 'diesel';
+        var keys = Object.keys(prices);
+        for (var i = 0; i < keys.length; i++) {
+          if (String(keys[i]).toLowerCase().indexOf('diesel') !== -1) return keys[i];
+        }
+        return null;
+      }
+
+      function formatPrice(value, currency) {
+        try {
+          return new Intl.NumberFormat(undefined, {
+            style: 'currency',
+            currency: currency,
+            currencyDisplay: 'narrowSymbol',
+            maximumFractionDigits: 2,
+          }).format(value);
+        } catch (_) {
+          return (Number(value).toFixed(2) + ' ' + (currency || '')).trim();
+        }
+      }
+
+      function pctFromSeries(series, latest) {
+        if (!series || series.length < 2) return null;
+        var last = series[series.length - 1];
+        var lastV = latest != null ? latest : last[1];
+        var lastT = Date.parse(String(last[0]) + 'T00:00:00Z');
+        if (!Number.isFinite(lastV) || !lastV || !Number.isFinite(lastT)) return null;
+        var target = lastT - LOOKBACK_DAYS * DAY_MS;
+        var past = null;
+        for (var i = series.length - 1; i >= 0; i--) {
+          var t = Date.parse(String(series[i][0]) + 'T00:00:00Z');
+          if (Number.isFinite(t) && t <= target && Number.isFinite(series[i][1])) {
+            past = series[i][1];
+            break;
+          }
+        }
+        if (past == null || !past) return null;
+        return ((lastV - past) / past) * 100;
+      }
+
+      function formatPct(pct) {
+        if (pct == null || !Number.isFinite(pct)) return null;
+        var abs = Math.abs(pct);
+        if (abs < 0.05) return { text: '0.0%', cls: 'is-flat' };
+        var sign = pct > 0 ? '+' : '−';
+        return {
+          text: sign + abs.toFixed(1) + '%',
+          cls: pct < 0 ? 'lt-down' : 'lt-up',
+        };
+      }
+
+      function latestHousehold(csv) {
+        var lines = String(csv || '').split('\n');
+        if (lines.length < 2) return null;
+        var headers = splitCsvLine(lines[0]).map(function (h) {
+          return String(h || '').trim().replace(/^"|"$/g, '').toLowerCase();
+        });
+        var hi = headers.indexOf('household');
+        var di = headers.indexOf('date');
+        if (hi < 0 || di < 0) return null;
+        var points = [];
+        for (var i = 1; i < lines.length; i++) {
+          if (!lines[i].trim()) continue;
+          var c = splitCsvLine(lines[i]);
+          var date = String(c[di] || '').trim().replace(/^"|"$/g, '');
+          var val = parseFloat(String(c[hi] || '').replace(/^"|"$/g, ''));
+          if (/^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(val) && val > 0) {
+            points.push({ date: date, value: val });
+          }
+        }
+        if (!points.length) return null;
+        points.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+        var last = points[points.length - 1];
+        var pct = null;
+        if (points.length >= 2 && points[points.length - 2].value) {
+          pct = ((last.value - points[points.length - 2].value) / points[points.length - 2].value) * 100;
+        }
+        return { value: last.value, pct: pct };
+      }
+
+      function flagIso(code) {
+        var iso = String(code || '').toUpperCase();
+        if (iso === 'UK') iso = 'GB';
+        return /^[A-Z]{2}$/.test(iso) ? iso : '';
+      }
+
+      function rowEl(item) {
+        var a = document.createElement('a');
+        a.className = 'lt-how-row';
+        a.href = item.href || dashHref;
+        var flag = document.createElement('span');
+        flag.className = 'lt-how-flag';
+        flag.setAttribute('aria-hidden', 'true');
+        var fi = document.createElement('span');
+        var iso = flagIso(item.iso);
+        fi.className = iso ? ('fi fi-' + iso.toLowerCase() + ' fis') : 'fi';
+        flag.appendChild(fi);
+        var meta = document.createElement('span');
+        meta.className = 'lt-how-meta';
+        var name = document.createElement('strong');
+        name.textContent = item.name;
+        var sub = document.createElement('small');
+        sub.textContent = item.sub;
+        meta.appendChild(name);
+        meta.appendChild(sub);
+        var quote = document.createElement('span');
+        quote.className = 'lt-how-quote';
+        var px = document.createElement('strong');
+        px.textContent = item.price;
+        quote.appendChild(px);
+        var pct = formatPct(item.pct);
+        if (pct) {
+          var ch = document.createElement('span');
+          ch.className = 'lt-how-pct ' + pct.cls;
+          ch.textContent = pct.text;
+          quote.appendChild(ch);
+        }
+        a.appendChild(flag);
+        a.appendChild(meta);
+        a.appendChild(quote);
+        return a;
+      }
+
+      function renderEmpty(msg) {
+        panel.replaceChildren();
+        var p = document.createElement('p');
+        p.className = 'lt-how-empty';
+        p.textContent = msg;
+        panel.appendChild(p);
+      }
+
+      function rowsForFuel(kind) {
+        if (!priceByIso) return [];
+        var out = [];
+        for (var i = 0; i < FEATURED.length; i++) {
+          var iso = FEATURED[i];
+          var rec = priceByIso[iso];
+          if (!rec || !rec.prices) continue;
+          var key = kind === 'diesel' ? dieselKey(rec.prices) : petrolKey(rec.prices);
+          var val = key != null ? rec.prices[key] : null;
+          if (typeof val !== 'number') continue;
+          var series = histByIso[iso] && key ? histByIso[iso][key] : null;
+          out.push({
+            iso: iso,
+            name: rec.country || iso,
+            sub: key + ' · ' + (rec.currency || '') + '/L',
+            price: formatPrice(val, rec.currency),
+            pct: pctFromSeries(series, val),
+            href: dashHref,
+          });
+        }
+        return out;
+      }
+
+      function rowsForElec() {
+        if (!elecSheets) return [];
+        var out = [];
+        for (var i = 0; i < FEATURED.length; i++) {
+          var iso = FEATURED[i];
+          var sheet = ELEC_SHEET[iso];
+          var rec = priceByIso && priceByIso[iso];
+          var hh = latestHousehold(elecSheets[sheet]);
+          if (!hh) continue;
+          var ccy = rec && rec.currency ? rec.currency : '';
+          out.push({
+            iso: iso,
+            name: rec && rec.country ? rec.country : iso,
+            sub: 'Household · ' + (ccy ? ccy + '/kWh' : 'kWh'),
+            price: formatPrice(hh.value, ccy || 'USD'),
+            pct: hh.pct,
+            href: '/electricity',
+          });
+        }
+        return out;
+      }
+
+      function paint() {
+        var rows = tab === 'electricity' ? rowsForElec() : rowsForFuel(tab);
+        if (!rows.length) {
+          if (tab === 'electricity' && !elecSheets) return;
+          if ((tab === 'petrol' || tab === 'diesel') && !priceByIso) return;
+          renderEmpty('Prices unavailable right now.');
+          return;
+        }
+        var frag = document.createDocumentFragment();
+        for (var i = 0; i < rows.length; i++) frag.appendChild(rowEl(rows[i]));
+        panel.replaceChildren(frag);
+      }
+
+      function selectTab(next) {
+        tab = next;
+        for (var i = 0; i < tabs.length; i++) {
+          var on = tabs[i].getAttribute('data-how-tab') === next;
+          tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+        }
+        var active = document.getElementById('lt-how-tab-' + next);
+        if (active) panel.setAttribute('aria-labelledby', active.id);
+        if (next === 'electricity' && !elecSheets) {
+          json('/api/electricity-bundle').then(function (bundle) {
+            elecSheets = (bundle && bundle.sheets) || {};
+            paint();
+          });
+        }
+        paint();
+      }
+
+      for (var t = 0; t < tabs.length; t++) {
+        tabs[t].addEventListener('click', function (ev) {
+          var next = ev.currentTarget.getAttribute('data-how-tab');
+          if (next) selectTab(next);
+        });
+      }
+
+      json('/api/v1/prices').then(function (payload) {
+        var list = payload && payload.data;
+        if (!list || !list.length) {
+          renderEmpty('Prices unavailable right now.');
+          return;
+        }
+        priceByIso = Object.create(null);
+        for (var i = 0; i < list.length; i++) {
+          var rec = list[i];
+          if (rec && rec.country_code) priceByIso[rec.country_code] = rec;
+        }
+        paint();
+        if (histTried) return;
+        histTried = true;
+        Promise.all(FEATURED.map(function (iso) {
+          return json('/api/v1/history?country=' + iso).then(function (h) {
+            histByIso[iso] = h && h.series ? h.series : null;
+          });
+        })).then(paint);
+      }).catch(function () {
+        renderEmpty('Prices unavailable right now.');
+      });
     })();
 
     /* IP geo from /api/v1/geo (Vercel headers) — same as electricity Near You.
