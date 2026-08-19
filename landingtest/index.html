@@ -118,7 +118,16 @@
       color: var(--lt-ink);
     }
     .lt-nav a:hover { opacity: 0.65; }
-    .lt-actions { display: none; align-items: center; gap: 8px; }
+    .lt-actions { display: none; align-items: center; gap: 12px; }
+    .lt-login {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      color: var(--lt-ink);
+      padding: 8px 4px;
+    }
+    .lt-login:hover { opacity: 0.65; }
     .lt-burger { display: block; position: relative; justify-self: end; }
     .lt-burger summary {
       list-style: none;
@@ -241,7 +250,7 @@
       margin: 0 auto;
       width: fit-content;
       max-width: 100%;
-      font-size: clamp(1.875rem, 3.8vw + 0.75rem, 3.125rem);
+      font-size: clamp(2.25rem, 5.6vw + 0.6rem, 4.25rem);
       font-weight: 700;
       letter-spacing: -0.032em;
       line-height: 1.1;
@@ -274,9 +283,9 @@
       background-position: center;
     }
     .lt-lede {
-      margin: 16px auto 0;
-      max-width: 42ch;
-      font-size: 17px;
+      margin: 20px auto 0;
+      max-width: 38ch;
+      font-size: 18px;
       line-height: 1.5;
       letter-spacing: -0.011em;
       color: var(--lt-muted);
@@ -421,93 +430,147 @@
       .lt-sources-row img { height: 24px; max-width: 144px; }
     }
 
-    /* Bento */
-    .lt-bento {
+    /* Section chrome */
+    .lt-block {
+      padding: 72px 0 24px;
+    }
+    .lt-block--tight { padding-top: 48px; }
+    .lt-h2 {
+      margin: 0 auto 36px;
+      max-width: 16ch;
+      text-align: center;
+      font-size: clamp(1.75rem, 3.2vw + 0.6rem, 2.75rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+    }
+    .lt-h2--wide { max-width: 18ch; }
+    .lt-h3 {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+    .lt-muted { color: var(--lt-muted); }
+
+    /* Explore bento — Family Easy/Secure/Fast/Powerful/Fun analog */
+    .lt-explore {
       display: grid;
-      gap: 16px;
-      padding-bottom: 64px;
+      gap: 14px;
+      padding-bottom: 24px;
     }
-    @media (min-width: 860px) {
-      .lt-bento {
-        grid-template-columns: 1.12fr 1fr;
-        gap: 16px;
-        align-items: stretch;
-        min-height: 460px;
+    @media (min-width: 900px) {
+      .lt-explore {
+        grid-template-columns: 1.15fr 1fr 1fr;
+        grid-template-rows: auto auto;
       }
+      .lt-explore .lt-tile--tall { grid-row: 1 / span 2; }
     }
-    .lt-card {
+    .lt-tile {
+      background: #f7f7f7;
       border-radius: var(--lt-radius);
-      overflow: hidden;
-      min-height: 220px;
-    }
-    .lt-card--dark {
-      background: var(--lt-black);
-      color: #fff;
-      padding: 24px;
+      padding: 22px 22px 20px;
       display: flex;
       flex-direction: column;
-      min-height: 440px;
+      min-height: 220px;
     }
-    .lt-card--gray {
-      background: var(--lt-gray);
-      color: var(--lt-ink);
-      padding: 24px;
-    }
-    @media (min-width: 860px) {
-      .lt-card--dark,
-      .lt-card--gray { padding: 32px; }
-    }
-    .lt-stat {
-      margin: 0;
-      font-size: clamp(1.5rem, 2.2vw, 1.875rem);
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-    }
-    .lt-card--dark .lt-stat { font-size: clamp(1.625rem, 2.4vw, 2rem); }
-    .lt-card p {
-      margin: 8px 0 0;
+    .lt-tile h3 { margin-bottom: 14px; }
+    .lt-tile p {
+      margin: 0 0 16px;
       font-size: 15px;
-      font-weight: 400;
-      line-height: 1.5;
-      letter-spacing: 0;
-      max-width: 36ch;
-    }
-    .lt-card--dark p { color: rgba(255,255,255,0.62); }
-    .lt-card--gray p { color: var(--lt-muted); }
-    .lt-stack { display: grid; gap: 16px; }
-    @media (min-width: 860px) {
-      .lt-stack { gap: 16px; }
-      .lt-card--currencies {
-        display: grid;
-        grid-template-columns: 1fr 180px;
-        gap: 16px;
-        align-items: center;
-        min-height: 0;
-      }
+      color: var(--lt-muted);
+      max-width: 32ch;
     }
 
-    .lt-net {
-      flex: 1;
-      min-height: 280px;
-      margin: 16px 0 0;
+    /* CSS product UI (no clipart) */
+    .lt-ui {
+      margin-top: auto;
+      border-radius: 22px;
+      overflow: hidden;
+    }
+    .lt-ui--dark {
+      background: #171717;
+      color: #fff;
+      padding: 10px;
+    }
+    .lt-ui-row {
       display: flex;
       align-items: center;
-      justify-content: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 500;
     }
-    .lt-net svg { width: min(100%, 420px); height: auto; display: block; }
-
-    .lt-globe { width: 100%; max-width: 180px; justify-self: end; margin-left: auto; }
+    .lt-ui-row + .lt-ui-row { margin-top: 4px; }
+    .lt-ui-row.is-on { background: #2a2a2a; }
+    .lt-ui-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      flex-shrink: 0;
+    }
+    .lt-ui-dot--o { background: var(--lt-orange); }
+    .lt-ui-dot--p { background: var(--lt-purple); }
+    .lt-ui-dot--g { background: #3d9a5f; }
+    .lt-ui-dot--b { background: #3b82f6; }
+    .lt-ui-dot--w { background: #ececec; }
+    .lt-ui--light {
+      background: #fff;
+      border: 1px solid #ececec;
+      padding: 16px;
+    }
+    .lt-pill-ok {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e8f6ec;
+      color: #15803d;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 8px 12px;
+    }
+    .lt-pill-ok::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+    .lt-timeline { display: grid; gap: 10px; font-size: 13px; color: #555; }
+    .lt-timeline-item {
+      display: grid;
+      grid-template-columns: 10px 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .lt-timeline-item i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #d4d4d4;
+      font-style: normal;
+    }
+    .lt-timeline-item.is-now i { background: var(--lt-orange); }
+    .lt-stat-chip {
+      font-size: 13px;
+      font-weight: 600;
+      background: #111;
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      letter-spacing: -0.02em;
+    }
     .lt-flags {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 24px;
       flex-wrap: wrap;
     }
     .lt-flag {
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       overflow: hidden;
       flex-shrink: 0;
@@ -516,64 +579,304 @@
     }
     .lt-flag .fi {
       display: block;
-      width: 44px;
-      height: 44px;
-      line-height: 44px;
+      width: 40px;
+      height: 40px;
       background-size: cover;
     }
     .lt-more {
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: var(--lt-purple);
       color: #fff;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       display: grid;
       place-items: center;
       box-shadow: 0 0 0 3px #fff;
     }
 
+    /* Triple product cards */
+    .lt-triple {
+      display: grid;
+      gap: 14px;
+      padding-bottom: 16px;
+    }
+    @media (min-width: 860px) {
+      .lt-triple { grid-template-columns: repeat(3, 1fr); }
+    }
+    .lt-phone {
+      background: #f7f7f7;
+      border-radius: var(--lt-radius);
+      padding: 28px 22px 22px;
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+    }
+    .lt-phone-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .lt-phone-label span {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+    }
+    .lt-device {
+      margin-top: auto;
+      background: #111;
+      color: #fff;
+      border-radius: 28px;
+      padding: 18px 16px 20px;
+      min-height: 280px;
+      box-shadow: 0 20px 40px -28px rgba(0,0,0,0.55);
+    }
+    .lt-device-bar {
+      width: 42px;
+      height: 5px;
+      border-radius: 99px;
+      background: #3a3a3a;
+      margin: 0 auto 16px;
+    }
+    .lt-device h4 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .lt-price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 14px;
+    }
+    .lt-price-row strong { font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+    .lt-down { color: #4ade80; font-size: 12px; font-weight: 600; }
+    .lt-up { color: #f87171; font-size: 12px; font-weight: 600; }
+    .lt-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.55;
+      color: rgba(255,255,255,0.72);
+      white-space: pre;
+      overflow: auto;
+    }
+
+    /* Six feature copy blocks */
+    .lt-six {
+      display: grid;
+      gap: 32px 28px;
+      padding: 56px 0 24px;
+    }
+    @media (min-width: 760px) {
+      .lt-six { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1020px) {
+      .lt-six { grid-template-columns: repeat(3, 1fr); }
+    }
+    .lt-six h3 { margin-bottom: 8px; }
+    .lt-six p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--lt-muted);
+      max-width: 36ch;
+    }
+
+    /* Split feature rows */
+    .lt-split {
+      display: grid;
+      gap: 40px;
+      padding: 56px 0;
+      align-items: center;
+    }
+    @media (min-width: 880px) {
+      .lt-split {
+        grid-template-columns: 1fr 1fr;
+        gap: 56px;
+      }
+      .lt-split--flip .lt-split-copy { order: 2; }
+    }
+    .lt-split-copy h3 {
+      font-size: clamp(1.5rem, 2vw + 0.8rem, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 0 0 12px;
+    }
+    .lt-split-copy p {
+      margin: 0;
+      font-size: 16px;
+      color: var(--lt-muted);
+      max-width: 38ch;
+    }
+    .lt-split-visual {
+      background: #f7f7f7;
+      border-radius: var(--lt-radius);
+      min-height: 280px;
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Details that matter */
+    .lt-details {
+      display: grid;
+      gap: 14px;
+      padding-bottom: 32px;
+    }
+    @media (min-width: 760px) {
+      .lt-details { grid-template-columns: 1fr 1fr; }
+    }
+    .lt-detail {
+      background: #f7f7f7;
+      border-radius: var(--lt-radius);
+      padding: 28px;
+      min-height: 200px;
+    }
+    .lt-detail h3 { margin-bottom: 8px; }
+    .lt-detail p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--lt-muted);
+      max-width: 38ch;
+    }
+
+    /* Use cases — not fake tweets */
+    .lt-friends {
+      display: grid;
+      gap: 14px;
+      padding-bottom: 24px;
+    }
+    @media (min-width: 760px) {
+      .lt-friends { grid-template-columns: 1fr 1fr; }
+    }
+    @media (min-width: 1020px) {
+      .lt-friends { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    .lt-quote {
+      background: #f7f7f7;
+      border-radius: 24px;
+      padding: 22px;
+    }
+    .lt-quote p {
+      margin: 0 0 16px;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .lt-quote span {
+      font-size: 13px;
+      color: var(--lt-muted);
+    }
+
+    /* FAQ — Family: left title, orange +/- */
+    .lt-faq {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 0 48px;
+    }
+    .lt-faq details {
+      border-bottom: 1px solid var(--lt-line);
+    }
+    .lt-faq summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 0;
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    .lt-faq summary::-webkit-details-marker { display: none; }
+    .lt-faq summary::after {
+      content: "+";
+      color: var(--lt-orange);
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .lt-faq details[open] summary::after { content: "−"; }
+    .lt-faq details p {
+      margin: 0 0 20px;
+      color: var(--lt-muted);
+      font-size: 15px;
+      max-width: 62ch;
+    }
+    .lt-faq a { color: var(--lt-ink); }
+
+    /* Explore CTA band */
+    .lt-cta-band {
+      background: #f7f7f7;
+      border-radius: 40px;
+      padding: 56px 28px;
+      text-align: center;
+      margin: 24px 0 64px;
+    }
+    .lt-cta-band h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      letter-spacing: -0.035em;
+    }
+    .lt-cta-band p {
+      margin: 0 auto 24px;
+      max-width: 40ch;
+      color: var(--lt-muted);
+    }
+
     .lt-footer {
-      border-top: 1px solid var(--lt-line);
-      padding: 40px 0 48px;
+      padding: 16px 0 48px;
       padding-bottom: max(48px, env(safe-area-inset-bottom, 0px));
     }
-    .lt-footer-top, .lt-footer-bottom {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 16px 28px;
-      align-items: center;
+    .lt-footer-grid {
+      display: grid;
+      gap: 32px;
+      padding-bottom: 32px;
+    }
+    @media (min-width: 760px) {
+      .lt-footer-grid { grid-template-columns: 1.2fr 1fr 1fr 1fr; }
     }
     .lt-footer-brand {
       font-family: var(--lt-wordmark);
       font-weight: 600;
       letter-spacing: -0.02em;
+      font-size: 1.05rem;
     }
-    .lt-footer nav {
+    .lt-footer h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--lt-ink);
+    }
+    .lt-footer-col {
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px 24px;
+      flex-direction: column;
+      gap: 10px;
     }
-    .lt-footer nav a,
-    .lt-footer-bottom a {
+    .lt-footer a {
       font-size: 14px;
       color: var(--lt-muted);
       text-decoration: none;
     }
-    .lt-footer nav a:hover,
-    .lt-footer-bottom a:hover { color: var(--lt-ink); }
+    .lt-footer a:hover { color: var(--lt-ink); }
     .lt-rule {
       height: 1px;
       background: var(--lt-line);
-      margin: 24px 0;
+      margin: 0 0 24px;
       border: 0;
     }
     .lt-legal {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px 10px;
+      justify-content: space-between;
+      gap: 8px 16px;
       font-size: 13px;
       color: var(--lt-muted);
     }
@@ -605,8 +908,8 @@
         <a href="/api">API</a>
       </nav>
       <div class="lt-actions">
-        <a class="lt-btn lt-btn--fill" href="mailto:hello@petrolprice.xyz">Get in touch</a>
-        <a class="lt-btn lt-btn--ghost" data-app-path="/" href="https://app.petrolprice.xyz/">Open app</a>
+        <a class="lt-login" data-app-path="/me" href="https://app.petrolprice.xyz/me">Log in</a>
+        <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://app.petrolprice.xyz/">Get started</a>
       </div>
       <details class="lt-burger">
         <summary aria-label="Open menu">
@@ -620,8 +923,8 @@
           <a data-app-path="/compare" href="https://app.petrolprice.xyz/compare">Compare</a>
           <a href="/about/">About</a>
           <a href="/api">API</a>
-          <a class="lt-btn lt-btn--fill" href="mailto:hello@petrolprice.xyz">Get in touch</a>
-          <a class="lt-btn lt-btn--ghost" data-app-path="/" href="https://app.petrolprice.xyz/">Open app</a>
+          <a class="lt-btn lt-btn--ghost" data-app-path="/me" href="https://app.petrolprice.xyz/me">Log in</a>
+          <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://app.petrolprice.xyz/">Get started</a>
         </div>
       </details>
     </div>
@@ -683,95 +986,270 @@
       </div>
     </section>
 
-    <section class="lt-wrap lt-bento" aria-label="Coverage">
-      <article class="lt-card lt-card--dark">
-        <h2 class="lt-stat">196 markets</h2>
-        <p>Petrol and diesel on every inhabited continent, quoted in local currency. Built from official and open sources — 196 country pages, not a sample.</p>
-        <div class="lt-net" aria-hidden="true">
-          <svg viewBox="0 0 420 300" fill="none">
-            <circle cx="210" cy="158" r="118" stroke="rgba(255,255,255,0.16)" />
-            <circle cx="210" cy="158" r="78" stroke="rgba(255,255,255,0.14)" />
-            <circle cx="210" cy="158" r="42" stroke="rgba(255,255,255,0.12)" />
-            <circle cx="298" cy="80" r="5" fill="#ff6a00" />
-            <circle cx="318" cy="168" r="4" fill="#6f5cff" />
-            <circle cx="132" cy="78" r="4" fill="#6f5cff" />
-            <circle cx="108" cy="210" r="5" fill="#ff6a00" />
-            <g font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="600" fill="#fff" text-anchor="middle">
-              <circle cx="318" cy="110" r="18" fill="#2a2a2a" />
-              <text x="318" y="114">MY</text>
-              <circle cx="300" cy="220" r="18" fill="#2a2a2a" />
-              <text x="300" y="224">US</text>
-              <circle cx="210" cy="268" r="18" fill="#2a2a2a" />
-              <text x="210" y="272">DE</text>
-              <circle cx="118" cy="232" r="18" fill="#2a2a2a" />
-              <text x="118" y="236">IN</text>
-              <circle cx="102" cy="128" r="18" fill="#2a2a2a" />
-              <text x="102" y="132">KE</text>
-              <circle cx="168" cy="72" r="18" fill="#2a2a2a" />
-              <text x="168" y="76">BR</text>
-            </g>
-            <circle cx="210" cy="158" r="28" fill="#1c1c1c" stroke="rgba(255,255,255,0.12)" />
-            <image href="/assets/logo.svg" x="194" y="142" width="32" height="32" />
-          </svg>
-        </div>
-      </article>
-
-      <div class="lt-stack">
-        <article class="lt-card lt-card--gray lt-card--currencies">
-          <div>
-            <h2 class="lt-stat">145 currencies</h2>
-            <p>Each market in its own money, with USD alongside. Same schema in the dashboard and the API.</p>
+    <section class="lt-wrap lt-block" aria-labelledby="lt-explore-title">
+      <h2 class="lt-h2" id="lt-explore-title">Explore energy markets in a whole new way</h2>
+      <div class="lt-explore">
+        <article class="lt-tile lt-tile--tall">
+          <h3 class="lt-h3">Live</h3>
+          <p>One feed for official petrol, diesel, and household electricity — not a sample of stations.</p>
+          <div class="lt-ui lt-ui--dark" aria-hidden="true">
+            <div class="lt-ui-row is-on"><span class="lt-ui-dot lt-ui-dot--o"></span> Prices</div>
+            <div class="lt-ui-row"><span class="lt-ui-dot lt-ui-dot--p"></span> Compare</div>
+            <div class="lt-ui-row"><span class="lt-ui-dot lt-ui-dot--g"></span> Charts</div>
+            <div class="lt-ui-row"><span class="lt-ui-dot lt-ui-dot--b"></span> API</div>
+            <div class="lt-ui-row"><span class="lt-ui-dot lt-ui-dot--w"></span> Electricity</div>
           </div>
-          <svg class="lt-globe" viewBox="0 0 180 140" aria-hidden="true">
-            <ellipse cx="90" cy="72" rx="52" ry="52" fill="none" stroke="#d5d5d3" stroke-width="1.4" />
-            <ellipse cx="90" cy="72" rx="24" ry="52" fill="none" stroke="#d5d5d3" stroke-width="1.2" />
-            <ellipse cx="90" cy="72" rx="52" ry="18" fill="none" stroke="#d5d5d3" stroke-width="1.2" />
-            <line x1="38" y1="72" x2="142" y2="72" stroke="#d5d5d3" stroke-width="1.2" />
-            <path d="M48 96 C 78 40, 120 40, 138 88" fill="none" stroke="#6f5cff" stroke-width="1.6" stroke-dasharray="3 3" />
-            <circle cx="52" cy="94" r="7" fill="#ff6a00" />
-            <circle cx="136" cy="86" r="7" fill="#6f5cff" />
-            <circle cx="90" cy="42" r="4" fill="#ff6a00" />
-          </svg>
         </article>
-
-        <article class="lt-card lt-card--gray">
-          <h2 class="lt-stat">48,000+ records</h2>
-          <p>Most series start in 2016; Macau reaches back to 1994. Updated as each official publisher posts.</p>
-          <div class="lt-flags">
+        <article class="lt-tile">
+          <h3 class="lt-h3">Official</h3>
+          <p>Government sheets and open sources, cleaned to one schema.</p>
+          <div class="lt-ui lt-ui--light" aria-hidden="true">
+            <span class="lt-pill-ok">Sources checked</span>
+          </div>
+        </article>
+        <article class="lt-tile">
+          <h3 class="lt-h3">Fresh</h3>
+          <p>Cadence-aware: daily markets stay daily; seasonal ones aren’t marked stale.</p>
+          <div class="lt-ui lt-ui--light" aria-hidden="true">
+            <div class="lt-timeline">
+              <div class="lt-timeline-item is-now"><i></i><span>Bundle rebuilt</span><span>now</span></div>
+              <div class="lt-timeline-item"><i></i><span>Sheet sync</span><span>3h</span></div>
+              <div class="lt-timeline-item"><i></i><span>Daily cron</span><span>06:00 UTC</span></div>
+            </div>
+          </div>
+        </article>
+        <article class="lt-tile">
+          <h3 class="lt-h3">Fast</h3>
+          <p>JSON with a 3-hour edge cache. Same numbers as the dashboard.</p>
+          <div class="lt-stat-chip" aria-hidden="true">JSON · ~3h cache</div>
+        </article>
+        <article class="lt-tile">
+          <h3 class="lt-h3">Coverage</h3>
+          <p>196 markets, 145 currencies, 48,000+ records.</p>
+          <div class="lt-flags" aria-hidden="true">
             <span class="lt-flag" title="Malaysia"><span class="fi fi-my fis"></span></span>
             <span class="lt-flag" title="United States"><span class="fi fi-us fis"></span></span>
             <span class="lt-flag" title="Germany"><span class="fi fi-de fis"></span></span>
             <span class="lt-flag" title="India"><span class="fi fi-in fis"></span></span>
-            <span class="lt-more" title="192 more markets">+192</span>
+            <span class="lt-more">+192</span>
           </div>
         </article>
       </div>
     </section>
+
+    <section class="lt-wrap lt-block lt-block--tight" aria-labelledby="lt-triple-title">
+      <h2 class="lt-h2 lt-h2--wide" id="lt-triple-title">Track, compare, query. All in one place.</h2>
+      <div class="lt-triple">
+        <article class="lt-phone">
+          <div class="lt-phone-label"><span class="lt-ui-dot lt-ui-dot--o"></span> Dashboard</div>
+          <div class="lt-device" aria-hidden="true">
+            <div class="lt-device-bar"></div>
+            <h4>Live petrol</h4>
+            <div class="lt-price-row"><span>Malaysia</span><strong>RM 2.05 <span class="lt-down">−0.4%</span></strong></div>
+            <div class="lt-price-row"><span>Singapore</span><strong>S$ 2.91 <span class="lt-up">+0.2%</span></strong></div>
+            <div class="lt-price-row"><span>Germany</span><strong>€1.74 <span class="lt-down">−1.1%</span></strong></div>
+            <div class="lt-price-row"><span>India</span><strong>₹94.77 <span class="lt-up">+0.1%</span></strong></div>
+          </div>
+        </article>
+        <article class="lt-phone">
+          <div class="lt-phone-label"><span class="lt-ui-dot lt-ui-dot--p"></span> Compare</div>
+          <div class="lt-device" aria-hidden="true">
+            <div class="lt-device-bar"></div>
+            <h4>Tank cost</h4>
+            <div class="lt-price-row"><span>MY → SG</span><strong>+42%</strong></div>
+            <div class="lt-price-row"><span>Fuel</span><strong>RON 95</strong></div>
+            <div class="lt-price-row"><span>Tank</span><strong>50 L</strong></div>
+            <div class="lt-price-row"><span>Delta</span><strong class="lt-up">+S$ 43</strong></div>
+          </div>
+        </article>
+        <article class="lt-phone">
+          <div class="lt-phone-label"><span class="lt-ui-dot lt-ui-dot--b"></span> API</div>
+          <div class="lt-device" aria-hidden="true">
+            <div class="lt-device-bar"></div>
+            <h4>/api/v1/prices</h4>
+            <pre class="lt-code">{
+  "country": "MY",
+  "ron95": 2.05,
+  "diesel": 2.15,
+  "updated_at": "…"
+}</pre>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="lt-wrap lt-six" aria-label="What you can do">
+      <article>
+        <h3 class="lt-h3">Track &amp; compare</h3>
+        <p>Pin markets, flip petrol and diesel, and see USD next to local currency on the same row.</p>
+      </article>
+      <article>
+        <h3 class="lt-h3">History</h3>
+        <p>Most series start in 2016. Macau reaches 1994. Charts and tables share the same history.</p>
+      </article>
+      <article>
+        <h3 class="lt-h3">Electricity</h3>
+        <p>Household tariffs beside pump prices — one place to read energy as people actually pay it.</p>
+      </article>
+      <article>
+        <h3 class="lt-h3">JSON API</h3>
+        <p>The public prices endpoint matches the dashboard. Same countries, same timestamps.</p>
+      </article>
+      <article>
+        <h3 class="lt-h3">Sources</h3>
+        <p>Official publishers and open data, not scraped pump apps. Methodology is public.</p>
+      </article>
+      <article>
+        <h3 class="lt-h3">Your garage</h3>
+        <p>Sign in to keep fills, vehicles, and pinned markets. Signing out doesn’t wipe the app.</p>
+      </article>
+    </section>
+
+    <section class="lt-wrap lt-split" aria-labelledby="lt-markets-title">
+      <div class="lt-split-copy">
+        <h3 id="lt-markets-title">196 market pages, not a sample</h3>
+        <p>Every inhabited continent, quoted in local money. Built for analysts who need the full set — and drivers who just want today’s pump price.</p>
+      </div>
+      <div class="lt-split-visual">
+        <div class="lt-ui lt-ui--dark" style="width:100%;max-width:340px" aria-hidden="true">
+          <div class="lt-ui-row is-on"><span class="lt-ui-dot lt-ui-dot--o"></span> Malaysia · RM</div>
+          <div class="lt-ui-row"><span class="lt-ui-dot lt-ui-dot--p"></span> United States · USD</div>
+          <div class="lt-ui-row"><span class="lt-ui-dot lt-ui-dot--g"></span> Germany · EUR</div>
+          <div class="lt-ui-row"><span class="lt-ui-dot lt-ui-dot--b"></span> Kenya · KES</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lt-wrap lt-split lt-split--flip" aria-labelledby="lt-activity-title">
+      <div class="lt-split-copy">
+        <h3 id="lt-activity-title">Readable activity, not a spreadsheet dump</h3>
+        <p>Deltas are from the driver’s side: a fall is good news. Charts, tables, and the API stay on one schema.</p>
+      </div>
+      <div class="lt-split-visual">
+        <div class="lt-ui lt-ui--light" style="width:100%;max-width:340px" aria-hidden="true">
+          <div class="lt-timeline">
+            <div class="lt-timeline-item is-now"><i></i><span>RON 95 down 4 sen</span><span class="lt-down">good</span></div>
+            <div class="lt-timeline-item"><i></i><span>Diesel unchanged</span><span>—</span></div>
+            <div class="lt-timeline-item"><i></i><span>Electricity tariff held</span><span>—</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lt-wrap lt-block" aria-labelledby="lt-details-title">
+      <h2 class="lt-h2" id="lt-details-title">Details that matter</h2>
+      <div class="lt-details">
+        <article class="lt-detail">
+          <h3 class="lt-h3">Local currency first</h3>
+          <p>145 currencies. USD sits alongside — it never replaces the number people pay at the pump.</p>
+        </article>
+        <article class="lt-detail">
+          <h3 class="lt-h3">Cadence-aware freshness</h3>
+          <p>A market is stale only when it’s overdue for its own publishing rhythm — not an arbitrary day count.</p>
+        </article>
+        <article class="lt-detail">
+          <h3 class="lt-h3">Same schema everywhere</h3>
+          <p>Dashboard, country pages, and <code>/api/v1/prices</code> share one bundle. No private CSV fork.</p>
+        </article>
+        <article class="lt-detail">
+          <h3 class="lt-h3">Accounts that don’t steal the app</h3>
+          <p>Sign-in syncs garage and pins. Sign-out leaves prices, compare, and electricity working as before.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="lt-wrap lt-block lt-block--tight" aria-labelledby="lt-friends-title">
+      <h2 class="lt-h2" id="lt-friends-title">What teams use it for</h2>
+      <div class="lt-friends">
+        <article class="lt-quote">
+          <p>Fleet and logistics teams compare pump prices across borders before a route is locked.</p>
+          <span>Operations</span>
+        </article>
+        <article class="lt-quote">
+          <p>Energy desks pull the JSON feed instead of maintaining a private scrape of government PDFs.</p>
+          <span>Analysts</span>
+        </article>
+        <article class="lt-quote">
+          <p>Policy and research groups cite the methodology page when they need a public, dated series.</p>
+          <span>Research</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="lt-wrap" aria-labelledby="lt-faq-title">
+      <h2 class="lt-h2" id="lt-faq-title">FAQs</h2>
+      <div class="lt-faq">
+        <details>
+          <summary>What is PetrolPrice.xyz?</summary>
+          <p>A fuel price intelligence platform. We collect, structure, and analyse petrol and diesel across countries so global pricing is easier to read — plus household electricity on a sister view.</p>
+        </details>
+        <details>
+          <summary>Where do you get the data?</summary>
+          <p>Public sources, official announcements, and open listings. We validate and clean so the dashboard and API stay on one schema.</p>
+        </details>
+        <details>
+          <summary>How often is it updated?</summary>
+          <p>It depends on the market. Some publishers post daily, others weekly or on announcement. The live bundle refreshes on a daily cron and when the 3-hour cache lapses.</p>
+        </details>
+        <details>
+          <summary>Which countries do you cover?</summary>
+          <p>196 markets worldwide, with about a decade of history in most of them. Coverage grows as we add publishers.</p>
+        </details>
+        <details>
+          <summary>Is it free?</summary>
+          <p>Yes — the app and public API are free to use today. Some advanced datasets may become premium later.</p>
+        </details>
+        <details>
+          <summary>How do I get in touch?</summary>
+          <p>Partnerships, data, or questions: <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>
+        </details>
+      </div>
+    </section>
+
+    <div class="lt-wrap">
+      <section class="lt-cta-band" aria-labelledby="lt-cta-title">
+        <h2 id="lt-cta-title">Explore PetrolPrice</h2>
+        <p>Open the dashboard for live petrol and diesel, or read household electricity beside it.</p>
+        <div class="lt-hero-ctas">
+          <a class="lt-btn lt-btn--fill lt-btn--lg" data-app-path="/" href="https://app.petrolprice.xyz/">Open dashboard</a>
+          <a class="lt-btn lt-btn--ghost lt-btn--lg" href="/electricity">Electricity</a>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="lt-footer">
     <div class="lt-wrap">
-      <div class="lt-footer-top">
+      <div class="lt-footer-grid">
         <div class="lt-footer-brand">petrolprice.xyz</div>
-        <nav aria-label="Footer">
-          <a href="/fuel-prices/">Fuel prices</a>
+        <div class="lt-footer-col">
+          <h4>Product</h4>
+          <a data-app-path="/" href="https://app.petrolprice.xyz/">Prices</a>
+          <a href="/electricity">Electricity</a>
+          <a data-app-path="/compare" href="https://app.petrolprice.xyz/compare">Compare</a>
+          <a href="/api">API</a>
+          <a href="/fuel-prices/">Market pages</a>
+        </div>
+        <div class="lt-footer-col">
+          <h4>Company</h4>
           <a href="/about/">About</a>
           <a href="/careers/">Careers</a>
           <a href="/investors/">Investors</a>
-          <a href="/mediakit/">Media</a>
           <a href="/faq/">FAQ</a>
           <a href="/methodology/">Methodology</a>
-          <a href="/api">API</a>
-        </nav>
+        </div>
+        <div class="lt-footer-col">
+          <h4>Legal</h4>
+          <a href="/privacy/">Privacy</a>
+          <a href="/terms/">Terms</a>
+          <a href="/mediakit/">Media kit</a>
+          <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
+        </div>
       </div>
       <hr class="lt-rule" />
-      <div class="lt-footer-bottom">
-        <div class="lt-legal">
-          <span>© 2026 petrolprice.xyz. All rights reserved.</span>
-          <a href="/privacy/">Privacy Policy</a>
-          <a href="/terms/">Terms of Service</a>
-        </div>
-        <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
+      <div class="lt-legal">
+        <span>© 2026 petrolprice.xyz. All rights reserved.</span>
+        <span>Backed by the Balaji Fund and Shell Livewire</span>
       </div>
     </div>
   </footer>
