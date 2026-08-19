@@ -428,9 +428,10 @@
       .lt-name-group.is-animating .lt-name-roll-new{ animation: none !important; }
     }
 
-    /* Social proof — Mobbin 991481b9 (Grammarly): heading + static logo row */
+    /* Social proof — Mobbin 991481b9 (Grammarly): slow infinite logo marquee */
     .lt-logos {
       padding: 64px 0 72px;
+      overflow-x: clip;
     }
     .lt-trust-copy {
       margin: 0 auto 40px;
@@ -453,38 +454,83 @@
       line-height: 24px;
       color: var(--lt-muted);
     }
-      .lt-logo-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 36px 56px;
+    .lt-logo-viewport {
+      --lt-logo-gap: 56px;
       width: 100%;
-      max-width: 1040px;
-      margin-inline: auto;
+      overflow: hidden;
+      background: transparent;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 80px, #000 calc(100% - 80px), transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 80px, #000 calc(100% - 80px), transparent);
     }
-    .lt-logo-row a {
+    .lt-logo-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+      animation: lt-logo-marquee 48s linear infinite;
+    }
+    .lt-logo-set {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: var(--lt-logo-gap);
+      padding-right: var(--lt-logo-gap);
+      background: transparent;
+    }
+    .lt-logo-set a {
       display: flex;
       align-items: center;
       justify-content: center;
       height: 40px;
+      padding: 0;
+      background: none;
+      box-shadow: none;
       text-decoration: none;
     }
-    .lt-logo-row img {
+    .lt-logo-set img {
       display: block;
       height: 28px;
       width: auto;
       max-width: 148px;
       object-fit: contain;
+      background: transparent;
       filter: grayscale(1) brightness(0);
-      opacity: 0.7;
+      opacity: 0.55;
     }
-    .lt-logo-row a:hover img { opacity: 1; }
+    .lt-logo-set a:hover img { opacity: 0.9; }
+    @keyframes lt-logo-marquee {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-50%, 0, 0); }
+    }
     @media (max-width: 719px) {
       .lt-logos { padding: 40px 0 48px; }
       .lt-trust-title { font-size: 24px; }
-      .lt-logo-row { gap: 28px 40px; }
-      .lt-logo-row img { height: 22px; max-width: 120px; }
+      .lt-logo-viewport { --lt-logo-gap: 40px; }
+      .lt-logo-set img { height: 22px; max-width: 120px; }
+      .lt-logo-viewport {
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lt-logo-viewport {
+        width: auto;
+        overflow: visible;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+      .lt-logo-track {
+        animation: none;
+        width: auto;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .lt-logo-set {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding-right: 0;
+        gap: 28px 40px;
+      }
+      .lt-logo-set[aria-hidden="true"] { display: none; }
     }
 
     /* Social proof — Mobbin Phantom 6b0f6114: heading + tweet cards carousel */
@@ -1469,10 +1515,10 @@
       gap: 10px;
       font-size: 15px;
       font-weight: 400;
-      color: #111111;
+      color: var(--lt-faint);
       text-decoration: none;
     }
-    .lt-footer-col a:hover { color: #000; }
+    .lt-footer-col a:hover { color: #171717; }
     .lt-foot-ico {
       width: 22px;
       height: 22px;
@@ -1630,20 +1676,36 @@
       </div>
     </section>
 
-    <section class="lt-wrap lt-logos" aria-labelledby="lt-trust-heading">
+    <section class="lt-logos" aria-labelledby="lt-trust-heading">
+      <div class="lt-wrap">
       <div class="lt-trust-copy">
         <h2 class="lt-trust-title" id="lt-trust-heading">Trusted by teams at</h2>
         <p class="lt-trust-lede">PetrolPrice is used by energy, logistics, and research teams who need official pump prices in one feed.</p>
       </div>
-      <div class="lt-logo-row">
-        <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/shell.svg" alt="Shell" width="35" height="32" /></a>
-        <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/exxon.svg" alt="ExxonMobil" width="170" height="32" /></a>
-        <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/uber.svg" alt="Uber" width="92" height="32" /></a>
-        <a href="https://www.grab.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/grab.svg" alt="Grab" width="90" height="32" /></a>
-        <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/mckinsey.svg" alt="McKinsey &amp; Company" width="104" height="32" /></a>
-        <a href="https://www.kearney.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/kearney.svg" alt="Kearney" width="160" height="19" /></a>
-        <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/un.svg" alt="United Nations" width="38" height="32" /></a>
-        <a href="https://asiafoundation.org/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/asia-foundation.svg" alt="The Asia Foundation" width="160" height="32" /></a>
+      </div>
+      <div class="lt-logo-viewport">
+        <div class="lt-logo-track">
+          <div class="lt-logo-set">
+            <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/shell.svg" alt="Shell" width="35" height="32" /></a>
+            <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/exxon.svg" alt="ExxonMobil" width="170" height="32" /></a>
+            <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/uber.svg" alt="Uber" width="92" height="32" /></a>
+            <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/mckinsey.svg" alt="McKinsey &amp; Company" width="104" height="32" /></a>
+            <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/un.svg" alt="United Nations" width="38" height="32" /></a>
+            <a href="https://www.grab.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/grab.svg" alt="Grab" width="90" height="32" /></a>
+            <a href="https://www.kearney.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/kearney.svg" alt="Kearney" width="160" height="19" /></a>
+            <a href="https://asiafoundation.org/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/asia-foundation.svg" alt="The Asia Foundation" width="160" height="32" /></a>
+          </div>
+          <div class="lt-logo-set" aria-hidden="true">
+            <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/shell.svg" alt="" width="35" height="32" /></a>
+            <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/exxon.svg" alt="" width="170" height="32" /></a>
+            <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/uber.svg" alt="" width="92" height="32" /></a>
+            <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/mckinsey.svg" alt="" width="104" height="32" /></a>
+            <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/un.svg" alt="" width="38" height="32" /></a>
+            <a href="https://www.grab.com/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/grab.svg" alt="" width="90" height="32" /></a>
+            <a href="https://www.kearney.com/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/kearney.svg" alt="" width="160" height="19" /></a>
+            <a href="https://asiafoundation.org/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/asia-foundation.svg" alt="" width="160" height="32" /></a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1980,7 +2042,7 @@
       <div class="lt-footer-grid">
         <div class="lt-footer-col">
           <h4>Products</h4>
-          <a data-app-path="/" href="https://app.petrolprice.xyz/"><span class="lt-foot-ico" style="background:#ff6a00"></span>Prices</a>
+          <a data-app-path="/" href="https://app.petrolprice.xyz/"><span class="lt-foot-ico" style="background:#ff6a00"></span>petrol and diesel</a>
           <a href="/electricity"><span class="lt-foot-ico" style="background:#f5c518"></span>Electricity</a>
         </div>
         <div class="lt-footer-col">
@@ -2011,11 +2073,8 @@
           <a href="https://x.com/petrolprice_xyz" rel="noopener noreferrer" target="_blank" aria-label="PetrolPrice on X">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2H21.5l-7.5 8.57L22.5 22h-6.56l-5.14-6.72L5.2 22H1.94l8.02-9.16L1.5 2h6.72l4.64 6.16L18.244 2Zm-1.15 18.08h1.8L6.98 3.82H5.06l12.03 16.26Z"/></svg>
           </a>
-          <a href="https://github.com/aaronagai/PetrolPrice.xyz" rel="noopener noreferrer" target="_blank" aria-label="PetrolPrice on GitHub">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.52 2.87 8.35 6.84 9.71.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.9-1.32 2.74-1.05 2.74-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.03 10.03 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/></svg>
-          </a>
-          <a href="mailto:hello@petrolprice.xyz" aria-label="Email PetrolPrice">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+          <a href="https://www.instagram.com/petrolprice_xyz/" rel="noopener noreferrer" target="_blank" aria-label="PetrolPrice on Instagram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.23-1.67 4.77-4.92 4.92-1.27.06-1.64.07-4.85.07s-3.58-.01-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92-.06-1.27-.07-1.64-.07-4.85s.01-3.58.07-4.85c.15-3.23 1.67-4.77 4.92-4.92 1.27-.06 1.65-.07 4.85-.07ZM12 0C8.74 0 8.33.01 7.05.07 2.7.27.27 2.69.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.2 4.36 2.62 6.78 6.98 6.98C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95C23.73 2.7 21.31.27 16.95.07 15.67.01 15.26 0 12 0Zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.41-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88Z"/></svg>
           </a>
         </div>
       </div>
