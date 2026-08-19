@@ -511,6 +511,163 @@
       .lt-sources-row img { height: 24px; max-width: 120px; }
     }
 
+    /* Social proof — Mobbin Phantom 6b0f6114: heading + tweet cards carousel */
+    .lt-voices {
+      background: #f3f1f8;
+      padding: 72px 0 64px;
+      overflow: hidden;
+    }
+    .lt-voices-title {
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--lt-display);
+      font-size: 40px;
+      font-weight: 600;
+      letter-spacing: -1.1px;
+      line-height: 1.15;
+      color: var(--lt-ink);
+      text-align: center;
+    }
+    .lt-voices-title img {
+      width: 42px;
+      height: 42px;
+      display: block;
+      flex-shrink: 0;
+    }
+    .lt-voices-sub {
+      margin: 0 auto 36px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 24px;
+      color: var(--lt-muted);
+    }
+    .lt-voices-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .lt-voices-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--lt-ink);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.1px;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(20, 16, 40, 0.06);
+    }
+    .lt-voices-pill svg { display: block; }
+    .lt-voices-nav {
+      display: flex;
+      gap: 8px;
+    }
+    .lt-voices-nav button {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: #fff;
+      color: var(--lt-ink);
+      box-shadow: 0 1px 2px rgba(20, 16, 40, 0.08);
+    }
+    .lt-voices-nav button[data-dir="next"] {
+      background: var(--lt-ink);
+      color: #fff;
+    }
+    .lt-voices-nav button:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    .lt-voices-track {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding: 4px 0 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .lt-voices-track::-webkit-scrollbar { display: none; }
+    .lt-voice {
+      flex: 0 0 min(300px, 82vw);
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 220px;
+      padding: 24px 24px 20px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(40, 28, 72, 0.06);
+    }
+    .lt-voice p {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 24px;
+      letter-spacing: -0.2px;
+      color: var(--lt-ink);
+    }
+    .lt-voice-who {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 28px;
+    }
+    .lt-voice-who img,
+    .lt-voice-av {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: contain;
+      background: var(--lt-gray);
+      flex-shrink: 0;
+    }
+    .lt-voice-av {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--lt-wordmark);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--lt-heading);
+    }
+    .lt-voice-who strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 16px;
+      color: var(--lt-ink);
+    }
+    .lt-voice-who span {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 16px;
+      color: var(--lt-muted);
+    }
+    @media (max-width: 579px) {
+      .lt-voices { padding: 48px 0 40px; }
+      .lt-voices-title { font-size: 28px; }
+      .lt-voices-title img { width: 32px; height: 32px; }
+    }
+
     /* Section chrome */
     .lt-block {
       padding: 72px 0 24px;
@@ -1135,6 +1292,75 @@
       </div>
     </section>
 
+    <section class="lt-voices" aria-labelledby="lt-voices-title">
+      <div class="lt-wrap">
+        <h2 class="lt-voices-title" id="lt-voices-title">
+          People
+          <img src="/assets/logo.svg" alt="" width="42" height="42" />
+          PetrolPrice.
+        </h2>
+        <p class="lt-voices-sub">See what people have to say about us.</p>
+        <div class="lt-voices-bar">
+          <a class="lt-voices-pill" href="https://x.com/petrolprice_xyz" target="_blank" rel="noopener noreferrer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+            </svg>
+            Trending
+          </a>
+          <div class="lt-voices-nav">
+            <button type="button" data-dir="prev" aria-label="Previous quotes">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" data-dir="next" aria-label="Next quotes">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="lt-voices-track" id="lt-voices-track" tabindex="0">
+          <article class="lt-voice">
+            <p>“We’re building the go-to resource for global fuel price intelligence.”</p>
+            <div class="lt-voice-who">
+              <span class="lt-voice-av" aria-hidden="true">AN</span>
+              <div>
+                <strong>Aaron Nagai</strong>
+                <span>Founder · @petrolprice_xyz</span>
+              </div>
+            </div>
+          </article>
+          <article class="lt-voice">
+            <p>Official pump prices in one feed — government sheets and open sources, not a sample of stations.</p>
+            <div class="lt-voice-who">
+              <img src="/assets/logo.svg" alt="" width="36" height="36" />
+              <div>
+                <strong>PetrolPrice</strong>
+                <span>@petrolprice_xyz</span>
+              </div>
+            </div>
+          </article>
+          <article class="lt-voice">
+            <p>Backed by the Balaji Fund — a vote of confidence in transparent fuel prices worldwide.</p>
+            <div class="lt-voice-who">
+              <span class="lt-voice-av" aria-hidden="true">BF</span>
+              <div>
+                <strong>Balaji Fund</strong>
+                <span>Backer</span>
+              </div>
+            </div>
+          </article>
+          <article class="lt-voice">
+            <p>Supported through Shell Livewire, alongside the teams who already use the live feed.</p>
+            <div class="lt-voice-who">
+              <img src="/landingtest/logos/shell.svg" alt="" width="36" height="36" />
+              <div>
+                <strong>Shell Livewire</strong>
+                <span>Backer</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section class="lt-wrap lt-block" aria-labelledby="lt-explore-title">
       <h2 class="lt-h2" id="lt-explore-title">Explore energy markets in a whole new way</h2>
       <div class="lt-explore">
@@ -1398,7 +1624,7 @@
       <hr class="lt-rule" />
       <div class="lt-legal">
         <span>© 2026 petrolprice.xyz. All rights reserved.</span>
-        <span>Backed by the Balaji Fund and Shell Livewire</span>
+        <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
       </div>
     </div>
   </footer>
@@ -1669,6 +1895,31 @@
           tickerTimer = setTimeout(cycleTick, TICK_INTERVAL_MS);
         })
         .catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var track = document.getElementById('lt-voices-track');
+      if (!track) return;
+      var prev = document.querySelector('.lt-voices-nav [data-dir="prev"]');
+      var next = document.querySelector('.lt-voices-nav [data-dir="next"]');
+      function step() {
+        var card = track.querySelector('.lt-voice');
+        return card ? card.getBoundingClientRect().width + 16 : 316;
+      }
+      function sync() {
+        var max = track.scrollWidth - track.clientWidth - 1;
+        if (prev) prev.disabled = track.scrollLeft <= 2;
+        if (next) next.disabled = track.scrollLeft >= max;
+      }
+      if (prev) prev.addEventListener('click', function () {
+        track.scrollBy({ left: -step(), behavior: 'smooth' });
+      });
+      if (next) next.addEventListener('click', function () {
+        track.scrollBy({ left: step(), behavior: 'smooth' });
+      });
+      track.addEventListener('scroll', sync, { passive: true });
+      sync();
     })();
   </script>
 </body>
