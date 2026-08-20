@@ -930,6 +930,10 @@
       color: inherit;
     }
     .lt-how-row:hover { background: #2a2a2a; }
+    .lt-how-row.is-active {
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
     .lt-how-flag {
       width: 36px;
       height: 36px;
@@ -2877,6 +2881,8 @@
       var pctByIso = { petrol: {}, diesel: {} };
       var elecByIso = {};
       var fxUsd = {};
+      var selectedIso = '';
+      var rowCacheByTab = Object.create(null);
 
       function json(url) {
         return fetch(url, { headers: { accept: 'application/json' } })
@@ -3180,6 +3186,7 @@
       }
 
       function applyRow(a, item, animate) {
+        a.setAttribute('data-iso', item.iso);
         a.href = item.href || '#';
         var name = a.querySelector('.lt-how-meta strong');
         var sub = a.querySelector('.lt-how-meta small');
@@ -3191,6 +3198,29 @@
 
       function reduceMotion() {
         return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+
+      function setRowSelection(iso) {
+        var rows = panel.querySelectorAll('.lt-how-row[data-iso]');
+        for (var i = 0; i < rows.length; i++) {
+          var isActive = rows[i].getAttribute('data-iso') === iso;
+          rows[i].classList.toggle('is-active', isActive);
+          if (isActive) rows[i].setAttribute('aria-current', 'true');
+          else rows[i].removeAttribute('aria-current');
+        }
+      }
+
+      function emitActiveMarket(iso, source) {
+        var byIso = rowCacheByTab[tab] || {};
+        var row = byIso && byIso[iso] ? byIso[iso] : null;
+        window.dispatchEvent(new CustomEvent('lt:set-active-market', {
+          detail: {
+            iso: iso,
+            source: source || 'how-widget',
+            tab: tab,
+            row: row
+          }
+        }));
       }
 
       function movePill(tabEl, animate) {
@@ -3295,6 +3325,11 @@
       function paint() {
         if (!priceByIso) return;
         var rows = tab === 'electricity' ? rowsForElec() : rowsForFuel(tab);
+        var cache = Object.create(null);
+        for (var c = 0; c < rows.length; c++) cache[rows[c].iso] = rows[c];
+        rowCacheByTab[tab] = cache;
+        window.__ltHowRowsByTab = window.__ltHowRowsByTab || Object.create(null);
+        window.__ltHowRowsByTab[tab] = cache;
         var priced = 0;
         for (var p = 0; p < rows.length; p++) if (rows[p].price !== '—') priced++;
         if (!priced) {
@@ -3319,6 +3354,16 @@
         }
         lockListHeight();
         hasPainted = true;
+        var fallbackIso = (selectedIso && cache[selectedIso]) ? selectedIso : (rows[0] && rows[0].iso ? rows[0].iso : '');
+        if (fallbackIso) {
+          var changed = selectedIso !== fallbackIso;
+          selectedIso = fallbackIso;
+          setRowSelection(selectedIso);
+          if (changed || !window.__ltHowMarketBootstrapped) {
+            emitActiveMarket(selectedIso, changed ? 'how-widget-auto' : 'how-widget-init');
+            window.__ltHowMarketBootstrapped = true;
+          }
+        }
       }
 
       function selectTab(next, animatePill) {
@@ -3339,8 +3384,20 @@
           var next = ev.currentTarget.getAttribute('data-how-tab');
           if (!next || next === tab) return;
           selectTab(next, true);
+          if (selectedIso) emitActiveMarket(selectedIso, 'how-widget-tab');
         });
       }
+
+      panel.addEventListener('click', function (ev) {
+        var row = ev.target && ev.target.closest ? ev.target.closest('a.lt-how-row[data-iso]') : null;
+        if (!row || !panel.contains(row)) return;
+        ev.preventDefault();
+        var iso = row.getAttribute('data-iso');
+        if (!iso) return;
+        selectedIso = iso;
+        setRowSelection(selectedIso);
+        emitActiveMarket(selectedIso, 'how-widget-row');
+      });
 
       requestAnimationFrame(function () { movePill(tabs[0], false); });
       window.addEventListener('resize', function () {
@@ -3720,31 +3777,141 @@
       var deltaEl = document.getElementById('lt-home-detail-delta');
       var toggleBtn = document.getElementById('lt-home-detail-forecast-toggle');
       var noteEl = document.getElementById('lt-home-detail-forecast-note');
-      if (!canvas || !tabs) return;
+      var sheet = document.getElementById('lt-home-detail-sheet');
+      if (!canvas || !tabs || !sheet) return;
+      var titleEl = sheet.querySelector('.app-home-detail-chart-title');
+      var subEl = sheet.querySelector('.app-home-detail-chart-sub');
+      var priceEl = sheet.querySelector('.app-home-detail-chart-price');
+      var flagEl = sheet.querySelector('.app-home-flag');
 
-      var SERIES = {
-        '1w': [3.76, 3.76, 3.76, 3.88, 3.88, 3.88, 3.88],
-        '1m': [3.64, 3.64, 3.76, 3.76, 3.76, 3.88, 3.88],
-        '1y': [3.17, 3.17, 3.24, 3.24, 3.31, 3.31, 3.45, 3.45, 3.52, 3.52, 3.64, 3.64, 3.76, 3.76, 3.88],
-        '5y': [2.14, 2.14, 2.45, 2.45, 2.92, 2.92, 3.17, 3.17, 3.45, 3.45, 3.64, 3.76, 3.88]
-      };
-      var DELTAS = {
-        '1w': '↑ 0.12 (+3.19%)',
-        '1m': '↑ 0.24 (+6.59%)',
-        '1y': '↑ 0.71 (+22.40%)',
-        '5y': '↑ 1.74 (+81.31%)'
-      };
       var STROKE = '#dc2626';
       var FC_STROKE = '#8c8c8c';
       var range = '1y';
       var forecastVisible = false;
       var forecastReveal = 1;
       var forecastRaf = 0;
+      var activeIso = 'SG';
+      var activeSeries = null;
+      var activeDeltas = null;
       var reducedMotion = typeof window.matchMedia === 'function' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+      function flagIso(code) {
+        var iso = String(code || '').toUpperCase();
+        if (iso === 'UK') iso = 'GB';
+        return /^[A-Z]{2}$/.test(iso) ? iso : '';
+      }
+
+      function numberFromPriceText(text) {
+        var m = String(text || '').match(/-?\d[\d,]*(?:\.\d+)?/);
+        if (!m) return null;
+        var n = parseFloat(m[0].replace(/,/g, ''));
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function isoSeed(iso) {
+        var s = String(iso || '');
+        var acc = 0;
+        for (var i = 0; i < s.length; i++) acc = (acc * 33 + s.charCodeAt(i)) % 997;
+        return (acc % 7) - 3;
+      }
+
+      function buildSeries(basePrice, pct, iso) {
+        var p = Number.isFinite(basePrice) ? basePrice : 3;
+        var resolvedPct = Number.isFinite(pct) ? pct : (isoSeed(iso) * 1.15);
+        var byRange = {};
+
+        function stepped(points, start) {
+          var out = [];
+          var level = start;
+          for (var i = 0; i < points.length; i++) {
+            level = level + (points[i] * p);
+            out.push(level);
+            out.push(level);
+          }
+          return out;
+        }
+
+        var weekMove = (resolvedPct / 100) * 0.32;
+        var monthMove = (resolvedPct / 100) * 0.58;
+        var yearMove = resolvedPct / 100;
+        var fiveMove = (resolvedPct / 100) * 2.4;
+
+        byRange['1w'] = stepped([weekMove * 0.2, weekMove * 0.3, weekMove * 0.5], p * (1 - weekMove));
+        byRange['1m'] = stepped([monthMove * 0.18, monthMove * 0.24, monthMove * 0.21, monthMove * 0.37], p * (1 - monthMove));
+        byRange['1y'] = stepped([yearMove * 0.08, yearMove * 0.09, yearMove * 0.12, yearMove * 0.1, yearMove * 0.13, yearMove * 0.14, yearMove * 0.16, yearMove * 0.18], p * (1 - yearMove));
+        byRange['5y'] = stepped([fiveMove * 0.09, fiveMove * 0.11, fiveMove * 0.12, fiveMove * 0.14, fiveMove * 0.12, fiveMove * 0.13, fiveMove * 0.15, fiveMove * 0.14], p * (1 - fiveMove));
+
+        for (var key in byRange) {
+          if (!byRange[key] || !byRange[key].length) continue;
+          byRange[key][byRange[key].length - 1] = p;
+          byRange[key] = byRange[key].map(function (v) {
+            return Math.max(0.05, Number(v.toFixed(4)));
+          });
+        }
+        return byRange;
+      }
+
+      function deltaFor(values) {
+        if (!values || values.length < 2) return { text: '—', cls: 'is-flat' };
+        var first = values[0];
+        var last = values[values.length - 1];
+        var diff = last - first;
+        var pct = first ? (diff / first) * 100 : 0;
+        var arrow = diff > 0 ? '↑' : diff < 0 ? '↓' : '→';
+        var cls = diff > 0 ? 'is-up' : diff < 0 ? 'is-down' : 'is-flat';
+        return {
+          text: arrow + ' ' + Math.abs(diff).toFixed(2) + ' (' + (diff >= 0 ? '+' : '−') + Math.abs(pct).toFixed(2) + '%)',
+          cls: cls
+        };
+      }
+
+      function fallbackRow() {
+        return {
+          iso: activeIso,
+          name: titleEl ? titleEl.textContent : 'Singapore',
+          sub: subEl ? subEl.textContent : 'SPC · PREMIUM · SGD',
+          price: priceEl ? priceEl.textContent : 'SGD 3.88',
+          pct: null
+        };
+      }
+
+      function resolveRow(iso, detail) {
+        if (detail && detail.row) return detail.row;
+        var tabKey = detail && detail.tab ? detail.tab : 'petrol';
+        var byTab = window.__ltHowRowsByTab || {};
+        if (byTab[tabKey] && byTab[tabKey][iso]) return byTab[tabKey][iso];
+        if (byTab.petrol && byTab.petrol[iso]) return byTab.petrol[iso];
+        if (byTab.diesel && byTab.diesel[iso]) return byTab.diesel[iso];
+        if (byTab.electricity && byTab.electricity[iso]) return byTab.electricity[iso];
+        return null;
+      }
+
+      function setActiveMarket(iso, detail) {
+        var nextIso = String(iso || '').toUpperCase() || activeIso;
+        var row = resolveRow(nextIso, detail) || fallbackRow();
+        activeIso = nextIso;
+        if (titleEl) titleEl.textContent = row.name || nextIso;
+        if (subEl) subEl.textContent = row.sub || '';
+        if (priceEl) priceEl.textContent = row.price || '—';
+        if (flagEl) {
+          var fiIso = flagIso(nextIso);
+          flagEl.className = fiIso ? ('app-home-flag fi fi-' + fiIso.toLowerCase()) : 'app-home-flag';
+        }
+        var basePrice = numberFromPriceText(row.price);
+        activeSeries = buildSeries(basePrice, row.pct, nextIso);
+        activeDeltas = {
+          '1w': deltaFor(activeSeries['1w']),
+          '1m': deltaFor(activeSeries['1m']),
+          '1y': deltaFor(activeSeries['1y']),
+          '5y': deltaFor(activeSeries['5y'])
+        };
+        setRange(range, true);
+      }
+
       function histValues() {
-        return SERIES[range] || SERIES['1y'];
+        if (!activeSeries) return [];
+        return activeSeries[range] || activeSeries['1y'] || [];
       }
 
       function forecastValues(hist) {
@@ -3947,7 +4114,11 @@
           buttons[i].classList.toggle('is-active', on);
           buttons[i].setAttribute('aria-selected', on ? 'true' : 'false');
         }
-        if (deltaEl) deltaEl.textContent = DELTAS[range] || DELTAS['1y'];
+        if (deltaEl) {
+          var delta = activeDeltas ? (activeDeltas[range] || activeDeltas['1y']) : null;
+          deltaEl.textContent = delta ? delta.text : '—';
+          deltaEl.className = 'app-home-detail-chart-delta ' + (delta ? delta.cls : 'is-flat');
+        }
         syncForecastUi();
         draw();
         placePill(instantPill);
@@ -3975,7 +4146,17 @@
         placePill(true);
       });
 
+      window.addEventListener('lt:set-active-market', function (ev) {
+        var detail = ev && ev.detail ? ev.detail : {};
+        setActiveMarket(detail.iso, detail);
+      });
+
+      window.ltSetActiveMarket = function (iso, source) {
+        setActiveMarket(iso, { iso: iso, source: source || 'landingtest' });
+      };
+
       requestAnimationFrame(function () {
+        setActiveMarket('SG', { iso: 'SG', source: 'landingtest-init' });
         setRange('1y', true);
       });
     })();
