@@ -5,47 +5,13 @@
   "redirects": [
     {
       "source": "/landingtest/(.*)",
-      "has": [
-        {
-          "type": "host",
-          "value": "petrolprice.xyz"
-        }
-      ],
       "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/landingtest/(.*)",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.petrolprice.xyz"
-        }
-      ],
-      "destination": "/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/landingtest",
-      "has": [
-        {
-          "type": "host",
-          "value": "petrolprice.xyz"
-        }
-      ],
       "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/landingtest",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.petrolprice.xyz"
-        }
-      ],
-      "destination": "/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/about.html",
@@ -488,14 +454,6 @@
       "destination": "/api.html"
     },
     {
-      "source": "/landingtest",
-      "destination": "/landingtest/index.html"
-    },
-    {
-      "source": "/landingtest/",
-      "destination": "/landingtest/index.html"
-    },
-    {
       "source": "/",
       "has": [
         {
@@ -568,7 +526,7 @@
       ]
     },
     {
-      "source": "/(api|compare|landingtest)",
+      "source": "/(api|compare)",
       "headers": [
         {
           "key": "Cache-Control",
