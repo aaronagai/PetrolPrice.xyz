@@ -859,6 +859,10 @@
         padding: 16px 0 80px;
       }
     }
+    .lt-how-copy {
+      /* min-height set in JS from taller list/detail copy block — prevents grid jump on morph. */
+      box-sizing: border-box;
+    }
     .lt-how-copy .lt-h2 {
       margin: 0 0 14px;
       max-width: 11ch;
@@ -3487,6 +3491,51 @@
         widget.style.transition = '';
       }
 
+      function lockWidgetHeight(h) {
+        if (!widget) return 0;
+        if (h == null) h = widget.getBoundingClientRect().height;
+        h = Math.round(h);
+        widget.style.height = h + 'px';
+        widget.classList.add('is-height-tween');
+        return h;
+      }
+
+      function measureWidgetTargetHeight() {
+        return widget ? widget.scrollHeight : 0;
+      }
+
+      function tweenWidgetHeight(toH) {
+        if (!widget) return;
+        toH = Math.round(toH);
+        void widget.offsetHeight;
+        widget.style.height = toH + 'px';
+      }
+
+      function lockHowCopyHeight() {
+        var copy = document.querySelector('.lt-how-copy');
+        var title = document.getElementById('lt-how-title');
+        var lede = copy && copy.querySelector('.lt-how-lede');
+        if (!copy || !title || !lede) return;
+        var savedTitle = title.textContent;
+        var savedLede = lede.textContent;
+        var wasDetail = copy.classList.contains('is-detail-copy');
+        var wasFading = copy.classList.contains('is-copy-fading');
+        copy.classList.remove('is-copy-fading');
+        copy.classList.remove('is-detail-copy');
+        title.textContent = HOW_COPY_LIST.title;
+        lede.textContent = HOW_COPY_LIST.lede;
+        var listH = copy.offsetHeight;
+        copy.classList.add('is-detail-copy');
+        title.textContent = HOW_COPY_DETAIL.title;
+        lede.textContent = HOW_COPY_DETAIL.lede;
+        var detailH = copy.offsetHeight;
+        copy.classList.toggle('is-detail-copy', wasDetail);
+        title.textContent = savedTitle;
+        lede.textContent = savedLede;
+        if (wasFading) copy.classList.add('is-copy-fading');
+        copy.style.minHeight = Math.max(listH, detailH) + 'px';
+      }
+
       function detailParts() {
         if (!detailSheet) return null;
         return {
@@ -3716,13 +3765,13 @@
           return;
         }
         morphBusy = true;
-        setHowCopyMode('detail');
         var gen = bumpMorphGen();
         clearMorphTimers();
         clearFlipLayer();
 
         var first = captureRowFirst(row);
-        var fromH = widget.getBoundingClientRect().height;
+        /* Lock outer height before any class/DOM swap so list→absolute cannot collapse the box. */
+        lockWidgetHeight();
 
         panel.style.minHeight = '';
         emitActiveMarket(iso, 'how-widget-row');
@@ -3730,7 +3779,7 @@
         detailStage.hidden = false;
         detailStage.style.display = '';
         widget.classList.remove('is-list');
-        widget.classList.add('is-detail', 'is-morphing', 'is-height-tween');
+        widget.classList.add('is-detail', 'is-morphing');
         if (detailSheet) detailSheet.setAttribute('aria-hidden', 'false');
 
         var parts = detailParts();
@@ -3742,13 +3791,10 @@
           el.classList.remove('is-in', 'lt-how-stagger--interactive');
         });
 
-        widget.style.height = 'auto';
-        var toH = widget.getBoundingClientRect().height;
+        var toH = measureWidgetTargetHeight();
         var last = captureDetailLast(parts);
-
-        widget.style.height = fromH + 'px';
-        void widget.offsetHeight;
-        widget.style.height = toH + 'px';
+        tweenWidgetHeight(toH);
+        setHowCopyMode('detail');
 
         window.dispatchEvent(new CustomEvent('lt:how-detail-open'));
 
@@ -3792,7 +3838,6 @@
           return;
         }
         morphBusy = true;
-        setHowCopyMode('list');
         var gen = bumpMorphGen();
         clearMorphTimers();
         clearFlipLayer();
@@ -3806,26 +3851,21 @@
           });
         }
 
-        var fromH = widget.getBoundingClientRect().height;
-        widget.classList.add('is-morphing', 'is-morphing-close', 'is-height-tween');
+        /* Hold detail height through stagger; list target measured only after swap. */
+        lockWidgetHeight();
+        widget.classList.add('is-morphing', 'is-morphing-close');
         widget.classList.remove('is-list-in');
         setHeaderHidden(parts, false);
 
         runCloseStagger(parts, gen, function () {
           if (gen !== morphGen) return;
           widget.classList.remove('is-detail');
-          widget.classList.add('is-list');
-          void widget.offsetHeight;
-          widget.classList.add('is-list-in');
+          widget.classList.add('is-list', 'is-list-in');
 
-          /* Detail is absolute under is-list.is-morphing; list drives height. */
-          widget.style.height = fromH + 'px';
-          void widget.offsetHeight;
-          widget.style.height = 'auto';
-          var toH = widget.getBoundingClientRect().height;
-          widget.style.height = fromH + 'px';
-          void widget.offsetHeight;
-          widget.style.height = toH + 'px';
+          /* Detail is absolute under is-list.is-morphing; list drives scrollHeight. */
+          var toH = measureWidgetTargetHeight();
+          tweenWidgetHeight(toH);
+          setHowCopyMode('list');
 
           later(300, function () {
             if (gen !== morphGen) return;
@@ -3985,6 +4025,7 @@
           panel.replaceChildren(frag);
         }
         lockListHeight();
+        lockHowCopyHeight();
         hasPainted = true;
         if (selectedIso && cache[selectedIso]) {
           setRowSelection(selectedIso);
@@ -4026,10 +4067,14 @@
         showDetail(selectedIso, row);
       });
 
-      requestAnimationFrame(function () { movePill(tabs[0], false); });
+      requestAnimationFrame(function () {
+        movePill(tabs[0], false);
+        lockHowCopyHeight();
+      });
       window.addEventListener('resize', function () {
         movePill(document.getElementById('lt-how-tab-' + tab) || tabs[0], false);
         lockListHeight();
+        lockHowCopyHeight();
       });
 
       Promise.all([
