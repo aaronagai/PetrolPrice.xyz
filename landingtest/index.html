@@ -901,8 +901,6 @@
       --tabs-bar-bg: #2a2a2a;
       --tabs-pill-bg: #ffffff;
       --how-morph-ease: cubic-bezier(0.22, 1, 0.36, 1);
-      --how-morph-h-open: 360ms;
-      --how-morph-h-close: 300ms;
       --how-morph-flip: 320ms;
       --how-morph-stagger: 180ms;
       background: #171717;
@@ -917,13 +915,6 @@
     }
     .lt-how-widget.is-detail {
       padding: 10px 10px 6px;
-    }
-    .lt-how-widget.is-height-tween {
-      transition: height var(--how-morph-h-open) var(--how-morph-ease);
-      will-change: height;
-    }
-    .lt-how-widget.is-height-tween.is-morphing-close {
-      transition-duration: var(--how-morph-h-close);
     }
     /* Settled detail: hide list for real. During morph, keep list in DOM. */
     .lt-how-widget.is-detail:not(.is-morphing) .lt-how-tabs,
@@ -1052,7 +1043,6 @@
       transition: transform 100ms ease;
     }
     @media (prefers-reduced-motion: reduce) {
-      .lt-how-widget.is-height-tween,
       .lt-how-widget .lt-how-stagger,
       .lt-how-flip-layer .lt-how-flip-item,
       .lt-how-widget.is-detail.is-morphing .lt-how-tabs,
@@ -1098,6 +1088,8 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .lt-how-row {
       display: grid;
@@ -3484,31 +3476,28 @@
         widget.classList.remove(
           'is-morphing',
           'is-morphing-close',
-          'is-height-tween',
           'is-list-in'
         );
-        widget.style.height = '';
         widget.style.transition = '';
       }
 
-      function lockWidgetHeight(h) {
-        if (!widget) return 0;
-        if (h == null) h = widget.getBoundingClientRect().height;
-        h = Math.round(h);
-        widget.style.height = h + 'px';
-        widget.classList.add('is-height-tween');
-        return h;
-      }
-
-      function measureWidgetTargetHeight() {
-        return widget ? widget.scrollHeight : 0;
-      }
-
-      function tweenWidgetHeight(toH) {
-        if (!widget) return;
-        toH = Math.round(toH);
-        void widget.offsetHeight;
-        widget.style.height = toH + 'px';
+      function applyFixedWidgetHeight() {
+        if (!widget || !detailStage || widget.dataset.fixedH) return;
+        var wasList = widget.classList.contains('is-list');
+        var wasHidden = detailStage.hidden;
+        var listH = widget.offsetHeight;
+        detailStage.hidden = false;
+        detailStage.style.display = '';
+        widget.classList.remove('is-list');
+        widget.classList.add('is-detail');
+        var detailH = widget.offsetHeight;
+        widget.classList.toggle('is-list', wasList);
+        widget.classList.toggle('is-detail', !wasList);
+        detailStage.hidden = wasHidden;
+        if (wasHidden) detailStage.style.display = '';
+        var fixed = Math.ceil(Math.max(listH, detailH, 1));
+        widget.style.height = fixed + 'px';
+        widget.dataset.fixedH = '1';
       }
 
       function lockHowCopyHeight() {
@@ -3578,8 +3567,11 @@
         });
       }
 
-      function runOpenStagger(parts, gen) {
-        if (!parts) return;
+      function runOpenStagger(parts, gen, done) {
+        if (!parts) {
+          if (done) done();
+          return;
+        }
         var groups = [
           { els: [parts.sub, parts.delta], interactive: false },
           { els: [parts.chart], interactive: false },
@@ -3614,6 +3606,7 @@
               el.style.transitionDelay = '';
             });
           });
+          if (done) done();
         });
       }
 
@@ -3770,8 +3763,6 @@
         clearFlipLayer();
 
         var first = captureRowFirst(row);
-        /* Lock outer height before any class/DOM swap so list→absolute cannot collapse the box. */
-        lockWidgetHeight();
 
         panel.style.minHeight = '';
         emitActiveMarket(iso, 'how-widget-row');
@@ -3791,9 +3782,7 @@
           el.classList.remove('is-in', 'lt-how-stagger--interactive');
         });
 
-        var toH = measureWidgetTargetHeight();
         var last = captureDetailLast(parts);
-        tweenWidgetHeight(toH);
         setHowCopyMode('detail');
 
         window.dispatchEvent(new CustomEvent('lt:how-detail-open'));
@@ -3801,32 +3790,11 @@
         runFlip(first, last, gen, function () {
           if (gen !== morphGen) return;
           setHeaderHidden(parts, false);
-          runOpenStagger(parts, gen);
-        });
-
-        function finishOpen() {
-          if (gen !== morphGen) return;
-          clearMorphClasses();
-          morphBusy = false;
-        }
-
-        var finished = false;
-        var onHeightEnd = function (ev) {
-          if (gen !== morphGen) {
-            widget.removeEventListener('transitionend', onHeightEnd);
-            return;
-          }
-          if (ev && ev.target !== widget) return;
-          if (ev && ev.propertyName && ev.propertyName !== 'height') return;
-          widget.removeEventListener('transitionend', onHeightEnd);
-          if (finished) return;
-          finished = true;
-          /* Keep is-morphing until stagger lands so list stays absolute, not display:none mid-fade. */
-        };
-        widget.addEventListener('transitionend', onHeightEnd);
-        later(360 + 45 * 3 + 200, function () {
-          widget.removeEventListener('transitionend', onHeightEnd);
-          finishOpen();
+          runOpenStagger(parts, gen, function () {
+            if (gen !== morphGen) return;
+            clearMorphClasses();
+            morphBusy = false;
+          });
         });
       }
 
@@ -3851,8 +3819,7 @@
           });
         }
 
-        /* Hold detail height through stagger; list target measured only after swap. */
-        lockWidgetHeight();
+        /* Hold detail layout through stagger; swap to list without height change. */
         widget.classList.add('is-morphing', 'is-morphing-close');
         widget.classList.remove('is-list-in');
         setHeaderHidden(parts, false);
@@ -3861,13 +3828,9 @@
           if (gen !== morphGen) return;
           widget.classList.remove('is-detail');
           widget.classList.add('is-list', 'is-list-in');
-
-          /* Detail is absolute under is-list.is-morphing; list drives scrollHeight. */
-          var toH = measureWidgetTargetHeight();
-          tweenWidgetHeight(toH);
           setHowCopyMode('list');
 
-          later(300, function () {
+          later(180, function () {
             if (gen !== morphGen) return;
             detailStage.hidden = true;
             detailStage.style.display = '';
@@ -4026,6 +3989,7 @@
         }
         lockListHeight();
         lockHowCopyHeight();
+        applyFixedWidgetHeight();
         hasPainted = true;
         if (selectedIso && cache[selectedIso]) {
           setRowSelection(selectedIso);
@@ -4075,6 +4039,11 @@
         movePill(document.getElementById('lt-how-tab-' + tab) || tabs[0], false);
         lockListHeight();
         lockHowCopyHeight();
+        if (widget && widget.dataset.fixedH) {
+          delete widget.dataset.fixedH;
+          widget.style.height = '';
+          applyFixedWidgetHeight();
+        }
       });
 
       Promise.all([
