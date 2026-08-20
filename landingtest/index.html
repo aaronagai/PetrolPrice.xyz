@@ -863,6 +863,10 @@
       margin: 0 0 14px;
       max-width: 11ch;
       text-align: left;
+      transition: opacity 200ms ease;
+    }
+    .lt-how-copy.is-detail-copy .lt-h2 {
+      max-width: 18ch;
     }
     .lt-how-lede {
       margin: 0 0 24px;
@@ -872,6 +876,20 @@
       line-height: 26px;
       letter-spacing: -0.22px;
       color: var(--lt-body);
+      transition: opacity 200ms ease;
+    }
+    .lt-how-copy.is-detail-copy .lt-how-lede {
+      max-width: 42ch;
+    }
+    .lt-how-copy.is-copy-fading .lt-h2,
+    .lt-how-copy.is-copy-fading .lt-how-lede {
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lt-how-copy .lt-h2,
+      .lt-how-lede {
+        transition: none;
+      }
     }
     .lt-how-widget {
       --tabs-text-muted: rgba(255, 255, 255, 0.62);
@@ -3381,6 +3399,52 @@
         return widget && widget.classList.contains('is-detail');
       }
 
+      var HOW_COPY_LIST = {
+        title: 'And it actually works',
+        lede: 'Official petrol, diesel, and household electricity from the same feed as the dashboard.'
+      };
+      var HOW_COPY_DETAIL = {
+        title: 'Past, present, and a forecast.',
+        lede: 'Tap any market in the widget above to open its chart — history, today’s price, and a dashed forecast line.'
+      };
+      var howCopyMode = 'list';
+      var howCopyTimer = null;
+
+      function setHowCopyMode(mode) {
+        if (mode !== 'list' && mode !== 'detail') return;
+        if (mode === howCopyMode) return;
+        howCopyMode = mode;
+        var copy = document.querySelector('.lt-how-copy');
+        var title = document.getElementById('lt-how-title');
+        var lede = copy && copy.querySelector('.lt-how-lede');
+        if (!copy || !title || !lede) return;
+        var next = mode === 'detail' ? HOW_COPY_DETAIL : HOW_COPY_LIST;
+
+        function commit() {
+          title.textContent = next.title;
+          lede.textContent = next.lede;
+          copy.classList.toggle('is-detail-copy', mode === 'detail');
+        }
+
+        if (howCopyTimer) {
+          clearTimeout(howCopyTimer);
+          howCopyTimer = null;
+        }
+        if (reduceMotion()) {
+          copy.classList.remove('is-copy-fading');
+          commit();
+          return;
+        }
+
+        copy.classList.add('is-copy-fading');
+        howCopyTimer = setTimeout(function () {
+          howCopyTimer = null;
+          commit();
+          void copy.offsetWidth;
+          copy.classList.remove('is-copy-fading');
+        }, 100);
+      }
+
       var morphBusy = false;
       var morphTimers = [];
       var flipLayer = null;
@@ -3621,6 +3685,7 @@
         detailStage.hidden = false;
         if (detailSheet) detailSheet.setAttribute('aria-hidden', 'false');
         panel.style.minHeight = '';
+        setHowCopyMode('detail');
         emitActiveMarket(iso, 'how-widget-row');
         window.dispatchEvent(new CustomEvent('lt:how-detail-open'));
         morphBusy = false;
@@ -3638,6 +3703,7 @@
         detailStage.hidden = true;
         detailStage.style.display = '';
         if (detailSheet) detailSheet.setAttribute('aria-hidden', 'true');
+        setHowCopyMode('list');
         lockListHeight();
         morphBusy = false;
       }
@@ -3650,6 +3716,7 @@
           return;
         }
         morphBusy = true;
+        setHowCopyMode('detail');
         var gen = bumpMorphGen();
         clearMorphTimers();
         clearFlipLayer();
@@ -3725,6 +3792,7 @@
           return;
         }
         morphBusy = true;
+        setHowCopyMode('list');
         var gen = bumpMorphGen();
         clearMorphTimers();
         clearFlipLayer();
