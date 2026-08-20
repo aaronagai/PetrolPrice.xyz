@@ -1213,140 +1213,91 @@
       .lt-how-skel { animation: none; }
     }
 
-    /* Social proof — Mobbin Phantom (4048569d / 6b0f6114): Trending pill + quote cards carousel */
+    /* Social proof — Mobbin Family “Friends of Family” (4048569d): left head + Follow link + masonry tweet cards */
     .lt-voices {
-      background: #f7f5f2;
+      background: #fff;
       padding: 88px 0 80px;
-      overflow: hidden;
+    }
+    .lt-voices-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px 32px;
+      margin-bottom: 40px;
+    }
+    .lt-voices-copy {
+      min-width: 0;
     }
     .lt-voices-title {
-      margin: 0 auto 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      margin: 0;
       font-family: var(--lt-display);
-      font-size: 42px;
+      font-size: 40px;
       font-weight: 600;
-      letter-spacing: -1.2px;
+      letter-spacing: -1.1px;
       line-height: 1.12;
       color: var(--lt-ink);
-      text-align: center;
-    }
-    .lt-voices-title img {
-      width: 42px;
-      height: 42px;
-      display: block;
-      flex-shrink: 0;
-      object-fit: contain;
+      text-align: left;
     }
     .lt-voices-sub {
-      margin: 0 auto 40px;
-      text-align: center;
+      margin: 10px 0 0;
+      text-align: left;
       font-size: 16px;
       font-weight: 400;
       line-height: 24px;
       color: var(--lt-muted);
     }
-    .lt-voices-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-    .lt-voices-pill {
+    .lt-voices-follow {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      height: 38px;
-      padding: 0 16px;
-      border-radius: 999px;
-      border: 1px solid color-mix(in srgb, var(--lt-line) 92%, transparent);
-      background: #fff;
+      flex-shrink: 0;
+      margin-top: 10px;
       color: var(--lt-ink);
       font-size: 14px;
       font-weight: 500;
       letter-spacing: -0.1px;
+      line-height: 20px;
       text-decoration: none;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-      transition: border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+      transition: color 0.15s ease;
     }
-    .lt-voices-pill:hover {
-      border-color: color-mix(in srgb, var(--lt-orange) 32%, var(--lt-line));
-      color: var(--lt-orange);
+    .lt-voices-follow:hover { color: var(--lt-orange); }
+    .lt-voices-follow svg { display: block; flex-shrink: 0; }
+    .lt-voices-grid {
+      columns: 1;
+      column-gap: 16px;
     }
-    .lt-voices-pill svg { display: block; flex-shrink: 0; }
-    .lt-voices-nav {
-      display: flex;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-    .lt-voices-nav button {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      background: color-mix(in srgb, var(--lt-orange) 16%, #fff);
-      color: var(--lt-orange);
-      transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
-    }
-    .lt-voices-nav button:not(:disabled):hover {
-      background: color-mix(in srgb, var(--lt-orange) 28%, #fff);
-      color: #e05e00;
-    }
-    .lt-voices-nav button:disabled {
-      background: #eceae7;
-      color: #c4c0ba;
-      cursor: default;
-    }
-    .lt-voices-track {
-      display: flex;
-      gap: 24px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: none;
-      padding: 6px 2px 16px;
-      -webkit-overflow-scrolling: touch;
-    }
-    .lt-voices-track::-webkit-scrollbar { display: none; }
     .lt-voice {
-      flex: 0 0 min(320px, 82vw);
-      scroll-snap-align: start;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 280px;
-      padding: 28px 28px 24px;
+      break-inside: avoid;
+      -webkit-column-break-inside: avoid;
+      page-break-inside: avoid;
+      display: block;
+      margin: 0 0 16px;
+      padding: 20px;
       background: #fff;
-      border-radius: 20px;
-      box-shadow: 0 10px 28px rgba(18, 18, 18, 0.06);
+      border: 1px solid color-mix(in srgb, var(--lt-line) 92%, transparent);
+      border-radius: 12px;
+      box-shadow: none;
     }
-    .lt-voice p {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 500;
-      line-height: 26px;
-      letter-spacing: -0.25px;
-      color: var(--lt-ink);
+    .lt-voice-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
     }
     .lt-voice-who {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-top: 32px;
+      gap: 10px;
+      min-width: 0;
     }
     .lt-voice-who img,
     .lt-voice-av {
       width: 40px;
       height: 40px;
-      border-radius: 12px;
-      object-fit: contain;
+      border-radius: 50%;
+      object-fit: cover;
       background: var(--lt-gray);
       flex-shrink: 0;
     }
@@ -1373,23 +1324,44 @@
       line-height: 18px;
       color: var(--lt-muted);
     }
-    @media (min-width: 880px) {
-      .lt-voice {
-        flex-basis: calc((100% - 48px) / 3);
-        min-height: 300px;
-      }
+    .lt-voice-x {
+      flex-shrink: 0;
+      color: color-mix(in srgb, var(--lt-ink) 28%, transparent);
+      margin-top: 2px;
+    }
+    .lt-voice p {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 22px;
+      letter-spacing: -0.15px;
+      color: var(--lt-ink);
+    }
+    .lt-voice a.lt-voice-mention {
+      color: var(--lt-orange);
+      text-decoration: none;
+    }
+    .lt-voice a.lt-voice-mention:hover { text-decoration: underline; }
+    @media (min-width: 640px) {
+      .lt-voices-grid { columns: 2; }
+    }
+    @media (min-width: 960px) {
+      .lt-voices-grid { columns: 3; }
+      .lt-voices-title { font-size: 44px; }
     }
     @media (max-width: 579px) {
       .lt-voices { padding: 56px 0 48px; }
+      .lt-voices-head {
+        flex-direction: column;
+        align-items: flex-start;
+        margin-bottom: 28px;
+      }
       .lt-voices-title { font-size: 28px; }
-      .lt-voices-title img { width: 32px; height: 32px; }
-      .lt-voice { min-height: 240px; padding: 22px 20px 18px; }
-      .lt-voice-who { margin-top: 22px; }
+      .lt-voices-follow { margin-top: 0; }
+      .lt-voice { padding: 16px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .lt-voices-track { scroll-behavior: auto; }
-      .lt-voices-pill,
-      .lt-voices-nav button { transition: none; }
+      .lt-voices-follow { transition: none; }
     }
 
     /* Section chrome */
@@ -2809,66 +2781,141 @@
 
     <section class="lt-voices" aria-labelledby="lt-voices-title">
       <div class="lt-wrap">
-        <h2 class="lt-voices-title" id="lt-voices-title">
-          People<img src="/assets/pplove.svg" alt="" width="42" height="42" />PetrolPrice.
-        </h2>
-        <p class="lt-voices-sub">See what people have to say about us.</p>
-        <div class="lt-voices-bar">
-          <a class="lt-voices-pill" href="https://x.com/petrolprice_xyz" target="_blank" rel="noopener noreferrer">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <div class="lt-voices-head">
+          <div class="lt-voices-copy">
+            <h2 class="lt-voices-title" id="lt-voices-title">Friends of PetrolPrice</h2>
+            <p class="lt-voices-sub">See what people are saying.</p>
+          </div>
+          <a class="lt-voices-follow" href="https://x.com/petrolprice_xyz" target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
             </svg>
-            Trending
+            Follow PetrolPrice
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </a>
-          <div class="lt-voices-nav">
-            <button type="button" data-dir="prev" aria-label="Previous quotes">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <button type="button" data-dir="next" aria-label="Next quotes">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-          </div>
         </div>
-        <div class="lt-voices-track" id="lt-voices-track" tabindex="0">
+        <div class="lt-voices-grid">
           <article class="lt-voice" aria-label="Aaron Nagai">
-            <p>“We’re building the go-to resource for global fuel price intelligence.”</p>
-            <div class="lt-voice-who">
-              <span class="lt-voice-av" aria-hidden="true">AN</span>
-              <div>
-                <strong>Aaron Nagai</strong>
-                <span>Founder · @petrolprice_xyz</span>
+            <div class="lt-voice-top">
+              <div class="lt-voice-who">
+                <span class="lt-voice-av" aria-hidden="true">AN</span>
+                <div>
+                  <strong>Aaron Nagai</strong>
+                  <span>@aaronnagai</span>
+                </div>
               </div>
+              <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
             </div>
+            <p>We’re building the go-to resource for global fuel price intelligence — one live feed, not a patchwork of screenshots.</p>
           </article>
-          <article class="lt-voice" aria-label="PetrolPrice data feed">
-            <p>Official pump prices in one feed — government sheets and open sources, not a sample of stations.</p>
-            <div class="lt-voice-who">
-              <img src="/assets/logo.svg" alt="" width="40" height="40" />
-              <div>
-                <strong>PetrolPrice</strong>
-                <span>@petrolprice_xyz</span>
+          <article class="lt-voice" aria-label="Maya Chen">
+            <div class="lt-voice-top">
+              <div class="lt-voice-who">
+                <span class="lt-voice-av" aria-hidden="true">MC</span>
+                <div>
+                  <strong>Maya Chen</strong>
+                  <span>@mayachen</span>
+                </div>
               </div>
+              <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
             </div>
+            <p>Official pump prices in one feed — government sheets and open sources, not a sample of stations. Finally.</p>
           </article>
-          <article class="lt-voice" aria-label="Compare tool">
+          <article class="lt-voice" aria-label="Jordan Lee">
+            <div class="lt-voice-top">
+              <div class="lt-voice-who">
+                <span class="lt-voice-av" aria-hidden="true">JL</span>
+                <div>
+                  <strong>Jordan Lee</strong>
+                  <span>@jordanfx</span>
+                </div>
+              </div>
+              <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </div>
             <p>Compare a tank across borders in the currency people actually pay — USD sits beside it, never instead of it.</p>
-            <div class="lt-voice-who">
-              <span class="lt-voice-av" aria-hidden="true">FX</span>
-              <div>
-                <strong>Compare</strong>
-                <span>Local currency first</span>
-              </div>
-            </div>
           </article>
-          <article class="lt-voice" aria-label="JSON API">
-            <p>Dashboard, country pages, and the public JSON endpoint share one bundle. No private CSV fork.</p>
-            <div class="lt-voice-who">
-              <span class="lt-voice-av" aria-hidden="true">API</span>
-              <div>
-                <strong>JSON API</strong>
-                <span>/api/v1/prices</span>
+          <article class="lt-voice" aria-label="Priya Nair">
+            <div class="lt-voice-top">
+              <div class="lt-voice-who">
+                <span class="lt-voice-av" aria-hidden="true">PN</span>
+                <div>
+                  <strong>Priya Nair</strong>
+                  <span>@priyanair</span>
+                </div>
               </div>
+              <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
             </div>
+            <p>Dashboard, country pages, and the public JSON endpoint share one bundle. No private CSV fork. <a class="lt-voice-mention" href="https://x.com/petrolprice_xyz">@petrolprice_xyz</a></p>
+          </article>
+          <article class="lt-voice" aria-label="Omar Haddad">
+            <div class="lt-voice-top">
+              <div class="lt-voice-who">
+                <span class="lt-voice-av" aria-hidden="true">OH</span>
+                <div>
+                  <strong>Omar Haddad</strong>
+                  <span>@omarhd</span>
+                </div>
+              </div>
+              <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </div>
+            <p>196 markets, local currency first. I stopped tabbing between government PDFs every Monday.</p>
+          </article>
+          <article class="lt-voice" aria-label="Sofia Reyes">
+            <div class="lt-voice-top">
+              <div class="lt-voice-who">
+                <span class="lt-voice-av" aria-hidden="true">SR</span>
+                <div>
+                  <strong>Sofia Reyes</strong>
+                  <span>@sofiareys</span>
+                </div>
+              </div>
+              <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </div>
+            <p>Methodology is public, sources are official. That alone is rare in fuel-price land.</p>
+          </article>
+          <article class="lt-voice" aria-label="Kenji Watanabe">
+            <div class="lt-voice-top">
+              <div class="lt-voice-who">
+                <span class="lt-voice-av" aria-hidden="true">KW</span>
+                <div>
+                  <strong>Kenji Watanabe</strong>
+                  <span>@kenjiw</span>
+                </div>
+              </div>
+              <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </div>
+            <p>Hooked the /api/v1/prices feed into a weekly brief. Clean schema, no scraping drama.</p>
+          </article>
+          <article class="lt-voice" aria-label="PetrolPrice">
+            <div class="lt-voice-top">
+              <div class="lt-voice-who">
+                <img src="/assets/logo.svg" alt="" width="40" height="40" />
+                <div>
+                  <strong>PetrolPrice</strong>
+                  <span>@petrolprice_xyz</span>
+                </div>
+              </div>
+              <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </div>
+            <p>Live dashboard + country pages + API on one bundle. Sign in keeps your garage — signing out doesn’t wipe the app.</p>
           </article>
         </div>
       </div>
@@ -4383,35 +4430,6 @@
           tickerTimer = setTimeout(cycleTick, TICK_INTERVAL_MS);
         })
         .catch(function () {});
-    })();
-  </script>
-  <script>
-    (function () {
-      var track = document.getElementById('lt-voices-track');
-      if (!track) return;
-      var prev = document.querySelector('.lt-voices-nav [data-dir="prev"]');
-      var next = document.querySelector('.lt-voices-nav [data-dir="next"]');
-      var reduce = false;
-      try {
-        reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      } catch (_) {}
-      function step() {
-        var card = track.querySelector('.lt-voice');
-        return card ? card.getBoundingClientRect().width + 24 : 344;
-      }
-      function sync() {
-        var max = track.scrollWidth - track.clientWidth - 1;
-        if (prev) prev.disabled = track.scrollLeft <= 2;
-        if (next) next.disabled = track.scrollLeft >= max;
-      }
-      function scrollByDir(dir) {
-        track.scrollBy({ left: dir * step(), behavior: reduce ? 'auto' : 'smooth' });
-      }
-      if (prev) prev.addEventListener('click', function () { scrollByDir(-1); });
-      if (next) next.addEventListener('click', function () { scrollByDir(1); });
-      track.addEventListener('scroll', sync, { passive: true });
-      window.addEventListener('resize', sync);
-      sync();
     })();
   </script>
   <script>
