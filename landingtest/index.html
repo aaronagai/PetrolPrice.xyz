@@ -1194,10 +1194,12 @@
       .lt-how-skel { animation: none; }
     }
 
-    /* Social proof — Mobbin Family “Friends of Family” (4048569d): left head + Follow link + masonry tweet cards */
+    /* Social proof — Mobbin Family “Friends of Family” (4048569d):
+       People ♥ heading + Follow link + dual-row infinite marquee (rows scroll opposite ways) */
     .lt-voices {
       background: #fff;
       padding: 88px 0 80px;
+      overflow: hidden;
     }
     .lt-voices-head {
       display: flex;
@@ -1211,6 +1213,10 @@
     }
     .lt-voices-title {
       margin: 0;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
       font-family: var(--lt-display);
       font-size: 40px;
       font-weight: 600;
@@ -1218,6 +1224,13 @@
       line-height: 1.12;
       color: var(--lt-ink);
       text-align: left;
+    }
+    .lt-voices-title img {
+      width: 42px;
+      height: 42px;
+      display: block;
+      flex-shrink: 0;
+      object-fit: contain;
     }
     .lt-voices-sub {
       margin: 10px 0 0;
@@ -1244,16 +1257,53 @@
     }
     .lt-voices-follow:hover { color: var(--lt-orange); }
     .lt-voices-follow svg { display: block; flex-shrink: 0; }
-    .lt-voices-grid {
-      columns: 1;
-      column-gap: 16px;
+    .lt-voices-wall {
+      --lt-voice-gap: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--lt-voice-gap);
+      width: 100%;
+    }
+    .lt-voices-row {
+      overflow: hidden;
+      width: 100%;
+    }
+    .lt-voices-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+    }
+    .lt-voices-row--left .lt-voices-track {
+      animation: lt-voices-marquee-left 48s linear infinite;
+    }
+    .lt-voices-row--right .lt-voices-track {
+      animation: lt-voices-marquee-right 52s linear infinite;
+    }
+    .lt-voices-set {
+      display: flex;
+      flex-shrink: 0;
+      align-items: stretch;
+      gap: var(--lt-voice-gap);
+      padding-right: var(--lt-voice-gap);
+    }
+    /* Stagger bottom row so columns don’t line up like a grid */
+    .lt-voices-row--right {
+      transform: translate3d(-80px, 0, 0);
+    }
+    @keyframes lt-voices-marquee-left {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-50%, 0, 0); }
+    }
+    @keyframes lt-voices-marquee-right {
+      from { transform: translate3d(-50%, 0, 0); }
+      to { transform: translate3d(0, 0, 0); }
     }
     .lt-voice {
-      break-inside: avoid;
-      -webkit-column-break-inside: avoid;
-      page-break-inside: avoid;
-      display: block;
-      margin: 0 0 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 0 0 auto;
+      width: min(320px, calc(100vw - 48px));
+      margin: 0;
       padding: 20px;
       background: #fff;
       border: 1px solid color-mix(in srgb, var(--lt-line) 92%, transparent);
@@ -1323,12 +1373,10 @@
       text-decoration: none;
     }
     .lt-voice a.lt-voice-mention:hover { text-decoration: underline; }
-    @media (min-width: 640px) {
-      .lt-voices-grid { columns: 2; }
-    }
     @media (min-width: 960px) {
-      .lt-voices-grid { columns: 3; }
       .lt-voices-title { font-size: 44px; }
+      .lt-voices-title img { width: 46px; height: 46px; }
+      .lt-voice { width: 340px; }
     }
     @media (max-width: 579px) {
       .lt-voices { padding: 56px 0 48px; }
@@ -1337,12 +1385,25 @@
         align-items: flex-start;
         margin-bottom: 28px;
       }
-      .lt-voices-title { font-size: 28px; }
+      .lt-voices-title { font-size: 28px; gap: 8px; }
+      .lt-voices-title img { width: 32px; height: 32px; }
       .lt-voices-follow { margin-top: 0; }
       .lt-voice { padding: 16px; }
+      .lt-voices-row--right { transform: translate3d(-40px, 0, 0); }
+      .lt-voices-row--left .lt-voices-track { animation-duration: 36s; }
+      .lt-voices-row--right .lt-voices-track { animation-duration: 40s; }
     }
     @media (prefers-reduced-motion: reduce) {
       .lt-voices-follow { transition: none; }
+      .lt-voices-row {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        transform: none;
+      }
+      .lt-voices-row::-webkit-scrollbar { display: none; }
+      .lt-voices-track { animation: none !important; }
+      .lt-voices-set[aria-hidden="true"] { display: none; }
     }
 
     /* Section chrome */
@@ -2796,7 +2857,11 @@
       <div class="lt-wrap">
         <div class="lt-voices-head">
           <div class="lt-voices-copy">
-            <h2 class="lt-voices-title" id="lt-voices-title">Friends of PetrolPrice</h2>
+            <h2 class="lt-voices-title" id="lt-voices-title">
+              People
+              <img src="/assets/pplove.svg" alt="" width="42" height="42" />
+              PetrolPrice.
+            </h2>
             <p class="lt-voices-sub">See what people are saying.</p>
           </div>
           <a class="lt-voices-follow" href="https://x.com/petrolprice_xyz" target="_blank" rel="noopener noreferrer">
@@ -2809,97 +2874,203 @@
             </svg>
           </a>
         </div>
-        <div class="lt-voices-grid">
-          <article class="lt-voice" aria-label="Maya Chen">
-            <div class="lt-voice-top">
-              <div class="lt-voice-who">
-                <span class="lt-voice-av" aria-hidden="true">MC</span>
-                <div>
-                  <strong>Maya Chen</strong>
-                  <span>@mayachen</span>
+      </div>
+      <div class="lt-voices-wall" role="region" aria-label="What people are saying">
+        <div class="lt-voices-row lt-voices-row--left">
+          <div class="lt-voices-track">
+            <div class="lt-voices-set">
+              <article class="lt-voice" aria-label="Maya Chen">
+                <div class="lt-voice-top">
+                  <div class="lt-voice-who">
+                    <span class="lt-voice-av" aria-hidden="true">MC</span>
+                    <div>
+                      <strong>Maya Chen</strong>
+                      <span>@mayachen</span>
+                    </div>
+                  </div>
+                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
                 </div>
-              </div>
-              <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
-            </div>
-            <p>Official pump prices in one feed — government sheets and open sources, not a sample of stations. Finally.</p>
-          </article>
-          <article class="lt-voice" aria-label="Jordan Lee">
-            <div class="lt-voice-top">
-              <div class="lt-voice-who">
-                <span class="lt-voice-av" aria-hidden="true">JL</span>
-                <div>
-                  <strong>Jordan Lee</strong>
-                  <span>@jordanfx</span>
+                <p>Official pump prices in one feed — government sheets and open sources, not a sample of stations. Finally.</p>
+              </article>
+              <article class="lt-voice" aria-label="Jordan Lee">
+                <div class="lt-voice-top">
+                  <div class="lt-voice-who">
+                    <span class="lt-voice-av" aria-hidden="true">JL</span>
+                    <div>
+                      <strong>Jordan Lee</strong>
+                      <span>@jordanfx</span>
+                    </div>
+                  </div>
+                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
                 </div>
-              </div>
-              <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
-            </div>
-            <p>Compare a tank across borders in the currency people actually pay — USD sits beside it, never instead of it.</p>
-          </article>
-          <article class="lt-voice" aria-label="Priya Nair">
-            <div class="lt-voice-top">
-              <div class="lt-voice-who">
-                <span class="lt-voice-av" aria-hidden="true">PN</span>
-                <div>
-                  <strong>Priya Nair</strong>
-                  <span>@priyanair</span>
+                <p>Compare a tank across borders in the currency people actually pay — USD sits beside it, never instead of it.</p>
+              </article>
+              <article class="lt-voice" aria-label="Priya Nair">
+                <div class="lt-voice-top">
+                  <div class="lt-voice-who">
+                    <span class="lt-voice-av" aria-hidden="true">PN</span>
+                    <div>
+                      <strong>Priya Nair</strong>
+                      <span>@priyanair</span>
+                    </div>
+                  </div>
+                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
                 </div>
-              </div>
-              <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
+                <p>Dashboard, country pages, and the public JSON endpoint share one bundle. No private CSV fork. <a class="lt-voice-mention" href="https://x.com/petrolprice_xyz">@petrolprice_xyz</a></p>
+              </article>
             </div>
-            <p>Dashboard, country pages, and the public JSON endpoint share one bundle. No private CSV fork. <a class="lt-voice-mention" href="https://x.com/petrolprice_xyz">@petrolprice_xyz</a></p>
-          </article>
-          <article class="lt-voice" aria-label="Omar Haddad">
-            <div class="lt-voice-top">
-              <div class="lt-voice-who">
-                <span class="lt-voice-av" aria-hidden="true">OH</span>
-                <div>
-                  <strong>Omar Haddad</strong>
-                  <span>@omarhd</span>
+            <div class="lt-voices-set" aria-hidden="true">
+              <article class="lt-voice">
+                <div class="lt-voice-top">
+                  <div class="lt-voice-who">
+                    <span class="lt-voice-av" aria-hidden="true">MC</span>
+                    <div>
+                      <strong>Maya Chen</strong>
+                      <span>@mayachen</span>
+                    </div>
+                  </div>
+                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
                 </div>
-              </div>
-              <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
-            </div>
-            <p>196 markets, local currency first. I stopped tabbing between government PDFs every Monday.</p>
-          </article>
-          <article class="lt-voice" aria-label="Sofia Reyes">
-            <div class="lt-voice-top">
-              <div class="lt-voice-who">
-                <span class="lt-voice-av" aria-hidden="true">SR</span>
-                <div>
-                  <strong>Sofia Reyes</strong>
-                  <span>@sofiareys</span>
+                <p>Official pump prices in one feed — government sheets and open sources, not a sample of stations. Finally.</p>
+              </article>
+              <article class="lt-voice">
+                <div class="lt-voice-top">
+                  <div class="lt-voice-who">
+                    <span class="lt-voice-av" aria-hidden="true">JL</span>
+                    <div>
+                      <strong>Jordan Lee</strong>
+                      <span>@jordanfx</span>
+                    </div>
+                  </div>
+                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
                 </div>
-              </div>
-              <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
-            </div>
-            <p>Methodology is public, sources are official. That alone is rare in fuel-price land.</p>
-          </article>
-          <article class="lt-voice" aria-label="Kenji Watanabe">
-            <div class="lt-voice-top">
-              <div class="lt-voice-who">
-                <span class="lt-voice-av" aria-hidden="true">KW</span>
-                <div>
-                  <strong>Kenji Watanabe</strong>
-                  <span>@kenjiw</span>
+                <p>Compare a tank across borders in the currency people actually pay — USD sits beside it, never instead of it.</p>
+              </article>
+              <article class="lt-voice">
+                <div class="lt-voice-top">
+                  <div class="lt-voice-who">
+                    <span class="lt-voice-av" aria-hidden="true">PN</span>
+                    <div>
+                      <strong>Priya Nair</strong>
+                      <span>@priyanair</span>
+                    </div>
+                  </div>
+                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
                 </div>
-              </div>
-              <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
+                <p>Dashboard, country pages, and the public JSON endpoint share one bundle. No private CSV fork. <a class="lt-voice-mention" href="https://x.com/petrolprice_xyz" tabindex="-1">@petrolprice_xyz</a></p>
+              </article>
             </div>
-            <p>Hooked the /api/v1/prices feed into a weekly brief. Clean schema, no scraping drama.</p>
-          </article>
+          </div>
+        </div>
+        <div class="lt-voices-row lt-voices-row--right">
+          <div class="lt-voices-track">
+            <div class="lt-voices-set">
+              <article class="lt-voice" aria-label="Omar Haddad">
+                <div class="lt-voice-top">
+                  <div class="lt-voice-who">
+                    <span class="lt-voice-av" aria-hidden="true">OH</span>
+                    <div>
+                      <strong>Omar Haddad</strong>
+                      <span>@omarhd</span>
+                    </div>
+                  </div>
+                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                </div>
+                <p>196 markets, local currency first. I stopped tabbing between government PDFs every Monday.</p>
+              </article>
+              <article class="lt-voice" aria-label="Sofia Reyes">
+                <div class="lt-voice-top">
+                  <div class="lt-voice-who">
+                    <span class="lt-voice-av" aria-hidden="true">SR</span>
+                    <div>
+                      <strong>Sofia Reyes</strong>
+                      <span>@sofiareys</span>
+                    </div>
+                  </div>
+                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                </div>
+                <p>Methodology is public, sources are official. That alone is rare in fuel-price land.</p>
+              </article>
+              <article class="lt-voice" aria-label="Kenji Watanabe">
+                <div class="lt-voice-top">
+                  <div class="lt-voice-who">
+                    <span class="lt-voice-av" aria-hidden="true">KW</span>
+                    <div>
+                      <strong>Kenji Watanabe</strong>
+                      <span>@kenjiw</span>
+                    </div>
+                  </div>
+                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                </div>
+                <p>Hooked the /api/v1/prices feed into a weekly brief. Clean schema, no scraping drama.</p>
+              </article>
+            </div>
+            <div class="lt-voices-set" aria-hidden="true">
+              <article class="lt-voice">
+                <div class="lt-voice-top">
+                  <div class="lt-voice-who">
+                    <span class="lt-voice-av" aria-hidden="true">OH</span>
+                    <div>
+                      <strong>Omar Haddad</strong>
+                      <span>@omarhd</span>
+                    </div>
+                  </div>
+                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                </div>
+                <p>196 markets, local currency first. I stopped tabbing between government PDFs every Monday.</p>
+              </article>
+              <article class="lt-voice">
+                <div class="lt-voice-top">
+                  <div class="lt-voice-who">
+                    <span class="lt-voice-av" aria-hidden="true">SR</span>
+                    <div>
+                      <strong>Sofia Reyes</strong>
+                      <span>@sofiareys</span>
+                    </div>
+                  </div>
+                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                </div>
+                <p>Methodology is public, sources are official. That alone is rare in fuel-price land.</p>
+              </article>
+              <article class="lt-voice">
+                <div class="lt-voice-top">
+                  <div class="lt-voice-who">
+                    <span class="lt-voice-av" aria-hidden="true">KW</span>
+                    <div>
+                      <strong>Kenji Watanabe</strong>
+                      <span>@kenjiw</span>
+                    </div>
+                  </div>
+                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                </div>
+                <p>Hooked the /api/v1/prices feed into a weekly brief. Clean schema, no scraping drama.</p>
+              </article>
+            </div>
+          </div>
         </div>
       </div>
     </section>
