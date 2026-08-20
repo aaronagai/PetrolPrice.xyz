@@ -1499,6 +1499,15 @@
       letter-spacing: -0.4px;
       color: #fff;
       background: linear-gradient(145deg, #2a2a2a 0%, #171717 55%, color-mix(in srgb, var(--lt-orange) 55%, #171717) 100%);
+      object-fit: cover;
+    }
+    img.lt-backed-photo {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: transparent;
+      font-size: 0;
     }
     .lt-backed-person:nth-child(2) .lt-backed-photo {
       background: linear-gradient(145deg, #333 0%, #1c1c1c 50%, color-mix(in srgb, var(--lt-orange) 40%, #222) 100%);
@@ -3164,7 +3173,7 @@
         </div>
         <div class="lt-backed-grid">
           <article class="lt-backed-person">
-            <span class="lt-backed-photo" aria-hidden="true">BS</span>
+            <img class="lt-backed-photo" src="backed-balaji.jpg" alt="Balaji Srinivasan" width="72" height="72" decoding="async">
             <div class="lt-backed-meta">
               <h3 class="lt-backed-name">Balaji Srinivasan</h3>
               <p class="lt-backed-role">Founder of the Network School. Former CTO of Coinbase and GP at Andreessen Horowitz</p>
