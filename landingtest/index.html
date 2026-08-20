@@ -1656,6 +1656,43 @@
       box-shadow: inset 0 0 0 3px #fff;
     }
     .lt-step-item.is-now .lt-step-dot { border-color: #3b82f6; }
+
+    /* Developer Mode tile — scale API timeline to fill visual area */
+    .lt-tile--dev .lt-tile-visual {
+      align-items: stretch;
+      justify-content: center;
+      min-height: 176px;
+      padding: 0 0 12px;
+    }
+    .lt-tile--dev .lt-step {
+      width: 100%;
+      min-width: 0;
+      padding: 12px 6px 0;
+    }
+    .lt-tile--dev .lt-step-item {
+      grid-template-columns: 26px 1fr auto;
+      gap: 14px;
+      padding-bottom: 32px;
+      font-size: 18px;
+      letter-spacing: -0.3px;
+    }
+    .lt-tile--dev .lt-step-item::before {
+      left: 12px;
+      top: 24px;
+      width: 2.5px;
+    }
+    .lt-tile--dev .lt-step-item time {
+      font-size: 14px;
+    }
+    .lt-tile--dev .lt-step-dot {
+      width: 26px;
+      height: 26px;
+      border-width: 2.5px;
+    }
+    .lt-tile--dev .lt-step-item.is-done .lt-step-dot {
+      box-shadow: inset 0 0 0 4px #fff;
+    }
+
     .lt-dots i { transition: transform 0.4s ease, opacity 0.4s ease; }
     .lt-dots i.is-on { transform: scale(1.25); }
     .lt-dots:has(.is-on) i:not(.is-on) { opacity: 0.45; }
@@ -2357,7 +2394,7 @@
             <p>Government sheets and open sources, cleaned to one schema.</p>
           </div>
         </article>
-        <article class="lt-tile">
+        <article class="lt-tile lt-tile--dev">
           <div class="lt-tile-visual">
             <div class="lt-step" aria-hidden="true">
               <div class="lt-step-item is-done">
@@ -2378,7 +2415,7 @@
             </div>
           </div>
           <div class="lt-tile-copy">
-        <h3 class="lt-h3">Developer Mode</h3>
+            <h3 class="lt-h3">Developer Mode</h3>
             <p>JSON with a 3-hour edge cache. Same numbers as the dashboard.</p>
           </div>
         </article>
@@ -2812,6 +2849,44 @@
         { iso: 'IN', sheet: 'India', ev: 'india', slug: 'india' },
         { iso: 'AU', sheet: 'Australia', ev: 'australia', slug: 'australia' }
       ].filter(function (m) { return m.iso !== 'MY'; });
+      /* Subtitle lines mirror the dashboard: `{region or brand} · {fuel grade}`. */
+      var ROW_SUBS = {
+        SG: {
+          petrol: 'Caltex · Regular',
+          diesel: 'Caltex · Diesel',
+          electricity: 'SP Group · Household'
+        },
+        US: {
+          petrol: 'California · Regular',
+          diesel: 'California · Diesel',
+          electricity: 'EIA · Household'
+        },
+        GB: {
+          petrol: 'National · Regular',
+          diesel: 'National · Diesel',
+          electricity: 'Ofgem · Household'
+        },
+        DE: {
+          petrol: 'National · Regular',
+          diesel: 'National · Diesel',
+          electricity: 'Bundesnetzagentur · Household'
+        },
+        JP: {
+          petrol: 'National · Entry',
+          diesel: 'National · Diesel',
+          electricity: 'EGC · Household'
+        },
+        IN: {
+          petrol: 'Delhi · Regular',
+          diesel: 'Delhi · Diesel',
+          electricity: 'CERC · Household'
+        },
+        AU: {
+          petrol: 'NSW · Regular',
+          diesel: 'NSW · Diesel',
+          electricity: 'AER · Household'
+        }
+      };
       var DAY_MS = 86400000;
       var LOOKBACK_DAYS = 7;
 
@@ -3189,6 +3264,13 @@
         return (rec && rec.country) || m.iso;
       }
 
+      function rowSubtitle(iso, kind) {
+        var hit = ROW_SUBS[iso];
+        if (hit && hit[kind]) return hit[kind];
+        if (kind === 'electricity') return 'Household';
+        return kind === 'diesel' ? 'Diesel' : 'Regular';
+      }
+
       function rowsForFuel(kind) {
         var out = [];
         for (var i = 0; i < MARKETS.length; i++) {
@@ -3200,7 +3282,7 @@
           out.push({
             iso: m.iso,
             name: marketName(m, rec),
-            sub: (kind === 'diesel' ? 'Diesel' : 'Petrol') + ' · /L',
+            sub: rowSubtitle(m.iso, kind),
             price: conv ? formatPrice(conv.n, conv.ccy, 'L') : '—',
             pct: pctByIso[kind][m.iso],
             href: '/fuel-prices/' + m.slug
@@ -3219,7 +3301,7 @@
           out.push({
             iso: m.iso,
             name: marketName(m, rec),
-            sub: 'Household · /kWh',
+            sub: rowSubtitle(m.iso, 'electricity'),
             price: conv ? formatPrice(conv.n, conv.ccy, 'kWh') : '—',
             pct: hh ? hh.pct : null,
             href: '/electricity/' + m.ev
