@@ -1781,8 +1781,12 @@
       left: auto;
       right: 6px;
       transform: translateY(-50%);
-      pointer-events: none;
+      z-index: 2;
+      pointer-events: auto;
+      cursor: pointer;
     }
+    /* Demo has no hover-scrub; keep the canvas from eating gutter clicks. */
+    .lt-home-sheet .chart-wrap canvas { pointer-events: none; }
     .lt-home-sheet .app-home-detail-action,
     .lt-home-sheet .app-home-detail-sheet-close { pointer-events: none; }
 
@@ -2493,7 +2497,7 @@
                       <div class="chart-wrap">
                         <canvas id="lt-home-detail-chart" aria-hidden="true"></canvas>
                         <div class="app-home-detail-chart-xfollow" aria-hidden="true"></div>
-                        <button type="button" class="app-home-detail-forecast-toggle" tabindex="-1">
+                        <button type="button" class="app-home-detail-forecast-toggle" id="lt-home-detail-forecast-toggle" aria-label="Find forecasted prices">
                           <span class="app-home-detail-forecast-toggle-icon" aria-hidden="true">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                               <circle cx="12" cy="12" r="10"></circle>
@@ -2513,6 +2517,7 @@
                           <button type="button" class="app-home-detail-chart-tab is-active" data-range="1y" role="tab" aria-selected="true">1Y</button>
                           <button type="button" class="app-home-detail-chart-tab" data-range="5y" role="tab" aria-selected="false">5Y</button>
                         </div>
+                        <p class="app-home-detail-forecast-note" id="lt-home-detail-forecast-note" hidden>Dashed line: forecasted next prices — estimates from existing price data only, without considering external factors.</p>
                       </div>
                     </div>
                   </div>
@@ -3735,6 +3740,8 @@
       var canvas = document.getElementById('lt-home-detail-chart');
       var tabs = document.getElementById('lt-home-detail-chart-tabs');
       var deltaEl = document.getElementById('lt-home-detail-delta');
+      var toggleBtn = document.getElementById('lt-home-detail-forecast-toggle');
+      var noteEl = document.getElementById('lt-home-detail-forecast-note');
       if (!canvas || !tabs) return;
 
       var SERIES = {
@@ -3750,7 +3757,31 @@
         '5y': '↑ 1.74 (+81.31%)'
       };
       var STROKE = '#dc2626';
+      var FC_STROKE = '#8c8c8c';
       var range = '1y';
+      var forecastVisible = false;
+      var forecastReveal = 1;
+      var forecastRaf = 0;
+      var reducedMotion = typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function histValues() {
+        return SERIES[range] || SERIES['1y'];
+      }
+
+      function forecastValues(hist) {
+        var n = hist.length;
+        var last = hist[n - 1];
+        var base = n >= 4 ? hist[n - 4] : hist[0];
+        var step = (last - base) / 3;
+        if (!isFinite(step) || Math.abs(step) < 0.02) step = 0.05;
+        return [last + step * 0.55, last + step * 0.95, last + step * 1.2];
+      }
+
+      function syncForecastUi() {
+        if (toggleBtn) toggleBtn.hidden = !!forecastVisible;
+        if (noteEl) noteEl.hidden = !forecastVisible;
+      }
 
       function placePill(instant) {
         var pill = tabs.querySelector('.app-home-detail-chart-tabs-pill');
@@ -3767,7 +3798,9 @@
         }
       }
 
-      function draw(values) {
+      function draw() {
+        var values = histValues();
+        var fc = forecastValues(values);
         var wrap = canvas.parentElement;
         var cssW = wrap.clientWidth || 400;
         var cssH = wrap.clientHeight || 300;
@@ -3786,8 +3819,9 @@
         var plotW = Math.max(8, cssW - gutter - padL);
         var plotH = Math.max(8, cssH - padT - padB);
         var n = values.length;
-        var min = Math.min.apply(null, values);
-        var max = Math.max.apply(null, values);
+        var extent = values.concat(fc);
+        var min = Math.min.apply(null, extent);
+        var max = Math.max.apply(null, extent);
         var span = max - min || 0.08;
         min -= span * 0.08;
         max += span * 0.12;
@@ -3827,10 +3861,108 @@
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
         ctx.stroke();
+
+        var lastX = xAt(n - 1);
+        var lastY = yAt(values[n - 1]);
+        if (!forecastVisible) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(128,128,128,0.35)';
+          ctx.moveTo(lastX, padT);
+          ctx.lineTo(lastX, padT + plotH);
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+
+        var dotR = 3.5;
+        var xStart = lastX + 2;
+        var xFinal = cssW - dotR - 8;
+        var out = [];
+        for (var k = 0; k < fc.length; k++) {
+          out.push({
+            x: xStart + ((xFinal - xStart) * (k + 1)) / fc.length,
+            y: Math.max(padT + 4, Math.min(padT + plotH - 4, yAt(fc[k])))
+          });
+        }
+        var clipT = Math.max(0, Math.min(1, forecastReveal));
+        ctx.save();
+        if (clipT < 1) {
+          ctx.beginPath();
+          ctx.rect(lastX, padT, Math.max(0, (xFinal + dotR + 3 - lastX) * clipT), plotH);
+          ctx.clip();
+        }
+        ctx.beginPath();
+        ctx.moveTo(xStart, lastY);
+        for (var bi = 0; bi < out.length; bi++) ctx.lineTo(out[bi].x, yAt(fc[bi] * 1.035));
+        for (var bj = out.length - 1; bj >= 0; bj--) ctx.lineTo(out[bj].x, yAt(fc[bj] * 0.965));
+        ctx.closePath();
+        ctx.fillStyle = FC_STROKE;
+        ctx.globalAlpha = 0.1;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.lineCap = 'butt';
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = FC_STROKE;
+        ctx.moveTo(xStart, lastY);
+        var cx = xStart;
+        var cy = lastY;
+        var prevY = n > 1 ? yAt(values[n - 2]) : lastY;
+        var prevX = n > 1 ? xAt(n - 2) : lastX;
+        var exitSlope = lastX - prevX > 0 ? (lastY - prevY) / (lastX - prevX) : 0;
+        for (var s = 0; s < out.length; s++) {
+          var seg = out[s];
+          var dx = seg.x - cx;
+          var cp1y = cy;
+          if (s === 0) {
+            var maxBow = Math.max(8, Math.abs(seg.y - cy));
+            cp1y = cy + Math.max(-maxBow, Math.min(maxBow, exitSlope * dx * 0.35));
+          }
+          ctx.bezierCurveTo(cx + dx * 0.35, cp1y, seg.x - dx * 0.35, seg.y, seg.x, seg.y);
+          cx = seg.x;
+          cy = seg.y;
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        for (var d = 0; d < out.length; d++) {
+          ctx.beginPath();
+          ctx.fillStyle = FC_STROKE;
+          ctx.arc(out[d].x, out[d].y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function startForecastReveal() {
+        if (forecastRaf) cancelAnimationFrame(forecastRaf);
+        if (reducedMotion) {
+          forecastReveal = 1;
+          draw();
+          return;
+        }
+        forecastReveal = 0;
+        var t0 = performance.now();
+        function tick(now) {
+          forecastReveal = Math.min(1, (now - t0) / 480);
+          draw();
+          if (forecastReveal < 1) forecastRaf = requestAnimationFrame(tick);
+          else forecastRaf = 0;
+        }
+        forecastRaf = requestAnimationFrame(tick);
       }
 
       function setRange(next, instantPill) {
         range = next;
+        forecastVisible = false;
+        forecastReveal = 1;
+        if (forecastRaf) {
+          cancelAnimationFrame(forecastRaf);
+          forecastRaf = 0;
+        }
         var buttons = tabs.querySelectorAll('.app-home-detail-chart-tab');
         for (var i = 0; i < buttons.length; i++) {
           var on = buttons[i].getAttribute('data-range') === range;
@@ -3838,7 +3970,8 @@
           buttons[i].setAttribute('aria-selected', on ? 'true' : 'false');
         }
         if (deltaEl) deltaEl.textContent = DELTAS[range] || DELTAS['1y'];
-        draw(SERIES[range] || SERIES['1y']);
+        syncForecastUi();
+        draw();
         placePill(instantPill);
       }
 
@@ -3848,8 +3981,19 @@
         setRange(btn.getAttribute('data-range') || '1y', false);
       });
 
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (forecastVisible) return;
+          forecastVisible = true;
+          syncForecastUi();
+          startForecastReveal();
+        });
+      }
+
       window.addEventListener('resize', function () {
-        draw(SERIES[range] || SERIES['1y']);
+        draw();
         placePill(true);
       });
 
