@@ -878,6 +878,11 @@
       --tabs-text-active: #171717;
       --tabs-bar-bg: #2a2a2a;
       --tabs-pill-bg: #ffffff;
+      --how-morph-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --how-morph-h-open: 360ms;
+      --how-morph-h-close: 300ms;
+      --how-morph-flip: 320ms;
+      --how-morph-stagger: 180ms;
       background: #171717;
       color: #fff;
       border-radius: 28px;
@@ -891,9 +896,53 @@
     .lt-how-widget.is-detail {
       padding: 10px 10px 6px;
     }
-    .lt-how-widget.is-detail .lt-how-tabs,
-    .lt-how-widget.is-detail .lt-how-list {
+    .lt-how-widget.is-height-tween {
+      transition: height var(--how-morph-h-open) var(--how-morph-ease);
+      will-change: height;
+    }
+    .lt-how-widget.is-height-tween.is-morphing-close {
+      transition-duration: var(--how-morph-h-close);
+    }
+    /* Settled detail: hide list for real. During morph, keep list in DOM. */
+    .lt-how-widget.is-detail:not(.is-morphing) .lt-how-tabs,
+    .lt-how-widget.is-detail:not(.is-morphing) .lt-how-list {
       display: none;
+    }
+    .lt-how-widget.is-detail.is-morphing .lt-how-tabs,
+    .lt-how-widget.is-detail.is-morphing .lt-how-list {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      padding: 18px 16px 10px;
+      box-sizing: border-box;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 200ms var(--how-morph-ease), visibility 200ms;
+    }
+    .lt-how-widget.is-list.is-morphing .lt-how-detail-stage {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      padding: 10px 10px 6px;
+      box-sizing: border-box;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 160ms var(--how-morph-ease), visibility 160ms;
+    }
+    .lt-how-widget.is-list.is-morphing .lt-how-tabs,
+    .lt-how-widget.is-list.is-morphing .lt-how-list {
+      opacity: 0;
+      transition: opacity 180ms var(--how-morph-ease);
+    }
+    .lt-how-widget.is-list.is-morphing.is-list-in .lt-how-tabs,
+    .lt-how-widget.is-list.is-morphing.is-list-in .lt-how-list {
+      opacity: 1;
     }
     .lt-how-detail-stage[hidden] {
       display: none !important;
@@ -902,6 +951,100 @@
       display: block;
       flex: 1 1 auto;
       min-height: 0;
+    }
+    .lt-how-flip-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .lt-how-flip-layer .lt-how-flip-item {
+      position: absolute;
+      margin: 0;
+      transform-origin: top left;
+      will-change: transform;
+      backface-visibility: hidden;
+    }
+    .lt-how-flip-layer .lt-how-flip-flag {
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      background: #2a2a2a;
+    }
+    .lt-how-flip-layer .lt-how-flip-flag .fi {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+    }
+    .lt-how-flip-layer .lt-how-flip-name {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .lt-how-flip-layer .lt-how-flip-price {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      white-space: nowrap;
+      text-align: right;
+    }
+    .lt-how-widget .lt-how-morph-hide {
+      opacity: 0 !important;
+    }
+    .lt-how-widget .lt-how-stagger {
+      opacity: 0;
+      transform: translateY(8px);
+      transition:
+        opacity var(--how-morph-stagger) var(--how-morph-ease),
+        transform var(--how-morph-stagger) var(--how-morph-ease);
+      pointer-events: none;
+    }
+    .lt-how-widget .lt-how-stagger.is-in {
+      opacity: 1;
+      transform: none;
+    }
+    /* Forecast toggle is already translateY(-50%) — keep that anchor while staggering. */
+    .lt-how-widget .app-home-detail-forecast-toggle.lt-how-stagger {
+      transform: translateY(calc(-50% + 8px));
+    }
+    .lt-how-widget .app-home-detail-forecast-toggle.lt-how-stagger.is-in {
+      transform: translateY(-50%);
+    }
+    .lt-how-widget .lt-how-stagger.is-in.lt-how-stagger--interactive {
+      pointer-events: auto;
+    }
+    .lt-how-widget.is-morphing-close .lt-how-stagger {
+      transition-duration: 110ms;
+    }
+    .lt-how-widget .app-home-detail-sheet-close.is-press {
+      transform: scale(0.88);
+      transition: transform 100ms ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lt-how-widget.is-height-tween,
+      .lt-how-widget .lt-how-stagger,
+      .lt-how-flip-layer .lt-how-flip-item,
+      .lt-how-widget.is-detail.is-morphing .lt-how-tabs,
+      .lt-how-widget.is-detail.is-morphing .lt-how-list,
+      .lt-how-widget.is-list.is-morphing .lt-how-detail-stage,
+      .lt-how-widget.is-list.is-morphing .lt-how-tabs,
+      .lt-how-widget.is-list.is-morphing .lt-how-list {
+        transition: none !important;
+      }
+      .lt-how-widget .lt-how-stagger {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+      }
     }
     .lt-how-tabs.t-tabs {
       display: flex;
@@ -3238,8 +3381,241 @@
         return widget && widget.classList.contains('is-detail');
       }
 
-      function showDetail(iso) {
+      var morphBusy = false;
+      var morphTimers = [];
+      var flipLayer = null;
+      var morphGen = 0;
+
+      function clearMorphTimers() {
+        for (var i = 0; i < morphTimers.length; i++) clearTimeout(morphTimers[i]);
+        morphTimers = [];
+      }
+
+      function later(ms, fn) {
+        var id = setTimeout(fn, ms);
+        morphTimers.push(id);
+        return id;
+      }
+
+      function bumpMorphGen() {
+        morphGen += 1;
+        return morphGen;
+      }
+
+      function rectOf(el) {
+        return el ? el.getBoundingClientRect() : null;
+      }
+
+      function clearFlipLayer() {
+        if (flipLayer && flipLayer.parentNode) flipLayer.parentNode.removeChild(flipLayer);
+        flipLayer = null;
+      }
+
+      function clearMorphClasses() {
+        if (!widget) return;
+        widget.classList.remove(
+          'is-morphing',
+          'is-morphing-close',
+          'is-height-tween',
+          'is-list-in'
+        );
+        widget.style.height = '';
+        widget.style.transition = '';
+      }
+
+      function detailParts() {
+        if (!detailSheet) return null;
+        return {
+          flag: detailSheet.querySelector('.app-home-flag'),
+          title: detailSheet.querySelector('.app-home-detail-chart-title'),
+          price: detailSheet.querySelector('.app-home-detail-chart-price'),
+          sub: detailSheet.querySelector('.app-home-detail-chart-sub'),
+          delta: detailSheet.querySelector('.app-home-detail-chart-delta'),
+          chart: detailSheet.querySelector('.chart-wrap'),
+          tabs: detailSheet.querySelector('.app-home-detail-chart-tabs'),
+          forecast: detailSheet.querySelector('.app-home-detail-forecast-toggle'),
+          close: detailSheet.querySelector('.app-home-detail-sheet-close')
+        };
+      }
+
+      function setHeaderHidden(parts, hidden) {
+        if (!parts) return;
+        [parts.flag, parts.title, parts.price].forEach(function (el) {
+          if (!el) return;
+          el.classList.toggle('lt-how-morph-hide', !!hidden);
+        });
+      }
+
+      function resetStagger(parts) {
+        if (!parts) return;
+        [parts.sub, parts.delta, parts.chart, parts.tabs, parts.forecast, parts.flag, parts.title, parts.price].forEach(function (el) {
+          if (!el) return;
+          el.classList.remove('lt-how-stagger', 'is-in', 'lt-how-stagger--interactive', 'lt-how-morph-hide');
+          el.style.transitionDelay = '';
+        });
+      }
+
+      function prepStaggerOut(parts) {
+        if (!parts) return;
+        [parts.sub, parts.delta, parts.chart, parts.tabs, parts.forecast].forEach(function (el) {
+          if (!el) return;
+          el.classList.add('lt-how-stagger', 'is-in');
+          el.classList.remove('lt-how-stagger--interactive');
+          el.style.transitionDelay = '';
+        });
+      }
+
+      function runOpenStagger(parts, gen) {
+        if (!parts) return;
+        var groups = [
+          { els: [parts.sub, parts.delta], interactive: false },
+          { els: [parts.chart], interactive: false },
+          { els: [parts.tabs], interactive: true },
+          { els: [parts.forecast], interactive: true }
+        ];
+        groups.forEach(function (g, i) {
+          g.els.forEach(function (el) {
+            if (!el) return;
+            el.classList.add('lt-how-stagger');
+            el.classList.remove('is-in', 'lt-how-stagger--interactive');
+            el.style.transitionDelay = (i * 45) + 'ms';
+          });
+        });
+        void widget.offsetHeight;
+        groups.forEach(function (g, i) {
+          later(i * 45, function () {
+            if (gen !== morphGen) return;
+            g.els.forEach(function (el) {
+              if (!el) return;
+              el.classList.add('is-in');
+              if (g.interactive) el.classList.add('lt-how-stagger--interactive');
+            });
+          });
+        });
+        later(45 * 3 + 190, function () {
+          if (gen !== morphGen) return;
+          groups.forEach(function (g) {
+            g.els.forEach(function (el) {
+              if (!el) return;
+              el.classList.remove('lt-how-stagger', 'is-in', 'lt-how-stagger--interactive');
+              el.style.transitionDelay = '';
+            });
+          });
+        });
+      }
+
+      function runCloseStagger(parts, gen, done) {
+        if (!parts) {
+          if (done) done();
+          return;
+        }
+        prepStaggerOut(parts);
+        void widget.offsetHeight;
+        var steps = [
+          { els: [parts.forecast, parts.tabs], at: 0 },
+          { els: [parts.chart], at: 40 },
+          { els: [parts.sub, parts.delta, parts.flag, parts.title, parts.price], at: 80 }
+        ];
+        steps.forEach(function (step) {
+          later(step.at, function () {
+            if (gen !== morphGen) return;
+            step.els.forEach(function (el) {
+              if (!el) return;
+              el.classList.add('lt-how-stagger');
+              el.classList.remove('is-in', 'lt-how-stagger--interactive');
+            });
+          });
+        });
+        later(200, function () {
+          if (gen !== morphGen) return;
+          if (done) done();
+        });
+      }
+
+      function captureRowFirst(row) {
+        if (!row) return null;
+        var flag = row.querySelector('.lt-how-flag');
+        var name = row.querySelector('.lt-how-meta strong');
+        var price = row.querySelector('.lt-how-price');
+        return {
+          flag: rectOf(flag),
+          name: rectOf(name),
+          price: rectOf(price),
+          flagHtml: flag ? flag.innerHTML : '',
+          nameText: name ? name.textContent : '',
+          priceText: price ? price.textContent : ''
+        };
+      }
+
+      function captureDetailLast(parts) {
+        if (!parts) return null;
+        return {
+          flag: rectOf(parts.flag),
+          name: rectOf(parts.title),
+          price: rectOf(parts.price)
+        };
+      }
+
+      function placeFlipItem(layer, className, html, text, first, last, widgetRect) {
+        if (!first || !last || !first.width || !last.width) return null;
+        var el = document.createElement('div');
+        el.className = 'lt-how-flip-item ' + className;
+        if (html != null) el.innerHTML = html;
+        else el.textContent = text || '';
+        el.style.left = (last.left - widgetRect.left) + 'px';
+        el.style.top = (last.top - widgetRect.top) + 'px';
+        el.style.width = last.width + 'px';
+        el.style.height = Math.max(last.height, 1) + 'px';
+        var dx = first.left - last.left;
+        var dy = first.top - last.top;
+        var sx = first.width / last.width;
+        var sy = first.height / Math.max(last.height, 1);
+        if (className.indexOf('flip-flag') === -1) {
+          var uni = Math.min(Math.max((sx + sy) / 2, 0.72), 1.35);
+          sx = uni;
+          sy = uni;
+        }
+        el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')';
+        layer.appendChild(el);
+        return el;
+      }
+
+      function runFlip(first, last, gen, onDone) {
+        clearFlipLayer();
+        if (!first || !last || !widget) {
+          if (onDone) onDone();
+          return;
+        }
+        var widgetRect = widget.getBoundingClientRect();
+        flipLayer = document.createElement('div');
+        flipLayer.className = 'lt-how-flip-layer';
+        flipLayer.setAttribute('aria-hidden', 'true');
+        var items = [
+          placeFlipItem(flipLayer, 'lt-how-flip-flag', first.flagHtml, null, first.flag, last.flag, widgetRect),
+          placeFlipItem(flipLayer, 'lt-how-flip-name', null, first.nameText, first.name, last.name, widgetRect),
+          placeFlipItem(flipLayer, 'lt-how-flip-price', null, first.priceText, first.price, last.price, widgetRect)
+        ].filter(Boolean);
+        widget.appendChild(flipLayer);
+        void flipLayer.offsetWidth;
+        var dur = 320;
+        items.forEach(function (el) {
+          el.style.transition = 'transform ' + dur + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
+          el.style.transform = 'translate(0,0) scale(1,1)';
+        });
+        later(dur, function () {
+          if (gen !== morphGen) return;
+          clearFlipLayer();
+          if (onDone) onDone();
+        });
+      }
+
+      function snapDetail(iso) {
         if (!widget || !detailStage) return;
+        clearMorphTimers();
+        clearFlipLayer();
+        clearMorphClasses();
+        var parts = detailParts();
+        resetStagger(parts);
         widget.classList.remove('is-list');
         widget.classList.add('is-detail');
         detailStage.hidden = false;
@@ -3247,15 +3623,153 @@
         panel.style.minHeight = '';
         emitActiveMarket(iso, 'how-widget-row');
         window.dispatchEvent(new CustomEvent('lt:how-detail-open'));
+        morphBusy = false;
+      }
+
+      function snapList() {
+        if (!widget || !detailStage) return;
+        clearMorphTimers();
+        clearFlipLayer();
+        clearMorphClasses();
+        var parts = detailParts();
+        resetStagger(parts);
+        widget.classList.remove('is-detail');
+        widget.classList.add('is-list');
+        detailStage.hidden = true;
+        detailStage.style.display = '';
+        if (detailSheet) detailSheet.setAttribute('aria-hidden', 'true');
+        lockListHeight();
+        morphBusy = false;
+      }
+
+      function showDetail(iso, row) {
+        if (!widget || !detailStage) return;
+        if (morphBusy) return;
+        if (reduceMotion()) {
+          snapDetail(iso);
+          return;
+        }
+        morphBusy = true;
+        var gen = bumpMorphGen();
+        clearMorphTimers();
+        clearFlipLayer();
+
+        var first = captureRowFirst(row);
+        var fromH = widget.getBoundingClientRect().height;
+
+        panel.style.minHeight = '';
+        emitActiveMarket(iso, 'how-widget-row');
+
+        detailStage.hidden = false;
+        detailStage.style.display = '';
+        widget.classList.remove('is-list');
+        widget.classList.add('is-detail', 'is-morphing', 'is-height-tween');
+        if (detailSheet) detailSheet.setAttribute('aria-hidden', 'false');
+
+        var parts = detailParts();
+        resetStagger(parts);
+        setHeaderHidden(parts, true);
+        [parts && parts.sub, parts && parts.delta, parts && parts.chart, parts && parts.tabs, parts && parts.forecast].forEach(function (el) {
+          if (!el) return;
+          el.classList.add('lt-how-stagger');
+          el.classList.remove('is-in', 'lt-how-stagger--interactive');
+        });
+
+        widget.style.height = 'auto';
+        var toH = widget.getBoundingClientRect().height;
+        var last = captureDetailLast(parts);
+
+        widget.style.height = fromH + 'px';
+        void widget.offsetHeight;
+        widget.style.height = toH + 'px';
+
+        window.dispatchEvent(new CustomEvent('lt:how-detail-open'));
+
+        runFlip(first, last, gen, function () {
+          if (gen !== morphGen) return;
+          setHeaderHidden(parts, false);
+          runOpenStagger(parts, gen);
+        });
+
+        function finishOpen() {
+          if (gen !== morphGen) return;
+          clearMorphClasses();
+          morphBusy = false;
+        }
+
+        var finished = false;
+        var onHeightEnd = function (ev) {
+          if (gen !== morphGen) {
+            widget.removeEventListener('transitionend', onHeightEnd);
+            return;
+          }
+          if (ev && ev.target !== widget) return;
+          if (ev && ev.propertyName && ev.propertyName !== 'height') return;
+          widget.removeEventListener('transitionend', onHeightEnd);
+          if (finished) return;
+          finished = true;
+          /* Keep is-morphing until stagger lands so list stays absolute, not display:none mid-fade. */
+        };
+        widget.addEventListener('transitionend', onHeightEnd);
+        later(360 + 45 * 3 + 200, function () {
+          widget.removeEventListener('transitionend', onHeightEnd);
+          finishOpen();
+        });
       }
 
       function showList() {
         if (!widget || !detailStage) return;
-        widget.classList.remove('is-detail');
-        widget.classList.add('is-list');
-        detailStage.hidden = true;
-        if (detailSheet) detailSheet.setAttribute('aria-hidden', 'true');
-        lockListHeight();
+        if (!isDetailView() && detailStage.hidden) return;
+        if (reduceMotion()) {
+          snapList();
+          return;
+        }
+        morphBusy = true;
+        var gen = bumpMorphGen();
+        clearMorphTimers();
+        clearFlipLayer();
+
+        var parts = detailParts();
+        var closeBtn = parts && parts.close;
+        if (closeBtn) {
+          closeBtn.classList.add('is-press');
+          later(100, function () {
+            if (closeBtn) closeBtn.classList.remove('is-press');
+          });
+        }
+
+        var fromH = widget.getBoundingClientRect().height;
+        widget.classList.add('is-morphing', 'is-morphing-close', 'is-height-tween');
+        widget.classList.remove('is-list-in');
+        setHeaderHidden(parts, false);
+
+        runCloseStagger(parts, gen, function () {
+          if (gen !== morphGen) return;
+          widget.classList.remove('is-detail');
+          widget.classList.add('is-list');
+          void widget.offsetHeight;
+          widget.classList.add('is-list-in');
+
+          /* Detail is absolute under is-list.is-morphing; list drives height. */
+          widget.style.height = fromH + 'px';
+          void widget.offsetHeight;
+          widget.style.height = 'auto';
+          var toH = widget.getBoundingClientRect().height;
+          widget.style.height = fromH + 'px';
+          void widget.offsetHeight;
+          widget.style.height = toH + 'px';
+
+          later(300, function () {
+            if (gen !== morphGen) return;
+            detailStage.hidden = true;
+            detailStage.style.display = '';
+            if (detailSheet) detailSheet.setAttribute('aria-hidden', 'true');
+            resetStagger(parts);
+            clearMorphClasses();
+            lockListHeight();
+            morphBusy = false;
+          });
+        });
       }
 
       function emitActiveMarket(iso, source) {
@@ -3436,11 +3950,12 @@
         var row = ev.target && ev.target.closest ? ev.target.closest('a.lt-how-row[data-iso]') : null;
         if (!row || !panel.contains(row)) return;
         ev.preventDefault();
+        if (morphBusy) return;
         var iso = row.getAttribute('data-iso');
         if (!iso) return;
         selectedIso = iso;
         setRowSelection(selectedIso);
-        showDetail(selectedIso);
+        showDetail(selectedIso, row);
       });
 
       requestAnimationFrame(function () { movePill(tabs[0], false); });
