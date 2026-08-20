@@ -2,28 +2,8 @@
 
 ## Skill routing
 
-When the user's request matches an available skill, invoke it via the Skill tool. When in doubt, invoke the skill.
-
-Key routing rules:
-
 - Find clients/leads/outreach/BD, check for replies → invoke /bd (drafts only, never sends)
-- Product ideas/brainstorming → invoke /office-hours
-- Strategy/scope → invoke /plan-ceo-review
-- Architecture → invoke /plan-eng-review
-- Design system/plan review → invoke /design-consultation or /plan-design-review
-- Full review pipeline → invoke /autoplan
-- Bugs/errors → invoke /investigate
-- QA/testing site behavior → invoke /qa or /qa-only
-- Code review/diff check → invoke /review
-- Visual polish → invoke /design-review
 - **Ship live to GitHub** → follow **Ship policy** below (user may say `/ship`; must land on `origin/main`, not PR-only)
-- Extra production checks after ship → invoke /canary or post-deploy steps in **SRE watch**
-- Save progress → invoke /context-save
-- Resume context → invoke /context-restore
-- Post-deploy production watch → invoke /canary
-- Performance baselines / regressions → invoke /benchmark
-- Code quality scorecard → invoke /health
-- Weekly shipping retro (Fridays) → invoke /retro
 
 ## SRE watch (petrolprice.xyz)
 
@@ -49,8 +29,6 @@ Verify staging: `node scripts/sre-probe.mjs --base https://staging.petrolprice.x
 
 1. `curl -sfL https://petrolprice.xyz/home` — must return 200
 2. `node scripts/sre-probe.mjs` — HTTP + feed freshness (exit 0 = pass)
-3. `/canary https://petrolprice.xyz --quick --pages /home,/about,/api` — console errors, broken pages
-4. Compare against `.gstack/benchmark-reports/baselines/baseline.json` if a perf regression is suspected
 
 ### API key enforcement (shadow mode)
 
@@ -75,12 +53,6 @@ keyless, or it lands in the counters as a stranger and the verdict never clears.
 Preview deploys write to `apishadow:preview:<date>` instead — staging shares prod KV, so
 without the split a curl against staging would count as production traffic. Running the
 report with `--base https://staging.petrolprice.xyz` therefore shows staging's own numbers.
-
-### Weekly (Fridays)
-
-- `/retro` — commits shipped, what broke, shipping streak
-- `/health` — weighted code quality score
-- `/benchmark https://petrolprice.xyz --pages /home` — Core Web Vitals trend
 
 ### Key signals
 
@@ -192,7 +164,7 @@ harmless — markets it makes stale simply get `noindex`ed.
 
 See also: `.cursor/rules/ship-to-github-main.mdc`
 
-## Deploy Configuration (configured by /setup-deploy)
+## Deploy Configuration
 
 - Platform: Vercel
 - Production URL: https://petrolprice.xyz
