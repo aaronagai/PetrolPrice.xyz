@@ -693,7 +693,7 @@
       border: 0;
     }
 
-    /* Social proof — Mobbin 991481b9 (Grammarly): content-width marquee + edge mask */
+    /* Social proof — Mobbin 991481b9 (Grammarly): static grid desktop, 1-line marquee mobile */
     .lt-logos {
       padding: 64px 0 72px;
       background: #fff;
@@ -759,20 +759,21 @@
       text-overflow: ellipsis;
     }
     .lt-logo-grid a:hover .lt-logo-text { opacity: 0.92; }
+    /* Marquee markup is mobile-only; hidden on desktop (≥720px) */
     .lt-logo-viewport {
-      --lt-logo-gap: 56px;
+      display: none;
+      --lt-logo-gap: 40px;
       width: 100%;
       overflow: hidden;
       background: transparent;
-      /* Fade is on the row viewport only — logos in the track stay uncropped */
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-      mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
     }
     .lt-logo-track {
       display: flex;
       width: max-content;
       will-change: transform;
-      animation: lt-logo-marquee 48s linear infinite;
+      animation: lt-logo-marquee 40s linear infinite;
     }
     .lt-logo-set {
       display: flex;
@@ -794,15 +795,14 @@
     }
     .lt-logo-set img {
       display: block;
-      height: 28px;
+      height: 22px;
       width: auto;
-      max-width: 148px;
+      max-width: 120px;
       object-fit: contain;
       background: transparent;
       filter: grayscale(1) brightness(0);
       opacity: 0.55;
     }
-    .lt-logo-set a:hover img { opacity: 0.9; }
     @keyframes lt-logo-marquee {
       from { transform: translate3d(0, 0, 0); }
       to { transform: translate3d(-50%, 0, 0); }
@@ -810,38 +810,19 @@
     @media (max-width: 719px) {
       .lt-logos { padding: 40px 0 48px; }
       .lt-trust-copy { margin-bottom: 20px; }
-      .lt-logo-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: 40px;
-        row-gap: 16px;
-        max-width: 420px;
-      }
-      .lt-logo-grid img {
-        height: 22px;
-        max-width: 140px;
-      }
-      .lt-logo-viewport { --lt-logo-gap: 40px; }
-      .lt-logo-set img { height: 22px; max-width: 120px; }
+      .lt-logo-grid { display: none; }
+      .lt-logo-viewport { display: block; }
     }
     @media (prefers-reduced-motion: reduce) {
       .lt-logo-viewport {
-        width: auto;
-        overflow: visible;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
         -webkit-mask-image: none;
         mask-image: none;
       }
-      .lt-logo-track {
-        animation: none;
-        width: auto;
-        flex-wrap: wrap;
-        justify-content: center;
-      }
-      .lt-logo-set {
-        flex-wrap: wrap;
-        justify-content: center;
-        padding-right: 0;
-        gap: 28px 40px;
-      }
+      .lt-logo-viewport::-webkit-scrollbar { display: none; }
+      .lt-logo-track { animation: none; }
       .lt-logo-set[aria-hidden="true"] { display: none; }
     }
 
@@ -2511,7 +2492,7 @@
       <div class="lt-trust-copy">
         <h2 class="lt-trust-title" id="lt-trust-heading">Trusted by teams at</h2>
       </div>
-      <div class="lt-logo-grid" role="list" aria-label="Trusted by teams at">
+      <div class="lt-logo-grid" role="list">
         <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landingtest/logos/shell.svg" alt="Shell" width="35" height="32" /></a>
         <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landingtest/logos/exxon.svg" alt="ExxonMobil" width="170" height="32" /></a>
         <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landingtest/logos/uber.svg" alt="Uber" width="92" height="32" /></a>
@@ -2524,6 +2505,38 @@
         <a href="https://www.chevron.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landingtest/logos/chevron.svg" alt="Chevron" width="29" height="32" /></a>
         <a href="https://www.totalenergies.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landingtest/logos/totalenergies.svg" alt="TotalEnergies" width="160" height="24" /></a>
         <a href="https://www.maersk.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landingtest/logos/maersk.svg" alt="Maersk" width="139" height="32" /></a>
+      </div>
+      <div class="lt-logo-viewport" aria-hidden="true">
+        <div class="lt-logo-track">
+          <div class="lt-logo-set">
+            <a href="https://www.shell.com/" tabindex="-1"><img src="/landingtest/logos/shell.svg" alt="" width="35" height="32" /></a>
+            <a href="https://corporate.exxonmobil.com/" tabindex="-1"><img src="/landingtest/logos/exxon.svg" alt="" width="170" height="32" /></a>
+            <a href="https://www.uber.com/" tabindex="-1"><img src="/landingtest/logos/uber.svg" alt="" width="92" height="32" /></a>
+            <a href="https://www.mckinsey.com/" tabindex="-1"><img src="/landingtest/logos/mckinsey.svg" alt="" width="104" height="32" /></a>
+            <a href="https://www.un.org/" tabindex="-1"><img src="/landingtest/logos/un.svg" alt="" width="38" height="32" /></a>
+            <a href="https://www.grab.com/" tabindex="-1"><img src="/landingtest/logos/grab.svg" alt="" width="90" height="32" /></a>
+            <a href="https://asiafoundation.org/" tabindex="-1"><img src="/landingtest/logos/asia-foundation.svg" alt="" width="160" height="32" /></a>
+            <a href="https://www.dhl.com/" tabindex="-1"><img src="/landingtest/logos/dhl.svg" alt="" width="110" height="32" /></a>
+            <a href="https://www.bp.com/" tabindex="-1"><img src="/landingtest/logos/bp.svg" alt="" width="34" height="32" /></a>
+            <a href="https://www.chevron.com/" tabindex="-1"><img src="/landingtest/logos/chevron.svg" alt="" width="29" height="32" /></a>
+            <a href="https://www.totalenergies.com/" tabindex="-1"><img src="/landingtest/logos/totalenergies.svg" alt="" width="160" height="24" /></a>
+            <a href="https://www.maersk.com/" tabindex="-1"><img src="/landingtest/logos/maersk.svg" alt="" width="139" height="32" /></a>
+          </div>
+          <div class="lt-logo-set" aria-hidden="true">
+            <a href="https://www.shell.com/" tabindex="-1"><img src="/landingtest/logos/shell.svg" alt="" width="35" height="32" /></a>
+            <a href="https://corporate.exxonmobil.com/" tabindex="-1"><img src="/landingtest/logos/exxon.svg" alt="" width="170" height="32" /></a>
+            <a href="https://www.uber.com/" tabindex="-1"><img src="/landingtest/logos/uber.svg" alt="" width="92" height="32" /></a>
+            <a href="https://www.mckinsey.com/" tabindex="-1"><img src="/landingtest/logos/mckinsey.svg" alt="" width="104" height="32" /></a>
+            <a href="https://www.un.org/" tabindex="-1"><img src="/landingtest/logos/un.svg" alt="" width="38" height="32" /></a>
+            <a href="https://www.grab.com/" tabindex="-1"><img src="/landingtest/logos/grab.svg" alt="" width="90" height="32" /></a>
+            <a href="https://asiafoundation.org/" tabindex="-1"><img src="/landingtest/logos/asia-foundation.svg" alt="" width="160" height="32" /></a>
+            <a href="https://www.dhl.com/" tabindex="-1"><img src="/landingtest/logos/dhl.svg" alt="" width="110" height="32" /></a>
+            <a href="https://www.bp.com/" tabindex="-1"><img src="/landingtest/logos/bp.svg" alt="" width="34" height="32" /></a>
+            <a href="https://www.chevron.com/" tabindex="-1"><img src="/landingtest/logos/chevron.svg" alt="" width="29" height="32" /></a>
+            <a href="https://www.totalenergies.com/" tabindex="-1"><img src="/landingtest/logos/totalenergies.svg" alt="" width="160" height="24" /></a>
+            <a href="https://www.maersk.com/" tabindex="-1"><img src="/landingtest/logos/maersk.svg" alt="" width="139" height="32" /></a>
+          </div>
+        </div>
       </div>
     </section>
 
