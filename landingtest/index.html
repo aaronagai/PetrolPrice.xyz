@@ -696,6 +696,7 @@
     /* Social proof — Mobbin 991481b9 (Grammarly): content-width marquee + edge mask */
     .lt-logos {
       padding: 64px 0 72px;
+      background: #fff;
     }
     .lt-trust-copy {
       margin: 0 auto 28px;
@@ -710,6 +711,37 @@
       line-height: 20px;
       color: var(--lt-muted);
     }
+    .lt-logo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: center;
+      justify-items: center;
+      column-gap: 56px;
+      row-gap: 22px;
+      margin: 0 auto;
+      max-width: 980px;
+      padding: 0;
+    }
+    .lt-logo-grid a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px; /* Click target */
+      text-decoration: none;
+      background: none;
+      box-shadow: none;
+    }
+    .lt-logo-grid img {
+      display: block;
+      height: 28px;
+      width: auto;
+      max-width: 180px;
+      object-fit: contain;
+      background: transparent;
+      filter: grayscale(1) brightness(0);
+      opacity: 0.64;
+    }
+    .lt-logo-grid a:hover img { opacity: 0.92; }
     .lt-logo-viewport {
       --lt-logo-gap: 56px;
       width: 100%;
@@ -761,6 +793,16 @@
     @media (max-width: 719px) {
       .lt-logos { padding: 40px 0 48px; }
       .lt-trust-copy { margin-bottom: 20px; }
+      .lt-logo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 40px;
+        row-gap: 16px;
+        max-width: 420px;
+      }
+      .lt-logo-grid img {
+        height: 22px;
+        max-width: 140px;
+      }
       .lt-logo-viewport { --lt-logo-gap: 40px; }
       .lt-logo-set img { height: 22px; max-width: 120px; }
     }
@@ -2170,29 +2212,15 @@
       <div class="lt-trust-copy">
         <h2 class="lt-trust-title" id="lt-trust-heading">Trusted by teams at</h2>
       </div>
-      <div class="lt-logo-viewport">
-        <div class="lt-logo-track">
-          <div class="lt-logo-set">
-            <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/shell.svg" alt="Shell" width="35" height="32" /></a>
-            <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/exxon.svg" alt="ExxonMobil" width="170" height="32" /></a>
-            <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/uber.svg" alt="Uber" width="92" height="32" /></a>
-            <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/mckinsey.svg" alt="McKinsey &amp; Company" width="104" height="32" /></a>
-            <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/un.svg" alt="United Nations" width="38" height="32" /></a>
-            <a href="https://www.grab.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/grab.svg" alt="Grab" width="90" height="32" /></a>
-            <a href="https://www.kearney.com/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/kearney.svg" alt="Kearney" width="160" height="19" /></a>
-            <a href="https://asiafoundation.org/" rel="noopener noreferrer" target="_blank"><img src="/landingtest/logos/asia-foundation.svg" alt="The Asia Foundation" width="160" height="32" /></a>
-          </div>
-          <div class="lt-logo-set" aria-hidden="true">
-            <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/shell.svg" alt="" width="35" height="32" /></a>
-            <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/exxon.svg" alt="" width="170" height="32" /></a>
-            <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/uber.svg" alt="" width="92" height="32" /></a>
-            <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/mckinsey.svg" alt="" width="104" height="32" /></a>
-            <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/un.svg" alt="" width="38" height="32" /></a>
-            <a href="https://www.grab.com/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/grab.svg" alt="" width="90" height="32" /></a>
-            <a href="https://www.kearney.com/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/kearney.svg" alt="" width="160" height="19" /></a>
-            <a href="https://asiafoundation.org/" rel="noopener noreferrer" target="_blank" tabindex="-1"><img src="/landingtest/logos/asia-foundation.svg" alt="" width="160" height="32" /></a>
-          </div>
-        </div>
+      <div class="lt-logo-grid" role="list" aria-label="Trusted by teams at">
+        <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landingtest/logos/shell.svg" alt="Shell" width="35" height="32" /></a>
+        <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landingtest/logos/exxon.svg" alt="ExxonMobil" width="170" height="32" /></a>
+        <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landingtest/logos/uber.svg" alt="Uber" width="92" height="32" /></a>
+        <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landingtest/logos/mckinsey.svg" alt="McKinsey &amp; Company" width="104" height="32" /></a>
+        <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landingtest/logos/un.svg" alt="United Nations" width="38" height="32" /></a>
+        <a href="https://www.grab.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landingtest/logos/grab.svg" alt="Grab" width="90" height="32" /></a>
+        <a href="https://www.kearney.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landingtest/logos/kearney.svg" alt="Kearney" width="160" height="19" /></a>
+        <a href="https://asiafoundation.org/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landingtest/logos/asia-foundation.svg" alt="The Asia Foundation" width="160" height="32" /></a>
       </div>
     </section>
 
@@ -2268,7 +2296,7 @@
             </div>
           </div>
           <div class="lt-tile-copy">
-            <h3 class="lt-h3">Live</h3>
+            <h3 class="lt-h3">All in One</h3>
             <p>Petrol, diesel, electricity, LPG, and natural gas — one feed, not a sample of stations.</p>
           </div>
         </article>
