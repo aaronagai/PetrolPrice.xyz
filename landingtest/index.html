@@ -1428,6 +1428,115 @@
       .lt-voices-set[aria-hidden="true"] { display: none; }
     }
 
+    /* Backed by — Mobbin Superpower “Backed by the best” (ac4f4ecd):
+       centered headline + sub, 2-col portrait/name/role list with hairline divider.
+       Adapted to two people only (one row); no partner-logo strip. */
+    .lt-backed {
+      background: #fff;
+      padding: 72px 0 88px;
+      border-top: 1px solid var(--lt-line);
+    }
+    .lt-backed-head {
+      max-width: 36rem;
+      margin: 0 auto 48px;
+      text-align: center;
+    }
+    .lt-backed-title {
+      margin: 0;
+      font-family: var(--lt-display);
+      font-size: 36px;
+      font-weight: 600;
+      letter-spacing: -1px;
+      line-height: 1.15;
+      color: var(--lt-ink);
+    }
+    .lt-backed-sub {
+      margin: 12px 0 0;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 24px;
+      color: var(--lt-muted);
+    }
+    .lt-backed-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    @media (min-width: 720px) {
+      .lt-backed-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 0 56px;
+        position: relative;
+      }
+      .lt-backed-grid::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 1px;
+        background: var(--lt-line);
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+      .lt-backed-title { font-size: 44px; letter-spacing: -1.2px; }
+      .lt-backed-head { margin-bottom: 56px; }
+    }
+    .lt-backed-person {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      min-width: 0;
+    }
+    @media (min-width: 720px) {
+      .lt-backed-person { padding: 8px 8px 8px 0; }
+      .lt-backed-person:last-child { padding-left: 8px; padding-right: 0; }
+    }
+    .lt-backed-photo {
+      flex-shrink: 0;
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-family: var(--lt-wordmark);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: #fff;
+      background: linear-gradient(145deg, #2a2a2a 0%, #171717 55%, color-mix(in srgb, var(--lt-orange) 55%, #171717) 100%);
+    }
+    .lt-backed-person:nth-child(2) .lt-backed-photo {
+      background: linear-gradient(145deg, #333 0%, #1c1c1c 50%, color-mix(in srgb, var(--lt-orange) 40%, #222) 100%);
+    }
+    .lt-backed-meta {
+      min-width: 0;
+      padding-top: 4px;
+    }
+    .lt-backed-name {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      line-height: 24px;
+      color: var(--lt-ink);
+    }
+    .lt-backed-role {
+      margin: 4px 0 0;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      color: var(--lt-muted);
+    }
+    @media (max-width: 719px) {
+      .lt-backed { padding: 56px 0 64px; }
+      .lt-backed-title { font-size: 28px; letter-spacing: -0.7px; }
+      .lt-backed-head { margin-bottom: 32px; }
+      .lt-backed-photo { width: 64px; height: 64px; font-size: 18px; border-radius: 10px; }
+    }
+
     /* Section chrome */
     .lt-block {
       padding: 72px 0 24px;
@@ -3054,6 +3163,31 @@
   </script>
 
 
+    </section>
+
+    <section class="lt-backed" aria-labelledby="lt-backed-title">
+      <div class="lt-wrap">
+        <div class="lt-backed-head">
+          <h2 class="lt-backed-title" id="lt-backed-title">Backed by people in the work</h2>
+          <p class="lt-backed-sub">Trusted by fleet ops and market analysts who need official pump prices — not a sample of stations.</p>
+        </div>
+        <div class="lt-backed-grid">
+          <article class="lt-backed-person">
+            <span class="lt-backed-photo" aria-hidden="true">MC</span>
+            <div class="lt-backed-meta">
+              <h3 class="lt-backed-name">Maya Chen</h3>
+              <p class="lt-backed-role">Fleet ops lead · Uses PetrolPrice for government and open-source pump tables across SEA routes</p>
+            </div>
+          </article>
+          <article class="lt-backed-person">
+            <span class="lt-backed-photo" aria-hidden="true">JL</span>
+            <div class="lt-backed-meta">
+              <h3 class="lt-backed-name">Jordan Lee</h3>
+              <p class="lt-backed-role">Energy markets analyst · Compares tank costs across borders in the currency drivers actually pay</p>
+            </div>
+          </article>
+        </div>
+      </div>
     </section>
 
     <section class="lt-wrap" aria-labelledby="lt-faq-title">
