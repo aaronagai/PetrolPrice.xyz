@@ -1,17 +1,16 @@
 <!DOCTYPE html>
-<html lang="en" class="ldg-mistral">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="application-name" content="PetrolPrice" />
-  <meta name="theme-color" content="#f4f3f0" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
   <script>
     (function () {
       try {
-        document.documentElement.classList.add('ldg-js');
         var h = window.location.hostname;
         var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
         if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
@@ -25,32 +24,19 @@
       } catch (_) {}
     })();
   </script>
-  <title>Live fuel prices across 196 markets | PetrolPrice.xyz</title>
-  <meta name="description" content="PetrolPrice.xyz tracks live petrol and diesel prices worldwide — official data and border compare tools. Open the dashboard for today's numbers." />
+  <title>Live petrol prices across 196 markets | PetrolPrice.xyz</title>
+  <meta name="description" content="Official petrol and diesel prices across 196 markets, household electricity, and a JSON API. Compare markets from government and open data sources." />
   <link rel="canonical" href="https://petrolprice.xyz/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://petrolprice.xyz/" />
-  <meta property="og:title" content="Live fuel prices — PetrolPrice.xyz" />
-  <meta property="og:description" content="Official petrol and diesel prices across 196 markets. Compare and explore live fuel data." />
+  <meta property="og:title" content="Live petrol prices — PetrolPrice.xyz" />
+  <meta property="og:description" content="Official petrol and diesel prices across 196 markets, household electricity, and a JSON API. Compare markets from government and open data sources." />
   <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Live fuel prices — PetrolPrice.xyz" />
-  <meta name="twitter:description" content="Official petrol and diesel prices across 196 markets. Compare and explore live fuel data." />
+  <meta name="twitter:title" content="Live petrol prices — PetrolPrice.xyz" />
+  <meta name="twitter:description" content="Official petrol and diesel prices across 196 markets, household electricity, and a JSON API. Compare markets from government and open data sources." />
   <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
-    media="print"
-    onload="this.media='all'"
-  />
-  <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
-  </noscript>
-  <link rel="stylesheet" href="/assets/shared.css?v=270" />
-  <link rel="stylesheet" href="/assets/landing.css?v=48" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -86,186 +72,5091 @@
     ]
   }
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Family.co loads Inter from Google Fonts for body/nav/UI; headlines use a licensed
+       self-hosted face named "Family" (plus LFE Sans in product mockups). We do not
+       ship those files — Inter Medium at Family's sizes is the public equivalent. -->
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&family=Inter:wght@400;500;600&display=swap"
+  />
+  <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
+  <!-- App home-detail sheet tokens + chrome (scoped in-page below; landing body styles win). -->
+  <link rel="stylesheet" href="/assets/app.min.css?v=bulk-diesel-7" />
+  <style>
+    :root {
+      --lt-bg: #ffffff;
+      --lt-ink: #121212;
+      --lt-heading: #343433;
+      --lt-body: #474645;
+      --lt-muted: rgba(71, 70, 69, 0.7);
+      --lt-faint: rgba(34, 34, 34, 0.4);
+      --lt-line: #e8e8e8;
+      --lt-gray: #f3f3f2;
+      --lt-black: #171717;
+      --lt-orange: #ff6a00;
+      --lt-purple: #6f5cff;
+      --lt-radius: 32px;
+      --lt-max: 1120px;
+      --lt-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol";
+      --lt-display: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --lt-wordmark: "DM Sans", system-ui, sans-serif;
+      --resize-dur: 300ms;
+      --resize-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --tabs-dur: 250ms;
+      --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --tabs-text-muted: rgba(15, 15, 15, 0.8);
+      --tabs-text-active: #0f0f0f;
+      --tabs-bar-bg: #f1f1f1;
+      --tabs-pill-bg: #ffffff;
+      --blur-small: 2px;
+      --digit-dur: 500ms;
+      --digit-distance: 8px;
+      --digit-stagger: 70ms;
+      --digit-blur: 2px;
+      --digit-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
+      --digit-dir-x: 0;
+      --digit-dir-y: 1;
+      --dropdown-open-dur: 250ms;
+      --dropdown-close-dur: 150ms;
+      --dropdown-pre-scale: 0.97;
+      --dropdown-closing-scale: 0.99;
+      --dropdown-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --text-swap-dur: 150ms;
+      --text-swap-translate-y: 4px;
+      --text-swap-blur: 2px;
+      --text-swap-ease: ease-in-out;
+    }
+
+    /* Same per-digit odometer as the app chart hover-scrub (assets/app.css). */
+    @keyframes t-digit-pop-in {
+      0% {
+        transform: translate(var(--digit-pop-x, 0), var(--digit-pop-y, 8px));
+        opacity: 0;
+        filter: blur(var(--digit-pop-blur, 2px));
+      }
+      100% { transform: translate(0, 0); opacity: 1; filter: blur(0); }
+    }
+    .t-digit-group { display: inline-flex; align-items: baseline; }
+    .t-digit {
+      display: inline-block;
+      white-space: pre;
+      will-change: transform, opacity, filter;
+    }
+    .t-digit-static {
+      display: inline-block;
+      white-space: pre;
+    }
+    .t-digit-group.is-animating .t-digit {
+      animation: t-digit-pop-in var(--digit-dur) var(--digit-ease) both;
+    }
+    .t-digit-group.is-animating .t-digit[data-stagger="1"] { animation-delay: var(--digit-stagger); }
+    .t-digit-group.is-animating .t-digit[data-stagger="2"] { animation-delay: calc(var(--digit-stagger) * 2); }
+    .t-digit-roll {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+      overflow: clip;
+    }
+    .t-digit-roll-size { visibility: hidden; }
+    .t-digit-roll-old,
+    .t-digit-roll-new { position: absolute; inset: 0; }
+    .t-digit-group.is-animating .t-digit-roll-old {
+      animation: t-digit-roll-out var(--digit-dur) var(--digit-ease) both;
+    }
+    .t-digit-group.is-animating .t-digit-roll-new {
+      animation: t-digit-roll-in var(--digit-dur) var(--digit-ease) both;
+    }
+    @keyframes t-digit-roll-out {
+      0% { transform: translateY(0); filter: blur(0); }
+      45%, 55% { filter: blur(var(--digit-roll-blur, 3px)); }
+      100% { transform: translateY(var(--digit-roll-exit-y, -100%)); filter: blur(0); }
+    }
+    @keyframes t-digit-roll-in {
+      0% { transform: translateY(var(--digit-roll-enter-y, 100%)); filter: blur(0); }
+      45%, 55% { filter: blur(var(--digit-roll-blur, 3px)); }
+      100% { transform: translateY(0); filter: blur(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .t-digit-group .t-digit,
+      .t-digit-group .t-digit-roll-old,
+      .t-digit-group .t-digit-roll-new { animation: none !important; }
+      .t-digit-roll-new { transform: translateY(0) !important; }
+      .t-digit-roll-old { display: none !important; }
+    }
+
+    /* Transitions.dev — Card resize */
+    .t-resize {
+      transition:
+        width  var(--resize-dur) var(--resize-ease),
+        height var(--resize-dur) var(--resize-ease);
+      will-change: width, height;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .t-resize { transition: none !important; }
+    }
+
+
+    /* transitions.dev text-states-swap: whole kicker exits up + blurred, new line enters from below. */
+    .t-text-swap {
+      display: inline-block;
+      transform: translateY(0);
+      filter: blur(0);
+      opacity: 1;
+      transition:
+        transform var(--text-swap-dur) var(--text-swap-ease),
+        filter var(--text-swap-dur) var(--text-swap-ease),
+        opacity var(--text-swap-dur) var(--text-swap-ease);
+      will-change: transform, filter, opacity;
+    }
+    .t-text-swap.is-exit {
+      transform: translateY(calc(var(--text-swap-translate-y) * -1));
+      filter: blur(var(--text-swap-blur));
+      opacity: 0;
+    }
+    .t-text-swap.is-enter-start {
+      transform: translateY(var(--text-swap-translate-y));
+      filter: blur(var(--text-swap-blur));
+      opacity: 0;
+      transition: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .t-text-swap { transition: none !important; }
+    }
+
+    /* Transitions.dev — Tabs sliding */
+    .t-tabs {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 48px;
+      background: var(--tabs-bar-bg);
+    }
+    .t-tab {
+      position: relative;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      height: 30px;
+      padding: 4px 12px;
+      color: var(--tabs-text-muted);
+      cursor: pointer;
+      border-radius: 48px;
+      z-index: 1;
+      transition: color var(--tabs-dur) var(--tabs-ease);
+    }
+    .t-tab:not([aria-selected="true"]):hover,
+    .t-tab[aria-selected="true"] {
+      color: var(--tabs-text-active);
+    }
+    .t-tabs-pill {
+      position: absolute;
+      top: 3px;
+      left: 0;
+      height: 30px;
+      width: 0;
+      background: var(--tabs-pill-bg);
+      border-radius: 48px;
+      transform: translateX(0);
+      transition:
+        transform var(--tabs-dur) var(--tabs-ease),
+        width     var(--tabs-dur) var(--tabs-ease);
+      will-change: transform, width;
+      z-index: 0;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .t-tabs-pill, .t-tab { transition: none !important; }
+    }
+    @property --lt-ring {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 260deg;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: auto; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      overflow-x: clip;
+      background: var(--lt-bg);
+    }
+    body { overflow: visible; overflow-x: clip; }
+    body {
+      font-family: var(--lt-font);
+      font-weight: 400;
+      font-size: 16px;
+      background: var(--lt-bg);
+      color: var(--lt-body);
+      line-height: 1.5;
+      letter-spacing: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100dvh;
+    }
+    img { max-width: 100%; }
+    a { color: inherit; }
+
+    .lt-wrap {
+      width: min(var(--lt-max), calc(100% - 40px));
+      margin-inline: auto;
+    }
+    @media (min-width: 880px) {
+      .lt-wrap { width: min(var(--lt-max), calc(100% - 64px)); }
+    }
+
+    /* Header — Aave: wordmark left, nav + CTA right, sliding pill, under-link menus */
+    .lt-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--lt-bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      padding: max(12px, env(safe-area-inset-top, 0px)) 0 12px;
+    }
+    .lt-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 48px;
+    }
+    .lt-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--lt-wordmark);
+      font-weight: 600;
+      font-style: normal;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      line-height: 1;
+      color: inherit;
+      white-space: nowrap;
+    }
+    .lt-brand:hover { opacity: 0.88; }
+    .lt-brand img {
+      flex-shrink: 0;
+      height: 1.5rem;
+      width: auto;
+      display: block;
+    }
+    .lt-brand span {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: inherit;
+      letter-spacing: inherit;
+      line-height: 1;
+    }
+    @media (max-width: 639px) {
+      .lt-brand { font-size: 1.125rem; }
+      .lt-brand img { height: 1.375rem; }
+    }
+    .lt-header-end {
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    .lt-nav {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .lt-nav-glide {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 36px;
+      border-radius: 10px;
+      background: #efefef;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 0;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 160ms ease;
+    }
+    .lt-nav-item { position: relative; }
+    .lt-nav-trigger {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      background: none;
+      border: 0;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0;
+      line-height: 1;
+      color: #282624;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .lt-nav-trigger:hover,
+    .lt-nav-item.is-open .lt-nav-trigger,
+    .lt-nav-item:focus-within .lt-nav-trigger {
+      color: #111;
+    }
+    .lt-nav-item:last-of-type .lt-drop { left: auto; right: 0; }
+    .lt-drop {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      padding-top: 10px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 180ms;
+      z-index: 5;
+    }
+    .lt-nav-item.is-open .lt-drop,
+    .lt-nav-item:focus-within .lt-drop {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+      transition: opacity 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+    }
+    .lt-drop-inner {
+      min-width: 280px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 12px 40px -16px rgba(0,0,0,0.28), 0 0 0 1px rgba(0,0,0,0.04);
+    }
+    .lt-drop a {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .lt-drop a:hover { background: #f5f5f5; }
+    .lt-drop-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #f3f3f3;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .lt-drop-ico img {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+    .lt-drop-copy { min-width: 0; }
+    .lt-drop-copy strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+      color: var(--lt-ink);
+    }
+    .lt-drop-copy small {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--lt-faint);
+    }
+    .lt-login {
+      position: relative;
+      z-index: 1;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.09px;
+      text-decoration: none;
+      color: var(--lt-ink);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+    .lt-login:hover { background: #efefef; }
+    .lt-burger { display: block; position: relative; margin-left: auto; }
+    .lt-burger summary {
+      list-style: none;
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--lt-line);
+      display: grid;
+      place-items: center;
+      background: #fff;
+    }
+    .lt-burger summary::-webkit-details-marker { display: none; }
+    .lt-burger-panel {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: min(280px, calc(100vw - 32px));
+      background: #fff;
+      border: 1px solid var(--lt-line);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 18px 40px -24px rgba(0,0,0,0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .lt-burger-panel a {
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .lt-burger-panel a:hover { background: var(--lt-gray); }
+    .lt-burger-panel .lt-btn { justify-content: center; margin-top: 4px; }
+
+    /* transitions.dev menu dropdown — JS adds .lt-burger--js so no-JS still shows the panel. */
+    .lt-burger--js .t-dropdown {
+      transform-origin: top left;
+      transform: scale(var(--dropdown-pre-scale));
+      opacity: 0;
+      pointer-events: none;
+      transition: transform var(--dropdown-open-dur) var(--dropdown-ease), opacity var(--dropdown-open-dur) var(--dropdown-ease);
+      will-change: transform, opacity;
+    }
+    .lt-burger--js .t-dropdown[data-origin="top-right"] { transform-origin: top right; }
+    .lt-burger--js .t-dropdown[data-origin="top-center"] { transform-origin: top center; }
+    .lt-burger--js .t-dropdown[data-origin="bottom-left"] { transform-origin: bottom left; }
+    .lt-burger--js .t-dropdown[data-origin="bottom-center"] { transform-origin: bottom center; }
+    .lt-burger--js .t-dropdown[data-origin="bottom-right"] { transform-origin: bottom right; }
+    .lt-burger--js .t-dropdown.is-open {
+      transform: scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .lt-burger--js .t-dropdown.is-closing {
+      transform: scale(var(--dropdown-closing-scale));
+      opacity: 0;
+      pointer-events: none;
+      transition: transform var(--dropdown-close-dur) var(--dropdown-ease), opacity var(--dropdown-close-dur) var(--dropdown-ease);
+    }
+
+    @media (min-width: 960px) {
+      .lt-header-end { display: flex; }
+      .lt-burger { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lt-nav-glide,
+      .lt-drop,
+      .t-dropdown {
+        transition: none !important;
+      }
+    }
+
+    .lt-btn {
+
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 32px;
+      font-family: inherit;
+      font-weight: 500;
+      font-size: 15px;
+      line-height: 1;
+      letter-spacing: -0.09px;
+      text-decoration: none;
+      padding: 0 14px;
+      height: 2rem;
+      min-height: 32px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      transition: background-color 100ms ease, border-color 0.15s ease;
+    }
+    .lt-btn:focus-visible {
+      outline: 2px solid var(--lt-orange);
+      outline-offset: 3px;
+    }
+    .lt-btn--fill {
+      background: var(--lt-black);
+      color: #fff;
+    }
+    .lt-btn--fill:hover { background: #000; }
+    .lt-btn--ghost {
+      background: #fff;
+      color: var(--lt-ink);
+      border-color: #d4d4d4;
+    }
+    .lt-btn--ghost:hover { border-color: #bbb; }
+    .lt-btn--lg {
+      padding: 0 24px 0 22px;
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: -0.22px;
+      height: 3rem;
+      min-height: 48px;
+    }
+
+    /* Hero — first-screen fit: header + kicker + H1 + lede + CTAs + trust */
+    .lt-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: clamp(28px, 5.5vh, 56px) 0 clamp(20px, 3.5vh, 36px);
+    }
+    @media (min-width: 1024px) {
+      .lt-hero { padding: clamp(32px, 7vh, 64px) 0 40px; }
+    }
+    .lt-kicker {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.35em;
+      margin: 0 auto 16px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      color: var(--lt-body);
+      letter-spacing: -0.09px;
+    }
+    .lt-kicker .t-text-swap {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.35em;
+    }
+    .lt-kicker-lead,
+    .lt-hero-place,
+    .lt-hero-country {
+      font-weight: 500;
+    }
+    .lt-kicker-lead,
+    .lt-hero-place {
+      white-space: nowrap;
+    }
+    .lt-hero-place {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35em;
+      color: inherit;
+    }
+    .lt-h1 {
+      margin: 0 auto;
+      max-width: 100%;
+      font-family: var(--lt-display);
+      font-size: clamp(2.25rem, 1.15rem + 3.6vw, 4.25rem);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: var(--lt-heading);
+      text-align: center;
+      text-wrap: balance;
+      overflow-wrap: break-word;
+    }
+    @media (min-width: 1280px) {
+      .lt-h1 {
+        font-size: 68px;
+        letter-spacing: -0.02em;
+        max-width: none;
+        white-space: nowrap;
+      }
+    }
+    @media (max-width: 579px) {
+      .lt-h1 {
+        max-width: 9.4em;
+        font-size: clamp(2rem, 8.8vw, 2.5rem);
+        line-height: 1.12;
+        letter-spacing: -0.035em;
+      }
+    }
+    .lt-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+    }
+    .lt-icon--flag {
+      overflow: hidden;
+      background: #e8e8e8;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+      transform: translateY(0.5px);
+    }
+    .lt-icon--flag .fi {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+    }
+    .lt-lede {
+      margin: 16px auto 0;
+      max-width: 440px;
+      padding: 0 8px;
+      font-size: 17px;
+      line-height: 26px;
+      letter-spacing: -0.22px;
+      color: var(--lt-body);
+      font-weight: 500;
+    }
+    .lt-hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    /* Screen-reader only helper (used for aria-live without affecting layout). */
+    .lt-sr-only{
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Social proof — Mobbin 991481b9 (Grammarly): content-width marquee + edge mask */
+    .lt-logos {
+      padding: 64px 0 72px;
+      background: #fff;
+    }
+    .lt-trust-copy {
+      margin: 0 auto 28px;
+      text-align: center;
+    }
+    .lt-trust-title {
+      margin: 0;
+      font-family: var(--lt-font);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.09px;
+      line-height: 20px;
+      color: var(--lt-muted);
+    }
+    .lt-logo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: center;
+      justify-items: center;
+      column-gap: 56px;
+      row-gap: 22px;
+      margin: 0 auto;
+      max-width: 980px;
+      padding: 0;
+    }
+    .lt-logo-grid a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px; /* Click target */
+      text-decoration: none;
+      background: none;
+      box-shadow: none;
+    }
+    .lt-logo-grid img {
+      display: block;
+      height: 28px;
+      width: auto;
+      max-width: 180px;
+      object-fit: contain;
+      background: transparent;
+      filter: grayscale(1) brightness(0);
+      opacity: 0.64;
+    }
+    .lt-logo-grid a:hover img { opacity: 0.92; }
+    .lt-logo-grid .lt-logo-text {
+      display: inline-block;
+      height: 28px;
+      line-height: 28px;
+      max-width: 180px;
+      padding: 0 6px;
+      font-family: var(--lt-display);
+      font-weight: 600;
+      font-size: 12.5px;
+      letter-spacing: -0.02em;
+      color: #000;
+      opacity: 0.64;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lt-logo-grid a:hover .lt-logo-text { opacity: 0.92; }
+    .lt-logo-viewport {
+      --lt-logo-gap: 56px;
+      width: 100%;
+      overflow: hidden;
+      background: transparent;
+      /* Fade is on the row viewport only — logos in the track stay uncropped */
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    }
+    .lt-logo-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+      animation: lt-logo-marquee 48s linear infinite;
+    }
+    .lt-logo-set {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: var(--lt-logo-gap);
+      padding-right: var(--lt-logo-gap);
+      background: transparent;
+    }
+    .lt-logo-set a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+      text-decoration: none;
+    }
+    .lt-logo-set img {
+      display: block;
+      height: 28px;
+      width: auto;
+      max-width: 148px;
+      object-fit: contain;
+      background: transparent;
+      filter: grayscale(1) brightness(0);
+      opacity: 0.55;
+    }
+    .lt-logo-set a:hover img { opacity: 0.9; }
+    @keyframes lt-logo-marquee {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-50%, 0, 0); }
+    }
+    @media (max-width: 719px) {
+      .lt-logos { padding: 40px 0 48px; }
+      .lt-trust-copy { margin-bottom: 20px; }
+      .lt-logo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 40px;
+        row-gap: 16px;
+        max-width: 420px;
+      }
+      .lt-logo-grid img {
+        height: 22px;
+        max-width: 140px;
+      }
+      .lt-logo-viewport { --lt-logo-gap: 40px; }
+      .lt-logo-set img { height: 22px; max-width: 120px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lt-logo-viewport {
+        width: auto;
+        overflow: visible;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+      .lt-logo-track {
+        animation: none;
+        width: auto;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .lt-logo-set {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding-right: 0;
+        gap: 28px 40px;
+      }
+      .lt-logo-set[aria-hidden="true"] { display: none; }
+    }
+
+    /* How it works — Coinbase-style: left copy + pill, right live widget */
+    .lt-how {
+      display: grid;
+      gap: 36px;
+      align-items: center;
+      padding: 24px 0 64px;
+    }
+    @media (min-width: 900px) {
+      .lt-how {
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+        gap: 56px;
+        padding: 16px 0 80px;
+      }
+    }
+    .lt-how-copy {
+      /* min-height set in JS from taller list/detail copy block — prevents grid jump on morph. */
+      box-sizing: border-box;
+    }
+    .lt-how-copy .lt-h2 {
+      margin: 0 0 14px;
+      max-width: 11ch;
+      text-align: left;
+      transition: opacity 200ms ease;
+    }
+    .lt-how-copy.is-detail-copy .lt-h2 {
+      max-width: 18ch;
+    }
+    .lt-how-lede {
+      margin: 0 0 24px;
+      max-width: 36ch;
+      font-size: 17px;
+      font-weight: 400;
+      line-height: 26px;
+      letter-spacing: -0.22px;
+      color: var(--lt-body);
+      transition: opacity 200ms ease;
+    }
+    .lt-how-copy.is-detail-copy .lt-how-lede {
+      max-width: 42ch;
+    }
+    .lt-how-copy.is-copy-fading .lt-h2,
+    .lt-how-copy.is-copy-fading .lt-how-lede {
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lt-how-copy .lt-h2,
+      .lt-how-lede {
+        transition: none;
+      }
+    }
+    .lt-how-widget {
+      --tabs-text-muted: rgba(255, 255, 255, 0.62);
+      --tabs-text-active: #171717;
+      --tabs-bar-bg: #2a2a2a;
+      --tabs-pill-bg: #ffffff;
+      --how-morph-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --how-morph-flip: 320ms;
+      --how-morph-stagger: 180ms;
+      background: #171717;
+      color: #fff;
+      border-radius: 28px;
+      padding: 18px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      position: relative;
+    }
+    .lt-how-widget.is-detail {
+      padding: 10px 10px 6px;
+    }
+    /* Settled detail: hide list for real. During morph, keep list in DOM. */
+    .lt-how-widget.is-detail:not(.is-morphing) .lt-how-tabs,
+    .lt-how-widget.is-detail:not(.is-morphing) .lt-how-list {
+      display: none;
+    }
+    .lt-how-widget.is-detail.is-morphing .lt-how-tabs,
+    .lt-how-widget.is-detail.is-morphing .lt-how-list {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      padding: 18px 16px 10px;
+      box-sizing: border-box;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 200ms var(--how-morph-ease), visibility 200ms;
+    }
+    .lt-how-widget.is-list.is-morphing .lt-how-detail-stage {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      padding: 10px 10px 6px;
+      box-sizing: border-box;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 160ms var(--how-morph-ease), visibility 160ms;
+    }
+    .lt-how-widget.is-list.is-morphing .lt-how-tabs,
+    .lt-how-widget.is-list.is-morphing .lt-how-list {
+      opacity: 0;
+      transition: opacity 180ms var(--how-morph-ease);
+    }
+    .lt-how-widget.is-list.is-morphing.is-list-in .lt-how-tabs,
+    .lt-how-widget.is-list.is-morphing.is-list-in .lt-how-list {
+      opacity: 1;
+    }
+    .lt-how-detail-stage[hidden] {
+      display: none !important;
+    }
+    .lt-how-widget.is-detail .lt-how-detail-stage {
+      display: block;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .lt-how-flip-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .lt-how-flip-layer .lt-how-flip-item {
+      position: absolute;
+      margin: 0;
+      transform-origin: top left;
+      will-change: transform;
+      backface-visibility: hidden;
+    }
+    .lt-how-flip-layer .lt-how-flip-flag {
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      background: #2a2a2a;
+    }
+    .lt-how-flip-layer .lt-how-flip-flag .fi {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+    }
+    .lt-how-flip-layer .lt-how-flip-name {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .lt-how-flip-layer .lt-how-flip-price {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      white-space: nowrap;
+      text-align: right;
+    }
+    .lt-how-widget .lt-how-morph-hide {
+      opacity: 0 !important;
+    }
+    .lt-how-widget .lt-how-stagger {
+      opacity: 0;
+      transform: translateY(8px);
+      transition:
+        opacity var(--how-morph-stagger) var(--how-morph-ease),
+        transform var(--how-morph-stagger) var(--how-morph-ease);
+      pointer-events: none;
+    }
+    .lt-how-widget .lt-how-stagger.is-in {
+      opacity: 1;
+      transform: none;
+    }
+    /* Forecast toggle is already translateY(-50%) — keep that anchor while staggering. */
+    .lt-how-widget .app-home-detail-forecast-toggle.lt-how-stagger {
+      transform: translateY(calc(-50% + 8px));
+    }
+    .lt-how-widget .app-home-detail-forecast-toggle.lt-how-stagger.is-in {
+      transform: translateY(-50%);
+    }
+    .lt-how-widget .lt-how-stagger.is-in.lt-how-stagger--interactive {
+      pointer-events: auto;
+    }
+    .lt-how-widget.is-morphing-close .lt-how-stagger {
+      transition-duration: 110ms;
+    }
+    .lt-how-widget .app-home-detail-sheet-close.is-press {
+      transform: scale(0.88);
+      transition: transform 100ms ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lt-how-widget .lt-how-stagger,
+      .lt-how-flip-layer .lt-how-flip-item,
+      .lt-how-widget.is-detail.is-morphing .lt-how-tabs,
+      .lt-how-widget.is-detail.is-morphing .lt-how-list,
+      .lt-how-widget.is-list.is-morphing .lt-how-detail-stage,
+      .lt-how-widget.is-list.is-morphing .lt-how-tabs,
+      .lt-how-widget.is-list.is-morphing .lt-how-list {
+        transition: none !important;
+      }
+      .lt-how-widget .lt-how-stagger {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+      }
+    }
+    .lt-how-tabs.t-tabs {
+      display: flex;
+      width: 100%;
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 8px;
+      flex: 0 0 auto;
+    }
+    .lt-how-tab.t-tab {
+      flex: 1 1 0;
+      height: 36px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.1px;
+      line-height: 1;
+    }
+    .lt-how-tabs .t-tabs-pill {
+      top: 4px;
+      height: 36px;
+    }
+    .lt-how-tab:focus-visible {
+      outline: 2px solid var(--lt-orange);
+      outline-offset: 2px;
+    }
+    .lt-how-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .lt-how-row {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 8px;
+      border-radius: 14px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .lt-how-row:hover { background: #2a2a2a; }
+    .lt-how-row.is-active {
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+    .lt-how-flag {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #2a2a2a;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    .lt-how-flag .fi {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+    }
+    .lt-how-meta strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+    }
+    .lt-how-meta small {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.3;
+      color: rgba(255, 255, 255, 0.48);
+    }
+    .lt-how-quote {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .lt-how-quote strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .lt-how-pct {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .lt-how-pct[hidden] { display: none; }
+    .lt-how-pct.is-up { color: #f87171; }
+    .lt-how-pct.is-down { color: #4ade80; }
+    .lt-how-pct.is-flat { color: rgba(255, 255, 255, 0.42); }
+    .lt-how-empty,
+    .lt-how-status {
+      margin: 0;
+      padding: 28px 8px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.48);
+    }
+    .lt-how-skel {
+      height: 14px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #2a2a2a 0%, #333 50%, #2a2a2a 100%);
+      background-size: 200% 100%;
+      animation: lt-how-shimmer 1.2s ease-in-out infinite;
+    }
+    .lt-how-skel--name { width: 42%; margin-bottom: 8px; }
+    .lt-how-skel--sub { width: 28%; height: 10px; }
+    .lt-how-skel--px { width: 72px; margin-left: auto; margin-bottom: 8px; }
+    .lt-how-skel--pct { width: 40px; height: 10px; margin-left: auto; }
+    @keyframes lt-how-shimmer {
+      from { background-position: 100% 0; }
+      to { background-position: -100% 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lt-how-skel { animation: none; }
+    }
+
+    /* Social proof — Mobbin Mixpanel (e3787699): featured split card + category tabs */
+    .lt-voices {
+      background: var(--lt-gray);
+      padding: 88px 0 80px;
+      overflow: hidden;
+    }
+    .lt-voices-title {
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: var(--lt-display);
+      font-size: 42px;
+      font-weight: 600;
+      letter-spacing: -1.2px;
+      line-height: 1.12;
+      color: var(--lt-ink);
+      text-align: center;
+    }
+    .lt-voices-title img {
+      width: 42px;
+      height: 42px;
+      display: block;
+      flex-shrink: 0;
+      object-fit: contain;
+    }
+    .lt-voices-sub {
+      margin: 0 auto 32px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 24px;
+      color: var(--lt-muted);
+    }
+    .lt-voices-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .lt-voices-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 20px;
+      min-width: 0;
+    }
+    .lt-voices-tab {
+      position: relative;
+      padding: 0 0 10px;
+      border: 0;
+      background: none;
+      font-family: var(--lt-font);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.12px;
+      line-height: 20px;
+      color: var(--lt-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+    .lt-voices-tab::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--lt-orange);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform var(--tabs-dur) var(--tabs-ease);
+    }
+    .lt-voices-tab:hover { color: var(--lt-ink); }
+    .lt-voices-tab.is-active {
+      color: var(--lt-ink);
+      font-weight: 600;
+    }
+    .lt-voices-tab.is-active::after { transform: scaleX(1); }
+    .lt-voices-nav {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .lt-voices-nav button {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--lt-line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: #fff;
+      color: var(--lt-body);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .lt-voices-nav button:not(:disabled):hover {
+      background: #fff;
+      border-color: color-mix(in srgb, var(--lt-orange) 35%, var(--lt-line));
+      color: var(--lt-orange);
+    }
+    .lt-voices-nav button:disabled {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: rgba(71, 70, 69, 0.28);
+      cursor: default;
+    }
+    .lt-voices-track {
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding: 4px 0 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .lt-voices-track::-webkit-scrollbar { display: none; }
+    .lt-voice {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      min-width: 0;
+    }
+    .lt-voice-card {
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border: 1px solid color-mix(in srgb, var(--lt-line) 88%, transparent);
+      border-radius: 24px;
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.04),
+        0 12px 40px rgba(0, 0, 0, 0.07);
+      overflow: hidden;
+    }
+    .lt-voice-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 1px minmax(160px, 35%);
+      align-items: stretch;
+      min-height: 280px;
+    }
+    .lt-voice-main {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      padding: 40px 40px 36px;
+      min-width: 0;
+    }
+    .lt-voice-kicker {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      line-height: 16px;
+      text-transform: uppercase;
+      color: var(--lt-muted);
+    }
+    .lt-voice-quote {
+      margin: 0;
+      font-family: var(--lt-display);
+      font-size: clamp(22px, 2.6vw, 30px);
+      font-weight: 500;
+      letter-spacing: -0.45px;
+      line-height: 1.28;
+      color: var(--lt-ink);
+    }
+    .lt-voice-attribution {
+      margin: 0;
+    }
+    .lt-voice-attribution strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 22px;
+      letter-spacing: -0.15px;
+      color: var(--lt-ink);
+    }
+    .lt-voice-attribution span {
+      display: block;
+      margin-top: 2px;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      color: var(--lt-muted);
+    }
+    .lt-voice-divider {
+      width: 1px;
+      background: var(--lt-line);
+      margin: 32px 0;
+    }
+    .lt-voice-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 28px;
+      min-width: 0;
+    }
+    .lt-voice-wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 100%;
+    }
+    .lt-voice-wordmark img {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      display: block;
+      object-fit: contain;
+    }
+    .lt-voice-wordmark span {
+      font-family: var(--lt-wordmark);
+      font-size: clamp(22px, 2.4vw, 28px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--lt-ink);
+    }
+    .lt-voice-brand img:not(.lt-voice-wordmark img) {
+      display: block;
+      width: auto;
+      max-width: min(180px, 100%);
+      height: auto;
+      max-height: 72px;
+      object-fit: contain;
+    }
+    .lt-voice-mark {
+      font-family: var(--lt-display);
+      font-size: clamp(28px, 3vw, 40px);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--lt-ink);
+      text-align: center;
+    }
+    .lt-voice-mark--mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(18px, 2vw, 24px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--lt-body);
+    }
+    .lt-voice-more {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 18px 40px 20px;
+      border-top: 1px solid var(--lt-line);
+      background: color-mix(in srgb, var(--lt-gray) 42%, #fff);
+    }
+    .lt-voice-more-label {
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.08px;
+      line-height: 18px;
+      color: var(--lt-muted);
+      white-space: nowrap;
+    }
+    .lt-voice-more-logos {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 22px 28px;
+      min-width: 0;
+    }
+    .lt-voice-more-logos img {
+      display: block;
+      height: 22px;
+      width: auto;
+      max-width: 120px;
+      object-fit: contain;
+      filter: grayscale(1) brightness(0);
+      opacity: 0.58;
+    }
+    @media (max-width: 879px) {
+      .lt-voice-split {
+        grid-template-columns: 1fr;
+        min-height: 0;
+      }
+      .lt-voice-divider { display: none; }
+      .lt-voice-main {
+        padding: 28px 24px 20px;
+        gap: 16px;
+      }
+      .lt-voice-brand {
+        padding: 8px 24px 28px;
+        border-top: 1px solid var(--lt-line);
+      }
+      .lt-voice-wordmark img { width: 44px; height: 44px; }
+      .lt-voice-more {
+        display: none;
+      }
+    }
+    @media (max-width: 579px) {
+      .lt-voices { padding: 56px 0 48px; }
+      .lt-voices-title { font-size: 28px; }
+      .lt-voices-title img { width: 32px; height: 32px; }
+      .lt-voices-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .lt-voices-tabs {
+        order: 2;
+        gap: 2px 16px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        flex-wrap: nowrap;
+        padding-bottom: 2px;
+      }
+      .lt-voices-tabs::-webkit-scrollbar { display: none; }
+      .lt-voices-nav {
+        order: 1;
+        align-self: flex-end;
+      }
+      .lt-voice-quote { font-size: 22px; }
+    }
+
+    /* Section chrome */
+    .lt-block {
+      padding: 72px 0 24px;
+    }
+    .lt-h2 {
+      margin: 0 auto 36px;
+      max-width: 16ch;
+      text-align: center;
+      font-family: var(--lt-display);
+      font-size: 44px;
+      font-weight: 500;
+      letter-spacing: -1.35px;
+      line-height: 48px;
+      color: var(--lt-ink);
+    }
+    @media (max-width: 420px) {
+      .lt-h2 {
+        font-size: 32px;
+        line-height: 35px;
+        letter-spacing: -0.69px;
+      }
+    }
+    .lt-h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.22px;
+      line-height: 26px;
+      color: var(--lt-ink);
+    }
+    .lt-muted { color: var(--lt-muted); }
+
+    /* Explore bento — Family Easy/Secure/Fast/Powerful/Fun analog:
+       3-col, tall left + 2×2 squares; product UI fills the top; title+lede sit at the bottom. */
+    .lt-explore {
+      display: grid;
+      gap: 20px;
+      padding-bottom: 24px;
+    }
+    @media (min-width: 900px) {
+      .lt-explore {
+        grid-template-columns: 1fr 1fr 1fr;
+        grid-template-rows: minmax(280px, 1fr) minmax(280px, 1fr);
+        gap: 28px;
+      }
+      .lt-explore .lt-tile--tall { grid-row: 1 / span 2; }
+    }
+    .lt-tile {
+      background: #f4f4f3;
+      border-radius: var(--lt-radius);
+      padding: 28px 26px 30px;
+      display: flex;
+      flex-direction: column;
+      min-height: 280px;
+      box-shadow: 0 0 0 0 transparent;
+      transform: translateY(0);
+      transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lt-explore .lt-tile {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    .lt-explore .lt-tile.is-in {
+      opacity: 1;
+      transform: translateY(0);
+      transition:
+        opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lt-explore .lt-tile.is-in:nth-child(1) { transition-delay: 0ms; }
+    .lt-explore .lt-tile.is-in:nth-child(2) { transition-delay: 60ms; }
+    .lt-explore .lt-tile.is-in:nth-child(3) { transition-delay: 110ms; }
+    .lt-explore .lt-tile.is-in:nth-child(4) { transition-delay: 160ms; }
+    .lt-explore .lt-tile.is-in:nth-child(5) { transition-delay: 210ms; }
+    .lt-tile--tall {
+      min-height: 560px;
+      padding: 20px 18px 26px;
+    }
+    .lt-tile-visual {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 168px;
+      padding: 4px 4px 28px;
+    }
+    .lt-tile--tall .lt-tile-visual {
+      align-items: stretch;
+      justify-content: stretch;
+      min-height: 0;
+      padding: 0 0 20px;
+    }
+    .lt-tile-copy { margin-top: auto; }
+    .lt-tile-copy h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+      line-height: 1.2;
+    }
+    .lt-tile-copy p {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 22px;
+      letter-spacing: -0.13px;
+      color: var(--lt-muted);
+      max-width: 30ch;
+    }
+
+    /* CSS product UI (no clipart) */
+    .lt-ui {
+      margin-top: auto;
+      border-radius: 22px;
+      overflow: hidden;
+    }
+    .lt-ui--dark {
+      background: #171717;
+      color: #fff;
+      padding: 10px;
+    }
+    .lt-ui-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .lt-ui-row + .lt-ui-row { margin-top: 4px; }
+    .lt-ui-row.is-on { background: #2a2a2a; }
+    .lt-ui-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      flex-shrink: 0;
+    }
+    .lt-ui-dot--o { background: var(--lt-orange); }
+    .lt-ui-dot--p { background: var(--lt-purple); }
+    .lt-ui-dot--g { background: #3d9a5f; }
+    .lt-ui-dot--b { background: #3b82f6; }
+    .lt-ui-dot--w { background: #ececec; }
+    .lt-ui--light {
+      background: #fff;
+      border: 1px solid #ececec;
+      padding: 16px;
+    }
+    .lt-pill-ok {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e8f6ec;
+      color: #15803d;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 8px 12px;
+    }
+    .lt-pill-ok::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+    .lt-stat-chip {
+      font-size: 13px;
+      font-weight: 600;
+      background: #111;
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      letter-spacing: -0.02em;
+    }
+    .lt-tile-globe {
+      display: block;
+      width: 100%;
+      height: 132px;
+      object-fit: contain;
+      object-position: center;
+    }
+
+    /* Compare explore tile — grey globe header / light copy, scoped so other tiles stay padded. */
+    .lt-tile.lt-tile--compare {
+      padding: 0;
+      overflow: hidden;
+      border-radius: 22px;
+      background: #f5f5f5;
+    }
+    .lt-tile--compare .lt-tile-visual {
+      flex: 0 0 auto;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 168px;
+      padding: 0;
+      background: #ebebeb;
+      align-items: center;
+      justify-content: center;
+    }
+    .lt-tile--compare .lt-tile-globe {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+    }
+    .lt-tile--compare .lt-tile-copy {
+      margin-top: 0;
+      padding: 20px;
+      text-align: left;
+    }
+    .lt-tile--compare .lt-tile-copy p {
+      max-width: none;
+    }
+
+    /* Family-style product fragments inside explore tiles */
+    .lt-menu {
+      width: 100%;
+      max-width: 280px;
+      background: #171717;
+      color: #fff;
+      border-radius: 24px;
+      padding: 8px;
+    }
+    .lt-tile--tall .lt-menu {
+      max-width: none;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px;
+      border-radius: 28px;
+    }
+    .lt-menu-row {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: transparent;
+      transition: background 0.5s ease;
+    }
+    .lt-tile--tall .lt-menu-row {
+      flex: 1 1 0;
+      grid-template-columns: 48px 1fr;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 22px;
+      min-height: 0;
+    }
+    .lt-menu-row.is-on { background: #2a2a2a; }
+    .lt-menu-row strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+    }
+    .lt-tile--tall .lt-menu-row strong {
+      font-size: 17px;
+      letter-spacing: -0.28px;
+    }
+    .lt-menu-row small {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.3;
+      color: rgba(255,255,255,0.48);
+    }
+    .lt-tile--tall .lt-menu-row small {
+      margin-top: 4px;
+      font-size: 13px;
+      line-height: 1.35;
+      max-width: 22ch;
+    }
+    .lt-menu-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: #fff;
+    }
+    .lt-menu-ico svg {
+      display: block;
+      width: 18px;
+      height: 18px;
+    }
+    .lt-tile--tall .lt-menu-ico {
+      width: 48px;
+      height: 48px;
+    }
+    .lt-tile--tall .lt-menu-ico svg {
+      width: 44px;
+      height: 44px;
+    }
+    .lt-menu-ico img {
+      display: block;
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+    }
+    .lt-tile--tall .lt-menu-ico img {
+      width: 48px;
+      height: 48px;
+    }
+    .lt-menu-ico--art {
+      background: transparent;
+    }
+    .lt-backup-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      background: #fff;
+      color: #15803d;
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.35px;
+      border-radius: 999px;
+      padding: 22px 36px 22px 22px;
+      border: 1px solid #cfeedd;
+      box-shadow: 0 10px 28px -12px rgba(21, 128, 61, 0.35);
+    }
+    .lt-pill-icon {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+    .lt-pill-icon .lt-ring,
+    .lt-pill-icon .lt-check {
+      position: absolute;
+      inset: 0;
+      width: 40px;
+      height: 40px;
+    }
+    .lt-ring {
+      border-radius: 50%;
+      --lt-ring: 210deg;
+      background:
+        conic-gradient(#22c55e 0 var(--lt-ring), #dcfce7 var(--lt-ring) 360deg);
+      mask: radial-gradient(farthest-side, transparent 58%, #000 60%);
+      -webkit-mask: radial-gradient(farthest-side, transparent 58%, #000 60%);
+    }
+    .lt-check {
+      opacity: 0;
+      transform: scale(0.75);
+    }
+    .lt-check svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .lt-pill-label {
+      display: inline-grid;
+      align-items: center;
+    }
+    .lt-pill-text {
+      grid-area: 1 / 1;
+      white-space: nowrap;
+    }
+    .lt-pill-text--verified {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    .lt-explore.is-playing .lt-ring {
+      animation: lt-ring-fill 3.6s ease-in-out infinite;
+    }
+    .lt-explore.is-playing .lt-check {
+      animation: lt-check-pop 3.6s ease-in-out infinite;
+    }
+    .lt-explore.is-playing .lt-pill-text--checking {
+      animation: lt-label-checking 3.6s ease-in-out infinite;
+    }
+    .lt-explore.is-playing .lt-pill-text--verified {
+      animation: lt-label-verified 3.6s ease-in-out infinite;
+    }
+    .lt-explore.is-playing .lt-backup-pill {
+      animation: lt-pill-breathe 3.6s ease-in-out infinite;
+    }
+    .lt-float-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 18px 40px -24px rgba(0,0,0,0.28);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.25px;
+      color: var(--lt-ink);
+    }
+    .lt-fuel-cycle {
+      position: relative;
+      display: inline-grid;
+      min-width: 11ch;
+      height: 1.2em;
+      overflow: hidden;
+      text-align: left;
+    }
+    .lt-fuel-word {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lt-fuel-word.is-on {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .lt-explore.is-playing .lt-float-card {
+      animation: lt-chip-float 5.5s ease-in-out infinite;
+    }
+    .lt-dots {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .lt-dots i {
+      display: block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      font-style: normal;
+    }
+    .lt-dots i:nth-child(1) { background: var(--lt-orange); }
+    .lt-dots i:nth-child(2) { background: var(--lt-purple); }
+    .lt-dots i:nth-child(3) { background: #3b82f6; }
+    .lt-dots i:nth-child(4) { background: #3d9a5f; }
+    .lt-step {
+      display: grid;
+      gap: 0;
+      min-width: 200px;
+    }
+    .lt-step-item {
+      display: grid;
+      grid-template-columns: 18px 1fr auto;
+      gap: 12px;
+      align-items: start;
+      position: relative;
+      padding-bottom: 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--lt-ink);
+    }
+    .lt-step-item:last-child { padding-bottom: 0; }
+    .lt-step-item::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 16px;
+      bottom: 0;
+      width: 2px;
+      background: #e4e4e4;
+    }
+    .lt-step-item:last-child::before { display: none; }
+    .lt-step-item time {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--lt-faint);
+      letter-spacing: -0.1px;
+    }
+    .lt-step-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      box-sizing: border-box;
+      background: #fff;
+      border: 2px solid #d4d4d4;
+      position: relative;
+      z-index: 1;
+      transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .lt-step-item.is-done .lt-step-dot {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      box-shadow: inset 0 0 0 3px #fff;
+    }
+    .lt-step-item.is-now .lt-step-dot { border-color: #3b82f6; }
+
+    /* Developer Mode tile — scale API timeline to fill visual area */
+    .lt-tile--dev .lt-tile-visual {
+      align-items: stretch;
+      justify-content: center;
+      min-height: 176px;
+      padding: 0 0 12px;
+    }
+    .lt-tile--dev .lt-step {
+      width: 100%;
+      min-width: 0;
+      padding: 12px 6px 0;
+    }
+    .lt-tile--dev .lt-step-item {
+      grid-template-columns: 26px 1fr auto;
+      gap: 14px;
+      padding-bottom: 32px;
+      font-size: 18px;
+      letter-spacing: -0.3px;
+    }
+    .lt-tile--dev .lt-step-item::before {
+      left: 12px;
+      top: 24px;
+      width: 2.5px;
+    }
+    .lt-tile--dev .lt-step-item time {
+      font-size: 14px;
+    }
+    .lt-tile--dev .lt-step-dot {
+      width: 26px;
+      height: 26px;
+      border-width: 2.5px;
+    }
+    .lt-tile--dev .lt-step-item.is-done .lt-step-dot {
+      box-shadow: inset 0 0 0 4px #fff;
+    }
+
+    .lt-dots i { transition: transform 0.4s ease, opacity 0.4s ease; }
+    .lt-dots i.is-on { transform: scale(1.25); }
+    .lt-dots:has(.is-on) i:not(.is-on) { opacity: 0.45; }
+    @keyframes lt-ring-fill {
+      0% { --lt-ring: 210deg; opacity: 1; transform: scale(1); }
+      35% { --lt-ring: 330deg; opacity: 1; transform: scale(1); }
+      69% { --lt-ring: 360deg; opacity: 1; transform: scale(1); }
+      76% { opacity: 0; transform: scale(0.82); }
+      100% { --lt-ring: 210deg; opacity: 0; transform: scale(0.82); }
+    }
+    @keyframes lt-check-pop {
+      0%, 66% { opacity: 0; transform: scale(0.72); }
+      74% { opacity: 1; transform: scale(1.1); }
+      78%, 94% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.72); }
+    }
+    @keyframes lt-label-checking {
+      0%, 66% { opacity: 1; transform: translateY(0); }
+      72%, 100% { opacity: 0; transform: translateY(-4px); }
+    }
+    @keyframes lt-label-verified {
+      0%, 68% { opacity: 0; transform: translateY(4px); }
+      76%, 94% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(4px); }
+    }
+    @keyframes lt-pill-breathe {
+      0%, 69% { box-shadow: 0 10px 28px -12px rgba(21, 128, 61, 0.35); }
+      35% { box-shadow: 0 16px 36px -10px rgba(21, 128, 61, 0.48); }
+      83%, 94% { box-shadow: 0 14px 34px -8px rgba(21, 128, 61, 0.55); }
+      100% { box-shadow: 0 10px 28px -12px rgba(21, 128, 61, 0.35); }
+    }
+    @keyframes lt-chip-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    /* In-page clone of the home market detail sheet (app.html #app-home-detail-sheet). */
+    .lt-how-detail-stage {
+      --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-display: ui-sans-serif, system-ui, -apple-system, 'SF Pro Text', 'SF Pro', 'Segoe UI', Roboto, sans-serif;
+      /* Scoped dark theme — matches app detail sheet in dark mode. */
+      --bg: #0c0c0c;
+      --text: #ececec;
+      --muted: rgba(255, 255, 255, 0.55);
+      --line: rgba(255, 255, 255, 0.12);
+      --shadow: none;
+      --surface: #1a1a1a;
+      --pct-up: #f87171;
+      --pct-down: #4ade80;
+      --grab: rgba(255, 255, 255, 0.28);
+      --sheet-frost-fill: rgba(32, 32, 32, 0.48);
+      --sheet-frost-stroke: rgba(255, 255, 255, 0.18);
+      --menu-hover: rgba(255, 255, 255, 0.06);
+      --chart-tick-muted: rgba(255, 255, 255, 0.45);
+      color: var(--text);
+      position: relative;
+      overflow: visible;
+      background: transparent;
+      padding: 0;
+    }
+    .lt-how-detail-stage .app-home-detail-sheet {
+      position: relative;
+      inset: auto;
+      z-index: 1;
+      display: block;
+      height: auto;
+      font-family: var(--font);
+    }
+    .lt-how-detail-stage .app-home-detail-sheet-backdrop { display: none; }
+    .lt-how-detail-stage .app-home-detail-sheet-panel {
+      position: relative;
+      inset: auto;
+      left: auto;
+      right: auto;
+      bottom: auto;
+      width: 100%;
+      height: auto;
+      max-height: none;
+      animation: none;
+      transform: none;
+      border-radius: 20px;
+      border: none;
+      background: var(--surface);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+      padding-bottom: 18px;
+    }
+    .lt-how-detail-stage .app-home-detail-body.sheet {
+      height: auto;
+      max-height: none;
+      overflow: visible;
+    }
+    .lt-how-detail-stage .app-home-detail-scroll {
+      flex: 0 0 auto;
+      overflow: visible;
+      margin-bottom: 0;
+      padding-bottom: 8px;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .lt-how-detail-stage .app-home-detail-forecast-toggle {
+      left: auto;
+      right: 6px;
+      transform: translateY(-50%);
+      z-index: 2;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    /* Demo has no hover-scrub; keep the canvas from eating gutter clicks. */
+    .lt-how-detail-stage .chart-wrap canvas { pointer-events: none; }
+    .lt-how-detail-stage .app-home-detail-action { pointer-events: none; }
+    .lt-how-widget.is-detail .app-home-detail-sheet-close {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    /* landingtest: hide pin/share actions row; keep sheet "X" visible. */
+    #lt-home-detail-sheet .app-home-detail-actions { display: none !important; }
+
+    /* Six features — Family 2×3 text list: accent heading + body, no cards */
+    .lt-six {
+      background: var(--lt-gray);
+      padding: 80px 0 72px;
+    }
+    .lt-six-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      column-gap: 80px;
+      row-gap: 56px;
+      text-align: left;
+    }
+    @media (min-width: 760px) {
+      .lt-six-grid {
+        grid-template-columns: 1fr 1fr;
+        row-gap: 72px;
+      }
+    }
+    .lt-six-item {
+      max-width: 38ch;
+    }
+    .lt-six-item h3 {
+      margin: 0 0 10px;
+      font-family: var(--lt-display);
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.3px;
+      line-height: 1.25;
+      color: var(--lt-orange);
+    }
+    .lt-six-item p {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 400;
+      line-height: 26px;
+      letter-spacing: -0.22px;
+      color: var(--lt-body);
+    }
+    .lt-spark {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 56px;
+    }
+    .lt-spark i {
+      display: block;
+      width: 8px;
+      border-radius: 99px;
+      background: #d6d6d4;
+      font-style: normal;
+    }
+    .lt-spark i:nth-child(1) { height: 18px; }
+    .lt-spark i:nth-child(2) { height: 28px; }
+    .lt-spark i:nth-child(3) { height: 22px; }
+    .lt-spark i:nth-child(4) { height: 40px; }
+    .lt-spark i:nth-child(5) { height: 34px; }
+    .lt-spark i:nth-child(6) { height: 48px; background: var(--lt-orange); }
+
+    /* FAQ — Mobbin Aave 5f74c1ef: left title, right accordion, blue +/- */
+    .lt-faq-block {
+      display: grid;
+      gap: 28px;
+      padding: 72px 0 48px;
+    }
+    @media (min-width: 880px) {
+      .lt-faq-block {
+        grid-template-columns: minmax(160px, 0.36fr) 1fr;
+        gap: 40px 80px;
+        align-items: start;
+      }
+    }
+    .lt-faq-intro .lt-h2 {
+      margin: 0 0 10px;
+      max-width: none;
+      text-align: left;
+    }
+    .lt-faq-lede {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 24px;
+      color: var(--lt-muted);
+    }
+    .lt-faq details {
+      border-top: 1px solid var(--lt-line);
+      overflow: hidden;
+    }
+    .lt-faq details:last-of-type { border-bottom: 1px solid var(--lt-line); }
+    .lt-faq summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 0;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.3px;
+      line-height: 26px;
+      color: var(--lt-ink);
+    }
+    .lt-faq summary::-webkit-details-marker { display: none; }
+    .lt-faq summary::after {
+      content: "+";
+      color: #3b82f6;
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .lt-faq details[open] summary::after { content: "−"; }
+    .lt-faq details p {
+      margin: 0 0 22px;
+      color: var(--lt-body);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 26px;
+      letter-spacing: -0.22px;
+      max-width: 52ch;
+    }
+    .lt-faq a { color: var(--lt-ink); }
+    .lt-faq-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 18px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #3b82f6;
+      text-decoration: none;
+    }
+    .lt-faq-more:hover { text-decoration: underline; }
+
+    /* Pre-footer — Mobbin Aave 79864318: Stay updated + email pill */
+    .lt-news {
+      display: grid;
+      gap: 28px;
+      align-items: center;
+      background: #f6f6f5;
+      border-radius: 24px;
+      padding: 40px 32px;
+      margin: 24px 0 64px;
+    }
+    @media (min-width: 800px) {
+      .lt-news {
+        grid-template-columns: 1fr 1.15fr;
+        gap: 48px;
+        padding: 48px 44px;
+      }
+    }
+    .lt-news h2 {
+      margin: 0 0 8px;
+      font-family: var(--lt-display);
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.8px;
+      line-height: 1.15;
+      color: var(--lt-ink);
+    }
+    .lt-news p {
+      margin: 0;
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--lt-muted);
+    }
+    .lt-news-form label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--lt-ink);
+    }
+    .lt-news-form label span { color: var(--lt-purple); }
+    .lt-news-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 6px 6px 18px;
+      border: 1px solid #ececec;
+    }
+    .lt-news-pill input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--lt-ink);
+    }
+    .lt-news-pill input::placeholder { color: #b4b4b2; }
+    .lt-news-pill .lt-btn { flex-shrink: 0; }
+
+    .lt-footer {
+      padding: 32px 0 40px;
+      padding-bottom: max(40px, env(safe-area-inset-bottom, 0px));
+    }
+    .lt-footer-grid {
+      display: grid;
+      gap: 28px 32px;
+      padding-bottom: 40px;
+    }
+    @media (min-width: 900px) {
+      .lt-footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 620px) and (max-width: 899px) {
+      .lt-footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .lt-footer h4 {
+      margin: 0 0 14px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.1px;
+      line-height: 18px;
+      color: #171717;
+    }
+    .lt-footer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .lt-footer-col a {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--lt-faint);
+      text-decoration: none;
+    }
+    .lt-footer-col a:hover { color: #171717; }
+    .lt-foot-ico {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      flex-shrink: 0;
+      object-fit: contain;
+      display: block;
+    }
+    .lt-footer-brandrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 8px 0 28px;
+    }
+    .lt-footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--lt-wordmark);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-size: 1.125rem;
+      line-height: 1;
+      color: var(--lt-ink);
+      text-decoration: none;
+    }
+    .lt-footer-brand img {
+      height: 1.375rem;
+      width: auto;
+      display: block;
+    }
+    .lt-footer-social {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .lt-footer-social a {
+      display: grid;
+      place-items: center;
+      color: #9a9a98;
+      text-decoration: none;
+    }
+    .lt-footer-social a:hover { color: var(--lt-ink); }
+    .lt-footer-disclaimer {
+      margin: 0;
+      max-width: 72ch;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 18px;
+      letter-spacing: -0.1px;
+      color: var(--lt-faint);
+    }
+    .lt-easter {
+      margin: 0;
+      min-height: 56vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px calc(64px + env(safe-area-inset-bottom, 0px));
+      text-align: center;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: -0.13px;
+      line-height: 18px;
+      color: var(--lt-faint);
+    }
+    .lt-easter-heart {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      margin: 0 2px;
+      vertical-align: -3px;
+      object-fit: contain;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lt-btn { transition: none; }
+      .lt-explore .lt-tile,
+      .lt-explore .lt-tile.is-in {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+      .lt-explore.is-playing .lt-ring,
+      .lt-explore.is-playing .lt-check,
+      .lt-explore.is-playing .lt-pill-text--checking,
+      .lt-explore.is-playing .lt-pill-text--verified,
+      .lt-explore.is-playing .lt-backup-pill,
+      .lt-explore.is-playing .lt-float-card {
+        animation: none !important;
+      }
+      .lt-backup-pill .lt-ring { opacity: 0; }
+      .lt-backup-pill .lt-check { opacity: 1; transform: none; }
+      .lt-pill-text--checking { opacity: 0; }
+      .lt-pill-text--verified { opacity: 1; transform: none; }
+      .lt-fuel-word { opacity: 0; transform: none; }
+      .lt-fuel-word.is-on { opacity: 1; }
+    }
+  </style>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
-    window.addEventListener('load', function () {
-      var s = document.createElement('script');
-      s.src = '/_vercel/insights/script.js';
-      s.defer = true;
-      document.head.appendChild(s);
-      var si = document.createElement('script');
-      si.src = '/_vercel/speed-insights/script.js';
-      si.defer = true;
-      document.head.appendChild(si);
-      var ph = document.createElement('script');
-      ph.src = '/assets/posthog.min.js?v=2';
-      ph.defer = true;
-      document.head.appendChild(ph);
-    }, { once: true });
   </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+  <script defer src="/assets/posthog.min.js?v=2"></script>
 </head>
-<body class="ldg-mistral">
-  <header>
-    <div class="logo-block">
-      <div class="logo-block-lockup-row">
-        <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
-          <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
-          <span>petrolprice.xyz</span>
-        </a>
-      </div>
-      <div class="ldg-header-actions">
-        <nav aria-label="Primary">
-          <details class="ldg-learn-more">
-            <summary>
-              <span class="ldg-learn-more-label">Learn more</span>
-              <span class="ldg-menu-grid" aria-hidden="true">
-                <span class="ldg-menu-grid-dot"></span>
-                <span class="ldg-menu-grid-dot"></span>
-                <span class="ldg-menu-grid-dot"></span>
-                <span class="ldg-menu-grid-dot"></span>
-                <span class="ldg-menu-grid-dot"></span>
-                <span class="ldg-menu-grid-dot"></span>
-                <span class="ldg-menu-grid-dot"></span>
-                <span class="ldg-menu-grid-dot"></span>
-                <span class="ldg-menu-grid-dot"></span>
-              </span>
-            </summary>
-            <ul>
-              <li><a data-app-path="/" href="https://app.petrolprice.xyz/">Products</a></li>
-              <li><a data-app-path="/compare" href="https://app.petrolprice.xyz/compare">Compare</a></li>
-              <li><a href="/fuel-prices/">Markets</a></li>
-              <li><a href="/about/">About</a></li>
-              <li><a href="/faq/">FAQ</a>
-<a href="/methodology/">Methodology</a></li>
-              <li><a href="/investors/">Investors</a></li>
-            </ul>
-          </details>
+<body>
+  <header class="lt-header">
+    <div class="lt-wrap lt-header-inner">
+      <a class="lt-brand" href="/" aria-label="PetrolPrice.xyz home">
+        <img src="/assets/logo.svg" alt="" width="28" height="28" />
+        <span>petrolprice.xyz</span>
+      </a>
+      <div class="lt-header-end">
+        <nav class="lt-nav" aria-label="Primary">
+          <span class="lt-nav-glide" aria-hidden="true"></span>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Products</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a data-app-path="/" href="https://app.petrolprice.xyz/">
+                  <span class="lt-drop-ico"><img src="/assets/ppoil.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Petrol and Diesel</strong><small>Live pump prices globally</small></span>
+                </a>
+                <a href="/electricity">
+                  <span class="lt-drop-ico"><img src="/assets/ppelectricity.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Electricity</strong><small>Household tariffs and charts.</small></span>
+                </a>
+                <a data-app-path="/" href="https://app.petrolprice.xyz/">
+                  <span class="lt-drop-ico"><img src="/assets/ppgas.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>LPG</strong><small>Cylinder and autogas in the app.</small></span>
+                </a>
+                <a data-app-path="/" href="https://app.petrolprice.xyz/">
+                  <span class="lt-drop-ico"><img src="/assets/ppflame.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Natural gas</strong><small>Piped series in the app.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Resources</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a href="/faq/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M8 9a4 4 0 1 1 4.7 3.94c-.8.16-1.2.7-1.2 1.31V15" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="#6b6b6b" stroke="none"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>FAQ</strong><small>Answers to common questions.</small></span>
+                </a>
+                <a href="/methodology/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M6 4h9l3 3v13H6z" stroke-linejoin="round"/><path d="M15 4v3h3" stroke-linejoin="round"/><path d="M9 12h6M9 16h4" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Methodology</strong><small>How we source and date prices.</small></span>
+                </a>
+                <a href="/mediakit/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Media kit</strong><small>Logos, examples and guides.</small></span>
+                </a>
+                <a href="/fuel-prices/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M3 12h18M12 4a14 14 0 0 1 0 16M12 4a14 14 0 0 0 0 16" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>All markets</strong><small>196 country fuel-price pages.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Developers</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a href="/api">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>JSON API</strong><small>Live prices as a public feed.</small></span>
+                </a>
+                <a href="/methodology/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M4 19V5h11l5 5v9z" stroke-linejoin="round"/><path d="M15 5v5h5" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Docs</strong><small>How the series is built.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">About</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a href="/about/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="8" r="1" fill="#6b6b6b" stroke="none"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>About</strong><small>The company and the product.</small></span>
+                </a>
+                <a href="/careers/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="9" cy="8" r="2.5"/><circle cx="16" cy="9" r="2"/><path d="M4.5 18c.6-2.4 2.4-3.8 4.5-3.8s3.9 1.4 4.5 3.8" stroke-linecap="round"/><path d="M13.2 14.4c1.6-.3 3.2.6 3.8 2.6" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Careers</strong><small>Roles and how we work.</small></span>
+                </a>
+                <a href="/investors/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M4 18V8l5 4 5-7 6 5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 18h16" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Investor</strong><small>For shareholders and partners.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
         </nav>
-        <a class="ldg-header-cta ldg-header-cta--desktop" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span class="cta-arrow" aria-hidden="true">›</span></a>
+        <a class="lt-login" data-app-path="/me" href="https://app.petrolprice.xyz/me">Log in</a>
+        <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://app.petrolprice.xyz/">Get started</a>
       </div>
+      <details class="lt-burger">
+        <summary aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+          </svg>
+        </summary>
+        <div class="lt-burger-panel t-dropdown" data-origin="top-right">
+          <a data-app-path="/" href="https://app.petrolprice.xyz/">Prices</a>
+          <a href="/electricity">Electricity</a>
+          <a data-app-path="/compare" href="https://app.petrolprice.xyz/compare">Compare</a>
+          <a href="/about/">About</a>
+          <a href="/careers/">Careers</a>
+          <a href="/investors/">Investor</a>
+          <a href="/api">API</a>
+          <a href="/faq/">FAQ</a>
+          <a class="lt-btn lt-btn--ghost" data-app-path="/me" href="https://app.petrolprice.xyz/me">Log in</a>
+          <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://app.petrolprice.xyz/">Get started</a>
+        </div>
+      </details>
     </div>
   </header>
 
-  <div class="ldg-scroll" id="ldg-scroll">
-    <section class="ldg-panel ldg-panel-hero is-active" id="ldg-panel-hero" data-panel aria-labelledby="landing-title">
-      <video
-        id="ldg-hero-video"
-        class="ldg-hero-video"
-        autoplay
-        muted
-        loop
-        playsinline
-        webkit-playsinline
-        disablepictureinpicture
-        disableremoteplayback
-        controlslist="nodownload nofullscreen noremoteplayback noplaybackrate"
-        preload="auto"
-        poster="/assets/hero-poster.jpg?v=1"
-        aria-hidden="true"
-      >
-        <source src="/assets/ascii-animation-mobile.mp4?v=2" media="(max-width: 899px)" type="video/mp4" />
-        <source src="/assets/ascii-animation.mp4?v=2" type="video/mp4" />
-      </video>
 
-      <div class="ldg-hero-content" data-panel-content>
-        <h1 class="ldg-hero-title" id="landing-title">
-          <span class="ldg-type-line" data-type-line>Energy markets</span>
-          <span class="ldg-type-line" data-type-line>shouldn’t be messy</span>
-        </h1>
-        <p class="ldg-hero-lede">
-          We make fuel pricing transparent across the globe, right at your fingertips.
-        </p>
-        <a class="ldg-header-cta ldg-hero-cta" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span class="cta-arrow" aria-hidden="true">›</span></a>
+  <main>
+    <section class="lt-wrap lt-hero">
+      <p class="lt-kicker">
+        <span class="t-text-swap" id="lt-hero-kicker-swap">
+          <span class="lt-kicker-lead">Live energy markets in</span>
+          <span class="lt-hero-place">
+            <span class="lt-icon lt-icon--flag" id="lt-hero-flag" aria-hidden="true">
+              <span class="fi fi-my fis" id="lt-hero-flag-icon"></span>
+            </span>
+            <span class="lt-hero-country" id="lt-hero-country" aria-live="polite" aria-atomic="true">Malaysia</span>
+          </span>
+        </span>
+      </p>
+      <h1 class="lt-h1">Making energy markets fun</h1>
+      <p class="lt-lede">
+        We made it easier than before to track, analyse and predict live energy markets.
+      </p>
+      <div class="lt-hero-ctas">
+        <a class="lt-btn lt-btn--fill lt-btn--lg" data-app-path="/" href="https://app.petrolprice.xyz/">Open app</a>
+        <a class="lt-btn lt-btn--ghost lt-btn--lg" href="/api">API</a>
       </div>
-
-      <a
-        class="ldg-backed"
-        href="https://venture.angellist.com/v/back/balaji-fund"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <span class="ldg-backed-matrix" aria-hidden="true"></span>
-        <span class="ldg-backed-text">
-          <span class="ldg-backed-line">Backed by @balajis</span>
-          <svg class="ldg-backed-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M7 17L17 7"></path>
-            <path d="M7 7h10v10"></path>
-          </svg>
-        </span>
-      </a>
-
-      <a
-        class="ldg-ticker"
-        id="ldg-ticker"
-        data-app-path="/"
-        href="https://app.petrolprice.xyz/"
-        aria-label="Live fuel prices — open the dashboard"
-        hidden
-      >
-        <span class="ldg-ticker-live"><i aria-hidden="true"></i>Live</span>
-        <span class="ldg-ticker-viewport" aria-hidden="false">
-          <span class="ldg-ticker-track" id="ldg-ticker-track"></span>
-        </span>
-      </a>
     </section>
 
-    <section class="ldg-panel ldg-panel-deep" id="ldg-panel-deep" data-panel aria-label="Live fuel prices in 196 markets">
-      <div class="ldg-deep-content" data-panel-content>
-        <p class="ldg-deep-line" id="ldg-deep-line">What’s the price in your country?</p>
-        <a class="ldg-header-cta ldg-deep-cta" data-app-path="/" href="https://app.petrolprice.xyz/">Open app<span class="cta-arrow" aria-hidden="true">›</span></a>
+    <section class="lt-wrap lt-logos" aria-labelledby="lt-trust-heading">
+      <div class="lt-trust-copy">
+        <h2 class="lt-trust-title" id="lt-trust-heading">Trusted by teams at</h2>
       </div>
-      <video
-        id="ldg-deep-video"
-        class="ldg-deep-video"
-        muted
-        loop
-        playsinline
-        webkit-playsinline
-        disablepictureinpicture
-        disableremoteplayback
-        controlslist="nodownload nofullscreen noremoteplayback noplaybackrate"
-        preload="none"
-        aria-hidden="true"
-      >
-        <source src="/assets/underwater.mp4?v=2" type="video/mp4" />
-      </video>
+      <div class="lt-logo-grid" role="list" aria-label="Trusted by teams at">
+        <a href="https://www.shell.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/shell.svg" alt="Shell" width="35" height="32" /></a>
+        <a href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/exxon.svg" alt="ExxonMobil" width="170" height="32" /></a>
+        <a href="https://www.uber.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/uber.svg" alt="Uber" width="92" height="32" /></a>
+        <a href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/mckinsey.svg" alt="McKinsey &amp; Company" width="104" height="32" /></a>
+        <a href="https://www.un.org/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/un.svg" alt="United Nations" width="38" height="32" /></a>
+        <a href="https://www.grab.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/grab.svg" alt="Grab" width="90" height="32" /></a>
+        <a href="https://asiafoundation.org/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/asia-foundation.svg" alt="The Asia Foundation" width="160" height="32" /></a>
+        <a href="https://www.dhl.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/dhl.svg" alt="DHL" width="110" height="32" /></a>
+        <a href="https://www.bp.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/bp.svg" alt="BP" width="34" height="32" /></a>
+        <a href="https://www.chevron.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/chevron.svg" alt="Chevron" width="29" height="32" /></a>
+        <a href="https://www.totalenergies.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/totalenergies.svg" alt="TotalEnergies" width="160" height="24" /></a>
+        <a href="https://www.maersk.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/maersk.svg" alt="Maersk" width="139" height="32" /></a>
+      </div>
     </section>
 
-    <footer class="site-footer" aria-label="Site footer">
-      <div class="footer-row footer-row-top">
-        <div class="footer-brand site-wordmark">petrolprice.xyz</div>
-        <nav class="footer-nav-primary" aria-label="Footer">
-          <a href="/fuel-prices/">Fuel prices</a>
+    <section class="lt-wrap lt-how" aria-labelledby="lt-how-title">
+      <div class="lt-how-copy">
+        <h2 class="lt-h2" id="lt-how-title">And it actually works</h2>
+        <p class="lt-how-lede">Official petrol, diesel, and household electricity from the same feed as the dashboard.</p>
+        <a class="lt-btn lt-btn--fill lt-btn--lg" data-app-path="/" href="https://app.petrolprice.xyz/">Open dashboard</a>
+      </div>
+      <div class="lt-how-widget is-list" id="lt-how-widget">
+        <div class="lt-how-tabs t-tabs" role="tablist" aria-label="Price lists">
+          <span class="t-tabs-pill" aria-hidden="true"></span>
+          <button type="button" class="lt-how-tab t-tab" role="tab" id="lt-how-tab-petrol" aria-controls="lt-how-panel" aria-selected="true" data-how-tab="petrol">Petrol</button>
+          <button type="button" class="lt-how-tab t-tab" role="tab" id="lt-how-tab-diesel" aria-controls="lt-how-panel" aria-selected="false" data-how-tab="diesel">Diesel</button>
+          <button type="button" class="lt-how-tab t-tab" role="tab" id="lt-how-tab-electricity" aria-controls="lt-how-panel" aria-selected="false" data-how-tab="electricity">Electricity</button>
+        </div>
+        <div class="lt-how-list" id="lt-how-panel" role="tabpanel" aria-labelledby="lt-how-tab-petrol">
+          <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
+          <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
+          <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
+          <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
+          <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
+          <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
+          <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
+        </div>
+        <div class="lt-how-detail-stage" id="lt-how-detail-stage" hidden>
+          <div class="app-home-detail-sheet app-home-bottom-sheet" id="lt-home-detail-sheet" aria-hidden="true">
+            <button type="button" class="app-home-detail-sheet-backdrop app-home-bottom-sheet-backdrop" tabindex="-1" aria-hidden="true"></button>
+            <div class="app-home-detail-sheet-panel app-home-bottom-sheet-panel">
+              <div class="app-home-detail-sheet-handle app-home-bottom-sheet-handle" aria-hidden="true">
+                <span class="app-home-bottom-sheet-handle-bar"></span>
+              </div>
+              <div class="app-home-detail-actions">
+                <button type="button" class="app-home-detail-action" tabindex="-1" aria-hidden="true" aria-label="Pin this market">
+                  <svg class="app-home-detail-action-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 17.3 6.2 20.4l1.1-6.5-4.7-4.6 6.5-.9L12 2.6l2.9 5.8 6.5.9-4.7 4.6 1.1 6.5z"></path>
+                  </svg>
+                </button>
+                <button type="button" class="app-home-detail-action" tabindex="-1" aria-hidden="true" aria-label="Share this market">
+                  <svg class="app-home-detail-action-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 15V3"></path>
+                    <path d="M8 7l4-4 4 4"></path>
+                    <path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"></path>
+                  </svg>
+                </button>
+              </div>
+              <button type="button" class="app-home-detail-sheet-close app-home-bottom-sheet-close" aria-label="Back to market list">×</button>
+              <h2 id="lt-home-detail-sheet-title" class="app-home-detail-sheet-sr-title" hidden>Market details</h2>
+              <div class="app-home-detail-body sheet" aria-label="Market details">
+                <div class="sheet-scroll app-home-detail-scroll">
+                  <div class="sheet-cards-stack">
+                    <div class="card">
+                      <div class="app-home-detail-chart-head">
+                        <div class="app-home-detail-chart-title-row">
+                          <span class="app-home-flag fi fi-sg" aria-hidden="true"></span>
+                          <div class="app-home-detail-chart-title-stack">
+                            <div class="app-home-detail-chart-title">Singapore</div>
+                            <div class="app-home-detail-chart-sub">SPC · PREMIUM · SGD</div>
+                          </div>
+                        </div>
+                        <div class="app-home-detail-chart-metric">
+                          <div class="app-home-detail-chart-price">SGD 3.88</div>
+                          <div class="app-home-detail-chart-delta is-up" id="lt-home-detail-delta">↑ 0.71 (+22.40%)</div>
+                        </div>
+                      </div>
+                      <div class="chart-wrap">
+                        <canvas id="lt-home-detail-chart" aria-hidden="true"></canvas>
+                        <div class="app-home-detail-chart-xfollow" aria-hidden="true"></div>
+                        <button type="button" class="app-home-detail-forecast-toggle" id="lt-home-detail-forecast-toggle" aria-label="Find forecasted prices">
+                          <span class="app-home-detail-forecast-toggle-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <circle cx="12" cy="12" r="10"></circle>
+                              <line x1="12" y1="8" x2="12" y2="16"></line>
+                              <line x1="8" y1="12" x2="16" y2="12"></line>
+                            </svg>
+                          </span>
+                          <span class="app-home-detail-forecast-toggle-label">Find forecasted prices</span>
+                          <span class="app-home-detail-forecast-toggle-acc" hidden></span>
+                        </button>
+                      </div>
+                      <div class="app-home-detail-chart-footer">
+                        <div class="app-home-detail-chart-tabs" role="tablist" aria-label="Chart timeframe" id="lt-home-detail-chart-tabs">
+                          <span class="app-home-detail-chart-tabs-pill" aria-hidden="true"></span>
+                          <button type="button" class="app-home-detail-chart-tab" data-range="1w" role="tab" aria-selected="false">1W</button>
+                          <button type="button" class="app-home-detail-chart-tab" data-range="1m" role="tab" aria-selected="false">1M</button>
+                          <button type="button" class="app-home-detail-chart-tab is-active" data-range="1y" role="tab" aria-selected="true">1Y</button>
+                          <button type="button" class="app-home-detail-chart-tab" data-range="5y" role="tab" aria-selected="false">5Y</button>
+                        </div>
+                        <p class="app-home-detail-forecast-note" id="lt-home-detail-forecast-note" hidden>Dashed line: forecasted next prices — estimates from existing price data only, without considering external factors.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lt-wrap lt-block" aria-labelledby="lt-explore-title">
+      <h2 class="lt-h2" id="lt-explore-title">Explore energy markets in a whole new way</h2>
+      <div class="lt-explore">
+        <article class="lt-tile lt-tile--tall">
+          <div class="lt-tile-visual">
+            <div class="lt-menu" aria-hidden="true">
+              <div class="lt-menu-row is-on">
+                <span class="lt-menu-ico lt-menu-ico--art">
+                  <img src="/assets/ppoil.svg" alt="" width="48" height="48" />
+                </span>
+                <div>
+                  <strong>Petrol and Diesel</strong>
+                  <small>Official pump prices as published</small>
+                </div>
+              </div>
+              <div class="lt-menu-row">
+                <span class="lt-menu-ico lt-menu-ico--art">
+                  <img src="/assets/ppelectricity.svg" alt="" width="48" height="48" />
+                </span>
+                <div>
+                  <strong>Electricity</strong>
+                  <small>Household tariffs, per kWh</small>
+                </div>
+              </div>
+              <div class="lt-menu-row">
+                <span class="lt-menu-ico lt-menu-ico--art">
+                  <img src="/assets/ppgas.svg" alt="" width="48" height="48" />
+                </span>
+                <div>
+                  <strong>LPG</strong>
+                  <small>Cylinder and autogas markets</small>
+                </div>
+              </div>
+              <div class="lt-menu-row">
+                <span class="lt-menu-ico lt-menu-ico--art">
+                  <img src="/assets/ppflame.svg" alt="" width="48" height="48" />
+                </span>
+                <div>
+                  <strong>Natural gas</strong>
+                  <small>Piped gas where we publish it</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="lt-tile-copy">
+            <h3 class="lt-h3">All in One</h3>
+            <p>Petrol, diesel, electricity, LPG, and natural gas — one feed, not a sample of stations.</p>
+          </div>
+        </article>
+        <article class="lt-tile">
+          <div class="lt-tile-visual">
+            <div class="lt-backup-pill" aria-hidden="true">
+              <span class="lt-pill-icon">
+                <span class="lt-ring"></span>
+                <span class="lt-check" aria-hidden="true">
+                  <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="20" fill="#22c55e"/>
+                    <path d="M12 20.5 17.5 26 28 14.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </span>
+              <span class="lt-pill-label">
+                <span class="lt-pill-text lt-pill-text--checking">Sources checked</span>
+                <span class="lt-pill-text lt-pill-text--verified">Verified!</span>
+              </span>
+            </div>
+          </div>
+          <div class="lt-tile-copy">
+            <h3 class="lt-h3">Verified</h3>
+            <p>Government sheets and open sources, cleaned to one schema.</p>
+          </div>
+        </article>
+        <article class="lt-tile lt-tile--dev">
+          <div class="lt-tile-visual">
+            <div class="lt-step" aria-hidden="true">
+              <div class="lt-step-item is-done">
+                <span class="lt-step-dot"></span>
+                <span>GET /v1/prices</span>
+                <time>200</time>
+              </div>
+              <div class="lt-step-item is-now">
+                <span class="lt-step-dot"></span>
+                <span>Edge cache</span>
+                <time>3h</time>
+              </div>
+              <div class="lt-step-item">
+                <span class="lt-step-dot"></span>
+                <span>Same as dashboard</span>
+                <time>JSON</time>
+              </div>
+            </div>
+          </div>
+          <div class="lt-tile-copy">
+            <h3 class="lt-h3">Developer Mode</h3>
+            <p>JSON with a 3-hour edge cache. Same numbers as the dashboard.</p>
+          </div>
+        </article>
+        <article class="lt-tile">
+          <div class="lt-tile-visual">
+            <div class="lt-float-card" aria-hidden="true">
+              <span class="lt-fuel-cycle">
+                <span class="lt-fuel-word is-on">Petrol</span>
+                <span class="lt-fuel-word">Diesel</span>
+                <span class="lt-fuel-word">Electricity</span>
+                <span class="lt-fuel-word">LPG</span>
+              </span>
+              <span class="lt-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i></span>
+            </div>
+          </div>
+          <div class="lt-tile-copy">
+            <h3 class="lt-h3">All in One</h3>
+            <p>Petrol, diesel, electricity, and LPG in one feed — save time. Skip the web scraping.</p>
+          </div>
+        </article>
+        <article class="lt-tile lt-tile--compare">
+          <div class="lt-tile-visual">
+            <img class="lt-tile-globe" src="/assets/globedot.svg" alt="" width="263" height="136" />
+          </div>
+          <div class="lt-tile-copy">
+            <h3 class="lt-h3">Compare</h3>
+            <p>196 markets, 145 currencies. Compare any two in local money.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="lt-six" aria-label="What you can do">
+      <div class="lt-wrap lt-six-grid">
+      <article class="lt-six-item">
+        <h3>Track &amp; compare</h3>
+        <p>Pin markets, flip petrol and diesel, and see USD next to local currency on the same row.</p>
+      </article>
+      <article class="lt-six-item">
+        <h3>History</h3>
+        <p>Most series start in 2016. Macau reaches 1994. Charts and tables share the same history.</p>
+      </article>
+      <article class="lt-six-item">
+        <h3>Electricity</h3>
+        <p>Household tariffs beside pump prices — one place to read energy as people actually pay it.</p>
+      </article>
+      <article class="lt-six-item">
+        <h3>JSON API</h3>
+        <p>The public prices endpoint matches the dashboard. Same countries, same timestamps.</p>
+      </article>
+      <article class="lt-six-item">
+        <h3>Sources</h3>
+        <p>Official publishers and open data, not scraped pump apps. Methodology is public.</p>
+      </article>
+      <article class="lt-six-item">
+        <h3>Your garage</h3>
+        <p>Sign in to keep fills, vehicles, and pinned markets. Signing out doesn’t wipe the app.</p>
+      </article>
+      </div>
+    </section>
+
+    <section class="lt-voices" aria-labelledby="lt-voices-title">
+      <div class="lt-wrap">
+        <h2 class="lt-voices-title" id="lt-voices-title">
+          People<img src="/assets/pplove.svg" alt="" width="42" height="42" />PetrolPrice.
+        </h2>
+        <p class="lt-voices-sub">See what people have to say about us.</p>
+        <div class="lt-voices-bar">
+          <div class="lt-voices-tabs" role="tablist" aria-label="Testimonial categories">
+            <button type="button" class="lt-voices-tab is-active" role="tab" aria-selected="true" data-voice="0">Product</button>
+            <button type="button" class="lt-voices-tab" role="tab" aria-selected="false" data-voice="1">Data</button>
+            <button type="button" class="lt-voices-tab" role="tab" aria-selected="false" data-voice="2">Compare</button>
+            <button type="button" class="lt-voices-tab" role="tab" aria-selected="false" data-voice="3">Developers</button>
+          </div>
+          <div class="lt-voices-nav">
+            <button type="button" data-dir="prev" aria-label="Previous quote">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" data-dir="next" aria-label="Next quote">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="lt-voices-track" id="lt-voices-track" tabindex="0">
+          <article class="lt-voice" aria-label="Aaron Nagai">
+            <div class="lt-voice-card">
+              <div class="lt-voice-split">
+                <div class="lt-voice-main">
+                  <p class="lt-voice-kicker">Product</p>
+                  <blockquote class="lt-voice-quote">“We’re building the go-to resource for global fuel price intelligence.”</blockquote>
+                  <footer class="lt-voice-attribution">
+                    <strong>Aaron Nagai</strong>
+                    <span>Founder · @petrolprice_xyz</span>
+                  </footer>
+                </div>
+                <div class="lt-voice-divider" aria-hidden="true"></div>
+                <div class="lt-voice-brand">
+                  <div class="lt-voice-wordmark">
+                    <img src="/assets/logo.svg" alt="" width="56" height="56" />
+                    <span>petrolprice.xyz</span>
+                  </div>
+                </div>
+              </div>
+              <div class="lt-voice-more" aria-hidden="true">
+                <span class="lt-voice-more-label">More industry customers</span>
+                <div class="lt-voice-more-logos">
+                  <img src="/assets/logos/shell.svg" alt="" width="35" height="22" />
+                  <img src="/assets/logos/uber.svg" alt="" width="72" height="22" />
+                  <img src="/assets/logos/grab.svg" alt="" width="70" height="22" />
+                  <img src="/assets/logos/bp.svg" alt="" width="28" height="22" />
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="lt-voice" aria-label="PetrolPrice data feed">
+            <div class="lt-voice-card">
+              <div class="lt-voice-split">
+                <div class="lt-voice-main">
+                  <p class="lt-voice-kicker">Data</p>
+                  <blockquote class="lt-voice-quote">“Official pump prices in one feed — government sheets and open sources, not a sample of stations.”</blockquote>
+                  <footer class="lt-voice-attribution">
+                    <strong>PetrolPrice</strong>
+                    <span>@petrolprice_xyz</span>
+                  </footer>
+                </div>
+                <div class="lt-voice-divider" aria-hidden="true"></div>
+                <div class="lt-voice-brand">
+                  <img src="/assets/logo.svg" alt="PetrolPrice" width="72" height="72" />
+                </div>
+              </div>
+              <div class="lt-voice-more" aria-hidden="true">
+                <span class="lt-voice-more-label">More industry customers</span>
+                <div class="lt-voice-more-logos">
+                  <img src="/assets/logos/exxon.svg" alt="" width="110" height="22" />
+                  <img src="/assets/logos/mckinsey.svg" alt="" width="88" height="22" />
+                  <img src="/assets/logos/dhl.svg" alt="" width="88" height="22" />
+                  <img src="/assets/logos/maersk.svg" alt="" width="96" height="22" />
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="lt-voice" aria-label="Compare tool">
+            <div class="lt-voice-card">
+              <div class="lt-voice-split">
+                <div class="lt-voice-main">
+                  <p class="lt-voice-kicker">Compare</p>
+                  <blockquote class="lt-voice-quote">“Compare a tank across borders in the currency people actually pay — USD sits beside it, never instead of it.”</blockquote>
+                  <footer class="lt-voice-attribution">
+                    <strong>Compare</strong>
+                    <span>Local currency first</span>
+                  </footer>
+                </div>
+                <div class="lt-voice-divider" aria-hidden="true"></div>
+                <div class="lt-voice-brand">
+                  <span class="lt-voice-mark">Compare</span>
+                </div>
+              </div>
+              <div class="lt-voice-more" aria-hidden="true">
+                <span class="lt-voice-more-label">More industry customers</span>
+                <div class="lt-voice-more-logos">
+                  <img src="/assets/logos/chevron.svg" alt="" width="24" height="22" />
+                  <img src="/assets/logos/totalenergies.svg" alt="" width="96" height="22" />
+                  <img src="/assets/logos/un.svg" alt="" width="28" height="22" />
+                  <img src="/assets/logos/asia-foundation.svg" alt="" width="96" height="22" />
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="lt-voice" aria-label="JSON API">
+            <div class="lt-voice-card">
+              <div class="lt-voice-split">
+                <div class="lt-voice-main">
+                  <p class="lt-voice-kicker">Developers</p>
+                  <blockquote class="lt-voice-quote">“Dashboard, country pages, and the public JSON endpoint share one bundle. No private CSV fork.”</blockquote>
+                  <footer class="lt-voice-attribution">
+                    <strong>JSON API</strong>
+                    <span>/api/v1/prices</span>
+                  </footer>
+                </div>
+                <div class="lt-voice-divider" aria-hidden="true"></div>
+                <div class="lt-voice-brand">
+                  <span class="lt-voice-mark lt-voice-mark--mono">/api/v1/prices</span>
+                </div>
+              </div>
+              <div class="lt-voice-more" aria-hidden="true">
+                <span class="lt-voice-more-label">More industry customers</span>
+                <div class="lt-voice-more-logos">
+                  <img src="/assets/logos/shell.svg" alt="" width="35" height="22" />
+                  <img src="/assets/logos/uber.svg" alt="" width="72" height="22" />
+                  <img src="/assets/logos/grab.svg" alt="" width="70" height="22" />
+                  <img src="/assets/logos/bp.svg" alt="" width="28" height="22" />
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="lt-wrap" aria-labelledby="lt-faq-title">
+      <div class="lt-faq-block">
+        <div class="lt-faq-intro">
+          <h2 class="lt-h2" id="lt-faq-title">FAQ</h2>
+          <p class="lt-faq-lede">How the feed works, what it covers, and how to get in touch.</p>
+        </div>
+        <div class="lt-faq">
+          <details class="t-resize">
+            <summary>What is PetrolPrice.xyz?</summary>
+            <p>A fuel price intelligence platform. We collect, structure, and analyse petrol and diesel across countries so global pricing is easier to read — plus household electricity on a sister view.</p>
+          </details>
+          <details class="t-resize">
+            <summary>Where do you get the data?</summary>
+            <p>Public sources, official announcements, and open listings. We validate and clean so the dashboard and API stay on one schema.</p>
+          </details>
+          <details class="t-resize">
+            <summary>How often is it updated?</summary>
+            <p>It depends on the market. Some publishers post daily, others weekly or on announcement. The live bundle refreshes on a daily cron and when the 3-hour cache lapses.</p>
+          </details>
+          <details class="t-resize">
+            <summary>Which countries do you cover?</summary>
+            <p>196 markets worldwide, with about a decade of history in most of them. Coverage grows as we add publishers.</p>
+          </details>
+          <details class="t-resize">
+            <summary>Is it free?</summary>
+            <p>Yes — the app and public API are free to use today. Some advanced datasets may become premium later.</p>
+          </details>
+          <details class="t-resize">
+            <summary>How do I get in touch?</summary>
+            <p>Partnerships, data, or questions: <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>
+          </details>
+          <a class="lt-faq-more" href="/faq/">See more</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="lt-wrap">
+      <section class="lt-news" aria-labelledby="lt-news-title">
+        <div>
+          <h2 id="lt-news-title">Stay updated</h2>
+          <p>Open the dashboard for live petrol and diesel, or write us if you want the feed in your stack.</p>
+        </div>
+        <form class="lt-news-form" action="mailto:hello@petrolprice.xyz" method="get">
+          <input type="hidden" name="subject" value="Stay updated" />
+          <label for="lt-news-email">Email <span>*</span></label>
+          <div class="lt-news-pill">
+            <input id="lt-news-email" type="email" name="body" placeholder="you@company.com" required autocomplete="email" />
+            <button class="lt-btn lt-btn--fill" type="submit">Subscribe</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="lt-footer">
+    <div class="lt-wrap">
+      <div class="lt-footer-grid">
+        <div class="lt-footer-col">
+          <h4>Products</h4>
+          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/ppoil.svg" alt="" width="22" height="22" />Petrol and Diesel</a>
+          <a href="/electricity"><img class="lt-foot-ico" src="/assets/ppelectricity.svg" alt="" width="22" height="22" />Electricity</a>
+          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/ppgas.svg" alt="" width="22" height="22" />LP Gas</a>
+          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/ppflame.svg" alt="" width="22" height="22" />Natural Gas</a>
+        </div>
+        <div class="lt-footer-col">
+          <h4>Resources</h4>
+          <a href="/methodology/">Methodology</a>
+          <a href="/faq/">FAQ</a>
+          <a href="/mediakit/">Media kit</a>
+          <a href="/fuel-prices/">All markets</a>
+        </div>
+        <div class="lt-footer-col">
+          <h4>About</h4>
           <a href="/about/">About</a>
           <a href="/careers/">Careers</a>
           <a href="/investors/">Investors</a>
-          <a href="/mediakit/">Media</a>
-          <a href="/faq/">FAQ</a>
-        </nav>
-      </div>
-      <div class="footer-divider" aria-hidden="true"></div>
-      <div class="footer-row footer-row-bottom">
-        <div class="footer-legal">
-          <span class="footer-copyright">© 2026 petrolprice.xyz. <br class="footer-copyright-break" aria-hidden="true">All rights reserved.</span>
-          <span class="footer-legal-sep" aria-hidden="true">·</span>
-          <a href="/privacy/">Privacy Policy</a>
-          <span class="footer-legal-sep" aria-hidden="true">·</span>
-          <a href="/terms/">Terms of Service</a>
         </div>
-        <div class="footer-contact">
-          <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
-          <a href="https://x.com/petrolprice_xyz" target="_blank" rel="noopener noreferrer" class="footer-social-x">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-            </svg>
-            <span>@petrolprice_xyz</span>
+        <div class="lt-footer-col">
+          <h4>Legal</h4>
+          <a href="/privacy/">Privacy</a>
+          <a href="/terms/">Terms</a>
+        </div>
+      </div>
+      <div class="lt-footer-brandrow">
+        <a class="lt-footer-brand" href="/" aria-label="PetrolPrice.xyz home">
+          <img src="/assets/logo.svg" alt="" width="28" height="28" />
+          petrolprice.xyz
+        </a>
+        <div class="lt-footer-social">
+          <a href="https://x.com/petrolprice_xyz" rel="noopener noreferrer" target="_blank" aria-label="PetrolPrice on X">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2H21.5l-7.5 8.57L22.5 22h-6.56l-5.14-6.72L5.2 22H1.94l8.02-9.16L1.5 2h6.72l4.64 6.16L18.244 2Zm-1.15 18.08h1.8L6.98 3.82H5.06l12.03 16.26Z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/petrolprice_xyz/" rel="noopener noreferrer" target="_blank" aria-label="PetrolPrice on Instagram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.23-1.67 4.77-4.92 4.92-1.27.06-1.64.07-4.85.07s-3.58-.01-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92-.06-1.27-.07-1.64-.07-4.85s.01-3.58.07-4.85c.15-3.23 1.67-4.77 4.92-4.92 1.27-.06 1.65-.07 4.85-.07ZM12 0C8.74 0 8.33.01 7.05.07 2.7.27.27 2.69.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.2 4.36 2.62 6.78 6.98 6.98C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95C23.73 2.7 21.31.27 16.95.07 15.67.01 15.26 0 12 0Zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.41-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88Z"/></svg>
           </a>
         </div>
       </div>
-    </footer>
-  </div>
+      <p class="lt-footer-disclaimer">PetrolPrice.xyz publishes official pump prices and household electricity for research and comparison. Figures are as published by each market’s source and may lag. This is not financial, investment, or legal advice. © 2026 petrolprice.xyz.</p>
+    </div>
+  </footer>
+  <p class="lt-easter">Made with <img class="lt-easter-heart" src="/assets/pplove.svg" alt="" width="16" height="16" /> in Kuching, Singapore and Stockholm</p>
 
-  <script src="/assets/landing.js?v=22" defer></script>
+  <script src="/assets/ppx-digit-spans.js"></script>
+  <script>
+    (function () {
+      try {
+        var h = location.hostname;
+        var port = location.port ? ':' + location.port : '';
+        var known = /(^|\.)petrolprice\.xyz$/.test(h) || h === 'localhost' || h === '127.0.0.1';
+        if (!known) return;
+        var onApp = h.indexOf('app.') === 0 || h === 'localhost' || h === '127.0.0.1';
+        var appBase = location.protocol + '//' + (onApp ? h : 'app.' + h.replace(/^www\./, '')) + port;
+        document.querySelectorAll('[data-app-path]').forEach(function (el) {
+          el.setAttribute('href', appBase + el.getAttribute('data-app-path'));
+        });
+      } catch (_) {}
+    })();
+
+    (function () {
+      var nav = document.querySelector('.lt-nav');
+      if (!nav) return;
+      var glide = nav.querySelector('.lt-nav-glide');
+      var items = nav.querySelectorAll('.lt-nav-item');
+      var triggers = nav.querySelectorAll('.lt-nav-trigger');
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var closeTimer = 0;
+
+      function moveGlide(el) {
+        if (!glide || !el) return;
+        var nr = nav.getBoundingClientRect();
+        var r = el.getBoundingClientRect();
+        glide.style.width = r.width + 'px';
+        glide.style.height = r.height + 'px';
+        glide.style.transform = 'translate(' + (r.left - nr.left) + 'px,' + (r.top - nr.top) + 'px)';
+        glide.style.opacity = '1';
+      }
+      function hideGlide() {
+        if (glide) glide.style.opacity = '0';
+      }
+      function setOpen(item) {
+        items.forEach(function (it) {
+          var on = it === item;
+          it.classList.toggle('is-open', on);
+          var btn = it.querySelector('button.lt-nav-trigger');
+          if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+        });
+        if (item) moveGlide(item.querySelector('.lt-nav-trigger'));
+      }
+      function scheduleClose() {
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(function () {
+          setOpen(null);
+          hideGlide();
+        }, reduce ? 0 : 140);
+      }
+
+      triggers.forEach(function (el) {
+        el.addEventListener('mouseenter', function () {
+          clearTimeout(closeTimer);
+          var item = el.closest('.lt-nav-item');
+          moveGlide(el);
+          setOpen(item);
+        });
+        el.addEventListener('focus', function () {
+          clearTimeout(closeTimer);
+          var item = el.closest('.lt-nav-item');
+          moveGlide(el);
+          setOpen(item);
+        });
+      });
+      items.forEach(function (item) {
+        item.addEventListener('mouseenter', function () {
+          clearTimeout(closeTimer);
+        });
+        item.addEventListener('mouseleave', scheduleClose);
+      });
+      nav.addEventListener('mouseleave', scheduleClose);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          setOpen(null);
+          hideGlide();
+        }
+      });
+    })();
+
+    function ltResizeTween(el, mutate) {
+      if (!el) {
+        mutate();
+        return;
+      }
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || !el.classList.contains('t-resize')) {
+        mutate();
+        return;
+      }
+      var from = el.getBoundingClientRect().height;
+      el.style.height = from + 'px';
+      mutate();
+      var to = el.scrollHeight;
+      void el.offsetHeight;
+      el.style.height = to + 'px';
+      var done = function (ev) {
+        if (ev && ev.propertyName && ev.propertyName !== 'height') return;
+        el.style.height = '';
+        el.removeEventListener('transitionend', done);
+      };
+      el.addEventListener('transitionend', done);
+    }
+
+    /* Live How it works widget: /api/v1/prices, home-bundle trends, electricity-bundle. */
+    (function () {
+      var panel = document.getElementById('lt-how-panel');
+      var widget = document.getElementById('lt-how-widget');
+      var detailStage = document.getElementById('lt-how-detail-stage');
+      var detailSheet = document.getElementById('lt-home-detail-sheet');
+      var tabBar = document.querySelector('.lt-how-tabs');
+      var pill = tabBar ? tabBar.querySelector('.t-tabs-pill') : null;
+      var tabs = document.querySelectorAll('.lt-how-tab');
+      if (!panel || !tabs.length) return;
+
+      /* Seed list is a short showcase — Malaysia stays out even if geo/local preview is MY. */
+      var MARKETS = [
+        { iso: 'SG', sheet: 'Singapore', ev: 'singapore', slug: 'singapore' },
+        { iso: 'US', sheet: 'USA', ev: 'usa', slug: 'united-states' },
+        { iso: 'GB', sheet: 'UK', ev: 'uk', slug: 'united-kingdom' },
+        { iso: 'DE', sheet: 'Germany', ev: 'germany', slug: 'germany' },
+        { iso: 'JP', sheet: 'Japan', ev: 'japan', slug: 'japan' },
+        { iso: 'IN', sheet: 'India', ev: 'india', slug: 'india' },
+        { iso: 'AU', sheet: 'Australia', ev: 'australia', slug: 'australia' }
+      ].filter(function (m) { return m.iso !== 'MY'; });
+      /* Subtitle lines mirror the dashboard: `{region or brand} · {fuel grade}`. */
+      var ROW_SUBS = {
+        SG: {
+          petrol: 'Caltex · Regular',
+          diesel: 'Caltex · Diesel',
+          electricity: 'SP Group · Household'
+        },
+        US: {
+          petrol: 'California · Regular',
+          diesel: 'California · Diesel',
+          electricity: 'EIA · Household'
+        },
+        GB: {
+          petrol: 'National · Regular',
+          diesel: 'National · Diesel',
+          electricity: 'Ofgem · Household'
+        },
+        DE: {
+          petrol: 'National · Regular',
+          diesel: 'National · Diesel',
+          electricity: 'Bundesnetzagentur · Household'
+        },
+        JP: {
+          petrol: 'National · Premium',
+          diesel: 'National · Diesel',
+          electricity: 'EGC · Household'
+        },
+        IN: {
+          petrol: 'Delhi · Premium',
+          diesel: 'Delhi · Diesel',
+          electricity: 'CERC · Household'
+        },
+        AU: {
+          petrol: 'NSW · Regular',
+          diesel: 'NSW · Diesel',
+          electricity: 'AER · Household'
+        }
+      };
+      var DAY_MS = 86400000;
+      var LOOKBACK_DAYS = 7;
+
+      var tab = 'petrol';
+      var priceByIso = null;
+      var pctByIso = { petrol: {}, diesel: {} };
+      var elecByIso = {};
+      var fxUsd = {};
+      var selectedIso = '';
+      var rowCacheByTab = Object.create(null);
+
+      function json(url) {
+        return fetch(url, { headers: { accept: 'application/json' } })
+          .then(function (r) { return r && r.ok ? r.json() : null; })
+          .catch(function () { return null; });
+      }
+
+      function num(v) {
+        var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '').replace(/^"|"$/g, ''));
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function splitCsvLine(line) {
+        var out = [];
+        var cur = '';
+        var q = false;
+        for (var i = 0; i < line.length; i++) {
+          var ch = line[i];
+          if (q) {
+            if (ch === '"') {
+              if (line[i + 1] === '"') { cur += '"'; i++; }
+              else q = false;
+            } else cur += ch;
+          } else if (ch === '"') q = true;
+          else if (ch === ',') { out.push(cur); cur = ''; }
+          else cur += ch;
+        }
+        out.push(cur);
+        return out;
+      }
+
+      function parseCsv(text) {
+        var lines = String(text || '').split(/\r?\n/);
+        var headers = lines.length ? splitCsvLine(lines[0]).map(function (h) {
+          return String(h || '').trim().replace(/^"|"$/g, '').toLowerCase();
+        }) : [];
+        var rows = [];
+        for (var i = 1; i < lines.length; i++) {
+          if (!lines[i].trim()) continue;
+          var cells = splitCsvLine(lines[i]);
+          var obj = {};
+          for (var j = 0; j < headers.length; j++) obj[headers[j]] = cells[j] == null ? '' : String(cells[j]).trim();
+          rows.push(obj);
+        }
+        return { headers: headers, rows: rows };
+      }
+
+      function currencyPref() {
+        try {
+          var v = localStorage.getItem('ppx:currency');
+          if (v && v !== 'local' && /^[A-Z]{3}$/.test(v)) return v;
+        } catch (_) {}
+        return 'local';
+      }
+
+      function convert(amount, from) {
+        var want = currencyPref();
+        var ccy = String(from || '').toUpperCase();
+        if (!want || want === 'local' || want === ccy) return { n: amount, ccy: ccy || '' };
+        if (want === 'USD' && ccy === 'USD') return { n: amount, ccy: 'USD' };
+        if (want === 'USD' && fxUsd[ccy] != null) return { n: amount * fxUsd[ccy], ccy: 'USD' };
+        return { n: amount, ccy: ccy || '' };
+      }
+
+      function petrolKey(prices) {
+        if (!prices) return null;
+        if (prices.RON95 != null) return 'RON95';
+        if (prices.RON97 != null) return 'RON97';
+        var keys = Object.keys(prices);
+        for (var i = 0; i < keys.length; i++) {
+          if (String(keys[i]).toLowerCase().indexOf('diesel') === -1) return keys[i];
+        }
+        return null;
+      }
+
+      function dieselKey(prices) {
+        if (!prices) return null;
+        if (prices.diesel != null) return 'diesel';
+        var keys = Object.keys(prices);
+        for (var i = 0; i < keys.length; i++) {
+          if (String(keys[i]).toLowerCase().indexOf('diesel') !== -1) return keys[i];
+        }
+        return null;
+      }
+
+      function fuelCol(headers, kind) {
+        var i, h;
+        if (kind === 'petrol') {
+          var order = [/^ron95$/, /^regular$/, /^gasoline$/, /^gasohol_95$/, /ron95/, /^ron92$/, /^ron91$/, /^unleaded/, /^standard_petrol$/];
+          for (var o = 0; o < order.length; o++) {
+            for (i = 0; i < headers.length; i++) if (order[o].test(headers[i])) return headers[i];
+          }
+          return null;
+        }
+        for (i = 0; i < headers.length; i++) if (headers[i] === 'diesel') return headers[i];
+        for (i = 0; i < headers.length; i++) {
+          h = headers[i];
+          if (h.indexOf('diesel') !== -1 && !/plus|premium|budi|vpower/.test(h)) return h;
+        }
+        return null;
+      }
+
+      function seriesFromRows(rows, col) {
+        var by = {};
+        for (var i = 0; i < rows.length; i++) {
+          var d = String(rows[i].date || '').replace(/^"|"$/g, '').slice(0, 10);
+          var v = num(rows[i][col]);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || v == null) continue;
+          if (!by[d]) by[d] = [];
+          by[d].push(v);
+        }
+        return Object.keys(by).sort().map(function (d) {
+          var a = by[d];
+          var s = 0;
+          for (var i = 0; i < a.length; i++) s += a[i];
+          return { date: d, v: s / a.length };
+        });
+      }
+
+      function pctFromSeries(series) {
+        if (!series || series.length < 2) return null;
+        var latest = series[series.length - 1];
+        var lastT = Date.parse(latest.date + 'T00:00:00Z');
+        if (!Number.isFinite(lastT) || !latest.v) return null;
+        var target = lastT - LOOKBACK_DAYS * DAY_MS;
+        var past = null;
+        for (var i = series.length - 1; i >= 0; i--) {
+          var t = Date.parse(series[i].date + 'T00:00:00Z');
+          if (Number.isFinite(t) && t <= target && series[i].v) { past = series[i].v; break; }
+        }
+        if (past == null && series.length >= 2) past = series[series.length - 2].v;
+        if (past == null || !past) return null;
+        return ((latest.v - past) / past) * 100;
+      }
+
+      function ingestFuelTrends(bundle) {
+        if (!bundle) return;
+        for (var i = 0; i < MARKETS.length; i++) {
+          var m = MARKETS[i];
+          var parsed;
+          var csv = bundle.sheets && bundle.sheets[m.sheet];
+          if (!csv) continue;
+          parsed = parseCsv(csv);
+          var pcol = fuelCol(parsed.headers, 'petrol');
+          var dcol = fuelCol(parsed.headers, 'diesel');
+          if (pcol) pctByIso.petrol[m.iso] = pctFromSeries(seriesFromRows(parsed.rows, pcol));
+          if (dcol) pctByIso.diesel[m.iso] = pctFromSeries(seriesFromRows(parsed.rows, dcol));
+        }
+      }
+
+      function ingestElectricity(bundle) {
+        if (!bundle || !bundle.sheets) return;
+        var ov = parseCsv(bundle.sheets.Overview || '');
+        var meta = {};
+        for (var i = 0; i < ov.rows.length; i++) {
+          var market = String(ov.rows[i].market || '').toLowerCase();
+          var ccy = String(ov.rows[i].currency || '').toUpperCase();
+          var fx = num(ov.rows[i].fx_rate);
+          if (ccy && fx != null && fx > 0) fxUsd[ccy] = fx;
+          if (market) meta[market] = { currency: ccy || 'USD', fx: fx };
+        }
+        for (var j = 0; j < MARKETS.length; j++) {
+          var m = MARKETS[j];
+          var csv = bundle.sheets[m.ev];
+          if (!csv) continue;
+          var parsed = parseCsv(csv);
+          var hhCol = parsed.headers.indexOf('household') >= 0 ? 'household' : (parsed.headers.indexOf('ac') >= 0 ? 'ac' : null);
+          if (!hhCol) continue;
+          var points = [];
+          for (var k = 0; k < parsed.rows.length; k++) {
+            var row = parsed.rows[k];
+            var kind = String(row.kind || '').toLowerCase();
+            if (hhCol === 'ac' && kind && kind !== 'home') continue;
+            var v = num(row[hhCol]);
+            var d = String(row.date || '').slice(0, 10);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || v == null) continue;
+            points.push({ date: d, v: v, ccy: String(row.currency || '').toUpperCase() });
+          }
+          if (!points.length) continue;
+          points.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+          var last = points[points.length - 1];
+          var info = meta[m.ev] || {};
+          elecByIso[m.iso] = {
+            value: last.v,
+            pct: pctFromSeries(points),
+            currency: last.ccy || info.currency || 'USD'
+          };
+        }
+      }
+
+      function formatPrice(value, currency, unit) {
+        var digits = unit === 'kWh' && value < 1 ? 4 : 2;
+        var n = Number(value);
+        var body = Number.isFinite(n) ? n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }) : '—';
+        return currency ? body + ' ' + currency : body;
+      }
+
+      function formatPct(pct) {
+        if (pct == null || !Number.isFinite(pct)) return null;
+        var abs = Math.abs(pct);
+        if (abs < 0.05) return { text: '0.0%', cls: 'is-flat' };
+        var sign = pct > 0 ? '+' : '−';
+        /* Falling prices are green, rising are red — same as the dashboard. */
+        return { text: sign + abs.toFixed(1) + '%', cls: pct < 0 ? 'is-down' : 'is-up' };
+      }
+
+      function flagIso(code) {
+        var iso = String(code || '').toUpperCase();
+        if (iso === 'UK') iso = 'GB';
+        return /^[A-Z]{2}$/.test(iso) ? iso : '';
+      }
+
+      var DIGIT_DUR_MS = 340;
+
+      function parseQuoteNum(str) {
+        var s = String(str == null ? '' : str).replace(/[−–]/g, '-').replace(/[^0-9.-]/g, '');
+        var n = parseFloat(s);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function digitGroup(str, animate) {
+        var group = document.createElement('span');
+        group.className = 't-digit-group';
+        applyDigits(group, str, animate);
+        return group;
+      }
+
+      function applyDigits(el, nextText, animate) {
+        if (!el) return;
+        var text = String(nextText == null ? '' : nextText);
+        var prev = el._ppxDigitTargetText != null ? String(el._ppxDigitTargetText) : String(el.textContent || '');
+        var render = window.ppxRenderDigitSpans;
+        var cancel = window.ppxCancelDigitFinalize;
+        if (typeof cancel === 'function') cancel(el);
+        if (!animate || reduceMotion() || prev === text || typeof render !== 'function') {
+          el.classList.remove('is-animating');
+          el.classList.add('t-digit-group');
+          el.style.removeProperty('--digit-dur');
+          el.textContent = text;
+          el._ppxDigitTargetText = text;
+          return;
+        }
+        var prevNum = parseQuoteNum(prev);
+        var curNum = parseQuoteNum(text);
+        var dirY = Number.isFinite(prevNum) && Number.isFinite(curNum) && curNum < prevNum ? -1 : 1;
+        el.classList.add('t-digit-group', 'is-animating');
+        el.style.setProperty('--digit-dur', DIGIT_DUR_MS + 'ms');
+        render(el, prev, text, { dirY: dirY, blurPx: 2, durationMs: DIGIT_DUR_MS });
+      }
+
+      function rowEl(item, animate) {
+        var a = document.createElement('a');
+        a.className = 'lt-how-row';
+        a.setAttribute('data-iso', item.iso);
+        a.href = item.href || '#';
+        var flag = document.createElement('span');
+        flag.className = 'lt-how-flag';
+        flag.setAttribute('aria-hidden', 'true');
+        var fi = document.createElement('span');
+        var iso = flagIso(item.iso);
+        fi.className = iso ? ('fi fi-' + iso.toLowerCase() + ' fis') : 'fi';
+        flag.appendChild(fi);
+        var meta = document.createElement('span');
+        meta.className = 'lt-how-meta';
+        var name = document.createElement('strong');
+        name.textContent = item.name;
+        var sub = document.createElement('small');
+        sub.textContent = item.sub;
+        meta.appendChild(name);
+        meta.appendChild(sub);
+        var quote = document.createElement('span');
+        quote.className = 'lt-how-quote';
+        var px = document.createElement('strong');
+        px.className = 'lt-how-price';
+        px.appendChild(digitGroup(item.price, animate));
+        quote.appendChild(px);
+        var ch = document.createElement('span');
+        ch.className = 'lt-how-pct';
+        ch.hidden = true;
+        ch.appendChild(digitGroup('', false));
+        quote.appendChild(ch);
+        applyPct(ch, item.pct, animate);
+        a.appendChild(flag);
+        a.appendChild(meta);
+        a.appendChild(quote);
+        return a;
+      }
+
+      function applyPct(el, pctVal, animate) {
+        var pct = formatPct(pctVal);
+        var group = el.querySelector('.t-digit-group');
+        if (!pct) {
+          el.hidden = true;
+          el.className = 'lt-how-pct';
+          applyDigits(group, '', false);
+          return;
+        }
+        el.hidden = false;
+        el.className = 'lt-how-pct ' + pct.cls;
+        applyDigits(group, pct.text, animate);
+      }
+
+      function applyRow(a, item, animate) {
+        a.setAttribute('data-iso', item.iso);
+        a.href = item.href || '#';
+        var name = a.querySelector('.lt-how-meta strong');
+        var sub = a.querySelector('.lt-how-meta small');
+        if (name && name.textContent !== item.name) name.textContent = item.name;
+        if (sub) sub.textContent = item.sub;
+        applyDigits(a.querySelector('.lt-how-price .t-digit-group'), item.price, animate);
+        applyPct(a.querySelector('.lt-how-pct'), item.pct, animate);
+      }
+
+      function reduceMotion() {
+        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+
+      function setRowSelection(iso) {
+        var rows = panel.querySelectorAll('.lt-how-row[data-iso]');
+        for (var i = 0; i < rows.length; i++) {
+          var isActive = rows[i].getAttribute('data-iso') === iso;
+          rows[i].classList.toggle('is-active', isActive);
+          if (isActive) rows[i].setAttribute('aria-current', 'true');
+          else rows[i].removeAttribute('aria-current');
+        }
+      }
+
+      function isDetailView() {
+        return widget && widget.classList.contains('is-detail');
+      }
+
+      var HOW_COPY_LIST = {
+        title: 'And it actually works',
+        lede: 'Official petrol, diesel, and household electricity from the same feed as the dashboard.'
+      };
+      var HOW_COPY_DETAIL = {
+        title: 'Past, present, and a forecast.',
+        lede: 'Tap any market in the widget above to open its chart — history, today’s price, and a dashed forecast line.'
+      };
+      var howCopyMode = 'list';
+      var howCopyTimer = null;
+
+      function setHowCopyMode(mode) {
+        if (mode !== 'list' && mode !== 'detail') return;
+        if (mode === howCopyMode) return;
+        howCopyMode = mode;
+        var copy = document.querySelector('.lt-how-copy');
+        var title = document.getElementById('lt-how-title');
+        var lede = copy && copy.querySelector('.lt-how-lede');
+        if (!copy || !title || !lede) return;
+        var next = mode === 'detail' ? HOW_COPY_DETAIL : HOW_COPY_LIST;
+
+        function commit() {
+          title.textContent = next.title;
+          lede.textContent = next.lede;
+          copy.classList.toggle('is-detail-copy', mode === 'detail');
+        }
+
+        if (howCopyTimer) {
+          clearTimeout(howCopyTimer);
+          howCopyTimer = null;
+        }
+        if (reduceMotion()) {
+          copy.classList.remove('is-copy-fading');
+          commit();
+          return;
+        }
+
+        copy.classList.add('is-copy-fading');
+        howCopyTimer = setTimeout(function () {
+          howCopyTimer = null;
+          commit();
+          void copy.offsetWidth;
+          copy.classList.remove('is-copy-fading');
+        }, 100);
+      }
+
+      var morphBusy = false;
+      var morphTimers = [];
+      var flipLayer = null;
+      var morphGen = 0;
+
+      function clearMorphTimers() {
+        for (var i = 0; i < morphTimers.length; i++) clearTimeout(morphTimers[i]);
+        morphTimers = [];
+      }
+
+      function later(ms, fn) {
+        var id = setTimeout(fn, ms);
+        morphTimers.push(id);
+        return id;
+      }
+
+      function bumpMorphGen() {
+        morphGen += 1;
+        return morphGen;
+      }
+
+      function rectOf(el) {
+        return el ? el.getBoundingClientRect() : null;
+      }
+
+      function clearFlipLayer() {
+        if (flipLayer && flipLayer.parentNode) flipLayer.parentNode.removeChild(flipLayer);
+        flipLayer = null;
+      }
+
+      function clearMorphClasses() {
+        if (!widget) return;
+        widget.classList.remove(
+          'is-morphing',
+          'is-morphing-close',
+          'is-list-in'
+        );
+        widget.style.transition = '';
+      }
+
+      function applyFixedWidgetHeight() {
+        if (!widget || !detailStage || widget.dataset.fixedH) return;
+        var wasList = widget.classList.contains('is-list');
+        var wasHidden = detailStage.hidden;
+        var listH = widget.offsetHeight;
+        detailStage.hidden = false;
+        detailStage.style.display = '';
+        widget.classList.remove('is-list');
+        widget.classList.add('is-detail');
+        var detailH = widget.offsetHeight;
+        widget.classList.toggle('is-list', wasList);
+        widget.classList.toggle('is-detail', !wasList);
+        detailStage.hidden = wasHidden;
+        if (wasHidden) detailStage.style.display = '';
+        var fixed = Math.ceil(Math.max(listH, detailH, 1));
+        widget.style.height = fixed + 'px';
+        widget.dataset.fixedH = '1';
+      }
+
+      function lockHowCopyHeight() {
+        var copy = document.querySelector('.lt-how-copy');
+        var title = document.getElementById('lt-how-title');
+        var lede = copy && copy.querySelector('.lt-how-lede');
+        if (!copy || !title || !lede) return;
+        var savedTitle = title.textContent;
+        var savedLede = lede.textContent;
+        var wasDetail = copy.classList.contains('is-detail-copy');
+        var wasFading = copy.classList.contains('is-copy-fading');
+        copy.classList.remove('is-copy-fading');
+        copy.classList.remove('is-detail-copy');
+        title.textContent = HOW_COPY_LIST.title;
+        lede.textContent = HOW_COPY_LIST.lede;
+        var listH = copy.offsetHeight;
+        copy.classList.add('is-detail-copy');
+        title.textContent = HOW_COPY_DETAIL.title;
+        lede.textContent = HOW_COPY_DETAIL.lede;
+        var detailH = copy.offsetHeight;
+        copy.classList.toggle('is-detail-copy', wasDetail);
+        title.textContent = savedTitle;
+        lede.textContent = savedLede;
+        if (wasFading) copy.classList.add('is-copy-fading');
+        copy.style.minHeight = Math.max(listH, detailH) + 'px';
+      }
+
+      function detailParts() {
+        if (!detailSheet) return null;
+        return {
+          flag: detailSheet.querySelector('.app-home-flag'),
+          title: detailSheet.querySelector('.app-home-detail-chart-title'),
+          price: detailSheet.querySelector('.app-home-detail-chart-price'),
+          sub: detailSheet.querySelector('.app-home-detail-chart-sub'),
+          delta: detailSheet.querySelector('.app-home-detail-chart-delta'),
+          chart: detailSheet.querySelector('.chart-wrap'),
+          tabs: detailSheet.querySelector('.app-home-detail-chart-tabs'),
+          forecast: detailSheet.querySelector('.app-home-detail-forecast-toggle'),
+          close: detailSheet.querySelector('.app-home-detail-sheet-close')
+        };
+      }
+
+      function setHeaderHidden(parts, hidden) {
+        if (!parts) return;
+        [parts.flag, parts.title, parts.price].forEach(function (el) {
+          if (!el) return;
+          el.classList.toggle('lt-how-morph-hide', !!hidden);
+        });
+      }
+
+      function resetStagger(parts) {
+        if (!parts) return;
+        [parts.sub, parts.delta, parts.chart, parts.tabs, parts.forecast, parts.flag, parts.title, parts.price].forEach(function (el) {
+          if (!el) return;
+          el.classList.remove('lt-how-stagger', 'is-in', 'lt-how-stagger--interactive', 'lt-how-morph-hide');
+          el.style.transitionDelay = '';
+        });
+      }
+
+      function prepStaggerOut(parts) {
+        if (!parts) return;
+        [parts.sub, parts.delta, parts.chart, parts.tabs, parts.forecast].forEach(function (el) {
+          if (!el) return;
+          el.classList.add('lt-how-stagger', 'is-in');
+          el.classList.remove('lt-how-stagger--interactive');
+          el.style.transitionDelay = '';
+        });
+      }
+
+      function runOpenStagger(parts, gen, done) {
+        if (!parts) {
+          if (done) done();
+          return;
+        }
+        var groups = [
+          { els: [parts.sub, parts.delta], interactive: false },
+          { els: [parts.chart], interactive: false },
+          { els: [parts.tabs], interactive: true },
+          { els: [parts.forecast], interactive: true }
+        ];
+        groups.forEach(function (g, i) {
+          g.els.forEach(function (el) {
+            if (!el) return;
+            el.classList.add('lt-how-stagger');
+            el.classList.remove('is-in', 'lt-how-stagger--interactive');
+            el.style.transitionDelay = (i * 45) + 'ms';
+          });
+        });
+        void widget.offsetHeight;
+        groups.forEach(function (g, i) {
+          later(i * 45, function () {
+            if (gen !== morphGen) return;
+            g.els.forEach(function (el) {
+              if (!el) return;
+              el.classList.add('is-in');
+              if (g.interactive) el.classList.add('lt-how-stagger--interactive');
+            });
+          });
+        });
+        later(45 * 3 + 190, function () {
+          if (gen !== morphGen) return;
+          groups.forEach(function (g) {
+            g.els.forEach(function (el) {
+              if (!el) return;
+              el.classList.remove('lt-how-stagger', 'is-in', 'lt-how-stagger--interactive');
+              el.style.transitionDelay = '';
+            });
+          });
+          if (done) done();
+        });
+      }
+
+      function runCloseStagger(parts, gen, done) {
+        if (!parts) {
+          if (done) done();
+          return;
+        }
+        prepStaggerOut(parts);
+        void widget.offsetHeight;
+        var steps = [
+          { els: [parts.forecast, parts.tabs], at: 0 },
+          { els: [parts.chart], at: 40 },
+          { els: [parts.sub, parts.delta, parts.flag, parts.title, parts.price], at: 80 }
+        ];
+        steps.forEach(function (step) {
+          later(step.at, function () {
+            if (gen !== morphGen) return;
+            step.els.forEach(function (el) {
+              if (!el) return;
+              el.classList.add('lt-how-stagger');
+              el.classList.remove('is-in', 'lt-how-stagger--interactive');
+            });
+          });
+        });
+        later(200, function () {
+          if (gen !== morphGen) return;
+          if (done) done();
+        });
+      }
+
+      function captureRowFirst(row) {
+        if (!row) return null;
+        var flag = row.querySelector('.lt-how-flag');
+        var name = row.querySelector('.lt-how-meta strong');
+        var price = row.querySelector('.lt-how-price');
+        return {
+          flag: rectOf(flag),
+          name: rectOf(name),
+          price: rectOf(price),
+          flagHtml: flag ? flag.innerHTML : '',
+          nameText: name ? name.textContent : '',
+          priceText: price ? price.textContent : ''
+        };
+      }
+
+      function captureDetailLast(parts) {
+        if (!parts) return null;
+        return {
+          flag: rectOf(parts.flag),
+          name: rectOf(parts.title),
+          price: rectOf(parts.price)
+        };
+      }
+
+      function placeFlipItem(layer, className, html, text, first, last, widgetRect) {
+        if (!first || !last || !first.width || !last.width) return null;
+        var el = document.createElement('div');
+        el.className = 'lt-how-flip-item ' + className;
+        if (html != null) el.innerHTML = html;
+        else el.textContent = text || '';
+        el.style.left = (last.left - widgetRect.left) + 'px';
+        el.style.top = (last.top - widgetRect.top) + 'px';
+        el.style.width = last.width + 'px';
+        el.style.height = Math.max(last.height, 1) + 'px';
+        var dx = first.left - last.left;
+        var dy = first.top - last.top;
+        var sx = first.width / last.width;
+        var sy = first.height / Math.max(last.height, 1);
+        if (className.indexOf('flip-flag') === -1) {
+          var uni = Math.min(Math.max((sx + sy) / 2, 0.72), 1.35);
+          sx = uni;
+          sy = uni;
+        }
+        el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')';
+        layer.appendChild(el);
+        return el;
+      }
+
+      function runFlip(first, last, gen, onDone) {
+        clearFlipLayer();
+        if (!first || !last || !widget) {
+          if (onDone) onDone();
+          return;
+        }
+        var widgetRect = widget.getBoundingClientRect();
+        flipLayer = document.createElement('div');
+        flipLayer.className = 'lt-how-flip-layer';
+        flipLayer.setAttribute('aria-hidden', 'true');
+        var items = [
+          placeFlipItem(flipLayer, 'lt-how-flip-flag', first.flagHtml, null, first.flag, last.flag, widgetRect),
+          placeFlipItem(flipLayer, 'lt-how-flip-name', null, first.nameText, first.name, last.name, widgetRect),
+          placeFlipItem(flipLayer, 'lt-how-flip-price', null, first.priceText, first.price, last.price, widgetRect)
+        ].filter(Boolean);
+        widget.appendChild(flipLayer);
+        void flipLayer.offsetWidth;
+        var dur = 320;
+        items.forEach(function (el) {
+          el.style.transition = 'transform ' + dur + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
+          el.style.transform = 'translate(0,0) scale(1,1)';
+        });
+        later(dur, function () {
+          if (gen !== morphGen) return;
+          clearFlipLayer();
+          if (onDone) onDone();
+        });
+      }
+
+      function snapDetail(iso) {
+        if (!widget || !detailStage) return;
+        clearMorphTimers();
+        clearFlipLayer();
+        clearMorphClasses();
+        var parts = detailParts();
+        resetStagger(parts);
+        widget.classList.remove('is-list');
+        widget.classList.add('is-detail');
+        detailStage.hidden = false;
+        if (detailSheet) detailSheet.setAttribute('aria-hidden', 'false');
+        panel.style.minHeight = '';
+        setHowCopyMode('detail');
+        emitActiveMarket(iso, 'how-widget-row');
+        window.dispatchEvent(new CustomEvent('lt:how-detail-open'));
+        morphBusy = false;
+      }
+
+      function snapList() {
+        if (!widget || !detailStage) return;
+        clearMorphTimers();
+        clearFlipLayer();
+        clearMorphClasses();
+        var parts = detailParts();
+        resetStagger(parts);
+        widget.classList.remove('is-detail');
+        widget.classList.add('is-list');
+        detailStage.hidden = true;
+        detailStage.style.display = '';
+        if (detailSheet) detailSheet.setAttribute('aria-hidden', 'true');
+        setHowCopyMode('list');
+        lockListHeight();
+        morphBusy = false;
+      }
+
+      function showDetail(iso, row) {
+        if (!widget || !detailStage) return;
+        if (morphBusy) return;
+        if (reduceMotion()) {
+          snapDetail(iso);
+          return;
+        }
+        morphBusy = true;
+        var gen = bumpMorphGen();
+        clearMorphTimers();
+        clearFlipLayer();
+
+        var first = captureRowFirst(row);
+
+        panel.style.minHeight = '';
+        emitActiveMarket(iso, 'how-widget-row');
+
+        detailStage.hidden = false;
+        detailStage.style.display = '';
+        widget.classList.remove('is-list');
+        widget.classList.add('is-detail', 'is-morphing');
+        if (detailSheet) detailSheet.setAttribute('aria-hidden', 'false');
+
+        var parts = detailParts();
+        resetStagger(parts);
+        setHeaderHidden(parts, true);
+        [parts && parts.sub, parts && parts.delta, parts && parts.chart, parts && parts.tabs, parts && parts.forecast].forEach(function (el) {
+          if (!el) return;
+          el.classList.add('lt-how-stagger');
+          el.classList.remove('is-in', 'lt-how-stagger--interactive');
+        });
+
+        var last = captureDetailLast(parts);
+        setHowCopyMode('detail');
+
+        window.dispatchEvent(new CustomEvent('lt:how-detail-open'));
+
+        runFlip(first, last, gen, function () {
+          if (gen !== morphGen) return;
+          setHeaderHidden(parts, false);
+          runOpenStagger(parts, gen, function () {
+            if (gen !== morphGen) return;
+            clearMorphClasses();
+            morphBusy = false;
+          });
+        });
+      }
+
+      function showList() {
+        if (!widget || !detailStage) return;
+        if (!isDetailView() && detailStage.hidden) return;
+        if (reduceMotion()) {
+          snapList();
+          return;
+        }
+        morphBusy = true;
+        var gen = bumpMorphGen();
+        clearMorphTimers();
+        clearFlipLayer();
+
+        var parts = detailParts();
+        var closeBtn = parts && parts.close;
+        if (closeBtn) {
+          closeBtn.classList.add('is-press');
+          later(100, function () {
+            if (closeBtn) closeBtn.classList.remove('is-press');
+          });
+        }
+
+        /* Hold detail layout through stagger; swap to list without height change. */
+        widget.classList.add('is-morphing', 'is-morphing-close');
+        widget.classList.remove('is-list-in');
+        setHeaderHidden(parts, false);
+
+        runCloseStagger(parts, gen, function () {
+          if (gen !== morphGen) return;
+          widget.classList.remove('is-detail');
+          widget.classList.add('is-list', 'is-list-in');
+          setHowCopyMode('list');
+
+          later(180, function () {
+            if (gen !== morphGen) return;
+            detailStage.hidden = true;
+            detailStage.style.display = '';
+            if (detailSheet) detailSheet.setAttribute('aria-hidden', 'true');
+            resetStagger(parts);
+            clearMorphClasses();
+            lockListHeight();
+            morphBusy = false;
+          });
+        });
+      }
+
+      function emitActiveMarket(iso, source) {
+        var byIso = rowCacheByTab[tab] || {};
+        var row = byIso && byIso[iso] ? byIso[iso] : null;
+        window.dispatchEvent(new CustomEvent('lt:set-active-market', {
+          detail: {
+            iso: iso,
+            source: source || 'how-widget',
+            tab: tab,
+            row: row
+          }
+        }));
+      }
+
+      window.addEventListener('lt:how-detail-close', showList);
+
+      function movePill(tabEl, animate) {
+        if (!pill || !tabEl) return;
+        if (!animate || reduceMotion()) {
+          var prev = pill.style.transition;
+          pill.style.transition = 'none';
+          pill.style.transform = 'translateX(' + tabEl.offsetLeft + 'px)';
+          pill.style.width = tabEl.offsetWidth + 'px';
+          void pill.offsetWidth;
+          pill.style.transition = prev;
+        } else {
+          pill.style.transform = 'translateX(' + tabEl.offsetLeft + 'px)';
+          pill.style.width = tabEl.offsetWidth + 'px';
+        }
+      }
+
+      function measureRowsHeight(rows) {
+        if (!rows.length) return 0;
+        var probe = document.createElement('div');
+        probe.setAttribute('aria-hidden', 'true');
+        probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:' + panel.clientWidth + 'px;display:flex;flex-direction:column';
+        for (var i = 0; i < rows.length; i++) probe.appendChild(rowEl(rows[i], false));
+        widget.appendChild(probe);
+        var h = probe.offsetHeight;
+        widget.removeChild(probe);
+        return h;
+      }
+
+      function lockListHeight() {
+        var petrolH = measureRowsHeight(rowsForFuel('petrol'));
+        var dieselH = measureRowsHeight(rowsForFuel('diesel'));
+        var elecH = measureRowsHeight(rowsForElec());
+        var sample = panel.querySelector('.lt-how-row');
+        var floor = sample ? Math.round(sample.getBoundingClientRect().height * MARKETS.length) : 0;
+        var h = Math.max(petrolH, dieselH, elecH, floor, panel.scrollHeight);
+        if (h > 0) panel.style.minHeight = h + 'px';
+      }
+
+      var hasPainted = false;
+
+      function renderEmpty(msg) {
+        hasPainted = false;
+        panel.replaceChildren();
+        var p = document.createElement('p');
+        p.className = 'lt-how-empty';
+        p.textContent = msg;
+        panel.appendChild(p);
+        lockListHeight();
+      }
+
+      function marketName(m, rec) {
+        return (rec && rec.country) || m.iso;
+      }
+
+      function rowSubtitle(iso, kind) {
+        var hit = ROW_SUBS[iso];
+        if (hit && hit[kind]) return hit[kind];
+        if (kind === 'electricity') return 'Household';
+        return kind === 'diesel' ? 'Diesel' : 'Regular';
+      }
+
+      function rowsForFuel(kind) {
+        var out = [];
+        for (var i = 0; i < MARKETS.length; i++) {
+          var m = MARKETS[i];
+          var rec = priceByIso && priceByIso[m.iso];
+          var key = rec && rec.prices ? (kind === 'diesel' ? dieselKey(rec.prices) : petrolKey(rec.prices)) : null;
+          var val = key != null ? rec.prices[key] : null;
+          var conv = typeof val === 'number' ? convert(val, rec.currency) : null;
+          out.push({
+            iso: m.iso,
+            name: marketName(m, rec),
+            sub: rowSubtitle(m.iso, kind),
+            price: conv ? formatPrice(conv.n, conv.ccy, 'L') : '—',
+            pct: pctByIso[kind][m.iso],
+            href: '/fuel-prices/' + m.slug
+          });
+        }
+        return out;
+      }
+
+      function rowsForElec() {
+        var out = [];
+        for (var i = 0; i < MARKETS.length; i++) {
+          var m = MARKETS[i];
+          var rec = priceByIso && priceByIso[m.iso];
+          var hh = elecByIso[m.iso];
+          var conv = hh ? convert(hh.value, hh.currency) : null;
+          out.push({
+            iso: m.iso,
+            name: marketName(m, rec),
+            sub: rowSubtitle(m.iso, 'electricity'),
+            price: conv ? formatPrice(conv.n, conv.ccy, 'kWh') : '—',
+            pct: hh ? hh.pct : null,
+            href: '/electricity/' + m.ev
+          });
+        }
+        return out;
+      }
+
+      function paint() {
+        if (!priceByIso) return;
+        var rows = tab === 'electricity' ? rowsForElec() : rowsForFuel(tab);
+        var cache = Object.create(null);
+        for (var c = 0; c < rows.length; c++) cache[rows[c].iso] = rows[c];
+        rowCacheByTab[tab] = cache;
+        window.__ltHowRowsByTab = window.__ltHowRowsByTab || Object.create(null);
+        window.__ltHowRowsByTab[tab] = cache;
+        var priced = 0;
+        for (var p = 0; p < rows.length; p++) if (rows[p].price !== '—') priced++;
+        if (!priced) {
+          if (tab === 'electricity' && !Object.keys(elecByIso).length) {
+            renderEmpty('Electricity prices unavailable right now.');
+            return;
+          }
+          renderEmpty('Prices unavailable right now.');
+          return;
+        }
+        var animate = hasPainted && !reduceMotion();
+        var existing = panel.querySelectorAll('.lt-how-row[data-iso]');
+        if (existing.length === MARKETS.length) {
+          for (var i = 0; i < rows.length; i++) {
+            var row = panel.querySelector('.lt-how-row[data-iso="' + rows[i].iso + '"]');
+            if (row) applyRow(row, rows[i], animate);
+          }
+        } else {
+          var frag = document.createDocumentFragment();
+          for (var j = 0; j < rows.length; j++) frag.appendChild(rowEl(rows[j], false));
+          panel.replaceChildren(frag);
+        }
+        lockListHeight();
+        lockHowCopyHeight();
+        applyFixedWidgetHeight();
+        hasPainted = true;
+        if (selectedIso && cache[selectedIso]) {
+          setRowSelection(selectedIso);
+          if (isDetailView()) emitActiveMarket(selectedIso, 'how-widget-refresh');
+        }
+      }
+
+      function selectTab(next, animatePill) {
+        tab = next;
+        var active = null;
+        for (var i = 0; i < tabs.length; i++) {
+          var on = tabs[i].getAttribute('data-how-tab') === next;
+          tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+          if (on) active = tabs[i];
+        }
+        if (active) panel.setAttribute('aria-labelledby', active.id);
+        movePill(active, animatePill !== false);
+        paint();
+      }
+
+      for (var t = 0; t < tabs.length; t++) {
+        tabs[t].addEventListener('click', function (ev) {
+          var next = ev.currentTarget.getAttribute('data-how-tab');
+          if (!next || next === tab) return;
+          selectTab(next, true);
+          if (selectedIso && isDetailView()) emitActiveMarket(selectedIso, 'how-widget-tab');
+        });
+      }
+
+      panel.addEventListener('click', function (ev) {
+        var row = ev.target && ev.target.closest ? ev.target.closest('a.lt-how-row[data-iso]') : null;
+        if (!row || !panel.contains(row)) return;
+        ev.preventDefault();
+        if (morphBusy) return;
+        var iso = row.getAttribute('data-iso');
+        if (!iso) return;
+        selectedIso = iso;
+        setRowSelection(selectedIso);
+        showDetail(selectedIso, row);
+      });
+
+      requestAnimationFrame(function () {
+        movePill(tabs[0], false);
+        lockHowCopyHeight();
+      });
+      window.addEventListener('resize', function () {
+        movePill(document.getElementById('lt-how-tab-' + tab) || tabs[0], false);
+        lockListHeight();
+        lockHowCopyHeight();
+        if (widget && widget.dataset.fixedH) {
+          delete widget.dataset.fixedH;
+          widget.style.height = '';
+          applyFixedWidgetHeight();
+        }
+      });
+
+      Promise.all([
+        json('/api/v1/prices'),
+        json('/api/home-bundle?tier=summary'),
+        json('/api/electricity-bundle')
+      ]).then(function (res) {
+        var payload = res[0];
+        var list = payload && payload.data;
+        if (!list || !list.length) {
+          renderEmpty('Prices unavailable right now.');
+          return;
+        }
+        priceByIso = Object.create(null);
+        for (var i = 0; i < list.length; i++) {
+          var rec = list[i];
+          if (rec && rec.country_code) priceByIso[rec.country_code] = rec;
+        }
+        ingestFuelTrends(res[1]);
+        ingestElectricity(res[2]);
+        paint();
+      }).catch(function () {
+        renderEmpty('Prices unavailable right now.');
+      });
+    })();
+
+    (function () {
+      var burger = document.querySelector('header.lt-header details.lt-burger');
+      if (!burger) return;
+      var summary = burger.querySelector('summary');
+      var panel = burger.querySelector('.t-dropdown');
+      if (!summary || !panel) return;
+
+      burger.classList.add('lt-burger--js');
+
+      var reduce = false;
+      try {
+        reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (_) {}
+
+      var closeMs = 150;
+      try {
+        closeMs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dropdown-close-dur')) || 150;
+      } catch (_) {}
+      if (reduce) closeMs = 0;
+
+      var closing = false;
+      var closeTimer = 0;
+
+      function openMenu() {
+        if (closing) return;
+        clearTimeout(closeTimer);
+        panel.classList.remove('is-closing');
+        burger.open = true;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            panel.classList.add('is-open');
+          });
+        });
+      }
+
+      function closeMenu() {
+        if (closing || !burger.open) return;
+        closing = true;
+        panel.classList.remove('is-open');
+        panel.classList.add('is-closing');
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(function () {
+          panel.classList.remove('is-closing');
+          burger.open = false;
+          closing = false;
+        }, closeMs);
+      }
+
+      summary.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (closing) return;
+        if (burger.open && panel.classList.contains('is-open')) closeMenu();
+        else openMenu();
+      });
+    })();
+
+    (function () {
+      var items = document.querySelectorAll('.lt-faq details.t-resize');
+      for (var i = 0; i < items.length; i++) {
+        (function (details) {
+          var summary = details.querySelector('summary');
+          if (!summary) return;
+          summary.addEventListener('click', function (e) {
+            e.preventDefault();
+            ltResizeTween(details, function () {
+              details.open = !details.open;
+            });
+          });
+        })(items[i]);
+      }
+    })();
+
+    /* IP geo from /api/v1/geo (Vercel headers) — same as electricity Near You.
+       No navigator.geolocation prompt. HTML already reads Malaysia for no-JS. */
+    (function () {
+      var FALLBACK_ISO = 'MY';
+      var FALLBACK_NAME = 'Malaysia';
+      var SKIP = { XX: 1, T1: 1, A1: 1, A2: 1, ZZ: 1 };
+
+      // Major-market ticker shortlist (changes every few seconds).
+      // Canonical source: `assets/landing.js` → `TICKER_MARKETS`.
+      var SHORTLIST_ISO2 = ['MY', 'SG', 'US', 'GB', 'DE', 'JP', 'IN', 'ID', 'TH', 'AE', 'AU', 'BR'];
+
+      // Used when `/api/v1/countries` is unavailable.
+      var STATIC_NAME_BY_ISO2 = {
+        MY: 'Malaysia',
+        SG: 'Singapore',
+        US: 'United States',
+        GB: 'United Kingdom',
+        DE: 'Germany',
+        JP: 'Japan',
+        IN: 'India',
+        ID: 'Indonesia',
+        TH: 'Thailand',
+        AE: 'United Arab Emirates',
+        AU: 'Australia',
+        BR: 'Brazil',
+      };
+
+      var TICK_INTERVAL_MS = 3000;
+      var TEXT_SWAP_DUR_MS = 150; /* keep in sync with --text-swap-dur */
+
+      var reducedMotion = false;
+      try {
+        reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (_) {}
+
+      var tickerTimer = null;
+      var swapTimer = null;
+      var pendingSwap = null;
+
+      var currentIso = FALLBACK_ISO;
+      var currentName = FALLBACK_NAME;
+      var cycleIdx = -1;
+
+      var isoToName = null; // built from /api/v1/countries when available
+
+      function json(url) {
+        return fetch(url, { headers: { accept: 'application/json' } })
+          .then(function (r) { return r && r.ok ? r.json() : null; })
+          .catch(function () { return null; });
+      }
+
+      function flagIso(code) {
+        var iso = String(code || '').toUpperCase();
+        if (iso === 'UK') iso = 'GB';
+        if (!/^[A-Z]{2}$/.test(iso) || SKIP[iso]) return null;
+        return iso;
+      }
+
+      function nameFromIso(iso, countries) {
+        if (countries && countries.length) {
+          for (var i = 0; i < countries.length; i++) {
+            var row = countries[i];
+            if (row && String(row.country_code || '').toUpperCase() === iso) {
+              return row.country || null;
+            }
+          }
+        }
+        if (iso && STATIC_NAME_BY_ISO2[iso]) return STATIC_NAME_BY_ISO2[iso];
+        try {
+          var n = new Intl.DisplayNames(['en'], { type: 'region' }).of(iso);
+          if (n && n !== iso) return n;
+        } catch (_) {}
+        return null;
+      }
+
+      function setFlag(iso) {
+        var flagEl = document.getElementById('lt-hero-flag-icon');
+        if (!flagEl || !iso) return;
+        flagEl.className = 'fi fi-' + iso.toLowerCase() + ' fis';
+      }
+
+      function applyKicker(iso, name) {
+        var nameEl = document.getElementById('lt-hero-country');
+        setFlag(iso);
+        if (nameEl) nameEl.textContent = name;
+        currentIso = iso;
+        currentName = name;
+      }
+
+      function swapKicker(iso, name) {
+        var wrap = document.getElementById('lt-hero-kicker-swap');
+        pendingSwap = { iso: iso, name: name };
+        if (!wrap || reducedMotion) {
+          applyKicker(iso, name);
+          pendingSwap = null;
+          return;
+        }
+        if (swapTimer) return;
+        wrap.classList.remove('is-enter-start');
+        wrap.classList.add('is-exit');
+        swapTimer = setTimeout(function () {
+          swapTimer = null;
+          var next = pendingSwap;
+          pendingSwap = null;
+          if (next) applyKicker(next.iso, next.name);
+          wrap.classList.remove('is-exit');
+          wrap.classList.add('is-enter-start');
+          void wrap.offsetWidth;
+          wrap.classList.remove('is-enter-start');
+        }, TEXT_SWAP_DUR_MS);
+      }
+
+      function cycleTick() {
+        tickerTimer = null;
+        if (!SHORTLIST_ISO2.length || !isoToName) return;
+
+        cycleIdx = (cycleIdx + 1) % SHORTLIST_ISO2.length;
+        var nextIso = SHORTLIST_ISO2[cycleIdx];
+        var nextName = isoToName[nextIso] || nextIso;
+        swapKicker(nextIso, nextName);
+
+        tickerTimer = setTimeout(cycleTick, TICK_INTERVAL_MS);
+      }
+
+      Promise.all([json('/api/v1/geo'), json('/api/v1/countries')])
+        .then(function (res) {
+          var geo = res[0] || {};
+          var countries = (res[1] && res[1].data) || [];
+
+          // Build ISO2 → display name mapping for the demo shortlist.
+          isoToName = Object.create(null);
+          for (var i = 0; i < SHORTLIST_ISO2.length; i++) {
+            var sIso = SHORTLIST_ISO2[i];
+            var sName = nameFromIso(sIso, countries) || STATIC_NAME_BY_ISO2[sIso] || sIso;
+            isoToName[sIso] = sName;
+          }
+
+          // Initialize from geo-resolved `/api/v1/geo` first, then start cycling.
+          var geoIso = flagIso(geo.country_code);
+          var geoName = geoIso ? nameFromIso(geoIso, countries) : null;
+
+          applyKicker(geoIso || FALLBACK_ISO, geoName || FALLBACK_NAME);
+
+          // If the geo country is in the shortlist, advance to the next one.
+          cycleIdx = SHORTLIST_ISO2.indexOf(currentIso);
+          if (cycleIdx < 0) cycleIdx = -1;
+
+          if (tickerTimer) clearTimeout(tickerTimer);
+          tickerTimer = setTimeout(cycleTick, TICK_INTERVAL_MS);
+        })
+        .catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var track = document.getElementById('lt-voices-track');
+      if (!track) return;
+      var prev = document.querySelector('.lt-voices-nav [data-dir="prev"]');
+      var next = document.querySelector('.lt-voices-nav [data-dir="next"]');
+      var tabs = document.querySelectorAll('.lt-voices-tab');
+      var slides = track.querySelectorAll('.lt-voice');
+      function step() {
+        return track.clientWidth || 320;
+      }
+      function activeIndex() {
+        var w = step();
+        if (!w) return 0;
+        return Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / w)));
+      }
+      function setTab(idx) {
+        tabs.forEach(function (tab, i) {
+          var on = i === idx;
+          tab.classList.toggle('is-active', on);
+          tab.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
+      function sync() {
+        var idx = activeIndex();
+        var max = track.scrollWidth - track.clientWidth - 1;
+        if (prev) prev.disabled = track.scrollLeft <= 2;
+        if (next) next.disabled = track.scrollLeft >= max;
+        setTab(idx);
+      }
+      if (prev) prev.addEventListener('click', function () {
+        track.scrollBy({ left: -step(), behavior: 'smooth' });
+      });
+      if (next) next.addEventListener('click', function () {
+        track.scrollBy({ left: step(), behavior: 'smooth' });
+      });
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var idx = Number(tab.getAttribute('data-voice'));
+          if (!Number.isFinite(idx) || !slides[idx]) return;
+          track.scrollTo({ left: idx * step(), behavior: 'smooth' });
+        });
+      });
+      track.addEventListener('scroll', sync, { passive: true });
+      window.addEventListener('resize', sync);
+      sync();
+    })();
+  </script>
+  <script>
+    (function () {
+      var root = document.querySelector('.lt-explore');
+      if (!root) return;
+
+      var reduced = false;
+      try {
+        reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (_) {}
+
+      var tiles = root.querySelectorAll('.lt-tile');
+      var menuRows = root.querySelectorAll('.lt-menu-row');
+      var stepItems = root.querySelectorAll('.lt-step-item');
+      var fuelWords = root.querySelectorAll('.lt-fuel-word');
+      var fuelDots = root.querySelectorAll('.lt-float-card .lt-dots i');
+      var timers = [];
+      var playing = false;
+      var menuIdx = 0;
+      var stepIdx = 1;
+      var fuelIdx = 0;
+
+      function clearTimers() {
+        while (timers.length) clearInterval(timers.pop());
+      }
+
+      function setOn(nodes, idx) {
+        for (var i = 0; i < nodes.length; i++) {
+          if (i === idx) nodes[i].classList.add('is-on');
+          else nodes[i].classList.remove('is-on');
+        }
+      }
+
+      function applySteps(now) {
+        for (var i = 0; i < stepItems.length; i++) {
+          stepItems[i].classList.remove('is-done', 'is-now');
+          if (i < now) stepItems[i].classList.add('is-done');
+          else if (i === now) stepItems[i].classList.add('is-now');
+        }
+      }
+
+      function startLoops() {
+        if (playing || reduced) return;
+        playing = true;
+        root.classList.add('is-playing');
+        timers.push(setInterval(function () {
+          menuIdx = (menuIdx + 1) % menuRows.length;
+          setOn(menuRows, menuIdx);
+        }, 2200));
+        timers.push(setInterval(function () {
+          stepIdx = (stepIdx + 1) % stepItems.length;
+          applySteps(stepIdx);
+        }, 1350));
+        timers.push(setInterval(function () {
+          fuelIdx = (fuelIdx + 1) % fuelWords.length;
+          setOn(fuelWords, fuelIdx);
+          setOn(fuelDots, fuelIdx);
+        }, 2600));
+      }
+
+      function stopLoops() {
+        playing = false;
+        root.classList.remove('is-playing');
+        clearTimers();
+      }
+
+      if (reduced) {
+        for (var t = 0; t < tiles.length; t++) tiles[t].classList.add('is-in');
+        return;
+      }
+
+      if (!('IntersectionObserver' in window)) {
+        for (var u = 0; u < tiles.length; u++) tiles[u].classList.add('is-in');
+        startLoops();
+        return;
+      }
+
+      var io = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          var entry = entries[i];
+          if (entry.target === root) {
+            if (entry.isIntersecting) startLoops();
+            else stopLoops();
+            continue;
+          }
+          if (entry.isIntersecting) entry.target.classList.add('is-in');
+        }
+      }, { threshold: 0.22, rootMargin: '0px 0px -8% 0px' });
+
+      io.observe(root);
+      for (var v = 0; v < tiles.length; v++) io.observe(tiles[v]);
+    })();
+
+    (function () {
+      var canvas = document.getElementById('lt-home-detail-chart');
+      var tabs = document.getElementById('lt-home-detail-chart-tabs');
+      var deltaEl = document.getElementById('lt-home-detail-delta');
+      var toggleBtn = document.getElementById('lt-home-detail-forecast-toggle');
+      var noteEl = document.getElementById('lt-home-detail-forecast-note');
+      var sheet = document.getElementById('lt-home-detail-sheet');
+      if (!canvas || !tabs || !sheet) return;
+      var titleEl = sheet.querySelector('.app-home-detail-chart-title');
+      var subEl = sheet.querySelector('.app-home-detail-chart-sub');
+      var priceEl = sheet.querySelector('.app-home-detail-chart-price');
+      var flagEl = sheet.querySelector('.app-home-flag');
+      var closeBtn = sheet.querySelector('.app-home-detail-sheet-close');
+
+      var STROKE = '#dc2626';
+      var FC_STROKE = '#8c8c8c';
+      var range = '1y';
+      var forecastVisible = false;
+      var forecastReveal = 1;
+      var forecastRaf = 0;
+      var activeIso = 'SG';
+      var activeSeries = null;
+      var activeDeltas = null;
+      var reducedMotion = typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function flagIso(code) {
+        var iso = String(code || '').toUpperCase();
+        if (iso === 'UK') iso = 'GB';
+        return /^[A-Z]{2}$/.test(iso) ? iso : '';
+      }
+
+      function numberFromPriceText(text) {
+        var m = String(text || '').match(/-?\d[\d,]*(?:\.\d+)?/);
+        if (!m) return null;
+        var n = parseFloat(m[0].replace(/,/g, ''));
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function isoSeed(iso) {
+        var s = String(iso || '');
+        var acc = 0;
+        for (var i = 0; i < s.length; i++) acc = (acc * 33 + s.charCodeAt(i)) % 997;
+        return (acc % 7) - 3;
+      }
+
+      function buildSeries(basePrice, pct, iso) {
+        var p = Number.isFinite(basePrice) ? basePrice : 3;
+        var resolvedPct = Number.isFinite(pct) ? pct : (isoSeed(iso) * 1.15);
+        var byRange = {};
+
+        function stepped(points, start) {
+          var out = [];
+          var level = start;
+          for (var i = 0; i < points.length; i++) {
+            level = level + (points[i] * p);
+            out.push(level);
+            out.push(level);
+          }
+          return out;
+        }
+
+        var weekMove = (resolvedPct / 100) * 0.32;
+        var monthMove = (resolvedPct / 100) * 0.58;
+        var yearMove = resolvedPct / 100;
+        var fiveMove = (resolvedPct / 100) * 2.4;
+
+        byRange['1w'] = stepped([weekMove * 0.2, weekMove * 0.3, weekMove * 0.5], p * (1 - weekMove));
+        byRange['1m'] = stepped([monthMove * 0.18, monthMove * 0.24, monthMove * 0.21, monthMove * 0.37], p * (1 - monthMove));
+        byRange['1y'] = stepped([yearMove * 0.08, yearMove * 0.09, yearMove * 0.12, yearMove * 0.1, yearMove * 0.13, yearMove * 0.14, yearMove * 0.16, yearMove * 0.18], p * (1 - yearMove));
+        byRange['5y'] = stepped([fiveMove * 0.09, fiveMove * 0.11, fiveMove * 0.12, fiveMove * 0.14, fiveMove * 0.12, fiveMove * 0.13, fiveMove * 0.15, fiveMove * 0.14], p * (1 - fiveMove));
+
+        for (var key in byRange) {
+          if (!byRange[key] || !byRange[key].length) continue;
+          byRange[key][byRange[key].length - 1] = p;
+          byRange[key] = byRange[key].map(function (v) {
+            return Math.max(0.05, Number(v.toFixed(4)));
+          });
+        }
+        return byRange;
+      }
+
+      function deltaFor(values) {
+        if (!values || values.length < 2) return { text: '—', cls: 'is-flat' };
+        var first = values[0];
+        var last = values[values.length - 1];
+        var diff = last - first;
+        var pct = first ? (diff / first) * 100 : 0;
+        var arrow = diff > 0 ? '↑' : diff < 0 ? '↓' : '→';
+        var cls = diff > 0 ? 'is-up' : diff < 0 ? 'is-down' : 'is-flat';
+        return {
+          text: arrow + ' ' + Math.abs(diff).toFixed(2) + ' (' + (diff >= 0 ? '+' : '−') + Math.abs(pct).toFixed(2) + '%)',
+          cls: cls
+        };
+      }
+
+      function fallbackRow() {
+        return {
+          iso: activeIso,
+          name: titleEl ? titleEl.textContent : 'Singapore',
+          sub: subEl ? subEl.textContent : 'SPC · PREMIUM · SGD',
+          price: priceEl ? priceEl.textContent : 'SGD 3.88',
+          pct: null
+        };
+      }
+
+      function resolveRow(iso, detail) {
+        if (detail && detail.row) return detail.row;
+        var tabKey = detail && detail.tab ? detail.tab : 'petrol';
+        var byTab = window.__ltHowRowsByTab || {};
+        if (byTab[tabKey] && byTab[tabKey][iso]) return byTab[tabKey][iso];
+        if (byTab.petrol && byTab.petrol[iso]) return byTab.petrol[iso];
+        if (byTab.diesel && byTab.diesel[iso]) return byTab.diesel[iso];
+        if (byTab.electricity && byTab.electricity[iso]) return byTab.electricity[iso];
+        return null;
+      }
+
+      function setActiveMarket(iso, detail) {
+        var nextIso = String(iso || '').toUpperCase() || activeIso;
+        var row = resolveRow(nextIso, detail) || fallbackRow();
+        activeIso = nextIso;
+        if (titleEl) titleEl.textContent = row.name || nextIso;
+        if (subEl) subEl.textContent = row.sub || '';
+        if (priceEl) priceEl.textContent = row.price || '—';
+        if (flagEl) {
+          var fiIso = flagIso(nextIso);
+          flagEl.className = fiIso ? ('app-home-flag fi fi-' + fiIso.toLowerCase()) : 'app-home-flag';
+        }
+        var basePrice = numberFromPriceText(row.price);
+        activeSeries = buildSeries(basePrice, row.pct, nextIso);
+        activeDeltas = {
+          '1w': deltaFor(activeSeries['1w']),
+          '1m': deltaFor(activeSeries['1m']),
+          '1y': deltaFor(activeSeries['1y']),
+          '5y': deltaFor(activeSeries['5y'])
+        };
+        setRange(range, true);
+      }
+
+      function histValues() {
+        if (!activeSeries) return [];
+        return activeSeries[range] || activeSeries['1y'] || [];
+      }
+
+      function forecastValues(hist) {
+        var n = hist.length;
+        var last = hist[n - 1];
+        var base = n >= 4 ? hist[n - 4] : hist[0];
+        var step = (last - base) / 3;
+        if (!isFinite(step) || Math.abs(step) < 0.02) step = 0.05;
+        return [last + step * 0.55, last + step * 0.95, last + step * 1.2];
+      }
+
+      function syncForecastUi() {
+        if (toggleBtn) toggleBtn.hidden = !!forecastVisible;
+        if (noteEl) noteEl.hidden = !forecastVisible;
+      }
+
+      function placePill(instant) {
+        var pill = tabs.querySelector('.app-home-detail-chart-tabs-pill');
+        var active = tabs.querySelector('.app-home-detail-chart-tab[aria-selected="true"]');
+        if (!pill || !active || !active.offsetWidth) return;
+        if (instant) pill.style.transition = 'none';
+        pill.style.width = active.offsetWidth + 'px';
+        pill.style.height = active.offsetHeight + 'px';
+        pill.style.top = active.offsetTop + 'px';
+        pill.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+        if (instant) {
+          void pill.offsetWidth;
+          pill.style.transition = '';
+        }
+      }
+
+      function draw() {
+        var values = histValues();
+        var fc = forecastValues(values);
+        var wrap = canvas.parentElement;
+        var cssW = wrap.clientWidth || 400;
+        var cssH = wrap.clientHeight || 300;
+        var dpr = Math.max(1, window.devicePixelRatio || 1);
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cssW, cssH);
+
+        var gutter = 96;
+        var padT = 14;
+        var padB = 24;
+        var padL = 4;
+        var plotW = Math.max(8, cssW - gutter - padL);
+        var plotH = Math.max(8, cssH - padT - padB);
+        var n = values.length;
+        var extent = values.concat(fc);
+        var min = Math.min.apply(null, extent);
+        var max = Math.max.apply(null, extent);
+        var span = max - min || 0.08;
+        min -= span * 0.08;
+        max += span * 0.12;
+        span = max - min;
+
+        function xAt(i) {
+          if (n <= 1) return padL;
+          return padL + (plotW * i) / (n - 1);
+        }
+        function yAt(v) {
+          return padT + plotH * (1 - (v - min) / span);
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(xAt(0), yAt(values[0]));
+        for (var i = 1; i < n; i++) {
+          ctx.lineTo(xAt(i), yAt(values[i - 1]));
+          ctx.lineTo(xAt(i), yAt(values[i]));
+        }
+        ctx.lineTo(xAt(n - 1), padT + plotH);
+        ctx.lineTo(padL, padT + plotH);
+        ctx.closePath();
+        var fill = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+        fill.addColorStop(0, 'rgba(220, 38, 38, 0.35)');
+        fill.addColorStop(1, 'rgba(220, 38, 38, 0)');
+        ctx.fillStyle = fill;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(xAt(0), yAt(values[0]));
+        for (var j = 1; j < n; j++) {
+          ctx.lineTo(xAt(j), yAt(values[j - 1]));
+          ctx.lineTo(xAt(j), yAt(values[j]));
+        }
+        ctx.strokeStyle = STROKE;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        var lastX = xAt(n - 1);
+        var lastY = yAt(values[n - 1]);
+        if (!forecastVisible) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(128,128,128,0.35)';
+          ctx.moveTo(lastX, padT);
+          ctx.lineTo(lastX, padT + plotH);
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+
+        var dotR = 3.5;
+        var xStart = lastX + 2;
+        var xFinal = cssW - dotR - 8;
+        var out = [];
+        for (var k = 0; k < fc.length; k++) {
+          out.push({
+            x: xStart + ((xFinal - xStart) * (k + 1)) / fc.length,
+            y: Math.max(padT + 4, Math.min(padT + plotH - 4, yAt(fc[k])))
+          });
+        }
+        var clipT = Math.max(0, Math.min(1, forecastReveal));
+        ctx.save();
+        if (clipT < 1) {
+          ctx.beginPath();
+          ctx.rect(lastX, padT, Math.max(0, (xFinal + dotR + 3 - lastX) * clipT), plotH);
+          ctx.clip();
+        }
+        ctx.beginPath();
+        ctx.moveTo(xStart, lastY);
+        for (var bi = 0; bi < out.length; bi++) ctx.lineTo(out[bi].x, yAt(fc[bi] * 1.035));
+        for (var bj = out.length - 1; bj >= 0; bj--) ctx.lineTo(out[bj].x, yAt(fc[bj] * 0.965));
+        ctx.closePath();
+        ctx.fillStyle = FC_STROKE;
+        ctx.globalAlpha = 0.1;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.lineCap = 'butt';
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = FC_STROKE;
+        ctx.moveTo(xStart, lastY);
+        var cx = xStart;
+        var cy = lastY;
+        var prevY = n > 1 ? yAt(values[n - 2]) : lastY;
+        var prevX = n > 1 ? xAt(n - 2) : lastX;
+        var exitSlope = lastX - prevX > 0 ? (lastY - prevY) / (lastX - prevX) : 0;
+        for (var s = 0; s < out.length; s++) {
+          var seg = out[s];
+          var dx = seg.x - cx;
+          var cp1y = cy;
+          if (s === 0) {
+            var maxBow = Math.max(8, Math.abs(seg.y - cy));
+            cp1y = cy + Math.max(-maxBow, Math.min(maxBow, exitSlope * dx * 0.35));
+          }
+          ctx.bezierCurveTo(cx + dx * 0.35, cp1y, seg.x - dx * 0.35, seg.y, seg.x, seg.y);
+          cx = seg.x;
+          cy = seg.y;
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        for (var d = 0; d < out.length; d++) {
+          ctx.beginPath();
+          ctx.fillStyle = FC_STROKE;
+          ctx.arc(out[d].x, out[d].y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function startForecastReveal() {
+        if (forecastRaf) cancelAnimationFrame(forecastRaf);
+        if (reducedMotion) {
+          forecastReveal = 1;
+          draw();
+          return;
+        }
+        forecastReveal = 0;
+        var t0 = performance.now();
+        function tick(now) {
+          forecastReveal = Math.min(1, (now - t0) / 480);
+          draw();
+          if (forecastReveal < 1) forecastRaf = requestAnimationFrame(tick);
+          else forecastRaf = 0;
+        }
+        forecastRaf = requestAnimationFrame(tick);
+      }
+
+      function setRange(next, instantPill) {
+        range = next;
+        forecastVisible = false;
+        forecastReveal = 1;
+        if (forecastRaf) {
+          cancelAnimationFrame(forecastRaf);
+          forecastRaf = 0;
+        }
+        var buttons = tabs.querySelectorAll('.app-home-detail-chart-tab');
+        for (var i = 0; i < buttons.length; i++) {
+          var on = buttons[i].getAttribute('data-range') === range;
+          buttons[i].classList.toggle('is-active', on);
+          buttons[i].setAttribute('aria-selected', on ? 'true' : 'false');
+        }
+        if (deltaEl) {
+          var delta = activeDeltas ? (activeDeltas[range] || activeDeltas['1y']) : null;
+          deltaEl.textContent = delta ? delta.text : '—';
+          deltaEl.className = 'app-home-detail-chart-delta ' + (delta ? delta.cls : 'is-flat');
+        }
+        syncForecastUi();
+        draw();
+        placePill(instantPill);
+      }
+
+      tabs.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('.app-home-detail-chart-tab');
+        if (!btn) return;
+        setRange(btn.getAttribute('data-range') || '1y', false);
+      });
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (forecastVisible) return;
+          forecastVisible = true;
+          syncForecastUi();
+          startForecastReveal();
+        });
+      }
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          window.dispatchEvent(new CustomEvent('lt:how-detail-close'));
+        });
+      }
+
+      window.addEventListener('resize', function () {
+        if (sheet.getAttribute('aria-hidden') === 'true') return;
+        draw();
+        placePill(true);
+      });
+
+      window.addEventListener('lt:how-detail-open', function () {
+        requestAnimationFrame(function () {
+          draw();
+          placePill(true);
+        });
+      });
+
+      window.addEventListener('lt:set-active-market', function (ev) {
+        var detail = ev && ev.detail ? ev.detail : {};
+        setActiveMarket(detail.iso, detail);
+      });
+
+      window.ltSetActiveMarket = function (iso, source) {
+        setActiveMarket(iso, { iso: iso, source: source || 'landingtest' });
+      };
+    })();
+  </script>
 </body>
 </html>
