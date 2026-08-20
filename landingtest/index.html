@@ -1258,7 +1258,7 @@
     .lt-voices-follow:hover { color: var(--lt-orange); }
     .lt-voices-follow svg { display: block; flex-shrink: 0; }
     .lt-voices-wall {
-      --lt-voice-gap: 20px;
+      --lt-voice-gap: 24px;
       display: flex;
       flex-direction: column;
       gap: var(--lt-voice-gap);
@@ -1307,31 +1307,31 @@
       display: flex;
       flex-direction: column;
       flex: 0 0 auto;
-      width: 300px;
+      width: 380px;
       margin: 0;
-      padding: 20px;
+      padding: 28px;
       background: #fff;
       border: 1px solid color-mix(in srgb, var(--lt-line) 92%, transparent);
-      border-radius: 12px;
+      border-radius: 14px;
       box-shadow: none;
     }
     .lt-voice-top {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 14px;
+      margin-bottom: 18px;
     }
     .lt-voice-who {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
     .lt-voice-who img,
     .lt-voice-av {
-      width: 40px;
-      height: 40px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       object-fit: cover;
       background: var(--lt-gray);
@@ -1342,35 +1342,35 @@
       align-items: center;
       justify-content: center;
       font-family: var(--lt-wordmark);
-      font-size: 12px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--lt-body);
     }
     .lt-voice-who strong {
       display: block;
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 600;
-      line-height: 18px;
+      line-height: 22px;
       color: var(--lt-ink);
     }
     .lt-voice-who span {
       display: block;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 400;
-      line-height: 18px;
+      line-height: 20px;
       color: var(--lt-muted);
     }
     .lt-voice-x {
       flex-shrink: 0;
       color: color-mix(in srgb, var(--lt-ink) 28%, transparent);
-      margin-top: 2px;
+      margin-top: 4px;
     }
     .lt-voice p {
       margin: 0;
-      font-size: 15px;
+      font-size: 17px;
       font-weight: 400;
-      line-height: 22px;
-      letter-spacing: -0.15px;
+      line-height: 26px;
+      letter-spacing: -0.2px;
       color: var(--lt-ink);
     }
     .lt-voice a.lt-voice-mention {
@@ -1381,7 +1381,7 @@
     @media (min-width: 960px) {
       .lt-voices-title { font-size: 44px; }
       .lt-voices-title img { width: 46px; height: 46px; }
-      .lt-voice { width: 320px; }
+      .lt-voice { width: 420px; padding: 32px; }
     }
     @media (max-width: 579px) {
       .lt-voices { padding: 56px 0 48px; }
@@ -1394,14 +1394,18 @@
       .lt-voices-title img { width: 32px; height: 32px; }
       .lt-voices-follow { margin-top: 0; }
       .lt-voices-wall {
-        --lt-voice-gap: 16px;
+        --lt-voice-gap: 18px;
         -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
         mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
       }
       .lt-voice {
-        width: min(280px, calc(100vw - 56px));
-        padding: 16px;
+        width: min(340px, calc(100vw - 48px));
+        padding: 22px;
       }
+      .lt-voice-who img,
+      .lt-voice-av { width: 46px; height: 46px; }
+      .lt-voice-av { font-size: 14px; }
+      .lt-voice p { font-size: 16px; line-height: 24px; }
       .lt-voices-row--left .lt-voices-track { animation-duration: 40s; }
       .lt-voices-row--right .lt-voices-track { animation-duration: 46s; animation-delay: -18s; }
     }
@@ -2906,7 +2910,7 @@
                       <span>@mayachen</span>
                     </div>
                   </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg class="lt-voice-x" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                 </div>
@@ -2921,7 +2925,7 @@
                       <span>@jordanfx</span>
                     </div>
                   </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg class="lt-voice-x" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                 </div>
@@ -2936,208 +2940,11 @@
                       <span>@priyanair</span>
                     </div>
                   </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg class="lt-voice-x" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                 </div>
                 <p>Dashboard, country pages, and the public JSON endpoint share one bundle. No private CSV fork. <a class="lt-voice-mention" href="https://x.com/petrolprice_xyz">@petrolprice_xyz</a>.</p>
-              </article>
-              <article class="lt-voice" aria-label="Elena Vogt">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">EV</span>
-                    <div>
-                      <strong>Elena Vogt</strong>
-                      <span>@elenav</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Weekly refresh lands before my Monday briefing. Boring in the best way.</p>
-              </article>
-              <article class="lt-voice" aria-label="Sam Okonkwo">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">SO</span>
-                    <div>
-                      <strong>Sam Okonkwo</strong>
-                      <span>@samoko</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Pinned six markets on my phone. Same numbers as the API — that trust matters.</p>
-              </article>
-              <article class="lt-voice" aria-label="Lina Park">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">LP</span>
-                    <div>
-                      <strong>Lina Park</strong>
-                      <span>@linapark</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Local currency first, finally. USD is the footnote, not the headline.</p>
-              </article>
-              <article class="lt-voice" aria-label="Ravi Mehta">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">RM</span>
-                    <div>
-                      <strong>Ravi Mehta</strong>
-                      <span>@ravim</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Country pages match the API. I stopped second-guessing the spreadsheet.</p>
-              </article>
-              <article class="lt-voice" aria-label="Claire Dubois">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">CD</span>
-                    <div>
-                      <strong>Claire Dubois</strong>
-                      <span>@claired</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Diesel next to petrol next to household power. Weirdly calming.</p>
-              </article>
-            </div>
-            <div class="lt-voices-set" aria-hidden="true">
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">MC</span>
-                    <div>
-                      <strong>Maya Chen</strong>
-                      <span>@mayachen</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Official pump prices in one feed — government sheets and open sources, not a sample of stations. Finally.</p>
-              </article>
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">JL</span>
-                    <div>
-                      <strong>Jordan Lee</strong>
-                      <span>@jordanfx</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Compare a tank across borders in the currency people actually pay — USD sits beside it, never instead of it.</p>
-              </article>
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">PN</span>
-                    <div>
-                      <strong>Priya Nair</strong>
-                      <span>@priyanair</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Dashboard, country pages, and the public JSON endpoint share one bundle. No private CSV fork. <a class="lt-voice-mention" href="https://x.com/petrolprice_xyz" tabindex="-1">@petrolprice_xyz</a>.</p>
-              </article>
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">EV</span>
-                    <div>
-                      <strong>Elena Vogt</strong>
-                      <span>@elenav</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Weekly refresh lands before my Monday briefing. Boring in the best way.</p>
-              </article>
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">SO</span>
-                    <div>
-                      <strong>Sam Okonkwo</strong>
-                      <span>@samoko</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Pinned six markets on my phone. Same numbers as the API — that trust matters.</p>
-              </article>
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">LP</span>
-                    <div>
-                      <strong>Lina Park</strong>
-                      <span>@linapark</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Local currency first, finally. USD is the footnote, not the headline.</p>
-              </article>
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">RM</span>
-                    <div>
-                      <strong>Ravi Mehta</strong>
-                      <span>@ravim</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Country pages match the API. I stopped second-guessing the spreadsheet.</p>
-              </article>
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">CD</span>
-                    <div>
-                      <strong>Claire Dubois</strong>
-                      <span>@claired</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Diesel next to petrol next to household power. Weirdly calming.</p>
               </article>
             </div>
           </div>
@@ -3154,7 +2961,7 @@
                       <span>@omarhd</span>
                     </div>
                   </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg class="lt-voice-x" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                 </div>
@@ -3169,7 +2976,7 @@
                       <span>@sofiareys</span>
                     </div>
                   </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg class="lt-voice-x" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                 </div>
@@ -3184,208 +2991,11 @@
                       <span>@kenjiw</span>
                     </div>
                   </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg class="lt-voice-x" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                 </div>
                 <p>Hooked the /api/v1/prices feed into a weekly brief. Clean schema, no scraping drama.</p>
-              </article>
-              <article class="lt-voice" aria-label="Theo Martins">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">TM</span>
-                    <div>
-                      <strong>Theo Martins</strong>
-                      <span>@theomart</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Stopped screenshotting ministry PDFs. One URL does the job.</p>
-              </article>
-              <article class="lt-voice" aria-label="Aisha Rahman">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">AR</span>
-                    <div>
-                      <strong>Aisha Rahman</strong>
-                      <span>@aishar</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>History charts go back far enough to argue with a spreadsheet.</p>
-              </article>
-              <article class="lt-voice" aria-label="Nico Blanc">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">NB</span>
-                    <div>
-                      <strong>Nico Blanc</strong>
-                      <span>@nicob</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Open methodology page convinced me. Then the JSON sealed it.</p>
-              </article>
-              <article class="lt-voice" aria-label="Hugo Silva">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">HS</span>
-                    <div>
-                      <strong>Hugo Silva</strong>
-                      <span>@hugos</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Pinned my corridor markets. Updates land without me refreshing.</p>
-              </article>
-              <article class="lt-voice" aria-label="Mei Tan">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">MT</span>
-                    <div>
-                      <strong>Mei Tan</strong>
-                      <span>@meitan</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Finally a fuel feed that treats Asia as first-class, not an afterthought.</p>
-              </article>
-            </div>
-            <div class="lt-voices-set" aria-hidden="true">
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">OH</span>
-                    <div>
-                      <strong>Omar Haddad</strong>
-                      <span>@omarhd</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>196 markets, local currency first. I stopped tabbing between government PDFs every Monday.</p>
-              </article>
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">SR</span>
-                    <div>
-                      <strong>Sofia Reyes</strong>
-                      <span>@sofiareys</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Methodology is public, sources are official. That alone is rare in fuel-price land.</p>
-              </article>
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">KW</span>
-                    <div>
-                      <strong>Kenji Watanabe</strong>
-                      <span>@kenjiw</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Hooked the /api/v1/prices feed into a weekly brief. Clean schema, no scraping drama.</p>
-              </article>
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">TM</span>
-                    <div>
-                      <strong>Theo Martins</strong>
-                      <span>@theomart</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Stopped screenshotting ministry PDFs. One URL does the job.</p>
-              </article>
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">AR</span>
-                    <div>
-                      <strong>Aisha Rahman</strong>
-                      <span>@aishar</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>History charts go back far enough to argue with a spreadsheet.</p>
-              </article>
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">NB</span>
-                    <div>
-                      <strong>Nico Blanc</strong>
-                      <span>@nicob</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Open methodology page convinced me. Then the JSON sealed it.</p>
-              </article>
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">HS</span>
-                    <div>
-                      <strong>Hugo Silva</strong>
-                      <span>@hugos</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Pinned my corridor markets. Updates land without me refreshing.</p>
-              </article>
-              <article class="lt-voice">
-                <div class="lt-voice-top">
-                  <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true">MT</span>
-                    <div>
-                      <strong>Mei Tan</strong>
-                      <span>@meitan</span>
-                    </div>
-                  </div>
-                  <svg class="lt-voice-x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </div>
-                <p>Finally a fuel feed that treats Asia as first-class, not an afterthought.</p>
               </article>
             </div>
           </div>
