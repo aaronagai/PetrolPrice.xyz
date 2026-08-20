@@ -972,7 +972,7 @@
       .lt-how-skel { animation: none; }
     }
 
-    /* Social proof — Mobbin Phantom (Trending X carousel): white band, pill + round nav, square cards */
+    /* Social proof — Mobbin Phantom carousel (0a5cd363): white band, Trending pill, pale cards */
     .lt-voices {
       background: var(--lt-bg);
       padding: 88px 0 80px;
@@ -1001,7 +1001,7 @@
       object-fit: contain;
     }
     .lt-voices-sub {
-      margin: 0 auto 40px;
+      margin: 0 auto 36px;
       text-align: center;
       font-size: 16px;
       font-weight: 400;
@@ -1013,99 +1013,109 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
     .lt-voices-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      height: 38px;
-      padding: 0 16px;
+      height: 36px;
+      padding: 0 14px;
       border-radius: 999px;
-      border: 1px solid #e6e3ee;
+      border: 1px solid #e4e2ea;
       background: #fff;
       color: #1a1630;
       font-size: 14px;
       font-weight: 500;
       letter-spacing: -0.1px;
       text-decoration: none;
-      box-shadow: 0 1px 2px rgba(40, 28, 80, 0.04);
     }
     .lt-voices-pill svg { display: block; }
     .lt-voices-nav {
       display: flex;
-      gap: 10px;
+      gap: 8px;
     }
     .lt-voices-nav button {
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       border: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      background: #ebe8f4;
+      color: #6b6580;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .lt-voices-nav button:not(:disabled):hover {
       background: #ddd6f8;
       color: #3d2e86;
     }
     .lt-voices-nav button:disabled {
-      background: #eceaf2;
-      color: #c4c0ce;
+      background: transparent;
+      color: #d4d0dc;
       cursor: default;
     }
     .lt-voices-track {
       display: flex;
-      gap: 24px;
+      gap: 20px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
-      padding: 6px 2px 16px;
+      padding: 4px 2px 12px;
       -webkit-overflow-scrolling: touch;
     }
     .lt-voices-track::-webkit-scrollbar { display: none; }
     .lt-voice {
-      flex: 0 0 min(320px, 82vw);
+      flex: 0 0 min(300px, 82vw);
       scroll-snap-align: start;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 280px;
-      padding: 28px 28px 24px;
-      background: #fff;
-      border-radius: 20px;
-      box-shadow: 0 10px 28px rgba(70, 50, 120, 0.08);
+      min-height: 260px;
+      padding: 28px 24px 22px;
+      background: #f5f6fa;
+      border: 1px solid #ebedf2;
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(30, 24, 60, 0.04);
     }
     .lt-voice p {
       margin: 0;
-      font-size: 17px;
-      font-weight: 500;
-      line-height: 26px;
-      letter-spacing: -0.25px;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 25px;
+      letter-spacing: -0.15px;
       color: #1a1630;
     }
     .lt-voice-who {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-top: 32px;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 28px;
     }
     .lt-voice-who img,
     .lt-voice-av {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      object-fit: contain;
-      background: #eeeef2;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       flex-shrink: 0;
+    }
+    .lt-voice-who img {
+      object-fit: contain;
+      padding: 4px;
+      background: #fff;
     }
     .lt-voice-av {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      background: #e8eaef;
       font-family: var(--lt-wordmark);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
-      color: #3d3a4a;
+      color: #4a4658;
     }
     .lt-voice-who strong {
       display: block;
@@ -1123,15 +1133,16 @@
     }
     @media (min-width: 880px) {
       .lt-voice {
-        flex-basis: calc((100% - 48px) / 3);
-        min-height: 300px;
+        flex-basis: calc((100% - 40px) / 3);
+        min-height: 272px;
       }
     }
     @media (max-width: 579px) {
       .lt-voices { padding: 56px 0 48px; }
       .lt-voices-title { font-size: 28px; }
       .lt-voices-title img { width: 32px; height: 32px; }
-      .lt-voice { min-height: 240px; padding: 22px 20px 18px; }
+      .lt-voice { min-height: 228px; padding: 22px 18px 18px; }
+      .lt-voice-who { padding-top: 22px; }
     }
 
     /* Section chrome */
@@ -3457,7 +3468,7 @@
       var next = document.querySelector('.lt-voices-nav [data-dir="next"]');
       function step() {
         var card = track.querySelector('.lt-voice');
-        return card ? card.getBoundingClientRect().width + 24 : 344;
+        return card ? card.getBoundingClientRect().width + 20 : 320;
       }
       function sync() {
         var max = track.scrollWidth - track.clientWidth - 1;
