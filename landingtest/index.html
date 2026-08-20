@@ -888,6 +888,21 @@
       overflow: hidden;
       position: relative;
     }
+    .lt-how-widget.is-detail {
+      padding: 10px 10px 6px;
+    }
+    .lt-how-widget.is-detail .lt-how-tabs,
+    .lt-how-widget.is-detail .lt-how-list {
+      display: none;
+    }
+    .lt-how-detail-stage[hidden] {
+      display: none !important;
+    }
+    .lt-how-widget.is-detail .lt-how-detail-stage {
+      display: block;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
     .lt-how-tabs.t-tabs {
       display: flex;
       width: 100%;
@@ -1693,7 +1708,7 @@
       50% { transform: translateY(-6px); }
     }
     /* In-page clone of the home market detail sheet (app.html #app-home-detail-sheet). */
-    .lt-home-sheet {
+    .lt-how-detail-stage {
       --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       --font-display: ui-sans-serif, system-ui, -apple-system, 'SF Pro Text', 'SF Pro', 'Segoe UI', Roboto, sans-serif;
       /* Scoped dark theme — matches app detail sheet in dark mode. */
@@ -1701,7 +1716,7 @@
       --text: #ececec;
       --muted: rgba(255, 255, 255, 0.55);
       --line: rgba(255, 255, 255, 0.12);
-      --shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+      --shadow: none;
       --surface: #1a1a1a;
       --pct-up: #f87171;
       --pct-down: #4ade80;
@@ -1711,16 +1726,12 @@
       --menu-hover: rgba(255, 255, 255, 0.06);
       --chart-tick-muted: rgba(255, 255, 255, 0.45);
       color: var(--text);
-      max-width: 440px;
-      margin: 0 auto 8px;
-    }
-    .lt-home-sheet-stage {
       position: relative;
       overflow: visible;
       background: transparent;
       padding: 0;
     }
-    .lt-home-sheet .app-home-detail-sheet {
+    .lt-how-detail-stage .app-home-detail-sheet {
       position: relative;
       inset: auto;
       z-index: 1;
@@ -1728,8 +1739,8 @@
       height: auto;
       font-family: var(--font);
     }
-    .lt-home-sheet .app-home-detail-sheet-backdrop { display: none; }
-    .lt-home-sheet .app-home-detail-sheet-panel {
+    .lt-how-detail-stage .app-home-detail-sheet-backdrop { display: none; }
+    .lt-how-detail-stage .app-home-detail-sheet-panel {
       position: relative;
       inset: auto;
       left: auto;
@@ -1740,20 +1751,20 @@
       max-height: none;
       animation: none;
       transform: none;
-      border-radius: 26px;
+      border-radius: 20px;
       border: 1px solid var(--sheet-frost-stroke);
       background: var(--surface);
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
-      box-shadow: var(--shadow);
+      box-shadow: none;
       padding-bottom: 18px;
     }
-    .lt-home-sheet .app-home-detail-body.sheet {
+    .lt-how-detail-stage .app-home-detail-body.sheet {
       height: auto;
       max-height: none;
       overflow: visible;
     }
-    .lt-home-sheet .app-home-detail-scroll {
+    .lt-how-detail-stage .app-home-detail-scroll {
       flex: 0 0 auto;
       overflow: visible;
       margin-bottom: 0;
@@ -1761,7 +1772,7 @@
       -webkit-mask-image: none;
       mask-image: none;
     }
-    .lt-home-sheet .app-home-detail-forecast-toggle {
+    .lt-how-detail-stage .app-home-detail-forecast-toggle {
       left: auto;
       right: 6px;
       transform: translateY(-50%);
@@ -1770,12 +1781,26 @@
       cursor: pointer;
     }
     /* Demo has no hover-scrub; keep the canvas from eating gutter clicks. */
-    .lt-home-sheet .chart-wrap canvas { pointer-events: none; }
-    .lt-home-sheet .app-home-detail-action,
-    .lt-home-sheet .app-home-detail-sheet-close { pointer-events: none; }
+    .lt-how-detail-stage .chart-wrap canvas { pointer-events: none; }
+    .lt-how-detail-stage .app-home-detail-action { pointer-events: none; }
+    .lt-how-widget.is-detail .app-home-detail-sheet-close {
+      pointer-events: auto;
+      cursor: pointer;
+    }
 
     /* landingtest: hide pin/share actions row; keep sheet "X" visible. */
     #lt-home-detail-sheet .app-home-detail-actions { display: none !important; }
+
+    .lt-triple-lede {
+      margin: 12px auto 0;
+      max-width: 52ch;
+      font-size: 17px;
+      font-weight: 400;
+      line-height: 26px;
+      letter-spacing: -0.22px;
+      color: var(--lt-body);
+      text-align: center;
+    }
 
     /* Six features — Family 2×3 text list: accent heading + body, no cards */
     .lt-six {
@@ -2297,7 +2322,7 @@
         <p class="lt-how-lede">Official petrol, diesel, and household electricity from the same feed as the dashboard.</p>
         <a class="lt-btn lt-btn--fill lt-btn--lg" data-app-path="/" href="https://app.petrolprice.xyz/">Open dashboard</a>
       </div>
-      <div class="lt-how-widget" id="lt-how-widget">
+      <div class="lt-how-widget is-list" id="lt-how-widget">
         <div class="lt-how-tabs t-tabs" role="tablist" aria-label="Price lists">
           <span class="t-tabs-pill" aria-hidden="true"></span>
           <button type="button" class="lt-how-tab t-tab" role="tab" id="lt-how-tab-petrol" aria-controls="lt-how-panel" aria-selected="true" data-how-tab="petrol">Petrol</button>
@@ -2312,6 +2337,78 @@
           <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
           <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
           <div class="lt-how-row" aria-hidden="true"><span class="lt-how-flag"></span><span class="lt-how-meta"><span class="lt-how-skel lt-how-skel--name"></span><span class="lt-how-skel lt-how-skel--sub"></span></span><span class="lt-how-quote"><span class="lt-how-skel lt-how-skel--px"></span><span class="lt-how-skel lt-how-skel--pct"></span></span></div>
+        </div>
+        <div class="lt-how-detail-stage" id="lt-how-detail-stage" hidden>
+          <div class="app-home-detail-sheet app-home-bottom-sheet" id="lt-home-detail-sheet" aria-hidden="true">
+            <button type="button" class="app-home-detail-sheet-backdrop app-home-bottom-sheet-backdrop" tabindex="-1" aria-hidden="true"></button>
+            <div class="app-home-detail-sheet-panel app-home-bottom-sheet-panel">
+              <div class="app-home-detail-sheet-handle app-home-bottom-sheet-handle" aria-hidden="true">
+                <span class="app-home-bottom-sheet-handle-bar"></span>
+              </div>
+              <div class="app-home-detail-actions">
+                <button type="button" class="app-home-detail-action" tabindex="-1" aria-hidden="true" aria-label="Pin this market">
+                  <svg class="app-home-detail-action-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 17.3 6.2 20.4l1.1-6.5-4.7-4.6 6.5-.9L12 2.6l2.9 5.8 6.5.9-4.7 4.6 1.1 6.5z"></path>
+                  </svg>
+                </button>
+                <button type="button" class="app-home-detail-action" tabindex="-1" aria-hidden="true" aria-label="Share this market">
+                  <svg class="app-home-detail-action-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 15V3"></path>
+                    <path d="M8 7l4-4 4 4"></path>
+                    <path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"></path>
+                  </svg>
+                </button>
+              </div>
+              <button type="button" class="app-home-detail-sheet-close app-home-bottom-sheet-close" aria-label="Back to market list">×</button>
+              <h2 id="lt-home-detail-sheet-title" class="app-home-detail-sheet-sr-title" hidden>Market details</h2>
+              <div class="app-home-detail-body sheet" aria-label="Market details">
+                <div class="sheet-scroll app-home-detail-scroll">
+                  <div class="sheet-cards-stack">
+                    <div class="card">
+                      <div class="app-home-detail-chart-head">
+                        <div class="app-home-detail-chart-title-row">
+                          <span class="app-home-flag fi fi-sg" aria-hidden="true"></span>
+                          <div class="app-home-detail-chart-title-stack">
+                            <div class="app-home-detail-chart-title">Singapore</div>
+                            <div class="app-home-detail-chart-sub">SPC · PREMIUM · SGD</div>
+                          </div>
+                        </div>
+                        <div class="app-home-detail-chart-metric">
+                          <div class="app-home-detail-chart-price">SGD 3.88</div>
+                          <div class="app-home-detail-chart-delta is-up" id="lt-home-detail-delta">↑ 0.71 (+22.40%)</div>
+                        </div>
+                      </div>
+                      <div class="chart-wrap">
+                        <canvas id="lt-home-detail-chart" aria-hidden="true"></canvas>
+                        <div class="app-home-detail-chart-xfollow" aria-hidden="true"></div>
+                        <button type="button" class="app-home-detail-forecast-toggle" id="lt-home-detail-forecast-toggle" aria-label="Find forecasted prices">
+                          <span class="app-home-detail-forecast-toggle-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <circle cx="12" cy="12" r="10"></circle>
+                              <line x1="12" y1="8" x2="12" y2="16"></line>
+                              <line x1="8" y1="12" x2="16" y2="12"></line>
+                            </svg>
+                          </span>
+                          <span class="app-home-detail-forecast-toggle-label">Find forecasted prices</span>
+                          <span class="app-home-detail-forecast-toggle-acc" hidden></span>
+                        </button>
+                      </div>
+                      <div class="app-home-detail-chart-footer">
+                        <div class="app-home-detail-chart-tabs" role="tablist" aria-label="Chart timeframe" id="lt-home-detail-chart-tabs">
+                          <span class="app-home-detail-chart-tabs-pill" aria-hidden="true"></span>
+                          <button type="button" class="app-home-detail-chart-tab" data-range="1w" role="tab" aria-selected="false">1W</button>
+                          <button type="button" class="app-home-detail-chart-tab" data-range="1m" role="tab" aria-selected="false">1M</button>
+                          <button type="button" class="app-home-detail-chart-tab is-active" data-range="1y" role="tab" aria-selected="true">1Y</button>
+                          <button type="button" class="app-home-detail-chart-tab" data-range="5y" role="tab" aria-selected="false">5Y</button>
+                        </div>
+                        <p class="app-home-detail-forecast-note" id="lt-home-detail-forecast-note" hidden>Dashed line: forecasted next prices — estimates from existing price data only, without considering external factors.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -2433,80 +2530,7 @@
 
     <section class="lt-wrap lt-block lt-block--tight" aria-labelledby="lt-triple-title">
       <h2 class="lt-h2 lt-h2--wide" id="lt-triple-title">Past, present, and a forecast.</h2>
-      <figure class="lt-home-sheet">
-        <div class="lt-home-sheet-stage">
-          <div class="app-home-detail-sheet app-home-bottom-sheet" id="lt-home-detail-sheet" aria-hidden="false">
-            <button type="button" class="app-home-detail-sheet-backdrop app-home-bottom-sheet-backdrop" tabindex="-1" aria-hidden="true"></button>
-            <div class="app-home-detail-sheet-panel app-home-bottom-sheet-panel">
-              <div class="app-home-detail-sheet-handle app-home-bottom-sheet-handle" aria-hidden="true">
-                <span class="app-home-bottom-sheet-handle-bar"></span>
-              </div>
-              <div class="app-home-detail-actions">
-                <button type="button" class="app-home-detail-action" tabindex="-1" aria-hidden="true" aria-label="Pin this market">
-                  <svg class="app-home-detail-action-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 17.3 6.2 20.4l1.1-6.5-4.7-4.6 6.5-.9L12 2.6l2.9 5.8 6.5.9-4.7 4.6 1.1 6.5z"></path>
-                  </svg>
-                </button>
-                <button type="button" class="app-home-detail-action" tabindex="-1" aria-hidden="true" aria-label="Share this market">
-                  <svg class="app-home-detail-action-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 15V3"></path>
-                    <path d="M8 7l4-4 4 4"></path>
-                    <path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"></path>
-                  </svg>
-                </button>
-              </div>
-              <button type="button" class="app-home-detail-sheet-close app-home-bottom-sheet-close" tabindex="-1" aria-hidden="true" aria-label="Close">×</button>
-              <h2 id="lt-home-detail-sheet-title" class="app-home-detail-sheet-sr-title" hidden>Market details</h2>
-              <div class="app-home-detail-body sheet" aria-label="Market details">
-                <div class="sheet-scroll app-home-detail-scroll">
-                  <div class="sheet-cards-stack">
-                    <div class="card">
-                      <div class="app-home-detail-chart-head">
-                        <div class="app-home-detail-chart-title-row">
-                          <span class="app-home-flag fi fi-sg" aria-hidden="true"></span>
-                          <div class="app-home-detail-chart-title-stack">
-                            <div class="app-home-detail-chart-title">Singapore</div>
-                            <div class="app-home-detail-chart-sub">SPC · PREMIUM · SGD</div>
-                          </div>
-                        </div>
-                        <div class="app-home-detail-chart-metric">
-                          <div class="app-home-detail-chart-price">SGD 3.88</div>
-                          <div class="app-home-detail-chart-delta is-up" id="lt-home-detail-delta">↑ 0.71 (+22.40%)</div>
-                        </div>
-                      </div>
-                      <div class="chart-wrap">
-                        <canvas id="lt-home-detail-chart" aria-hidden="true"></canvas>
-                        <div class="app-home-detail-chart-xfollow" aria-hidden="true"></div>
-                        <button type="button" class="app-home-detail-forecast-toggle" id="lt-home-detail-forecast-toggle" aria-label="Find forecasted prices">
-                          <span class="app-home-detail-forecast-toggle-icon" aria-hidden="true">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                              <circle cx="12" cy="12" r="10"></circle>
-                              <line x1="12" y1="8" x2="12" y2="16"></line>
-                              <line x1="8" y1="12" x2="16" y2="12"></line>
-                            </svg>
-                          </span>
-                          <span class="app-home-detail-forecast-toggle-label">Find forecasted prices</span>
-                          <span class="app-home-detail-forecast-toggle-acc" hidden></span>
-                        </button>
-                      </div>
-                      <div class="app-home-detail-chart-footer">
-                        <div class="app-home-detail-chart-tabs" role="tablist" aria-label="Chart timeframe" id="lt-home-detail-chart-tabs">
-                          <span class="app-home-detail-chart-tabs-pill" aria-hidden="true"></span>
-                          <button type="button" class="app-home-detail-chart-tab" data-range="1w" role="tab" aria-selected="false">1W</button>
-                          <button type="button" class="app-home-detail-chart-tab" data-range="1m" role="tab" aria-selected="false">1M</button>
-                          <button type="button" class="app-home-detail-chart-tab is-active" data-range="1y" role="tab" aria-selected="true">1Y</button>
-                          <button type="button" class="app-home-detail-chart-tab" data-range="5y" role="tab" aria-selected="false">5Y</button>
-                        </div>
-                        <p class="app-home-detail-forecast-note" id="lt-home-detail-forecast-note" hidden>Dashed line: forecasted next prices — estimates from existing price data only, without considering external factors.</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </figure>
+      <p class="lt-triple-lede">Tap any market in the widget above to open its chart — history, today’s price, and a dashed forecast line.</p>
     </section>
 
     <section class="lt-six" aria-label="What you can do">
@@ -2818,6 +2842,8 @@
     (function () {
       var panel = document.getElementById('lt-how-panel');
       var widget = document.getElementById('lt-how-widget');
+      var detailStage = document.getElementById('lt-how-detail-stage');
+      var detailSheet = document.getElementById('lt-home-detail-sheet');
       var tabBar = document.querySelector('.lt-how-tabs');
       var pill = tabBar ? tabBar.querySelector('.t-tabs-pill') : null;
       var tabs = document.querySelectorAll('.lt-how-tab');
@@ -3208,6 +3234,30 @@
         }
       }
 
+      function isDetailView() {
+        return widget && widget.classList.contains('is-detail');
+      }
+
+      function showDetail(iso) {
+        if (!widget || !detailStage) return;
+        widget.classList.remove('is-list');
+        widget.classList.add('is-detail');
+        detailStage.hidden = false;
+        if (detailSheet) detailSheet.setAttribute('aria-hidden', 'false');
+        panel.style.minHeight = '';
+        emitActiveMarket(iso, 'how-widget-row');
+        window.dispatchEvent(new CustomEvent('lt:how-detail-open'));
+      }
+
+      function showList() {
+        if (!widget || !detailStage) return;
+        widget.classList.remove('is-detail');
+        widget.classList.add('is-list');
+        detailStage.hidden = true;
+        if (detailSheet) detailSheet.setAttribute('aria-hidden', 'true');
+        lockListHeight();
+      }
+
       function emitActiveMarket(iso, source) {
         var byIso = rowCacheByTab[tab] || {};
         var row = byIso && byIso[iso] ? byIso[iso] : null;
@@ -3220,6 +3270,8 @@
           }
         }));
       }
+
+      window.addEventListener('lt:how-detail-close', showList);
 
       function movePill(tabEl, animate) {
         if (!pill || !tabEl) return;
@@ -3352,15 +3404,9 @@
         }
         lockListHeight();
         hasPainted = true;
-        var fallbackIso = (selectedIso && cache[selectedIso]) ? selectedIso : (rows[0] && rows[0].iso ? rows[0].iso : '');
-        if (fallbackIso) {
-          var changed = selectedIso !== fallbackIso;
-          selectedIso = fallbackIso;
+        if (selectedIso && cache[selectedIso]) {
           setRowSelection(selectedIso);
-          if (changed || !window.__ltHowMarketBootstrapped) {
-            emitActiveMarket(selectedIso, changed ? 'how-widget-auto' : 'how-widget-init');
-            window.__ltHowMarketBootstrapped = true;
-          }
+          if (isDetailView()) emitActiveMarket(selectedIso, 'how-widget-refresh');
         }
       }
 
@@ -3382,7 +3428,7 @@
           var next = ev.currentTarget.getAttribute('data-how-tab');
           if (!next || next === tab) return;
           selectTab(next, true);
-          if (selectedIso) emitActiveMarket(selectedIso, 'how-widget-tab');
+          if (selectedIso && isDetailView()) emitActiveMarket(selectedIso, 'how-widget-tab');
         });
       }
 
@@ -3394,7 +3440,7 @@
         if (!iso) return;
         selectedIso = iso;
         setRowSelection(selectedIso);
-        emitActiveMarket(selectedIso, 'how-widget-row');
+        showDetail(selectedIso);
       });
 
       requestAnimationFrame(function () { movePill(tabs[0], false); });
@@ -3781,6 +3827,7 @@
       var subEl = sheet.querySelector('.app-home-detail-chart-sub');
       var priceEl = sheet.querySelector('.app-home-detail-chart-price');
       var flagEl = sheet.querySelector('.app-home-flag');
+      var closeBtn = sheet.querySelector('.app-home-detail-sheet-close');
 
       var STROKE = '#dc2626';
       var FC_STROKE = '#8c8c8c';
@@ -4139,9 +4186,24 @@
         });
       }
 
+      if (closeBtn) {
+        closeBtn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          window.dispatchEvent(new CustomEvent('lt:how-detail-close'));
+        });
+      }
+
       window.addEventListener('resize', function () {
+        if (sheet.getAttribute('aria-hidden') === 'true') return;
         draw();
         placePill(true);
+      });
+
+      window.addEventListener('lt:how-detail-open', function () {
+        requestAnimationFrame(function () {
+          draw();
+          placePill(true);
+        });
       });
 
       window.addEventListener('lt:set-active-market', function (ev) {
@@ -4152,11 +4214,6 @@
       window.ltSetActiveMarket = function (iso, source) {
         setActiveMarket(iso, { iso: iso, source: source || 'landingtest' });
       };
-
-      requestAnimationFrame(function () {
-        setActiveMarket('SG', { iso: 'SG', source: 'landingtest-init' });
-        setRange('1y', true);
-      });
     })();
   </script>
 </body>
