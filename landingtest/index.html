@@ -1097,6 +1097,10 @@
       align-items: center;
       gap: 12px;
       padding: 12px 8px;
+      /* Two-line meta + two-line quote (price + Δ%) — lock across tabs so missing
+         deltas / digit rolls never change row height. */
+      min-height: 64px;
+      box-sizing: border-box;
       border-radius: 14px;
       text-decoration: none;
       color: inherit;
@@ -1121,12 +1125,20 @@
       background-size: cover;
       background-position: center;
     }
+    .lt-how-meta {
+      min-width: 0;
+      min-height: 36px;
+    }
     .lt-how-meta strong {
       display: block;
       font-size: 15px;
       font-weight: 600;
       letter-spacing: -0.2px;
       line-height: 1.2;
+      height: 18px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
     .lt-how-meta small {
       display: block;
@@ -1134,30 +1146,44 @@
       font-size: 12px;
       font-weight: 400;
       line-height: 1.3;
+      height: 16px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
       color: rgba(255, 255, 255, 0.48);
     }
     .lt-how-quote {
       text-align: right;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+      min-height: 36px;
     }
-    .lt-how-quote strong {
+    .lt-how-quote strong,
+    .lt-how-price {
       display: block;
       font-size: 15px;
       font-weight: 600;
       letter-spacing: -0.03em;
       line-height: 1.2;
+      height: 18px;
+      overflow: hidden;
       font-variant-numeric: tabular-nums;
     }
     .lt-how-pct {
-      display: inline-block;
+      display: block;
       margin-top: 3px;
       font-size: 12px;
       font-weight: 600;
       letter-spacing: -0.02em;
+      line-height: 1.3;
+      height: 16px;
+      overflow: hidden;
       font-variant-numeric: tabular-nums;
     }
-    .lt-how-pct[hidden] { display: none; }
+    /* Missing Δ% still reserves the line so JP/IN (etc.) match rows with data. */
+    .lt-how-pct.is-empty {
+      visibility: hidden;
+    }
     .lt-how-pct.is-up { color: #f87171; }
     .lt-how-pct.is-down { color: #4ade80; }
     .lt-how-pct.is-flat { color: rgba(255, 255, 255, 0.42); }
@@ -3620,7 +3646,6 @@
         quote.appendChild(px);
         var ch = document.createElement('span');
         ch.className = 'lt-how-pct';
-        ch.hidden = true;
         ch.appendChild(digitGroup('', false));
         quote.appendChild(ch);
         applyPct(ch, item.pct, animate);
@@ -3633,13 +3658,16 @@
       function applyPct(el, pctVal, animate) {
         var pct = formatPct(pctVal);
         var group = el.querySelector('.t-digit-group');
+        /* Always keep the Δ% line in-flow. Hiding it (display:none) made rows
+           without a weekly change (e.g. JP/IN petrol) shorter on tab switch. */
+        el.hidden = false;
         if (!pct) {
-          el.hidden = true;
-          el.className = 'lt-how-pct';
-          applyDigits(group, '', false);
+          el.className = 'lt-how-pct is-empty is-flat';
+          el.setAttribute('aria-hidden', 'true');
+          applyDigits(group, '0.0%', false);
           return;
         }
-        el.hidden = false;
+        el.removeAttribute('aria-hidden');
         el.className = 'lt-how-pct ' + pct.cls;
         applyDigits(group, pct.text, animate);
       }
