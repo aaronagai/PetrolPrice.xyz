@@ -1691,23 +1691,59 @@
       border: 1px solid #cfeedd;
       box-shadow: 0 10px 28px -12px rgba(21, 128, 61, 0.35);
     }
-    .lt-backup-pill .lt-ring {
+    .lt-pill-icon {
+      position: relative;
       width: 40px;
       height: 40px;
       flex-shrink: 0;
     }
+    .lt-pill-icon .lt-ring,
+    .lt-pill-icon .lt-check {
+      position: absolute;
+      inset: 0;
+      width: 40px;
+      height: 40px;
+    }
     .lt-ring {
-      width: 22px;
-      height: 22px;
       border-radius: 50%;
-      --lt-ring: 260deg;
+      --lt-ring: 210deg;
       background:
         conic-gradient(#22c55e 0 var(--lt-ring), #dcfce7 var(--lt-ring) 360deg);
       mask: radial-gradient(farthest-side, transparent 58%, #000 60%);
       -webkit-mask: radial-gradient(farthest-side, transparent 58%, #000 60%);
     }
+    .lt-check {
+      opacity: 0;
+      transform: scale(0.75);
+    }
+    .lt-check svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .lt-pill-label {
+      display: inline-grid;
+      align-items: center;
+    }
+    .lt-pill-text {
+      grid-area: 1 / 1;
+      white-space: nowrap;
+    }
+    .lt-pill-text--verified {
+      opacity: 0;
+      transform: translateY(4px);
+    }
     .lt-explore.is-playing .lt-ring {
       animation: lt-ring-fill 3.6s ease-in-out infinite;
+    }
+    .lt-explore.is-playing .lt-check {
+      animation: lt-check-pop 3.6s ease-in-out infinite;
+    }
+    .lt-explore.is-playing .lt-pill-text--checking {
+      animation: lt-label-checking 3.6s ease-in-out infinite;
+    }
+    .lt-explore.is-playing .lt-pill-text--verified {
+      animation: lt-label-verified 3.6s ease-in-out infinite;
     }
     .lt-explore.is-playing .lt-backup-pill {
       animation: lt-pill-breathe 3.6s ease-in-out infinite;
@@ -1804,7 +1840,7 @@
       border: 2px solid #d4d4d4;
       position: relative;
       z-index: 1;
-      transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+      transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
     .lt-step-item.is-done .lt-step-dot {
       background: #3b82f6;
@@ -1853,12 +1889,32 @@
     .lt-dots i.is-on { transform: scale(1.25); }
     .lt-dots:has(.is-on) i:not(.is-on) { opacity: 0.45; }
     @keyframes lt-ring-fill {
-      0%, 100% { --lt-ring: 210deg; }
-      50% { --lt-ring: 330deg; }
+      0% { --lt-ring: 210deg; opacity: 1; transform: scale(1); }
+      35% { --lt-ring: 330deg; opacity: 1; transform: scale(1); }
+      69% { --lt-ring: 360deg; opacity: 1; transform: scale(1); }
+      76% { opacity: 0; transform: scale(0.82); }
+      100% { --lt-ring: 210deg; opacity: 0; transform: scale(0.82); }
+    }
+    @keyframes lt-check-pop {
+      0%, 66% { opacity: 0; transform: scale(0.72); }
+      74% { opacity: 1; transform: scale(1.1); }
+      78%, 94% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.72); }
+    }
+    @keyframes lt-label-checking {
+      0%, 66% { opacity: 1; transform: translateY(0); }
+      72%, 100% { opacity: 0; transform: translateY(-4px); }
+    }
+    @keyframes lt-label-verified {
+      0%, 68% { opacity: 0; transform: translateY(4px); }
+      76%, 94% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(4px); }
     }
     @keyframes lt-pill-breathe {
-      0%, 100% { box-shadow: 0 10px 28px -12px rgba(21, 128, 61, 0.35); }
-      50% { box-shadow: 0 16px 36px -10px rgba(21, 128, 61, 0.48); }
+      0%, 69% { box-shadow: 0 10px 28px -12px rgba(21, 128, 61, 0.35); }
+      35% { box-shadow: 0 16px 36px -10px rgba(21, 128, 61, 0.48); }
+      83%, 94% { box-shadow: 0 14px 34px -8px rgba(21, 128, 61, 0.55); }
+      100% { box-shadow: 0 10px 28px -12px rgba(21, 128, 61, 0.35); }
     }
     @keyframes lt-chip-float {
       0%, 100% { transform: translateY(0); }
@@ -2279,10 +2335,17 @@
         transition: none;
       }
       .lt-explore.is-playing .lt-ring,
+      .lt-explore.is-playing .lt-check,
+      .lt-explore.is-playing .lt-pill-text--checking,
+      .lt-explore.is-playing .lt-pill-text--verified,
       .lt-explore.is-playing .lt-backup-pill,
       .lt-explore.is-playing .lt-float-card {
         animation: none !important;
       }
+      .lt-backup-pill .lt-ring { opacity: 0; }
+      .lt-backup-pill .lt-check { opacity: 1; transform: none; }
+      .lt-pill-text--checking { opacity: 0; }
+      .lt-pill-text--verified { opacity: 1; transform: none; }
       .lt-fuel-word { opacity: 0; transform: none; }
       .lt-fuel-word.is-on { opacity: 1; }
     }
@@ -2622,8 +2685,19 @@
         <article class="lt-tile">
           <div class="lt-tile-visual">
             <div class="lt-backup-pill" aria-hidden="true">
-              <span class="lt-ring"></span>
-              Sources checked
+              <span class="lt-pill-icon">
+                <span class="lt-ring"></span>
+                <span class="lt-check" aria-hidden="true">
+                  <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="20" fill="#22c55e"/>
+                    <path d="M12 20.5 17.5 26 28 14.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </span>
+              <span class="lt-pill-label">
+                <span class="lt-pill-text lt-pill-text--checking">Sources checked</span>
+                <span class="lt-pill-text lt-pill-text--verified">Verified!</span>
+              </span>
             </div>
           </div>
           <div class="lt-tile-copy">
@@ -4371,7 +4445,7 @@
         timers.push(setInterval(function () {
           stepIdx = (stepIdx + 1) % stepItems.length;
           applySteps(stepIdx);
-        }, 2400));
+        }, 1350));
         timers.push(setInterval(function () {
           fuelIdx = (fuelIdx + 1) % fuelWords.length;
           setOn(fuelWords, fuelIdx);
