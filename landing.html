@@ -2371,7 +2371,7 @@
     }
     .lt-faq-more:hover { text-decoration: underline; }
 
-    /* Pre-footer — Mobbin Aave 79864318: Stay updated + email pill */
+    /* Pre-footer — Mobbin Aave 026d0777: Stay Updated + email pill */
     .lt-news {
       display: grid;
       gap: 28px;
@@ -2399,33 +2399,35 @@
     }
     .lt-news p {
       margin: 0;
+      max-width: 28em;
       font-size: 16px;
       font-weight: 400;
       line-height: 24px;
       color: var(--lt-muted);
     }
+    .lt-news-form {
+      width: 100%;
+      min-width: 0;
+    }
     .lt-news-form label {
       display: block;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       font-size: 13px;
       font-weight: 600;
+      letter-spacing: -0.01em;
       color: var(--lt-ink);
     }
-    .lt-news-form label span { color: var(--lt-purple); }
-    .lt-news-form {
-      display: flex;
-      justify-content: flex-end;
-    }
+    .lt-news-form label span { color: var(--lt-orange); }
     .lt-news-pill {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
       gap: 8px;
-      width: fit-content;
+      width: 100%;
       background: #fff;
       border-radius: 999px;
-      padding: 6px;
+      padding: 6px 6px 6px 18px;
       border: 1px solid #ececec;
+      box-sizing: border-box;
     }
     .lt-news-pill input {
       flex: 1 1 auto;
@@ -2435,6 +2437,7 @@
       background: transparent;
       font-family: inherit;
       font-size: 15px;
+      line-height: 1.3;
       color: var(--lt-ink);
     }
     .lt-news-pill input::placeholder { color: #b4b4b2; }
@@ -3293,14 +3296,16 @@
     <div class="lt-wrap">
       <section class="lt-news" aria-labelledby="lt-news-title">
         <div>
-          <h2 id="lt-news-title">Stay updated</h2>
-          <p>Open the dashboard for live petrol and diesel, or write us if you want the feed in your stack.</p>
+          <h2 id="lt-news-title">Stay Updated</h2>
+          <p>Be the first to hear petrol and diesel market news — or open an account to follow live prices.</p>
         </div>
-        <div class="lt-news-form">
+        <form class="lt-news-form" action="https://app.petrolprice.xyz/me" method="get" data-app-path="/me">
+          <label for="lt-news-email">Email <span aria-hidden="true">*</span></label>
           <div class="lt-news-pill">
-            <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://app.petrolprice.xyz/">Subscribe</a>
+            <input id="lt-news-email" type="email" name="email" placeholder="you@company.com" autocomplete="email" inputmode="email" />
+            <button class="lt-btn lt-btn--fill" type="submit">Subscribe</button>
           </div>
-        </div>
+        </form>
       </section>
     </div>
   </main>
@@ -3364,7 +3369,16 @@
         var onApp = h.indexOf('app.') === 0 || h === 'localhost' || h === '127.0.0.1';
         var appBase = location.protocol + '//' + (onApp ? h : 'app.' + h.replace(/^www\./, '')) + port;
         document.querySelectorAll('[data-app-path]').forEach(function (el) {
-          el.setAttribute('href', appBase + el.getAttribute('data-app-path'));
+          var url = appBase + el.getAttribute('data-app-path');
+          if (el.tagName === 'FORM') {
+            el.setAttribute('action', url);
+            el.addEventListener('submit', function (e) {
+              e.preventDefault();
+              location.href = url;
+            });
+          } else {
+            el.setAttribute('href', url);
+          }
         });
       } catch (_) {}
     })();
