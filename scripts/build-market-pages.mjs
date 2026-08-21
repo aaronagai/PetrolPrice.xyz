@@ -6,6 +6,7 @@
  *   node scripts/build-market-pages.mjs --pilot            # 20-market subset
  *   node scripts/build-market-pages.mjs --dry-run          # report, write nothing
  *   node scripts/build-market-pages.mjs --refresh-snapshot # also rewrite the fallback
+ *   node scripts/build-market-pages.mjs --index-only       # rewrite /fuel-prices hub only
  *
  * Data comes from the same home-bundle payload the cron writes to KV. If the
  * bundle can't be fetched, the build falls back to `data/prices-snapshot.json`
@@ -50,6 +51,7 @@ const PILOT_ONLY = args.includes('--pilot');
 const ALL = !PILOT_ONLY;
 const DRY = args.includes('--dry-run');
 const REFRESH_SNAPSHOT = args.includes('--refresh-snapshot');
+const INDEX_ONLY = args.includes('--index-only');
 
 /* ------------------------------------------------------------------------- */
 
@@ -206,11 +208,21 @@ async function main() {
 
   if (DRY) {
     console.log('\n  --dry-run: no files written');
-    console.log(`  would write ${published.length} market pages, ${Object.keys(byRegion).length} hubs, 1 index, sitemap.xml`);
+    if (INDEX_ONLY) {
+      console.log('  would write 1 index (fuel-prices/index.html)');
+    } else {
+      console.log(`  would write ${published.length} market pages, ${Object.keys(byRegion).length} hubs, 1 index, sitemap.xml`);
+    }
     return;
   }
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
+
+  if (INDEX_ONLY) {
+    fs.writeFileSync(path.join(OUT_DIR, 'index.html'), renderIndex(byRegion, published.length, indexable.length));
+    console.log('  wrote fuel-prices/index.html (--index-only)');
+    return;
+  }
 
   /* OG share cards first, so a page only points at a card that actually
      rendered (market.ogCard). The renderer is imported lazily and inside a

@@ -86,6 +86,21 @@ const KIND_LABEL = {
 
 const SHARED_CSS_V = 269;
 const MARKET_CSS_V = 3;
+const LT_SHELL_CSS_V = 2;
+const CAREERS_CSS_V = 11;
+const LT_SHELL_JS_V = 1;
+
+const PARTIALS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'partials');
+
+function readPartial(name) {
+  return readFileSync(path.join(PARTIALS_DIR, name), 'utf8').trimEnd();
+}
+
+const LT_HEADER = readPartial('lt-header.html');
+const LT_FOOTER = readPartial('lt-footer.html').replace(
+  /class="lt-easter"/,
+  'class="lt-easter lt-easter--compact"',
+);
 
 export function esc(s) {
   return String(s == null ? '' : s)
@@ -306,6 +321,98 @@ export function siteFooter() {
       </div>
     </div>
   </footer>
+</body>
+</html>
+`;
+}
+
+/** Marketing lt-shell <head> for the /fuel-prices hub (matches About/FAQ chrome). */
+export function headLtShell({
+  title,
+  description,
+  canonical,
+  noindex,
+  extraLd = [],
+  ogImage = `${ORIGIN}/assets/og-image.png?v=4`,
+}) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <script>
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}" />
+${noindex ? '  <meta name="robots" content="noindex,follow" />\n' : ''}  <link rel="canonical" href="${esc(canonical)}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="${esc(canonical)}" />
+  <meta property="og:title" content="${esc(title)}" />
+  <meta property="og:description" content="${esc(description)}" />
+  <meta property="og:image" content="${esc(ogImage)}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${esc(title)}" />
+  <meta name="twitter:description" content="${esc(description)}" />
+  <meta name="twitter:image" content="${esc(ogImage)}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@400;500;600&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@400;500;600&display=swap" />
+  </noscript>
+  <link rel="stylesheet" href="/assets/lt-shell.css?v=${LT_SHELL_CSS_V}" />
+  <link rel="stylesheet" href="/assets/careers.css?v=${CAREERS_CSS_V}" />
+${extraLd.map((o) => `  <script type="application/ld+json">\n${jsonLd(o)}\n  </script>`).join('\n')}
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+    window.addEventListener('load', function () {
+      ['/_vercel/insights/script.js', '/_vercel/speed-insights/script.js', '/assets/posthog.min.js?v=2']
+        .forEach(function (src) {
+          var s = document.createElement('script'); s.src = src; s.defer = true;
+          document.head.appendChild(s);
+        });
+    }, { once: true });
+  </script>
+</head>`;
+}
+
+export function ltShellHeader() {
+  return `<body class="lt-page">
+${LT_HEADER}
+`;
+}
+
+export function ltShellFooter() {
+  return `${LT_FOOTER}
+  <script defer src="/assets/lt-shell.js?v=${LT_SHELL_JS_V}"></script>
 </body>
 </html>
 `;
@@ -1002,9 +1109,8 @@ export function renderIndex(byRegion, totalBuilt, totalIndexable) {
     ],
   };
 
-  return `${head({ title, description, canonical, noindex: false, extraLd: [itemListLd, breadcrumbLd] })}
-${siteHeader('Fuel prices')}
-
+  return `${headLtShell({ title, description, canonical, noindex: false, extraLd: [itemListLd, breadcrumbLd] })}
+${ltShellHeader()}
   <main class="mk-main">
     <nav class="mk-breadcrumb" aria-label="Breadcrumb">
       <ol>
@@ -1038,5 +1144,5 @@ ${[...r.markets]
   .join('\n')}
   </main>
 
-${siteFooter()}`;
+${ltShellFooter()}`;
 }
