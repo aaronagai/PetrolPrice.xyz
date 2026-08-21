@@ -83,7 +83,7 @@ function tryServeStatic(req, res, pathname) {
   }
 
   if (safePath === '/') {
-    const rootFile = isAppHost ? 'app.html' : 'landing.html';
+    const rootFile = isAppHost ? 'app.html' : 'landing/index.html';
     return serveFile(res, path.join(ROOT, rootFile));
   }
 

@@ -52,7 +52,7 @@
     })();
   </script>
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
   <link rel="manifest" href="manifest.webmanifest" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging so tabs
@@ -63,9 +63,9 @@
         var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
         if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
         var icon = document.querySelector('link[rel="icon"]');
-        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
         document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
-          el.href = '/assets/apple-touch-icon-mono.png';
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
         });
         var manifest = document.querySelector('link[rel="manifest"]');
         if (manifest) manifest.href = '/manifest-staging.webmanifest';
@@ -79,14 +79,14 @@
   <meta property="og:url" content="https://app.petrolprice.xyz/" />
   <meta property="og:title" content="Live fuel prices — PetrolPrice" />
   <meta property="og:description" content="Compare live petrol and diesel prices across markets. Updated from official government and open data sources." />
-  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="675" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Live fuel prices — PetrolPrice" />
   <meta name="twitter:description" content="Compare live petrol and diesel prices across markets. Updated from official government and open data sources." />
-  <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -98,7 +98,7 @@
         "url": "https://app.petrolprice.xyz/",
         "logo": {
           "@type": "ImageObject",
-          "url": "https://petrolprice.xyz/assets/logo.svg"
+          "url": "https://petrolprice.xyz/assets/brand/logo.svg"
         }
       },
       {
@@ -175,7 +175,7 @@
   <link rel="preload" href="/assets/market-sources.min.js?v=src-1" as="script" />
   <link rel="preload" href="/assets/app-home-core.min.js?v=bulk-diesel-7" as="script" />
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=ps-1" as="script" />
-  <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
+  <link rel="preload" href="/assets/brand/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
   <link rel="preload" href="/assets/app.min.css?v=bulk-diesel-7" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->

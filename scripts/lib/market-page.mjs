@@ -186,7 +186,7 @@ export function head({
   canonical,
   noindex,
   extraLd = [],
-  ogImage = `${ORIGIN}/assets/og-image.png?v=4`,
+  ogImage = `${ORIGIN}/assets/brand/og-image.png?v=4`,
 }) {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -197,7 +197,7 @@ export function head({
   <meta name="theme-color" content="#f1f1f0" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging so tabs
        and Add-to-Home-Screen are never mistaken for live production. */
@@ -207,9 +207,9 @@ export function head({
         var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
         if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
         var icon = document.querySelector('link[rel="icon"]');
-        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
         document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
-          el.href = '/assets/apple-touch-icon-mono.png';
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
         });
         var manifest = document.querySelector('link[rel="manifest"]');
         if (manifest) manifest.href = '/manifest-staging.webmanifest';
@@ -255,7 +255,7 @@ ${extraLd.map((o) => `  <script type="application/ld+json">\n${jsonLd(o)}\n  </s
           document.head.appendChild(s);
         });
     }, { once: true });
-    /* Same host mapping as assets/landing.js: point "Open app" at the app host
+    /* Same host mapping as landing/landing.js: point "Open app" at the app host
        that matches the one being read, so staging stays on staging instead of
        sending readers to production. Unknown hosts (Vercel preview URLs) have
        no app.<host> counterpart and keep the hardcoded production href. */
@@ -283,7 +283,7 @@ export function siteHeader(contextLabel) {
     <div class="logo-block">
       <div class="logo-block-lockup-row">
         <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
-          <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
           <span>petrolprice.xyz</span>
         </a>
         <span class="header-context-sep" aria-hidden="true">|</span>
@@ -333,7 +333,7 @@ export function headLtShell({
   canonical,
   noindex,
   extraLd = [],
-  ogImage = `${ORIGIN}/assets/og-image.png?v=4`,
+  ogImage = `${ORIGIN}/assets/brand/og-image.png?v=4`,
 }) {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -344,7 +344,7 @@ export function headLtShell({
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
   <script>
     (function () {
       try {
@@ -352,9 +352,9 @@ export function headLtShell({
         var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
         if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
         var icon = document.querySelector('link[rel="icon"]');
-        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
         document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
-          el.href = '/assets/apple-touch-icon-mono.png';
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
         });
         var manifest = document.querySelector('link[rel="manifest"]');
         if (manifest) manifest.href = '/manifest-staging.webmanifest';
@@ -868,7 +868,7 @@ export function renderMarketPage(market, neighbours) {
      actually rendered; anything else keeps the generic brand image. */
   const ogImage = market.ogCard
     ? `${ORIGIN}/og/${market.slug}.png?d=${market.latest.date}`
-    : `${ORIGIN}/assets/og-image.png?v=4`;
+    : `${ORIGIN}/assets/brand/og-image.png?v=4`;
 
   const faq = faqEntries(market);
 

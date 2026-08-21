@@ -6,7 +6,7 @@
   <meta name="application-name" content="PetrolPrice" />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
-  <link rel="icon" type="image/png" href="../assets/favicon-64.png" />
+  <link rel="icon" type="image/png" href="../assets/brand/favicons/favicon-64.png" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging so tabs
        and Add-to-Home-Screen are never mistaken for live production. */
@@ -16,9 +16,9 @@
         var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
         if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
         var icon = document.querySelector('link[rel="icon"]');
-        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
         document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
-          el.href = '/assets/apple-touch-icon-mono.png';
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
         });
         var manifest = document.querySelector('link[rel="manifest"]');
         if (manifest) manifest.href = '/manifest-staging.webmanifest';
@@ -32,14 +32,14 @@
   <meta property="og:url" content="https://petrolprice.xyz/blog/pre-seed" />
   <meta property="og:title" content="PetrolPrice closes pre-seed at $2M valuation" />
   <meta property="og:description" content="PetrolPrice closes its pre-seed round at a $2 million valuation, led by Balaji Fund via AngelList." />
-  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="PetrolPrice closes pre-seed at $2M valuation" />
   <meta name="twitter:description" content="PetrolPrice closes its pre-seed round at a $2 million valuation, led by Balaji Fund via AngelList." />
-  <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -68,7 +68,7 @@
             <header class="lt-header">
     <div class="lt-wrap lt-header-inner">
       <a class="lt-brand" href="/" aria-label="PetrolPrice.xyz home">
-        <img src="/assets/logo.svg" alt="" width="28" height="28" />
+        <img src="/assets/brand/logo.svg" alt="" width="28" height="28" />
         <span>petrolprice.xyz</span>
       </a>
       <div class="lt-header-end">
@@ -79,19 +79,19 @@
             <div class="lt-drop">
               <div class="lt-drop-inner">
                 <a data-app-path="/" href="https://app.petrolprice.xyz/">
-                  <span class="lt-drop-ico"><img src="/assets/ppoil.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-ico"><img src="/assets/icons/petrol-diesel.svg" alt="" width="22" height="22" /></span>
                   <span class="lt-drop-copy"><strong>Petrol and Diesel</strong><small>Live pump prices globally</small></span>
                 </a>
                 <a href="/electricity">
-                  <span class="lt-drop-ico"><img src="/assets/ppelectricity.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-ico"><img src="/assets/icons/electricity.svg" alt="" width="22" height="22" /></span>
                   <span class="lt-drop-copy"><strong>Electricity</strong><small>Household tariffs and charts.</small></span>
                 </a>
                 <a data-app-path="/" href="https://app.petrolprice.xyz/">
-                  <span class="lt-drop-ico"><img src="/assets/ppgas.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-ico"><img src="/assets/icons/lp-gas.svg" alt="" width="22" height="22" /></span>
                   <span class="lt-drop-copy"><strong>LPG</strong><small>Cylinder and autogas in the app.</small></span>
                 </a>
                 <a data-app-path="/" href="https://app.petrolprice.xyz/">
-                  <span class="lt-drop-ico"><img src="/assets/ppflame.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-ico"><img src="/assets/icons/natural-gas.svg" alt="" width="22" height="22" /></span>
                   <span class="lt-drop-copy"><strong>Natural gas</strong><small>Piped series in the app.</small></span>
                 </a>
               </div>
@@ -233,10 +233,10 @@
       <div class="lt-footer-grid">
         <div class="lt-footer-col">
           <h4>Products</h4>
-          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/ppoil.svg" alt="" width="22" height="22" />Petrol and Diesel</a>
-          <a href="/electricity"><img class="lt-foot-ico" src="/assets/ppelectricity.svg" alt="" width="22" height="22" />Electricity</a>
-          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/ppgas.svg" alt="" width="22" height="22" />LP Gas</a>
-          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/ppflame.svg" alt="" width="22" height="22" />Natural Gas</a>
+          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/icons/petrol-diesel.svg" alt="" width="22" height="22" />Petrol and Diesel</a>
+          <a href="/electricity"><img class="lt-foot-ico" src="/assets/icons/electricity.svg" alt="" width="22" height="22" />Electricity</a>
+          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/icons/lp-gas.svg" alt="" width="22" height="22" />LP Gas</a>
+          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/icons/natural-gas.svg" alt="" width="22" height="22" />Natural Gas</a>
         </div>
         <div class="lt-footer-col">
           <h4>Resources</h4>
@@ -259,7 +259,7 @@
       </div>
       <div class="lt-footer-brandrow">
         <a class="lt-footer-brand" href="/" aria-label="PetrolPrice.xyz home">
-          <img src="/assets/logo.svg" alt="" width="28" height="28" />
+          <img src="/assets/brand/logo.svg" alt="" width="28" height="28" />
           petrolprice.xyz
         </a>
         <div class="lt-footer-social">
@@ -274,7 +274,7 @@
       <p class="lt-footer-disclaimer">PetrolPrice.xyz publishes official pump prices and household electricity for research and comparison. Figures are as published by each market’s source and may lag. This is not financial, investment, or legal advice. © 2026 petrolprice.xyz.</p>
     </div>
   </footer>
-  <p class="lt-easter lt-easter--compact">Made with <img class="lt-easter-heart" src="/assets/pplove.svg" alt="" width="16" height="16" /> in Kuching, Singapore and Stockholm</p>
+  <p class="lt-easter lt-easter--compact">Made with <img class="lt-easter-heart" src="/assets/icons/heart.svg" alt="" width="16" height="16" /> in Kuching, Singapore and Stockholm</p>
   <script defer src="/assets/lt-shell.js?v=1"></script>
 </body>
 </html>

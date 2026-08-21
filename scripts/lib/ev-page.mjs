@@ -394,7 +394,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
      These were missing here, so every /electricity page fell back to whatever the
      browser guessed. -->
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-<link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+<link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
 <script>
   /* Non-prod icons: monochrome mark on localhost and staging so tabs
      and Add-to-Home-Screen are never mistaken for live production. */
@@ -404,9 +404,9 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
       var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
       if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
       var icon = document.querySelector('link[rel="icon"]');
-      if (icon) icon.href = '/assets/favicon-mono-64.png';
+      if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
       document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
-        el.href = '/assets/apple-touch-icon-mono.png';
+        el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
       });
       var manifest = document.querySelector('link[rel="manifest"]');
       if (manifest) manifest.href = '/manifest-staging.webmanifest';
@@ -444,7 +444,7 @@ function header(contextLabel) {
 <header class="app-home-top" aria-label="${esc(contextLabel)}">
   <div class="app-home-top-brand-row">
     <a href="https://app.petrolprice.xyz/" class="app-home-brand site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz dashboard">
-      <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" fetchpriority="high" />
+      <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" fetchpriority="high" />
       <span>petrolprice.xyz</span>
     </a>
     <div class="app-topbar-actions">

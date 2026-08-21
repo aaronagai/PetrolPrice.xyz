@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f1f1f0" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging so tabs
        and Add-to-Home-Screen are never mistaken for live production. */
@@ -17,9 +17,9 @@
         var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
         if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
         var icon = document.querySelector('link[rel="icon"]');
-        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
         document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
-          el.href = '/assets/apple-touch-icon-mono.png';
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
         });
         var manifest = document.querySelector('link[rel="manifest"]');
         if (manifest) manifest.href = '/manifest-staging.webmanifest';
@@ -33,14 +33,14 @@
   <meta property="og:url" content="https://petrolprice.xyz/fuel-prices/south-america" />
   <meta property="og:title" content="Petrol &amp; Diesel Prices in South America (12 markets)" />
   <meta property="og:description" content="Compare current petrol and diesel prices across 12 markets in South America. Updated daily from official sources, in local currency and USD." />
-  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Petrol &amp; Diesel Prices in South America (12 markets)" />
   <meta name="twitter:description" content="Compare current petrol and diesel prices across 12 markets in South America. Updated daily from official sources, in local currency and USD." />
-  <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -90,7 +90,7 @@
           document.head.appendChild(s);
         });
     }, { once: true });
-    /* Same host mapping as assets/landing.js: point "Open app" at the app host
+    /* Same host mapping as landing/landing.js: point "Open app" at the app host
        that matches the one being read, so staging stays on staging instead of
        sending readers to production. Unknown hosts (Vercel preview URLs) have
        no app.<host> counterpart and keep the hardcoded production href. */
@@ -115,7 +115,7 @@
     <div class="logo-block">
       <div class="logo-block-lockup-row">
         <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
-          <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
           <span>petrolprice.xyz</span>
         </a>
         <span class="header-context-sep" aria-hidden="true">|</span>
@@ -160,84 +160,84 @@
             <td>0.840 <span class="mk-cur">VES/L</span></td>
             <td>0.100 <span class="mk-cur">VES/L</span></td>
             <td>$0.001</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/bolivia">Bolivia</a></th>
             <td>6.96 <span class="mk-cur">BOB/L</span></td>
             <td>9.80 <span class="mk-cur">BOB/L</span></td>
-            <td>$0.587</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>$0.603</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/ecuador">Ecuador</a></th>
             <td>0.860 <span class="mk-cur">USD/L</span></td>
-            <td>0.850 <span class="mk-cur">USD/L</span></td>
+            <td>0.840 <span class="mk-cur">USD/L</span></td>
             <td>$0.860</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/guyana">Guyana</a></th>
             <td>228.00 <span class="mk-cur">GYD/L</span></td>
             <td>238.00 <span class="mk-cur">GYD/L</span></td>
             <td>$1.09</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/paraguay">Paraguay</a></th>
-            <td>7,190 <span class="mk-cur">PYG/L</span></td>
-            <td>7,990 <span class="mk-cur">PYG/L</span></td>
-            <td>$1.21</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>7,490 <span class="mk-cur">PYG/L</span></td>
+            <td>8,290 <span class="mk-cur">PYG/L</span></td>
+            <td>$1.24</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/brazil">Brazil</a></th>
+            <td>6.54 <span class="mk-cur">BRL/L</span></td>
+            <td>6.49 <span class="mk-cur">BRL/L</span></td>
+            <td>$1.27</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/suriname">Suriname</a></th>
             <td>48.32 <span class="mk-cur">SRD/L</span></td>
             <td>53.27 <span class="mk-cur">SRD/L</span></td>
             <td>$1.28</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="/fuel-prices/brazil">Brazil</a></th>
-            <td>6.56 <span class="mk-cur">BRL/L</span></td>
-            <td>6.58 <span class="mk-cur">BRL/L</span></td>
-            <td>$1.29</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/colombia">Colombia</a></th>
             <td>4,187 <span class="mk-cur">COP/L</span></td>
             <td>2,980 <span class="mk-cur">COP/L</span></td>
-            <td>$1.33</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>$1.36</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/argentina">Argentina</a></th>
-            <td>2,029 <span class="mk-cur">ARS/L</span></td>
-            <td>2,261 <span class="mk-cur">ARS/L</span></td>
-            <td>$1.36</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>2,104 <span class="mk-cur">ARS/L</span></td>
+            <td>2,321 <span class="mk-cur">ARS/L</span></td>
+            <td>$1.40</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/chile">Chile</a></th>
+            <td>1,446 <span class="mk-cur">CLP/L</span></td>
+            <td>1,215 <span class="mk-cur">CLP/L</span></td>
+            <td>$1.57</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/peru">Peru</a></th>
             <td>5.35 <span class="mk-cur">PEN/L</span></td>
             <td>6.04 <span class="mk-cur">PEN/L</span></td>
-            <td>$1.59</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="/fuel-prices/chile">Chile</a></th>
-            <td>1,443 <span class="mk-cur">CLP/L</span></td>
-            <td>1,193 <span class="mk-cur">CLP/L</span></td>
-            <td>$1.59</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>$1.60</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/uruguay">Uruguay</a></th>
             <td>88.67 <span class="mk-cur">UYU/L</span></td>
             <td>58.68 <span class="mk-cur">UYU/L</span></td>
-            <td>$2.20</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>$2.21</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           </tbody>
         </table>
@@ -257,6 +257,7 @@
         <a data-app-path="/intelligence" href="https://app.petrolprice.xyz/intelligence">Intelligence</a>
         <a href="/about/">About</a>
         <a href="/faq/">FAQ</a>
+        <a href="/brand/">Brand</a>
         <a href="/api">API</a>
       </nav>
     </div>

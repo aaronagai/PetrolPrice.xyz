@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f1f1f0" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging so tabs
        and Add-to-Home-Screen are never mistaken for live production. */
@@ -17,9 +17,9 @@
         var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
         if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
         var icon = document.querySelector('link[rel="icon"]');
-        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
         document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
-          el.href = '/assets/apple-touch-icon-mono.png';
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
         });
         var manifest = document.querySelector('link[rel="manifest"]');
         if (manifest) manifest.href = '/manifest-staging.webmanifest';
@@ -119,7 +119,7 @@
       "name": "How much is petrol in the Gambia today?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "As of 1 June 2026, RON 95 petrol in the Gambia costs 65.00 GMD per litre — about $0.885 per litre, or $3.35 per US gallon."
+        "text": "As of 1 June 2026, RON 95 petrol in the Gambia costs 65.00 GMD per litre — about $0.891 per litre, or $3.37 per US gallon."
       }
     },
     {
@@ -199,7 +199,7 @@
           document.head.appendChild(s);
         });
     }, { once: true });
-    /* Same host mapping as assets/landing.js: point "Open app" at the app host
+    /* Same host mapping as landing/landing.js: point "Open app" at the app host
        that matches the one being read, so staging stays on staging instead of
        sending readers to production. Unknown hosts (Vercel preview URLs) have
        no app.<host> counterpart and keep the hardcoded production href. */
@@ -224,7 +224,7 @@
     <div class="logo-block">
       <div class="logo-block-lockup-row">
         <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
-          <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
           <span>petrolprice.xyz</span>
         </a>
         <span class="header-context-sep" aria-hidden="true">|</span>
@@ -253,7 +253,7 @@
       </p>
       <p class="mk-source">Aggregated from public fuel price sources for the Gambia; we have not yet documented a single official publisher for this market. See our <a href="/methodology">methodology</a>. Every figure here is in our <a href="/api">JSON API</a>.</p>
       <div class="mk-stale" role="note">
-        <strong>This data is 68 days old.</strong>
+        <strong>This data is 81 days old.</strong>
         We publish it because it is the most recent officially available figure for the Gambia, but it may no longer reflect the price at the pump. This page is excluded from search results until the source updates.
       </div>
     </header>
@@ -264,19 +264,19 @@
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 95</span>
         <span class="mk-price-main"><span class="mk-price-value">65.00</span> <span class="mk-price-cur">GMD/L</span></span>
-        <span class="mk-price-sub">$0.885/L · $3.35/gal</span>
+        <span class="mk-price-sub">$0.891/L · $3.37/gal</span>
         <span class="mk-price-change mk-up">+6.6% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">RON 98</span>
         <span class="mk-price-main"><span class="mk-price-value">71.50</span> <span class="mk-price-cur">GMD/L</span></span>
-        <span class="mk-price-sub">$0.973/L · $3.68/gal</span>
+        <span class="mk-price-sub">$0.980/L · $3.71/gal</span>
         <span class="mk-price-change mk-up">+6.6% in 30 days</span>
       </li>
       <li class="mk-price-card">
         <span class="mk-price-grade">Diesel</span>
         <span class="mk-price-main"><span class="mk-price-value">61.75</span> <span class="mk-price-cur">GMD/L</span></span>
-        <span class="mk-price-sub">$0.840/L · $3.18/gal</span>
+        <span class="mk-price-sub">$0.847/L · $3.20/gal</span>
         <span class="mk-price-change mk-up">+6.6% in 30 days</span>
       </li>
       </ul>
@@ -385,7 +385,7 @@
       <dl class="mk-prov">
         <div class="mk-prov-row"><dt>Reference</dt><dd>Not yet documented for this market</dd></div>
         <div class="mk-prov-row"><dt>Publication</dt><dd>Updates about every 31 days</dd></div>
-        <div class="mk-prov-row"><dt>Last update</dt><dd><time datetime="2026-06-01">1 June 2026</time> — 68 days ago. <span class="mk-prov-state">Overdue — we expect an update within 62 days for this market.</span></dd></div>
+        <div class="mk-prov-row"><dt>Last update</dt><dd><time datetime="2026-06-01">1 June 2026</time> — 81 days ago. <span class="mk-prov-state">Overdue — we expect an update within 62 days for this market.</span></dd></div>
         <div class="mk-prov-row"><dt>History held</dt><dd>126 readings, from 1 January 2016 to 1 June 2026</dd></div>
       </dl>
       <p class="mk-section-note"><a href="/methodology">Full methodology</a> — sources by market, units and currency, corrections policy, and how to cite this data.</p>
@@ -396,7 +396,7 @@
       <div class="mk-faq">
         <details class="mk-faq-item">
           <summary>How much is petrol in the Gambia today?</summary>
-          <div class="mk-faq-body"><p>As of 1 June 2026, RON 95 petrol in the Gambia costs 65.00 GMD per litre — about $0.885 per litre, or $3.35 per US gallon.</p></div>
+          <div class="mk-faq-body"><p>As of 1 June 2026, RON 95 petrol in the Gambia costs 65.00 GMD per litre — about $0.891 per litre, or $3.37 per US gallon.</p></div>
         </details>
         <details class="mk-faq-item">
           <summary>What is the RON 95 price in the Gambia?</summary>
@@ -421,8 +421,8 @@
       <h2 class="mk-section-title" id="mk-related-title">Compare with nearby markets</h2>
       <ul class="mk-related">
         <li><a href="/fuel-prices/niger"><span class="mk-related-name">Niger</span><span class="mk-related-price">499.00 XOF/L</span></a></li>
+        <li><a href="/fuel-prices/nigeria"><span class="mk-related-name">Nigeria</span><span class="mk-related-price">1,189 NGN/L</span></a></li>
         <li><a href="/fuel-prices/tunisia"><span class="mk-related-name">Tunisia</span><span class="mk-related-price">2.52 TND/L</span></a></li>
-        <li><a href="/fuel-prices/nigeria"><span class="mk-related-name">Nigeria</span><span class="mk-related-price">1,270 NGN/L</span></a></li>
         <li><a href="/fuel-prices/ethiopia"><span class="mk-related-name">Ethiopia</span><span class="mk-related-price">167.50 ETB/L</span></a></li>
         <li><a href="/fuel-prices/sudan"><span class="mk-related-name">Sudan</span><span class="mk-related-price">630.00 SDG/L</span></a></li>
       </ul>
@@ -440,6 +440,7 @@
         <a data-app-path="/intelligence" href="https://app.petrolprice.xyz/intelligence">Intelligence</a>
         <a href="/about/">About</a>
         <a href="/faq/">FAQ</a>
+        <a href="/brand/">Brand</a>
         <a href="/api">API</a>
       </nav>
     </div>

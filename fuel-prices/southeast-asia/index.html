@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f1f1f0" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging so tabs
        and Add-to-Home-Screen are never mistaken for live production. */
@@ -17,9 +17,9 @@
         var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
         if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
         var icon = document.querySelector('link[rel="icon"]');
-        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
         document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
-          el.href = '/assets/apple-touch-icon-mono.png';
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
         });
         var manifest = document.querySelector('link[rel="manifest"]');
         if (manifest) manifest.href = '/manifest-staging.webmanifest';
@@ -33,14 +33,14 @@
   <meta property="og:url" content="https://petrolprice.xyz/fuel-prices/southeast-asia" />
   <meta property="og:title" content="Petrol &amp; Diesel Prices in Southeast Asia (11 markets)" />
   <meta property="og:description" content="Compare current petrol and diesel prices across 11 markets in Southeast Asia. Updated daily from official sources, in local currency and USD." />
-  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Petrol &amp; Diesel Prices in Southeast Asia (11 markets)" />
   <meta name="twitter:description" content="Compare current petrol and diesel prices across 11 markets in Southeast Asia. Updated daily from official sources, in local currency and USD." />
-  <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -90,7 +90,7 @@
           document.head.appendChild(s);
         });
     }, { once: true });
-    /* Same host mapping as assets/landing.js: point "Open app" at the app host
+    /* Same host mapping as landing/landing.js: point "Open app" at the app host
        that matches the one being read, so staging stays on staging instead of
        sending readers to production. Unknown hosts (Vercel preview URLs) have
        no app.<host> counterpart and keep the hardcoded production href. */
@@ -115,7 +115,7 @@
     <div class="logo-block">
       <div class="logo-block-lockup-row">
         <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
-          <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
           <span>petrolprice.xyz</span>
         </a>
         <span class="header-context-sep" aria-hidden="true">|</span>
@@ -159,29 +159,29 @@
             <th scope="row"><a href="/fuel-prices/brunei">Brunei</a></th>
             <td>0.360 <span class="mk-cur">BND/L</span></td>
             <td>0.310 <span class="mk-cur">BND/L</span></td>
-            <td>$0.282</td>
+            <td>$0.284</td>
             <td><time datetime="2026-05-30">2026-05-30</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/vietnam">Vietnam</a></th>
-            <td>23,783 <span class="mk-cur">VND/L</span></td>
-            <td>27,895 <span class="mk-cur">VND/L</span></td>
-            <td>$0.908</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="/fuel-prices/malaysia">Malaysia</a></th>
-            <td>3.77 <span class="mk-cur">MYR/L</span></td>
-            <td>4.57 <span class="mk-cur">MYR/L</span></td>
-            <td>$0.922</td>
-            <td><time datetime="2026-08-06">2026-08-06</time></td>
+            <td>23,038 <span class="mk-cur">VND/L</span></td>
+            <td>27,500 <span class="mk-cur">VND/L</span></td>
+            <td>$0.882</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/indonesia">Indonesia</a></th>
             <td>16,464 <span class="mk-cur">IDR/L</span></td>
             <td>23,214 <span class="mk-cur">IDR/L</span></td>
-            <td>$0.925</td>
+            <td>$0.932</td>
             <td><time datetime="2026-06-10">2026-06-10</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/malaysia">Malaysia</a></th>
+            <td>3.77 <span class="mk-cur">MYR/L</span></td>
+            <td>4.67 <span class="mk-cur">MYR/L</span></td>
+            <td>$0.933</td>
+            <td><time datetime="2026-08-20">2026-08-20</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/timor-leste">Timor-Leste</a></th>
@@ -191,46 +191,46 @@
             <td><time datetime="2026-03-01">2026-03-01</time></td>
           </tr>
           <tr>
-            <th scope="row"><a href="/fuel-prices/myanmar">Myanmar</a></th>
-            <td>2,766 <span class="mk-cur">MMK/L</span></td>
-            <td>2,610 <span class="mk-cur">MMK/L</span></td>
-            <td>$1.30</td>
-            <td><time datetime="2026-06-03">2026-06-03</time></td>
+            <th scope="row"><a href="/fuel-prices/philippines">Philippines</a></th>
+            <td>78.80 <span class="mk-cur">PHP/L</span></td>
+            <td>88.80 <span class="mk-cur">PHP/L</span></td>
+            <td>$1.28</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
-            <th scope="row"><a href="/fuel-prices/thailand">Thailand</a></th>
-            <td>46.39 <span class="mk-cur">THB/L</span></td>
-            <td>36.69 <span class="mk-cur">THB/L</span></td>
-            <td>$1.40</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <th scope="row"><a href="/fuel-prices/myanmar">Myanmar</a></th>
+            <td>2,881 <span class="mk-cur">MMK/L</span></td>
+            <td>2,600 <span class="mk-cur">MMK/L</span></td>
+            <td>$1.35</td>
+            <td><time datetime="2026-09-01">2026-09-01</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/cambodia">Cambodia</a></th>
-            <td>5,750 <span class="mk-cur">KHR/L</span></td>
-            <td>5,200 <span class="mk-cur">KHR/L</span></td>
-            <td>$1.42</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>5,500 <span class="mk-cur">KHR/L</span></td>
+            <td>4,850 <span class="mk-cur">KHR/L</span></td>
+            <td>$1.36</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
-            <th scope="row"><a href="/fuel-prices/philippines">Philippines</a></th>
-            <td>90.60 <span class="mk-cur">PHP/L</span></td>
-            <td>90.40 <span class="mk-cur">PHP/L</span></td>
-            <td>$1.49</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <th scope="row"><a href="/fuel-prices/thailand">Thailand</a></th>
+            <td>47.36 <span class="mk-cur">THB/L</span></td>
+            <td>38.39 <span class="mk-cur">THB/L</span></td>
+            <td>$1.45</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/laos">Laos</a></th>
-            <td>34,720 <span class="mk-cur">LAK/L</span></td>
-            <td>25,400 <span class="mk-cur">LAK/L</span></td>
-            <td>$1.54</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>37,430 <span class="mk-cur">LAK/L</span></td>
+            <td>31,290 <span class="mk-cur">LAK/L</span></td>
+            <td>$1.66</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/singapore">Singapore</a></th>
             <td>3.37 <span class="mk-cur">SGD/L</span></td>
             <td>3.95 <span class="mk-cur">SGD/L</span></td>
-            <td>$2.64</td>
-            <td><time datetime="2026-07-27">2026-07-27</time></td>
+            <td>$2.65</td>
+            <td><time datetime="2026-08-09">2026-08-09</time></td>
           </tr>
           </tbody>
         </table>
@@ -250,6 +250,7 @@
         <a data-app-path="/intelligence" href="https://app.petrolprice.xyz/intelligence">Intelligence</a>
         <a href="/about/">About</a>
         <a href="/faq/">FAQ</a>
+        <a href="/brand/">Brand</a>
         <a href="/api">API</a>
       </nav>
     </div>

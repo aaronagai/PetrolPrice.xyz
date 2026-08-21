@@ -81,7 +81,7 @@ export function pageHead({ title, description }) {
     })();
   </script>
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
   <title>${title}</title>
   <meta name="description" content="${description}" />
   <link rel="canonical" href="${APP_ORIGIN}/intelligence" />
@@ -89,7 +89,7 @@ export function pageHead({ title, description }) {
   <meta property="og:url" content="${APP_ORIGIN}/intelligence" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${description}" />
-  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -107,7 +107,7 @@ export function pageHead({ title, description }) {
         var staging = h.indexOf('staging.') !== -1;
         if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
         var icon = document.querySelector('link[rel="icon"]');
-        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
       } catch (_) {}
     })();
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -123,7 +123,7 @@ export function appHeader() {
     <header class="app-home-top" aria-label="Intelligence prices">
       <div class="app-home-top-brand-row">
         <a href="/" class="app-home-brand site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
-          <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" fetchpriority="high" />
+          <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" fetchpriority="high" />
           <span>petrolprice.xyz</span>
         </a>
         <div class="app-topbar-actions">

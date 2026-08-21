@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f1f1f0" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging so tabs
        and Add-to-Home-Screen are never mistaken for live production. */
@@ -17,9 +17,9 @@
         var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
         if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
         var icon = document.querySelector('link[rel="icon"]');
-        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
         document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
-          el.href = '/assets/apple-touch-icon-mono.png';
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
         });
         var manifest = document.querySelector('link[rel="manifest"]');
         if (manifest) manifest.href = '/manifest-staging.webmanifest';
@@ -33,14 +33,14 @@
   <meta property="og:url" content="https://petrolprice.xyz/fuel-prices/central-asia" />
   <meta property="og:title" content="Petrol &amp; Diesel Prices in Central Asia (5 markets)" />
   <meta property="og:description" content="Compare current petrol and diesel prices across 5 markets in Central Asia. Updated daily from official sources, in local currency and USD." />
-  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Petrol &amp; Diesel Prices in Central Asia (5 markets)" />
   <meta name="twitter:description" content="Compare current petrol and diesel prices across 5 markets in Central Asia. Updated daily from official sources, in local currency and USD." />
-  <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -90,7 +90,7 @@
           document.head.appendChild(s);
         });
     }, { once: true });
-    /* Same host mapping as assets/landing.js: point "Open app" at the app host
+    /* Same host mapping as landing/landing.js: point "Open app" at the app host
        that matches the one being read, so staging stays on staging instead of
        sending readers to production. Unknown hosts (Vercel preview URLs) have
        no app.<host> counterpart and keep the hardcoded production href. */
@@ -115,7 +115,7 @@
     <div class="logo-block">
       <div class="logo-block-lockup-row">
         <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
-          <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
           <span>petrolprice.xyz</span>
         </a>
         <span class="header-context-sep" aria-hidden="true">|</span>
@@ -160,14 +160,14 @@
             <td>1.35 <span class="mk-cur">TMT/L</span></td>
             <td>1.00 <span class="mk-cur">TMT/L</span></td>
             <td>$0.385</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/kazakhstan">Kazakhstan</a></th>
             <td>322.00 <span class="mk-cur">KZT/L</span></td>
             <td>345.00 <span class="mk-cur">KZT/L</span></td>
-            <td>$0.690</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>$0.700</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/tajikistan">Tajikistan</a></th>
@@ -178,17 +178,17 @@
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/kyrgyzstan">Kyrgyzstan</a></th>
-            <td>108.69 <span class="mk-cur">KGS/L</span></td>
-            <td>101.90 <span class="mk-cur">KGS/L</span></td>
-            <td>$1.24</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>108.98 <span class="mk-cur">KGS/L</span></td>
+            <td>101.60 <span class="mk-cur">KGS/L</span></td>
+            <td>$1.25</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/uzbekistan">Uzbekistan</a></th>
-            <td>16,890 <span class="mk-cur">UZS/L</span></td>
-            <td>14,283 <span class="mk-cur">UZS/L</span></td>
-            <td>$1.42</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>17,205 <span class="mk-cur">UZS/L</span></td>
+            <td>14,788 <span class="mk-cur">UZS/L</span></td>
+            <td>$1.45</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           </tbody>
         </table>
@@ -208,6 +208,7 @@
         <a data-app-path="/intelligence" href="https://app.petrolprice.xyz/intelligence">Intelligence</a>
         <a href="/about/">About</a>
         <a href="/faq/">FAQ</a>
+        <a href="/brand/">Brand</a>
         <a href="/api">API</a>
       </nav>
     </div>

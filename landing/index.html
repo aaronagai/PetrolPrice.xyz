@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#ffffff" />
   <meta name="application-name" content="PetrolPrice" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
   <script>
     (function () {
       try {
@@ -15,9 +15,9 @@
         var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
         if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
         var icon = document.querySelector('link[rel="icon"]');
-        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
         document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
-          el.href = '/assets/apple-touch-icon-mono.png';
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
         });
         var manifest = document.querySelector('link[rel="manifest"]');
         if (manifest) manifest.href = '/manifest-staging.webmanifest';
@@ -31,12 +31,12 @@
   <meta property="og:url" content="https://petrolprice.xyz/" />
   <meta property="og:title" content="Live petrol prices — PetrolPrice.xyz" />
   <meta property="og:description" content="Official petrol and diesel prices across 196 markets, household electricity, and a JSON API. Compare markets from government and open data sources." />
-  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Live petrol prices — PetrolPrice.xyz" />
   <meta name="twitter:description" content="Official petrol and diesel prices across 196 markets, household electricity, and a JSON API. Compare markets from government and open data sources." />
-  <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -48,7 +48,7 @@
         "url": "https://petrolprice.xyz/",
         "logo": {
           "@type": "ImageObject",
-          "url": "https://petrolprice.xyz/assets/logo.svg"
+          "url": "https://petrolprice.xyz/assets/brand/logo.svg"
         },
         "sameAs": ["https://x.com/petrolprice_xyz"]
       },
@@ -2638,7 +2638,7 @@
   <header class="lt-header">
     <div class="lt-wrap lt-header-inner">
       <a class="lt-brand" href="/" aria-label="PetrolPrice.xyz home">
-        <img src="/assets/logo.svg" alt="" width="28" height="28" />
+        <img src="/assets/brand/logo.svg" alt="" width="28" height="28" />
         <span>petrolprice.xyz</span>
       </a>
       <div class="lt-header-end">
@@ -2649,19 +2649,19 @@
             <div class="lt-drop">
               <div class="lt-drop-inner">
                 <a data-app-path="/" href="https://app.petrolprice.xyz/">
-                  <span class="lt-drop-ico"><img src="/assets/ppoil.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-ico"><img src="/assets/icons/petrol-diesel.svg" alt="" width="22" height="22" /></span>
                   <span class="lt-drop-copy"><strong>Petrol and Diesel</strong><small>Live pump prices globally</small></span>
                 </a>
                 <a href="/electricity">
-                  <span class="lt-drop-ico"><img src="/assets/ppelectricity.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-ico"><img src="/assets/icons/electricity.svg" alt="" width="22" height="22" /></span>
                   <span class="lt-drop-copy"><strong>Electricity</strong><small>Household tariffs and charts.</small></span>
                 </a>
                 <a data-app-path="/" href="https://app.petrolprice.xyz/">
-                  <span class="lt-drop-ico"><img src="/assets/ppgas.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-ico"><img src="/assets/icons/lp-gas.svg" alt="" width="22" height="22" /></span>
                   <span class="lt-drop-copy"><strong>LPG</strong><small>Cylinder and autogas in the app.</small></span>
                 </a>
                 <a data-app-path="/" href="https://app.petrolprice.xyz/">
-                  <span class="lt-drop-ico"><img src="/assets/ppflame.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-ico"><img src="/assets/icons/natural-gas.svg" alt="" width="22" height="22" /></span>
                   <span class="lt-drop-copy"><strong>Natural gas</strong><small>Piped series in the app.</small></span>
                 </a>
               </div>
@@ -2797,48 +2797,48 @@
         <h2 class="lt-trust-title" id="lt-trust-heading">Trusted by teams at</h2>
       </div>
       <div class="lt-logo-grid" role="list">
-        <a class="lt-logo--shell" href="https://www.shell.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/shell.svg.png" alt="Shell" width="120" height="48" /></a>
-        <a class="lt-logo--exxon" href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/exxon.svg" alt="ExxonMobil" width="120" height="48" /></a>
-        <a class="lt-logo--uber" href="https://www.uber.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/uber.svg" alt="Uber" width="120" height="48" /></a>
-        <a class="lt-logo--mckinsey" href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/mckinsey.svg" alt="McKinsey &amp; Company" width="120" height="48" /></a>
-        <a class="lt-logo--un" href="https://www.un.org/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/un.svg" alt="United Nations" width="120" height="48" /></a>
-        <a class="lt-logo--grab" href="https://www.grab.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/grab.svg" alt="Grab" width="120" height="48" /></a>
-        <a class="lt-logo--asia-foundation" href="https://asiafoundation.org/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/asia-foundation.png" alt="The Asia Foundation" width="120" height="48" /></a>
-        <a class="lt-logo--dhl" href="https://www.dhl.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/dhl.svg" alt="DHL" width="120" height="48" /></a>
-        <a class="lt-logo--bp" href="https://www.bp.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/bp.svg" alt="BP" width="120" height="48" /></a>
-        <a class="lt-logo--chevron" href="https://www.chevron.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/chevron.svg" alt="Chevron" width="120" height="48" /></a>
-        <a class="lt-logo--totalenergies" href="https://www.totalenergies.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/totalenergies.svg" alt="TotalEnergies" width="120" height="48" /></a>
-        <a class="lt-logo--maersk" href="https://www.maersk.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/assets/logos/maersk.png" alt="Maersk" width="120" height="48" /></a>
+        <a class="lt-logo--shell" href="https://www.shell.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landing/media/trusted-by/shell.svg.png" alt="Shell" width="120" height="48" /></a>
+        <a class="lt-logo--exxon" href="https://corporate.exxonmobil.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landing/media/trusted-by/exxon.svg" alt="ExxonMobil" width="120" height="48" /></a>
+        <a class="lt-logo--uber" href="https://www.uber.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landing/media/trusted-by/uber.svg" alt="Uber" width="120" height="48" /></a>
+        <a class="lt-logo--mckinsey" href="https://www.mckinsey.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landing/media/trusted-by/mckinsey.svg" alt="McKinsey &amp; Company" width="120" height="48" /></a>
+        <a class="lt-logo--un" href="https://www.un.org/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landing/media/trusted-by/un.svg" alt="United Nations" width="120" height="48" /></a>
+        <a class="lt-logo--grab" href="https://www.grab.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landing/media/trusted-by/grab.svg" alt="Grab" width="120" height="48" /></a>
+        <a class="lt-logo--asia-foundation" href="https://asiafoundation.org/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landing/media/trusted-by/asia-foundation.png" alt="The Asia Foundation" width="120" height="48" /></a>
+        <a class="lt-logo--dhl" href="https://www.dhl.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landing/media/trusted-by/dhl.svg" alt="DHL" width="120" height="48" /></a>
+        <a class="lt-logo--bp" href="https://www.bp.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landing/media/trusted-by/bp.svg" alt="BP" width="120" height="48" /></a>
+        <a class="lt-logo--chevron" href="https://www.chevron.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landing/media/trusted-by/chevron.svg" alt="Chevron" width="120" height="48" /></a>
+        <a class="lt-logo--totalenergies" href="https://www.totalenergies.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landing/media/trusted-by/totalenergies.svg" alt="TotalEnergies" width="120" height="48" /></a>
+        <a class="lt-logo--maersk" href="https://www.maersk.com/" rel="noopener noreferrer" target="_blank" role="listitem"><img src="/landing/media/trusted-by/maersk.png" alt="Maersk" width="120" height="48" /></a>
       </div>
       <div class="lt-logo-viewport" aria-hidden="true">
         <div class="lt-logo-track">
           <div class="lt-logo-set">
-            <a class="lt-logo--shell" href="https://www.shell.com/" tabindex="-1"><img src="/assets/logos/shell.svg.png" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--exxon" href="https://corporate.exxonmobil.com/" tabindex="-1"><img src="/assets/logos/exxon.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--uber" href="https://www.uber.com/" tabindex="-1"><img src="/assets/logos/uber.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--mckinsey" href="https://www.mckinsey.com/" tabindex="-1"><img src="/assets/logos/mckinsey.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--un" href="https://www.un.org/" tabindex="-1"><img src="/assets/logos/un.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--grab" href="https://www.grab.com/" tabindex="-1"><img src="/assets/logos/grab.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--asia-foundation" href="https://asiafoundation.org/" tabindex="-1"><img src="/assets/logos/asia-foundation.png" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--dhl" href="https://www.dhl.com/" tabindex="-1"><img src="/assets/logos/dhl.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--bp" href="https://www.bp.com/" tabindex="-1"><img src="/assets/logos/bp.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--chevron" href="https://www.chevron.com/" tabindex="-1"><img src="/assets/logos/chevron.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--totalenergies" href="https://www.totalenergies.com/" tabindex="-1"><img src="/assets/logos/totalenergies.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--maersk" href="https://www.maersk.com/" tabindex="-1"><img src="/assets/logos/maersk.png" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--shell" href="https://www.shell.com/" tabindex="-1"><img src="/landing/media/trusted-by/shell.svg.png" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--exxon" href="https://corporate.exxonmobil.com/" tabindex="-1"><img src="/landing/media/trusted-by/exxon.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--uber" href="https://www.uber.com/" tabindex="-1"><img src="/landing/media/trusted-by/uber.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--mckinsey" href="https://www.mckinsey.com/" tabindex="-1"><img src="/landing/media/trusted-by/mckinsey.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--un" href="https://www.un.org/" tabindex="-1"><img src="/landing/media/trusted-by/un.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--grab" href="https://www.grab.com/" tabindex="-1"><img src="/landing/media/trusted-by/grab.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--asia-foundation" href="https://asiafoundation.org/" tabindex="-1"><img src="/landing/media/trusted-by/asia-foundation.png" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--dhl" href="https://www.dhl.com/" tabindex="-1"><img src="/landing/media/trusted-by/dhl.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--bp" href="https://www.bp.com/" tabindex="-1"><img src="/landing/media/trusted-by/bp.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--chevron" href="https://www.chevron.com/" tabindex="-1"><img src="/landing/media/trusted-by/chevron.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--totalenergies" href="https://www.totalenergies.com/" tabindex="-1"><img src="/landing/media/trusted-by/totalenergies.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--maersk" href="https://www.maersk.com/" tabindex="-1"><img src="/landing/media/trusted-by/maersk.png" alt="" width="120" height="44" /></a>
           </div>
           <div class="lt-logo-set" aria-hidden="true">
-            <a class="lt-logo--shell" href="https://www.shell.com/" tabindex="-1"><img src="/assets/logos/shell.svg.png" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--exxon" href="https://corporate.exxonmobil.com/" tabindex="-1"><img src="/assets/logos/exxon.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--uber" href="https://www.uber.com/" tabindex="-1"><img src="/assets/logos/uber.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--mckinsey" href="https://www.mckinsey.com/" tabindex="-1"><img src="/assets/logos/mckinsey.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--un" href="https://www.un.org/" tabindex="-1"><img src="/assets/logos/un.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--grab" href="https://www.grab.com/" tabindex="-1"><img src="/assets/logos/grab.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--asia-foundation" href="https://asiafoundation.org/" tabindex="-1"><img src="/assets/logos/asia-foundation.png" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--dhl" href="https://www.dhl.com/" tabindex="-1"><img src="/assets/logos/dhl.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--bp" href="https://www.bp.com/" tabindex="-1"><img src="/assets/logos/bp.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--chevron" href="https://www.chevron.com/" tabindex="-1"><img src="/assets/logos/chevron.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--totalenergies" href="https://www.totalenergies.com/" tabindex="-1"><img src="/assets/logos/totalenergies.svg" alt="" width="120" height="44" /></a>
-            <a class="lt-logo--maersk" href="https://www.maersk.com/" tabindex="-1"><img src="/assets/logos/maersk.png" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--shell" href="https://www.shell.com/" tabindex="-1"><img src="/landing/media/trusted-by/shell.svg.png" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--exxon" href="https://corporate.exxonmobil.com/" tabindex="-1"><img src="/landing/media/trusted-by/exxon.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--uber" href="https://www.uber.com/" tabindex="-1"><img src="/landing/media/trusted-by/uber.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--mckinsey" href="https://www.mckinsey.com/" tabindex="-1"><img src="/landing/media/trusted-by/mckinsey.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--un" href="https://www.un.org/" tabindex="-1"><img src="/landing/media/trusted-by/un.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--grab" href="https://www.grab.com/" tabindex="-1"><img src="/landing/media/trusted-by/grab.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--asia-foundation" href="https://asiafoundation.org/" tabindex="-1"><img src="/landing/media/trusted-by/asia-foundation.png" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--dhl" href="https://www.dhl.com/" tabindex="-1"><img src="/landing/media/trusted-by/dhl.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--bp" href="https://www.bp.com/" tabindex="-1"><img src="/landing/media/trusted-by/bp.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--chevron" href="https://www.chevron.com/" tabindex="-1"><img src="/landing/media/trusted-by/chevron.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--totalenergies" href="https://www.totalenergies.com/" tabindex="-1"><img src="/landing/media/trusted-by/totalenergies.svg" alt="" width="120" height="44" /></a>
+            <a class="lt-logo--maersk" href="https://www.maersk.com/" tabindex="-1"><img src="/landing/media/trusted-by/maersk.png" alt="" width="120" height="44" /></a>
           </div>
         </div>
       </div>
@@ -2949,7 +2949,7 @@
             <div class="lt-menu" aria-hidden="true">
               <div class="lt-menu-row is-on">
                 <span class="lt-menu-ico lt-menu-ico--art">
-                  <img src="/assets/ppoil.svg" alt="" width="48" height="48" />
+                  <img src="/assets/icons/petrol-diesel.svg" alt="" width="48" height="48" />
                 </span>
                 <div>
                   <strong>Petrol and Diesel</strong>
@@ -2958,7 +2958,7 @@
               </div>
               <div class="lt-menu-row">
                 <span class="lt-menu-ico lt-menu-ico--art">
-                  <img src="/assets/ppelectricity.svg" alt="" width="48" height="48" />
+                  <img src="/assets/icons/electricity.svg" alt="" width="48" height="48" />
                 </span>
                 <div>
                   <strong>Electricity</strong>
@@ -2967,7 +2967,7 @@
               </div>
               <div class="lt-menu-row">
                 <span class="lt-menu-ico lt-menu-ico--art">
-                  <img src="/assets/ppgas.svg" alt="" width="48" height="48" />
+                  <img src="/assets/icons/lp-gas.svg" alt="" width="48" height="48" />
                 </span>
                 <div>
                   <strong>LPG</strong>
@@ -2976,7 +2976,7 @@
               </div>
               <div class="lt-menu-row">
                 <span class="lt-menu-ico lt-menu-ico--art">
-                  <img src="/assets/ppflame.svg" alt="" width="48" height="48" />
+                  <img src="/assets/icons/natural-gas.svg" alt="" width="48" height="48" />
                 </span>
                 <div>
                   <strong>Natural gas</strong>
@@ -3057,7 +3057,7 @@
         </article>
         <article class="lt-tile lt-tile--compare">
           <div class="lt-tile-visual">
-            <img class="lt-tile-globe" src="/assets/globedot.svg" alt="" width="263" height="136" />
+            <img class="lt-tile-globe" src="/landing/media/globedot.svg" alt="" width="263" height="136" />
           </div>
           <div class="lt-tile-copy">
             <h3 class="lt-h3">Compare</h3>
@@ -3102,7 +3102,7 @@
           <div class="lt-voices-copy">
             <h2 class="lt-voices-title" id="lt-voices-title">
               People
-              <img src="/assets/pplove.svg" alt="" width="42" height="42" />
+              <img src="/assets/icons/heart.svg" alt="" width="42" height="42" />
               PetrolPrice.
             </h2>
             <p class="lt-voices-sub">See what people are saying.</p>
@@ -3284,14 +3284,14 @@
         </div>
         <div class="lt-backed-grid">
           <article class="lt-backed-person">
-            <img class="lt-backed-photo" src="/assets/backed-balaji.jpg" alt="Balaji Srinivasan" width="72" height="72" decoding="async">
+            <img class="lt-backed-photo" src="/landing/media/backed-by/backed-balaji.jpg" alt="Balaji Srinivasan" width="72" height="72" decoding="async">
             <div class="lt-backed-meta">
               <h3 class="lt-backed-name">Balaji Srinivasan</h3>
               <p class="lt-backed-role">Founder of the Network School. Former CTO of Coinbase and GP at Andreessen Horowitz</p>
             </div>
           </article>
           <article class="lt-backed-person">
-            <img class="lt-backed-photo" src="/assets/backed-peter.png" alt="Peter Nagai" width="72" height="72" decoding="async">
+            <img class="lt-backed-photo" src="/landing/media/backed-by/backed-peter.png" alt="Peter Nagai" width="72" height="72" decoding="async">
             <div class="lt-backed-meta">
               <h3 class="lt-backed-name">Peter Nagai</h3>
               <p class="lt-backed-role">Former Shell Qatar Downstream GM · Advisor at Petroleum Sarawak</p>
@@ -3359,10 +3359,10 @@
       <div class="lt-footer-grid">
         <div class="lt-footer-col">
           <h4>Products</h4>
-          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/ppoil.svg" alt="" width="22" height="22" />Petrol and Diesel</a>
-          <a href="/electricity"><img class="lt-foot-ico" src="/assets/ppelectricity.svg" alt="" width="22" height="22" />Electricity</a>
-          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/ppgas.svg" alt="" width="22" height="22" />LP Gas</a>
-          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/ppflame.svg" alt="" width="22" height="22" />Natural Gas</a>
+          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/icons/petrol-diesel.svg" alt="" width="22" height="22" />Petrol and Diesel</a>
+          <a href="/electricity"><img class="lt-foot-ico" src="/assets/icons/electricity.svg" alt="" width="22" height="22" />Electricity</a>
+          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/icons/lp-gas.svg" alt="" width="22" height="22" />LP Gas</a>
+          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/icons/natural-gas.svg" alt="" width="22" height="22" />Natural Gas</a>
         </div>
         <div class="lt-footer-col">
           <h4>Resources</h4>
@@ -3385,7 +3385,7 @@
       </div>
       <div class="lt-footer-brandrow">
         <a class="lt-footer-brand" href="/" aria-label="PetrolPrice.xyz home">
-          <img src="/assets/logo.svg" alt="" width="28" height="28" />
+          <img src="/assets/brand/logo.svg" alt="" width="28" height="28" />
           petrolprice.xyz
         </a>
         <div class="lt-footer-social">
@@ -3400,9 +3400,9 @@
       <p class="lt-footer-disclaimer">PetrolPrice.xyz publishes official pump prices and household electricity for research and comparison. Figures are as published by each market’s source and may lag. This is not financial, investment, or legal advice. © 2026 petrolprice.xyz.</p>
     </div>
   </footer>
-  <p class="lt-easter">Made with <img class="lt-easter-heart" src="/assets/pplove.svg" alt="" width="16" height="16" /> in Kuching, Singapore and Stockholm</p>
+  <p class="lt-easter">Made with <img class="lt-easter-heart" src="/assets/icons/heart.svg" alt="" width="16" height="16" /> in Kuching, Singapore and Stockholm</p>
 
-  <script src="/assets/ppx-digit-spans.js"></script>
+  <script src="/landing/ppx-digit-spans.js"></script>
   <script>
     (function () {
       try {
@@ -4680,7 +4680,7 @@
       var SKIP = { XX: 1, T1: 1, A1: 1, A2: 1, ZZ: 1 };
 
       // Major-market ticker shortlist (changes every few seconds).
-      // Canonical source: `assets/landing.js` → `TICKER_MARKETS`.
+      // Canonical source: `landing/landing.js` → `TICKER_MARKETS`.
       var SHORTLIST_ISO2 = ['MY', 'SG', 'US', 'GB', 'DE', 'JP', 'IN', 'ID', 'TH', 'AE', 'AU', 'BR'];
 
       // Used when `/api/v1/countries` is unavailable.

@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f1f1f0" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging so tabs
        and Add-to-Home-Screen are never mistaken for live production. */
@@ -17,9 +17,9 @@
         var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
         if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
         var icon = document.querySelector('link[rel="icon"]');
-        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
         document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
-          el.href = '/assets/apple-touch-icon-mono.png';
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
         });
         var manifest = document.querySelector('link[rel="manifest"]');
         if (manifest) manifest.href = '/manifest-staging.webmanifest';
@@ -33,14 +33,14 @@
   <meta property="og:url" content="https://petrolprice.xyz/fuel-prices/central-america-caribbean" />
   <meta property="og:title" content="Petrol &amp; Diesel Prices in Central America &amp; the Caribbean (20 markets)" />
   <meta property="og:description" content="Compare current petrol and diesel prices across 20 markets in Central America &amp; the Caribbean. Updated daily from official sources, in local currency and USD." />
-  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Petrol &amp; Diesel Prices in Central America &amp; the Caribbean (20 markets)" />
   <meta name="twitter:description" content="Compare current petrol and diesel prices across 20 markets in Central America &amp; the Caribbean. Updated daily from official sources, in local currency and USD." />
-  <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -90,7 +90,7 @@
           document.head.appendChild(s);
         });
     }, { once: true });
-    /* Same host mapping as assets/landing.js: point "Open app" at the app host
+    /* Same host mapping as landing/landing.js: point "Open app" at the app host
        that matches the one being read, so staging stays on staging instead of
        sending readers to production. Unknown hosts (Vercel preview URLs) have
        no app.<host> counterpart and keep the hardcoded production href. */
@@ -115,7 +115,7 @@
     <div class="logo-block">
       <div class="logo-block-lockup-row">
         <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
-          <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
           <span>petrolprice.xyz</span>
         </a>
         <span class="header-context-sep" aria-hidden="true">|</span>
@@ -137,7 +137,7 @@
     <header class="mk-hero">
       <h1 class="mk-title">Fuel prices in Central America &amp; the Caribbean</h1>
       <p class="mk-lede">
-        Current petrol and diesel prices across 20 markets. Petrol is cheapest in <a href="/fuel-prices/trinidad-and-tobago">Trinidad and Tobago</a> and most expensive in <a href="/fuel-prices/belize">Belize</a>.
+        Current petrol and diesel prices across 20 markets. Petrol is cheapest in <a href="/fuel-prices/trinidad-and-tobago">Trinidad and Tobago</a> and most expensive in <a href="/fuel-prices/barbados">Barbados</a>.
       </p>
     </header>
 
@@ -159,15 +159,15 @@
             <th scope="row"><a href="/fuel-prices/trinidad-and-tobago">Trinidad and Tobago</a></th>
             <td>7.75 <span class="mk-cur">TTD/L</span></td>
             <td>4.41 <span class="mk-cur">TTD/L</span></td>
-            <td>$1.15</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>$1.14</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/panama">Panama</a></th>
-            <td>1.18 <span class="mk-cur">PAB/L</span></td>
-            <td>1.27 <span class="mk-cur">PAB/L</span></td>
-            <td>$1.18</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>1.20 <span class="mk-cur">PAB/L</span></td>
+            <td>1.34 <span class="mk-cur">PAB/L</span></td>
+            <td>$1.20</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/antigua-and-barbuda">Antigua and Barbuda</a></th>
@@ -181,21 +181,21 @@
             <td>1.30 <span class="mk-cur">USD/L</span></td>
             <td>1.21 <span class="mk-cur">USD/L</span></td>
             <td>$1.30</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/haiti">Haiti</a></th>
-            <td>171.73 <span class="mk-cur">HTG/L</span></td>
-            <td>184.94 <span class="mk-cur">HTG/L</span></td>
-            <td>$1.32</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>171.71 <span class="mk-cur">HTG/L</span></td>
+            <td>184.92 <span class="mk-cur">HTG/L</span></td>
+            <td>$1.31</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/nicaragua">Nicaragua</a></th>
             <td>49.00 <span class="mk-cur">NIO/L</span></td>
             <td>43.22 <span class="mk-cur">NIO/L</span></td>
-            <td>$1.34</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>$1.33</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/saint-vincent-and-the-grenadines">Saint Vincent and the Grenadines</a></th>
@@ -206,10 +206,10 @@
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/honduras">Honduras</a></th>
-            <td>36.09 <span class="mk-cur">HNL/L</span></td>
-            <td>33.74 <span class="mk-cur">HNL/L</span></td>
+            <td>36.24 <span class="mk-cur">HNL/L</span></td>
+            <td>35.99 <span class="mk-cur">HNL/L</span></td>
             <td>$1.35</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/saint-kitts-and-nevis">Saint Kitts and Nevis</a></th>
@@ -223,77 +223,77 @@
             <td>3.69 <span class="mk-cur">XCD/L</span></td>
             <td>3.69 <span class="mk-cur">XCD/L</span></td>
             <td>$1.36</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/grenada">Grenada</a></th>
             <td>3.74 <span class="mk-cur">XCD/L</span></td>
             <td>3.74 <span class="mk-cur">XCD/L</span></td>
             <td>$1.38</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/guatemala">Guatemala</a></th>
-            <td>11.12 <span class="mk-cur">GTQ/L</span></td>
-            <td>11.57 <span class="mk-cur">GTQ/L</span></td>
-            <td>$1.46</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>10.82 <span class="mk-cur">GTQ/L</span></td>
+            <td>11.87 <span class="mk-cur">GTQ/L</span></td>
+            <td>$1.42</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/dominican-republic">Dominican Republic</a></th>
-            <td>89.32 <span class="mk-cur">DOP/L</span></td>
-            <td>67.31 <span class="mk-cur">DOP/L</span></td>
-            <td>$1.53</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>90.11 <span class="mk-cur">DOP/L</span></td>
+            <td>68.63 <span class="mk-cur">DOP/L</span></td>
+            <td>$1.54</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/costa-rica">Costa Rica</a></th>
+            <td>704.00 <span class="mk-cur">CRC/L</span></td>
+            <td>606.00 <span class="mk-cur">CRC/L</span></td>
+            <td>$1.55</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/dominica">Dominica</a></th>
             <td>4.19 <span class="mk-cur">XCD/L</span></td>
             <td>4.08 <span class="mk-cur">XCD/L</span></td>
             <td>$1.55</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/jamaica">Jamaica</a></th>
-            <td>254.34 <span class="mk-cur">JMD/L</span></td>
-            <td>273.11 <span class="mk-cur">JMD/L</span></td>
-            <td>$1.61</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="/fuel-prices/costa-rica">Costa Rica</a></th>
-            <td>756.00 <span class="mk-cur">CRC/L</span></td>
-            <td>683.00 <span class="mk-cur">CRC/L</span></td>
-            <td>$1.67</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>253.74 <span class="mk-cur">JMD/L</span></td>
+            <td>272.51 <span class="mk-cur">JMD/L</span></td>
+            <td>$1.60</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/bahamas">Bahamas</a></th>
             <td>1.78 <span class="mk-cur">BSD/L</span></td>
             <td>1.69 <span class="mk-cur">BSD/L</span></td>
-            <td>$1.79</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>$1.78</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/fuel-prices/belize">Belize</a></th>
+            <td>3.86 <span class="mk-cur">BZD/L</span></td>
+            <td>3.68 <span class="mk-cur">BZD/L</span></td>
+            <td>$1.92</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/cuba">Cuba</a></th>
             <td>234.94 <span class="mk-cur">CUP/L</span></td>
             <td>234.94 <span class="mk-cur">CUP/L</span></td>
             <td>$1.96</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/barbados">Barbados</a></th>
             <td>4.01 <span class="mk-cur">BBD/L</span></td>
             <td>3.21 <span class="mk-cur">BBD/L</span></td>
-            <td>$2.00</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="/fuel-prices/belize">Belize</a></th>
-            <td>4.08 <span class="mk-cur">BZD/L</span></td>
-            <td>3.75 <span class="mk-cur">BZD/L</span></td>
-            <td>$2.04</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>$1.99</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           </tbody>
         </table>
@@ -313,6 +313,7 @@
         <a data-app-path="/intelligence" href="https://app.petrolprice.xyz/intelligence">Intelligence</a>
         <a href="/about/">About</a>
         <a href="/faq/">FAQ</a>
+        <a href="/brand/">Brand</a>
         <a href="/api">API</a>
       </nav>
     </div>

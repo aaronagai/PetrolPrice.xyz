@@ -14,7 +14,7 @@
     "build": "node scripts/validate-vercel-json.mjs && node scripts/api-auth.test.mjs && node scripts/stripe.test.mjs && node scripts/auth.test.mjs && node scripts/account-sync.test.mjs && node scripts/bundle-summary.test.mjs && node scripts/ai-prices.test.mjs && node scripts/ev-charging.test.mjs && node scripts/market-data.test.mjs && npm run build:market-sources && npm run build:min && npm run build:pages && npm run build:ev && npm run build:intelligence && npm run build:methodology && npm run build:forecast",
     "build:methodology": "node scripts/build-methodology.mjs",
     "build:market-sources": "node scripts/build-market-sources.mjs",
-    "test": "node scripts/api-auth.test.mjs && node scripts/stripe.test.mjs && node scripts/auth.test.mjs && node scripts/ip-geo-my-region.test.mjs && node scripts/account-sync.test.mjs && node scripts/bundle-summary.test.mjs && node scripts/ai-prices.test.mjs && node scripts/ev-charging.test.mjs && node scripts/market-data.test.mjs",
+    "test": "node scripts/api-auth.test.mjs && node scripts/stripe.test.mjs && node scripts/auth.test.mjs && node scripts/ip-geo-my-region.test.mjs && node scripts/account-sync.test.mjs && node scripts/bundle-summary.test.mjs && node scripts/ai-prices.test.mjs && node scripts/ev-charging.test.mjs && node scripts/market-data.test.mjs && node scripts/compare-engine.test.mjs && node scripts/mcp-tools.test.mjs && node scripts/mcp-server.test.mjs && node scripts/mcp-http.test.mjs",
     "dev": "node local-dev-server.mjs",
     "build:forecast": "node scripts/backtest-forecast.mjs",
     "build:intelligence": "node scripts/build-intelligence.mjs"

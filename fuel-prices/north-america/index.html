@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f1f1f0" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging so tabs
        and Add-to-Home-Screen are never mistaken for live production. */
@@ -17,9 +17,9 @@
         var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
         if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
         var icon = document.querySelector('link[rel="icon"]');
-        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
         document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
-          el.href = '/assets/apple-touch-icon-mono.png';
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
         });
         var manifest = document.querySelector('link[rel="manifest"]');
         if (manifest) manifest.href = '/manifest-staging.webmanifest';
@@ -33,14 +33,14 @@
   <meta property="og:url" content="https://petrolprice.xyz/fuel-prices/north-america" />
   <meta property="og:title" content="Petrol &amp; Diesel Prices in North America (3 markets)" />
   <meta property="og:description" content="Compare current petrol and diesel prices across 3 markets in North America. Updated daily from official sources, in local currency and USD." />
-  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Petrol &amp; Diesel Prices in North America (3 markets)" />
   <meta name="twitter:description" content="Compare current petrol and diesel prices across 3 markets in North America. Updated daily from official sources, in local currency and USD." />
-  <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -90,7 +90,7 @@
           document.head.appendChild(s);
         });
     }, { once: true });
-    /* Same host mapping as assets/landing.js: point "Open app" at the app host
+    /* Same host mapping as landing/landing.js: point "Open app" at the app host
        that matches the one being read, so staging stays on staging instead of
        sending readers to production. Unknown hosts (Vercel preview URLs) have
        no app.<host> counterpart and keep the hardcoded production href. */
@@ -115,7 +115,7 @@
     <div class="logo-block">
       <div class="logo-block-lockup-row">
         <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
-          <img src="/assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
           <span>petrolprice.xyz</span>
         </a>
         <span class="header-context-sep" aria-hidden="true">|</span>
@@ -157,24 +157,24 @@
           <tbody>
           <tr>
             <th scope="row"><a href="/fuel-prices/united-states">United States</a></th>
-            <td>3.71 <span class="mk-cur">USD/gal</span></td>
-            <td>5.19 <span class="mk-cur">USD/gal</span></td>
-            <td>$0.980</td>
-            <td><time datetime="2026-07-23">2026-07-23</time></td>
+            <td>3.69 <span class="mk-cur">USD/gal</span></td>
+            <td>5.39 <span class="mk-cur">USD/gal</span></td>
+            <td>$0.974</td>
+            <td><time datetime="2026-08-14">2026-08-14</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/canada">Canada</a></th>
-            <td>1.53 <span class="mk-cur">CAD/L</span></td>
-            <td>1.64 <span class="mk-cur">CAD/L</span></td>
-            <td>$1.09</td>
-            <td><time datetime="2026-08-07">2026-08-07</time></td>
+            <td>1.69 <span class="mk-cur">CAD/L</span></td>
+            <td>1.81 <span class="mk-cur">CAD/L</span></td>
+            <td>$1.23</td>
+            <td><time datetime="2026-08-18">2026-08-18</time></td>
           </tr>
           <tr>
             <th scope="row"><a href="/fuel-prices/mexico">Mexico</a></th>
-            <td>28.28 <span class="mk-cur">MXN/L</span></td>
-            <td>26.90 <span class="mk-cur">MXN/L</span></td>
-            <td>$1.65</td>
-            <td><time datetime="2026-08-03">2026-08-03</time></td>
+            <td>28.29 <span class="mk-cur">MXN/L</span></td>
+            <td>26.89 <span class="mk-cur">MXN/L</span></td>
+            <td>$1.67</td>
+            <td><time datetime="2026-08-17">2026-08-17</time></td>
           </tr>
           </tbody>
         </table>
@@ -194,6 +194,7 @@
         <a data-app-path="/intelligence" href="https://app.petrolprice.xyz/intelligence">Intelligence</a>
         <a href="/about/">About</a>
         <a href="/faq/">FAQ</a>
+        <a href="/brand/">Brand</a>
         <a href="/api">API</a>
       </nav>
     </div>
