@@ -54,7 +54,7 @@
   </noscript>
   <link rel="stylesheet" href="/assets/lt-shell.css?v=2" />
   <link rel="stylesheet" href="/assets/careers.css?v=7" />
-  <link rel="stylesheet" href="/assets/blog.css?v=1" />
+  <link rel="stylesheet" href="/assets/blog.css?v=2" />
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -199,116 +199,93 @@
     </div>
   </header>
 <main class="blog-main">
-    <div class="blog-hero">
+    <!-- Aave blog title row — Mobbin cf5b9540 -->
+    <header class="blog-head">
       <h1>Blog</h1>
-      <p class="blog-lede">Notes on fuel data, methodology, and how we build PetrolPrice.</p>
-    </div>
+      <p class="blog-lede">The latest news and notes from PetrolPrice.</p>
+    </header>
 
-    <nav class="blog-cats" aria-label="Blog categories">
-      <a class="is-active" href="#all-posts">All</a>
-      <a href="#all-posts">Product</a>
-      <a href="#all-posts">Methodology</a>
-      <a href="#all-posts">Company</a>
-    </nav>
-
-    <div class="blog-split">
-      <section class="blog-featured" aria-labelledby="blog-featured-title">
-        <h2 id="blog-featured-title" class="blog-section-title">Featured</h2>
-        <a class="blog-featured-card" href="/methodology/">
-          <div class="blog-featured-visual">
-            <p class="blog-featured-kicker">How we date every market</p>
-          </div>
-          <span class="blog-cat">Methodology</span>
-          <h3>Cadence-aware freshness across 196 fuel-price markets</h3>
-        </a>
-      </section>
-
-      <aside class="blog-new" aria-labelledby="blog-new-title">
-        <div class="blog-new-head">
-          <h2 id="blog-new-title" class="blog-section-title">New</h2>
-          <a class="blog-new-all" href="#all-posts">All posts</a>
+    <!-- Featured hero — Mobbin cf5b9540 -->
+    <article class="blog-featured">
+      <a class="blog-featured-link" href="/blog/pre-seed/">
+        <div class="blog-featured-visual" aria-hidden="true">
+          <p class="blog-featured-kicker">Pre-seed at $2M</p>
         </div>
-        <ul class="blog-new-list">
-          <li>
-            <a href="/blog/pre-seed/">
-              <span class="blog-cat">Company</span>
-              <h3>PetrolPrice closes pre-seed at a $2M valuation</h3>
-            </a>
-          </li>
-          <li>
-            <a href="/api">
-              <span class="blog-cat">Product</span>
-              <h3>Reading live pump prices from the JSON API</h3>
-            </a>
-          </li>
-          <li>
-            <a href="https://app.petrolprice.xyz/compare">
-              <span class="blog-cat">Product</span>
-              <h3>Compare a tank across borders without the spreadsheet</h3>
-            </a>
-          </li>
-        </ul>
-      </aside>
-    </div>
+        <h2 class="blog-featured-title">PetrolPrice closes pre-seed at a $2M valuation, led by Balaji Fund</h2>
+        <p class="blog-featured-excerpt">Our May 2026 press note on the round that backs global fuel-price transparency across 196 markets.</p>
+      </a>
+    </article>
 
-    <section id="all-posts" class="blog-all" aria-labelledby="blog-all-title">
-      <h2 id="blog-all-title" class="blog-section-title">All posts</h2>
-      <div class="blog-grid">
-        <a class="blog-card" href="/methodology/">
-          <span class="blog-cat">Methodology</span>
-          <h3>Cadence-aware freshness across 196 markets</h3>
-          <p>A market is stale when it is overdue relative to its own publication rhythm — not a fixed day count.</p>
-          <div class="blog-card-meta">
-            <img class="blog-card-avatar" src="/assets/logo.svg" alt="" width="28" height="28" />
-            <span><strong>PetrolPrice</strong>6 min read</span>
-          </div>
-        </a>
-        <a class="blog-card" href="/blog/pre-seed/">
-          <span class="blog-cat">Company</span>
-          <h3>Pre-seed close at $2M, led by Balaji Fund</h3>
-          <p>Our May 2026 press note on the round that backs global fuel-price transparency.</p>
-          <div class="blog-card-meta">
-            <img class="blog-card-avatar" src="/assets/logo.svg" alt="" width="28" height="28" />
-            <span><strong>Aaron Nagai</strong>3 min read</span>
-          </div>
-        </a>
-        <a class="blog-card" href="/api">
-          <span class="blog-cat">Product</span>
-          <h3>Reading live pump prices from the JSON API</h3>
-          <p>How developers pull the public feed for petrol, diesel, and related series.</p>
-          <div class="blog-card-meta">
-            <img class="blog-card-avatar" src="/assets/logo.svg" alt="" width="28" height="28" />
-            <span><strong>PetrolPrice</strong>5 min read</span>
-          </div>
-        </a>
-        <a class="blog-card" href="https://app.petrolprice.xyz/compare">
-          <span class="blog-cat">Product</span>
-          <h3>Compare a tank across borders</h3>
-          <p>Pick two markets, a tank size, and see the trip cost without juggling FX by hand.</p>
-          <div class="blog-card-meta">
-            <img class="blog-card-avatar" src="/assets/logo.svg" alt="" width="28" height="28" />
-            <span><strong>PetrolPrice</strong>4 min read</span>
-          </div>
-        </a>
-        <a class="blog-card" href="/about/">
-          <span class="blog-cat">Company</span>
-          <h3>Why petrol and household electricity share one map</h3>
-          <p>Energy costs land in the same household budget — so the product should too.</p>
-          <div class="blog-card-meta">
-            <img class="blog-card-avatar" src="/assets/logo.svg" alt="" width="28" height="28" />
-            <span><strong>PetrolPrice</strong>4 min read</span>
-          </div>
-        </a>
-        <a class="blog-card" href="/fuel-prices/">
-          <span class="blog-cat">Product</span>
-          <h3>Country pages for every market we cover</h3>
-          <p>Static market pages with today’s prices, built from the same live bundle as the app.</p>
-          <div class="blog-card-meta">
-            <img class="blog-card-avatar" src="/assets/logo.svg" alt="" width="28" height="28" />
-            <span><strong>PetrolPrice</strong>3 min read</span>
-          </div>
-        </a>
+    <!-- Recent Posts list — Mobbin 80c42722 -->
+    <section class="blog-recent" aria-labelledby="blog-recent-title">
+      <div class="blog-recent-head">
+        <h2 id="blog-recent-title" class="blog-recent-title">Recent Posts</h2>
+        <details class="blog-filter" id="blog-filter">
+          <summary>
+            <span data-filter-label>All</span>
+            <svg class="blog-filter-chevron" viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M2 3.5L5 6.5L8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </summary>
+          <ul class="blog-filter-menu" role="list">
+            <li><button type="button" data-filter="all" aria-pressed="true">All</button></li>
+            <li><button type="button" data-filter="product" aria-pressed="false">Product</button></li>
+            <li><button type="button" data-filter="methodology" aria-pressed="false">Methodology</button></li>
+            <li><button type="button" data-filter="company" aria-pressed="false">Company</button></li>
+          </ul>
+        </details>
       </div>
+
+      <ul class="blog-post-list">
+        <li data-category="methodology">
+          <a class="blog-post-row" href="/methodology/">
+            <div class="blog-post-thumb blog-thumb--amber" aria-hidden="true">
+              <p class="blog-post-thumb-label">Cadence-aware freshness</p>
+            </div>
+            <div class="blog-post-body">
+              <h3>Cadence-aware freshness across 196 fuel-price markets</h3>
+              <p>A market is stale when it is overdue relative to its own publication rhythm — not a fixed day count.</p>
+              <span class="blog-cat">Methodology</span>
+            </div>
+          </a>
+        </li>
+        <li data-category="product">
+          <a class="blog-post-row" href="/api">
+            <div class="blog-post-thumb blog-thumb--slate" aria-hidden="true">
+              <p class="blog-post-thumb-label">JSON API</p>
+            </div>
+            <div class="blog-post-body">
+              <h3>Reading live pump prices from the JSON API</h3>
+              <p>How developers pull the public feed for petrol, diesel, and related series.</p>
+              <span class="blog-cat">Product</span>
+            </div>
+          </a>
+        </li>
+        <li data-category="product">
+          <a class="blog-post-row" href="https://app.petrolprice.xyz/compare">
+            <div class="blog-post-thumb blog-thumb--sand" aria-hidden="true">
+              <p class="blog-post-thumb-label">Compare a tank</p>
+            </div>
+            <div class="blog-post-body">
+              <h3>Compare a tank across borders without the spreadsheet</h3>
+              <p>Pick two markets, a tank size, and see the trip cost without juggling FX by hand.</p>
+              <span class="blog-cat">Product</span>
+            </div>
+          </a>
+        </li>
+        <li data-category="company">
+          <a class="blog-post-row" href="/about/">
+            <div class="blog-post-thumb blog-thumb--ink" aria-hidden="true">
+              <p class="blog-post-thumb-label">One energy map</p>
+            </div>
+            <div class="blog-post-body">
+              <h3>Why petrol and household electricity share one map</h3>
+              <p>Energy costs land in the same household budget — so the product should too.</p>
+              <span class="blog-cat">Company</span>
+            </div>
+          </a>
+        </li>
+      </ul>
     </section>
   </main>
 
@@ -360,5 +337,38 @@
   </footer>
   <p class="lt-easter lt-easter--compact">Made with <img class="lt-easter-heart" src="/assets/pplove.svg" alt="" width="16" height="16" /> in Kuching, Singapore and Stockholm</p>
   <script defer src="/assets/lt-shell.js?v=1"></script>
+  <script>
+    (function () {
+      var filter = document.getElementById('blog-filter');
+      if (!filter) return;
+      var label = filter.querySelector('[data-filter-label]');
+      var buttons = filter.querySelectorAll('[data-filter]');
+      var items = document.querySelectorAll('.blog-post-list > li[data-category]');
+
+      function apply(cat) {
+        items.forEach(function (li) {
+          var show = cat === 'all' || li.getAttribute('data-category') === cat;
+          if (show) li.removeAttribute('hidden');
+          else li.setAttribute('hidden', '');
+        });
+        buttons.forEach(function (btn) {
+          var on = btn.getAttribute('data-filter') === cat;
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          if (on && label) label.textContent = btn.textContent;
+        });
+        filter.open = false;
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          apply(btn.getAttribute('data-filter') || 'all');
+        });
+      });
+
+      document.addEventListener('click', function (e) {
+        if (filter.open && !filter.contains(e.target)) filter.open = false;
+      });
+    })();
+  </script>
 </body>
 </html>
