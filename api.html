@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="application-name" content="PetrolPrice" />
-  <meta name="theme-color" content="#0c0c0c" />
+  <meta name="theme-color" content="#000000" />
   <meta name="color-scheme" content="dark" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
@@ -52,1080 +52,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/lt-shell.css?v=2" />
-  <style>
-    :root {
-      color-scheme: dark;
-      --api-bg:        #0a0a0b;
-      --api-surface:   #121214;
-      --api-fg:        #f1f1f3;
-      --api-muted:     rgba(241, 241, 243, 0.62);
-      --api-faint:     rgba(241, 241, 243, 0.40);
-      --api-line:      rgba(255, 255, 255, 0.09);
-      --api-line-2:    rgba(255, 255, 255, 0.15);
-      --api-accent:    #ff6a00;
-      --api-method-bg: rgba(74, 222, 128, 0.10);
-      --api-method-fg: #4ade80;
-      --api-code-bg:   #08080a;
-
-      /* Radii follow DESIGN.md: cards 12px, controls 10px, pills full round.
-         Hero-scale surfaces (stat band, tiers, panels) take one step up. */
-      --api-r-lg: 16px;
-      --api-r:    12px;
-      --api-r-sm: 10px;
-
-      /* Every raised surface shares one recipe: a hairline top highlight over a
-         near-flat gradient, so cards read as lit rather than as grey boxes. */
-      --api-card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
-      --api-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 40px -30px rgba(0, 0, 0, 0.95);
-
-      --api-measure: 68ch;
-      /* Measured height of the sticky page header; anchors clear it when jumped to. */
-      --api-header-h: 64px;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-
-    html { -webkit-text-size-adjust: 100%; }
-
-    body {
-      margin: 0;
-      position: relative;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      background: var(--api-bg);
-      color: var(--api-fg);
-      font-family: var(--font, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
-      font-size: 0.9375rem;
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    /* Page band matches landing / lt-shell `.lt-wrap` (1120px, 20/32px gutters). */
-    body.api-page {
-      --ppx-content-max: var(--lt-max, 1120px);
-    }
-
-    /* Ambient wash behind the hero — the only decoration on the page. */
-    body.api-page::before {
-      content: '';
-      position: absolute;
-      inset: 0 0 auto;
-      height: 640px;
-      background:
-        radial-gradient(80% 380px at 12% 0%, rgba(255, 106, 0, 0.10), transparent 70%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 55%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .api-page > .lt-header,
-    .api-main,
-    .api-page > .lt-footer,
-    .api-page > .lt-easter { position: relative; z-index: 1; }
-
-    .api-page > .lt-header,
-    .api-page > .lt-footer,
-    .api-page > .lt-easter { flex-shrink: 0; }
-    .api-page > .lt-footer { margin-top: auto; }
-
-    /* Dark remap of landing shell tokens so chrome matches the API canvas */
-    .api-page.lt-page {
-      --lt-bg: var(--api-bg);
-      --lt-ink: var(--api-fg);
-      --lt-heading: var(--api-fg);
-      --lt-body: var(--api-muted);
-      --lt-muted: var(--api-muted);
-      --lt-faint: var(--api-faint);
-      --lt-line: var(--api-line);
-      --lt-gray: #161618;
-      --lt-black: #f1f1f3;
-    }
-    .api-page .lt-header {
-      background: color-mix(in srgb, var(--api-bg) 78%, transparent);
-      backdrop-filter: saturate(150%) blur(14px);
-      -webkit-backdrop-filter: saturate(150%) blur(14px);
-      border-bottom: 1px solid var(--api-line);
-    }
-    .api-page .lt-nav-glide { background: rgba(255,255,255,0.08); }
-    .api-page .lt-nav-trigger { color: var(--api-muted); }
-    .api-page .lt-nav-trigger:hover,
-    .api-page .lt-nav-item.is-open .lt-nav-trigger { color: var(--api-fg); }
-    .api-page .lt-drop-inner {
-      background: #161618;
-      box-shadow: 0 12px 40px -16px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06);
-    }
-    .api-page .lt-drop a:hover { background: rgba(255,255,255,0.06); }
-    .api-page .lt-drop-ico { background: rgba(255,255,255,0.06); }
-    .api-page .lt-drop-copy strong { color: var(--api-fg); }
-    .api-page .lt-drop-copy small { color: var(--api-faint); }
-    .api-page .lt-login { color: var(--api-fg); }
-    .api-page .lt-login:hover { background: rgba(255,255,255,0.06); }
-    .api-page .lt-burger summary {
-      background: #161618;
-      border-color: var(--api-line);
-      color: var(--api-fg);
-    }
-    .api-page .lt-burger-panel {
-      background: #161618;
-      border-color: var(--api-line);
-    }
-    .api-page .lt-burger-panel a:hover { background: rgba(255,255,255,0.06); }
-    .api-page .lt-btn--fill { background: #f1f1f3; color: #0a0a0b; }
-    .api-page .lt-btn--fill:hover { background: #fff; }
-    .api-page .lt-btn--ghost {
-      background: transparent;
-      color: var(--api-fg);
-      border-color: var(--api-line-2);
-    }
-    .api-page .lt-footer h4 { color: var(--api-fg); }
-    .api-page .lt-footer-col a { color: var(--api-faint); }
-    .api-page .lt-footer-col a:hover { color: var(--api-fg); }
-    .api-page .lt-footer-brand { color: var(--api-fg); }
-    .api-page .lt-footer-social a { color: var(--api-faint); }
-    .api-page .lt-footer-social a:hover { color: var(--api-fg); }
-    .api-page .lt-footer-disclaimer,
-    .api-page .lt-easter { color: var(--api-faint); }
-
-    .api-main {
-      width: min(var(--lt-max, 1120px), calc(100% - 2 * var(--ppx-page-inset, 20px)));
-      margin-inline: auto;
-      padding-top: clamp(2.75rem, 6vw, 4.5rem);
-      padding-bottom: clamp(3.5rem, 8vw, 6rem);
-    }
-
-    /* Anchored headings clear the sticky page header when jumped to. */
-    [id] { scroll-margin-top: calc(var(--api-header-h) + 1.5rem); }
-
-    /* ---------- Hero ---------- */
-
-    .api-hero {
-      display: grid;
-      gap: clamp(2rem, 5vw, 3.25rem);
-      align-items: center;
-    }
-
-    @media (min-width: 1000px) {
-      .api-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); }
-    }
-
-    .api-hero-copy { min-width: 0; }
-
-    .api-hero-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin: 0 0 1.15rem;
-      padding: 0.3rem 0.75rem 0.3rem 0.6rem;
-      border: 1px solid rgba(255, 106, 0, 0.3);
-      border-radius: 999px;
-      background: rgba(255, 106, 0, 0.07);
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.68rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--api-accent);
-      line-height: 1.4;
-    }
-
-    .api-hero-kicker::before {
-      content: '';
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--api-accent);
-      box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.18);
-    }
-
-    .api-title {
-      margin: 0 0 1rem;
-      font-family: 'DM Sans', var(--font);
-      font-size: clamp(2.05rem, 4.6vw, 3.05rem);
-      font-weight: 600;
-      letter-spacing: -0.035em;
-      line-height: 1.05;
-      color: var(--api-fg);
-    }
-
-    /* Guarded: without background-clip support the gradient never applies and
-       the solid colour above stands. */
-    @supports (-webkit-background-clip: text) or (background-clip: text) {
-      .api-title {
-        background: linear-gradient(180deg, #ffffff 10%, rgba(255, 255, 255, 0.68) 100%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-        color: transparent;
-      }
-    }
-
-    .api-hero-lede {
-      max-width: 46ch;
-      margin: 0 0 1.75rem;
-      color: var(--api-muted);
-      font-size: clamp(1rem, 1.5vw, 1.075rem);
-      line-height: 1.65;
-    }
-
-    .api-hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.75rem;
-      margin: 0 0 0.9rem;
-    }
-
-    .api-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      padding: 0.72rem 1.3rem;
-      border: 1px solid var(--api-line-2);
-      border-radius: 999px;
-      background: var(--api-card-bg);
-      color: var(--api-fg);
-      font-size: 0.9rem;
-      font-weight: 500;
-      text-decoration: none;
-      transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
-    }
-
-    .api-btn:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.06); }
-
-    .api-btn--primary {
-      border-color: var(--api-accent);
-      background: var(--api-accent);
-      color: #0a0a0b;
-      font-weight: 600;
-      box-shadow: 0 12px 28px -14px rgba(255, 106, 0, 0.7);
-    }
-
-    .api-btn--primary:hover { background: #ff7d1f; border-color: #ff7d1f; color: #0a0a0b; }
-
-    .api-btn:focus-visible,
-    .api-tier-cta:focus-visible,
-    .api-submit:focus-visible { outline: 2px solid var(--api-accent); outline-offset: 2px; }
-
-    .api-hero-micro { margin: 0; font-size: 0.8rem; color: var(--api-faint); }
-
-    /* Sample response next to the pitch — a docs page should show its output. */
-    .api-hero-panel {
-      border: 1px solid var(--api-line);
-      border-radius: var(--api-r-lg);
-      background: var(--api-card-bg);
-      box-shadow: var(--api-card-shadow);
-      overflow: hidden;
-    }
-
-    .api-hero-panel-bar {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.65rem 0.9rem;
-      border-bottom: 1px solid var(--api-line);
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .api-hero-panel-bar .api-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14);
-    }
-
-    .api-hero-panel-title {
-      min-width: 0;
-      margin-left: 0.4rem;
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.7rem;
-      color: var(--api-faint);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .api-hero-panel pre.api-code {
-      margin: 0;
-      border: none;
-      border-radius: 0;
-      background: transparent;
-      font-size: 0.76rem;
-      padding: 1rem 1.1rem 1.15rem;
-    }
-
-    .api-t-key { color: rgba(241, 241, 243, 0.82); }
-    .api-t-str { color: #7fd8a0; }
-    .api-t-num { color: #ffa24d; }
-
-    /* ---------- Section rhythm ---------- */
-
-    h2.api-section {
-      margin: clamp(3rem, 7vw, 4.5rem) 0 1.4rem;
-      padding-top: clamp(1.75rem, 4vw, 2.5rem);
-      border-top: 1px solid var(--api-line);
-      font-family: 'DM Sans', var(--font);
-      font-size: clamp(1.35rem, 2.4vw, 1.7rem);
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      line-height: 1.15;
-      color: var(--api-fg);
-      text-transform: none;
-    }
-
-    /* Reference-section endpoint labels: the card below carries the title, so
-       these stay a quiet mono kicker rather than a second heading. */
-    h2.api-section--endpoint {
-      margin: 2.5rem 0 0.65rem;
-      padding-top: 0;
-      border-top: none;
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.72rem;
-      font-weight: 500;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: var(--api-faint);
-    }
-
-    h3.api-h3 {
-      margin: 2.25rem 0 0.85rem;
-      font-size: 1.05rem;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      font-family: 'DM Sans', var(--font);
-    }
-
-    /* Body prose. Distinct from .api-note, which is a reserved orange callout. */
-    .api-prose {
-      margin: 0.85rem 0 0;
-      max-width: var(--api-measure);
-      font-size: 0.875rem;
-      line-height: 1.68;
-      color: var(--api-muted);
-    }
-
-    .api-prose strong { color: var(--api-fg); font-weight: 600; }
-    .api-prose a { color: var(--api-fg); text-decoration: underline; text-underline-offset: 0.18em; }
-
-    .api-intro p { margin: 0 0 1.1rem; max-width: var(--api-measure); color: var(--api-muted); }
-    .api-intro p:last-child { margin-bottom: 0; }
-    .api-intro a { color: var(--api-fg); text-decoration: underline; text-underline-offset: 0.18em; }
-
-    /* ---------- Stat band ---------- */
-
-    .api-stats {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1px;
-      margin: 0;
-      border: 1px solid var(--api-line);
-      border-radius: var(--api-r-lg);
-      background: var(--api-line);
-      box-shadow: var(--api-card-shadow);
-      overflow: hidden;
-    }
-
-    /* Odd stat out spans the row so the band never shows a gap. */
-    .api-stats .api-stat:last-child { grid-column: 1 / -1; }
-
-    @media (min-width: 880px) {
-      .api-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-      .api-stats .api-stat:last-child { grid-column: auto; }
-    }
-
-    .api-stat {
-      padding: clamp(0.95rem, 2vw, 1.35rem);
-      background: linear-gradient(180deg, #131315, #0e0e10);
-    }
-
-    .api-stat-value {
-      display: block;
-      font-family: 'DM Sans', var(--font);
-      font-size: clamp(1.55rem, 2.6vw, 1.85rem);
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .api-stat-label {
-      display: block;
-      margin-top: 0.3rem;
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--api-fg);
-    }
-
-    .api-stat-sub {
-      display: block;
-      margin-top: 0.25rem;
-      font-size: 0.73rem;
-      color: var(--api-faint);
-      line-height: 1.5;
-    }
-
-    /* ---------- Feature / capability grids ---------- */
-
-    .api-grid {
-      display: grid;
-      gap: clamp(0.7rem, 1.4vw, 1rem);
-      grid-template-columns: 1fr;
-    }
-
-    @media (min-width: 620px) { .api-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (min-width: 960px) { .api-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-
-    .api-card {
-      padding: clamp(1rem, 2vw, 1.3rem);
-      border: 1px solid var(--api-line);
-      border-radius: var(--api-r);
-      background: var(--api-card-bg);
-      box-shadow: var(--api-card-shadow);
-    }
-
-    .api-card h4 {
-      margin: 0 0 0.45rem;
-      font-family: 'DM Sans', var(--font);
-      font-size: 1rem;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-    }
-
-    .api-card p {
-      margin: 0;
-      max-width: 52ch;
-      font-size: 0.875rem;
-      line-height: 1.62;
-      color: var(--api-muted);
-    }
-
-    .api-chip {
-      display: inline-block;
-      margin: 0 0 0.7rem;
-      padding: 0.15rem 0.5rem;
-      border-radius: 6px;
-      background: var(--api-code-bg);
-      border: 1px solid var(--api-line);
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.72rem;
-      color: var(--api-muted);
-    }
-
-    .api-chip--soon { border-color: rgba(255, 106, 0, 0.32); color: var(--api-accent); background: rgba(255, 106, 0, 0.07); }
-
-    /* ---------- Code ---------- */
-
-    .api-base-url {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-      padding: 0.9rem 1.1rem;
-      border: 1px solid var(--api-line);
-      border-radius: var(--api-r);
-      background: var(--api-code-bg);
-      box-shadow: var(--api-card-shadow);
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.875rem;
-      overflow-x: auto;
-    }
-
-    .api-base-url-label {
-      flex-shrink: 0;
-      color: var(--api-faint);
-      font-size: 0.7rem;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-    }
-
-    .api-base-url-value { color: var(--api-fg); white-space: nowrap; }
-
-    /* The label is the code block's title bar: it seals to the <pre> below it. */
-    .api-code-block-label {
-      display: block;
-      margin: 1.15rem 0 0;
-      padding: 0.5rem 0.95rem;
-      border: 1px solid var(--api-line);
-      border-bottom: none;
-      border-radius: var(--api-r-sm) var(--api-r-sm) 0 0;
-      background: rgba(255, 255, 255, 0.025);
-      font-size: 0.67rem;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: var(--api-faint);
-    }
-
-    .api-code-block-label + pre.api-code { border-radius: 0 0 var(--api-r-sm) var(--api-r-sm); }
-
-    pre.api-code {
-      margin: 0;
-      padding: 1rem 1.1rem;
-      background: var(--api-code-bg);
-      border: 1px solid var(--api-line);
-      border-radius: var(--api-r-sm);
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.8rem;
-      line-height: 1.62;
-      color: var(--api-fg);
-      overflow-x: auto;
-      white-space: pre;
-      tab-size: 2;
-    }
-
-    pre.api-code .api-code-comment { color: var(--api-faint); }
-
-    .api-cell-mono {
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.88em;
-      color: var(--api-fg);
-    }
-
-    /* ---------- Tables ---------- */
-
-    /* Wide grids scroll inside their own box; the page never does.
-       Flat surface (not the card gradient) so the sticky label column below
-       can match it exactly at any scroll position. */
-    .api-table-scroll {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border: 1px solid var(--api-line);
-      border-radius: var(--api-r);
-      background: #111113;
-      box-shadow: var(--api-card-shadow);
-    }
-
-    .api-table-scroll > table { border: none; border-radius: 0; }
-
-    .api-endpoint-table,
-    .api-fuel-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.875rem;
-    }
-
-    .api-endpoint-table { min-width: 560px; }
-    .api-compare-table { min-width: 760px; }
-    .api-fuel-table { min-width: 760px; font-size: 0.84rem; }
-
-    /* Phone: the row label has to stay put, or a scrolled comparison column is
-       just a stack of unlabelled "Yes"es. Opaque to match .api-table-scroll. */
-    @media (max-width: 720px) {
-      .api-compare-table th:first-child,
-      .api-compare-table td:first-child,
-      .api-fuel-table th:first-child,
-      .api-fuel-table td:first-child {
-        position: sticky;
-        left: 0;
-        z-index: 1;
-        background: #111113;
-        box-shadow: 1px 0 0 var(--api-line);
-      }
-
-      .api-compare-table th:first-child,
-      .api-fuel-table th:first-child { z-index: 2; background: #171719; }
-    }
-
-    .api-endpoint-table th,
-    .api-endpoint-table td,
-    .api-fuel-table th,
-    .api-fuel-table td {
-      padding: 0.75rem 0.95rem;
-      text-align: left;
-      vertical-align: top;
-      border-bottom: 1px solid var(--api-line);
-    }
-
-    .api-fuel-table th,
-    .api-fuel-table td { padding: 0.6rem 0.8rem; }
-
-    .api-endpoint-table tr:last-child td,
-    .api-fuel-table tr:last-child td { border-bottom: none; }
-
-    .api-endpoint-table th,
-    .api-fuel-table th {
-      color: var(--api-faint);
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      font-weight: 500;
-      white-space: nowrap;
-      background: rgba(255, 255, 255, 0.025);
-    }
-
-    .api-endpoint-table tbody tr,
-    .api-fuel-table tbody tr { transition: background-color 160ms ease; }
-
-    .api-endpoint-table tbody tr:hover,
-    .api-fuel-table tbody tr:hover { background: rgba(255, 255, 255, 0.022); }
-
-    .api-endpoint-table td.api-cell-path {
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.82rem;
-      white-space: nowrap;
-    }
-
-    .api-fuel-table td.api-cell-mono { font-size: 0.78rem; color: var(--api-muted); }
-
-    .api-compare-table td:not(:first-child),
-    .api-compare-table th:not(:first-child) { text-align: center; white-space: nowrap; }
-
-    .api-compare-table td:first-child { color: var(--api-muted); white-space: nowrap; }
-
-    .api-yes { color: var(--api-method-fg); }
-    .api-no { color: var(--api-faint); }
-
-    .api-method {
-      display: inline-block;
-      padding: 0.1rem 0.5rem;
-      border-radius: 6px;
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.7rem;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      color: var(--api-method-fg);
-      background: var(--api-method-bg);
-      border: 1px solid rgba(74, 222, 128, 0.24);
-    }
-
-    /* ---------- Endpoint cards ---------- */
-
-    .api-endpoint {
-      margin: 0 0 1.5rem;
-      padding: clamp(1.1rem, 2.2vw, 1.4rem);
-      border: 1px solid var(--api-line);
-      border-radius: var(--api-r);
-      background: var(--api-card-bg);
-      box-shadow: var(--api-card-shadow);
-    }
-
-    .api-endpoint-head {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .api-endpoint-path {
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.95rem;
-      color: var(--api-fg);
-      overflow-wrap: anywhere;
-    }
-
-    .api-endpoint-desc {
-      margin: 0 0 0.5rem;
-      max-width: var(--api-measure);
-      color: var(--api-muted);
-      font-size: 0.875rem;
-    }
-
-    .api-note {
-      margin: 1.75rem 0 0;
-      padding: 1rem 1.15rem;
-      border: 1px solid rgba(255, 106, 0, 0.28);
-      border-left: 3px solid var(--api-accent);
-      border-radius: var(--api-r-sm);
-      background: rgba(255, 106, 0, 0.06);
-      color: var(--api-fg);
-      font-size: 0.875rem;
-    }
-
-    .api-note strong { color: var(--api-accent); font-weight: 600; }
-    .api-note a { color: var(--api-fg); text-underline-offset: 0.18em; }
-
-    /* ---------- Pricing ---------- */
-
-    .api-interval {
-      display: inline-flex;
-      gap: 0.25rem;
-      margin: 0 0 1.25rem;
-      padding: 0.25rem;
-      border: 1px solid var(--api-line);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    .api-interval button {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.45rem 1rem;
-      border: none;
-      border-radius: 999px;
-      background: transparent;
-      color: var(--api-muted);
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 200ms ease, color 200ms ease;
-    }
-
-    .api-interval button[aria-pressed="true"] {
-      background: rgba(255, 106, 0, 0.14);
-      color: var(--api-accent);
-      box-shadow: inset 0 0 0 1px rgba(255, 106, 0, 0.35);
-    }
-
-    .api-interval button span {
-      font-size: 0.68rem;
-      color: var(--api-faint);
-      letter-spacing: 0.02em;
-    }
-
-    .api-interval button[aria-pressed="true"] span { color: var(--api-accent); }
-    .api-interval button:focus-visible { outline: 2px solid var(--api-accent); outline-offset: 2px; }
-
-    /* Both intervals are in the DOM; the container's state decides which shows.
-       Without JS no data-interval is set, so monthly renders and nothing breaks. */
-    .api-tiers[data-interval="month"] [data-int="year"],
-    .api-tiers[data-interval="year"] [data-int="month"] { display: none; }
-
-    .api-tiers {
-      display: grid;
-      gap: clamp(0.7rem, 1.4vw, 1rem);
-      grid-template-columns: 1fr;
-      margin: 0;
-    }
-
-    @media (min-width: 640px) { .api-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (min-width: 1000px) { .api-tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-
-    .api-tier {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      padding: clamp(1.15rem, 2.2vw, 1.5rem);
-      border: 1px solid var(--api-line);
-      border-radius: var(--api-r-lg);
-      background: var(--api-card-bg);
-      box-shadow: var(--api-card-shadow);
-    }
-
-    .api-tier--featured {
-      border-color: rgba(255, 106, 0, 0.45);
-      background: linear-gradient(180deg, rgba(255, 106, 0, 0.10), rgba(255, 255, 255, 0.014) 45%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 26px 60px -36px rgba(255, 106, 0, 0.55);
-    }
-
-    .api-tier-badge {
-      position: absolute;
-      top: clamp(1.15rem, 2.2vw, 1.5rem);
-      right: clamp(1.15rem, 2.2vw, 1.5rem);
-      padding: 0.15rem 0.55rem;
-      border-radius: 999px;
-      background: var(--api-accent);
-      color: #0a0a0b;
-      font-size: 0.65rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .api-tier-name {
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--api-faint);
-    }
-
-    .api-tier--featured .api-tier-name { color: var(--api-accent); }
-
-    .api-tier-price {
-      margin: 0.6rem 0 0.15rem;
-      font-family: 'DM Sans', var(--font);
-      font-size: clamp(1.75rem, 3vw, 2.05rem);
-      font-weight: 600;
-      letter-spacing: -0.035em;
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .api-tier-price span { font-size: 0.85rem; font-weight: 400; letter-spacing: 0; color: var(--api-muted); }
-
-    .api-tier-annual { margin: 0 0 1rem; font-size: 0.76rem; color: var(--api-faint); }
-
-    .api-tier-quota {
-      margin: 0;
-      padding: 0.55rem 0.75rem;
-      border: 1px solid var(--api-line);
-      border-radius: var(--api-r-sm);
-      background: rgba(255, 255, 255, 0.025);
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.8rem;
-      color: var(--api-fg);
-    }
-
-    .api-tier-list {
-      flex: 1;
-      margin: 1rem 0 1.25rem;
-      padding: 0;
-      list-style: none;
-      font-size: 0.85rem;
-      line-height: 1.6;
-      color: var(--api-muted);
-    }
-
-    .api-tier-list li { position: relative; padding-left: 1.1rem; margin-bottom: 0.35rem; }
-
-    .api-tier-list li::before {
-      content: '';
-      position: absolute;
-      left: 0.15rem;
-      top: 0.62em;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--api-line-2);
-    }
-
-    .api-tier--featured .api-tier-list li::before { background: rgba(255, 106, 0, 0.75); }
-
-    .api-tier-cta {
-      display: block;
-      padding: 0.68rem 1rem;
-      border: 1px solid var(--api-line-2);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--api-fg);
-      font-size: 0.86rem;
-      font-weight: 600;
-      text-align: center;
-      text-decoration: none;
-      transition: border-color 200ms ease, background-color 200ms ease;
-    }
-
-    .api-tier-cta:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.07); }
-
-    .api-tier--featured .api-tier-cta {
-      border-color: var(--api-accent);
-      background: var(--api-accent);
-      color: #0a0a0b;
-    }
-
-    .api-tier--featured .api-tier-cta:hover { background: #ff7d1f; border-color: #ff7d1f; }
-
-    /* Enterprise sits below the three-up ladder as a full-width band. */
-    .api-enterprise {
-      display: grid;
-      gap: 0.75rem 2.5rem;
-      align-items: center;
-      margin: clamp(0.7rem, 1.4vw, 1rem) 0 0;
-      padding: clamp(1.25rem, 2.6vw, 1.75rem);
-      border: 1px solid rgba(255, 106, 0, 0.28);
-      border-radius: var(--api-r-lg);
-      background: linear-gradient(100deg, rgba(255, 106, 0, 0.10), rgba(255, 255, 255, 0.014) 58%);
-      box-shadow: var(--api-card-shadow);
-    }
-
-    @media (min-width: 860px) {
-      .api-enterprise { grid-template-columns: minmax(0, 0.75fr) minmax(0, 2fr); }
-    }
-
-    .api-enterprise .api-tier-name { display: block; color: var(--api-accent); }
-    .api-enterprise .api-tier-price { margin: 0.35rem 0 0; }
-    .api-enterprise .api-prose { margin: 0; max-width: 62ch; }
-
-    /* ---------- Reserve ---------- */
-
-    .api-archive {
-      display: grid;
-      gap: clamp(0.7rem, 1.4vw, 1rem);
-      grid-template-columns: 1fr;
-    }
-
-    @media (min-width: 640px) { .api-archive { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
-    .api-archive .api-tier .api-prose { flex: 1; margin: 0.5rem 0 1.25rem; }
-
-    /* ---------- FAQ ---------- */
-
-    .api-faq {
-      border: 1px solid var(--api-line);
-      border-radius: var(--api-r);
-      background: var(--api-card-bg);
-      box-shadow: var(--api-card-shadow);
-      overflow: hidden;
-    }
-
-    .api-faq details { border-bottom: 1px solid var(--api-line); }
-    .api-faq details:last-child { border-bottom: none; }
-
-    .api-faq summary {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 1rem 1.15rem;
-      font-size: 0.95rem;
-      font-weight: 500;
-      cursor: pointer;
-      list-style: none;
-      transition: background-color 180ms ease;
-    }
-
-    .api-faq summary:hover { background: rgba(255, 255, 255, 0.03); }
-    .api-faq summary::-webkit-details-marker { display: none; }
-    .api-faq summary::marker { content: ''; }
-
-    .api-faq summary::after {
-      content: '+';
-      flex: 0 0 auto;
-      display: grid;
-      place-items: center;
-      width: 1.55rem;
-      height: 1.55rem;
-      border: 1px solid var(--api-line-2);
-      border-radius: 50%;
-      color: var(--api-faint);
-      font-family: var(--font-mono, 'DM Mono', monospace);
-      font-size: 0.85rem;
-      line-height: 1;
-    }
-
-    .api-faq details[open] summary::after { content: '−'; color: var(--api-accent); border-color: rgba(255, 106, 0, 0.45); }
-
-    .api-faq summary:focus-visible { outline: 2px solid var(--api-accent); outline-offset: -2px; }
-
-    .api-faq-body {
-      padding: 0 1.15rem 1.15rem;
-      max-width: var(--api-measure);
-      font-size: 0.875rem;
-      line-height: 1.68;
-      color: var(--api-muted);
-    }
-
-    .api-faq-body p { margin: 0 0 0.7rem; }
-    .api-faq-body p:last-child { margin-bottom: 0; }
-    .api-faq-body strong { color: var(--api-fg); }
-    .api-faq-body a { color: var(--api-fg); text-underline-offset: 0.18em; }
-
-    /* ---------- Request form ---------- */
-
-    .api-form {
-      display: grid;
-      gap: 1rem;
-      max-width: 780px;
-      padding: clamp(1.15rem, 2.4vw, 1.6rem);
-      border: 1px solid var(--api-line);
-      border-radius: var(--api-r-lg);
-      background: var(--api-card-bg);
-      box-shadow: var(--api-card-shadow);
-    }
-
-    .api-field { display: grid; gap: 0.35rem; }
-
-    .api-field label {
-      font-size: 0.72rem;
-      font-weight: 500;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--api-faint);
-    }
-
-    .api-field input,
-    .api-field select,
-    .api-field textarea {
-      width: 100%;
-      padding: 0.7rem 0.85rem;
-      border: 1px solid var(--api-line-2);
-      border-radius: var(--api-r-sm);
-      background: rgba(0, 0, 0, 0.35);
-      color: var(--api-fg);
-      font-family: inherit;
-      /* 16px: anything smaller makes iOS Safari zoom on focus. */
-      font-size: 1rem;
-      transition: border-color 180ms ease, box-shadow 180ms ease;
-    }
-
-    .api-field input::placeholder,
-    .api-field textarea::placeholder { color: var(--api-faint); }
-
-    .api-field textarea { min-height: 5rem; resize: vertical; }
-
-    .api-field input:focus-visible,
-    .api-field select:focus-visible,
-    .api-field textarea:focus-visible {
-      outline: none;
-      border-color: var(--api-accent);
-      box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.18);
-    }
-
-    .api-form-row { display: grid; gap: 1rem; grid-template-columns: 1fr; }
-    @media (min-width: 560px) { .api-form-row { grid-template-columns: 1fr 1fr; } }
-
-    .api-submit {
-      justify-self: start;
-      padding: 0.7rem 1.4rem;
-      border: 1px solid var(--api-accent);
-      border-radius: 999px;
-      background: var(--api-accent);
-      color: #0a0a0b;
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 12px 28px -14px rgba(255, 106, 0, 0.7);
-      transition: background-color 200ms ease;
-    }
-
-    .api-submit:hover { background: #ff7d1f; }
-
-    /* Honeypot — hidden from people, tempting to bots. */
-    .api-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-
-    /* ---------- Closing CTA ---------- */
-
-    .api-cta {
-      margin: clamp(3rem, 7vw, 4.5rem) 0 0;
-      padding: clamp(1.75rem, 4vw, 2.75rem);
-      border: 1px solid rgba(255, 106, 0, 0.3);
-      border-radius: 20px;
-      background: radial-gradient(120% 150% at 50% 0%, rgba(255, 106, 0, 0.14), rgba(255, 255, 255, 0.012) 62%);
-      text-align: center;
-    }
-
-    .api-cta h2 {
-      margin: 0 0 0.6rem;
-      font-family: 'DM Sans', var(--font);
-      font-size: clamp(1.4rem, 3vw, 1.85rem);
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      color: var(--api-fg);
-      text-transform: none;
-    }
-
-    .api-cta p { margin: 0 auto 1.5rem; max-width: 52ch; font-size: 0.9rem; line-height: 1.65; color: var(--api-muted); }
-    .api-cta .api-hero-actions { justify-content: center; margin-bottom: 0; }
-
-    /* ---------- Page footer meta ---------- */
-
-    .api-footer-meta {
-      margin-top: clamp(3rem, 7vw, 4.5rem);
-      padding-top: 1.75rem;
-      border-top: 1px solid var(--api-line);
-      color: var(--api-faint);
-      font-size: 0.8125rem;
-    }
-
-    .api-footer-meta p { margin: 0; max-width: var(--api-measure); }
-    .api-footer-meta a { color: var(--api-muted); }
-
-    
-
-    @media (max-width: 639px) {
-      pre.api-code { font-size: 0.74rem; }
-      .api-hero-panel pre.api-code { font-size: 0.7rem; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .api-btn, .api-tier-cta, .api-submit, .api-interval button,
-      .api-faq summary, .api-field input, .api-field select, .api-field textarea,
-      .api-endpoint-table tbody tr, .api-fuel-table tbody tr { transition: none; }
-    }
-  </style>
+  <link rel="stylesheet" href="/assets/api-page.css?v=1" />
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -1270,21 +197,20 @@
     </div>
 
 <main class="api-main">
+    <!-- Hero — Aave protocol: centered label + headline + white pill + text link -->
     <section class="api-hero">
       <div class="api-hero-copy">
-        <span class="api-hero-kicker">Fuel price API · v1</span>
+        <span class="api-label">Fuel price API</span>
         <h1 class="api-title">Every fuel price on Earth, in one JSON call</h1>
         <p class="api-hero-lede">Petrol and diesel across 196 markets, normalised from official government and regulator sources into a single schema, in local currency and USD. Read-only JSON over HTTPS, CORS-enabled, served from the edge.</p>
 
         <div class="api-hero-actions">
-          <a class="api-btn api-btn--primary" href="#request">Request a key</a>
-          <a class="api-btn" href="#reference">Read the docs</a>
+          <a class="api-btn api-btn--primary" href="#request">Get API key</a>
+          <a class="api-btn api-btn--link" href="#reference">Open docs <span class="api-arrow" aria-hidden="true">→</span></a>
         </div>
         <p class="api-hero-micro">Free tier available · no card required</p>
       </div>
 
-      <!-- Sample payload, repeated verbatim in the reference below; hidden from
-           screen readers so the docs are read once, not twice. -->
       <div class="api-hero-panel" aria-hidden="true">
         <div class="api-hero-panel-bar">
           <span class="api-dot"></span><span class="api-dot"></span><span class="api-dot"></span>
@@ -1309,368 +235,450 @@
       </div>
     </section>
 
-    <h2 class="api-section" id="coverage">Coverage</h2>
-
-    <div class="api-stats">
-      <div class="api-stat">
-        <span class="api-stat-value">196</span>
-        <span class="api-stat-label">Markets</span>
-        <span class="api-stat-sub">Every inhabited continent</span>
-      </div>
-      <div class="api-stat">
-        <span class="api-stat-value">145</span>
-        <span class="api-stat-label">Currencies</span>
-        <span class="api-stat-sub">Local quote plus USD</span>
-      </div>
-      <div class="api-stat">
-        <span class="api-stat-value">48,000+</span>
-        <span class="api-stat-label">Price records</span>
-        <span class="api-stat-sub">Growing every publication cycle</span>
-      </div>
-      <div class="api-stat">
-        <span class="api-stat-value">9</span>
-        <span class="api-stat-label">Fuel grades</span>
-        <span class="api-stat-sub">Entry to premium, diesel, E20/E85, kerosene</span>
-      </div>
-      <div class="api-stat">
-        <span class="api-stat-value">2016</span>
-        <span class="api-stat-label">History from</span>
-        <span class="api-stat-sub">191 of 195 markets start 2016; Macau alone reaches 1994</span>
-      </div>
-    </div>
-
-    <p class="api-prose">Figures above are live counts from the production bundle, not marketing rounding. Coverage grows as new official sources come online.</p>
-
-    <h2 class="api-section" id="built-for">Built for</h2>
-
-    <div class="api-grid api-grid--3">
-      <div class="api-card">
-        <h4>Price comparison &amp; mapping</h4>
-        <p>Drop live pump prices into a travel app, a border-crossing tool, or a map. One schema for every market means no per-country parsing.</p>
-      </div>
-      <div class="api-card">
-        <h4>Fleet &amp; logistics</h4>
-        <p>Index freight fuel surcharges to a diesel price you can cite, and cost cross-border routes in one currency.</p>
-      </div>
-      <div class="api-card">
-        <h4>Macro &amp; EM research</h4>
-        <p>Fuel is the most politically sensitive price in most economies. Track it against official FX to see what a currency is really doing.</p>
-      </div>
-      <div class="api-card">
-        <h4>Policy &amp; development</h4>
-        <p>Compare subsidised and unsubsidised regimes across 196 markets on a consistent basis, with the source for every number.</p>
-      </div>
-      <div class="api-card">
-        <h4>Retail fuel networks</h4>
-        <p>Benchmark your pump against national and regional averages, including markets the incumbent price-intelligence vendors cover thinly.</p>
-      </div>
-      <div class="api-card">
-        <h4>Grounding &amp; analytics</h4>
-        <p>A clean, dated, citable real-world price series for internal models and dashboards. Model training needs an Enterprise licence.</p>
-      </div>
-    </div>
-
-    <h2 class="api-section" id="capabilities">Capabilities</h2>
-
-    <div class="api-grid api-grid--3">
-      <div class="api-card">
-        <span class="api-chip">/v1/prices</span>
-        <h4>All markets, current</h4>
-        <p>Latest publishable snapshot for all 196 markets in one call, aggregated to a national price per grade.</p>
-      </div>
-      <div class="api-card">
-        <span class="api-chip">/v1/prices?country=XX</span>
-        <h4>Single market</h4>
-        <p>The same payload filtered to one market by ISO 3166-1 alpha-2 code.</p>
-      </div>
-      <div class="api-card">
-        <span class="api-chip">/v1/countries</span>
-        <h4>Market registry</h4>
-        <p>Every market we serve with its ISO code and the currency prices are quoted in. Static, no network cost.</p>
-      </div>
-      <div class="api-card">
-        <span class="api-chip">/v1/brent</span>
-        <h4>Brent crude &amp; FX</h4>
-        <p>Daily Brent in USD per barrel with recent USD-to-local rates, for modelling pump prices against the underlying.</p>
-      </div>
-      <div class="api-card">
-        <span class="api-chip">/v1/geo</span>
-        <h4>Caller geolocation</h4>
-        <p>Resolves the requesting IP to a market so you can localise without shipping your own geo database.</p>
-      </div>
-      <div class="api-card">
-        <span class="api-chip api-chip--soon">planned</span>
-        <h4>History &amp; webhooks</h4>
-        <p>A dated <span class="api-cell-mono">/history</span> range endpoint and price-change push are on the roadmap, not shipped. Tiers list them so the ladder is legible — ask us where they stand before buying on them.</p>
-      </div>
-    </div>
-
-    <h2 class="api-section" id="sourcing">Sourcing &amp; freshness</h2>
-
-    <div class="api-grid">
-      <div class="api-card">
-        <h4>Official sources, not crowdsourcing</h4>
-        <p>Prices come from government portals, energy ministries and regulators — the published number, not a user report or a scraped forecourt sign. Every market page cites its source.</p>
-      </div>
-      <div class="api-card">
-        <h4>Cadence-aware freshness</h4>
-        <p>Publication rhythm is set by each regulator: some daily, many weekly, a few twice a year. We judge a market stale relative to its own rhythm rather than a flat day count, so a slow publisher is not mislabelled as broken.</p>
-      </div>
-      <div class="api-card">
-        <h4>Every response is dated</h4>
-        <p>Each record carries <span class="api-cell-mono">updated_at</span>, so you always know how old a number is and can make your own staleness call. We would rather tell you a price is three weeks old than pretend it is live.</p>
-      </div>
-      <div class="api-card">
-        <h4>One schema, 196 markets</h4>
-        <p>Markets quote in different grades, units and currencies — litres and gallons, RON 95 and "regular". We normalise to a consistent shape and keep the market's native quote alongside it.</p>
-      </div>
-    </div>
-
-    <h2 class="api-section" id="pricing">Pricing</h2>
-
-    <div class="api-interval" role="group" aria-label="Billing interval">
-      <button type="button" data-interval="month" aria-pressed="true">Monthly</button>
-      <button type="button" data-interval="year" aria-pressed="false">Annual <span>save 20%</span></button>
-    </div>
-
-    <div class="api-tiers" id="tiers" data-interval="month">
-      <div class="api-tier">
-        <span class="api-tier-name">Free</span>
-        <p class="api-tier-price">$0</p>
-        <p class="api-tier-annual">No card required</p>
-        <p class="api-tier-quota">1,000 req / month</p>
-        <ul class="api-tier-list">
-          <li>Current prices, all 196 markets</li>
-          <li>No history</li>
-          <li>Attribution link required</li>
-          <li>Non-commercial evaluation</li>
-        </ul>
-        <a class="api-tier-cta" href="#request">Request a key</a>
+    <!-- Coverage -->
+    <section class="api-block" id="coverage">
+      <div class="api-block-head api-block-head--center">
+        <span class="api-label">Coverage</span>
+        <h2 class="api-block-title">Live counts from production</h2>
+        <p class="api-block-lede">Figures below are live counts from the production bundle, not marketing rounding. Coverage grows as new official sources come online.</p>
       </div>
 
-      <div class="api-tier api-tier--featured">
-        <span class="api-tier-badge">Most popular</span>
-        <span class="api-tier-name">Pro</span>
-        <p class="api-tier-price" data-int="month">$99<span> / mo</span></p>
-        <p class="api-tier-price" data-int="year">$950<span> / yr</span></p>
-        <p class="api-tier-annual" data-int="month">or $950 / year — save 20%</p>
-        <p class="api-tier-annual" data-int="year">Billed yearly · saves $238</p>
-        <p class="api-tier-quota">200,000 req / month</p>
-        <ul class="api-tier-list">
-          <li>3 years of history</li>
-          <li>Commercial use in your product</li>
-          <li>CSV export · 3 API keys</li>
-          <li>Email support, 1 business day</li>
-        </ul>
-        <a class="api-tier-cta" href="#request" data-plan="pro">Subscribe</a>
+      <div class="api-stats">
+        <div class="api-stat">
+          <span class="api-stat-value">196</span>
+          <span class="api-stat-label">Markets</span>
+          <span class="api-stat-sub">Every inhabited continent</span>
+        </div>
+        <div class="api-stat">
+          <span class="api-stat-value">145</span>
+          <span class="api-stat-label">Currencies</span>
+          <span class="api-stat-sub">Local quote plus USD</span>
+        </div>
+        <div class="api-stat">
+          <span class="api-stat-value">48,000+</span>
+          <span class="api-stat-label">Price records</span>
+          <span class="api-stat-sub">Growing every publication cycle</span>
+        </div>
+        <div class="api-stat">
+          <span class="api-stat-value">9</span>
+          <span class="api-stat-label">Fuel grades</span>
+          <span class="api-stat-sub">Entry to premium, diesel, E20/E85, kerosene</span>
+        </div>
+        <div class="api-stat">
+          <span class="api-stat-value">2016</span>
+          <span class="api-stat-label">History from</span>
+          <span class="api-stat-sub">191 of 195 markets start 2016; Macau alone reaches 1994</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Split: sourcing + sample -->
+    <section class="api-block" id="sourcing">
+      <div class="api-block-head">
+        <span class="api-label">Sourcing</span>
+        <h2 class="api-block-title">Official sources, one schema</h2>
+        <p class="api-block-lede">We publish the regulator’s number — not crowdsourced reports — and keep every response dated so you can judge freshness yourself.</p>
       </div>
 
-      <div class="api-tier">
-        <span class="api-tier-name">Max</span>
-        <p class="api-tier-price" data-int="month">$299<span> / mo</span></p>
-        <p class="api-tier-price" data-int="year">$2,870<span> / yr</span></p>
-        <p class="api-tier-annual" data-int="month">or $2,870 / year — save 20%</p>
-        <p class="api-tier-annual" data-int="year">Billed yearly · saves $718</p>
-        <p class="api-tier-quota">500,000 req / month</p>
-        <ul class="api-tier-list">
-          <li>5 years of history</li>
-          <li>Price-change webhooks</li>
-          <li>Bulk snapshots · 10 keys</li>
-          <li>Priority support</li>
-        </ul>
-        <a class="api-tier-cta" href="#request" data-plan="max">Subscribe</a>
+      <div class="api-split">
+        <div class="api-split-visual" aria-hidden="true">
+          <div class="api-hero-panel-bar">
+            <span class="api-dot"></span><span class="api-dot"></span><span class="api-dot"></span>
+            <span class="api-hero-panel-title">curl · X-API-Key</span>
+          </div>
+          <pre class="api-code"><code>curl -H "X-API-Key: pp_live_your_key_here" \
+  https://petrolprice.xyz/api/v1/prices</code></pre>
+        </div>
+
+        <div class="api-feature-list">
+          <div class="api-feature-row">
+            <span class="api-feature-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 4h9l3 3v13H6z" stroke-linejoin="round"/><path d="M15 4v3h3" stroke-linejoin="round"/><path d="M9 12h6M9 16h4" stroke-linecap="round"/></svg>
+            </span>
+            <div class="api-feature-copy">
+              <h4>Official sources, not crowdsourcing</h4>
+              <p>Prices come from government portals, energy ministries and regulators. Every market page cites its source.</p>
+            </div>
+          </div>
+          <div class="api-feature-row">
+            <span class="api-feature-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="api-feature-copy">
+              <h4>Cadence-aware freshness</h4>
+              <p>Some markets publish daily, many weekly, a few twice a year. Staleness is judged against each market’s own rhythm.</p>
+            </div>
+          </div>
+          <div class="api-feature-row">
+            <span class="api-feature-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h10M4 17h14" stroke-linecap="round"/></svg>
+            </span>
+            <div class="api-feature-copy">
+              <h4>Every response is dated</h4>
+              <p>Each record carries <span class="api-cell-mono">updated_at</span>, so you always know how old a number is.</p>
+            </div>
+          </div>
+          <div class="api-feature-row">
+            <span class="api-feature-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="api-feature-copy">
+              <h4>One schema, 196 markets</h4>
+              <p>Different grades, units and currencies — normalised to a consistent shape with the native quote alongside.</p>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="api-enterprise">
-      <div>
-        <span class="api-tier-name">Enterprise</span>
-        <p class="api-tier-price">Let's talk</p>
+    <!-- Built for — card grid -->
+    <section class="api-block" id="built-for">
+      <div class="api-block-head api-block-head--center">
+        <span class="api-label">Use cases</span>
+        <h2 class="api-block-title">Built for</h2>
+        <p class="api-block-lede">One schema for every market means no per-country parsing — drop live pump prices into products, models and desks.</p>
       </div>
-      <p class="api-prose">For redistribution, resale, model training, the subsidy and FX-derived series, contractual SLAs, or volumes beyond Max. Priced per engagement — <a href="#request">tell us what you need</a>.</p>
-    </div>
 
-    <h3 class="api-h3">Full comparison</h3>
+      <div class="api-grid api-grid--3">
+        <div class="api-card">
+          <h4>Price comparison &amp; mapping</h4>
+          <p>Drop live pump prices into a travel app, a border-crossing tool, or a map.</p>
+        </div>
+        <div class="api-card">
+          <h4>Fleet &amp; logistics</h4>
+          <p>Index freight fuel surcharges to a diesel price you can cite, and cost cross-border routes in one currency.</p>
+        </div>
+        <div class="api-card">
+          <h4>Macro &amp; EM research</h4>
+          <p>Track fuel against official FX to see what a currency is really doing.</p>
+        </div>
+        <div class="api-card">
+          <h4>Policy &amp; development</h4>
+          <p>Compare subsidised and unsubsidised regimes across 196 markets on a consistent basis.</p>
+        </div>
+        <div class="api-card">
+          <h4>Retail fuel networks</h4>
+          <p>Benchmark your pump against national and regional averages, including thin-coverage markets.</p>
+        </div>
+        <div class="api-card">
+          <h4>Grounding &amp; analytics</h4>
+          <p>A clean, dated, citable price series for internal models and dashboards. Model training needs Enterprise.</p>
+        </div>
+      </div>
+    </section>
 
-    <div class="api-table-scroll">
-      <table class="api-endpoint-table api-compare-table" aria-label="Plan comparison">
+    <!-- Capabilities — divider rows -->
+    <section class="api-block" id="capabilities">
+      <div class="api-block-head">
+        <span class="api-label">Endpoints</span>
+        <h2 class="api-block-title">What you can call today</h2>
+        <p class="api-block-lede">Current snapshot, registry, Brent and geo — history and webhooks are on the roadmap.</p>
+      </div>
+
+      <div class="api-rows">
+        <div class="api-row">
+          <h3 class="api-row-title"><span class="api-chip">/v1/prices</span> All markets, current</h3>
+          <p>Latest publishable snapshot for all 196 markets in one call, aggregated to a national price per grade.</p>
+        </div>
+        <div class="api-row">
+          <h3 class="api-row-title"><span class="api-chip">/v1/prices?country=XX</span> Single market</h3>
+          <p>The same payload filtered to one market by ISO 3166-1 alpha-2 code.</p>
+        </div>
+        <div class="api-row">
+          <h3 class="api-row-title"><span class="api-chip">/v1/countries</span> Market registry</h3>
+          <p>Every market we serve with its ISO code and currency. Static, no network cost.</p>
+        </div>
+        <div class="api-row">
+          <h3 class="api-row-title"><span class="api-chip">/v1/brent</span> Brent crude &amp; FX</h3>
+          <p>Daily Brent in USD per barrel with recent USD-to-local rates.</p>
+        </div>
+        <div class="api-row">
+          <h3 class="api-row-title"><span class="api-chip">/v1/geo</span> Caller geolocation</h3>
+          <p>Resolves the requesting IP to a market so you can localise without shipping your own geo database.</p>
+        </div>
+        <div class="api-row">
+          <h3 class="api-row-title"><span class="api-chip api-chip--soon">planned</span> History &amp; webhooks</h3>
+          <p>A dated <span class="api-cell-mono">/history</span> range endpoint and price-change push are on the roadmap, not shipped. Ask us where they stand before buying on them.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="api-block" id="pricing">
+      <div class="api-block-head api-block-head--center">
+        <span class="api-label">Pricing</span>
+        <h2 class="api-block-title">Start free, scale when you ship</h2>
+        <p class="api-block-lede">Annual billing saves 20%. Paid plans never hard-stop mid-month — overage bills after we notify you at 80% and 100%.</p>
+      </div>
+
+      <div style="text-align:center">
+        <div class="api-interval" role="group" aria-label="Billing interval">
+          <button type="button" data-interval="month" aria-pressed="true">Monthly</button>
+          <button type="button" data-interval="year" aria-pressed="false">Annual <span>save 20%</span></button>
+        </div>
+      </div>
+
+      <div class="api-tiers" id="tiers" data-interval="month">
+        <div class="api-tier">
+          <span class="api-tier-name">Free</span>
+          <p class="api-tier-price">$0</p>
+          <p class="api-tier-annual">No card required</p>
+          <p class="api-tier-quota">1,000 req / month</p>
+          <ul class="api-tier-list">
+            <li>Current prices, all 196 markets</li>
+            <li>No history</li>
+            <li>Attribution link required</li>
+            <li>Non-commercial evaluation</li>
+          </ul>
+          <a class="api-tier-cta" href="#request">Get API key</a>
+        </div>
+
+        <div class="api-tier api-tier--featured">
+          <span class="api-tier-badge">Most popular</span>
+          <span class="api-tier-name">Pro</span>
+          <p class="api-tier-price" data-int="month">$99<span> / mo</span></p>
+          <p class="api-tier-price" data-int="year">$950<span> / yr</span></p>
+          <p class="api-tier-annual" data-int="month">or $950 / year — save 20%</p>
+          <p class="api-tier-annual" data-int="year">Billed yearly · saves $238</p>
+          <p class="api-tier-quota">200,000 req / month</p>
+          <ul class="api-tier-list">
+            <li>3 years of history</li>
+            <li>Commercial use in your product</li>
+            <li>CSV export · 3 API keys</li>
+            <li>Email support, 1 business day</li>
+          </ul>
+          <a class="api-tier-cta" href="#request" data-plan="pro">Subscribe</a>
+        </div>
+
+        <div class="api-tier">
+          <span class="api-tier-name">Max</span>
+          <p class="api-tier-price" data-int="month">$299<span> / mo</span></p>
+          <p class="api-tier-price" data-int="year">$2,870<span> / yr</span></p>
+          <p class="api-tier-annual" data-int="month">or $2,870 / year — save 20%</p>
+          <p class="api-tier-annual" data-int="year">Billed yearly · saves $718</p>
+          <p class="api-tier-quota">500,000 req / month</p>
+          <ul class="api-tier-list">
+            <li>5 years of history</li>
+            <li>Price-change webhooks</li>
+            <li>Bulk snapshots · 10 keys</li>
+            <li>Priority support</li>
+          </ul>
+          <a class="api-tier-cta" href="#request" data-plan="max">Subscribe</a>
+        </div>
+      </div>
+
+      <div class="api-enterprise">
+        <div>
+          <span class="api-tier-name">Enterprise</span>
+          <p class="api-tier-price">Let's talk</p>
+        </div>
+        <p class="api-prose">For redistribution, resale, model training, the subsidy and FX-derived series, contractual SLAs, or volumes beyond Max. Priced per engagement — <a href="#request">tell us what you need</a>.</p>
+      </div>
+
+      <h3 class="api-h3">Full comparison</h3>
+
+      <div class="api-table-scroll">
+        <table class="api-endpoint-table api-compare-table" aria-label="Plan comparison">
+          <thead>
+            <tr>
+              <th scope="col">&nbsp;</th>
+              <th scope="col">Free</th>
+              <th scope="col">Pro</th>
+              <th scope="col">Max</th>
+              <th scope="col">Enterprise</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Requests / month</td><td>1,000</td><td>200,000</td><td>500,000</td><td>Custom</td></tr>
+            <tr><td>Burst limit</td><td>10/min</td><td>300/min</td><td>1,000/min</td><td>Negotiated</td></tr>
+            <tr><td>History depth</td><td class="api-no">Current only</td><td>3 years</td><td>5 years</td><td>Full archive</td></tr>
+            <tr><td>Markets</td><td>196</td><td>196</td><td>196</td><td>196</td></tr>
+            <tr><td>Commercial use in your product</td><td class="api-no">—</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td></tr>
+            <tr><td>Attribution required</td><td>Yes</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-no">—</td></tr>
+            <tr><td>CSV export</td><td class="api-no">—</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td></tr>
+            <tr><td>Bulk snapshots</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td></tr>
+            <tr><td>Price-change webhooks</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td></tr>
+            <tr><td>API keys</td><td>1</td><td>3</td><td>10</td><td>Unlimited</td></tr>
+            <tr><td>Subsidy &amp; FX-derived series</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-yes">Yes</td></tr>
+            <tr><td>Redistribution rights</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-yes">Yes</td></tr>
+            <tr><td>Support</td><td>Docs</td><td>1 business day</td><td>Priority</td><td>Named contact</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="api-prose">Annual billing saves 20%. Paid plans never hard-stop mid-month: usage beyond your included volume bills as overage ($1.50 / 1,000 requests on Pro, $1.00 on Max), and we notify you at 80% and 100% before that happens. The Free tier stops at 1,000 since there is no card on file.</p>
+
+      <h3 class="api-h3">Display, caching and redistribution</h3>
+      <p class="api-prose"><strong>Display</strong> — showing our data to your own users, inside your own application, website or internal dashboard — is permitted on every paid tier. That includes charts, tables, alerts and derived visualisations.</p>
+      <p class="api-prose"><strong>Caching</strong> is permitted and encouraged for up to 24 hours. Caching is not redistribution.</p>
+      <p class="api-prose"><strong>Redistribution</strong> — making the data available <em>as data</em> to a third party, including resale, sublicensing, API passthrough or proxying, bulk transfer, publishing to an open dataset, or building a product whose primary value is the data itself — requires Enterprise. So does using the data to <strong>train or ground a machine learning model</strong> intended for third-party use; internal analytics and forecasting are fine on any paid tier.</p>
+    </section>
+
+    <!-- Reserve -->
+    <section class="api-block" id="archive">
+      <div class="api-block-head">
+        <span class="api-label">Reserve</span>
+        <h2 class="api-block-title">Bulk archive, sold separately</h2>
+        <p class="api-block-lede">For teams who want files rather than rate limits — research institutions, policy shops, commodity desks and hedging teams. Archive purchase does not confer redistribution rights.</p>
+      </div>
+
+      <p class="api-prose">Includes the complete price history since inception across all 196 markets, delivered as CSV and Parquet via signed URL or to your own S3 bucket.</p>
+
+      <div class="api-archive">
+        <div class="api-tier">
+          <span class="api-tier-name">One-time snapshot</span>
+          <p class="api-tier-price">$2,500</p>
+          <p class="api-prose">Full history as it stands on the delivery date.</p>
+          <a class="api-tier-cta" href="#request">Enquire</a>
+        </div>
+        <div class="api-tier">
+          <span class="api-tier-name">Annual licence</span>
+          <p class="api-tier-price">$6,000<span> / year</span></p>
+          <p class="api-prose">Quarterly refreshes for twelve months.</p>
+          <a class="api-tier-cta" href="#request">Enquire</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Auth -->
+    <section class="api-block" id="authentication">
+      <div class="api-block-head">
+        <span class="api-label">Authentication</span>
+        <h2 class="api-block-title">Send your key on every request</h2>
+        <p class="api-block-lede">Use the <span class="api-cell-mono">X-API-Key</span> header, or <span class="api-cell-mono">Authorization: Bearer &lt;key&gt;</span>.</p>
+      </div>
+
+      <pre class="api-code"><code>curl -H "X-API-Key: pp_live_your_key_here" \
+  https://petrolprice.xyz/api/v1/prices</code></pre>
+
+      <p class="api-prose">Every response carries <span class="api-cell-mono">X-RateLimit-Limit</span>, <span class="api-cell-mono">X-RateLimit-Remaining</span> and <span class="api-cell-mono">X-RateLimit-Reset</span>. Quotas reset on the first of each month, UTC.</p>
+      <p class="api-prose">Already a customer? See usage, rotate your key, and manage billing at <a href="/account">/account</a> — sign in with the email you used at checkout.</p>
+    </section>
+
+    <!-- Request form -->
+    <section class="api-block" id="request">
+      <div class="api-block-head">
+        <span class="api-label">Get started</span>
+        <h2 class="api-block-title">Request a key</h2>
+        <p class="api-block-lede">We are onboarding early customers by hand. Tell us what you are building and we will send a key.</p>
+      </div>
+
+      <form class="api-form" action="mailto:hello@petrolprice.xyz" method="post" enctype="text/plain">
+        <div class="api-form-row">
+          <div class="api-field">
+            <label for="rq-email">Your email</label>
+            <input type="email" id="rq-email" name="email" required autocomplete="email" placeholder="you@company.com" />
+          </div>
+          <div class="api-field">
+            <label for="rq-plan">Plan</label>
+            <select id="rq-plan" name="plan">
+              <option>Free</option>
+              <option>Pro — $99/mo</option>
+              <option>Max — $299/mo</option>
+              <option>Enterprise</option>
+              <option>Reserve — data archive</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="api-form-row">
+          <div class="api-field">
+            <label for="rq-volume">Estimated requests / month</label>
+            <input type="text" id="rq-volume" name="monthly_requests" placeholder="e.g. 20,000" />
+          </div>
+          <div class="api-field">
+            <label for="rq-markets">Markets &amp; history needed</label>
+            <input type="text" id="rq-markets" name="markets_and_history" placeholder="e.g. all of ASEAN, 3 years" />
+          </div>
+        </div>
+
+        <div class="api-field">
+          <label for="rq-usecase">What are you building?</label>
+          <textarea id="rq-usecase" name="use_case" placeholder="A sentence or two is plenty."></textarea>
+        </div>
+
+        <div class="api-field">
+          <label for="rq-redistribution">Will the data be redistributed, resold, or used to train a model?</label>
+          <select id="rq-redistribution" name="redistribution">
+            <option>No — internal use and display to our own users</option>
+            <option>Yes — redistribution or resale</option>
+            <option>Yes — model training or grounding</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+
+        <div class="api-hp" aria-hidden="true">
+          <label for="rq-company-url">Leave this empty</label>
+          <input type="text" id="rq-company-url" name="company_url" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <button class="api-submit" type="submit">Send request</button>
+      </form>
+
+      <p class="api-prose">Prefer email? <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> reaches the same place. Or <a data-app-path="/" href="https://app.petrolprice.xyz/">open the app</a> to explore live prices.</p>
+    </section>
+
+    <!-- Reference / docs -->
+    <section class="api-block" id="reference">
+      <div class="api-block-head">
+        <span class="api-label">Docs</span>
+        <h2 class="api-block-title">Base URL &amp; reference</h2>
+        <p class="api-block-lede">Read-only JSON over HTTPS. CORS-enabled for browser clients.</p>
+      </div>
+
+      <div class="api-base-url">
+        <span class="api-base-url-label">Base</span>
+        <span class="api-base-url-value">https://petrolprice.xyz/api/v1</span>
+      </div>
+
+      <h3 class="api-h3">Endpoints</h3>
+      <div class="api-table-scroll">
+      <table class="api-endpoint-table" aria-label="Endpoint reference">
         <thead>
           <tr>
-            <th scope="col">&nbsp;</th>
-            <th scope="col">Free</th>
-            <th scope="col">Pro</th>
-            <th scope="col">Max</th>
-            <th scope="col">Enterprise</th>
+            <th>Method</th>
+            <th>Path</th>
+            <th>Description</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>Requests / month</td><td>1,000</td><td>200,000</td><td>500,000</td><td>Custom</td></tr>
-          <tr><td>Burst limit</td><td>10/min</td><td>300/min</td><td>1,000/min</td><td>Negotiated</td></tr>
-          <tr><td>History depth</td><td class="api-no">Current only</td><td>3 years</td><td>5 years</td><td>Full archive</td></tr>
-          <tr><td>Markets</td><td>196</td><td>196</td><td>196</td><td>196</td></tr>
-          <tr><td>Commercial use in your product</td><td class="api-no">—</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td></tr>
-          <tr><td>Attribution required</td><td>Yes</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-no">—</td></tr>
-          <tr><td>CSV export</td><td class="api-no">—</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td></tr>
-          <tr><td>Bulk snapshots</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td></tr>
-          <tr><td>Price-change webhooks</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-yes">Yes</td><td class="api-yes">Yes</td></tr>
-          <tr><td>API keys</td><td>1</td><td>3</td><td>10</td><td>Unlimited</td></tr>
-          <tr><td>Subsidy &amp; FX-derived series</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-yes">Yes</td></tr>
-          <tr><td>Redistribution rights</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-no">—</td><td class="api-yes">Yes</td></tr>
-          <tr><td>Support</td><td>Docs</td><td>1 business day</td><td>Priority</td><td>Named contact</td></tr>
+          <tr>
+            <td><span class="api-method">GET</span></td>
+            <td class="api-cell-path">/api/v1/prices</td>
+            <td>Latest petrol &amp; diesel snapshot for every supported country.</td>
+          </tr>
+          <tr>
+            <td><span class="api-method">GET</span></td>
+            <td class="api-cell-path">/api/v1/prices?country=<em>XX</em></td>
+            <td>Same as above filtered to one country (ISO 3166-1 alpha-2, case-insensitive).</td>
+          </tr>
+          <tr>
+            <td><span class="api-method">GET</span></td>
+            <td class="api-cell-path">/api/v1/countries</td>
+            <td>Registry of every supported country with its name, ISO 2 code, and ISO 4217 currency.</td>
+          </tr>
+          <tr>
+            <td><span class="api-method">GET</span></td>
+            <td class="api-cell-path">/api/v1/geo</td>
+            <td>ISO 3166-1 alpha-2 country for the caller IP (from edge headers on Vercel; <span class="api-cell-mono">country_code</span> may be <span class="api-cell-mono">null</span> locally).</td>
+          </tr>
         </tbody>
       </table>
-    </div>
-
-    <p class="api-prose">Annual billing saves 20%. Paid plans never hard-stop mid-month: usage beyond your included volume bills as overage ($1.50 / 1,000 requests on Pro, $1.00 on Max), and we notify you at 80% and 100% before that happens. The Free tier stops at 1,000 since there is no card on file.</p>
-
-    <h3 class="api-h3">Display, caching and redistribution</h3>
-
-    <p class="api-prose"><strong>Display</strong> — showing our data to your own users, inside your own application, website or internal dashboard — is permitted on every paid tier. That includes charts, tables, alerts and derived visualisations.</p>
-    <p class="api-prose"><strong>Caching</strong> is permitted and encouraged for up to 24 hours. Caching is not redistribution.</p>
-    <p class="api-prose"><strong>Redistribution</strong> — making the data available <em>as data</em> to a third party, including resale, sublicensing, API passthrough or proxying, bulk transfer, publishing to an open dataset, or building a product whose primary value is the data itself — requires Enterprise. So does using the data to <strong>train or ground a machine learning model</strong> intended for third-party use; internal analytics and forecasting are fine on any paid tier.</p>
-
-    <h2 class="api-section" id="archive">Reserve</h2>
-
-    <p class="api-prose">Sold separately from API access, for teams who want files rather than rate limits — research institutions, policy shops, commodity desks and hedging teams. Includes the complete price history since inception across all 196 markets, delivered as CSV and Parquet via signed URL or to your own S3 bucket. Archive purchase does not confer redistribution rights.</p>
-
-    <div class="api-archive">
-      <div class="api-tier">
-        <span class="api-tier-name">One-time snapshot</span>
-        <p class="api-tier-price">$2,500</p>
-        <p class="api-prose">Full history as it stands on the delivery date.</p>
-        <a class="api-tier-cta" href="#request">Enquire</a>
       </div>
-      <div class="api-tier">
-        <span class="api-tier-name">Annual licence</span>
-        <p class="api-tier-price">$6,000<span> / year</span></p>
-        <p class="api-prose">Quarterly refreshes for twelve months.</p>
-        <a class="api-tier-cta" href="#request">Enquire</a>
-      </div>
-    </div>
 
-    <h2 class="api-section" id="authentication">Authentication</h2>
-
-    <p class="api-prose">Send your key in the <span class="api-cell-mono">X-API-Key</span> header. <span class="api-cell-mono">Authorization: Bearer &lt;key&gt;</span> works too.</p>
-
-    <pre class="api-code"><code>curl -H "X-API-Key: pp_live_your_key_here" \
-  https://petrolprice.xyz/api/v1/prices</code></pre>
-
-    <p class="api-prose">Every response carries <span class="api-cell-mono">X-RateLimit-Limit</span>, <span class="api-cell-mono">X-RateLimit-Remaining</span> and <span class="api-cell-mono">X-RateLimit-Reset</span> so you can see where you stand without a separate call. Quotas reset on the first of each month, UTC.</p>
-
-    <p class="api-prose">Already a customer? See usage, rotate your key, and manage billing at <a href="/account">/account</a> — sign in with the email you used at checkout.</p>
-
-    <h2 class="api-section" id="request">Request a key</h2>
-
-    <p class="api-prose">We are onboarding early customers by hand, which means you get a real reply from someone who can change the product. Tell us what you are building and we will send a key.</p>
-
-    <form class="api-form" action="mailto:hello@petrolprice.xyz" method="post" enctype="text/plain">
-      <div class="api-form-row">
-        <div class="api-field">
-          <label for="rq-email">Your email</label>
-          <input type="email" id="rq-email" name="email" required autocomplete="email" placeholder="you@company.com" />
+      <h2 class="api-section api-section--endpoint">GET /api/v1/prices</h2>
+      <section class="api-endpoint" aria-labelledby="ep-prices">
+        <div class="api-endpoint-head">
+          <span class="api-method">GET</span>
+          <span class="api-endpoint-path" id="ep-prices">/api/v1/prices</span>
         </div>
-        <div class="api-field">
-          <label for="rq-plan">Plan</label>
-          <select id="rq-plan" name="plan">
-            <option>Free</option>
-            <option>Pro — $99/mo</option>
-            <option>Max — $299/mo</option>
-            <option>Enterprise</option>
-            <option>Reserve — data archive</option>
-          </select>
-        </div>
-      </div>
+        <p class="api-endpoint-desc">Returns the latest publishable snapshot for every country we cover, aggregated to a single national-level price per fuel grade.</p>
 
-      <div class="api-form-row">
-        <div class="api-field">
-          <label for="rq-volume">Estimated requests / month</label>
-          <input type="text" id="rq-volume" name="monthly_requests" placeholder="e.g. 20,000" />
-        </div>
-        <div class="api-field">
-          <label for="rq-markets">Markets &amp; history needed</label>
-          <input type="text" id="rq-markets" name="markets_and_history" placeholder="e.g. all of ASEAN, 3 years" />
-        </div>
-      </div>
+        <span class="api-code-block-label">Example request</span>
+        <pre class="api-code"><code>curl https://petrolprice.xyz/api/v1/prices</code></pre>
 
-      <div class="api-field">
-        <label for="rq-usecase">What are you building?</label>
-        <textarea id="rq-usecase" name="use_case" placeholder="A sentence or two is plenty."></textarea>
-      </div>
-
-      <div class="api-field">
-        <label for="rq-redistribution">Will the data be redistributed, resold, or used to train a model?</label>
-        <select id="rq-redistribution" name="redistribution">
-          <option>No — internal use and display to our own users</option>
-          <option>Yes — redistribution or resale</option>
-          <option>Yes — model training or grounding</option>
-          <option>Not sure yet</option>
-        </select>
-      </div>
-
-      <div class="api-hp" aria-hidden="true">
-        <label for="rq-company-url">Leave this empty</label>
-        <input type="text" id="rq-company-url" name="company_url" tabindex="-1" autocomplete="off" />
-      </div>
-
-      <button class="api-submit" type="submit">Send request</button>
-    </form>
-
-    <p class="api-prose">Prefer email? <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> reaches the same place.</p>
-
-    <h2 class="api-section" id="reference">Base URL</h2>
-    <div class="api-base-url">
-      <span class="api-base-url-label">Base</span>
-      <span class="api-base-url-value">https://petrolprice.xyz/api/v1</span>
-    </div>
-
-    <h2 class="api-section">Endpoints</h2>
-    <div class="api-table-scroll">
-    <table class="api-endpoint-table" aria-label="Endpoint reference">
-      <thead>
-        <tr>
-          <th>Method</th>
-          <th>Path</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><span class="api-method">GET</span></td>
-          <td class="api-cell-path">/api/v1/prices</td>
-          <td>Latest petrol &amp; diesel snapshot for every supported country.</td>
-        </tr>
-        <tr>
-          <td><span class="api-method">GET</span></td>
-          <td class="api-cell-path">/api/v1/prices?country=<em>XX</em></td>
-          <td>Same as above filtered to one country (ISO 3166-1 alpha-2, case-insensitive).</td>
-        </tr>
-        <tr>
-          <td><span class="api-method">GET</span></td>
-          <td class="api-cell-path">/api/v1/countries</td>
-          <td>Registry of every supported country with its name, ISO 2 code, and ISO 4217 currency.</td>
-        </tr>
-        <tr>
-          <td><span class="api-method">GET</span></td>
-          <td class="api-cell-path">/api/v1/geo</td>
-          <td>ISO 3166-1 alpha-2 country for the caller IP (from edge headers on Vercel; <span class="api-cell-mono">country_code</span> may be <span class="api-cell-mono">null</span> locally).</td>
-        </tr>
-      </tbody>
-    </table>
-    </div>
-
-    <h2 class="api-section api-section--endpoint">GET /api/v1/prices</h2>
-    <section class="api-endpoint" aria-labelledby="ep-prices">
-      <div class="api-endpoint-head">
-        <span class="api-method">GET</span>
-        <span class="api-endpoint-path" id="ep-prices">/api/v1/prices</span>
-      </div>
-      <p class="api-endpoint-desc">Returns the latest publishable snapshot for every country we cover, aggregated to a single national-level price per fuel grade.</p>
-
-      <span class="api-code-block-label">Example request</span>
-      <pre class="api-code"><code>curl https://petrolprice.xyz/api/v1/prices</code></pre>
-
-      <span class="api-code-block-label">Example response (200 · truncated)</span>
-      <pre class="api-code"><code>{
+        <span class="api-code-block-label">Example response (200 · truncated)</span>
+        <pre class="api-code"><code>{
   "updated_at": "2026-05-21",
   "data": [
     {
@@ -1697,21 +705,21 @@
     }
   ]
 }</code></pre>
-    </section>
+      </section>
 
-    <h2 class="api-section api-section--endpoint">GET /api/v1/prices?country=XX</h2>
-    <section class="api-endpoint" aria-labelledby="ep-prices-country">
-      <div class="api-endpoint-head">
-        <span class="api-method">GET</span>
-        <span class="api-endpoint-path" id="ep-prices-country">/api/v1/prices?country=MY</span>
-      </div>
-      <p class="api-endpoint-desc">Filters the response to a single country by ISO 3166-1 alpha-2 code. The code is case-insensitive. Returns <span class="api-cell-mono">404</span> with <span class="api-cell-mono">{"error":"country not found"}</span> for unsupported codes.</p>
+      <h2 class="api-section api-section--endpoint">GET /api/v1/prices?country=XX</h2>
+      <section class="api-endpoint" aria-labelledby="ep-prices-country">
+        <div class="api-endpoint-head">
+          <span class="api-method">GET</span>
+          <span class="api-endpoint-path" id="ep-prices-country">/api/v1/prices?country=MY</span>
+        </div>
+        <p class="api-endpoint-desc">Filters the response to a single country by ISO 3166-1 alpha-2 code. The code is case-insensitive. Returns <span class="api-cell-mono">404</span> with <span class="api-cell-mono">{"error":"country not found"}</span> for unsupported codes.</p>
 
-      <span class="api-code-block-label">Example request</span>
-      <pre class="api-code"><code>curl https://petrolprice.xyz/api/v1/prices?country=MY</code></pre>
+        <span class="api-code-block-label">Example request</span>
+        <pre class="api-code"><code>curl https://petrolprice.xyz/api/v1/prices?country=MY</code></pre>
 
-      <span class="api-code-block-label">Example response (200)</span>
-      <pre class="api-code"><code>{
+        <span class="api-code-block-label">Example response (200)</span>
+        <pre class="api-code"><code>{
   "updated_at": "2026-05-21",
   "data": [
     {
@@ -1727,98 +735,98 @@
     }
   ]
 }</code></pre>
-    </section>
+      </section>
 
-    <h2 class="api-section api-section--endpoint">GET /api/v1/geo</h2>
-    <section class="api-endpoint" aria-labelledby="ep-geo">
-      <div class="api-endpoint-head">
-        <span class="api-method">GET</span>
-        <span class="api-endpoint-path" id="ep-geo">/api/v1/geo</span>
-      </div>
-      <p class="api-endpoint-desc">Returns the request country as ISO 3166-1 alpha-2, plus optional IP latitude/longitude. When the client is in Malaysia and geo clearly maps to Peninsular vs Sabah/Sarawak/Labuan, also returns <span class="api-cell-mono">my_region</span> (<span class="api-cell-mono">Semenanjung</span> or <span class="api-cell-mono">SabahSarawak</span>) for Near You filtering. On Vercel this uses platform IP headers; responses are not cached.</p>
+      <h2 class="api-section api-section--endpoint">GET /api/v1/geo</h2>
+      <section class="api-endpoint" aria-labelledby="ep-geo">
+        <div class="api-endpoint-head">
+          <span class="api-method">GET</span>
+          <span class="api-endpoint-path" id="ep-geo">/api/v1/geo</span>
+        </div>
+        <p class="api-endpoint-desc">Returns the request country as ISO 3166-1 alpha-2, plus optional IP latitude/longitude. When the client is in Malaysia and geo clearly maps to Peninsular vs Sabah/Sarawak/Labuan, also returns <span class="api-cell-mono">my_region</span> (<span class="api-cell-mono">Semenanjung</span> or <span class="api-cell-mono">SabahSarawak</span>) for Near You filtering. On Vercel this uses platform IP headers; responses are not cached.</p>
 
-      <span class="api-code-block-label">Example request</span>
-      <pre class="api-code"><code>curl https://petrolprice.xyz/api/v1/geo</code></pre>
+        <span class="api-code-block-label">Example request</span>
+        <pre class="api-code"><code>curl https://petrolprice.xyz/api/v1/geo</code></pre>
 
-      <span class="api-code-block-label">Example response (200)</span>
-      <pre class="api-code"><code>{
+        <span class="api-code-block-label">Example response (200)</span>
+        <pre class="api-code"><code>{
   "country_code": "MY",
   "latitude": 3.14,
   "longitude": 101.69,
   "my_region": "Semenanjung"
 }</code></pre>
-    </section>
+      </section>
 
-    <h2 class="api-section api-section--endpoint">GET /api/v1/countries</h2>
-    <section class="api-endpoint" aria-labelledby="ep-countries">
-      <div class="api-endpoint-head">
-        <span class="api-method">GET</span>
-        <span class="api-endpoint-path" id="ep-countries">/api/v1/countries</span>
-      </div>
-      <p class="api-endpoint-desc">Static registry of every country the API can serve. Useful for populating dropdowns or validating <span class="api-cell-mono">country_code</span> input before calling <span class="api-cell-mono">/api/v1/prices</span>.</p>
+      <h2 class="api-section api-section--endpoint">GET /api/v1/countries</h2>
+      <section class="api-endpoint" aria-labelledby="ep-countries">
+        <div class="api-endpoint-head">
+          <span class="api-method">GET</span>
+          <span class="api-endpoint-path" id="ep-countries">/api/v1/countries</span>
+        </div>
+        <p class="api-endpoint-desc">Static registry of every country the API can serve. Useful for populating dropdowns or validating <span class="api-cell-mono">country_code</span> input before calling <span class="api-cell-mono">/api/v1/prices</span>.</p>
 
-      <span class="api-code-block-label">Example request</span>
-      <pre class="api-code"><code>curl https://petrolprice.xyz/api/v1/countries</code></pre>
+        <span class="api-code-block-label">Example request</span>
+        <pre class="api-code"><code>curl https://petrolprice.xyz/api/v1/countries</code></pre>
 
-      <span class="api-code-block-label">Example response (200 · truncated)</span>
-      <pre class="api-code"><code>{
+        <span class="api-code-block-label">Example response (200 · truncated)</span>
+        <pre class="api-code"><code>{
   "data": [
     { "country": "Malaysia",  "country_code": "MY", "currency": "MYR" },
     { "country": "Singapore", "country_code": "SG", "currency": "SGD" },
     { "country": "Brunei",    "country_code": "BN", "currency": "BND" }
   ]
 }</code></pre>
-    </section>
+      </section>
 
-    <h2 class="api-section">Conventions</h2>
-    <div class="api-intro">
-      <p><strong>Units.</strong> Prices are <em>per litre</em> in the country's local currency (no FX conversion). The US sheet is published in USD per gallon and is converted to USD per litre on output so the unit is consistent across the API.</p>
-      <p><strong>Aggregation.</strong> For countries with regional or per-station sheets (US states, Canadian provinces, Mexican states, Indonesian cities, Vietnamese areas, Lao provinces, Burmese regions, Indian regions, and the Singapore / Hong Kong per-provider feeds) we take the most recent publishable date and return the arithmetic mean across all rows on that date. National sheets are returned as-is from the latest row.</p>
-      <p><strong>Freshness.</strong> The <span class="api-cell-mono">updated_at</span> field on each country is the UTC date of its latest source row. The top-level <span class="api-cell-mono">updated_at</span> on <span class="api-cell-mono">/api/v1/prices</span> is the most recent date across all countries.</p>
-      <p><strong>Missing grades.</strong> If a country does not publish a particular fuel grade (e.g. Israel only publishes RON95), the corresponding key is <em>omitted</em> from the <span class="api-cell-mono">prices</span> object rather than set to <span class="api-cell-mono">null</span>.</p>
-    </div>
+      <h2 class="api-section">Conventions</h2>
+      <div class="api-intro">
+        <p><strong>Units.</strong> Prices are <em>per litre</em> in the country's local currency (no FX conversion). The US sheet is published in USD per gallon and is converted to USD per litre on output so the unit is consistent across the API.</p>
+        <p><strong>Aggregation.</strong> For countries with regional or per-station sheets (US states, Canadian provinces, Mexican states, Indonesian cities, Vietnamese areas, Lao provinces, Burmese regions, Indian regions, and the Singapore / Hong Kong per-provider feeds) we take the most recent publishable date and return the arithmetic mean across all rows on that date. National sheets are returned as-is from the latest row.</p>
+        <p><strong>Freshness.</strong> The <span class="api-cell-mono">updated_at</span> field on each country is the UTC date of its latest source row. The top-level <span class="api-cell-mono">updated_at</span> on <span class="api-cell-mono">/api/v1/prices</span> is the most recent date across all countries.</p>
+        <p><strong>Missing grades.</strong> If a country does not publish a particular fuel grade (e.g. Israel only publishes RON95), the corresponding key is <em>omitted</em> from the <span class="api-cell-mono">prices</span> object rather than set to <span class="api-cell-mono">null</span>.</p>
+      </div>
 
-    <h2 class="api-section">Fuel key mapping</h2>
-    <p class="api-endpoint-desc">The public <span class="api-cell-mono">RON95</span> / <span class="api-cell-mono">RON97</span> / <span class="api-cell-mono">diesel</span> keys are a stable contract. They alias the closest equivalent grade from each upstream feed:</p>
-    <div class="api-table-scroll">
-    <table class="api-fuel-table" aria-label="Per-country fuel key mapping">
-      <thead>
-        <tr>
-          <th>ISO</th>
-          <th>RON95 ← source</th>
-          <th>RON97 ← source</th>
-          <th>diesel ← source</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>MY</td><td class="api-cell-mono">ron95</td><td class="api-cell-mono">ron97</td><td class="api-cell-mono">diesel (peninsular)</td></tr>
-        <tr><td>SG, BN, CN, TW, JP, KR, ID*, MM, AE, KW, BH, OM</td><td class="api-cell-mono">RON95</td><td class="api-cell-mono">RON98</td><td class="api-cell-mono">diesel</td></tr>
-        <tr><td>HK</td><td class="api-cell-mono">standard petrol</td><td class="api-cell-mono">premium petrol</td><td class="api-cell-mono">diesel</td></tr>
-        <tr><td>US, CA, MX</td><td class="api-cell-mono">regular</td><td class="api-cell-mono">premium</td><td class="api-cell-mono">diesel</td></tr>
-        <tr><td>TH</td><td class="api-cell-mono">gasohol 95</td><td class="api-cell-mono">E20</td><td class="api-cell-mono">diesel</td></tr>
-        <tr><td>VN</td><td class="api-cell-mono">RON 95 (III)</td><td class="api-cell-mono">RON 95 (V)</td><td class="api-cell-mono">diesel euro 5</td></tr>
-        <tr><td>PH, IL, JO, LB, IQ, IR, SA, QA, KW, BH, OM</td><td class="api-cell-mono">RON95 / gasoline 95 / super 95 / premium 95</td><td class="api-cell-mono">RON98 / gasoline 98 / super 98 / ultra 98 (when published)</td><td class="api-cell-mono">diesel (when published)</td></tr>
-        <tr><td>KH, MN, PK, BD, LK, NP, MV, AF, KZ, UZ, KG, TJ, TM, YE, TL</td><td class="api-cell-mono">RON92 / A92 / AI92 / petrol (only grade published)</td><td class="api-cell-mono">— (omitted)</td><td class="api-cell-mono">diesel</td></tr>
-        <tr><td>BT, IN</td><td class="api-cell-mono">RON91 (only grade published)</td><td class="api-cell-mono">— (omitted)</td><td class="api-cell-mono">diesel</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <p class="api-endpoint-desc" style="margin-top:0.85rem">* For Indonesia, <span class="api-cell-mono">RON95</span> aliases <span class="api-cell-mono">Pertamax 92</span> (the most widely sold regular grade), <span class="api-cell-mono">RON97</span> aliases <span class="api-cell-mono">Pertamax Turbo 98</span>, and <span class="api-cell-mono">diesel</span> aliases <span class="api-cell-mono">Dexlite</span> (falling back to <span class="api-cell-mono">Pertamina Dex</span>).</p>
+      <h2 class="api-section">Fuel key mapping</h2>
+      <p class="api-endpoint-desc">The public <span class="api-cell-mono">RON95</span> / <span class="api-cell-mono">RON97</span> / <span class="api-cell-mono">diesel</span> keys are a stable contract. They alias the closest equivalent grade from each upstream feed:</p>
+      <div class="api-table-scroll">
+      <table class="api-fuel-table" aria-label="Per-country fuel key mapping">
+        <thead>
+          <tr>
+            <th>ISO</th>
+            <th>RON95 ← source</th>
+            <th>RON97 ← source</th>
+            <th>diesel ← source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>MY</td><td class="api-cell-mono">ron95</td><td class="api-cell-mono">ron97</td><td class="api-cell-mono">diesel (peninsular)</td></tr>
+          <tr><td>SG, BN, CN, TW, JP, KR, ID*, MM, AE, KW, BH, OM</td><td class="api-cell-mono">RON95</td><td class="api-cell-mono">RON98</td><td class="api-cell-mono">diesel</td></tr>
+          <tr><td>HK</td><td class="api-cell-mono">standard petrol</td><td class="api-cell-mono">premium petrol</td><td class="api-cell-mono">diesel</td></tr>
+          <tr><td>US, CA, MX</td><td class="api-cell-mono">regular</td><td class="api-cell-mono">premium</td><td class="api-cell-mono">diesel</td></tr>
+          <tr><td>TH</td><td class="api-cell-mono">gasohol 95</td><td class="api-cell-mono">E20</td><td class="api-cell-mono">diesel</td></tr>
+          <tr><td>VN</td><td class="api-cell-mono">RON 95 (III)</td><td class="api-cell-mono">RON 95 (V)</td><td class="api-cell-mono">diesel euro 5</td></tr>
+          <tr><td>PH, IL, JO, LB, IQ, IR, SA, QA, KW, BH, OM</td><td class="api-cell-mono">RON95 / gasoline 95 / super 95 / premium 95</td><td class="api-cell-mono">RON98 / gasoline 98 / super 98 / ultra 98 (when published)</td><td class="api-cell-mono">diesel (when published)</td></tr>
+          <tr><td>KH, MN, PK, BD, LK, NP, MV, AF, KZ, UZ, KG, TJ, TM, YE, TL</td><td class="api-cell-mono">RON92 / A92 / AI92 / petrol (only grade published)</td><td class="api-cell-mono">— (omitted)</td><td class="api-cell-mono">diesel</td></tr>
+          <tr><td>BT, IN</td><td class="api-cell-mono">RON91 (only grade published)</td><td class="api-cell-mono">— (omitted)</td><td class="api-cell-mono">diesel</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="api-endpoint-desc" style="margin-top:0.85rem">* For Indonesia, <span class="api-cell-mono">RON95</span> aliases <span class="api-cell-mono">Pertamax 92</span> (the most widely sold regular grade), <span class="api-cell-mono">RON97</span> aliases <span class="api-cell-mono">Pertamax Turbo 98</span>, and <span class="api-cell-mono">diesel</span> aliases <span class="api-cell-mono">Dexlite</span> (falling back to <span class="api-cell-mono">Pertamina Dex</span>).</p>
 
-    <h2 class="api-section">HTTP headers</h2>
-    <div class="api-intro">
-      <p>Successful responses include:</p>
-    </div>
-    <pre class="api-code"><code>Content-Type:  application/json; charset=utf-8
+      <h2 class="api-section">HTTP headers</h2>
+      <div class="api-intro">
+        <p>Successful responses include:</p>
+      </div>
+      <pre class="api-code"><code>Content-Type:  application/json; charset=utf-8
 Cache-Control: public, s-maxage=300, stale-while-revalidate=600
 Access-Control-Allow-Origin:  *
 Access-Control-Allow-Methods: GET, OPTIONS
 Access-Control-Allow-Headers: Content-Type
 X-PetrolPrice-Api: v1</code></pre>
-    <p class="api-endpoint-desc" style="margin-top:0.85rem">CORS pre-flight (<span class="api-cell-mono">OPTIONS</span>) is handled and returns <span class="api-cell-mono">204 No Content</span>.</p>
+      <p class="api-endpoint-desc" style="margin-top:0.85rem">CORS pre-flight (<span class="api-cell-mono">OPTIONS</span>) is handled and returns <span class="api-cell-mono">204 No Content</span>.</p>
 
-    <h2 class="api-section">Errors</h2>
-    <pre class="api-code"><code><span class="api-code-comment"># Unknown country code</span>
+      <h2 class="api-section">Errors</h2>
+      <pre class="api-code"><code><span class="api-code-comment"># Unknown country code</span>
 HTTP/1.1 404 Not Found
 { "error": "country not found" }
 
@@ -1826,80 +834,91 @@ HTTP/1.1 404 Not Found
 HTTP/1.1 405 Method Not Allowed
 { "error": "method not allowed" }</code></pre>
 
-    <div class="api-note" role="note">
-      <strong>Auth:</strong> Keys are rolling out now — see <a href="#authentication">Authentication</a>. Requests from our own site stay keyless, and existing v1 routes keep working unchanged; the change is that server-to-server callers will need a key. <a href="#request">Request one here</a>.
-    </div>
+      <div class="api-note" role="note">
+        <strong>Auth:</strong> Keys are rolling out now — see <a href="#authentication">Authentication</a>. Requests from our own site stay keyless, and existing v1 routes keep working unchanged; the change is that server-to-server callers will need a key. <a href="#request">Request one here</a>.
+      </div>
+    </section>
 
-    <h2 class="api-section" id="faq">Frequently asked</h2>
+    <!-- FAQ — two-column Aave style -->
+    <section class="api-block" id="faq">
+      <div class="api-faq-layout">
+        <div class="api-block-head">
+          <span class="api-label">FAQs</span>
+          <h2 class="api-block-title">Frequently asked</h2>
+          <p class="api-block-lede">Quick answers on freshness, quotas, caching and redistribution.</p>
+        </div>
 
-    <div class="api-faq">
-      <details>
-        <summary>How fresh is the data, really?</summary>
-        <div class="api-faq-body">
-          <p>It depends entirely on the market, because publication cadence is set by each regulator rather than by us. A handful publish daily. Most publish weekly. A few Pacific and Gulf markets publish only a handful of times a year.</p>
-          <p>Rather than average that away, every record carries <span class="api-cell-mono">updated_at</span>. If a number is three weeks old, the response says so and you can decide whether that is usable. We would rather be checkable than claim "real-time".</p>
+        <div class="api-faq">
+          <details>
+            <summary>How fresh is the data, really?</summary>
+            <div class="api-faq-body">
+              <p>It depends entirely on the market, because publication cadence is set by each regulator rather than by us. A handful publish daily. Most publish weekly. A few Pacific and Gulf markets publish only a handful of times a year.</p>
+              <p>Rather than average that away, every record carries <span class="api-cell-mono">updated_at</span>. If a number is three weeks old, the response says so and you can decide whether that is usable. We would rather be checkable than claim "real-time".</p>
+            </div>
+          </details>
+          <details>
+            <summary>Where does the data come from?</summary>
+            <div class="api-faq-body">
+              <p>Official government portals, energy ministries and regulators — the published price, not crowdsourced reports or scraped forecourt signage. Each market page on the site cites its own source, and Enterprise agreements can include the full sourcing schedule.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How do I check my quota without burning a call?</summary>
+            <div class="api-faq-body">
+              <p>You don't need a separate call. Every response carries <span class="api-cell-mono">X-RateLimit-Limit</span>, <span class="api-cell-mono">X-RateLimit-Remaining</span> and <span class="api-cell-mono">X-RateLimit-Reset</span>. Quotas reset on the first of each month, UTC.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What happens if I exceed my plan?</summary>
+            <div class="api-faq-body">
+              <p>On paid plans, nothing breaks. Usage past your included volume bills as overage — $1.50 per 1,000 requests on Pro, $1.00 on Max — and we notify you at 80% and 100% first. A key that dies mid-month is a terrible way to find out you have grown.</p>
+              <p>The Free tier is the exception: it stops at 1,000 requests, because there is no card on file to bill.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Can I cache responses?</summary>
+            <div class="api-faq-body">
+              <p>Yes, for up to 24 hours, and we encourage it — caching is not redistribution. The limit is 24 hours rather than longer precisely because most markets republish weekly or slower, so a longer window would let a single call stand in for a subscription.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Can I resell the data or train a model on it?</summary>
+            <div class="api-faq-body">
+              <p>Both require Enterprise. <strong>Display</strong> — showing the data to your own users in your own product — is fine on every paid tier. <strong>Redistribution</strong> means making it available as data to a third party: resale, sublicensing, API passthrough, bulk transfer, or a product whose main value is the data itself.</p>
+              <p>Training or grounding a machine learning model intended for third-party use also needs Enterprise. Internal analytics and forecasting do not.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What do the error codes mean?</summary>
+            <div class="api-faq-body">
+              <p><span class="api-cell-mono">401</span> — missing, malformed or revoked key. <span class="api-cell-mono">404</span> — unknown market code. <span class="api-cell-mono">405</span> — method other than GET or OPTIONS. <span class="api-cell-mono">429</span> — monthly quota exhausted on a plan without overage.</p>
+              <p>A market we hold but cannot currently resolve returns <span class="api-cell-mono">200</span> with an <span class="api-cell-mono">error</span> field on that record, so one bad upstream never fails your whole request.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Are history and webhooks available today?</summary>
+            <div class="api-faq-body">
+              <p>Not yet. The dated <span class="api-cell-mono">/history</span> range endpoint and price-change webhooks are on the roadmap, and the tier table lists them so the plan ladder makes sense — but they are not shipped. If your use case depends on either, talk to us before buying rather than after.</p>
+              <p>The full history does exist and is available today as a <a href="#archive">bulk archive</a> in CSV or Parquet.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How quickly will someone reply?</summary>
+            <div class="api-faq-body">
+              <p>We are onboarding early customers by hand, so a real person reads every request — usually within a business day. That is a genuine advantage right now: you can get a change made. Free tier is docs and best effort; Pro is one business day; Max is priority; Enterprise gets a named contact.</p>
+            </div>
+          </details>
         </div>
-      </details>
-      <details>
-        <summary>Where does the data come from?</summary>
-        <div class="api-faq-body">
-          <p>Official government portals, energy ministries and regulators — the published price, not crowdsourced reports or scraped forecourt signage. Each market page on the site cites its own source, and Enterprise agreements can include the full sourcing schedule.</p>
-        </div>
-      </details>
-      <details>
-        <summary>How do I check my quota without burning a call?</summary>
-        <div class="api-faq-body">
-          <p>You don't need a separate call. Every response carries <span class="api-cell-mono">X-RateLimit-Limit</span>, <span class="api-cell-mono">X-RateLimit-Remaining</span> and <span class="api-cell-mono">X-RateLimit-Reset</span>. Quotas reset on the first of each month, UTC.</p>
-        </div>
-      </details>
-      <details>
-        <summary>What happens if I exceed my plan?</summary>
-        <div class="api-faq-body">
-          <p>On paid plans, nothing breaks. Usage past your included volume bills as overage — $1.50 per 1,000 requests on Pro, $1.00 on Max — and we notify you at 80% and 100% first. A key that dies mid-month is a terrible way to find out you have grown.</p>
-          <p>The Free tier is the exception: it stops at 1,000 requests, because there is no card on file to bill.</p>
-        </div>
-      </details>
-      <details>
-        <summary>Can I cache responses?</summary>
-        <div class="api-faq-body">
-          <p>Yes, for up to 24 hours, and we encourage it — caching is not redistribution. The limit is 24 hours rather than longer precisely because most markets republish weekly or slower, so a longer window would let a single call stand in for a subscription.</p>
-        </div>
-      </details>
-      <details>
-        <summary>Can I resell the data or train a model on it?</summary>
-        <div class="api-faq-body">
-          <p>Both require Enterprise. <strong>Display</strong> — showing the data to your own users in your own product — is fine on every paid tier. <strong>Redistribution</strong> means making it available as data to a third party: resale, sublicensing, API passthrough, bulk transfer, or a product whose main value is the data itself.</p>
-          <p>Training or grounding a machine learning model intended for third-party use also needs Enterprise. Internal analytics and forecasting do not.</p>
-        </div>
-      </details>
-      <details>
-        <summary>What do the error codes mean?</summary>
-        <div class="api-faq-body">
-          <p><span class="api-cell-mono">401</span> — missing, malformed or revoked key. <span class="api-cell-mono">404</span> — unknown market code. <span class="api-cell-mono">405</span> — method other than GET or OPTIONS. <span class="api-cell-mono">429</span> — monthly quota exhausted on a plan without overage.</p>
-          <p>A market we hold but cannot currently resolve returns <span class="api-cell-mono">200</span> with an <span class="api-cell-mono">error</span> field on that record, so one bad upstream never fails your whole request.</p>
-        </div>
-      </details>
-      <details>
-        <summary>Are history and webhooks available today?</summary>
-        <div class="api-faq-body">
-          <p>Not yet. The dated <span class="api-cell-mono">/history</span> range endpoint and price-change webhooks are on the roadmap, and the tier table lists them so the plan ladder makes sense — but they are not shipped. If your use case depends on either, talk to us before buying rather than after.</p>
-          <p>The full history does exist and is available today as a <a href="#archive">bulk archive</a> in CSV or Parquet.</p>
-        </div>
-      </details>
-      <details>
-        <summary>How quickly will someone reply?</summary>
-        <div class="api-faq-body">
-          <p>We are onboarding early customers by hand, so a real person reads every request — usually within a business day. That is a genuine advantage right now: you can get a change made. Free tier is docs and best effort; Pro is one business day; Max is priority; Enterprise gets a named contact.</p>
-        </div>
-      </details>
-    </div>
+      </div>
+    </section>
 
+    <!-- Bottom CTA -->
     <div class="api-cta">
       <h2>Start with the free tier</h2>
       <p>A thousand calls a month, all 196 markets, no card. Tell us what you are building and we will send a key — usually the same day.</p>
       <div class="api-hero-actions">
-        <a class="api-btn api-btn--primary" href="#request">Request a key</a>
-        <a class="api-btn" href="#pricing">See pricing</a>
+        <a class="api-btn api-btn--primary" href="#request">Get API key</a>
+        <a class="api-btn api-btn--link" href="#pricing">See pricing <span class="api-arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
@@ -1912,6 +931,7 @@ HTTP/1.1 405 Method Not Allowed
       <p>Data is normalized from official government and open-data feeds. While we work hard to keep it accurate, the API is provided as-is without warranty of any kind. See <a href="/terms">Terms</a> and <a href="/privacy">Privacy</a> for details.</p>
     </div>
   </main>
+
 
     <footer class="lt-footer">
     <div class="lt-wrap">
