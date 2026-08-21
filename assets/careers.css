@@ -7,32 +7,13 @@
   --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Same band as landing / lt-shell `.lt-wrap` (--lt-max 1120px, 20/32px gutters). */
 .careers-main,
 .mk-main {
-  width: min(var(--lt-max, 1120px), calc(100% - 40px));
+  width: min(var(--lt-max, 1120px), calc(100% - 2 * var(--ppx-page-inset, 20px)));
   margin-inline: auto;
   padding-top: clamp(2.5rem, 5vw, 3.75rem);
   padding-bottom: clamp(3.5rem, 7vw, 5rem);
-}
-
-@media (min-width: 880px) {
-  .careers-main,
-  .mk-main {
-    width: min(var(--lt-max, 1120px), calc(100% - 64px));
-  }
-}
-
-/* Text-first pages read in a column. Left-aligned with the brand. */
-.careers-main > * {
-  max-width: var(--pp-col, 40rem);
-}
-
-.careers-main > .mth-scroll {
-  max-width: min(52rem, 100%);
-}
-
-.careers-main > .careers-roles {
-  max-width: min(40rem, 100%);
 }
 
 .careers-title,
@@ -255,7 +236,6 @@
   margin: 1.85rem 0;
   border: none;
   border-top: 1px solid var(--lt-line, #e8e8e8);
-  max-width: var(--pp-col, 40rem);
 }
 
 .careers-section-title {

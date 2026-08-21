@@ -62,8 +62,8 @@ function patchPage(rel) {
 
   // Stylesheets: drop shared.css; ensure lt-shell + careers (+ extras)
   const cssBlock = [
-    '  <link rel="stylesheet" href="/assets/lt-shell.css?v=1" />',
-    '  <link rel="stylesheet" href="/assets/careers.css?v=6" />',
+    '  <link rel="stylesheet" href="/assets/lt-shell.css?v=2" />',
+    '  <link rel="stylesheet" href="/assets/careers.css?v=7" />',
     ...rel.extraCss.map((href) => `  <link rel="stylesheet" href="${assetHref(rel.file, href)}" />`),
   ].join('\n');
 

@@ -51,7 +51,7 @@
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
   </noscript>
-  <link rel="stylesheet" href="/assets/lt-shell.css?v=1" />
+  <link rel="stylesheet" href="/assets/lt-shell.css?v=2" />
   <style>
     :root {
       color-scheme: dark;
@@ -102,11 +102,9 @@
       overflow-x: hidden;
     }
 
-    /* Page band. Overriding the shared tokens here (rather than at :root) keeps
-       header, main and footer on one 1120px column with matching gutters. */
+    /* Page band matches landing / lt-shell `.lt-wrap` (1120px, 20/32px gutters). */
     body.api-page {
-      --ppx-page-inset: clamp(20px, 4vw, 44px);
-      --ppx-content-max: 1120px;
+      --ppx-content-max: var(--lt-max, 1120px);
     }
 
     /* Ambient wash behind the hero — the only decoration on the page. */
@@ -191,13 +189,10 @@
     .api-page .lt-easter { color: var(--api-faint); }
 
     .api-main {
-      width: 100%;
-      max-width: calc(var(--ppx-content-max) + 2 * clamp(20px, 4vw, 44px));
+      width: min(var(--lt-max, 1120px), calc(100% - 2 * var(--ppx-page-inset, 20px)));
       margin-inline: auto;
       padding-top: clamp(2.75rem, 6vw, 4.5rem);
       padding-bottom: clamp(3.5rem, 8vw, 6rem);
-      padding-left: max(var(--ppx-page-inset), env(safe-area-inset-left, 0px));
-      padding-right: max(var(--ppx-page-inset), env(safe-area-inset-right, 0px));
     }
 
     /* Anchored headings clear the sticky page header when jumped to. */

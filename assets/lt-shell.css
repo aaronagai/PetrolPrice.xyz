@@ -103,14 +103,8 @@ body.lt-page img {
 }
 
 .lt-wrap {
-  width: min(var(--lt-max), calc(100% - 40px));
+  width: min(var(--lt-max), calc(100% - 2 * var(--ppx-page-inset)));
   margin-inline: auto;
-}
-
-@media (min-width: 880px) {
-  .lt-wrap {
-    width: min(var(--lt-max), calc(100% - 64px));
-  }
 }
 
 /* Header — Aave: wordmark left, nav + CTA right, sliding pill, under-link menus */
