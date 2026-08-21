@@ -137,7 +137,7 @@ function buildSitemap(published) {
     { loc: `${ORIGIN}/api`, priority: null },
     { loc: `${ORIGIN}/careers`, priority: null },
     { loc: `${ORIGIN}/blog`, priority: null },
-    { loc: `${ORIGIN}/mediakit`, priority: null },
+    { loc: `${ORIGIN}/brand`, priority: null },
     { loc: `${ORIGIN}/privacy`, priority: null },
     { loc: `${ORIGIN}/terms`, priority: null },
   ];

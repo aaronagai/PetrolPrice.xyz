@@ -156,7 +156,7 @@ export function appFooterAndMenu() {
           <a href="/about/">About</a>
           <a href="/careers/">Careers</a>
           <a href="/blog/">Blog</a>
-          <a href="/mediakit/">Media</a>
+          <a href="/brand/">Brand</a>
           <a href="/faq/">FAQ</a>
           <a href="/methodology/">Methodology</a>
           <a href="/api">API</a>

@@ -547,7 +547,7 @@ function footer() {
       <a href="/electricity">Electricity</a>
       <a href="/about/">About</a>
       <a href="/faq/">FAQ</a>
-      <a href="/mediakit/">Media</a>
+      <a href="/brand/">Brand</a>
       <a href="/api">API</a>
     </nav>
   </div>

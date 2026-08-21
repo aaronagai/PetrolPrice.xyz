@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
+  <title>Brand | PetrolPrice.xyz</title>
+  <meta name="description" content="PetrolPrice brand assets — logos, colours, and usage guidelines for partners and press." />
+  <link rel="canonical" href="https://petrolprice.xyz/brand" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://petrolprice.xyz/brand" />
+  <meta property="og:title" content="Brand — PetrolPrice.xyz" />
+  <meta property="og:description" content="Logos, colours, and brand guidelines for PetrolPrice.xyz." />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Brand — PetrolPrice.xyz" />
+  <meta name="twitter:description" content="Logos, colours, and brand guidelines for PetrolPrice.xyz." />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/og-image.png?v=4" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@400;500;600&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@400;500;600&display=swap" />
+  </noscript>
+  <link rel="stylesheet" href="/assets/lt-shell.css?v=2" />
+  <link rel="stylesheet" href="/assets/careers.css?v=7" />
+  <link rel="stylesheet" href="/assets/brand.css?v=1" />
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/assets/posthog.min.js?v=2"></script>
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</head>
+<body class="lt-page">
+          <header class="lt-header">
+    <div class="lt-wrap lt-header-inner">
+      <a class="lt-brand" href="/" aria-label="PetrolPrice.xyz home">
+        <img src="/assets/logo.svg" alt="" width="28" height="28" />
+        <span>petrolprice.xyz</span>
+      </a>
+      <div class="lt-header-end">
+        <nav class="lt-nav" aria-label="Primary">
+          <span class="lt-nav-glide" aria-hidden="true"></span>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Products</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a data-app-path="/" href="https://app.petrolprice.xyz/">
+                  <span class="lt-drop-ico"><img src="/assets/ppoil.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Petrol and Diesel</strong><small>Live pump prices globally</small></span>
+                </a>
+                <a href="/electricity">
+                  <span class="lt-drop-ico"><img src="/assets/ppelectricity.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Electricity</strong><small>Household tariffs and charts.</small></span>
+                </a>
+                <a data-app-path="/" href="https://app.petrolprice.xyz/">
+                  <span class="lt-drop-ico"><img src="/assets/ppgas.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>LPG</strong><small>Cylinder and autogas in the app.</small></span>
+                </a>
+                <a data-app-path="/" href="https://app.petrolprice.xyz/">
+                  <span class="lt-drop-ico"><img src="/assets/ppflame.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Natural gas</strong><small>Piped series in the app.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Resources</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a href="/faq/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M8 9a4 4 0 1 1 4.7 3.94c-.8.16-1.2.7-1.2 1.31V15" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="#6b6b6b" stroke="none"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>FAQ</strong><small>Answers to common questions.</small></span>
+                </a>
+                <a href="/methodology/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M6 4h9l3 3v13H6z" stroke-linejoin="round"/><path d="M15 4v3h3" stroke-linejoin="round"/><path d="M9 12h6M9 16h4" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Methodology</strong><small>How we source and date prices.</small></span>
+                </a>
+                <a href="/brand/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Brand</strong><small>Logos, colours and guidelines.</small></span>
+                </a>
+                <a href="/fuel-prices/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M3 12h18M12 4a14 14 0 0 1 0 16M12 4a14 14 0 0 0 0 16" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>All markets</strong><small>196 country fuel-price pages.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Developers</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a href="/api">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>JSON API</strong><small>Live prices as a public feed.</small></span>
+                </a>
+                <a href="/methodology/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M4 19V5h11l5 5v9z" stroke-linejoin="round"/><path d="M15 5v5h5" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Docs</strong><small>How the series is built.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">About</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a href="/about/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="8" r="1" fill="#6b6b6b" stroke="none"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>About</strong><small>The company and the product.</small></span>
+                </a>
+                <a href="/careers/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="9" cy="8" r="2.5"/><circle cx="16" cy="9" r="2"/><path d="M4.5 18c.6-2.4 2.4-3.8 4.5-3.8s3.9 1.4 4.5 3.8" stroke-linecap="round"/><path d="M13.2 14.4c1.6-.3 3.2.6 3.8 2.6" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Careers</strong><small>Roles and how we work.</small></span>
+                </a>
+                <a href="/blog/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M6 4h9l3 3v13H6z" stroke-linejoin="round"/><path d="M15 4v3h3" stroke-linejoin="round"/><path d="M9 11h6M9 15h4" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Blog</strong><small>Product notes and methodology.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </nav>
+        <a class="lt-login" data-app-path="/me" href="https://app.petrolprice.xyz/me">Log in</a>
+        <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://app.petrolprice.xyz/">Get started</a>
+      </div>
+      <details class="lt-burger">
+        <summary aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+          </svg>
+        </summary>
+        <div class="lt-burger-panel t-dropdown" data-origin="top-right">
+          <a data-app-path="/" href="https://app.petrolprice.xyz/">Prices</a>
+          <a href="/electricity">Electricity</a>
+          <a data-app-path="/compare" href="https://app.petrolprice.xyz/compare">Compare</a>
+          <a href="/about/">About</a>
+          <a href="/careers/">Careers</a>
+          <a href="/blog/">Blog</a>
+          <a href="/api">API</a>
+          <a href="/faq/">FAQ</a>
+          <a class="lt-btn lt-btn--ghost" data-app-path="/me" href="https://app.petrolprice.xyz/me">Log in</a>
+          <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://app.petrolprice.xyz/">Get started</a>
+        </div>
+      </details>
+    </div>
+  </header>
+<main class="brand-main">
+    <header class="brand-hero">
+      <div class="brand-hero-row">
+        <h1 class="brand-hero-title">PetrolPrice Brand</h1>
+        <p class="brand-hero-sub">Assets, examples and guides.</p>
+      </div>
+      <div class="brand-hero-grid">
+        <div class="brand-hero-logo" aria-label="PetrolPrice logotype">
+          <img src="/assets/logo-white.svg" alt="" width="72" height="72" />
+          <span>petrolprice.xyz</span>
+        </div>
+        <div class="brand-hero-side">
+          <div class="brand-hero-accent" aria-hidden="true"></div>
+          <a class="brand-hero-dl" href="/assets/brand-kit.zip" download>
+            <div class="brand-hero-dl-top">
+              <div>
+                <p class="brand-hero-dl-title">Download Brand Kit</p>
+                <p class="brand-hero-dl-copy">Logos, wordmarks and social card.</p>
+              </div>
+              <span class="brand-hero-dl-ico" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 19h14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </div>
+            <p class="brand-hero-dl-meta">ZIP · 0.5 MB</p>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <section class="brand-section" aria-labelledby="brand-logo">
+      <h2 class="brand-section-title" id="brand-logo">Logo</h2>
+      <p class="brand-section-sub">The PetrolPrice mark and wordmark.</p>
+      <div class="brand-logo-stage">
+        <img src="/assets/logo-white.svg" alt="PetrolPrice logomark" width="220" height="220" />
+      </div>
+      <div class="brand-asset-rows">
+        <div class="brand-asset-row">
+          <span class="brand-asset-label">Logomark</span>
+          <a class="brand-dl" href="/assets/logo.svg" download>SVG</a>
+          <a class="brand-dl" href="/assets/appicon.png" download>PNG</a>
+          <a class="brand-dl" href="/assets/logo-white.svg" download>SVG (white)</a>
+        </div>
+        <div class="brand-asset-row">
+          <span class="brand-asset-label">Logotype</span>
+          <a class="brand-dl" href="/assets/logo-wordmark.svg" download>SVG</a>
+          <a class="brand-dl" href="/assets/logo-wordmark-white.svg" download>SVG (white)</a>
+        </div>
+        <div class="brand-asset-row">
+          <span class="brand-asset-label">Social</span>
+          <a class="brand-dl" href="/assets/og-image.png" download>OG image PNG</a>
+          <a class="brand-dl" href="/assets/brand-kit.zip" download>All assets ZIP</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="brand-section" aria-labelledby="brand-colors">
+      <h2 class="brand-section-title" id="brand-colors">Colors</h2>
+      <p class="brand-section-sub">A restrained palette — neutrals plus one orange accent.</p>
+      <div class="brand-colors">
+        <div class="brand-swatch-card">
+          <h3 class="brand-swatch-card-title">Accent</h3>
+          <div class="brand-swatch-stack">
+            <div class="brand-swatch brand-swatch--accent">Orange <code>#ff6a00</code></div>
+            <div class="brand-swatch brand-swatch--accent-deep">Mark fill <code>#f06619</code></div>
+          </div>
+        </div>
+        <div class="brand-swatch-card">
+          <h3 class="brand-swatch-card-title">Ink</h3>
+          <div class="brand-swatch-stack">
+            <div class="brand-swatch brand-swatch--ink">Text <code>#0f0f0f</code></div>
+            <div class="brand-swatch brand-swatch--ink-soft">Ink soft <code>#17171a</code></div>
+            <div class="brand-swatch brand-swatch--muted">Muted <code>55% black</code></div>
+          </div>
+        </div>
+        <div class="brand-swatch-card">
+          <h3 class="brand-swatch-card-title">Canvas</h3>
+          <div class="brand-swatch-stack">
+            <div class="brand-swatch brand-swatch--canvas">Surface <code>#ffffff</code></div>
+            <div class="brand-swatch brand-swatch--page">Page grey <code>#f1f1f0</code></div>
+            <div class="brand-swatch brand-swatch--dark">Dark surface <code>#1a1a1a</code></div>
+            <div class="brand-swatch brand-swatch--void">Dark canvas <code>#0c0c0c</code></div>
+          </div>
+        </div>
+        <div class="brand-swatch-card">
+          <h3 class="brand-swatch-card-title">Price deltas</h3>
+          <div class="brand-swatch-stack">
+            <div class="brand-swatch brand-swatch--up">Fell (good) <code>#15803d</code></div>
+            <div class="brand-swatch brand-swatch--down">Rose (bad) <code>#b91c1c</code></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="brand-section" aria-labelledby="brand-practices">
+      <h2 class="brand-section-title" id="brand-practices">Best Practices</h2>
+      <p class="brand-section-sub">Guidelines on how to properly use PetrolPrice brand assets.</p>
+      <div class="brand-practices">
+        <div>
+          <h3 class="brand-practice-block-title">Clear space &amp; contrast</h3>
+          <div class="brand-dos" aria-label="Correct logo placements">
+            <div class="brand-do brand-do--orange"><img src="/assets/logo-white.svg" alt="" width="64" height="64" /></div>
+            <div class="brand-do brand-do--ink"><img src="/assets/logo-white.svg" alt="" width="64" height="64" /></div>
+            <div class="brand-do brand-do--page"><img src="/assets/logo-orange.svg" alt="" width="64" height="64" /></div>
+            <div class="brand-do brand-do--white"><img src="/assets/logo-orange.svg" alt="" width="64" height="64" /></div>
+          </div>
+        </div>
+        <div>
+          <h3 class="brand-practice-block-title">Don’ts</h3>
+          <div class="brand-donts">
+            <figure class="brand-dont">
+              <div class="brand-dont-tile brand-dont--rotate"><img src="/assets/logo-orange.svg" alt="" width="64" height="64" /></div>
+              <figcaption class="brand-dont-label">Don’t rotate the logo</figcaption>
+            </figure>
+            <figure class="brand-dont">
+              <div class="brand-dont-tile brand-dont--stretch"><img src="/assets/logo-orange.svg" alt="" width="64" height="64" /></div>
+              <figcaption class="brand-dont-label">Don’t distort the aspect ratio</figcaption>
+            </figure>
+            <figure class="brand-dont">
+              <div class="brand-dont-tile brand-dont--shadow"><img src="/assets/logo-orange.svg" alt="" width="64" height="64" /></div>
+              <figcaption class="brand-dont-label">Don’t add drop shadows</figcaption>
+            </figure>
+            <figure class="brand-dont">
+              <div class="brand-dont-tile brand-dont--recolor"><img src="/assets/logo-orange.svg" alt="" width="64" height="64" /></div>
+              <figcaption class="brand-dont-label">Don’t recolour the mark</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="brand-section" aria-labelledby="brand-faq">
+      <div class="brand-faq">
+        <h2 class="brand-section-title" id="brand-faq">FAQs</h2>
+        <div class="brand-faq-list">
+          <details open>
+            <summary>Can I use the PetrolPrice logo?</summary>
+            <div class="brand-faq-body">
+              <p>Yes — partners, press, and collaborators may use the mark and wordmark to refer to PetrolPrice.xyz. Keep clear space of at least the mark’s height on all sides, and don’t imply endorsement without agreement.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Which file should I download?</summary>
+            <div class="brand-faq-body">
+              <p>Prefer SVG for web and print. Use the PNG app icon when a raster is required. The ZIP includes logomark, wordmark, white variants, and the social card.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Who do I contact for press or partnerships?</summary>
+            <div class="brand-faq-body">
+              <p>Email <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> with what you need and where it will appear.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+            <footer class="lt-footer">
+    <div class="lt-wrap">
+      <div class="lt-footer-grid">
+        <div class="lt-footer-col">
+          <h4>Products</h4>
+          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/ppoil.svg" alt="" width="22" height="22" />Petrol and Diesel</a>
+          <a href="/electricity"><img class="lt-foot-ico" src="/assets/ppelectricity.svg" alt="" width="22" height="22" />Electricity</a>
+          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/ppgas.svg" alt="" width="22" height="22" />LP Gas</a>
+          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/ppflame.svg" alt="" width="22" height="22" />Natural Gas</a>
+        </div>
+        <div class="lt-footer-col">
+          <h4>Resources</h4>
+          <a href="/methodology/">Methodology</a>
+          <a href="/faq/">FAQ</a>
+          <a href="/brand/">Brand</a>
+          <a href="/fuel-prices/">All markets</a>
+        </div>
+        <div class="lt-footer-col">
+          <h4>About</h4>
+          <a href="/about/">About</a>
+          <a href="/careers/">Careers</a>
+          <a href="/blog/">Blog</a>
+        </div>
+        <div class="lt-footer-col">
+          <h4>Legal</h4>
+          <a href="/privacy/">Privacy</a>
+          <a href="/terms/">Terms</a>
+        </div>
+      </div>
+      <div class="lt-footer-brandrow">
+        <a class="lt-footer-brand" href="/" aria-label="PetrolPrice.xyz home">
+          <img src="/assets/logo.svg" alt="" width="28" height="28" />
+          petrolprice.xyz
+        </a>
+        <div class="lt-footer-social">
+          <a href="https://x.com/petrolprice_xyz" rel="noopener noreferrer" target="_blank" aria-label="PetrolPrice on X">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2H21.5l-7.5 8.57L22.5 22h-6.56l-5.14-6.72L5.2 22H1.94l8.02-9.16L1.5 2h6.72l4.64 6.16L18.244 2Zm-1.15 18.08h1.8L6.98 3.82H5.06l12.03 16.26Z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/petrolprice_xyz/" rel="noopener noreferrer" target="_blank" aria-label="PetrolPrice on Instagram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.23-1.67 4.77-4.92 4.92-1.27.06-1.64.07-4.85.07s-3.58-.01-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92-.06-1.27-.07-1.64-.07-4.85s.01-3.58.07-4.85c.15-3.23 1.67-4.77 4.92-4.92 1.27-.06 1.65-.07 4.85-.07ZM12 0C8.74 0 8.33.01 7.05.07 2.7.27.27 2.69.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.2 4.36 2.62 6.78 6.98 6.98C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95C23.73 2.7 21.31.27 16.95.07 15.67.01 15.26 0 12 0Zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.41-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88Z"/></svg>
+          </a>
+        </div>
+      </div>
+      <p class="lt-footer-disclaimer">PetrolPrice.xyz publishes official pump prices and household electricity for research and comparison. Figures are as published by each market’s source and may lag. This is not financial, investment, or legal advice. © 2026 petrolprice.xyz.</p>
+    </div>
+  </footer>
+  <p class="lt-easter lt-easter--compact">Made with <img class="lt-easter-heart" src="/assets/pplove.svg" alt="" width="16" height="16" /> in Kuching, Singapore and Stockholm</p>
+  <script defer src="/assets/lt-shell.js?v=1"></script>
+</body>
+</html>

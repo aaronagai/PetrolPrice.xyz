@@ -4,6 +4,26 @@
   "outputDirectory": ".",
   "redirects": [
     {
+      "source": "/mediakit",
+      "destination": "/brand",
+      "permanent": true
+    },
+    {
+      "source": "/mediakit/(.*)",
+      "destination": "/brand",
+      "permanent": true
+    },
+    {
+      "source": "/media-kit",
+      "destination": "/brand",
+      "permanent": true
+    },
+    {
+      "source": "/media-kit/(.*)",
+      "destination": "/brand",
+      "permanent": true
+    },
+    {
       "source": "/landingtest/(.*)",
       "destination": "/",
       "permanent": true

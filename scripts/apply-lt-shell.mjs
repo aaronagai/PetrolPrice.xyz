@@ -31,7 +31,7 @@ const PAGES = [
   { file: 'blog/index.html', extraCss: ['/assets/blog.css?v=1'] },
   { file: 'blog/pre-seed/index.html', extraCss: ['/assets/blog.css?v=1'] },
   { file: 'methodology/index.html', extraCss: [] },
-  { file: 'mediakit/index.html', extraCss: ['/assets/mediakit.css?v=6'] },
+  { file: 'brand/index.html', extraCss: ['/assets/brand.css?v=1'] },
   { file: 'tools/fuel-surcharge/index.html', extraCss: [] },
 ];
 
@@ -78,6 +78,10 @@ function patchPage(rel) {
   );
   html = html.replace(
     /\s*<link rel="stylesheet" href="[^"]*mediakit\.css[^"]*"\s*\/?>/g,
+    ''
+  );
+  html = html.replace(
+    /\s*<link rel="stylesheet" href="[^"]*brand\.css[^"]*"\s*\/?>/g,
     ''
   );
   html = html.replace(
