@@ -14,6 +14,16 @@
       "permanent": true
     },
     {
+      "source": "/investors",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/investors/(.*)",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
       "source": "/about.html",
       "destination": "/about",
       "permanent": true

@@ -1,4 +1,4 @@
-/* Careers, About, FAQ, Investors, Privacy, Terms, Methodology, tools —
+/* Careers, About, FAQ, Blog, Privacy, Terms, Methodology, tools —
    content styles for marketing subpages. Chrome lives in lt-shell.css. */
 
 :root {
@@ -305,8 +305,9 @@
   margin-bottom: 0;
 }
 
-/* Investors press article */
-.investors-article > header {
+/* Investors / blog press article */
+.investors-article > header,
+.investors-article > .blog-article-head {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -315,7 +316,8 @@
   border-bottom: 1px solid var(--lt-line, #e8e8e8);
 }
 
-.investors-article > header .careers-page-lede {
+.investors-article > header .careers-page-lede,
+.investors-article > .blog-article-head .careers-page-lede {
   order: -1;
   margin: 0 0 0.9rem;
   font-family: var(--font-mono, 'DM Mono', monospace);
@@ -325,7 +327,8 @@
   color: var(--lt-orange, #ff6a00);
 }
 
-.investors-article > header .careers-title {
+.investors-article > header .careers-title,
+.investors-article > .blog-article-head .careers-title {
   margin-bottom: 0;
   max-width: 22ch;
 }

@@ -155,7 +155,7 @@ export function appFooterAndMenu() {
         <nav class="footer-nav-primary" aria-label="Footer">
           <a href="/about/">About</a>
           <a href="/careers/">Careers</a>
-          <a href="/investors/">Investors</a>
+          <a href="/blog/">Blog</a>
           <a href="/mediakit/">Media</a>
           <a href="/faq/">FAQ</a>
           <a href="/methodology/">Methodology</a>

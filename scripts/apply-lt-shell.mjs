@@ -28,7 +28,8 @@ const PAGES = [
   { file: 'careers/index.html', extraCss: [], keepCareersJs: true },
   { file: 'privacy/index.html', extraCss: [] },
   { file: 'terms/index.html', extraCss: [] },
-  { file: 'investors/index.html', extraCss: [] },
+  { file: 'blog/index.html', extraCss: ['/assets/blog.css?v=1'] },
+  { file: 'blog/pre-seed/index.html', extraCss: ['/assets/blog.css?v=1'] },
   { file: 'methodology/index.html', extraCss: [] },
   { file: 'mediakit/index.html', extraCss: ['/assets/mediakit.css?v=6'] },
   { file: 'tools/fuel-surcharge/index.html', extraCss: [] },
@@ -80,6 +81,10 @@ function patchPage(rel) {
     ''
   );
   html = html.replace(
+    /\s*<link rel="stylesheet" href="[^"]*blog\.css[^"]*"\s*\/?>/g,
+    ''
+  );
+  html = html.replace(
     /\s*<link rel="stylesheet" href="[^"]*lt-shell\.css[^"]*"\s*\/?>/g,
     ''
   );
@@ -104,12 +109,18 @@ function patchPage(rel) {
     return '<body class="lt-page">';
   });
 
-  // Header swap
-  if (!/<header[\s>]/.test(html)) {
-    throw new Error(`${rel.file}: no <header> found`);
+  // Header swap — replace lt-shell chrome only, stop at <main>
+  // so nested article <header>s are never eaten.
+  if (!/<header\b[^>]*\blt-header\b/.test(html)) {
+    throw new Error(`${rel.file}: no lt-header found`);
   }
-  html = html.replace(/<header[\s\S]*?<\/header>\s*/, header + '\n');
-
+  if (!/<main\b/.test(html)) {
+    throw new Error(`${rel.file}: no <main> found (cannot safely swap header)`);
+  }
+  html = html.replace(
+    /<header\b[^>]*\blt-header\b[^>]*>[\s\S]*?(?:<\/header>\s*)?(?=<main\b)/i,
+    header
+  );
   // Footer swap (old site-footer or existing lt-footer)
   if (/<!-- ── Footer/.test(html)) {
     html = html.replace(/<!-- ── Footer[\s\S]*?<\/footer>\s*/, footer + '\n');
