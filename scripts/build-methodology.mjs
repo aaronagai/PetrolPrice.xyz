@@ -28,6 +28,11 @@ const OUT_DIR = path.join(ROOT, 'methodology');
 const BUNDLE_URL = process.env.PPX_BUNDLE_URL || 'https://petrolprice.xyz/api/home-bundle';
 const DRY = process.argv.includes('--dry-run');
 
+const ltHeader = readFileSync(path.join(ROOT, 'partials/lt-header.html'), 'utf8').trimEnd();
+const ltFooter = readFileSync(path.join(ROOT, 'partials/lt-footer.html'), 'utf8')
+  .replace(/class="lt-easter"/, 'class="lt-easter lt-easter--compact"')
+  .trimEnd();
+
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
   .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -111,7 +116,7 @@ const html = `<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="application-name" content="PetrolPrice" />
-  <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/favicon-64.png?v=1" />
@@ -150,15 +155,15 @@ const html = `<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@400;500;600&display=swap"
     media="print"
     onload="this.media='all'"
   />
   <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@400;500;600&display=swap" />
   </noscript>
-  <link rel="stylesheet" href="../assets/shared.css?v=5" />
-  <link rel="stylesheet" href="../assets/careers.css?v=5" />
+  <link rel="stylesheet" href="/assets/lt-shell.css?v=1" />
+  <link rel="stylesheet" href="/assets/careers.css?v=6" />
   <style>
     .mth-table { width: 100%; border-collapse: collapse; margin: 12px 0 4px; font-size: 14px; }
     .mth-table th, .mth-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); vertical-align: top; }
@@ -178,19 +183,8 @@ const html = `<!DOCTYPE html>
   </script>
   <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
-<body>
-  <header>
-    <div class="logo-block">
-      <div class="logo-block-lockup-row">
-        <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
-          <img src="../assets/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
-          <span>petrolprice.xyz</span>
-        </a>
-        <span class="header-context-sep" aria-hidden="true">|</span>
-        <span class="header-context-label" aria-current="page">Methodology</span>
-      </div>
-    </div>
-  </header>
+<body class="lt-page">
+${ltHeader}
 
   <main class="careers-main">
     <article class="investors-article">
@@ -257,38 +251,13 @@ ${[...primary, ...crossChecked].sort(byName).map(row).join('\n')}
       <div class="careers-intro">
         <p>Cite the market page you used, with the date you retrieved it &mdash; prices change and the page you saw is a point in time. For example:</p>
         <p><em>PetrolPrice.xyz (${new Date().getFullYear()}). Retail fuel prices: Malaysia. Retrieved ${esc(new Date().toISOString().slice(0, 10))}, from https://petrolprice.xyz/fuel-prices/malaysia</em></p>
-        <p>For machine access see the <a href="../api">API</a>.</p>
+        <p>For machine access see the <a href="/api">API</a>.</p>
       </div>
     </article>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-row footer-row-top">
-      <div class="footer-brand site-wordmark">petrolprice.xyz</div>
-      <nav class="footer-nav-primary" aria-label="Footer">
-        <a href="../about/">About</a>
-        <a href="../careers/">Careers</a>
-        <a href="../investors/">Investors</a>
-        <a href="../mediakit/">Media</a>
-        <a href="../faq/">FAQ</a>
-        <a href="../methodology/" aria-current="page">Methodology</a>
-        <a href="../api">API</a>
-      </nav>
-    </div>
-    <div class="footer-divider" aria-hidden="true"></div>
-    <div class="footer-row footer-row-bottom">
-      <div class="footer-legal">
-        <span class="footer-copyright">&copy; ${new Date().getFullYear()} petrolprice.xyz. <br class="footer-copyright-break" aria-hidden="true">All rights reserved.</span>
-        <span class="footer-legal-sep" aria-hidden="true">&middot;</span>
-        <a href="../privacy/">Privacy Policy</a>
-        <span class="footer-legal-sep" aria-hidden="true">&middot;</span>
-        <a href="../terms/">Terms of Service</a>
-      </div>
-      <div class="footer-contact">
-        <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
-      </div>
-    </div>
-  </footer>
+${ltFooter}
+  <script defer src="/assets/lt-shell.js?v=1"></script>
 </body>
 </html>
 `;

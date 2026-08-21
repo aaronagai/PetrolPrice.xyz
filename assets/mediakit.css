@@ -1,30 +1,15 @@
 /* Media kit — partner-facing stats and ad formats.
-   Layers on careers.css: same tokens, same band, same surface treatment. Only
-   the data-display pieces (stat grid, share bars, format cards, swatches) are
-   new. Industrial per DESIGN.md — borders and typography carry hierarchy, the
-   orange accent appears only on the one thing we want clicked. */
+   Layers on lt-shell + careers.css. Chrome is shared; only data-display
+   pieces live here. */
 
-.mk-main {
-  width: 100%;
-  max-width: var(--ppx-content-max);
-  margin: 0 auto;
-  padding: 32px var(--ppx-page-inset) 72px;
-}
-
-.mk-title {
-  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.5rem);
-  font-weight: 600;
-  letter-spacing: -0.022em;
-  line-height: 1.1;
-  margin: 0 0 12px;
+.mk-main > .mk-title,
+.mk-main > .mk-lede,
+.mk-main > .mk-asof {
+  max-width: 46ch;
 }
 
 .mk-lede {
-  font-size: 1.0625rem;
-  line-height: 1.55;
-  color: var(--text-muted);
-  max-width: 46ch;
-  margin: 0 0 20px;
+  margin-bottom: 20px;
 }
 
 /* Dating the numbers is not a footnote — a media kit without an as-of date is
@@ -79,9 +64,9 @@
 
 .mk-stat {
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--surface);
-  box-shadow: var(--card-shadow);
+  box-shadow: none;
   padding: 16px;
 }
 
@@ -169,7 +154,7 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
-  box-shadow: var(--card-shadow);
+  box-shadow: none;
   padding: 18px;
   display: flex;
   flex-direction: column;
@@ -266,7 +251,7 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
-  box-shadow: var(--card-shadow);
+  box-shadow: none;
   padding: 24px;
   display: flex;
   flex-wrap: wrap;
