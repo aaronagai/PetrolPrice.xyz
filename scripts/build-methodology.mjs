@@ -187,15 +187,12 @@ const html = `<!DOCTYPE html>
 ${ltHeader}
 
   <main class="careers-main">
-    <article class="investors-article">
-      <header>
-        <h1 class="careers-title">Methodology</h1>
-        <p class="careers-page-lede">How prices are collected, checked and published. Last updated ${esc(registry.updated)}.</p>
-      </header>
+    <h1 class="careers-title">Methodology</h1>
+    <p class="careers-page-lede">How prices are collected, checked and published. Last updated ${esc(registry.updated)}.</p>
 
-      <div class="careers-intro">
-        <p>We publish retail pump prices for ${markets.length} markets. This page states where each number comes from, how often it changes, and what we do when it is wrong. If something here is unclear or you believe a figure is incorrect, write to <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and we will look at it.</p>
-      </div>
+    <div class="careers-intro">
+      <p>We publish retail pump prices for ${markets.length} markets. This page states where each number comes from, how often it changes, and what we do when it is wrong. If something here is unclear or you believe a figure is incorrect, write to <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and we will look at it.</p>
+    </div>
 
       <hr class="careers-rule" aria-hidden="true" />
 
@@ -251,9 +248,8 @@ ${[...primary, ...crossChecked].sort(byName).map(row).join('\n')}
       <div class="careers-intro">
         <p>Cite the market page you used, with the date you retrieved it &mdash; prices change and the page you saw is a point in time. For example:</p>
         <p><em>PetrolPrice.xyz (${new Date().getFullYear()}). Retail fuel prices: Malaysia. Retrieved ${esc(new Date().toISOString().slice(0, 10))}, from https://petrolprice.xyz/fuel-prices/malaysia</em></p>
-        <p>For machine access see the <a href="/api">API</a>.</p>
-      </div>
-    </article>
+      <p>For machine access see the <a href="/api">API</a>.</p>
+    </div>
   </main>
 
 ${ltFooter}
