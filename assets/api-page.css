@@ -100,6 +100,16 @@ body.api-page::before {
   border-bottom: 1px solid var(--api-line);
 }
 
+.api-page .lt-header:has(.lt-burger[open]),
+.api-page .lt-header.lt-header--nav-open {
+  background: #121212;
+}
+
+.api-page .lt-header:has(.lt-burger[open])::before,
+.api-page .lt-header.lt-header--nav-open::before {
+  background: #121212;
+}
+
 .api-page .lt-nav-glide {
   background: rgba(255, 255, 255, 0.08);
 }

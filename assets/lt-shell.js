@@ -116,6 +116,11 @@
     if (swap) swap.setAttribute('data-state', on ? 'b' : 'a');
   }
 
+  function syncHeaderHeight() {
+    if (!header) return;
+    header.style.setProperty('--lt-header-height', header.offsetHeight + 'px');
+  }
+
   function lockScroll() {
     scrollY = window.scrollY || window.pageYOffset || 0;
     document.documentElement.classList.add('lt-nav-lock');
@@ -125,6 +130,7 @@
     document.body.style.right = '0';
     document.body.style.width = '100%';
     if (header) header.classList.add('lt-header--nav-open');
+    syncHeaderHeight();
   }
 
   function unlockScroll() {
@@ -185,4 +191,9 @@
     if (desktopMq.addEventListener) desktopMq.addEventListener('change', onDesktop);
     else if (desktopMq.addListener) desktopMq.addListener(onDesktop);
   }
+
+  syncHeaderHeight();
+  window.addEventListener('resize', function () {
+    if (burger.open) syncHeaderHeight();
+  });
 })();

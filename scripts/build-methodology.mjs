@@ -162,7 +162,7 @@ const html = `<!DOCTYPE html>
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@400;500;600&display=swap" />
   </noscript>
-  <link rel="stylesheet" href="/assets/lt-shell.css?v=3" />
+  <link rel="stylesheet" href="/assets/lt-shell.css?v=4" />
   <link rel="stylesheet" href="/assets/careers.css?v=7" />
   <style>
     .mth-table { width: 100%; border-collapse: collapse; margin: 12px 0 4px; font-size: 14px; }
@@ -253,7 +253,7 @@ ${[...primary, ...crossChecked].sort(byName).map(row).join('\n')}
   </main>
 
 ${ltFooter}
-  <script defer src="/assets/lt-shell.js?v=2"></script>
+  <script defer src="/assets/lt-shell.js?v=3"></script>
 </body>
 </html>
 `;

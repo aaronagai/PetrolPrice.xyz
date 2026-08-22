@@ -114,6 +114,8 @@ body.lt-page img {
 /* Header — Aave: wordmark left, nav + CTA right, sliding pill, under-link menus */
 .lt-header {
   --lt-header-pad-top: max(12px, env(safe-area-inset-top, 0px));
+  /* pad-top + inner 48px + pad-bottom 12px. JS overwrites with measured px. */
+  --lt-header-height: calc(60px + max(12px, env(safe-area-inset-top, 0px)));
   position: sticky;
   top: 0;
   z-index: 40;
@@ -129,6 +131,21 @@ body.lt-page img {
   background: #fff;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  z-index: 50;
+}
+
+/* Opaque bar above the overlay — header bg paints behind a nested fixed panel. */
+.lt-header:has(.lt-burger[open])::before,
+.lt-header.lt-header--nav-open::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--lt-header-height);
+  background: #fff;
+  z-index: 2;
+  pointer-events: none;
 }
 
 @media (max-width: 959px) {
@@ -155,7 +172,7 @@ html.lt-nav-lock body {
 
 .lt-brand {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -391,7 +408,7 @@ html.lt-nav-lock body {
   background: #fff;
   color: var(--lt-ink);
   position: relative;
-  z-index: 2;
+  z-index: 3;
 }
 
 .lt-burger summary::-webkit-details-marker,
@@ -457,10 +474,7 @@ html.lt-nav-lock body {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding:
-    calc(var(--lt-header-pad-top, 12px) + 56px)
-    20px
-    calc(28px + env(safe-area-inset-bottom, 0px));
+  padding: var(--lt-header-height, 72px) 20px calc(28px + env(safe-area-inset-bottom, 0px));
 }
 
 .lt-burger[open] .lt-burger-panel {
@@ -605,21 +619,7 @@ html.lt-nav-lock body {
 }
 
 .lt-burger-cta {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  max-width: 520px;
-  margin: 8px auto 0;
-}
-
-.lt-burger-cta .lt-btn {
-  width: 100%;
-  justify-content: center;
-  height: 48px;
-  min-height: 48px;
-  border-radius: 16px;
-  font-size: 16px;
+  display: none;
 }
 
 @media (min-width: 960px) {

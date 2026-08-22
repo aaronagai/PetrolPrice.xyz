@@ -315,6 +315,7 @@
     /* Header — Aave: wordmark left, nav + CTA right, sliding pill, under-link menus */
     .lt-header {
       --lt-header-pad-top: max(12px, env(safe-area-inset-top, 0px));
+      --lt-header-height: calc(60px + max(12px, env(safe-area-inset-top, 0px)));
       position: sticky;
       top: 0;
       z-index: 40;
@@ -328,6 +329,19 @@
       background: #fff;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
+      z-index: 50;
+    }
+    .lt-header:has(.lt-burger[open])::before,
+    .lt-header.lt-header--nav-open::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: var(--lt-header-height);
+      background: #fff;
+      z-index: 2;
+      pointer-events: none;
     }
     @media (max-width: 959px) {
       .lt-header {
@@ -350,7 +364,7 @@
     }
     .lt-brand {
       position: relative;
-      z-index: 2;
+      z-index: 3;
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
@@ -531,7 +545,7 @@
       background: #fff;
       color: var(--lt-ink);
       position: relative;
-      z-index: 2;
+      z-index: 3;
     }
     .lt-burger summary::-webkit-details-marker,
     .lt-burger summary::marker { display: none; }
@@ -569,7 +583,7 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
-      padding: calc(var(--lt-header-pad-top, 12px) + 56px) 20px calc(28px + env(safe-area-inset-bottom, 0px));
+      padding: var(--lt-header-height, 72px) 20px calc(28px + env(safe-area-inset-bottom, 0px));
     }
     .lt-burger[open] .lt-burger-panel { display: flex; }
     .lt-burger--js .lt-burger-panel {
@@ -652,20 +666,7 @@
     }
     .lt-burger-go { flex-shrink: 0; color: #b0b0ae; display: grid; place-items: center; }
     .lt-burger-cta {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      width: 100%;
-      max-width: 520px;
-      margin: 8px auto 0;
-    }
-    .lt-burger-cta .lt-btn {
-      width: 100%;
-      justify-content: center;
-      height: 48px;
-      min-height: 48px;
-      border-radius: 16px;
-      font-size: 16px;
+      display: none;
     }
 
     @media (min-width: 960px) {
@@ -2967,10 +2968,6 @@
               </a>
             </section>
           </div>
-          <div class="lt-burger-cta">
-            <a class="lt-btn lt-btn--ghost" data-app-path="/me" href="https://app.petrolprice.xyz/me">Log in</a>
-            <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://app.petrolprice.xyz/">Get started</a>
-          </div>
         </nav>
       </details>
     </div>
@@ -4837,6 +4834,11 @@
         if (swap) swap.setAttribute('data-state', on ? 'b' : 'a');
       }
 
+      function syncHeaderHeight() {
+        if (!header) return;
+        header.style.setProperty('--lt-header-height', header.offsetHeight + 'px');
+      }
+
       function lockScroll() {
         scrollY = window.scrollY || window.pageYOffset || 0;
         document.documentElement.classList.add('lt-nav-lock');
@@ -4846,6 +4848,7 @@
         document.body.style.right = '0';
         document.body.style.width = '100%';
         if (header) header.classList.add('lt-header--nav-open');
+        syncHeaderHeight();
       }
 
       function unlockScroll() {
@@ -4904,6 +4907,11 @@
         if (desktopMq.addEventListener) desktopMq.addEventListener('change', onDesktop);
         else if (desktopMq.addListener) desktopMq.addListener(onDesktop);
       }
+
+      syncHeaderHeight();
+      window.addEventListener('resize', function () {
+        if (burger.open) syncHeaderHeight();
+      });
     })();
 
     (function () {
