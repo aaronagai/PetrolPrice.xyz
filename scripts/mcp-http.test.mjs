@@ -89,13 +89,19 @@ try {
   assert.equal(anon.status, 401, 'an unkeyed caller must be refused');
   assert.match(anon.headers.get('www-authenticate') || '', /Bearer/, 'must advertise bearer auth');
   const anonBody = await anon.json();
-  assert.equal(anonBody.error.data.reason, 'missing_api_key');
-  ok('unkeyed initialize → 401 with a readable JSON-RPC error');
+  assert.equal(anonBody.error.data.reason, 'authorization_required');
+  // The header that lets a connector discover OAuth and sign the user in unaided.
+  assert.match(
+    anon.headers.get('www-authenticate') || '',
+    /resource_metadata="https:\/\/mcp\.petrolprice\.xyz\/\.well-known\/oauth-protected-resource"/,
+    'must point at the protected-resource metadata',
+  );
+  ok('unkeyed initialize → 401 advertising the OAuth discovery document');
 
   const junk = await rpc(INIT, { Authorization: 'Bearer not-a-key' });
   assert.equal(junk.status, 401);
-  assert.equal((await junk.json()).error.data.reason, 'invalid_api_key');
-  ok('malformed key → 401 invalid_api_key');
+  assert.equal((await junk.json()).error.data.reason, 'invalid_token');
+  ok('malformed credential → 401 invalid_token');
 
   // The bypass that used to work on /api/v1/*: an Origin header is not a key.
   const forged = await rpc(INIT, { Origin: 'https://petrolprice.xyz' });

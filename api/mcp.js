@@ -23,7 +23,7 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { ListToolsRequestSchema, CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { TOOLS } from './_lib/mcp-tools.mjs';
-import { authenticateMcp } from './_lib/mcp-auth.mjs';
+import { authenticateMcp, WWW_AUTHENTICATE } from './_lib/mcp-auth.mjs';
 
 const SERVER_INFO = { name: 'petrolprice', version: '1.0.0' };
 
@@ -102,9 +102,10 @@ export default async function handler(req, res) {
     res.statusCode = auth.status;
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Cache-Control', 'private, no-store');
-    // RFC 6750 — tells a well-behaved MCP client this is an auth problem, not a bad request.
+    // RFC 9728 — the header that lets a connector discover our OAuth endpoints and
+    // start a sign-in on its own. Without it the client cannot know where to log in.
     if (auth.status === 401) {
-      res.setHeader('WWW-Authenticate', `Bearer realm="petrolprice", error="${auth.code}"`);
+      res.setHeader('WWW-Authenticate', WWW_AUTHENTICATE);
     }
     res.end(
       JSON.stringify({

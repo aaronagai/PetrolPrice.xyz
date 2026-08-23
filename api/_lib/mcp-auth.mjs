@@ -24,10 +24,20 @@
  */
 import { kvGet, kvReady } from './kv-rest.js';
 import { TIERS, looksLikeKey, hashKey, kvKeyForHash } from './api-auth.js';
+import { readAccessToken, RESOURCE } from './oauth-store.mjs';
 
 // The MCP product page, not the REST reference — anyone hitting this error is using
 // MCP and wants setup instructions, not the endpoint contract.
 const DOCS = 'https://petrolprice.xyz/mcp';
+
+/**
+ * RFC 9728 challenge. This single header is what lets Claude and ChatGPT start an OAuth
+ * flow on their own: it points at the protected-resource metadata, which names the
+ * authorization server, which advertises /register, /authorize and /token. Without it a
+ * connector has no way to discover how to log in, and the user is back to pasting keys.
+ */
+export const WWW_AUTHENTICATE =
+  `Bearer realm="petrolprice", resource_metadata="${RESOURCE}/.well-known/oauth-protected-resource"`;
 
 /** Raw key from a Node `req.headers` bag (lowercased keys, may hold arrays). */
 export function extractKeyFromNodeHeaders(headers) {
@@ -56,15 +66,11 @@ export async function authenticateMcp(headers) {
     return {
       ok: false,
       status: 401,
-      code: 'missing_api_key',
+      code: 'authorization_required',
       message:
-        'MCP access requires a paid key. Send it as "Authorization: Bearer pp_live_…". ' +
-        `Plans start at $15/mo — ${DOCS}`,
+        'Sign in to connect PetrolPrice. Your client should open a browser automatically; ' +
+        `if it does not, plans and setup are at ${DOCS}`,
     };
-  }
-
-  if (!looksLikeKey(rawKey)) {
-    return { ok: false, status: 401, code: 'invalid_api_key', message: 'That key is not valid.' };
   }
 
   // KV down: unlike the REST API we do not fail open. A read here returns the paid
@@ -75,6 +81,39 @@ export async function authenticateMcp(headers) {
       status: 503,
       code: 'auth_unavailable',
       message: 'Key verification is temporarily unavailable. Please retry shortly.',
+    };
+  }
+
+  /**
+   * Two credentials open this door, and both are first-class:
+   *
+   *   `ppx_at_…`  an OAuth access token — what Claude and ChatGPT connectors get after
+   *               someone signs in with Google. No key ever touches the user's hands.
+   *   `pp_live_…` a long-lived API key — what Claude Code, Claude Desktop and Cursor
+   *               use, since those accept a custom header and a key is simpler there.
+   *
+   * OAuth is checked first because it is the path the target buyer takes.
+   */
+  const oauth = await readAccessToken(rawKey);
+  if (oauth) {
+    const tier = TIERS[oauth.tier] || TIERS.free;
+    if (!tier.mcp) {
+      return {
+        ok: false,
+        status: 403,
+        code: 'mcp_not_included',
+        message: `The ${tier.label} plan is website-only and does not include MCP. See ${DOCS}`,
+      };
+    }
+    return { ok: true, tier: oauth.tier, key: null, account: { email: oauth.email, via: 'oauth' }, oauth };
+  }
+
+  if (!looksLikeKey(rawKey)) {
+    return {
+      ok: false,
+      status: 401,
+      code: 'invalid_token',
+      message: 'That credential is not valid or has expired. Sign in again to reconnect.',
     };
   }
 

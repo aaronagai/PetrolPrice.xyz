@@ -80,4 +80,14 @@ for (const t of ['starter', 'pro', 'enterprise']) {
 }
 ok('free has no MCP; every paid tier does');
 
+/* ---------- OAuth tokens are a first-class credential ---------- */
+
+const { WWW_AUTHENTICATE } = await import('../api/_lib/mcp-auth.mjs');
+assert.match(
+  WWW_AUTHENTICATE,
+  /resource_metadata="https:\/\/mcp\.petrolprice\.xyz\/\.well-known\/oauth-protected-resource"/,
+  'the 401 challenge must name the discovery document, or a connector cannot sign in',
+);
+ok('the 401 challenge advertises OAuth discovery (RFC 9728)');
+
 console.log('mcp-auth: all checks passed');
