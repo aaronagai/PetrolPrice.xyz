@@ -100,17 +100,18 @@ async function ensureProduct(plan, label) {
 console.log(`\nStripe setup (${MODE} mode)\n`);
 const out = {};
 for (const { plan, label, prices } of PLANS) {
-  let productId = null;
+  // Resolve the product FIRST, every run, not lazily when a price needs creating.
+  // Lazily was wrong: once all prices exist the inner loop `continue`s past it, so a
+  // re-run could never reconcile a renamed product — which is exactly the state a
+  // rebrand leaves you in. One extra search per plan is a fair price for idempotence.
+  const productId = await ensureProduct(plan, label);
+  console.log(`  product ${label} → ${productId}`);
   for (const spec of prices) {
     const existing = await findPriceByLookup(spec.lookup);
     if (existing) {
       out[spec.env] = existing.id;
       console.log(`  reuse   ${spec.env.padEnd(24)} ${existing.id}`);
       continue;
-    }
-    if (!productId) {
-      productId = await ensureProduct(plan, label);
-      console.log(`  product ${label} → ${productId}`);
     }
     const p = new URLSearchParams({ product: productId, currency: 'usd' });
     p.set('unit_amount', String(spec.amount));
