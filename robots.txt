@@ -1,40 +1,66 @@
-# PetrolPrice.xyz — open by design. We WANT AI assistants and agents to read,
-# use, and cite this data. Retail fuel prices for 196 markets, free JSON API.
+# PetrolPrice.xyz
+#
+# Humans and answer engines: welcome, free, no key. The 196 market pages under
+# /fuel-prices are meant to be read, quoted and linked.
+#
+# Agents pulling data programmatically: that is the paid product. Use the MCP server
+# rather than scraping pages — it is faster, structured, and reaches the full archive.
+#   MCP server           : https://petrolprice.xyz/api/mcp   (paid — from $15/mo)
 #   Machine-readable API : https://petrolprice.xyz/openapi.json
 #   Agent guide          : https://petrolprice.xyz/llms.txt
+#   Plans                : https://petrolprice.xyz/api
 
 User-agent: *
 Allow: /
 
-# AI answer engines, assistants, and training crawlers — explicitly welcome.
+# --- Answer engines: welcome. -------------------------------------------------
+# These fetch a page to answer a question and cite the source, which sends readers
+# back to us. That is distribution, and we want it.
+
 User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: ChatGPT-User
 Allow: /
 
-User-agent: GPTBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: Claude-Web
-Allow: /
-
-User-agent: anthropic-ai
+User-agent: Perplexity-User
 Allow: /
 
 User-agent: PerplexityBot
 Allow: /
 
-User-agent: Perplexity-User
-Allow: /
+# --- Training crawlers: not without a licence. --------------------------------
+# These ingest the data into a model and return neither a citation nor a reader.
+# Retail fuel prices for 196 markets, collected and normalised daily, are the whole
+# business. Model-training rights are an Enterprise term (hello@petrolprice.xyz),
+# not something to take by crawl. Blocking these does not affect our ranking in
+# Google Search or our visibility to the answer engines above.
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
 
 User-agent: Google-Extended
-Allow: /
+Disallow: /
 
 User-agent: Applebot-Extended
-Allow: /
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
 
 Sitemap: https://petrolprice.xyz/sitemap.xml

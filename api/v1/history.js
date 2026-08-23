@@ -6,10 +6,18 @@
  * caller's tier.
  *
  *   anonymous / Free      → none (empty series + a nudge to buy a key)
- *   Pro                   → 3 years   (TIERS.pro.historyDays)
- *   Max                   → 5 years
+ *   Starter               → 3 years   (TIERS.starter.historyDays)
+ *   Pro                   → full archive, ~10 years (TIERS.pro.historyDays)
  *   Enterprise            → full
- *   first-party (our app) → full
+ *   first-party (our app) → none — see below
+ *
+ * **First-party does not unlock history.** `Origin` is only trustworthy from a browser;
+ * any server can send `Origin: https://petrolprice.xyz` from curl, and until 2026-08-23
+ * that returned the entire archive with `Cache-Control: public` — the whole paywall,
+ * defeated by one header, and the privileged response was CDN-cacheable to boot.
+ * Nothing on our own site calls this endpoint (market pages are built from the bundle at
+ * build time, the dashboard uses /api/home-bundle), so the bypass guarded nothing.
+ * Do not "restore" it: a first-party caller that genuinely needs depth should carry a key.
  *
  * Reuses the exact bundle → normalizedSheetRows/normalizedMyRows → historyCountrySeries
  * pipeline the forecast model uses, so the series matches what /prices reports for today
@@ -45,14 +53,19 @@ async function loadKvBundle() {
   return null;
 }
 
-/** History depth (days) the caller is entitled to — the paywall lever. */
-function grantedHistoryDays(auth) {
-  if (auth.mode === 'first-party') return Number.POSITIVE_INFINITY;
-  // KV down mid-request: fail open for a valid-looking key rather than punish a payer.
-  if (auth.mode === 'keyed-degraded') return TIERS.max.historyDays;
+/**
+ * History depth (days) the caller is entitled to — the paywall lever.
+ *
+ * Deliberately ignores `first-party`: a forgeable header must not unlock the paid
+ * product (see the note at the top of this file).
+ */
+export function grantedHistoryDays(auth) {
+  // KV down mid-request: fail open for a valid-looking key rather than punish a payer,
+  // but only to the lower paid depth — a degraded read is not a free upgrade to Pro.
+  if (auth.mode === 'keyed-degraded') return TIERS.starter.historyDays;
   const tier = auth.headers && auth.headers['X-PetrolPrice-Tier'];
   if (tier && TIERS[tier]) return TIERS[tier].historyDays;
-  return TIERS.free.historyDays; // anonymous → 0
+  return TIERS.free.historyDays; // anonymous and first-party → 0
 }
 
 function parseIsoMs(s) {
@@ -141,7 +154,11 @@ export default async function handler(req) {
   if (days <= 0) {
     return jsonResponse(
       200,
-      { ...base, notice: 'Historical data requires a paid key (Pro or above). See ' + DOCS, series: emptySeries() },
+      {
+        ...base,
+        notice: 'Historical data requires a paid key (Starter or Pro). See ' + DOCS,
+        series: emptySeries(),
+      },
       applyAuthHeaders(
         { 'Cache-Control': SUCCESS_CACHE, Vary: 'Accept-Encoding, Origin', 'X-PetrolPrice-Api': 'v1' },
         auth,

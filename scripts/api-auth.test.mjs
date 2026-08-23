@@ -143,17 +143,28 @@ assert.equal(
 
 /* ---------- tier table matches the pricing spec ---------- */
 
-// Guards against the table drifting from PetrolPrice-API-Pricing-Spec.md v1.0.
-assert.deepEqual(Object.keys(TIERS), ['free', 'pro', 'max', 'enterprise']);
+// Guards against the table drifting from PetrolPrice-API-Pricing-Spec.md v2.0.
+assert.deepEqual(Object.keys(TIERS), ['free', 'starter', 'pro', 'enterprise']);
 assert.equal(TIERS.free.monthlyRequests, 1_000);
+assert.equal(TIERS.starter.monthlyRequests, 50_000);
 assert.equal(TIERS.pro.monthlyRequests, 200_000);
-assert.equal(TIERS.max.monthlyRequests, 500_000);
 assert.equal(TIERS.enterprise.monthlyRequests, Number.POSITIVE_INFINITY);
 
-// History depth is the primary paywall lever — drift here is a revenue bug.
+// MCP is the product: free is website-only, every paid tier gets the agent surface.
+// If this flips, /api/mcp starts giving away the thing customers pay for.
+assert.equal(TIERS.free.mcp, false, 'Free must never include MCP');
+assert.equal(TIERS.starter.mcp, true);
+assert.equal(TIERS.pro.mcp, true);
+assert.equal(TIERS.enterprise.mcp, true);
+
+// History depth is the second paywall lever — drift here is a revenue bug.
+// Measured live 2026-08-23: 194/196 markets have >=3y, 192/196 have >=10y, so
+// Starter's 3 years is a real fraction of Pro's archive on essentially every market.
 assert.equal(TIERS.free.historyDays, 0);
-assert.equal(TIERS.pro.historyDays, 1_095);
-assert.equal(TIERS.max.historyDays, 1_825);
+assert.equal(TIERS.starter.historyDays, 1_095); // 3 years
+assert.equal(TIERS.pro.historyDays, 3_650); // ~10 years = the full archive
+assert.equal(TIERS.enterprise.historyDays, Number.POSITIVE_INFINITY);
+assert.ok(TIERS.pro.historyDays > TIERS.starter.historyDays * 3, 'Pro must be worth the step up');
 
 /* ---------- end-to-end decisions, enforcement off and on ---------- */
 

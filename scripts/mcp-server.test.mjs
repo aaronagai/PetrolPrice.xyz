@@ -27,7 +27,13 @@ ok('client ↔ server initialize handshake completed');
 // tools/list
 const { tools } = await client.listTools();
 const names = tools.map((t) => t.name).sort();
-assert.deepEqual(names, ['compare_fuel_prices', 'get_brent_crude', 'get_fuel_prices', 'list_fuel_markets']);
+assert.deepEqual(names, [
+  'compare_fuel_prices',
+  'get_brent_crude',
+  'get_fuel_prices',
+  'get_price_history',
+  'list_fuel_markets',
+]);
 assert.ok(tools.every((t) => t.inputSchema && t.inputSchema.type === 'object'), 'every tool advertises an object inputSchema');
 assert.ok(tools.every((t) => t.annotations && t.annotations.readOnlyHint === true), 'every tool advertises read-only');
 ok(`tools/list → ${tools.length} tools, all read-only with schemas`);

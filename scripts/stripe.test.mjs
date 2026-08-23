@@ -29,8 +29,8 @@ assert.equal(
 );
 
 assert.equal(
-  decodeURIComponent(encodeForm({ subscription_data: { metadata: { plan: 'max' } } })),
-  'subscription_data[metadata][plan]=max',
+  decodeURIComponent(encodeForm({ subscription_data: { metadata: { plan: 'starter' } } })),
+  'subscription_data[metadata][plan]=starter',
 );
 
 // undefined/null are dropped, not sent as the string "undefined".
@@ -121,7 +121,7 @@ assert.equal(await verifyWebhookSignature(BODY, `t=${now},v1=${good.slice(0, 32)
 
 /* ---------- plan → price mapping ---------- */
 
-assert.deepEqual(Object.keys(PLANS), ['pro', 'max']);
+assert.deepEqual(Object.keys(PLANS), ['starter', 'pro']);
 
 // Unconfigured env yields null rather than a broken checkout.
 const savedEnv = { ...process.env };
@@ -177,10 +177,10 @@ const { mintKey, claimRevealedKey, stashKeyForReveal, setTier, downgradeToFree }
   await import('../api/_lib/api-keys.js');
 const { authenticateRequest } = await import('../api/_lib/api-auth.js');
 
-const minted = await mintKey({ email: 'buyer@example.com', tier: 'pro', stripeSubscriptionId: 'sub_1' });
+const minted = await mintKey({ email: 'buyer@example.com', tier: 'starter', stripeSubscriptionId: 'sub_1' });
 
 assert.match(minted.key, /^pp_live_[A-Za-z0-9]{24}$/, 'minted key must match the documented shape');
-assert.equal(minted.record.tier, 'pro');
+assert.equal(minted.record.tier, 'starter');
 assert.equal(minted.record.status, 'active');
 assert.equal(minted.record.last4, minted.key.slice(-4));
 
@@ -190,8 +190,8 @@ const authed = await authenticateRequest(
 );
 assert.equal(authed.response, undefined, 'a freshly minted key must not be rejected');
 assert.equal(authed.mode, 'keyed');
-assert.equal(authed.headers['X-PetrolPrice-Tier'], 'pro');
-assert.equal(authed.headers['X-RateLimit-Limit'], '200000', 'Pro quota must come through');
+assert.equal(authed.headers['X-PetrolPrice-Tier'], 'starter');
+assert.equal(authed.headers['X-RateLimit-Limit'], '50000', 'Starter quota must come through');
 assert.equal(authed.cacheable, false);
 
 // A different key must not authenticate.
@@ -202,12 +202,12 @@ assert.ok(other.response, 'an unminted key must be rejected');
 assert.equal(other.response.status, 401);
 
 // Upgrading the subscription moves the same key to the new tier.
-await setTier(minted.hash, 'max');
+await setTier(minted.hash, 'pro');
 const upgraded = await authenticateRequest(
   new Request('https://petrolprice.xyz/api/v1/prices', { headers: { 'x-api-key': minted.key } }),
 );
-assert.equal(upgraded.headers['X-PetrolPrice-Tier'], 'max');
-assert.equal(upgraded.headers['X-RateLimit-Limit'], '500000');
+assert.equal(upgraded.headers['X-PetrolPrice-Tier'], 'pro');
+assert.equal(upgraded.headers['X-RateLimit-Limit'], '200000');
 
 // Cancellation downgrades rather than killing the key — a dead key is a support
 // ticket, a throttled one is an upgrade conversation.

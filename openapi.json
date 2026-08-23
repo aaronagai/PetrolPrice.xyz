@@ -4,15 +4,28 @@
     "title": "PetrolPrice.xyz API",
     "version": "1.0.0",
     "summary": "Retail petrol and diesel prices for 196 markets worldwide.",
-    "description": "Current pump prices (petrol/diesel) for 196 markets, each reported in the market's own currency, normalized to price per litre. Also serves daily Brent crude with FX, the supported-country registry, and IP geolocation.\n\nData is refreshed daily from official and public sources. Reads are free and CDN-cached; a request key is only required for elevated rate limits (see https://petrolprice.xyz/api). First-party and reasonable anonymous use is served without a key.\n\nUnits: every price in `prices` is **per litre**, in the currency named by `currency` (ISO 4217). Freshness: each record carries `updated_at` (YYYY-MM-DD) — readings are irregular, so some markets update less often than others; do not present a stale `updated_at` as today's price.",
+    "description": "Current pump prices (petrol/diesel) for 196 markets, each reported in the market's own currency, normalized to price per litre. Also serves dated history, daily Brent crude with FX, the supported-country registry, and IP geolocation.\n\nData is refreshed daily from official and public sources. **Programmatic access is a paid subscription** — send a `pp_live_…` key as `X-API-Key` (or `Authorization: Bearer`). Starter ($15/mo) grants 3 years of history; Pro ($49/mo) grants the full archive and commercial use. Reading petrolprice.xyz in a browser is free and needs no key. See https://petrolprice.xyz/api\n\nUnits: every price in `prices` is **per litre**, in the currency named by `currency` (ISO 4217). Freshness: each record carries `updated_at` (YYYY-MM-DD) — readings are irregular, so some markets update less often than others; do not present a stale `updated_at` as today's price.",
     "termsOfService": "https://petrolprice.xyz/terms",
-    "contact": { "name": "PetrolPrice.xyz", "url": "https://petrolprice.xyz/api", "email": "hello@petrolprice.xyz" },
-    "license": { "name": "Proprietary — see terms", "url": "https://petrolprice.xyz/terms" }
+    "contact": {
+      "name": "PetrolPrice.xyz",
+      "url": "https://petrolprice.xyz/api",
+      "email": "hello@petrolprice.xyz"
+    },
+    "license": {
+      "name": "Proprietary — see terms",
+      "url": "https://petrolprice.xyz/terms"
+    }
   },
   "servers": [
-    { "url": "https://petrolprice.xyz", "description": "Production" }
+    {
+      "url": "https://petrolprice.xyz",
+      "description": "Production"
+    }
   ],
-  "externalDocs": { "description": "API docs, pricing, and data sourcing", "url": "https://petrolprice.xyz/api" },
+  "externalDocs": {
+    "description": "API docs, pricing, and data sourcing",
+    "url": "https://petrolprice.xyz/api"
+  },
   "paths": {
     "/api/v1/prices": {
       "get": {
@@ -25,25 +38,53 @@
             "in": "query",
             "required": false,
             "description": "ISO 3166-1 alpha-2 country code (case-insensitive), e.g. `GB`, `US`, `MY`. Omit to get every market.",
-            "schema": { "type": "string", "pattern": "^[A-Za-z]{2}$", "example": "GB" }
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$",
+              "example": "GB"
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "Price snapshot.",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PricesResponse" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricesResponse"
+                }
+              }
+            }
           },
           "404": {
             "description": "Unknown country code.",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "401": {
             "description": "Missing or invalid key (only when key enforcement is enabled).",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "429": {
             "description": "Rate limit exceeded for the supplied key.",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -54,15 +95,79 @@
         "summary": "Historical fuel price series",
         "description": "Time series of retail petrol/diesel prices for one market, per grade, per litre in the market's own currency. Depth is gated by your plan: Free/anonymous get none, Pro 3 years, Max 5 years, Enterprise the full archive. A paid key (Pro or above) is required for any history.",
         "parameters": [
-          { "name": "country", "in": "query", "required": true, "description": "ISO 3166-1 alpha-2 code, e.g. GB.", "schema": { "type": "string", "pattern": "^[A-Za-z]{2}$", "example": "GB" } },
-          { "name": "grade", "in": "query", "required": false, "description": "One grade code (e.g. RON95). Omit for every grade the market has.", "schema": { "type": "string", "example": "RON95" } },
-          { "name": "from", "in": "query", "required": false, "description": "Start date (YYYY-MM-DD). Clamped to your plan's depth if earlier.", "schema": { "type": "string", "format": "date" } },
-          { "name": "to", "in": "query", "required": false, "description": "End date (YYYY-MM-DD). Defaults to today.", "schema": { "type": "string", "format": "date" } }
+          {
+            "name": "country",
+            "in": "query",
+            "required": true,
+            "description": "ISO 3166-1 alpha-2 code, e.g. GB.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$",
+              "example": "GB"
+            }
+          },
+          {
+            "name": "grade",
+            "in": "query",
+            "required": false,
+            "description": "One grade code (e.g. RON95). Omit for every grade the market has.",
+            "schema": {
+              "type": "string",
+              "example": "RON95"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Start date (YYYY-MM-DD). Clamped to your plan's depth if earlier.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "End date (YYYY-MM-DD). Defaults to today.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Series (may be empty with a `notice` when your plan grants no history).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HistoryResponse" } } } },
-          "400": { "description": "Missing country or unknown grade.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-          "404": { "description": "Unknown country code.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          "200": {
+            "description": "Series (may be empty with a `notice` when your plan grants no history).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing country or unknown grade.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown country code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -74,7 +179,13 @@
         "responses": {
           "200": {
             "description": "Brent series and FX rates.",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BrentResponse" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrentResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -87,7 +198,13 @@
         "responses": {
           "200": {
             "description": "Country registry.",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CountriesResponse" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountriesResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -100,7 +217,13 @@
         "responses": {
           "200": {
             "description": "Resolved location.",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GeoResponse" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeoResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -123,87 +246,260 @@
     "schemas": {
       "CountryPrice": {
         "type": "object",
-        "required": ["country", "country_code", "currency"],
+        "required": [
+          "country",
+          "country_code",
+          "currency"
+        ],
         "properties": {
-          "country": { "type": "string", "description": "Display name.", "example": "United Kingdom" },
-          "country_code": { "type": "string", "description": "ISO 3166-1 alpha-2.", "example": "GB" },
-          "currency": { "type": "string", "description": "ISO 4217 currency of the prices.", "example": "GBP" },
+          "country": {
+            "type": "string",
+            "description": "Display name.",
+            "example": "United Kingdom"
+          },
+          "country_code": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2.",
+            "example": "GB"
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency of the prices.",
+            "example": "GBP"
+          },
           "prices": {
             "type": "object",
             "description": "Fuel-grade code → price per litre, in `currency`. Grades present vary by market. Known codes: `RON95` (regular unleaded, ~95 octane), `RON97` (premium unleaded, ~97 octane), `diesel` (standard diesel), `diesel_plus` (premium diesel), `diesel_budi` (subsidized diesel, Malaysia).",
-            "additionalProperties": { "type": "number" },
-            "example": { "RON95": 1.5229, "RON97": 1.6771, "diesel": 1.6708 }
+            "additionalProperties": {
+              "type": "number"
+            },
+            "example": {
+              "RON95": 1.5229,
+              "RON97": 1.6771,
+              "diesel": 1.6708
+            }
           },
-          "updated_at": { "type": "string", "format": "date", "description": "Date the reported prices were published (YYYY-MM-DD).", "example": "2026-07-20" },
-          "error": { "type": "string", "description": "Present only when this market's upstream was unavailable; `prices`/`updated_at` may be absent.", "example": "upstream unavailable" }
+          "updated_at": {
+            "type": "string",
+            "format": "date",
+            "description": "Date the reported prices were published (YYYY-MM-DD).",
+            "example": "2026-07-20"
+          },
+          "error": {
+            "type": "string",
+            "description": "Present only when this market's upstream was unavailable; `prices`/`updated_at` may be absent.",
+            "example": "upstream unavailable"
+          }
         }
       },
       "PricesResponse": {
         "type": "object",
-        "required": ["updated_at", "data"],
+        "required": [
+          "updated_at",
+          "data"
+        ],
         "properties": {
-          "updated_at": { "type": "string", "format": "date", "description": "Most recent `updated_at` across the returned markets.", "example": "2026-07-20" },
-          "data": { "type": "array", "items": { "$ref": "#/components/schemas/CountryPrice" } }
+          "updated_at": {
+            "type": "string",
+            "format": "date",
+            "description": "Most recent `updated_at` across the returned markets.",
+            "example": "2026-07-20"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CountryPrice"
+            }
+          }
         }
       },
       "CountryRef": {
         "type": "object",
-        "required": ["country", "country_code", "currency"],
+        "required": [
+          "country",
+          "country_code",
+          "currency"
+        ],
         "properties": {
-          "country": { "type": "string", "example": "Malaysia" },
-          "country_code": { "type": "string", "example": "MY" },
-          "currency": { "type": "string", "example": "MYR" }
+          "country": {
+            "type": "string",
+            "example": "Malaysia"
+          },
+          "country_code": {
+            "type": "string",
+            "example": "MY"
+          },
+          "currency": {
+            "type": "string",
+            "example": "MYR"
+          }
         }
       },
       "CountriesResponse": {
         "type": "object",
-        "required": ["data"],
+        "required": [
+          "data"
+        ],
         "properties": {
-          "data": { "type": "array", "items": { "$ref": "#/components/schemas/CountryRef" } }
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CountryRef"
+            }
+          }
         }
       },
       "HistoryResponse": {
         "type": "object",
-        "required": ["country", "country_code", "currency", "series"],
+        "required": [
+          "country",
+          "country_code",
+          "currency",
+          "series"
+        ],
         "properties": {
-          "country": { "type": "string", "example": "United Kingdom" },
-          "country_code": { "type": "string", "example": "GB" },
-          "currency": { "type": "string", "example": "GBP" },
-          "history_days_granted": { "type": ["integer", "null"], "description": "History depth (days) your plan allowed; null = full archive.", "example": 1095 },
-          "from": { "type": ["string", "null"], "format": "date", "description": "First date returned." },
-          "to": { "type": ["string", "null"], "format": "date", "description": "Last date returned." },
-          "notice": { "type": "string", "description": "Present when the series is empty because your plan grants no history, or history is unavailable for the market." },
+          "country": {
+            "type": "string",
+            "example": "United Kingdom"
+          },
+          "country_code": {
+            "type": "string",
+            "example": "GB"
+          },
+          "currency": {
+            "type": "string",
+            "example": "GBP"
+          },
+          "history_days_granted": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "History depth (days) your plan allowed; null = full archive.",
+            "example": 1095
+          },
+          "from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "First date returned."
+          },
+          "to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Last date returned."
+          },
+          "notice": {
+            "type": "string",
+            "description": "Present when the series is empty because your plan grants no history, or history is unavailable for the market."
+          },
           "series": {
             "type": "object",
             "description": "Grade code → ascending array of [ISO date, price per litre in `currency`].",
             "additionalProperties": {
               "type": "array",
-              "items": { "type": "array", "prefixItems": [ { "type": "string", "format": "date" }, { "type": "number" } ] }
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
             },
-            "example": { "RON95": [["2024-01-05", 1.44], ["2024-01-12", 1.46]] }
+            "example": {
+              "RON95": [
+                [
+                  "2024-01-05",
+                  1.44
+                ],
+                [
+                  "2024-01-12",
+                  1.46
+                ]
+              ]
+            }
           }
         }
       },
       "BrentResponse": {
         "type": "object",
-        "required": ["updated_at", "source", "series", "fx"],
+        "required": [
+          "updated_at",
+          "source",
+          "series",
+          "fx"
+        ],
         "properties": {
-          "updated_at": { "type": "string", "format": "date", "example": "2026-07-20" },
-          "source": { "type": "string", "example": "FRED DCOILBRENTEU + ECB/Frankfurter" },
-          "stale": { "type": "boolean", "description": "True when the Brent series is served from a build-time snapshot fallback." },
-          "fx_stale": { "type": "boolean", "description": "True when the FX rates are served from a snapshot fallback." },
+          "updated_at": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-07-20"
+          },
+          "source": {
+            "type": "string",
+            "example": "FRED DCOILBRENTEU + ECB/Frankfurter"
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "True when the Brent series is served from a build-time snapshot fallback."
+          },
+          "fx_stale": {
+            "type": "boolean",
+            "description": "True when the FX rates are served from a snapshot fallback."
+          },
           "series": {
             "type": "array",
             "description": "Daily Brent, each entry `[ISO date, USD per barrel]`.",
-            "items": { "type": "array", "prefixItems": [ { "type": "string", "format": "date" }, { "type": "number" } ] },
-            "example": [["2023-07-25", 83.46], ["2023-07-26", 82.98]]
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "example": [
+              [
+                "2023-07-25",
+                83.46
+              ],
+              [
+                "2023-07-26",
+                82.98
+              ]
+            ]
           },
           "fx": {
             "type": "object",
             "description": "Currency code → array of `[ISO date, USD→local rate]` for the last ~120 days.",
             "additionalProperties": {
               "type": "array",
-              "items": { "type": "array", "prefixItems": [ { "type": "string", "format": "date" }, { "type": "number" } ] }
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
             }
           }
         }
@@ -211,27 +507,72 @@
       "GeoResponse": {
         "type": "object",
         "properties": {
-          "country_code": { "type": ["string", "null"], "description": "ISO 3166-1 alpha-2, or null when it can't be resolved.", "example": "MY" },
-          "latitude": { "type": "number", "example": 2.5 },
-          "longitude": { "type": "number", "example": 112.5 },
-          "my_region": { "type": "string", "enum": ["Semenanjung", "SabahSarawak"], "description": "Malaysia sub-region for fuel prices (West vs East), only when the client is in Malaysia." },
-          "my_electricity": { "type": "string", "enum": ["Semenanjung", "Sabah", "Sarawak"], "description": "Malaysia electricity utility territory (Tenaga Nasional / SESB / Sarawak Energy), only when the client is in Malaysia and the location is unambiguous." }
+          "country_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO 3166-1 alpha-2, or null when it can't be resolved.",
+            "example": "MY"
+          },
+          "latitude": {
+            "type": "number",
+            "example": 2.5
+          },
+          "longitude": {
+            "type": "number",
+            "example": 112.5
+          },
+          "my_region": {
+            "type": "string",
+            "enum": [
+              "Semenanjung",
+              "SabahSarawak"
+            ],
+            "description": "Malaysia sub-region for fuel prices (West vs East), only when the client is in Malaysia."
+          },
+          "my_electricity": {
+            "type": "string",
+            "enum": [
+              "Semenanjung",
+              "Sabah",
+              "Sarawak"
+            ],
+            "description": "Malaysia electricity utility territory (Tenaga Nasional / SESB / Sarawak Energy), only when the client is in Malaysia and the location is unambiguous."
+          }
         }
       },
       "Error": {
         "type": "object",
-        "required": ["error"],
+        "required": [
+          "error"
+        ],
         "properties": {
-          "error": { "type": "string", "description": "Machine-readable code.", "example": "country not found" },
-          "message": { "type": "string", "description": "Human-readable explanation.", "example": "Send your key as X-API-Key. Get one at https://petrolprice.xyz/api" },
-          "docs": { "type": "string", "example": "https://petrolprice.xyz/api" }
+          "error": {
+            "type": "string",
+            "description": "Machine-readable code.",
+            "example": "country not found"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable explanation.",
+            "example": "Send your key as X-API-Key. Get one at https://petrolprice.xyz/api"
+          },
+          "docs": {
+            "type": "string",
+            "example": "https://petrolprice.xyz/api"
+          }
         }
       }
     }
   },
   "security": [
     {},
-    { "ApiKeyHeader": [] },
-    { "BearerAuth": [] }
+    {
+      "ApiKeyHeader": []
+    },
+    {
+      "BearerAuth": []
+    }
   ]
 }

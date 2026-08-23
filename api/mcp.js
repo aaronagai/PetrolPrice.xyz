@@ -9,6 +9,13 @@
  * are read-only and return in one shot, so no server→client streaming is required —
  * which is exactly what makes this safe on serverless (nothing outlives the request).
  *
+ * **This surface is paid.** Free is website-only; Starter ($15) and Pro ($49) buy agent
+ * access. Auth runs before the transport handshake so an unkeyed caller gets a plain
+ * JSON 401 it can read, rather than a protocol-level error buried in a stream. The
+ * caller's key is then handed to the tools, which forward it upstream — entitlement is
+ * decided once, by /api/v1/history, not re-implemented here. See api/_lib/mcp-auth.mjs
+ * for why this does not reuse authenticateRequest().
+ *
  * Verified: the tool logic (scripts/mcp-tools.test.mjs). Still to verify on deploy:
  * the transport handshake, with MCP Inspector, before submitting to OpenAI.
  */
@@ -16,6 +23,7 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { ListToolsRequestSchema, CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { TOOLS } from './_lib/mcp-tools.mjs';
+import { authenticateMcp } from './_lib/mcp-auth.mjs';
 
 const SERVER_INFO = { name: 'petrolprice', version: '1.0.0' };
 
@@ -29,7 +37,7 @@ function setCors(res) {
   res.setHeader('Access-Control-Expose-Headers', 'Mcp-Session-Id');
 }
 
-export function buildServer() {
+export function buildServer(ctx) {
   const server = new Server(SERVER_INFO, { capabilities: { tools: {} } });
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
@@ -48,7 +56,7 @@ export function buildServer() {
       return { isError: true, content: [{ type: 'text', text: `Unknown tool: ${request.params.name}` }] };
     }
     try {
-      return await t.handler(request.params.arguments || {});
+      return await t.handler(request.params.arguments || {}, ctx);
     } catch (err) {
       const msg = err && err.message ? err.message : 'unknown error';
       return { isError: true, content: [{ type: 'text', text: `Tool error: ${msg}` }] };
@@ -81,7 +89,28 @@ export default async function handler(req, res) {
     return;
   }
 
-  const server = buildServer();
+  // Gate before the handshake. A 401 here is a readable JSON body; the same refusal
+  // raised inside the transport would reach the customer as an opaque stream error.
+  const auth = await authenticateMcp(req.headers);
+  if (!auth.ok) {
+    res.statusCode = auth.status;
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Cache-Control', 'private, no-store');
+    // RFC 6750 — tells a well-behaved MCP client this is an auth problem, not a bad request.
+    if (auth.status === 401) {
+      res.setHeader('WWW-Authenticate', `Bearer realm="petrolprice", error="${auth.code}"`);
+    }
+    res.end(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: null,
+        error: { code: -32001, message: auth.message, data: { reason: auth.code, docs: 'https://petrolprice.xyz/api' } },
+      }),
+    );
+    return;
+  }
+
+  const server = buildServer({ apiKey: auth.key, tier: auth.tier });
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   res.on('close', () => {
     transport.close();

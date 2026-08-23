@@ -12,7 +12,7 @@
  * paste into Vercel (Production):
  *   STRIPE_PRICE_PRO_MONTH / _YEAR, STRIPE_PRICE_MAX_MONTH / _YEAR
  *
- * Amounts (USD): Pro $99/mo · $950/yr    Max $299/mo · $2,870/yr   (annual = −20%)
+ * Amounts (USD): Starter $15/mo · $150/yr    Pro $49/mo · $490/yr   (annual = −17%)
  *
  * Idempotent: prices carry a stable lookup_key, so re-running reuses them instead
  * of creating duplicates. (Reserve, the $2,500/$6,000 archive, stays enquiry-based
@@ -28,19 +28,19 @@ const MODE = KEY.startsWith('sk_live_') ? 'LIVE' : 'test';
 
 const PLANS = [
   {
-    plan: 'pro',
-    label: 'PetrolPrice API — Pro',
+    plan: 'starter',
+    label: 'PetrolPrice Agent Access — Starter',
     prices: [
-      { env: 'STRIPE_PRICE_PRO_MONTH', lookup: 'ppx_pro_month', amount: 9900, interval: 'month' },
-      { env: 'STRIPE_PRICE_PRO_YEAR', lookup: 'ppx_pro_year', amount: 95000, interval: 'year' },
+      { env: 'STRIPE_PRICE_STARTER_MONTH', lookup: 'ppx_starter_month', amount: 1500, interval: 'month' },
+      { env: 'STRIPE_PRICE_STARTER_YEAR', lookup: 'ppx_starter_year', amount: 15000, interval: 'year' },
     ],
   },
   {
-    plan: 'max',
-    label: 'PetrolPrice API — Max',
+    plan: 'pro',
+    label: 'PetrolPrice Agent Access — Pro',
     prices: [
-      { env: 'STRIPE_PRICE_MAX_MONTH', lookup: 'ppx_max_month', amount: 29900, interval: 'month' },
-      { env: 'STRIPE_PRICE_MAX_YEAR', lookup: 'ppx_max_year', amount: 287000, interval: 'year' },
+      { env: 'STRIPE_PRICE_PRO_MONTH', lookup: 'ppx_pro_month_v2', amount: 4900, interval: 'month' },
+      { env: 'STRIPE_PRICE_PRO_YEAR', lookup: 'ppx_pro_year_v2', amount: 49000, interval: 'year' },
     ],
   },
 ];
