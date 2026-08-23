@@ -1,66 +1,102 @@
-# Stripe go-live checklist (Phase 3)
+# Stripe go-live checklist
 
-Turning on the ability to charge. The code is already built (`api/billing/checkout.js`,
-`webhook.js`, `portal.js`, `key.js`, `api/_lib/stripe.js`); this is **config only**. Do the
-whole thing in **test mode first**, verify a checkout end-to-end, then repeat in live.
+All the code exists (`api/billing/checkout.js`, `webhook.js`, `portal.js`, `key.js`,
+`api/_lib/stripe.js`). This is **config only**.
 
-Tiers in code (`api/_lib/api-auth.js`): **Pro** $99/mo · $950/yr, **Max** $299/mo · $2,870/yr
-(annual = −20%). Reserve ($2,500 / $6,000) stays enquiry-based — not wired to Stripe.
+**Most of this was already done in July.** What is actually left after the 2026-08-23
+repricing is step 1 and step 2 — about ten minutes. Steps 3–5 are recorded as done so
+nobody redoes them.
 
-## 1. Create products + prices
-Run the setup script with your own key (it never touches the repo):
+## What state things are in
+
+| Thing | State |
+|---|---|
+| `STRIPE_SECRET_KEY` | ✅ set (Production) |
+| `STRIPE_WEBHOOK_SECRET` | ✅ set — webhook "PetrolPrice API (production)" is Active, 3 events |
+| Google OAuth consent screen | ✅ published |
+| `PPX_API_KEYS_ENFORCED` | ✅ `true` (set 2026-08-23) |
+| `STRIPE_PRICE_PRO_MONTH` / `_YEAR` | ⚠️ exist but point at the **old $99/$950** Pro — must be **replaced** |
+| `STRIPE_PRICE_MAX_MONTH` / `_YEAR` | ⚠️ exist but Max is retired — **delete** |
+| `STRIPE_PRICE_STARTER_MONTH` / `_YEAR` | ❌ do not exist — **create** |
+
+Until the price vars are right, `/api/billing/checkout` cannot start a session and every
+Subscribe button falls back to the enquiry form.
+
+## 1. Create the products and prices
+
+Get your key from Stripe → Developers → API keys. Do test mode first if you want a dry run;
+nothing else needs to change to test, because the script only reads the key you give it.
 
 ```bash
-STRIPE_SECRET_KEY=sk_test_… node scripts/stripe-setup.mjs     # test first
-STRIPE_SECRET_KEY=sk_live_… node scripts/stripe-setup.mjs     # then live
+# dry run (optional, creates nothing in your live account)
+STRIPE_SECRET_KEY=sk_test_… node scripts/stripe-setup.mjs
+
+# the real one
+STRIPE_SECRET_KEY=sk_live_… node scripts/stripe-setup.mjs
 ```
 
-It prints the four price IDs. Re-running is safe (reuses by lookup_key).
+It creates two products — **Starter** ($15/mo, $150/yr) and **Pro** ($49/mo, $490/yr) — and
+prints four lines like:
 
-## 2. Set Vercel env vars
-Project → Settings → Environment Variables → **Production** (repeat with test values for a
-Preview env if you want to dry-run there):
+```
+STRIPE_PRICE_STARTER_MONTH=price_1AbC…
+STRIPE_PRICE_STARTER_YEAR=price_1DeF…
+STRIPE_PRICE_PRO_MONTH=price_1GhI…
+STRIPE_PRICE_PRO_YEAR=price_1JkL…
+```
 
-| Var | Value |
-|-----|-------|
-| `STRIPE_SECRET_KEY` | `sk_live_…` |
-| `STRIPE_PRICE_PRO_MONTH` | from the script |
-| `STRIPE_PRICE_PRO_YEAR` | from the script |
-| `STRIPE_PRICE_MAX_MONTH` | from the script |
-| `STRIPE_PRICE_MAX_YEAR` | from the script |
-| `STRIPE_WEBHOOK_SECRET` | `whsec_…` (step 3) |
+Safe to re-run: prices carry a stable `lookup_key`, so a second run reuses them and prints
+`reuse` instead of `create`. It never creates duplicates.
 
-## 3. Create the webhook
-Stripe Dashboard → Developers → Webhooks → **Add endpoint**:
+The key is only ever read from your shell. It is not written to disk and not committed.
 
-- URL: `https://petrolprice.xyz/api/billing/webhook`
-- Events: `checkout.session.completed`, `customer.subscription.updated`,
-  `customer.subscription.deleted`
-- Copy the **Signing secret** (`whsec_…`) → set as `STRIPE_WEBHOOK_SECRET` (step 2).
+## 2. Put the four values into Vercel
 
-## 4. Redeploy
-Env changes need a fresh deploy. Push any commit to `main`, or hit Redeploy in Vercel.
-Check `https://petrolprice.xyz/api/billing/checkout` no longer 503s.
+Project `petrol-price-xyz` → Settings → Environment Variables → **Production**.
 
-## 5. Publish the Google OAuth consent screen
-`/account` sign-in stays broken until this is done: Google Auth Platform → Audience →
-**Publish app** (two-minute click). Needed for customers to view keys/usage/billing.
+- **Replace** the values of `STRIPE_PRICE_PRO_MONTH` and `STRIPE_PRICE_PRO_YEAR`. These
+  already exist and still point at the retired $99 Pro. Editing them is the step most
+  likely to be missed, because adding the two new Starter vars *looks* like the whole job.
+- **Add** `STRIPE_PRICE_STARTER_MONTH` and `STRIPE_PRICE_STARTER_YEAR`.
+- **Delete** `STRIPE_PRICE_MAX_MONTH` and `STRIPE_PRICE_MAX_YEAR`. Nothing reads them now;
+  leaving them is how a future reader concludes Max still exists.
 
-## 6. Test end-to-end (test mode)
-- On `/api`, click Subscribe → Stripe Checkout → pay with `4242 4242 4242 4242`.
-- Confirm: webhook fires, a `pp_live_…` key is minted and revealed at `/checkout-success`,
-  and the key authenticates: `curl -H "X-API-Key: <key>" https://…/api/v1/history?country=GB`
-  returns 3 years (Pro) / 5 years (Max) of series.
+Then **redeploy** — env changes only take effect on a new deployment, and a deploy already
+in flight when you save will still carry the old values.
 
-## 7. Flip enforcement (separate, deliberate step)
-Keys/quota/history are still in **shadow mode**. When ready to actually gate the API for
-third parties, set `PPX_API_KEYS_ENFORCED=true` and redeploy. First run
-`CRON_SECRET=… node scripts/shadow-report.mjs --days 7` and confirm **SAFE TO ENFORCE**.
-(First-party dashboard traffic and `/history` for our own app stay unaffected either way.)
+Check it worked:
 
-## Notes
-- `/history` already gates by tier today (anonymous → none, first-party → full), independent
-  of the enforcement flag — that lever is live now. Enforcement only governs whether unkeyed
-  *third-party* requests to `/prices` etc. are rejected vs served-and-counted.
-- Do **not** advertise "commercial use" harder than the `/api` page already does until the
-  source-redistribution rights are confirmed. Redistribution + model-training stay Enterprise.
+```bash
+curl -s -X POST https://petrolprice.xyz/api/billing/checkout \
+  -H 'Content-Type: application/json' \
+  -d '{"plan":"pro","interval":"month"}' | head -c 200
+```
+
+A `cs_live_…` URL means it works. A 503 means the vars are missing or the deploy has not
+picked them up yet.
+
+## 3. Tidy the old prices in Stripe — done when step 2 is
+
+In the Stripe Dashboard, archive the old **$99 / $950 Pro** and **$299 / $2,870 Max** prices
+so nobody can be sent to a checkout for a plan that no longer exists. Archiving does not
+affect existing subscriptions (there are none).
+
+## 4. Already done — do not redo
+
+- **Webhook.** `https://petrolprice.xyz/api/billing/webhook`, events
+  `checkout.session.completed`, `customer.subscription.updated`,
+  `customer.subscription.deleted`. Active, secret already in Vercel.
+- **Google OAuth consent screen.** Published ("In production").
+- **Key enforcement.** `PPX_API_KEYS_ENFORCED=true`, set and verified 2026-08-23.
+
+## 5. The one thing never tested
+
+**Nobody has ever completed a payment**, so the `webhook → mint key` chain has never run for
+real. Checkout session *creation* is verified; the mint-on-pay half is not.
+
+Prove it cheaply: run the script with `sk_test_…`, put the test price IDs in a Preview env,
+and buy a subscription with card `4242 4242 4242 4242`. Confirm a `pp_live_…` key is minted
+and shown at `/checkout-success`.
+
+Otherwise watch Stripe → Webhooks → Event deliveries for a 200 on your first real sale.
+Stripe retries for ~3 days, so a failure there is recoverable — but only if you notice.

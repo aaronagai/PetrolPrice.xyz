@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * One-time Stripe setup for PetrolPrice API subscriptions (Pro + Max).
+ * One-time Stripe setup for PetrolPrice agent-access subscriptions (Starter + Pro).
  *
  * YOU run this with your own secret key — it is never committed and never leaves
  * your machine. Do test mode first, then live:
