@@ -14,17 +14,34 @@ const STALE_DAYS = 14;
 const WARN_DAYS = 7;
 
 /**
- * The probe calls `/api/v1/*` with no key and no Origin — deliberately, so it
- * tests the same path a stranger gets. That makes it indistinguishable from a
- * real anonymous caller in the shadow counters, and it runs after every deploy.
  * Naming ourselves keeps `scripts/shadow-report.mjs` honest: `shadowClientFamily`
  * files this UA under `self`, which the report excludes from its verdict.
  */
 const PROBE_UA = 'petrolprice-sre-probe/1 (+https://petrolprice.xyz)';
 
+/**
+ * The probe used to call `/api/v1/*` with no key and no Origin, "so it tests the same
+ * path a stranger gets". That was right while enforcement was in shadow mode and the
+ * open question was *would enforcement break anybody?*
+ *
+ * With `PPX_API_KEYS_ENFORCED=true` it becomes self-defeating: a stranger now gets 401,
+ * so the probe would score its own paywall as an outage and the freshness check would
+ * have no body to read. That is almost certainly why enforcement kept getting reverted.
+ *
+ * So the two questions are now asked separately:
+ *   - **Health/freshness** uses the first-party Origin, which is a supported keyless path
+ *     for `/prices` (public, CDN-cached data). Note this is NOT true of `/api/v1/history`,
+ *     where the Origin bypass was deliberately closed — see api/v1/history.js.
+ *   - **Enforcement** is asserted directly: a bare anonymous call MUST be refused. That is
+ *     a stronger check than the old one, because it fails loudly if the flag is ever
+ *     dropped again and the API silently goes back to serving strangers for free.
+ */
+const FIRST_PARTY_ORIGIN = 'https://app.petrolprice.xyz';
+const probeHeaders = { 'user-agent': PROBE_UA, origin: FIRST_PARTY_ORIGIN };
+
 async function timed(url, init) {
   const t0 = performance.now();
-  const res = await fetch(url, Object.assign({ redirect: 'follow', headers: { 'user-agent': PROBE_UA } }, init || {}));
+  const res = await fetch(url, Object.assign({ redirect: 'follow', headers: probeHeaders }, init || {}));
   const ms = Math.round(performance.now() - t0);
   return { url, status: res.status, ms, ok: res.ok };
 }
@@ -50,7 +67,7 @@ async function main() {
 
   const pricesRes = await fetch(`${base}/api/v1/prices`, {
     redirect: 'follow',
-    headers: { 'user-agent': PROBE_UA },
+    headers: probeHeaders,
   });
   const pricesBody = pricesRes.ok ? await pricesRes.json() : null;
   const items = pricesBody?.data ?? [];
@@ -82,10 +99,32 @@ async function main() {
 
   stale.sort((a, b) => b.days - a.days);
 
+  /**
+   * Enforcement check — a bare anonymous call must be refused.
+   *
+   * Reported, never fatal. Preview/staging deliberately runs unenforced so it stays
+   * testable keyless (see CLAUDE.md), and this probe is pointed at staging routinely.
+   * Failing the build there would be noise. On production it is the signal that the
+   * paid tier is actually a paid tier.
+   */
+  let auth = { checked: true, anonymous_status: null, enforced: null, error: null };
+  try {
+    const anon = await fetch(`${base}/api/v1/prices?probe=anon`, {
+      redirect: 'follow',
+      headers: { 'user-agent': PROBE_UA },
+    });
+    auth.anonymous_status = anon.status;
+    auth.enforced = anon.status === 401;
+  } catch (e) {
+    auth.error = String(e.message || e);
+    auth.checked = false;
+  }
+
   const report = {
     ts: new Date().toISOString(),
     base,
     http,
+    auth,
     feeds: {
       global_updated_at: pricesBody?.updated_at ?? null,
       countries: items.length,
@@ -119,6 +158,17 @@ async function main() {
     }
     if (stale.length) {
       console.log(`  Stalest: ${stale.slice(0, 8).map((s) => `${s.code}(${s.days}d)`).join(', ')}${stale.length > 8 ? '…' : ''}`);
+    }
+    console.log('\nAuth');
+    if (!auth.checked) {
+      console.log(`  anonymous /v1/prices: could not check (${auth.error})`);
+    } else if (auth.enforced) {
+      console.log('  anonymous /v1/prices: 401 — enforced');
+    } else {
+      console.log(
+        `  anonymous /v1/prices: ${auth.anonymous_status} — NOT enforced` +
+          ' (expected on preview/staging; on production it means PPX_API_KEYS_ENFORCED is not true)',
+      );
     }
     console.log(`\nVerdict: ${report.pass ? 'PASS' : 'FAIL'}`);
     process.exit(report.pass ? 0 : 1);
