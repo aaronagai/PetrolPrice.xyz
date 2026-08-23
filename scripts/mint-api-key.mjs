@@ -15,9 +15,12 @@
  *   node scripts/mint-api-key.mjs usage --customer cus_ab12cd34
  *   node scripts/mint-api-key.mjs revoke --key-hash <hash>
  *
- * WARNING: `.vercel/project.json` points at `petrolprice-xyz`, a duplicate with no
- * production deployment. The live project is `petrol-price-xyz`. Confirm with
- * `vercel link` before trusting `vercel env pull`.
+ * `.vercel/project.json` points at `petrol-price-xyz`, which is correct — the duplicate
+ * `petrolprice-xyz` project that this warning used to be about was deleted 2026-08-20.
+ *
+ * Minting by hand grants access but **does not exercise the Stripe webhook**, which is
+ * still the one unproven link in the payment path. If the goal is to prove the product
+ * works end to end, buy the subscription and refund it instead.
  */
 import { kvReady, kvGet, kvSMembers } from '../api/_lib/kv-rest.js';
 import { TIERS, kvKeyForHash, kvKeyForUsage, usagePeriod } from '../api/_lib/api-auth.js';
