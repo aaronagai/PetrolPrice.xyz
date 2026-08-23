@@ -3,9 +3,9 @@
 All the code exists (`api/billing/checkout.js`, `webhook.js`, `portal.js`, `key.js`,
 `api/_lib/stripe.js`). This is **config only**.
 
-**Most of this was already done in July.** What is actually left after the 2026-08-23
-repricing is step 1 and step 2 — about ten minutes. Steps 3–5 are recorded as done so
-nobody redoes them.
+**Config is complete as of 2026-08-23.** Steps 1 and 2 are done and recorded here so the
+next reprice follows the same path. The only thing still unproven is step 6 — no payment has
+ever completed, so the webhook → mint-key chain has never actually run.
 
 ## What state things are in
 
@@ -15,7 +15,7 @@ nobody redoes them.
 | `STRIPE_WEBHOOK_SECRET` | ✅ set — webhook "PetrolPrice API (production)" is Active, 3 events |
 | Google OAuth consent screen | ✅ published |
 | `PPX_API_KEYS_ENFORCED` | ✅ `true` (set 2026-08-23) |
-| All `STRIPE_PRICE_*` vars | 🗑️ **deleted 2026-08-23** — see the incident note below. All four must be created. |
+| All four `STRIPE_PRICE_*` vars | ✅ created and set on Production 2026-08-23 (Starter $15/$150, Pro $49/$490) |
 
 Until the price vars are right, `/api/billing/checkout` cannot start a session and every
 Subscribe button falls back to the enquiry form.
