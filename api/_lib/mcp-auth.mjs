@@ -25,7 +25,9 @@
 import { kvGet, kvReady } from './kv-rest.js';
 import { TIERS, looksLikeKey, hashKey, kvKeyForHash } from './api-auth.js';
 
-const DOCS = 'https://petrolprice.xyz/api';
+// The MCP product page, not the REST reference — anyone hitting this error is using
+// MCP and wants setup instructions, not the endpoint contract.
+const DOCS = 'https://petrolprice.xyz/mcp';
 
 /** Raw key from a Node `req.headers` bag (lowercased keys, may hold arrays). */
 export function extractKeyFromNodeHeaders(headers) {
