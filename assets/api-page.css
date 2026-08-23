@@ -1727,31 +1727,3 @@ pre.api-code .api-code-comment {
   }
 }
 
-/* Example prompts — quoted questions, not code. */
-.api-prompts {
-  display: grid;
-  gap: 0.7rem;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.api-prompts li {
-  padding: 0.85rem 1.1rem;
-  border: 1px solid var(--api-line);
-  border-radius: 10px;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: var(--api-text, #fff);
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.api-prompts li::before {
-  content: '“';
-  opacity: 0.4;
-}
-
-.api-prompts li::after {
-  content: '”';
-  opacity: 0.4;
-}
