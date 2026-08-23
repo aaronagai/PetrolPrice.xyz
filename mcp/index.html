@@ -52,7 +52,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/lt-shell.css?v=4" />
-  <link rel="stylesheet" href="/assets/api-page.css?v=2" />
+  <link rel="stylesheet" href="/assets/api-page.css?v=3" />
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -303,13 +303,13 @@
     <section class="api-hero">
       <div class="api-hero-copy">
         <span class="api-label">MCP Server</span>
-        <h1 class="api-title">Stop scraping government fuel data</h1>
-        <p class="api-hero-lede">One line of config and your AI assistant can read petrol and diesel prices for 196 markets &mdash; current and a decade back &mdash; collected daily from official government and regulator sources and normalised into one schema. Ask in plain English. Get a cited number with the date it was published.</p>
+        <h1 class="api-title">The fuel price data your AI assistant is missing</h1>
+        <p class="api-hero-lede">Connect Claude or ChatGPT to petrol and diesel prices for 196 markets &mdash; current, and a decade back &mdash; collected daily from government and regulator sources. Ask in plain English, get a number with the date it was published. No scraping, no spreadsheet, no code.</p>
         <div class="api-hero-actions">
-          <a class="api-btn api-btn--fill" href="#install">Connect it</a>
-          <a class="api-btn api-btn--link" href="#pricing">See pricing <span class="api-arrow" aria-hidden="true">&rarr;</span></a>
+          <a class="api-btn api-btn--fill" href="#setup">Set it up</a>
+          <a class="api-btn api-btn--link" href="#pricing">See plans <span class="api-arrow" aria-hidden="true">&rarr;</span></a>
         </div>
-        <p class="api-hero-micro">From $15/mo &middot; reading petrolprice.xyz stays free</p>
+        <p class="api-hero-micro">Set up in under a minute &middot; from $15/mo &middot; the website is always free</p>
       </div>
 
       <div class="api-hero-panel" aria-hidden="true">
@@ -334,48 +334,80 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
       </div>
     </section>
 
-    <!-- Why -->
+    <!-- Problem -->
     <section class="api-block" id="why">
       <div class="api-block-head">
         <span class="api-label">Why</span>
-        <h2 class="api-block-title">The data exists. Collecting it is the job.</h2>
-        <p class="api-block-lede">196 governments and regulators publish fuel prices. They do it in different formats, on different schedules, in different currencies and units, and they change without warning. That is the part that eats an afternoon.</p>
+        <h2 class="api-block-title">Your assistant can analyse anything. It just doesn't have the numbers.</h2>
+        <p class="api-block-lede">196 governments and regulators publish fuel prices. They do it in different formats, on different schedules, in different currencies and units, and they change without warning. Ask an AI assistant for last year's diesel price in Kenya and it will guess, or tell you to go and look.</p>
       </div>
 
       <div class="api-rows">
         <div class="api-row">
           <h3 class="api-row-title">One schema, 196 markets</h3>
-          <p>Every price is per litre in the market's own currency, with an explicit <span class="api-cell-mono">updated_at</span>. US gallons, Canadian and Australian conventions and the Hong Kong and Singapore quirks are already normalised.</p>
+          <p>Every price per litre in the market's own currency, with an explicit publication date. US gallons and the Canadian, Australian, Hong Kong and Singapore conventions are already normalised.</p>
         </div>
         <div class="api-row">
           <h3 class="api-row-title">A decade of history</h3>
-          <p>192 of 196 markets reach back to 2016. Dated series per grade, so you can look at a trend rather than a snapshot.</p>
+          <p>192 of 196 markets reach back to 2016 &mdash; dated series per grade, so you get a trend rather than a snapshot.</p>
         </div>
         <div class="api-row">
           <h3 class="api-row-title">Freshness you can cite</h3>
-          <p>Readings are irregular &mdash; some markets publish daily, some twice a year. Every response carries the publication date, so your assistant can tell you how old a number is instead of implying it is today's.</p>
+          <p>Some markets publish daily, some twice a year. Every answer carries the source date, so your assistant can say how old a number is instead of implying it is today's.</p>
         </div>
         <div class="api-row">
-          <h3 class="api-row-title">Official sources, not aggregator guesses</h3>
-          <p>Collected from government and regulator publications daily. <a href="/methodology/">How it is sourced</a>.</p>
+          <h3 class="api-row-title">Official sources</h3>
+          <p>Government and regulator publications, collected daily &mdash; not scraped from an aggregator. <a href="/methodology/">How it is sourced</a>.</p>
         </div>
       </div>
     </section>
 
-    <!-- Install -->
-    <section class="api-block" id="install">
+    <!-- Prompts -->
+    <section class="api-block" id="ask">
       <div class="api-block-head">
-        <span class="api-label">Connect</span>
-        <h2 class="api-block-title">One line of config</h2>
-        <p class="api-block-lede">Streamable HTTP, hosted by us. Nothing to install, no server to run, no SDK. Works with Claude, ChatGPT, Cursor and any MCP host.</p>
+        <span class="api-label">Examples</span>
+        <h2 class="api-block-title">Ask anything. Get real numbers back.</h2>
+        <p class="api-block-lede">Once it is connected you do not call anything or learn a syntax. You just ask.</p>
       </div>
 
-      <div class="api-hero-panel">
-        <div class="api-hero-panel-bar">
-          <span class="api-dot"></span><span class="api-dot"></span><span class="api-dot"></span>
-          <span class="api-hero-panel-title">claude_desktop_config.json</span>
-        </div>
-        <pre class="api-code"><code>{
+      <ul class="api-prompts">
+        <li>What is petrol costing in Portugal right now, and when was that published?</li>
+        <li>Chart diesel in Kenya over the last three years.</li>
+        <li>Which of these ten markets raised petrol prices last month?</li>
+        <li>Malaysia cut the diesel subsidy in 2024 &mdash; show me the before and after.</li>
+        <li>Is the recent move in UK pump prices tracking Brent, or lagging it?</li>
+      </ul>
+    </section>
+
+    <!-- Setup -->
+    <section class="api-block" id="setup">
+      <div class="api-block-head">
+        <span class="api-label">Setup</span>
+        <h2 class="api-block-title">Set up in under a minute</h2>
+        <p class="api-block-lede">Hosted by us over Streamable HTTP. Nothing to install, no server to run, no SDK.</p>
+      </div>
+
+      <ol class="api-steps">
+        <li>
+          <div>
+            <strong>Subscribe</strong>
+            <p>Pick a plan below. Your key is shown once, straight after checkout &mdash; copy it somewhere safe.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>Add the server</strong>
+            <p>In Claude Code, one command:</p>
+            <pre class="api-code"><code>claude mcp add --transport http petrolprice \
+  https://mcp.petrolprice.xyz \
+  --header "Authorization: Bearer pp_live_&hellip;"</code></pre>
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>Or paste the config</strong>
+            <p>For Claude Desktop, Cursor and other hosts, add this to your MCP settings:</p>
+            <pre class="api-code"><code>{
   "mcpServers": {
     "petrolprice": {
       "url": "https://mcp.petrolprice.xyz",
@@ -383,31 +415,37 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
     }
   }
 }</code></pre>
-      </div>
-
-      <p class="api-prose">Cursor and other hosts take the same URL and header. Your key is created when you subscribe; one key works on MCP and on the <a href="/api">REST API</a> if you would rather write the calls yourself.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>Ask a question</strong>
+            <p>Restart your assistant and try &ldquo;what is diesel in Germany today?&rdquo;. If it answers with a price and a date, you are done.</p>
+          </div>
+        </li>
+      </ol>
     </section>
 
     <!-- Tools -->
     <section class="api-block" id="tools">
       <div class="api-block-head">
         <span class="api-label">Tools</span>
-        <h2 class="api-block-title">What your assistant can do</h2>
-        <p class="api-block-lede">Four read-only tools. Nothing writes, nothing costs money to call beyond your plan's volume.</p>
+        <h2 class="api-block-title">What it can do</h2>
+        <p class="api-block-lede">Four read-only tools. Nothing writes, nothing changes your data.</p>
       </div>
 
       <div class="api-rows">
         <div class="api-row">
           <h3 class="api-row-title"><span class="api-chip">get_fuel_prices</span> Today, one market</h3>
-          <p>Current petrol and diesel for a market, per litre in local currency, with the publication date. Accepts a country name or an ISO code &mdash; &ldquo;Portugal&rdquo; works as well as &ldquo;PT&rdquo;.</p>
+          <p>Current petrol and diesel, per litre in local currency, with the publication date. &ldquo;Portugal&rdquo; works as well as &ldquo;PT&rdquo;.</p>
         </div>
         <div class="api-row">
           <h3 class="api-row-title"><span class="api-chip">get_price_history</span> The archive</h3>
-          <p>Dated <span class="api-cell-mono">[date, price]</span> series per grade, for trends and seasonality. Starter reaches back 3 years, Pro reaches the full archive.</p>
+          <p>Dated series per grade for trends and seasonality. Starter reaches back 3 years, Pro reaches the full archive.</p>
         </div>
         <div class="api-row">
           <h3 class="api-row-title"><span class="api-chip">list_fuel_markets</span> The registry</h3>
-          <p>All 196 markets with codes and currencies, so the assistant can resolve a name before asking for a price.</p>
+          <p>All 196 markets with codes and currencies, so your assistant can resolve a name before asking for a price.</p>
         </div>
         <div class="api-row">
           <h3 class="api-row-title"><span class="api-chip">get_brent_crude</span> Why prices moved</h3>
@@ -415,7 +453,7 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
         </div>
       </div>
 
-      <p class="api-prose">Prices are never converted between currencies. Each is quoted in its market's own currency and the tools say so, because silently converting at today's rate produces a number that looks authoritative and is wrong. A USD-normalised comparison is on the roadmap, not shipped.</p>
+      <p class="api-prose">Prices are never converted between currencies. Each is quoted in its own market's currency and the tools say so, because converting silently at today's rate gives you a confident wrong answer &mdash; especially across years.</p>
     </section>
 
     <!-- Pricing -->
@@ -423,7 +461,7 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
       <div class="api-block-head api-block-head--center">
         <span class="api-label">Pricing</span>
         <h2 class="api-block-title">Humans read free. Agents subscribe.</h2>
-        <p class="api-block-lede">Every price on this site is free to read, quote and link &mdash; that never changes. What you pay for is letting a machine pull it. Annual billing saves 17%.</p>
+        <p class="api-block-lede">Every price on this site stays free to read, quote and link. What you pay for is letting a machine pull it.</p>
       </div>
 
       <div style="text-align:center">
@@ -456,10 +494,9 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
           <p class="api-tier-annual" data-int="year">Billed yearly &middot; saves $30</p>
           <p class="api-tier-quota">50,000 calls / month</p>
           <ul class="api-tier-list">
-            <li><strong>MCP access</strong></li>
+            <li>All four tools, all 196 markets</li>
             <li>3 years of history</li>
             <li>Personal and internal use</li>
-            <li>1 key &middot; email support</li>
           </ul>
           <a class="api-tier-cta" href="/api#request" data-plan="starter">Subscribe</a>
         </div>
@@ -473,24 +510,15 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
           <p class="api-tier-annual" data-int="year">Billed yearly &middot; saves $98</p>
           <p class="api-tier-quota">200,000 calls / month</p>
           <ul class="api-tier-list">
-            <li><strong>MCP access</strong></li>
+            <li>All four tools, all 196 markets</li>
             <li><strong>The full archive</strong> &mdash; most markets to 2016</li>
             <li>Commercial use inside your product</li>
-            <li>3 keys &middot; CSV export</li>
           </ul>
           <a class="api-tier-cta" href="/api#request" data-plan="pro">Subscribe</a>
         </div>
       </div>
 
-      <div class="api-enterprise">
-        <div>
-          <span class="api-tier-name">Enterprise</span>
-          <p class="api-tier-price">Let's talk</p>
-        </div>
-        <p class="api-prose">For redistribution, resale, model training, contractual SLAs, bulk delivery of the full archive as CSV or Parquet, or volumes beyond Pro. <a href="/api#request">Tell us what you need</a>.</p>
-      </div>
-
-      <p class="api-prose">The first 50 customers keep their price for life, even when list prices rise. Full plan comparison and the REST contract are on the <a href="/api">API reference</a>.</p>
+      <p class="api-prose">The first 50 customers keep their price for life, even when list prices rise. Reading petrolprice.xyz needs no plan and never will. Plan limits, the REST contract and licence terms are on the <a href="/api">API reference</a>.</p>
     </section>
 
     <!-- FAQ -->
@@ -504,37 +532,37 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
         <details>
           <summary>Do I need to be a developer?</summary>
           <div class="api-faq-body">
-            <p>No. If you can paste a block of JSON into your assistant's settings, you can use this. There is nothing to install and no code to write &mdash; after that you ask questions in plain English.</p>
+            <p>No. If you can paste a block of text into your assistant's settings, you can use this. There is nothing to install and no code to write &mdash; after that you ask questions in plain English.</p>
           </div>
         </details>
         <details>
           <summary>Which assistants does it work with?</summary>
           <div class="api-faq-body">
-            <p>Anything that speaks the Model Context Protocol over Streamable HTTP &mdash; Claude, Cursor, and other MCP hosts. Support varies by client and moves quickly; if yours takes a server URL and a header, it will work.</p>
+            <p>Anything that speaks the Model Context Protocol over Streamable HTTP &mdash; Claude, Cursor, and other MCP hosts. Support varies by client and moves quickly; if yours accepts a server URL and a header, it will work.</p>
           </div>
         </details>
         <details>
           <summary>Why is the website free if the data is the product?</summary>
           <div class="api-faq-body">
-            <p>Because a person reading one price is not the same as a machine pulling 196 markets on a schedule. The market pages are how people find us and how you satisfy yourself the data is real before paying. Gating them would be self-defeating.</p>
+            <p>Because a person reading one price is not the same as a machine pulling 196 markets on a schedule. The market pages are how people find us, and how you satisfy yourself the data is real before paying. Gating them would be self-defeating.</p>
           </div>
         </details>
         <details>
           <summary>How current is the data?</summary>
           <div class="api-faq-body">
-            <p>Collected daily, but each market publishes on its own rhythm &mdash; some daily, some weekly, a few twice a year. Every response carries the publication date so you and your assistant always know which. We do not interpolate or invent a number to make a series look complete.</p>
+            <p>Collected daily, but each market publishes on its own rhythm &mdash; some daily, some weekly, a few twice a year. Every answer carries the publication date so you always know which. We do not interpolate or invent a number to make a series look complete.</p>
           </div>
         </details>
         <details>
           <summary>Can it compare markets in one currency?</summary>
           <div class="api-faq-body">
-            <p>Not yet. Prices come back in each market's own currency and the tools are explicit about that, because converting silently at today's rate gives you a confident wrong answer &mdash; especially across years. A properly dated USD normalisation is on the roadmap.</p>
+            <p>Not yet. Prices come back in each market's own currency and the tools are explicit about it, because converting silently at today's rate gives a confident wrong answer across years. A properly dated conversion is on the roadmap.</p>
           </div>
         </details>
         <details>
           <summary>Can I use this in a product I sell?</summary>
           <div class="api-faq-body">
-            <p>On Pro, yes &mdash; display our data to your own users inside your own product. Reselling it <em>as data</em>, or using it to train a model, is Enterprise. See the <a href="/api#licence">licence terms</a>.</p>
+            <p>On Pro, yes &mdash; display our data to your own users inside your own product. Reselling it <em>as data</em>, or using it to train a model, needs a separate licence: <a href="/api#request">get in touch</a>.</p>
           </div>
         </details>
       </div>
@@ -546,8 +574,8 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
         <p class="api-block-lede">196 markets, official sources, a decade of history. From $15 a month.</p>
       </div>
       <div class="api-hero-actions">
-        <a class="api-btn api-btn--fill" href="/api#request">Get a key</a>
-        <a class="api-btn api-btn--link" href="/api">Read the API reference <span class="api-arrow" aria-hidden="true">&rarr;</span></a>
+        <a class="api-btn api-btn--fill" href="#pricing">See plans</a>
+        <a class="api-btn api-btn--link" href="/fuel-prices">Browse the data free <span class="api-arrow" aria-hidden="true">&rarr;</span></a>
       </div>
     </section>
 

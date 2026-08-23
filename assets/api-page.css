@@ -1568,3 +1568,84 @@ pre.api-code .api-code-comment {
 .api-code .api-code-dim {
   color: rgba(255, 255, 255, 0.42);
 }
+
+/* ---------- Numbered setup steps (/mcp) ---------- */
+/* Restrained per DESIGN.md: the number carries the hierarchy, not a card or a rule. */
+.api-steps {
+  list-style: none;
+  counter-reset: api-step;
+  display: grid;
+  gap: 1.25rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+}
+
+.api-steps li {
+  counter-increment: api-step;
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.api-steps li::before {
+  content: counter(api-step);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid var(--api-line);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--api-text, #fff);
+}
+
+.api-steps strong {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+
+.api-steps p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--api-muted, rgba(255, 255, 255, 0.6));
+}
+
+.api-steps .api-code {
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+}
+
+/* Example prompts — quoted questions, not code. */
+.api-prompts {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.api-prompts li {
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--api-line);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--api-text, #fff);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.api-prompts li::before {
+  content: '“';
+  opacity: 0.4;
+}
+
+.api-prompts li::after {
+  content: '”';
+  opacity: 0.4;
+}
