@@ -20,8 +20,16 @@
  */
 
 const KEY = process.env.STRIPE_SECRET_KEY;
-if (!KEY || !/^sk_(test|live)_/.test(KEY)) {
-  console.error('Set STRIPE_SECRET_KEY (sk_test_… or sk_live_…) and re-run.');
+// Full shape, not just the prefix. Pasting the placeholder from the docs verbatim
+// ("sk_live_…") satisfies a prefix check, then dies inside fetch with an unreadable
+// ByteString TypeError because the ellipsis is not Latin-1. Fail here, legibly.
+if (!KEY || !/^sk_(test|live)_[A-Za-z0-9]{16,}$/.test(KEY)) {
+  console.error(
+    !KEY
+      ? 'Set STRIPE_SECRET_KEY and re-run:\n  STRIPE_SECRET_KEY=sk_live_xxx node scripts/stripe-setup.mjs'
+      : 'That does not look like a Stripe secret key. Expected sk_test_ or sk_live_ followed by\n' +
+        'the key body — if you copied the placeholder from the docs, replace it with your real key.',
+  );
   process.exit(1);
 }
 const MODE = KEY.startsWith('sk_live_') ? 'LIVE' : 'test';
