@@ -558,72 +558,16 @@
     <section class="api-block" id="pricing">
       <div class="api-block-head api-block-head--center">
         <span class="api-label">Pricing</span>
-        <h2 class="api-block-title">Humans read free. Agents subscribe.</h2>
-        <p class="api-block-lede">Every price on this site is free to read, quote and link &mdash; that never changes. What you pay for is machine access: the MCP server and the REST API. Annual billing saves 17%, and paid plans never hard-stop mid-month.</p>
-      </div>
-
-      <div style="text-align:center">
-        <div class="api-interval" role="group" aria-label="Billing interval">
-          <button type="button" data-interval="month" aria-pressed="true">Monthly</button>
-          <button type="button" data-interval="year" aria-pressed="false">Annual <span>save 20%</span></button>
-        </div>
-      </div>
-
-      <div class="api-tiers" id="tiers" data-interval="month">
-        <div class="api-tier">
-          <span class="api-tier-name">Free</span>
-          <p class="api-tier-price">$0</p>
-          <p class="api-tier-annual">No card required</p>
-          <p class="api-tier-quota">The website, unlimited</p>
-          <ul class="api-tier-list">
-            <li>Every market page, all 196 markets</li>
-            <li>Current prices and recent trend</li>
-            <li>Read, quote and link freely</li>
-            <li>No MCP or API access</li>
-          </ul>
-          <a class="api-tier-cta" href="/fuel-prices">Browse the data</a>
-        </div>
-
-        <div class="api-tier">
-          <span class="api-tier-name">Starter</span>
-          <p class="api-tier-price" data-int="month">$15<span> / mo</span></p>
-          <p class="api-tier-price" data-int="year">$150<span> / yr</span></p>
-          <p class="api-tier-annual" data-int="month">or $150 / year &mdash; save 17%</p>
-          <p class="api-tier-annual" data-int="year">Billed yearly &middot; saves $30</p>
-          <p class="api-tier-quota">50,000 calls / month</p>
-          <ul class="api-tier-list">
-            <li><strong>MCP + REST access</strong></li>
-            <li>3 years of history</li>
-            <li>Personal and internal use</li>
-            <li>1 API key &middot; email support</li>
-          </ul>
-          <a class="api-tier-cta" href="#request" data-plan="starter">Subscribe</a>
-        </div>
-
-        <div class="api-tier api-tier--featured">
-          <span class="api-tier-badge">Most popular</span>
-          <span class="api-tier-name">Pro</span>
-          <p class="api-tier-price" data-int="month">$49<span> / mo</span></p>
-          <p class="api-tier-price" data-int="year">$490<span> / yr</span></p>
-          <p class="api-tier-annual" data-int="month">or $490 / year &mdash; save 17%</p>
-          <p class="api-tier-annual" data-int="year">Billed yearly &middot; saves $98</p>
-          <p class="api-tier-quota">200,000 calls / month</p>
-          <ul class="api-tier-list">
-            <li><strong>MCP + REST access</strong></li>
-            <li><strong>The full archive</strong> &mdash; most markets to 2016</li>
-            <li>Commercial use inside your product</li>
-            <li>3 API keys &middot; CSV export</li>
-          </ul>
-          <a class="api-tier-cta" href="#request" data-plan="pro">Subscribe</a>
-        </div>
+        <h2 class="api-block-title">Plan limits</h2>
+        <p class="api-block-lede">What each plan grants on the REST API and the MCP server. Reading petrolprice.xyz needs no key and never will.</p>
       </div>
 
       <div class="api-enterprise">
         <div>
-          <span class="api-tier-name">Enterprise</span>
-          <p class="api-tier-price">Let's talk</p>
+          <span class="api-tier-name">Plans</span>
+          <p class="api-tier-price">From $15</p>
         </div>
-        <p class="api-prose">For redistribution, resale, model training, the subsidy and FX-derived series, contractual SLAs, bulk delivery of the full archive as CSV or Parquet, or volumes beyond Pro. Priced per engagement — <a href="#request">tell us what you need</a>.</p>
+        <p class="api-prose">Starter $15/mo (3 years of history) and Pro $49/mo (the full archive, commercial use). Pricing, the monthly/annual toggle and checkout live on the <a href="/mcp#pricing">MCP page</a> &mdash; one page owns the numbers so two copies can never disagree. Enterprise covers redistribution, resale, model training, SLAs and bulk delivery: <a href="#request">tell us what you need</a>. The table below is the contract detail behind those plans.</p>
       </div>
 
       <h3 class="api-h3">Full comparison</h3>
@@ -1133,12 +1077,17 @@ HTTP/1.1 405 Method Not Allowed
       function fallbackToForm(plan, cta, label) {
         cta.textContent = label;
         var sel = document.getElementById('rq-plan');
-        if (sel) {
-          var want = plan.charAt(0).toUpperCase() + plan.slice(1);
-          Array.prototype.forEach.call(sel.options, function (o) {
-            if (o.text.indexOf(want) === 0) sel.value = o.value;
-          });
+        // The enquiry form lives on /api. On /mcp there is no local form to fill, so
+        // send them to the real one rather than setting a hash that matches nothing —
+        // Stripe is not configured yet, so this fallback is the path every click takes.
+        if (!sel) {
+          location.href = '/api#request';
+          return;
         }
+        var want = plan.charAt(0).toUpperCase() + plan.slice(1);
+        Array.prototype.forEach.call(sel.options, function (o) {
+          if (o.text.indexOf(want) === 0) sel.value = o.value;
+        });
         location.hash = '#request';
       }
 

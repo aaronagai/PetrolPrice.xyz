@@ -621,12 +621,17 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
       function fallbackToForm(plan, cta, label) {
         cta.textContent = label;
         var sel = document.getElementById('rq-plan');
-        if (sel) {
-          var want = plan.charAt(0).toUpperCase() + plan.slice(1);
-          Array.prototype.forEach.call(sel.options, function (o) {
-            if (o.text.indexOf(want) === 0) sel.value = o.value;
-          });
+        // The enquiry form lives on /api. On /mcp there is no local form to fill, so
+        // send them to the real one rather than setting a hash that matches nothing —
+        // Stripe is not configured yet, so this fallback is the path every click takes.
+        if (!sel) {
+          location.href = '/api#request';
+          return;
         }
+        var want = plan.charAt(0).toUpperCase() + plan.slice(1);
+        Array.prototype.forEach.call(sel.options, function (o) {
+          if (o.text.indexOf(want) === 0) sel.value = o.value;
+        });
         location.hash = '#request';
       }
 
