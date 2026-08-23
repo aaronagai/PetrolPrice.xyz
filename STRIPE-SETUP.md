@@ -15,9 +15,7 @@ nobody redoes them.
 | `STRIPE_WEBHOOK_SECRET` | ✅ set — webhook "PetrolPrice API (production)" is Active, 3 events |
 | Google OAuth consent screen | ✅ published |
 | `PPX_API_KEYS_ENFORCED` | ✅ `true` (set 2026-08-23) |
-| `STRIPE_PRICE_PRO_MONTH` / `_YEAR` | ⚠️ exist but point at the **old $99/$950** Pro — must be **replaced** |
-| `STRIPE_PRICE_MAX_MONTH` / `_YEAR` | ⚠️ exist but Max is retired — **delete** |
-| `STRIPE_PRICE_STARTER_MONTH` / `_YEAR` | ❌ do not exist — **create** |
+| All `STRIPE_PRICE_*` vars | 🗑️ **deleted 2026-08-23** — see the incident note below. All four must be created. |
 
 Until the price vars are right, `/api/billing/checkout` cannot start a session and every
 Subscribe button falls back to the enquiry form.
@@ -52,14 +50,15 @@ The key is only ever read from your shell. It is not written to disk and not com
 
 ## 2. Put the four values into Vercel
 
-Project `petrol-price-xyz` → Settings → Environment Variables → **Production**.
+Project `petrol-price-xyz` → Settings → Environment Variables → **Production**. Add all four
+exactly as the script prints them:
 
-- **Replace** the values of `STRIPE_PRICE_PRO_MONTH` and `STRIPE_PRICE_PRO_YEAR`. These
-  already exist and still point at the retired $99 Pro. Editing them is the step most
-  likely to be missed, because adding the two new Starter vars *looks* like the whole job.
-- **Add** `STRIPE_PRICE_STARTER_MONTH` and `STRIPE_PRICE_STARTER_YEAR`.
-- **Delete** `STRIPE_PRICE_MAX_MONTH` and `STRIPE_PRICE_MAX_YEAR`. Nothing reads them now;
-  leaving them is how a future reader concludes Max still exists.
+    STRIPE_PRICE_STARTER_MONTH
+    STRIPE_PRICE_STARTER_YEAR
+    STRIPE_PRICE_PRO_V2_MONTH
+    STRIPE_PRICE_PRO_V2_YEAR
+
+Note the `_V2` on Pro. It is not decoration — see the incident note.
 
 Then **redeploy** — env changes only take effect on a new deployment, and a deploy already
 in flight when you save will still carry the old values.
@@ -89,7 +88,25 @@ affect existing subscriptions (there are none).
 - **Google OAuth consent screen.** Published ("In production").
 - **Key enforcement.** `PPX_API_KEYS_ENFORCED=true`, set and verified 2026-08-23.
 
-## 5. The one thing never tested
+## 5. Incident, 2026-08-23 — why Pro's vars say _V2
+
+Pro was repriced $99 → $49 and the env var **names** were left unchanged, so
+`STRIPE_PRICE_PRO_MONTH/_YEAR` still held the **old** price ids. `/api/billing/checkout`
+therefore kept working perfectly — and built live `cs_live_` sessions charging **$950/year**
+while `/mcp` advertised $490. It was found by clicking Subscribe on production and landing on
+a $950 Stripe page.
+
+Mitigation was to delete every `STRIPE_PRICE_*` var and redeploy, so checkout fails closed
+(falls back to the enquiry form) rather than overcharging.
+
+The lesson is that the env var *name* is what binds the code to a price id, so that is where
+the version belongs. Pro's vars are now `STRIPE_PRICE_PRO_V2_*`: new code looks for a name
+that never existed, so a missed migration fails loudly instead of quietly charging the old
+amount. `scripts/stripe.test.mjs` asserts a retired name resolves to nothing.
+
+**Rename again on the next reprice.** Never reuse a price env var across a price change.
+
+## 6. The one thing never tested
 
 **Nobody has ever completed a payment**, so the `webhook → mint key` chain has never run for
 real. Checkout session *creation* is verified; the mint-on-pay half is not.

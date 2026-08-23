@@ -130,8 +130,8 @@ for (const k of Object.keys(process.env)) if (k.startsWith('STRIPE_PRICE_')) del
 assert.equal(priceIdFor('pro', 'month'), null, 'missing price config must return null');
 assert.equal(priceIdFor('nonsense', 'month'), null);
 
-process.env.STRIPE_PRICE_PRO_MONTH = 'price_pro_m';
-process.env.STRIPE_PRICE_PRO_YEAR = 'price_pro_y';
+process.env.STRIPE_PRICE_PRO_V2_MONTH = 'price_pro_m';
+process.env.STRIPE_PRICE_PRO_V2_YEAR = 'price_pro_y';
 assert.equal(priceIdFor('pro', 'month'), 'price_pro_m');
 assert.equal(priceIdFor('pro', 'year'), 'price_pro_y');
 // Anything that is not "year" is treated as monthly by the handler.
@@ -140,6 +140,17 @@ assert.equal(priceIdFor('pro', 'weekly'), 'price_pro_m');
 assert.equal(tierForPriceId('price_pro_y'), 'pro', 'annual price must map back to its tier');
 assert.equal(tierForPriceId('price_unknown'), null);
 assert.equal(tierForPriceId(null), null);
+
+// Regression guard for the 2026-08-23 mispricing: Pro's env vars were reused across a
+// reprice, so the old $99/$950 ids stayed live and checkout billed the old amount while the
+// page showed the new one. A retired name must resolve to nothing, not to a stale price.
+process.env.STRIPE_PRICE_PRO_MONTH = 'price_the_old_99_dollar_one';
+process.env.STRIPE_PRICE_PRO_YEAR = 'price_the_old_950_dollar_one';
+delete process.env.STRIPE_PRICE_PRO_V2_MONTH;
+delete process.env.STRIPE_PRICE_PRO_V2_YEAR;
+assert.equal(priceIdFor('pro', 'month'), null, 'a retired env var name must not resolve a price');
+assert.equal(priceIdFor('pro', 'year'), null, 'a retired env var name must not resolve a price');
+assert.equal(tierForPriceId('price_the_old_99_dollar_one'), null, 'old price ids must map to no tier');
 
 process.env = savedEnv;
 

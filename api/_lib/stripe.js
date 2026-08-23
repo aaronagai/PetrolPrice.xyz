@@ -145,9 +145,23 @@ export async function verifyWebhookSignature(rawBody, signatureHeader, secret, t
  * Price IDs live in env so test and live mode differ by configuration only.
  */
 
+/**
+ * Plan → env var holding the Stripe price id.
+ *
+ * **Pro's vars carry a _V2 suffix on purpose.** When Pro was repriced from $99 to $49 on
+ * 2026-08-23 the names were left alone, so the old $99/$950 price ids stayed in Vercel and
+ * `/api/billing/checkout` happily kept building live sessions at the old amount while the
+ * page advertised the new one. It was caught by clicking Subscribe on production and
+ * landing on a $950 Stripe checkout.
+ *
+ * The env var *name* is what binds this code to a price id, so that is where the version
+ * has to live. Renaming makes a stale value impossible to pick up by accident: the new code
+ * looks for a name that never existed before, so a missed migration fails loudly (no
+ * checkout) instead of quietly overcharging someone. **Rename again on the next reprice.**
+ */
 export const PLANS = Object.freeze({
   starter: { tier: 'starter', month: 'STRIPE_PRICE_STARTER_MONTH', year: 'STRIPE_PRICE_STARTER_YEAR' },
-  pro: { tier: 'pro', month: 'STRIPE_PRICE_PRO_MONTH', year: 'STRIPE_PRICE_PRO_YEAR' },
+  pro: { tier: 'pro', month: 'STRIPE_PRICE_PRO_V2_MONTH', year: 'STRIPE_PRICE_PRO_V2_YEAR' },
 });
 
 /** Resolve a plan + interval to a configured Stripe price id, or null. */

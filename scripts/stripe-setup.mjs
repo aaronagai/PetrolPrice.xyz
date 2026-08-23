@@ -10,7 +10,7 @@
  *
  * It creates the products + monthly/annual prices and prints the four env vars to
  * paste into Vercel (Production):
- *   STRIPE_PRICE_STARTER_MONTH / _YEAR, STRIPE_PRICE_PRO_MONTH / _YEAR
+ *   STRIPE_PRICE_STARTER_MONTH / _YEAR, STRIPE_PRICE_PRO_V2_MONTH / _YEAR
  *
  * Amounts (USD): Starter $15/mo · $150/yr    Pro $49/mo · $490/yr   (annual = −17%)
  *
@@ -39,8 +39,8 @@ const PLANS = [
     plan: 'pro',
     label: 'PetrolPrice Agent Access — Pro',
     prices: [
-      { env: 'STRIPE_PRICE_PRO_MONTH', lookup: 'ppx_pro_month_v2', amount: 4900, interval: 'month' },
-      { env: 'STRIPE_PRICE_PRO_YEAR', lookup: 'ppx_pro_year_v2', amount: 49000, interval: 'year' },
+      { env: 'STRIPE_PRICE_PRO_V2_MONTH', lookup: 'ppx_pro_month_v2', amount: 4900, interval: 'month' },
+      { env: 'STRIPE_PRICE_PRO_V2_YEAR', lookup: 'ppx_pro_year_v2', amount: 49000, interval: 'year' },
     ],
   },
 ];
