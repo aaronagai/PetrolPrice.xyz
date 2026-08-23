@@ -1,12 +1,23 @@
 /**
  * Smoke test for the MCP tool logic (api/_lib/mcp-tools.mjs).
  *
- * Hits the live public API by default (no key needed). Set PPX_MCP_BASE to point
- * elsewhere. This validates the tool handlers' shapes and behaviour; the MCP
- * transport itself is validated separately with MCP Inspector.
+ * Validates the tool handlers' shapes and behaviour against real data; the MCP transport
+ * itself is validated separately (mcp-server / mcp-http tests, and MCP Inspector).
  */
+/*
+ * Runs against **staging**, not production. These tests exercise tool logic against real
+ * data, and since 2026-08-23 production enforces API keys — a keyless call there returns
+ * 401 and every assertion below fails for a reason that has nothing to do with the tools.
+ * Staging is deliberately left unenforced so it stays testable keyless (see CLAUDE.md) and
+ * reads the same KV bundle, so the data is identical. Override with PPX_MCP_BASE.
+ */
+process.env.PPX_MCP_BASE = process.env.PPX_MCP_BASE || 'https://staging.petrolprice.xyz';
+
 import assert from 'node:assert';
-import { TOOLS, _resetRegistryCache } from '../api/_lib/mcp-tools.mjs';
+
+// Dynamic: a static import is hoisted above the env assignment above, so the module
+// would capture the default base URL before we can point it at staging.
+const { TOOLS, _resetRegistryCache } = await import('../api/_lib/mcp-tools.mjs');
 
 const tool = (name) => {
   const t = TOOLS.find((x) => x.name === name);
@@ -49,21 +60,6 @@ console.log('MCP tools smoke test (base:', process.env.PPX_MCP_BASE || 'https://
   assert.equal(r.structuredContent.markets.length, r.structuredContent.count, 'count matches array');
   assert.ok(r.structuredContent.markets[0].country_code, 'markets have codes');
   ok(`list_fuel_markets → ${r.structuredContent.count} markets`);
-}
-
-// --- compare_fuel_prices ---
-{
-  const t = tool('compare_fuel_prices');
-  const r = await t.handler({ markets: ['GB', 'Germany', 'US'], grade: 'diesel' });
-  assert.equal(r.structuredContent.grade, 'diesel');
-  assert.equal(r.structuredContent.results.length, 3, 'three results');
-  assert.ok(r.structuredContent.results.every((x) => x.currency || x.error), 'each has currency or error');
-  assert.ok(r.content[0].text.toLowerCase().includes('not'), 'narration carries the currency caveat');
-  ok('compare_fuel_prices(GB,DE,US; diesel) → 3 results + caveat');
-
-  const tooFew = await t.handler({ markets: ['GB'] });
-  assert.ok(tooFew.isError, 'needs >= 2 markets');
-  ok('compare_fuel_prices with one market → error');
 }
 
 // --- get_brent_crude ---

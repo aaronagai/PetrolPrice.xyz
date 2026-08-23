@@ -1562,3 +1562,9 @@ pre.api-code .api-code-comment {
     transition: none;
   }
 }
+
+/* Muted lines inside a code block — transcript speaker labels and tool calls on
+   /mcp, where the point is the answer, not the plumbing around it. */
+.api-code .api-code-dim {
+  color: rgba(255, 255, 255, 0.42);
+}

@@ -15,10 +15,13 @@
  *   from the tier on that key. This server is a thin proxy and never decides for itself
  *   what a customer is allowed to see; duplicating that logic here would be a second
  *   source of truth to drift out of sync with the first.
- * - Prices are **per litre in each market's own currency**. There is no global FX in
- *   the API, so we never rank prices across different currencies (that would be wrong).
- *   A USD-normalized "cheapest markets worldwide" tool is deliberately deferred until a
- *   normalization endpoint exists.
+ * - Prices are **per litre in each market's own currency** and are never converted, so
+ *   nothing here ranks across currencies. `compare_fuel_prices` was removed 2026-08-23:
+ *   it returned a multi-market list the caller still had to normalise by hand, which is
+ *   precisely the work an analyst is paying to avoid — better absent than disappointing.
+ *   The replacement is a USD-normalized comparison, deferred to its own piece of work.
+ *   Note `/api/v1/brent` already carries dated per-currency FX series, so the blocker is
+ *   no longer "we have no FX" — it is deciding how to expose it.
  * - Every price result surfaces `updated_at`; readings are irregular, so the model must
  *   be able to tell the user how fresh a number is.
  */
@@ -157,74 +160,6 @@ const listFuelMarkets = {
   },
 };
 
-const compareFuelPrices = {
-  name: 'compare_fuel_prices',
-  title: 'Compare a fuel grade across markets',
-  description:
-    'Compare one fuel grade across several markets. IMPORTANT: each price is in that ' +
-    "market's own currency and prices are NOT converted to a common currency, so only " +
-    'rank or subtract values that share a currency. Grades: RON95 (regular), RON97 ' +
-    '(premium), diesel, diesel_plus, diesel_budi.',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      markets: {
-        type: 'array',
-        items: { type: 'string' },
-        minItems: 2,
-        description: 'Markets to compare, as ISO alpha-2 codes or country names.',
-      },
-      grade: {
-        type: 'string',
-        enum: GRADE_CODES,
-        description: 'Fuel grade code. Defaults to RON95 (regular unleaded).',
-      },
-    },
-    required: ['markets'],
-    additionalProperties: false,
-  },
-  annotations: { readOnlyHint: true, openWorldHint: true },
-  async handler(args, ctx) {
-    const grade = (args && args.grade) || 'RON95';
-    const wanted = Array.isArray(args && args.markets) ? args.markets : [];
-    if (wanted.length < 2) return errorResult('Provide at least two markets to compare.');
-
-    const { data } = await apiGet('/api/v1/prices', ctx);
-    const byCode = new Map();
-    for (const rec of (data && data.data) || []) byCode.set(rec.country_code, rec);
-
-    const results = [];
-    for (const m of wanted) {
-      const code = await resolveMarketCode(m, ctx);
-      const rec = code && byCode.get(code);
-      if (!rec) {
-        results.push({ input: m, error: 'unknown market' });
-        continue;
-      }
-      const price = rec.prices ? rec.prices[grade] : undefined;
-      results.push({
-        country: rec.country,
-        country_code: rec.country_code,
-        currency: rec.currency,
-        grade,
-        price: price === undefined ? null : price,
-        updated_at: rec.updated_at || null,
-        ...(price === undefined ? { note: `no ${grade} price for this market` } : {}),
-      });
-    }
-
-    const lines = results.map((r) =>
-      r.error
-        ? `- ${r.input}: ${r.error}`
-        : `- ${r.country}: ${r.price == null ? 'n/a' : r.price + ' ' + r.currency + '/L'}${r.updated_at ? ` (${r.updated_at})` : ''}`,
-    );
-    const text =
-      `${GRADE_LABELS[grade] || grade} by market — each in its own currency, not ` +
-      `converted, so do not rank across different currencies:\n${lines.join('\n')}`;
-    return textResult(text, { grade, results });
-  },
-};
-
 const getBrentCrude = {
   name: 'get_brent_crude',
   title: 'Get Brent crude oil price',
@@ -333,7 +268,7 @@ const getPriceHistory = {
   },
 };
 
-export const TOOLS = [getFuelPrices, listFuelMarkets, compareFuelPrices, getPriceHistory, getBrentCrude];
+export const TOOLS = [getFuelPrices, listFuelMarkets, getPriceHistory, getBrentCrude];
 
 /** For tests: reset the per-invocation registry cache. */
 export function _resetRegistryCache() {

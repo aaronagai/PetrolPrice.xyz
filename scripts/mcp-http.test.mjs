@@ -11,6 +11,15 @@
  * through to real data. Network-dependent (the tools call the live v1 API), which is
  * why it stays out of the deploy build — see package.json.
  */
+/*
+ * Runs against **staging**, not production. These tests exercise tool logic against real
+ * data, and since 2026-08-23 production enforces API keys — a keyless call there returns
+ * 401 and every assertion below fails for a reason that has nothing to do with the tools.
+ * Staging is deliberately left unenforced so it stays testable keyless (see CLAUDE.md) and
+ * reads the same KV bundle, so the data is identical. Override with PPX_MCP_BASE.
+ */
+process.env.PPX_MCP_BASE = process.env.PPX_MCP_BASE || 'https://staging.petrolprice.xyz';
+
 import http from 'node:http';
 import assert from 'node:assert';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -116,7 +125,7 @@ try {
     ok('keyed HTTP initialize handshake completed');
 
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 5, 'five tools over HTTP');
+    assert.equal(tools.length, 4, 'four tools over HTTP');
     assert.ok(tools.some((t) => t.name === 'get_price_history'), 'history tool must be exposed');
     ok(`HTTP tools/list → ${tools.length} tools, including get_price_history`);
 

@@ -26,7 +26,7 @@
       } catch (_) {}
     })();
   </script>
-  <title>API | PetrolPrice.xyz</title>
+  <title>Fuel Price API Reference | PetrolPrice.xyz</title>
   <meta name="description" content="Let your AI agent pull petrol and diesel prices for 196 markets. MCP server plus REST API, normalised from official government sources. The website is free forever; agent access from $15/mo." />
   <link rel="canonical" href="https://petrolprice.xyz/api" />
   <meta name="robots" content="index,follow" />
@@ -131,11 +131,17 @@
             <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Developers</button>
             <div class="lt-drop">
               <div class="lt-drop-inner">
+                <a href="/mcp">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6a00" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" stroke-linejoin="round"/><path d="M18 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>MCP Server</strong><small>Fuel prices inside your AI assistant.</small></span>
+                </a>
                 <a href="/api">
                   <span class="lt-drop-ico" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </span>
-                  <span class="lt-drop-copy"><strong>JSON API</strong><small>Live prices as a public feed.</small></span>
+                  <span class="lt-drop-copy"><strong>API reference</strong><small>REST contract and plan details.</small></span>
                 </a>
                 <a href="/methodology/">
                   <span class="lt-drop-ico" aria-hidden="true">
@@ -243,11 +249,17 @@
             </section>
             <section class="lt-burger-group">
               <h2 class="lt-burger-label">Developers</h2>
+              <a class="lt-burger-card" href="/mcp">
+                <span class="lt-burger-ico lt-burger-ico--api" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6a00" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" stroke-linejoin="round"/><path d="M18 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>MCP Server</strong><small>Fuel prices inside your AI assistant.</small></span>
+              </a>
               <a class="lt-burger-card" href="/api">
                 <span class="lt-burger-ico lt-burger-ico--api" aria-hidden="true">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
-                <span class="lt-burger-copy"><strong>JSON API</strong><small>Live prices as a public feed.</small></span>
+                <span class="lt-burger-copy"><strong>API reference</strong><small>REST contract and plan details.</small></span>
               </a>
               <a class="lt-burger-card" href="/methodology/">
                 <span class="lt-burger-ico" aria-hidden="true">
@@ -291,14 +303,14 @@
     <section class="api-hero">
       <div class="api-hero-copy">
         <span class="api-label">Fuel price API</span>
-        <h1 class="api-title">Give your agent every fuel price on Earth</h1>
-        <p class="api-hero-lede">Petrol and diesel across 196 markets, normalised from official government and regulator sources into a single schema. Connect Claude, ChatGPT, Cursor or any MCP host in one line &mdash; or call the REST API directly. Reading petrolprice.xyz stays free forever; this is for the machines.</p>
+        <h1 class="api-title">Fuel price API reference</h1>
+        <p class="api-hero-lede">The REST contract, authentication, plan limits and licence terms for petrol and diesel prices across 196 markets. If you want your AI assistant to read this data rather than writing the calls yourself, start at the <a href="/mcp">MCP server</a> instead &mdash; same key, no code.</p>
 
         <div class="api-hero-actions">
           <a class="api-btn api-btn--primary" href="#request">Get API key</a>
           <a class="api-btn api-btn--link" href="#reference">Open docs <span class="api-arrow" aria-hidden="true">→</span></a>
         </div>
-        <p class="api-hero-micro">From $15/mo &middot; the website is always free</p>
+        <p class="api-hero-micro">From $15/mo &middot; the website is always free &middot; <a href="/mcp">no-code setup</a></p>
       </div>
 
       <div class="api-hero-panel" aria-hidden="true">
@@ -501,13 +513,13 @@
     <section class="api-block" id="mcp">
       <div class="api-block-head">
         <span class="api-label">MCP</span>
-        <h2 class="api-block-title">One line, and your agent knows fuel prices</h2>
+        <h2 class="api-block-title">Prefer no code? Use the MCP server</h2>
         <p class="api-block-lede">A hosted Model Context Protocol server at <span class="api-cell-mono">/api/mcp</span>. Works with Claude, ChatGPT, Cursor, and any MCP host &mdash; Streamable HTTP, no SDK to install, no server to run.</p>
       </div>
 
       <div class="api-hero-panel">
         <div class="api-hero-panel-bar">
-          <span class="api-hero-panel-dot"></span>
+          <span class="api-dot"></span><span class="api-dot"></span><span class="api-dot"></span>
           <span class="api-hero-panel-title">claude_desktop_config.json</span>
         </div>
         <pre class="api-code"><code>{
@@ -530,10 +542,6 @@
           <p>Dated series per grade for trends and seasonality. Depth follows your plan &mdash; 3 years on Starter, the full archive on Pro.</p>
         </div>
         <div class="api-row">
-          <h3 class="api-row-title"><span class="api-chip">compare_fuel_prices</span> Across markets</h3>
-          <p>One grade across many markets in a single call. Returns each price in its own currency and says so, so the model does not rank across currencies.</p>
-        </div>
-        <div class="api-row">
           <h3 class="api-row-title"><span class="api-chip">list_fuel_markets</span> The registry</h3>
           <p>All 196 markets with codes and currencies, so an agent can resolve &ldquo;Portugal&rdquo; before asking for a price.</p>
         </div>
@@ -543,7 +551,7 @@
         </div>
       </div>
 
-      <p class="api-prose">MCP requires a paid key. Reading petrolprice.xyz in a browser does not, and never will &mdash; every market page stays open to people, search engines and answer engines alike.</p>
+      <p class="api-prose">MCP requires a paid key, the same one that works here. Full setup instructions, tool descriptions and examples are on the <a href="/mcp">MCP page</a>. Reading petrolprice.xyz in a browser needs no key and never will.</p>
     </section>
 
     <!-- Pricing -->

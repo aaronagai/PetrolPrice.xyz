@@ -6,10 +6,20 @@
  * MCP wiring, not just the tool handlers (those are in mcp-tools.test.mjs). The HTTP
  * transport on Vercel is validated separately with MCP Inspector.
  */
+/*
+ * Runs against **staging**, not production. These tests exercise tool logic against real
+ * data, and since 2026-08-23 production enforces API keys — a keyless call there returns
+ * 401 and every assertion below fails for a reason that has nothing to do with the tools.
+ * Staging is deliberately left unenforced so it stays testable keyless (see CLAUDE.md) and
+ * reads the same KV bundle, so the data is identical. Override with PPX_MCP_BASE.
+ */
+process.env.PPX_MCP_BASE = process.env.PPX_MCP_BASE || 'https://staging.petrolprice.xyz';
+
 import assert from 'node:assert';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { buildServer } from '../api/mcp.js';
+// Dynamic: a static import is hoisted above the env assignment above.
+const { buildServer } = await import('../api/mcp.js');
 
 let passed = 0;
 const ok = (m) => { console.log('  ✓', m); passed++; };
@@ -27,13 +37,7 @@ ok('client ↔ server initialize handshake completed');
 // tools/list
 const { tools } = await client.listTools();
 const names = tools.map((t) => t.name).sort();
-assert.deepEqual(names, [
-  'compare_fuel_prices',
-  'get_brent_crude',
-  'get_fuel_prices',
-  'get_price_history',
-  'list_fuel_markets',
-]);
+assert.deepEqual(names, ['get_brent_crude', 'get_fuel_prices', 'get_price_history', 'list_fuel_markets']);
 assert.ok(tools.every((t) => t.inputSchema && t.inputSchema.type === 'object'), 'every tool advertises an object inputSchema');
 assert.ok(tools.every((t) => t.annotations && t.annotations.readOnlyHint === true), 'every tool advertises read-only');
 ok(`tools/list → ${tools.length} tools, all read-only with schemas`);
@@ -44,11 +48,6 @@ assert.ok(!priced.isError, 'get_fuel_prices not an error');
 assert.equal(priced.structuredContent.country_code, 'GB');
 assert.ok(priced.content[0].text.includes('United Kingdom'), 'narration present');
 ok('tools/call get_fuel_prices("GB") → GB structuredContent + narration');
-
-// tools/call — compare_fuel_prices
-const cmp = await client.callTool({ name: 'compare_fuel_prices', arguments: { markets: ['GB', 'US'], grade: 'diesel' } });
-assert.equal(cmp.structuredContent.results.length, 2, 'two comparison rows');
-ok('tools/call compare_fuel_prices(GB,US) → 2 rows');
 
 // tools/call — unknown tool is a clean error, not a throw
 const bad = await client.callTool({ name: 'does_not_exist', arguments: {} });
