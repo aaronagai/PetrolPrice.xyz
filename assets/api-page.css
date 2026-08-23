@@ -1570,55 +1570,161 @@ pre.api-code .api-code-comment {
 }
 
 /* ---------- Numbered setup steps (/mcp) ---------- */
-/* Restrained per DESIGN.md: the number carries the hierarchy, not a card or a rule. */
+/* Restrained per DESIGN.md: the number and a hairline rail carry the sequence. */
 .api-steps {
   list-style: none;
   counter-reset: api-step;
-  display: grid;
-  gap: 1.25rem;
-  margin: 1.75rem 0 0;
+  margin: 2rem 0 0;
   padding: 0;
 }
 
 .api-steps li {
   counter-increment: api-step;
-  display: grid;
-  grid-template-columns: 2rem 1fr;
-  gap: 0.9rem;
-  align-items: start;
+  position: relative;
+  padding: 0 0 2rem 3.25rem;
+}
+
+.api-steps li:last-child {
+  padding-bottom: 0;
+}
+
+/* The rail joining one step to the next. */
+.api-steps li::after {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  top: 2.25rem;
+  bottom: 0.35rem;
+  width: 1px;
+  background: var(--api-line);
+}
+
+.api-steps li:last-child::after {
+  display: none;
 }
 
 .api-steps li::before {
   content: counter(api-step);
+  position: absolute;
+  left: 0;
+  top: 0;
   display: grid;
   place-items: center;
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
   border: 1px solid var(--api-line);
+  background: var(--api-bg, #000);
   font-size: 0.82rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--api-text, #fff);
 }
 
 .api-steps strong {
   display: block;
-  font-size: 0.98rem;
+  font-size: 1rem;
   font-weight: 600;
-  margin-bottom: 0.2rem;
+  line-height: 2rem;
 }
 
 .api-steps p {
-  margin: 0;
+  margin: 0.1rem 0 0;
   font-size: 0.92rem;
   line-height: 1.55;
   color: var(--api-muted, rgba(255, 255, 255, 0.6));
 }
 
-.api-steps .api-code {
-  margin-top: 0.6rem;
+.api-steps .api-btn {
+  margin-top: 0.9rem;
+}
+
+/* ---------- Tool picker ---------- */
+/* Orange marks the selection — the one place DESIGN.md reserves the accent for. */
+.api-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.api-tool {
+  appearance: none;
+  display: grid;
+  gap: 0.5rem;
+  place-items: center;
+  padding: 1rem 0.75rem;
+  border: 1px solid var(--api-line);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.api-tool:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.api-tool[aria-selected='true'] {
+  border-color: var(--orange, #ff6a00);
+  background: rgba(255, 106, 0, 0.06);
+}
+
+.api-tool svg {
+  display: block;
+  opacity: 0.75;
+}
+
+.api-tool[aria-selected='true'] svg {
+  opacity: 1;
+}
+
+/* ---------- Copy-able code block ---------- */
+.api-copy-wrap {
+  position: relative;
+  margin-top: 0.85rem;
+}
+
+.api-copy-wrap .api-code {
+  margin: 0;
+  padding-bottom: 3rem;
   font-size: 0.82rem;
+}
+
+.api-copy {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.7rem;
+  appearance: none;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--api-line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.api-copy:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.api-copy[data-copied='true'] {
+  border-color: var(--orange, #ff6a00);
+  color: var(--orange, #ff6a00);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .api-tool,
+  .api-copy {
+    transition: none;
+  }
 }
 
 /* Example prompts — quoted questions, not code. */

@@ -52,7 +52,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/lt-shell.css?v=4" />
-  <link rel="stylesheet" href="/assets/api-page.css?v=3" />
+  <link rel="stylesheet" href="/assets/api-page.css?v=4" />
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -381,47 +381,59 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
 
     <!-- Setup -->
     <section class="api-block" id="setup">
-      <div class="api-block-head">
+      <div class="api-block-head api-block-head--center">
         <span class="api-label">Setup</span>
-        <h2 class="api-block-title">Set up in under a minute</h2>
-        <p class="api-block-lede">Hosted by us over Streamable HTTP. Nothing to install, no server to run, no SDK.</p>
+        <h2 class="api-block-title">Set up in under a minute.</h2>
+        <p class="api-block-lede">One config block. Works with Claude, Cursor, and any MCP client.</p>
       </div>
 
       <ol class="api-steps">
         <li>
-          <div>
-            <strong>Subscribe</strong>
-            <p>Pick a plan below. Your key is shown once, straight after checkout &mdash; copy it somewhere safe.</p>
+          <strong>Subscribe</strong>
+          <p>MCP access is included on every paid plan. Your key is shown once, right after checkout &mdash; copy it somewhere safe.</p>
+          <a class="api-btn api-btn--fill" href="#pricing">See plans</a>
+        </li>
+
+        <li>
+          <strong>Pick your AI tool</strong>
+          <p>We will give you the exact command to run.</p>
+          <div class="api-tools" role="tablist" aria-label="Choose your AI tool">
+            <button type="button" class="api-tool" role="tab" data-tool="claude-code" aria-selected="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" stroke-linecap="round"/></svg>
+              Claude Code
+            </button>
+            <button type="button" class="api-tool" role="tab" data-tool="claude-desktop" aria-selected="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8" stroke-linecap="round"/></svg>
+              Claude Desktop
+            </button>
+            <button type="button" class="api-tool" role="tab" data-tool="cursor" aria-selected="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 3l14 8-6 1.6L10.5 19z" stroke-linejoin="round"/></svg>
+              Cursor
+            </button>
+            <button type="button" class="api-tool" role="tab" data-tool="other" aria-selected="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
+              Other
+            </button>
           </div>
         </li>
+
         <li>
-          <div>
-            <strong>Add the server</strong>
-            <p>In Claude Code, one command:</p>
-            <pre class="api-code"><code>claude mcp add --transport http petrolprice \
-  https://mcp.petrolprice.xyz \
-  --header "Authorization: Bearer pp_live_&hellip;"</code></pre>
+          <strong>Register the server</strong>
+          <p id="ppx-step3-hint">Open a terminal and run this command. Swap in the key from step 1.</p>
+          <div class="api-copy-wrap">
+            <pre class="api-code"><code id="ppx-cmd"></code></pre>
+            <button type="button" class="api-copy" data-copy-target="ppx-cmd">Copy</button>
           </div>
         </li>
+
         <li>
-          <div>
-            <strong>Or paste the config</strong>
-            <p>For Claude Desktop, Cursor and other hosts, add this to your MCP settings:</p>
-            <pre class="api-code"><code>{
-  "mcpServers": {
-    "petrolprice": {
-      "url": "https://mcp.petrolprice.xyz",
-      "headers": { "Authorization": "Bearer pp_live_&hellip;" }
-    }
-  }
-}</code></pre>
-          </div>
+          <strong>Check it connected</strong>
+          <p id="ppx-step4-hint">Start a new Claude Code session and run <span class="api-cell-mono">/mcp</span>. You should see <span class="api-cell-mono">petrolprice</span> in the list.</p>
         </li>
+
         <li>
-          <div>
-            <strong>Ask a question</strong>
-            <p>Restart your assistant and try &ldquo;what is diesel in Germany today?&rdquo;. If it answers with a price and a date, you are done.</p>
-          </div>
+          <strong>You&rsquo;re set</strong>
+          <p>Ask &ldquo;what is diesel in Germany today?&rdquo;. If it answers with a price and the date it was published, you are done.</p>
         </li>
       </ol>
     </section>
@@ -498,7 +510,7 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
             <li>3 years of history</li>
             <li>Personal and internal use</li>
           </ul>
-          <a class="api-tier-cta" href="#request" data-plan="starter">Subscribe</a>
+          <a class="api-tier-cta" href="mailto:hello@petrolprice.xyz?subject=Starter%20plan" data-plan="starter">Subscribe</a>
         </div>
 
         <div class="api-tier api-tier--featured">
@@ -514,76 +526,17 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
             <li><strong>The full archive</strong> &mdash; most markets to 2016</li>
             <li>Commercial use inside your product</li>
           </ul>
-          <a class="api-tier-cta" href="#request" data-plan="pro">Subscribe</a>
+          <a class="api-tier-cta" href="mailto:hello@petrolprice.xyz?subject=Pro%20plan" data-plan="pro">Subscribe</a>
         </div>
       </div>
 
       <p class="api-prose"><strong>What you may do with it.</strong> <strong>Display</strong> &mdash; showing our data to your own users, inside your own application, website or internal dashboard &mdash; is permitted on Pro, including charts, tables, alerts and derived visualisations. <strong>Caching</strong> is permitted and encouraged for up to 24 hours; caching is not redistribution. <strong>Redistribution</strong> &mdash; making the data available <em>as data</em> to a third party, including resale, sublicensing, API passthrough, bulk transfer, publishing to an open dataset, or building a product whose primary value is the data itself &mdash; needs a separate licence, as does using it to <strong>train or ground a machine learning model</strong> for third-party use. Internal analytics and forecasting are fine on any paid plan. <a href="/terms/">Full terms</a>.</p>
 
-      <p class="api-prose">The first 50 customers keep their price for life, even when list prices rise. Reading petrolprice.xyz needs no plan and never will. Already a customer? Manage your key and billing at <a href="/account">/account</a>. The REST contract is published as <a href="/openapi.json">OpenAPI</a>.</p>
+      <p class="api-prose" id="ppx-checkout-note" role="status" hidden></p>
+
+      <p class="api-prose">The first 50 customers keep their price for life, even when list prices rise. Reading petrolprice.xyz needs no plan and never will. Need redistribution, resale, model-training rights or bulk delivery? <a href="mailto:hello@petrolprice.xyz?subject=Data%20licence">Email us</a>. Already a customer? Manage your key and billing at <a href="/account">/account</a>. The REST contract is published as <a href="/openapi.json">OpenAPI</a>.</p>
     </section>
 
-    <section class="api-block" id="request">
-      <div class="api-block-head">
-        <span class="api-label">Get started</span>
-        <h2 class="api-block-title">Get a key</h2>
-        <p class="api-block-lede">We are onboarding early customers by hand. Tell us what you are working on and we will send a key.</p>
-      </div>
-
-      <form class="api-form" action="mailto:hello@petrolprice.xyz" method="post" enctype="text/plain">
-        <div class="api-form-row">
-          <div class="api-field">
-            <label for="rq-email">Your email</label>
-            <input type="email" id="rq-email" name="email" required autocomplete="email" placeholder="you@company.com" />
-          </div>
-          <div class="api-field">
-            <label for="rq-plan">Plan</label>
-            <select id="rq-plan" name="plan">
-              <option>Starter — $15/mo</option>
-              <option>Pro — $49/mo</option>
-              <option>Something bigger — redistribution, resale or model training</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="api-form-row">
-          <div class="api-field">
-            <label for="rq-volume">Estimated requests / month</label>
-            <input type="text" id="rq-volume" name="monthly_requests" placeholder="e.g. 20,000" />
-          </div>
-          <div class="api-field">
-            <label for="rq-markets">Markets &amp; history needed</label>
-            <input type="text" id="rq-markets" name="markets_and_history" placeholder="e.g. all of ASEAN, 3 years" />
-          </div>
-        </div>
-
-        <div class="api-field">
-          <label for="rq-usecase">What are you building?</label>
-          <textarea id="rq-usecase" name="use_case" placeholder="A sentence or two is plenty."></textarea>
-        </div>
-
-        <div class="api-field">
-          <label for="rq-redistribution">Will the data be redistributed, resold, or used to train a model?</label>
-          <select id="rq-redistribution" name="redistribution">
-            <option>No — internal use and display to our own users</option>
-            <option>Yes — redistribution or resale</option>
-            <option>Yes — model training or grounding</option>
-            <option>Not sure yet</option>
-          </select>
-        </div>
-
-        <div class="api-hp" aria-hidden="true">
-          <label for="rq-company-url">Leave this empty</label>
-          <input type="text" id="rq-company-url" name="company_url" tabindex="-1" autocomplete="off" />
-        </div>
-
-        <button class="api-submit" type="submit">Send request</button>
-      </form>
-
-      <p class="api-prose">Prefer email? <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> reaches the same place. Or <a data-app-path="/" href="https://app.petrolprice.xyz/">open the app</a> to explore live prices.</p>
-    </section>
-
-    <!-- Reference / docs -->
     <!-- FAQ -->
     <section class="api-block" id="faq">
       <div class="api-block-head">
@@ -625,7 +578,7 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
         <details>
           <summary>Can I use this in a product I sell?</summary>
           <div class="api-faq-body">
-            <p>On Pro, yes &mdash; display our data to your own users inside your own product. Reselling it <em>as data</em>, or using it to train a model, needs a separate licence: <a href="#request">get in touch</a>.</p>
+            <p>On Pro, yes &mdash; display our data to your own users inside your own product. Reselling it <em>as data</em>, or using it to train a model, needs a separate licence: <a href="mailto:hello@petrolprice.xyz?subject=Data%20licence">email us</a>.</p>
           </div>
         </details>
       </div>
@@ -711,34 +664,121 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
         });
       }
 
-      // Subscribe buttons are plain links to #request in the markup, so with no
-      // JS — or with Stripe not yet configured — the manual path still works.
-      // Checkout unavailable — 503 before Stripe is live, or a network failure.
-      // Either way, send them to the request form with their plan preselected
-      // rather than dead-ending on a button that did nothing.
-      function fallbackToForm(plan, cta, label) {
+      /**
+       * Subscribe goes straight to Stripe. Checkout is configured, so this is the only
+       * path — the enquiry form is gone.
+       *
+       * The markup href is a mailto, so the button still does something useful with no JS.
+       * On failure we say so in place and leave that route open, rather than silently doing
+       * nothing: a Subscribe button that looks like it worked and did not is worse than one
+       * that plainly failed. (That exact bug shipped earlier today.)
+       */
+      function checkoutFailed(cta, label) {
         cta.textContent = label;
-        var sel = document.getElementById('rq-plan');
-        // The enquiry form lives on /api. On /mcp there is no local form to fill, so
-        // send them to the real one rather than setting a hash that matches nothing —
-        // Stripe is not configured yet, so this fallback is the path every click takes.
-        if (!sel) {
-          location.href = '/api#request';
-          return;
+        var note = document.getElementById('ppx-checkout-note');
+        if (note) {
+          note.hidden = false;
+          note.textContent =
+            'Could not reach the payment page just now. Please try again, or email ' +
+            'hello@petrolprice.xyz and we will set you up by hand.';
         }
-        var want = plan.charAt(0).toUpperCase() + plan.slice(1);
-        Array.prototype.forEach.call(sel.options, function (o) {
-          if (o.text.indexOf(want) === 0) sel.value = o.value;
-        });
-        location.hash = '#request';
       }
+
+
+      /* ---------- Setup: tool picker + copy ---------- */
+      /* The command differs per client, so showing all four at once is the thing that
+         makes a setup section feel heavy. Pick one, see one. */
+      var KEY = 'pp_live_your_key_here';
+      var ENDPOINT = 'https://mcp.petrolprice.xyz';
+      var RECIPES = {
+        'claude-code': {
+          hint: 'Open a terminal and run this command. Swap in the key from step 1.',
+          check: 'Start a new Claude Code session and run <span class="api-cell-mono">/mcp</span>. You should see <span class="api-cell-mono">petrolprice</span> in the list.',
+          cmd:
+            'claude mcp add petrolprice --scope user --transport http \\\n' +
+            '  ' + ENDPOINT + ' \\\n' +
+            '  --header "Authorization: Bearer ' + KEY + '"'
+        },
+        'claude-desktop': {
+          hint: 'Settings → Developer → Edit Config, and add this to claude_desktop_config.json.',
+          check: 'Quit and reopen Claude Desktop. The tools appear under the attachments menu in a new chat.',
+          cmd:
+            '{\n  "mcpServers": {\n    "petrolprice": {\n      "url": "' + ENDPOINT + '",\n' +
+            '      "headers": { "Authorization": "Bearer ' + KEY + '" }\n    }\n  }\n}'
+        },
+        cursor: {
+          hint: 'Settings → MCP → Add new server, or drop this into .cursor/mcp.json.',
+          check: 'Reload Cursor. petrolprice shows as connected under Settings → MCP.',
+          cmd:
+            '{\n  "mcpServers": {\n    "petrolprice": {\n      "url": "' + ENDPOINT + '",\n' +
+            '      "headers": { "Authorization": "Bearer ' + KEY + '" }\n    }\n  }\n}'
+        },
+        other: {
+          hint: 'Any MCP client that speaks Streamable HTTP. Point it at this URL and send the key as a bearer header.',
+          check: 'Your client should list four tools: get_fuel_prices, get_price_history, list_fuel_markets and get_brent_crude.',
+          cmd:
+            'URL     ' + ENDPOINT + '\n' +
+            'Header  Authorization: Bearer ' + KEY + '\n' +
+            'Transport  Streamable HTTP (POST)'
+        }
+      };
+
+      var cmdEl = document.getElementById('ppx-cmd');
+      var hint3 = document.getElementById('ppx-step3-hint');
+      var hint4 = document.getElementById('ppx-step4-hint');
+      var tools = document.querySelectorAll('.api-tool');
+
+      function selectTool(name) {
+        var r = RECIPES[name];
+        if (!r || !cmdEl) return;
+        cmdEl.textContent = r.cmd;
+        if (hint3) hint3.textContent = r.hint;
+        if (hint4) hint4.innerHTML = r.check;
+        tools.forEach(function (t) {
+          t.setAttribute('aria-selected', String(t.getAttribute('data-tool') === name));
+        });
+      }
+
+      tools.forEach(function (t) {
+        t.addEventListener('click', function () { selectTool(t.getAttribute('data-tool')); });
+      });
+      selectTool('claude-code');
+
+      document.querySelectorAll('.api-copy').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = document.getElementById(btn.getAttribute('data-copy-target'));
+          if (!target) return;
+          var done = function () {
+            btn.textContent = 'Copied';
+            btn.setAttribute('data-copied', 'true');
+            setTimeout(function () {
+              btn.textContent = 'Copy';
+              btn.removeAttribute('data-copied');
+            }, 1600);
+          };
+          // clipboard API needs a secure context; fall back to a selection so the
+          // button is never a no-op on http:// or an older browser.
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(target.textContent).then(done, function () {
+              btn.textContent = 'Press ⌘C';
+            });
+          } else {
+            var r = document.createRange();
+            r.selectNodeContents(target);
+            var sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(r);
+            btn.textContent = 'Press ⌘C';
+          }
+        });
+      });
 
       document.querySelectorAll('.api-tier-cta[data-plan]').forEach(function (a) {
         a.addEventListener('click', function (e) {
           e.preventDefault();
           var plan = a.getAttribute('data-plan');
           var original = a.textContent;
-          a.textContent = 'Starting…';
+          a.textContent = 'Opening checkout…';
 
           fetch('/api/billing/checkout', {
             method: 'POST',
@@ -748,9 +788,9 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
             .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
             .then(function (res) {
               if (res.ok && res.body.url) { location.href = res.body.url; return; }
-              fallbackToForm(plan, a, original);
+              checkoutFailed(a, original);
             })
-            .catch(function () { fallbackToForm(plan, a, original); });
+            .catch(function () { checkoutFailed(a, original); });
         });
       });
     })();
