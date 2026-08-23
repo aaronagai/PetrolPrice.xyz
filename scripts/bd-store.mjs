@@ -37,7 +37,7 @@ const STORE = process.env.PPX_BD_STORE
  */
 const STATES = ['new', 'researched', 'drafted', 'sent', 'replied', 'won', 'lost', 'dead'];
 const SEGMENTS = ['research', 'media', 'logistics', 'fintech', 'dev', 'energy', 'gov', 'other'];
-const TIERS = ['pro', 'max', 'enterprise', 'reserve', 'unknown'];
+const TIERS = ['starter', 'pro', 'enterprise', 'reserve', 'unknown'];
 
 const today = () => new Date().toISOString().slice(0, 10);
 

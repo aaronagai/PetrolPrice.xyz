@@ -10,7 +10,7 @@
  *
  * It creates the products + monthly/annual prices and prints the four env vars to
  * paste into Vercel (Production):
- *   STRIPE_PRICE_PRO_MONTH / _YEAR, STRIPE_PRICE_MAX_MONTH / _YEAR
+ *   STRIPE_PRICE_STARTER_MONTH / _YEAR, STRIPE_PRICE_PRO_MONTH / _YEAR
  *
  * Amounts (USD): Starter $15/mo · $150/yr    Pro $49/mo · $490/yr   (annual = −17%)
  *
