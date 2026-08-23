@@ -615,7 +615,7 @@
           <span class="api-tier-name">Enterprise</span>
           <p class="api-tier-price">Let's talk</p>
         </div>
-        <p class="api-prose">For redistribution, resale, model training, the subsidy and FX-derived series, contractual SLAs, or volumes beyond Pro. Priced per engagement — <a href="#request">tell us what you need</a>.</p>
+        <p class="api-prose">For redistribution, resale, model training, the subsidy and FX-derived series, contractual SLAs, bulk delivery of the full archive as CSV or Parquet, or volumes beyond Pro. Priced per engagement — <a href="#request">tell us what you need</a>.</p>
       </div>
 
       <h3 class="api-h3">Full comparison</h3>
@@ -657,33 +657,6 @@
       <p class="api-prose"><strong>Redistribution</strong> — making the data available <em>as data</em> to a third party, including resale, sublicensing, API passthrough or proxying, bulk transfer, publishing to an open dataset, or building a product whose primary value is the data itself — requires Enterprise. So does using the data to <strong>train or ground a machine learning model</strong> intended for third-party use; internal analytics and forecasting are fine on any paid tier.</p>
     </section>
 
-    <!-- Reserve -->
-    <section class="api-block" id="archive">
-      <div class="api-block-head">
-        <span class="api-label">Reserve</span>
-        <h2 class="api-block-title">Bulk archive, sold separately</h2>
-        <p class="api-block-lede">For teams who want files rather than rate limits — research institutions, policy shops, commodity desks and hedging teams. Archive purchase does not confer redistribution rights.</p>
-      </div>
-
-      <p class="api-prose">Includes the complete price history since inception across all 196 markets, delivered as CSV and Parquet via signed URL or to your own S3 bucket.</p>
-
-      <div class="api-archive">
-        <div class="api-tier">
-          <span class="api-tier-name">One-time snapshot</span>
-          <p class="api-tier-price">$2,500</p>
-          <p class="api-prose">The archive frozen at the delivery date. No refreshes, no live access &mdash; the file does not change after you receive it.</p>
-          <a class="api-tier-cta" href="#request">Enquire</a>
-        </div>
-        <div class="api-tier api-tier--featured">
-          <span class="api-tier-badge">Best value</span>
-          <span class="api-tier-name">Annual licence</span>
-          <p class="api-tier-price">$6,000<span> / year</span></p>
-          <p class="api-prose">Quarterly refreshes for twelve months, <strong>plus an Enterprise key</strong> &mdash; MCP and REST at full depth, so the archive stays current between drops.</p>
-          <a class="api-tier-cta" href="#request">Enquire</a>
-        </div>
-      </div>
-    </section>
-
     <!-- Auth -->
     <section class="api-block" id="authentication">
       <div class="api-block-head">
@@ -720,7 +693,7 @@
               <option>Starter — $15/mo</option>
               <option>Pro — $49/mo</option>
               <option>Enterprise</option>
-              <option>Reserve — data archive</option>
+              <option>Enterprise / bulk archive</option>
             </select>
           </div>
         </div>
@@ -1044,7 +1017,7 @@ HTTP/1.1 405 Method Not Allowed
             <div class="api-faq-body">
               <p>History, yes — <span class="api-cell-mono">/v1/history</span> is live over both REST and MCP. Depth follows your plan: 3 years on Starter, the full archive on Pro. Measured across all 196 markets, 194 hold at least 3 years and 192 reach back to 2016.</p>
               <p>Webhooks, no. Price-change push is on the roadmap and is <strong>not</strong> included in any plan on this page — we would rather leave it off the table than sell a row we cannot deliver.</p>
-              <p>If you want files rather than calls, the full history is also sold as a <a href="#archive">bulk archive</a> in CSV or Parquet.</p>
+              <p>If you want files rather than calls, bulk delivery of the full archive as CSV or Parquet is an <a href="#request">Enterprise</a> arrangement.</p>
             </div>
           </details>
           <details>

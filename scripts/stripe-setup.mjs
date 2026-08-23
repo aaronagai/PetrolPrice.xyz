@@ -15,7 +15,7 @@
  * Amounts (USD): Starter $15/mo · $150/yr    Pro $49/mo · $490/yr   (annual = −17%)
  *
  * Idempotent: prices carry a stable lookup_key, so re-running reuses them instead
- * of creating duplicates. (Reserve, the $2,500/$6,000 archive, stays enquiry-based
+ * of creating duplicates. (Bulk archive delivery is an Enterprise arrangement,
  * for now — not a self-serve subscription, so it is not created here.)
  */
 
