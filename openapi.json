@@ -4,11 +4,11 @@
     "title": "PetrolPrice.xyz API",
     "version": "1.0.0",
     "summary": "Retail petrol and diesel prices for 196 markets worldwide.",
-    "description": "Current pump prices (petrol/diesel) for 196 markets, each reported in the market's own currency, normalized to price per litre. Also serves dated history, daily Brent crude with FX, the supported-country registry, and IP geolocation.\n\nData is refreshed daily from official and public sources. **Programmatic access is a paid subscription** — send a `pp_live_…` key as `X-API-Key` (or `Authorization: Bearer`). Starter ($15/mo) grants 3 years of history; Pro ($49/mo) grants the full archive and commercial use. Reading petrolprice.xyz in a browser is free and needs no key. MCP server: https://mcp.petrolprice.xyz (setup at https://petrolprice.xyz/mcp). REST reference: https://petrolprice.xyz/api\n\nUnits: every price in `prices` is **per litre**, in the currency named by `currency` (ISO 4217). Freshness: each record carries `updated_at` (YYYY-MM-DD) — readings are irregular, so some markets update less often than others; do not present a stale `updated_at` as today's price.",
+    "description": "Current pump prices (petrol/diesel) for 196 markets, each reported in the market's own currency, normalized to price per litre. Also serves dated history, daily Brent crude with FX, the supported-country registry, and IP geolocation.\n\nData is refreshed daily from official and public sources. **Programmatic access is a paid subscription** — send a `pp_live_…` key as `X-API-Key` (or `Authorization: Bearer`). Starter ($15/mo) grants 3 years of history; Pro ($49/mo) grants the full archive and commercial use. Reading petrolprice.xyz in a browser is free and needs no key. MCP server: https://mcp.petrolprice.xyz (setup at https://petrolprice.xyz/mcp). Plans and setup: https://petrolprice.xyz/mcp\n\nUnits: every price in `prices` is **per litre**, in the currency named by `currency` (ISO 4217). Freshness: each record carries `updated_at` (YYYY-MM-DD) — readings are irregular, so some markets update less often than others; do not present a stale `updated_at` as today's price.",
     "termsOfService": "https://petrolprice.xyz/terms",
     "contact": {
       "name": "PetrolPrice.xyz",
-      "url": "https://petrolprice.xyz/api",
+      "url": "https://petrolprice.xyz/mcp",
       "email": "hello@petrolprice.xyz"
     },
     "license": {
@@ -24,7 +24,7 @@
   ],
   "externalDocs": {
     "description": "API docs, pricing, and data sourcing",
-    "url": "https://petrolprice.xyz/api"
+    "url": "https://petrolprice.xyz/mcp"
   },
   "paths": {
     "/api/v1/prices": {
@@ -235,7 +235,7 @@
         "type": "apiKey",
         "in": "header",
         "name": "X-API-Key",
-        "description": "Request key in the form `pp_live_…`. Optional today (anonymous and first-party use is served); required only for elevated rate limits. Get one at https://petrolprice.xyz/api."
+        "description": "Request key in the form `pp_live_…`. Required. Programmatic access is a paid subscription. Get one at https://petrolprice.xyz/mcp."
       },
       "BearerAuth": {
         "type": "http",
@@ -556,11 +556,11 @@
           "message": {
             "type": "string",
             "description": "Human-readable explanation.",
-            "example": "Send your key as X-API-Key. Get one at https://petrolprice.xyz/api"
+            "example": "Send your key as X-API-Key. Get one at https://petrolprice.xyz/mcp"
           },
           "docs": {
             "type": "string",
-            "example": "https://petrolprice.xyz/api"
+            "example": "https://petrolprice.xyz/mcp"
           }
         }
       }

@@ -304,7 +304,7 @@ export function siteFooter() {
         <a href="/about/">About</a>
         <a href="/faq/">FAQ</a>
         <a href="/brand/">Brand</a>
-        <a href="/api">API</a>
+        <a href="/mcp">MCP</a>
       </nav>
     </div>
     <div class="footer-divider" aria-hidden="true"></div>
@@ -775,9 +775,9 @@ function sourceLine(market) {
     const name = src.url
       ? `<a href="${esc(src.url)}" rel="nofollow noopener" target="_blank">${esc(src.authority)}</a>`
       : esc(src.authority);
-    return `Published against ${name}${src.cadence ? `, which updates ${esc(src.cadence)}` : ''}. See our <a href="/methodology">methodology</a>. Every figure here is in our <a href="/api">JSON API</a>.`;
+    return `Published against ${name}${src.cadence ? `, which updates ${esc(src.cadence)}` : ''}. See our <a href="/methodology">methodology</a>. Every figure here is in our <a href="/mcp">MCP server</a>.`;
   }
-  return `Aggregated from public fuel price sources for ${esc(theName(market))}; we have not yet documented a single official publisher for this market. See our <a href="/methodology">methodology</a>. Every figure here is in our <a href="/api">JSON API</a>.`;
+  return `Aggregated from public fuel price sources for ${esc(theName(market))}; we have not yet documented a single official publisher for this market. See our <a href="/methodology">methodology</a>. Every figure here is in our <a href="/mcp">MCP server</a>.`;
 }
 
 /**

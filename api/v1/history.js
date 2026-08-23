@@ -41,7 +41,7 @@ const SUCCESS_CACHE = 'public, s-maxage=10800, stale-while-revalidate=86400';
 const SOFT_CACHE = 'public, s-maxage=300, stale-while-revalidate=600';
 const ERROR_CACHE = 'public, max-age=0, must-revalidate';
 const DAY_MS = 86400000;
-const DOCS = 'https://petrolprice.xyz/api';
+const DOCS = 'https://petrolprice.xyz/mcp';
 
 async function loadKvBundle() {
   try {

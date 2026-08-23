@@ -9,7 +9,7 @@
 #   How to connect       : https://petrolprice.xyz/mcp
 #   Machine-readable API : https://petrolprice.xyz/openapi.json
 #   Agent guide          : https://petrolprice.xyz/llms.txt
-#   Plans                : https://petrolprice.xyz/api
+#   Plans                : https://petrolprice.xyz/mcp
 
 User-agent: *
 Allow: /

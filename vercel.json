@@ -4,6 +4,11 @@
   "outputDirectory": ".",
   "redirects": [
     {
+      "source": "/api",
+      "destination": "/mcp",
+      "permanent": true
+    },
+    {
       "source": "/mediakit",
       "destination": "/brand",
       "permanent": true
@@ -478,10 +483,6 @@
     {
       "source": "/api/dashboard-bundle",
       "destination": "/api/home-bundle"
-    },
-    {
-      "source": "/api",
-      "destination": "/api.html"
     },
     {
       "source": "/",

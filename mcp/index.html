@@ -137,11 +137,11 @@
                   </span>
                   <span class="lt-drop-copy"><strong>MCP Server</strong><small>Fuel prices inside your AI assistant.</small></span>
                 </a>
-                <a href="/api">
+                <a href="/openapi.json">
                   <span class="lt-drop-ico" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </span>
-                  <span class="lt-drop-copy"><strong>API reference</strong><small>REST contract and plan details.</small></span>
+                  <span class="lt-drop-copy"><strong>OpenAPI spec</strong><small>The REST contract, machine-readable.</small></span>
                 </a>
                 <a href="/methodology/">
                   <span class="lt-drop-ico" aria-hidden="true">
@@ -255,11 +255,11 @@
                 </span>
                 <span class="lt-burger-copy"><strong>MCP Server</strong><small>Fuel prices inside your AI assistant.</small></span>
               </a>
-              <a class="lt-burger-card" href="/api">
+              <a class="lt-burger-card" href="/openapi.json">
                 <span class="lt-burger-ico lt-burger-ico--api" aria-hidden="true">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
-                <span class="lt-burger-copy"><strong>API reference</strong><small>REST contract and plan details.</small></span>
+                <span class="lt-burger-copy"><strong>OpenAPI spec</strong><small>The REST contract, machine-readable.</small></span>
               </a>
               <a class="lt-burger-card" href="/methodology/">
                 <span class="lt-burger-ico" aria-hidden="true">
@@ -498,7 +498,7 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
             <li>3 years of history</li>
             <li>Personal and internal use</li>
           </ul>
-          <a class="api-tier-cta" href="/api#request" data-plan="starter">Subscribe</a>
+          <a class="api-tier-cta" href="#request" data-plan="starter">Subscribe</a>
         </div>
 
         <div class="api-tier api-tier--featured">
@@ -514,13 +514,76 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
             <li><strong>The full archive</strong> &mdash; most markets to 2016</li>
             <li>Commercial use inside your product</li>
           </ul>
-          <a class="api-tier-cta" href="/api#request" data-plan="pro">Subscribe</a>
+          <a class="api-tier-cta" href="#request" data-plan="pro">Subscribe</a>
         </div>
       </div>
 
-      <p class="api-prose">The first 50 customers keep their price for life, even when list prices rise. Reading petrolprice.xyz needs no plan and never will. Plan limits, the REST contract and licence terms are on the <a href="/api">API reference</a>.</p>
+      <p class="api-prose"><strong>What you may do with it.</strong> <strong>Display</strong> &mdash; showing our data to your own users, inside your own application, website or internal dashboard &mdash; is permitted on Pro, including charts, tables, alerts and derived visualisations. <strong>Caching</strong> is permitted and encouraged for up to 24 hours; caching is not redistribution. <strong>Redistribution</strong> &mdash; making the data available <em>as data</em> to a third party, including resale, sublicensing, API passthrough, bulk transfer, publishing to an open dataset, or building a product whose primary value is the data itself &mdash; needs a separate licence, as does using it to <strong>train or ground a machine learning model</strong> for third-party use. Internal analytics and forecasting are fine on any paid plan. <a href="/terms/">Full terms</a>.</p>
+
+      <p class="api-prose">The first 50 customers keep their price for life, even when list prices rise. Reading petrolprice.xyz needs no plan and never will. Already a customer? Manage your key and billing at <a href="/account">/account</a>. The REST contract is published as <a href="/openapi.json">OpenAPI</a>.</p>
     </section>
 
+    <section class="api-block" id="request">
+      <div class="api-block-head">
+        <span class="api-label">Get started</span>
+        <h2 class="api-block-title">Get a key</h2>
+        <p class="api-block-lede">We are onboarding early customers by hand. Tell us what you are working on and we will send a key.</p>
+      </div>
+
+      <form class="api-form" action="mailto:hello@petrolprice.xyz" method="post" enctype="text/plain">
+        <div class="api-form-row">
+          <div class="api-field">
+            <label for="rq-email">Your email</label>
+            <input type="email" id="rq-email" name="email" required autocomplete="email" placeholder="you@company.com" />
+          </div>
+          <div class="api-field">
+            <label for="rq-plan">Plan</label>
+            <select id="rq-plan" name="plan">
+              <option>Starter — $15/mo</option>
+              <option>Pro — $49/mo</option>
+              <option>Something bigger — redistribution, resale or model training</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="api-form-row">
+          <div class="api-field">
+            <label for="rq-volume">Estimated requests / month</label>
+            <input type="text" id="rq-volume" name="monthly_requests" placeholder="e.g. 20,000" />
+          </div>
+          <div class="api-field">
+            <label for="rq-markets">Markets &amp; history needed</label>
+            <input type="text" id="rq-markets" name="markets_and_history" placeholder="e.g. all of ASEAN, 3 years" />
+          </div>
+        </div>
+
+        <div class="api-field">
+          <label for="rq-usecase">What are you building?</label>
+          <textarea id="rq-usecase" name="use_case" placeholder="A sentence or two is plenty."></textarea>
+        </div>
+
+        <div class="api-field">
+          <label for="rq-redistribution">Will the data be redistributed, resold, or used to train a model?</label>
+          <select id="rq-redistribution" name="redistribution">
+            <option>No — internal use and display to our own users</option>
+            <option>Yes — redistribution or resale</option>
+            <option>Yes — model training or grounding</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+
+        <div class="api-hp" aria-hidden="true">
+          <label for="rq-company-url">Leave this empty</label>
+          <input type="text" id="rq-company-url" name="company_url" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <button class="api-submit" type="submit">Send request</button>
+      </form>
+
+      <p class="api-prose">Prefer email? <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> reaches the same place. Or <a data-app-path="/" href="https://app.petrolprice.xyz/">open the app</a> to explore live prices.</p>
+    </section>
+
+    <!-- Reference / docs -->
     <!-- FAQ -->
     <section class="api-block" id="faq">
       <div class="api-block-head">
@@ -562,7 +625,7 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
         <details>
           <summary>Can I use this in a product I sell?</summary>
           <div class="api-faq-body">
-            <p>On Pro, yes &mdash; display our data to your own users inside your own product. Reselling it <em>as data</em>, or using it to train a model, needs a separate licence: <a href="/api#request">get in touch</a>.</p>
+            <p>On Pro, yes &mdash; display our data to your own users inside your own product. Reselling it <em>as data</em>, or using it to train a model, needs a separate licence: <a href="#request">get in touch</a>.</p>
           </div>
         </details>
       </div>

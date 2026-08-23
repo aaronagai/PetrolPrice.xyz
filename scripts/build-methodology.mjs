@@ -248,7 +248,7 @@ ${[...primary, ...crossChecked].sort(byName).map(row).join('\n')}
       <div class="careers-intro">
         <p>Cite the market page you used, with the date you retrieved it &mdash; prices change and the page you saw is a point in time. For example:</p>
         <p><em>PetrolPrice.xyz (${new Date().getFullYear()}). Retail fuel prices: Malaysia. Retrieved ${esc(new Date().toISOString().slice(0, 10))}, from https://petrolprice.xyz/fuel-prices/malaysia</em></p>
-      <p>For machine access see the <a href="/api">API</a>.</p>
+      <p>For machine access see the <a href="/mcp">MCP server</a>.</p>
     </div>
   </main>
 

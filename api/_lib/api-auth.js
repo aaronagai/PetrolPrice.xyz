@@ -242,7 +242,7 @@ async function recordShadow(req, reason) {
 }
 
 function errorResponse(status, code, message, extraHeaders) {
-  return new Response(JSON.stringify({ error: code, message, docs: 'https://petrolprice.xyz/api' }), {
+  return new Response(JSON.stringify({ error: code, message, docs: 'https://petrolprice.xyz/mcp' }), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',

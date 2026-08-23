@@ -159,7 +159,7 @@ export function appFooterAndMenu() {
           <a href="/brand/">Brand</a>
           <a href="/faq/">FAQ</a>
           <a href="/methodology/">Methodology</a>
-          <a href="/api">API</a>
+          <a href="/mcp">MCP</a>
         </nav>
       </div>
       <div class="footer-divider" aria-hidden="true"></div>

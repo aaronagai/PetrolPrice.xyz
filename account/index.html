@@ -209,7 +209,7 @@
 <body>
   <header>
     <a class="brand" href="/"><img src="/assets/brand/logo.svg" alt="" width="24" height="24" decoding="async" />petrolprice.xyz</a>
-    <nav><a href="/api">API docs</a></nav>
+    <nav><a href="/mcp">MCP</a></nav>
   </header>
 
   <main>
@@ -238,7 +238,7 @@
       el.innerHTML =
         '<h1>Account</h1>' +
         '<p class="lede">Sign-in isn’t enabled yet. If you have an API key and need anything — usage, rotation, billing — email <a style="color:var(--accent)" href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and a human will sort it out.</p>' +
-        '<a class="btn" href="/api">Back to the API docs</a>';
+        '<a class="btn" href="/mcp">Back to plans</a>';
     }
 
     function renderLogin(failed) {
@@ -315,7 +315,7 @@
         }
       }
 
-      body += '<p class="foot">Docs and pricing live at <a href="/api">/api</a>. Anything odd: <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>';
+      body += '<p class="foot">Setup and pricing live at <a href="/mcp">/mcp</a>. Anything odd: <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>';
       el.innerHTML = body;
       wire();
     }
