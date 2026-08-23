@@ -52,7 +52,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/lt-shell.css?v=4" />
-  <link rel="stylesheet" href="/assets/api-page.css?v=6" />
+  <link rel="stylesheet" href="/assets/api-page.css?v=7" />
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -309,7 +309,7 @@
           <a class="api-btn api-btn--fill" href="#setup">Set it up</a>
           <a class="api-btn api-btn--link" href="#pricing">See plans <span class="api-arrow" aria-hidden="true">&rarr;</span></a>
         </div>
-        <p class="api-hero-micro">Set up in under a minute &middot; from $15/mo &middot; the website is always free</p>
+        <p class="api-hero-micro">Sign in with Google, no key to copy &middot; from $15/mo &middot; the website is always free</p>
       </div>
 
       <div class="api-hero-panel" aria-hidden="true">
@@ -339,7 +339,7 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
       <div class="api-block-head api-block-head--center">
         <span class="api-label">Setup</span>
         <h2 class="api-block-title">Set up in under a minute.</h2>
-        <p class="api-block-lede">One config block, about a minute. Claude works today; ChatGPT needs sign-in support we are still building.</p>
+        <p class="api-block-lede">Paste one URL, sign in with Google. No key to copy, nothing to install.</p>
       </div>
 
       <ol class="api-steps">
@@ -365,8 +365,8 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
         </li>
 
         <li>
-          <strong>Register the server</strong>
-          <p id="ppx-step3-hint">Open a terminal and run this command. Swap in the key from step 1.</p>
+          <strong>Add the server</strong>
+          <p id="ppx-step3-hint">Settings → Connectors → Add custom connector, and paste the server URL.</p>
           <div class="api-copy-wrap">
             <pre class="api-code"><code id="ppx-cmd"></code></pre>
             <button type="button" class="api-copy" data-copy-target="ppx-cmd">Copy</button>
@@ -374,8 +374,8 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
         </li>
 
         <li>
-          <strong>Check it connected</strong>
-          <p id="ppx-step4-hint">Start a new Claude Code session and run <span class="api-cell-mono">/mcp</span>. You should see <span class="api-cell-mono">petrolprice</span> in the list.</p>
+          <strong>Sign in</strong>
+          <p id="ppx-step4-hint">A browser opens. Continue with Google, approve, and you are connected.</p>
         </li>
 
         <li>
@@ -495,13 +495,13 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
         <details>
           <summary>Do I need to be a developer?</summary>
           <div class="api-faq-body">
-            <p>No. If you can paste a block of text into your assistant's settings, you can use this. There is nothing to install and no code to write &mdash; after that you ask questions in plain English.</p>
+            <p>No. You paste one web address into your assistant's settings and sign in with Google, the same as connecting any other app. There is nothing to install, no key to copy and no code to write.</p>
           </div>
         </details>
         <details>
           <summary>Which assistants does it work with?</summary>
           <div class="api-faq-body">
-            <p>Claude Desktop, Claude Code, Cursor &mdash; anything that lets you supply an authorization header alongside the server URL. <strong>Not yet ChatGPT, and not yet the connector UI on claude.ai:</strong> both authenticate with OAuth only, and our OAuth support is still being built. We would rather tell you that here than have you find out at the settings screen.</p>
+            <p>Claude and ChatGPT, by pasting the server URL and signing in with Google. Claude Code, Claude Desktop and Cursor can also use an API key directly, which skips the browser. Under the bonnet it is a standard Model Context Protocol server over Streamable HTTP with OAuth 2.1, so other MCP clients work too.</p>
           </div>
         </details>
         <details>
@@ -639,24 +639,19 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
       var ENDPOINT = 'https://mcp.petrolprice.xyz';
       var RECIPES = {
         claude: {
-          hint: 'Claude Desktop: Settings → Developer → Edit Config, and paste this into claude_desktop_config.json. On Claude Code, run the one-liner underneath instead.',
-          check: 'Restart Claude. The PetrolPrice tools appear in the tools menu of a new chat — or run <span class="api-cell-mono">/mcp</span> in Claude Code.',
+          hint: 'Settings → Connectors → Add custom connector, and paste the server URL. Claude opens a browser, you sign in with Google, done — no key to copy.',
+          check: 'Start a new chat and turn the PetrolPrice connector on. Ask for a price; it should answer with a figure and the date it was published.',
           cmd:
-            '{\n  "mcpServers": {\n    "petrolprice": {\n      "url": "' + ENDPOINT + '",\n' +
-            '      "headers": { "Authorization": "Bearer ' + KEY + '" }\n    }\n  }\n}\n\n' +
-            '# Claude Code, one line instead:\n' +
+            ENDPOINT + '\n\n' +
+            '# Claude Code or Claude Desktop instead? Those take a key\n' +
+            '# directly, which skips the browser:\n' +
             '# claude mcp add petrolprice --scope user --transport http \\\n' +
             '#   ' + ENDPOINT + ' --header "Authorization: Bearer ' + KEY + '"'
         },
         chatgpt: {
-          hint: 'Not yet — and we would rather say so than waste your afternoon. ChatGPT connectors authenticate with OAuth only; there is nowhere to put an API key. Sign-in support is being built. Email hello@petrolprice.xyz and we will tell you the day it lands.',
-          check: 'In the meantime, Claude Desktop and Claude Code work today — switch the tab above.',
-          cmd:
-            'ChatGPT connectors accept OAuth sign-in only.\n' +
-            'Our OAuth support is not finished, so a key cannot\n' +
-            'be used here yet.\n\n' +
-            'Working today:  Claude Desktop, Claude Code\n' +
-            'Coming:         ChatGPT, Claude.ai connectors'
+          hint: 'Settings → Connectors → Add custom connector, and paste the server URL. ChatGPT opens a browser, you sign in with Google, done. Connectors need a paid ChatGPT plan.',
+          check: 'Open a new chat, enable the PetrolPrice connector, and ask for a price. It should answer with a figure and the date it was published.',
+          cmd: ENDPOINT
         }
       };
 
