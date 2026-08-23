@@ -71,10 +71,27 @@ async function findPriceByLookup(lookup) {
   return r.data && r.data[0];
 }
 
+/**
+ * Find this plan's product by its `ppx_plan` metadata, or create it.
+ *
+ * **Renames on reuse.** Matching on metadata rather than name is right — the name is meant
+ * to change — but the first version returned the existing id and printed the *new* label
+ * without applying it. After the 2026-08-23 rebrand that left Stripe checkout showing
+ * "PetrolPrice API — Pro" next to "PetrolPrice Agent Access — Starter": two names for one
+ * product line, on the page where someone is deciding whether to trust you with a card.
+ * The product name also appears on invoices, so it is customer-facing text.
+ */
 async function ensureProduct(plan, label) {
   const q = new URLSearchParams({ query: `metadata['ppx_plan']:'${plan}'`, limit: '1' });
   const found = await stripe('GET', 'products/search?' + q.toString()).catch(() => ({ data: [] }));
-  if (found.data && found.data[0]) return found.data[0].id;
+  const existing = found.data && found.data[0];
+  if (existing) {
+    if (existing.name !== label) {
+      await stripe('POST', 'products/' + existing.id, new URLSearchParams({ name: label }));
+      console.log(`  rename  ${existing.name} → ${label}`);
+    }
+    return existing.id;
+  }
   const p = new URLSearchParams({ name: label });
   p.set('metadata[ppx_plan]', plan);
   return (await stripe('POST', 'products', p)).id;
