@@ -11,7 +11,7 @@ PetrolPrice.xyz tracks pump prices across 196 countries/markets and 145 currenci
 - [Brent crude + FX](https://petrolprice.xyz/api/v1/brent): daily Brent (USD/bbl, ~3 years) plus recent USD→local FX rates
 - [Supported market registry](https://petrolprice.xyz/api/v1/countries): every market with its name, ISO code, and currency
 - [Historical series](https://petrolprice.xyz/api/v1/history): `GET /api/v1/history?country=GB` — dated `[date, price]` pairs per grade
-- [MCP server](https://petrolprice.xyz/api/mcp): hosted Model Context Protocol endpoint (Streamable HTTP) with four read-only tools — `get_fuel_prices`, `get_price_history`, `list_fuel_markets`, `get_brent_crude`
+- [MCP server](https://mcp.petrolprice.xyz): hosted Model Context Protocol endpoint (Streamable HTTP) with four read-only tools — `get_fuel_prices`, `get_price_history`, `list_fuel_markets`, `get_brent_crude`
 - [MCP setup, tools and pricing](https://petrolprice.xyz/mcp): how to connect Claude/ChatGPT/Cursor
 - [API reference and data sourcing](https://petrolprice.xyz/api)
 

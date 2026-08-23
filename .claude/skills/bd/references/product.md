@@ -40,7 +40,7 @@ Lead with whichever single one of these actually bites for *that* lead. Never li
    sharpest wedge for anyone shipping something.
 3. **An actual API contract.** `/openapi.json`, stable grade codes, versioned `/api/v1`. A
    scraper breaks when someone changes a `<div>`; this doesn't.
-4. **Agent-ready.** A live MCP server at `POST /api/mcp` — `get_fuel_prices`,
+4. **Agent-ready.** A live MCP server at `POST https://mcp.petrolprice.xyz` — `get_fuel_prices`,
    `list_fuel_markets`, `compare_fuel_prices`, `get_brent_crude`. Nobody else in this category
    has one. For anyone building an AI product, this is the whole pitch on its own.
 5. **196 markets** with per-market publication cadence tracked, so staleness is explicit

@@ -525,6 +525,16 @@
     },
     {
       "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "mcp.petrolprice.xyz"
+        }
+      ],
+      "destination": "/api/mcp"
+    },
+    {
+      "source": "/",
       "destination": "/landing"
     }
   ],

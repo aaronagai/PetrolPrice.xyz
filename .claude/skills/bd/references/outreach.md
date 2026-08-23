@@ -108,7 +108,7 @@ Subject: MCP server for fuel prices
 Hi {name} — {specific thing they built}. Guessing fuel prices come up and there's no clean
 source for them.
 
-PetrolPrice.xyz runs a live MCP server at petrolprice.xyz/api/mcp — get_fuel_prices,
+PetrolPrice.xyz runs a live MCP server at mcp.petrolprice.xyz — get_fuel_prices,
 compare_fuel_prices, get_brent_crude, 196 markets. Point a client at it and it just works; no
 scraping layer to maintain.
 

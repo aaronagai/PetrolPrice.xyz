@@ -3,7 +3,7 @@
  *
  * Exposes the read-only tools in api/_lib/mcp-tools.mjs over the Model Context
  * Protocol so ChatGPT (Apps SDK), Claude connectors, Cursor, and any MCP host can
- * query fuel prices. Endpoint: POST https://petrolprice.xyz/api/mcp
+ * query fuel prices. Endpoint: POST https://mcp.petrolprice.xyz
  *
  * Stateless by design: a fresh Server + transport per request, no session id. Tools
  * are read-only and return in one shot, so no server→client streaming is required —
@@ -83,7 +83,13 @@ export default async function handler(req, res) {
       JSON.stringify({
         jsonrpc: '2.0',
         id: null,
-        error: { code: -32000, message: 'Method not allowed. MCP uses POST to this endpoint.' },
+        error: {
+          code: -32000,
+          message:
+            'Method not allowed — MCP uses POST. If you opened this in a browser, the setup ' +
+            'instructions are at https://petrolprice.xyz/mcp',
+          data: { docs: 'https://petrolprice.xyz/mcp' },
+        },
       }),
     );
     return;
