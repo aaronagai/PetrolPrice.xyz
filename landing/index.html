@@ -101,6 +101,7 @@
       --lt-purple: #6f5cff;
       --lt-good: #15803d;
       --lt-hover: rgba(0, 0, 0, 0.05);
+      --lt-black-hover: #000000;
       --lt-radius: 32px;
       --lt-max: 1120px;
       --lt-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol";
@@ -323,6 +324,7 @@
         --lt-black: #ececec;
         --lt-good: #4ade80;
         --lt-hover: rgba(255, 255, 255, 0.08);
+        --lt-black-hover: #ffffff;
       }
     }
     html[data-theme='dark'] body,
@@ -340,6 +342,7 @@
       --lt-black: #ececec;
       --lt-good: #4ade80;
       --lt-hover: rgba(255, 255, 255, 0.08);
+      --lt-black-hover: #ffffff;
     }
 
     body { overflow: visible; overflow-x: clip; }
@@ -767,13 +770,13 @@
       background: var(--lt-black);
       color: var(--lt-bg);
     }
-    .lt-btn--fill:hover { background: #000; }
+    .lt-btn--fill:hover { background: var(--lt-black-hover); }
     .lt-btn--ghost {
       background: var(--lt-surface);
       color: var(--lt-ink);
-      border-color: #d4d4d4;
+      border-color: var(--lt-line);
     }
-    .lt-btn--ghost:hover { border-color: #bbb; }
+    .lt-btn--ghost:hover { border-color: var(--lt-muted); }
     .lt-btn--lg {
       padding: 0 24px 0 22px;
       font-size: 17px;

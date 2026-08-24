@@ -4,6 +4,8 @@
 :root {
   --lt-bg: #ffffff;
   --lt-surface: #ffffff;
+  --lt-hover: rgba(0, 0, 0, 0.05);
+  --lt-black-hover: #000000;
   --lt-ink: #121212;
   --lt-heading: #343433;
   --lt-body: #474645;
@@ -235,7 +237,7 @@ html.lt-nav-lock body {
   top: 0;
   height: 36px;
   border-radius: 10px;
-  background: #efefef;
+  background: var(--lt-hover);
   pointer-events: none;
   opacity: 0;
   z-index: 0;
@@ -333,14 +335,14 @@ html.lt-nav-lock body {
 }
 
 .lt-drop a:hover {
-  background: #f5f5f5;
+  background: var(--lt-hover);
 }
 
 .lt-drop-ico {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: #f3f3f3;
+  background: var(--lt-hover);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -387,7 +389,7 @@ html.lt-nav-lock body {
 }
 
 .lt-login:hover {
-  background: #efefef;
+  background: var(--lt-hover);
 }
 
 .lt-burger {
@@ -556,7 +558,7 @@ html.lt-nav-lock body {
 
 .lt-burger-card:hover,
 .lt-burger-card:focus-visible {
-  background: #fafafa;
+  background: var(--lt-hover);
 }
 
 .lt-burger-card:focus-visible {
@@ -568,7 +570,7 @@ html.lt-nav-lock body {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: #f3f3f3;
+  background: var(--lt-hover);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -681,17 +683,17 @@ html.lt-nav-lock body {
 }
 
 .lt-btn--fill:hover {
-  background: #000;
+  background: var(--lt-black-hover);
 }
 
 .lt-btn--ghost {
   background: var(--lt-surface);
   color: var(--lt-ink);
-  border-color: #d4d4d4;
+  border-color: var(--lt-line);
 }
 
 .lt-btn--ghost:hover {
-  border-color: #bbb;
+  border-color: var(--lt-muted);
 }
 
 .lt-btn--lg {
@@ -889,6 +891,8 @@ html.lt-nav-lock body {
     /* --lt-black is the "inverted button" colour, so in dark it becomes light and
        the label on it (var(--lt-bg)) becomes dark. The pair flips together. */
     --lt-black: #ececec;
+    --lt-hover: rgba(255, 255, 255, 0.08);
+    --lt-black-hover: #ffffff;
     --surface: #1a1a1a;
     --surface-flat: #1a1a1a;
   }
