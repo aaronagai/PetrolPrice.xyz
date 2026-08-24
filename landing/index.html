@@ -2698,6 +2698,9 @@
       letter-spacing: -0.1px;
       color: var(--lt-faint);
     }
+    /* Sign-off. Lives only on the landing page, and only arrives when you reach it —
+       a small reward for getting to the bottom rather than a line of chrome repeated
+       on every page. Words rise in sequence; the cities land last. */
     .lt-easter {
       margin: 0;
       min-height: 56vh;
@@ -2706,19 +2709,46 @@
       justify-content: center;
       padding: 48px 24px calc(64px + env(safe-area-inset-bottom, 0px));
       text-align: center;
-      font-size: 13px;
-      font-weight: 400;
-      letter-spacing: -0.13px;
-      line-height: 18px;
-      color: var(--lt-faint);
+      font-size: clamp(1.25rem, 3.4vw, 2.1rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      color: var(--lt-ink, #0f0f0f);
+      text-wrap: balance;
+    }
+    .lt-easter i {
+      display: inline-block;
+      font-style: normal;
+      opacity: 0;
+      transform: translateY(0.5em);
+      filter: blur(6px);
+      transition:
+        opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lt-easter.is-in i {
+      opacity: 1;
+      transform: none;
+      filter: none;
     }
     .lt-easter-heart {
-      display: inline-block;
-      width: 16px;
-      height: 16px;
-      margin: 0 2px;
-      vertical-align: -3px;
-      object-fit: contain;
+      color: var(--lt-orange, #ff6a00);
+    }
+    .lt-easter-city {
+      color: var(--lt-ink, #0f0f0f);
+      font-weight: 600;
+    }
+
+    /* Motion is the whole point here, so with reduced motion the words are simply
+       already there — never left invisible waiting for a transition that will not run. */
+    @media (prefers-reduced-motion: reduce) {
+      .lt-easter i {
+        opacity: 1;
+        transform: none;
+        filter: none;
+        transition: none;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -3617,7 +3647,7 @@
       <p class="lt-footer-disclaimer">PetrolPrice.xyz publishes official pump prices and household electricity for research and comparison. Figures are as published by each market’s source and may lag. This is not financial, investment, or legal advice. © 2026 petrolprice.xyz.</p>
     </div>
   </footer>
-  <p class="lt-easter">Made with <img class="lt-easter-heart" src="/assets/icons/heart.svg" alt="" width="16" height="16" /> in Kuching, Singapore and Stockholm</p>
+  <p class="lt-easter"><i class="lt-easter-word" style="transition-delay:0ms">Made</i> <i class="lt-easter-word" style="transition-delay:70ms">with</i> <i class="lt-easter-word lt-easter-heart" style="transition-delay:140ms">&hearts;</i> <i class="lt-easter-word" style="transition-delay:210ms">in</i> <i class="lt-easter-word lt-easter-city" style="transition-delay:280ms">Kuching,</i> <i class="lt-easter-word lt-easter-city" style="transition-delay:350ms">Singapore</i> <i class="lt-easter-word" style="transition-delay:420ms">and</i> <i class="lt-easter-word lt-easter-city" style="transition-delay:490ms">Stockholm</i></p>
 
   <script src="/landing/ppx-digit-spans.js"></script>
   <script>
@@ -5586,6 +5616,32 @@
       window.ltSetActiveMarket = function (iso, source) {
         setActiveMarket(iso, { iso: iso, source: source || 'landingtest' });
       };
+    })();
+  </script>
+
+  <script>
+    /* Sign-off reveal. IntersectionObserver rather than a scroll handler: it fires once,
+       costs nothing while idle, and needs no throttling. Fails visible — if the API is
+       missing the words are shown immediately, because a sign-off nobody can read is a
+       worse outcome than one that does not animate. */
+    (function () {
+      var el = document.querySelector('.lt-easter');
+      if (!el) return;
+      if (!('IntersectionObserver' in window)) {
+        el.classList.add('is-in');
+        return;
+      }
+      var io = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          });
+        },
+        { threshold: 0.35 },
+      );
+      io.observe(el);
     })();
   </script>
 </body>

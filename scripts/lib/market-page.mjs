@@ -99,7 +99,7 @@ function readPartial(name) {
 const LT_HEADER = readPartial('lt-header.html');
 const LT_FOOTER = readPartial('lt-footer.html').replace(
   /class="lt-easter"/,
-  'class="lt-easter lt-easter--compact"',
+  'class="lt-easter lt-easter--compact"', // no-op since the line left the shared footer
 );
 
 export function esc(s) {
