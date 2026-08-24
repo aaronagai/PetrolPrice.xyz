@@ -2742,24 +2742,26 @@
       letter-spacing: -0.1px;
       color: var(--lt-faint);
     }
-    /* ---------- Sticky reveal footer ----------
-       The footer sits fixed behind the page; <main> scrolls up over it and uncovers
-       it at the end. Only active once JS has measured the footer and set
-       --lt-reveal-h — without that measurement main would have no bottom spacer and
-       the footer would be permanently hidden behind it, so the no-JS path is plain
-       document flow. */
-    .lt-reveal > * { margin: 0; }
+    /* ---------- Sticky reveal sign-off ----------
+       Only the sign-off sits fixed behind the page. Everything else — including the
+       footer — scrolls up over it and uncovers it at the very end.
 
-    body.lt-has-reveal .lt-reveal {
+       Active only once JS has measured it and set --lt-reveal-h: without that spacer
+       under the footer the page would never scroll far enough to expose it, so the
+       no-JS path is plain document flow. */
+    body.lt-has-reveal .lt-easter {
       position: fixed;
       inset: auto 0 0 0;
       z-index: 0;
     }
-    body.lt-has-reveal main {
+    body.lt-has-reveal main,
+    body.lt-has-reveal .lt-footer {
       position: relative;
       z-index: 1;
-      /* Opaque, or the footer shows through the page it is meant to hide behind. */
+      /* Opaque, or the sign-off shows through the page meant to be hiding it. */
       background: var(--lt-bg);
+    }
+    body.lt-has-reveal .lt-footer {
       margin-bottom: var(--lt-reveal-h, 0px);
     }
     #lt-reveal-sentinel {
@@ -2767,11 +2769,10 @@
       margin-top: -1px;
     }
 
-    /* Taller than the viewport there is nothing to reveal, and a fixed block would
-       eat the screen. Fall back to normal flow. */
+    /* Nothing to reveal on a very short screen, and a fixed strip would eat it. */
     @media (max-height: 560px) {
-      body.lt-has-reveal .lt-reveal { position: static; }
-      body.lt-has-reveal main { margin-bottom: 0; }
+      body.lt-has-reveal .lt-easter { position: static; }
+      body.lt-has-reveal .lt-footer { margin-bottom: 0; }
     }
 
     /* Sign-off. Landing page only, and it arrives when you reach it rather than
@@ -3676,10 +3677,8 @@
         </form>
       </section>
     </div>
-    <div id="lt-reveal-sentinel" aria-hidden="true"></div>
   </main>
 
-  <div class="lt-reveal">
   <footer class="lt-footer">
     <div class="lt-wrap">
       <div class="lt-footer-grid">
@@ -3725,13 +3724,13 @@
       </div>
       <p class="lt-footer-disclaimer">PetrolPrice.xyz publishes official pump prices and household electricity for research and comparison. Figures are as published by each market’s source and may lag. This is not financial, investment, or legal advice. © 2026 petrolprice.xyz.</p>
     </div>
+    <div id="lt-reveal-sentinel" aria-hidden="true"></div>
   </footer>
   <section class="lt-easter">
     <div class="lt-wrap">
       <p><span class="lt-easter-made">Made with <img class="lt-easter-heart" src="/assets/icons/heart.svg" alt="love" width="15" height="15" /> in</span><span class="lt-easter-where">Kuching, Singapore and Stockholm</span></p>
     </div>
   </section>
-  </div>
 
   <script src="/landing/ppx-digit-spans.js"></script>
   <script>
@@ -5704,18 +5703,18 @@
   </script>
 
   <script>
-    /* Sticky reveal footer + sign-off.
+    /* Sticky reveal sign-off.
        Two jobs, one place, because they are the same interaction.
 
-       The footer is fixed behind <main>, so it is *always* inside the viewport —
-       observing the sign-off itself would fire on load and give the words away before
-       anyone scrolled. A zero-height sentinel at the end of <main> is what actually
-       marks "you have reached the bottom", so that is what we watch.
+       The sign-off is fixed behind the page, so it is *always* inside the viewport —
+       observing it directly would fire on load and give the words away before anyone
+       scrolled. A zero-height sentinel at the end of the footer is what actually marks
+       "you have reached the bottom", so that is what we watch.
 
        Fails visible in every direction: no IntersectionObserver, no ResizeObserver, or
        a thrown error all leave the footer in normal flow with the sign-off shown. */
     (function () {
-      var reveal = document.querySelector('.lt-reveal');
+      var reveal = document.querySelector('.lt-easter');
       var main = document.querySelector('main');
       var sentinel = document.getElementById('lt-reveal-sentinel');
       var signoff = document.querySelector('.lt-easter');
@@ -5730,8 +5729,8 @@
       }
 
       function measure() {
-        // The spacer under main has to equal the footer's height, or the page stops
-        // scrolling before the footer is fully uncovered.
+        // The spacer under the footer has to equal the sign-off's height, or the page
+        // stops scrolling before the sign-off is fully uncovered.
         document.documentElement.style.setProperty('--lt-reveal-h', reveal.offsetHeight + 'px');
       }
 
