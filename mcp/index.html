@@ -27,18 +27,18 @@
     })();
   </script>
   <title>Fuel Price MCP Server | PetrolPrice.xyz</title>
-  <meta name="description" content="An MCP server that lets Claude or ChatGPT pull petrol and diesel prices for 196 markets, straight from official government sources. Stop scraping. From $15/mo." />
+  <meta name="description" content="An MCP server that lets Claude or ChatGPT pull petrol and diesel prices for 196 markets, straight from official government sources. Stop scraping. Included on every paid plan." />
   <link rel="canonical" href="https://petrolprice.xyz/mcp" />
   <meta name="robots" content="index,follow" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://petrolprice.xyz/mcp" />
   <meta property="og:title" content="PetrolPrice MCP — fuel prices for 196 markets, inside your AI assistant" />
-  <meta property="og:description" content="Connect Claude, ChatGPT or Cursor to petrol and diesel prices across 196 markets with a decade of history. From $15/mo." />
+  <meta property="og:description" content="Connect Claude, ChatGPT or Cursor to petrol and diesel prices across 196 markets with a decade of history. Included on every paid plan." />
   <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="PetrolPrice MCP — live fuel prices in your AI assistant" />
-  <meta name="twitter:description" content="Petrol and diesel for 196 markets, a decade of history, inside Claude or ChatGPT. From $15/mo." />
+  <meta name="twitter:description" content="Petrol and diesel for 196 markets, a decade of history, inside Claude or ChatGPT." />
   <meta name="twitter:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -136,12 +136,6 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6a00" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" stroke-linejoin="round"/><path d="M18 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" stroke-linejoin="round"/></svg>
                   </span>
                   <span class="lt-drop-copy"><strong>MCP Server</strong><small>Fuel prices inside your AI assistant.</small></span>
-                </a>
-                <a href="/openapi.json">
-                  <span class="lt-drop-ico" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                  </span>
-                  <span class="lt-drop-copy"><strong>OpenAPI spec</strong><small>The REST contract, machine-readable.</small></span>
                 </a>
                 <a href="/methodology/">
                   <span class="lt-drop-ico" aria-hidden="true">
@@ -255,12 +249,6 @@
                 </span>
                 <span class="lt-burger-copy"><strong>MCP Server</strong><small>Fuel prices inside your AI assistant.</small></span>
               </a>
-              <a class="lt-burger-card" href="/openapi.json">
-                <span class="lt-burger-ico lt-burger-ico--api" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </span>
-                <span class="lt-burger-copy"><strong>OpenAPI spec</strong><small>The REST contract, machine-readable.</small></span>
-              </a>
               <a class="lt-burger-card" href="/methodology/">
                 <span class="lt-burger-ico" aria-hidden="true">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M4 19V5h11l5 5v9z" stroke-linejoin="round"/><path d="M15 5v5h5" stroke-linejoin="round"/></svg>
@@ -307,9 +295,9 @@
         <p class="api-hero-lede">Connect Claude or ChatGPT to petrol and diesel prices for 196 markets &mdash; current, and a decade back &mdash; collected daily from government and regulator sources. Ask in plain English, get a number with the date it was published. No scraping, no spreadsheet, no code.</p>
         <div class="api-hero-actions">
           <a class="api-btn api-btn--fill" href="#setup">Set it up</a>
-          <a class="api-btn api-btn--link" href="#pricing">See plans <span class="api-arrow" aria-hidden="true">&rarr;</span></a>
+          <a class="api-btn api-btn--link" href="/pricing">See plans <span class="api-arrow" aria-hidden="true">&rarr;</span></a>
         </div>
-        <p class="api-hero-micro">Sign in with Google, no key to copy &middot; from $15/mo &middot; the website is always free</p>
+        <p class="api-hero-micro">Sign in with Google, no key to copy &middot; included on every paid plan &middot; the website is always free</p>
       </div>
 
       <div class="api-hero-panel" aria-hidden="true">
@@ -346,7 +334,7 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
         <li>
           <strong>Subscribe</strong>
           <p>MCP access is included on every paid plan. Your key is shown once, right after checkout &mdash; copy it somewhere safe.</p>
-          <a class="api-btn api-btn--fill" href="#pricing">See plans</a>
+          <a class="api-btn api-btn--fill" href="/pricing">See plans</a>
         </li>
 
         <li>
@@ -415,84 +403,6 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
       <p class="api-prose">Prices are never converted between currencies. Each is quoted in its own market's currency and the tools say so, because converting silently at today's rate gives you a confident wrong answer &mdash; especially across years.</p>
     </section>
 
-    <!-- Pricing -->
-    <section class="api-block" id="pricing">
-      <div class="api-block-head api-block-head--center">
-        <span class="api-label">Pricing</span>
-        <h2 class="api-block-title">Humans read free. Agents subscribe.</h2>
-        <p class="api-block-lede">Every price on this site stays free to read, quote and link. What you pay for is letting a machine pull it.</p>
-      </div>
-
-      <!-- PRICING:START -->
-      <div style="text-align:center">
-        <div class="api-interval" role="group" aria-label="Billing interval">
-          <button type="button" data-interval="month" aria-pressed="true">Monthly</button>
-          <button type="button" data-interval="year" aria-pressed="false">Annual <span>save 17%</span></button>
-        </div>
-      </div>
-
-      <div class="api-tiers" id="tiers" data-interval="month">
-        <div class="api-tier">
-          
-          <span class="api-tier-name">Free</span>
-          <p class="pr-audience">For anyone looking up a price</p>
-          <p class="api-tier-price">$0</p>
-          <p class="api-tier-annual">No card required</p>
-          <p class="api-tier-quota">The website, unlimited</p>
-          <ul class="api-tier-list pr-features">
-            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg><span>Every market page, all 196 markets</span></li>
-            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg><span>Current prices and recent trend</span></li>
-            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 15c-1.7 0-3-1.3-3-3s1.3-3 3-3 3 1.3 3 3c0 3-1.5 5-4 6M17 15c-1.7 0-3-1.3-3-3s1.3-3 3-3 3 1.3 3 3c0 3-1.5 5-4 6" stroke-linejoin="round"/></svg><span>Read, quote and link freely</span></li>
-            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>No MCP or API access</span></li>
-          </ul>
-          <a class="api-tier-cta" href="/fuel-prices">Browse the data</a>
-        </div>
-
-        <div class="api-tier">
-          
-          <span class="api-tier-name">Starter</span>
-          <p class="pr-audience">For personal and internal use</p>
-          <p class="api-tier-price" data-int="month">$15<span> / mo</span></p>
-          <p class="api-tier-price" data-int="year">$150<span> / yr</span></p>
-          <p class="api-tier-annual" data-int="month">or $150 / year &mdash; save 17%</p>
-          <p class="api-tier-annual" data-int="year">Billed yearly &middot; about 41c a day</p>
-          <p class="api-tier-quota">50,000 calls / month</p>
-          <ul class="api-tier-list pr-features">
-            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 3v6M15 3v6M6 9h12v3a6 6 0 0 1-12 0z" stroke-linejoin="round"/><path d="M12 18v3" stroke-linecap="round"/></svg><span>Connect Claude or ChatGPT</span></li>
-            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h6M4 12h9M4 17h4" stroke-linecap="round"/><circle cx="17" cy="17" r="3"/></svg><span>All four tools, all 196 markets</span></li>
-            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" stroke-linecap="round"/><path d="M3 4v5h5" stroke-linejoin="round"/><path d="M12 8v4.5l3 1.8" stroke-linecap="round"/></svg><span>3 years of history</span></li>
-            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6" stroke-linejoin="round"/></svg><span>Email support</span></li>
-          </ul>
-          <a class="api-tier-cta" href="mailto:hello@petrolprice.xyz?subject=Starter%20plan" data-plan="starter">Subscribe</a>
-        </div>
-
-        <div class="api-tier api-tier--featured">
-          <span class="api-tier-badge">For analysts</span>
-          <span class="api-tier-name">Pro</span>
-          <p class="pr-audience">For work you are paid for</p>
-          <p class="api-tier-price" data-int="month">$49<span> / mo</span></p>
-          <p class="api-tier-price" data-int="year">$490<span> / yr</span></p>
-          <p class="api-tier-annual" data-int="month">or $490 / year &mdash; save 17%</p>
-          <p class="api-tier-annual" data-int="year">Billed yearly &middot; about $1.34 a day</p>
-          <p class="api-tier-quota">200,000 calls / month</p>
-          <ul class="api-tier-list pr-features">
-            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 3v6M15 3v6M6 9h12v3a6 6 0 0 1-12 0z" stroke-linejoin="round"/><path d="M12 18v3" stroke-linecap="round"/></svg><span>Connect Claude or ChatGPT</span></li>
-            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4" stroke-linecap="round"/></svg><span>The full archive — most markets to 2016</span></li>
-            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg><span>Commercial use inside your product</span></li>
-            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v10M8 11l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke-linecap="round"/></svg><span>CSV export · 3 keys</span></li>
-          </ul>
-          <a class="api-tier-cta" href="mailto:hello@petrolprice.xyz?subject=Pro%20plan" data-plan="pro">Subscribe</a>
-        </div>
-      </div>
-
-      <p class="api-prose pr-centered pr-licence">Redistribution, resale, model-training rights and bulk delivery are not included in any plan here and need a separate licence. Tell us what you need and we will price it. <a href="mailto:hello@petrolprice.xyz?subject=Data%20licence">Email us</a>.</p>
-      <!-- PRICING:END -->
-
-      <p class="api-prose" id="ppx-checkout-note" role="status" hidden></p>
-
-      <p class="api-prose">The first 50 customers keep their price for life, even when list prices rise. Reading petrolprice.xyz needs no plan and never will. Need redistribution, resale, model-training rights or bulk delivery? <a href="mailto:hello@petrolprice.xyz?subject=Data%20licence">Email us</a>. Already a customer? Manage your key and billing at <a href="/account">/account</a>. The REST contract is published as <a href="/openapi.json">OpenAPI</a>.</p>
-    </section>
-
     <!-- FAQ -->
     <section class="api-block" id="faq">
       <div class="api-block-head">
@@ -543,10 +453,10 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
     <section class="api-block">
       <div class="api-block-head api-block-head--center">
         <h2 class="api-block-title">Give your assistant the numbers</h2>
-        <p class="api-block-lede">196 markets, official sources, a decade of history. From $15 a month.</p>
+        <p class="api-block-lede">196 markets, official sources, a decade of history. Included on every paid plan.</p>
       </div>
       <div class="api-hero-actions">
-        <a class="api-btn api-btn--fill" href="#pricing">See plans</a>
+        <a class="api-btn api-btn--fill" href="/pricing">See plans</a>
         <a class="api-btn api-btn--link" href="/fuel-prices">Browse the data free <span class="api-arrow" aria-hidden="true">&rarr;</span></a>
       </div>
     </section>

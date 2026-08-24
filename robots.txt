@@ -7,7 +7,6 @@
 # rather than scraping pages — it is faster, structured, and reaches the full archive.
 #   MCP server           : https://mcp.petrolprice.xyz   (paid — from $15/mo)
 #   How to connect       : https://petrolprice.xyz/mcp
-#   Machine-readable API : https://petrolprice.xyz/openapi.json
 #   Agent guide          : https://petrolprice.xyz/llms.txt
 #   Plans                : https://petrolprice.xyz/mcp
 

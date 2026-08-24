@@ -6,7 +6,6 @@ PetrolPrice.xyz tracks pump prices across 196 countries/markets and 145 currenci
 
 ## API (machine-readable)
 
-- [OpenAPI 3.1 spec](https://petrolprice.xyz/openapi.json): full machine-readable contract for the endpoints below
 - [Current prices — all markets or one country](https://petrolprice.xyz/api/v1/prices): `GET /api/v1/prices` (add `?country=GB`, ISO 3166-1 alpha-2)
 - [Brent crude + FX](https://petrolprice.xyz/api/v1/brent): daily Brent (USD/bbl, ~3 years) plus recent USD→local FX rates
 - [Supported market registry](https://petrolprice.xyz/api/v1/countries): every market with its name, ISO code, and currency

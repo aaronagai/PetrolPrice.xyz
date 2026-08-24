@@ -116,13 +116,19 @@ ok('the page sells nothing that has not been built');
 
 /* ---------- the generated markup is present ---------- */
 
-for (const file of ['mcp/index.html', 'pricing/index.html']) {
-  const html = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-  assert.ok(html.includes('<!-- PRICING:START -->'), `${file} keeps its generator markers`);
-  assert.ok(html.includes('$15'), `${file} shows the Starter price`);
-  assert.ok(html.includes('$49'), `${file} shows the Pro price`);
-  assert.ok(!html.includes('$99') && !html.includes('$299'), `${file} must not show a retired price`);
-}
-ok('both pages carry generated prices and no retired ones');
+const pricingHtml = readFileSync(new URL('../pricing/index.html', import.meta.url), 'utf8');
+assert.ok(pricingHtml.includes('<!-- PRICING:START -->'), '/pricing keeps its generator markers');
+assert.ok(pricingHtml.includes('$15') && pricingHtml.includes('$49'), '/pricing shows both paid prices');
+assert.ok(!pricingHtml.includes('$99') && !pricingHtml.includes('$299'), 'no retired price on /pricing');
+
+// /pricing is the ONLY page allowed to carry a price. A second copy is how the spec
+// went a month out of date and how a $950 charge went out against a $490 page.
+const mcpHtml = readFileSync(new URL('../mcp/index.html', import.meta.url), 'utf8');
+assert.ok(
+  !/\$\d/.test(mcpHtml),
+  '/mcp must not restate a price at all — say "included on every paid plan" and link to /pricing',
+);
+assert.ok(mcpHtml.includes('/pricing'), '/mcp must link to the pricing page');
+ok('/pricing owns the numbers; /mcp only links to it');
 
 console.log('pricing: all checks passed');

@@ -158,8 +158,9 @@ function inject(file, name, content) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
+  // /pricing is the only page carrying prices as of 2026-08-24. /mcp links to it
+  // rather than repeating them — one page owning the numbers is the whole point.
   const targets = [
-    ['mcp/index.html', 'PRICING', renderCards()],
     ['pricing/index.html', 'PRICING', renderCards()],
     ['pricing/index.html', 'COMPARISON', renderComparison()],
     ['pricing/index.html', 'FAQ', renderFaq()],
