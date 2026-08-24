@@ -2698,60 +2698,54 @@
       letter-spacing: -0.1px;
       color: var(--lt-faint);
     }
-    /* Sign-off. Lives only on the landing page, and only arrives when you reach it —
-       a small reward for getting to the bottom rather than a line of chrome repeated
-       on every page. Words rise in sequence; the cities land last. */
+    /* Sign-off. Landing page only, and it arrives when you reach it rather than
+       sitting on every page as chrome. Two lines: the statement, then the places. */
     .lt-easter {
       margin: 0;
-      min-height: 56vh;
+      min-height: 42vh;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: center;
-      /* A flex container drops whitespace-only text nodes, so the spaces between the
-         word spans vanish — "Madewith♥inKuching". The gap puts them back, and wrapping
-         keeps the line readable on a narrow screen. */
-      flex-wrap: wrap;
-      gap: 0.1em 0.28em;
       padding: 48px 24px calc(64px + env(safe-area-inset-bottom, 0px));
-      text-align: center;
-      font-size: clamp(1.25rem, 3.4vw, 2.1rem);
-      font-weight: 500;
-      letter-spacing: -0.02em;
-      line-height: 1.35;
-      color: var(--lt-ink, #0f0f0f);
-      text-wrap: balance;
+      font-size: 15px;
+      line-height: 1.5;
+      letter-spacing: -0.1px;
     }
-    .lt-easter i {
-      display: inline-block;
-      font-style: normal;
+    .lt-easter span {
+      display: block;
       opacity: 0;
-      transform: translateY(0.5em);
-      filter: blur(6px);
+      transform: translateY(8px);
       transition:
-        opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
-        transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
-        filter 620ms cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .lt-easter.is-in i {
+    .lt-easter .lt-easter-made {
+      font-weight: 500;
+      color: var(--lt-ink, #0f0f0f);
+    }
+    .lt-easter .lt-easter-where {
+      color: var(--lt-faint);
+      transition-delay: 110ms;
+    }
+    .lt-easter.is-in span {
       opacity: 1;
       transform: none;
-      filter: none;
     }
     .lt-easter-heart {
-      color: var(--lt-orange, #ff6a00);
-    }
-    .lt-easter-city {
-      color: var(--lt-ink, #0f0f0f);
-      font-weight: 600;
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      margin: 0 1px;
+      vertical-align: -2px;
+      object-fit: contain;
     }
 
-    /* Motion is the whole point here, so with reduced motion the words are simply
-       already there — never left invisible waiting for a transition that will not run. */
+    /* The words start invisible, so with reduced motion they are simply already
+       there — never left waiting on a transition that will not run. */
     @media (prefers-reduced-motion: reduce) {
-      .lt-easter i {
+      .lt-easter span {
         opacity: 1;
         transform: none;
-        filter: none;
         transition: none;
       }
     }
@@ -3652,7 +3646,7 @@
       <p class="lt-footer-disclaimer">PetrolPrice.xyz publishes official pump prices and household electricity for research and comparison. Figures are as published by each market’s source and may lag. This is not financial, investment, or legal advice. © 2026 petrolprice.xyz.</p>
     </div>
   </footer>
-  <p class="lt-easter"><i class="lt-easter-word" style="transition-delay:0ms">Made</i> <i class="lt-easter-word" style="transition-delay:70ms">with</i> <i class="lt-easter-word lt-easter-heart" style="transition-delay:140ms">&hearts;</i> <i class="lt-easter-word" style="transition-delay:210ms">in</i> <i class="lt-easter-word lt-easter-city" style="transition-delay:280ms">Kuching,</i> <i class="lt-easter-word lt-easter-city" style="transition-delay:350ms">Singapore</i> <i class="lt-easter-word" style="transition-delay:420ms">and</i> <i class="lt-easter-word lt-easter-city" style="transition-delay:490ms">Stockholm</i></p>
+  <p class="lt-easter"><span class="lt-easter-made">Made with <img class="lt-easter-heart" src="/assets/icons/heart.svg" alt="love" width="15" height="15" /> in</span><span class="lt-easter-where">Kuching, Singapore and Stockholm</span></p>
 
   <script src="/landing/ppx-digit-spans.js"></script>
   <script>
