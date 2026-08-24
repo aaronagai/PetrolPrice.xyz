@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
   <meta name="application-name" content="PetrolPrice" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
@@ -87,6 +88,7 @@
   <style>
     :root {
       --lt-bg: #ffffff;
+      --lt-surface: #ffffff;
       --lt-ink: #121212;
       --lt-heading: #343433;
       --lt-body: #474645;
@@ -109,7 +111,7 @@
       --tabs-text-muted: rgba(15, 15, 15, 0.8);
       --tabs-text-active: #0f0f0f;
       --tabs-bar-bg: #f1f1f1;
-      --tabs-pill-bg: #ffffff;
+      --tabs-pill-bg: var(--lt-surface);
       --blur-small: 2px;
       --digit-dur: 500ms;
       --digit-distance: 8px;
@@ -288,6 +290,45 @@
       overflow-x: clip;
       background: var(--lt-bg);
     }
+    /* ---------- Dark theme ----------
+       Follows the device. Only tokens are redefined; every rule below is written
+       against them. Guarded on html:not([data-theme="light"]) to match the pattern
+       assets/app.css already uses, so an explicit toggle can be added later without
+       touching this. Palette per DESIGN.md. */
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme='light']) {
+        color-scheme: dark;
+      }
+      /* `:root` IS <html>, so it must be the subject, not a descendant. */
+      html:not([data-theme='light']),
+      html:not([data-theme='light']) body {
+        --lt-bg: #0c0c0c;
+        --lt-surface: #1a1a1a;
+        --lt-ink: #ececec;
+        --lt-heading: #ececec;
+        --lt-body: #cfcfcf;
+        --lt-muted: rgba(255, 255, 255, 0.62);
+        --lt-faint: rgba(255, 255, 255, 0.45);
+        --lt-line: rgba(255, 255, 255, 0.12);
+        --lt-gray: #141414;
+        --lt-black: #ececec;
+      }
+    }
+    html[data-theme='dark'] body,
+    html[data-theme='dark'] {
+      color-scheme: dark;
+      --lt-bg: #0c0c0c;
+      --lt-surface: #1a1a1a;
+      --lt-ink: #ececec;
+      --lt-heading: #ececec;
+      --lt-body: #cfcfcf;
+      --lt-muted: rgba(255, 255, 255, 0.62);
+      --lt-faint: rgba(255, 255, 255, 0.45);
+      --lt-line: rgba(255, 255, 255, 0.12);
+      --lt-gray: #141414;
+      --lt-black: #ececec;
+    }
+
     body { overflow: visible; overflow-x: clip; }
     body {
       font-family: var(--lt-font);
@@ -326,7 +367,7 @@
     }
     .lt-header:has(.lt-burger[open]),
     .lt-header.lt-header--nav-open {
-      background: #fff;
+      background: var(--lt-surface);
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
       z-index: 50;
@@ -339,13 +380,13 @@
       right: 0;
       top: 0;
       height: var(--lt-header-height);
-      background: #fff;
+      background: var(--lt-surface);
       z-index: 2;
       pointer-events: none;
     }
     @media (max-width: 959px) {
       .lt-header {
-        background: #fff;
+        background: var(--lt-surface);
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
       }
@@ -472,7 +513,7 @@
     }
     .lt-drop-inner {
       min-width: 280px;
-      background: #fff;
+      background: var(--lt-surface);
       border-radius: 16px;
       padding: 8px;
       box-shadow: 0 12px 40px -16px rgba(0,0,0,0.28), 0 0 0 1px rgba(0,0,0,0.04);
@@ -542,7 +583,7 @@
       border: 1px solid var(--lt-line);
       display: grid;
       place-items: center;
-      background: #fff;
+      background: var(--lt-surface);
       color: var(--lt-ink);
       position: relative;
       z-index: 3;
@@ -575,7 +616,7 @@
       display: none;
       flex-direction: column;
       gap: 28px;
-      background: #fff;
+      background: var(--lt-surface);
       border: 0;
       border-radius: 0;
       box-shadow: none;
@@ -625,7 +666,7 @@
       gap: 14px;
       padding: 14px 16px;
       border-radius: 18px;
-      background: #fff;
+      background: var(--lt-surface);
       border: 1px solid rgba(0, 0, 0, 0.06);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
       text-decoration: none;
@@ -646,7 +687,7 @@
     }
     .lt-burger-ico img { width: 22px; height: 22px; display: block; }
     .lt-burger-ico--fuel { background: color-mix(in srgb, var(--lt-orange) 16%, #fff); }
-    .lt-burger-ico--api { background: color-mix(in srgb, #3b82f6 12%, #fff); }
+    .lt-burger-ico--api { background: color-mix(in srgb, #3b82f6 12%, var(--lt-surface)); }
     .lt-burger-copy { flex: 1; min-width: 0; }
     .lt-burger-copy strong {
       display: block;
@@ -711,11 +752,11 @@
     }
     .lt-btn--fill {
       background: var(--lt-black);
-      color: #fff;
+      color: var(--lt-bg);
     }
     .lt-btn--fill:hover { background: #000; }
     .lt-btn--ghost {
-      background: #fff;
+      background: var(--lt-surface);
       color: var(--lt-ink);
       border-color: #d4d4d4;
     }
@@ -859,7 +900,7 @@
     /* Social proof — Mobbin 991481b9 (Grammarly): static grid desktop, 1-line marquee mobile */
     .lt-logos {
       padding: 64px 0 72px;
-      background: #fff;
+      background: var(--lt-surface);
     }
     .lt-trust-copy {
       margin: 0 auto 28px;
@@ -1094,7 +1135,7 @@
       --tabs-text-muted: rgba(255, 255, 255, 0.62);
       --tabs-text-active: #171717;
       --tabs-bar-bg: #2a2a2a;
-      --tabs-pill-bg: #ffffff;
+      --tabs-pill-bg: var(--lt-surface);
       --how-morph-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --how-morph-flip: 320ms;
       --how-morph-stagger: 180ms;
@@ -1411,7 +1452,7 @@
     /* Social proof — Mobbin Family “Friends of Family” (4048569d):
        People ♥ heading + Follow link + dual-row infinite marquee (rows scroll opposite ways) */
     .lt-voices {
-      background: #fff;
+      background: var(--lt-surface);
       padding: 88px 0 80px;
       overflow: hidden;
     }
@@ -1524,7 +1565,7 @@
       width: 380px;
       margin: 0;
       padding: 28px;
-      background: #fff;
+      background: var(--lt-surface);
       border: 1px solid color-mix(in srgb, var(--lt-line) 92%, transparent);
       border-radius: 14px;
       box-shadow: none;
@@ -1643,7 +1684,7 @@
        centered headline + sub, 2-col portrait/name/role list with hairline divider.
        Adapted to two people only (one row); no partner-logo strip. */
     .lt-backed {
-      background: #fff;
+      background: var(--lt-surface);
       padding: 72px 0 88px;
     }
     .lt-backed-head {
@@ -1899,7 +1940,7 @@
     .lt-ui-dot--b { background: #3b82f6; }
     .lt-ui-dot--w { background: #ececec; }
     .lt-ui--light {
-      background: #fff;
+      background: var(--lt-surface);
       border: 1px solid #ececec;
       padding: 16px;
     }
@@ -2071,7 +2112,7 @@
       display: inline-flex;
       align-items: center;
       gap: 18px;
-      background: #fff;
+      background: var(--lt-surface);
       color: #15803d;
       font-size: 21px;
       font-weight: 600;
@@ -2142,7 +2183,7 @@
       display: inline-flex;
       align-items: center;
       gap: 14px;
-      background: #fff;
+      background: var(--lt-surface);
       border-radius: 18px;
       padding: 16px 18px;
       box-shadow: 0 18px 40px -24px rgba(0,0,0,0.28);
@@ -2226,7 +2267,7 @@
       height: 18px;
       border-radius: 50%;
       box-sizing: border-box;
-      background: #fff;
+      background: var(--lt-surface);
       border: 2px solid #d4d4d4;
       position: relative;
       z-index: 1;
@@ -2586,7 +2627,7 @@
       align-items: center;
       gap: 8px;
       width: 100%;
-      background: #fff;
+      background: var(--lt-surface);
       border-radius: 999px;
       padding: 6px 6px 6px 18px;
       border: 1px solid #ececec;
@@ -2698,6 +2739,38 @@
       letter-spacing: -0.1px;
       color: var(--lt-faint);
     }
+    /* ---------- Sticky reveal footer ----------
+       The footer sits fixed behind the page; <main> scrolls up over it and uncovers
+       it at the end. Only active once JS has measured the footer and set
+       --lt-reveal-h — without that measurement main would have no bottom spacer and
+       the footer would be permanently hidden behind it, so the no-JS path is plain
+       document flow. */
+    .lt-reveal > * { margin: 0; }
+
+    body.lt-has-reveal .lt-reveal {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 0;
+    }
+    body.lt-has-reveal main {
+      position: relative;
+      z-index: 1;
+      /* Opaque, or the footer shows through the page it is meant to hide behind. */
+      background: var(--lt-bg);
+      margin-bottom: var(--lt-reveal-h, 0px);
+    }
+    #lt-reveal-sentinel {
+      height: 1px;
+      margin-top: -1px;
+    }
+
+    /* Taller than the viewport there is nothing to reveal, and a fixed block would
+       eat the screen. Fall back to normal flow. */
+    @media (max-height: 560px) {
+      body.lt-has-reveal .lt-reveal { position: static; }
+      body.lt-has-reveal main { margin-bottom: 0; }
+    }
+
     /* Sign-off. Landing page only, and it arrives when you reach it rather than
        sitting on every page as chrome. Two lines, left-aligned to the same content
        edge as the footer above it. */
@@ -3600,8 +3673,10 @@
         </form>
       </section>
     </div>
+    <div id="lt-reveal-sentinel" aria-hidden="true"></div>
   </main>
 
+  <div class="lt-reveal">
   <footer class="lt-footer">
     <div class="lt-wrap">
       <div class="lt-footer-grid">
@@ -3653,6 +3728,7 @@
       <p><span class="lt-easter-made">Made with <img class="lt-easter-heart" src="/assets/icons/heart.svg" alt="love" width="15" height="15" /> in</span><span class="lt-easter-where">Kuching, Singapore and Stockholm</span></p>
     </div>
   </section>
+  </div>
 
   <script src="/landing/ppx-digit-spans.js"></script>
   <script>
@@ -5625,28 +5701,59 @@
   </script>
 
   <script>
-    /* Sign-off reveal. IntersectionObserver rather than a scroll handler: it fires once,
-       costs nothing while idle, and needs no throttling. Fails visible — if the API is
-       missing the words are shown immediately, because a sign-off nobody can read is a
-       worse outcome than one that does not animate. */
+    /* Sticky reveal footer + sign-off.
+       Two jobs, one place, because they are the same interaction.
+
+       The footer is fixed behind <main>, so it is *always* inside the viewport —
+       observing the sign-off itself would fire on load and give the words away before
+       anyone scrolled. A zero-height sentinel at the end of <main> is what actually
+       marks "you have reached the bottom", so that is what we watch.
+
+       Fails visible in every direction: no IntersectionObserver, no ResizeObserver, or
+       a thrown error all leave the footer in normal flow with the sign-off shown. */
     (function () {
-      var el = document.querySelector('.lt-easter');
-      if (!el) return;
-      if (!('IntersectionObserver' in window)) {
-        el.classList.add('is-in');
+      var reveal = document.querySelector('.lt-reveal');
+      var main = document.querySelector('main');
+      var sentinel = document.getElementById('lt-reveal-sentinel');
+      var signoff = document.querySelector('.lt-easter');
+
+      function showSignoff() {
+        if (signoff) signoff.classList.add('is-in');
+      }
+
+      if (!reveal || !main || !('IntersectionObserver' in window)) {
+        showSignoff();
+        return;
+      }
+
+      function measure() {
+        // The spacer under main has to equal the footer's height, or the page stops
+        // scrolling before the footer is fully uncovered.
+        document.documentElement.style.setProperty('--lt-reveal-h', reveal.offsetHeight + 'px');
+      }
+
+      measure();
+      document.body.classList.add('lt-has-reveal');
+      // Late webfonts and images change the footer's height after first paint.
+      window.addEventListener('load', measure);
+      if ('ResizeObserver' in window) new ResizeObserver(measure).observe(reveal);
+      else window.addEventListener('resize', measure);
+
+      if (!sentinel) {
+        showSignoff();
         return;
       }
       var io = new IntersectionObserver(
         function (entries) {
           entries.forEach(function (e) {
             if (!e.isIntersecting) return;
-            e.target.classList.add('is-in');
+            showSignoff();
             io.unobserve(e.target);
           });
         },
-        { threshold: 0.35 },
+        { rootMargin: '0px 0px -25% 0px' },
       );
-      io.observe(el);
+      io.observe(sentinel);
     })();
   </script>
 </body>

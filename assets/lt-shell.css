@@ -3,6 +3,7 @@
 
 :root {
   --lt-bg: #ffffff;
+  --lt-surface: #ffffff;
   --lt-ink: #121212;
   --lt-heading: #343433;
   --lt-body: #474645;
@@ -128,7 +129,7 @@ body.lt-page img {
 
 .lt-header:has(.lt-burger[open]),
 .lt-header.lt-header--nav-open {
-  background: #fff;
+  background: var(--lt-surface);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   z-index: 50;
@@ -143,14 +144,14 @@ body.lt-page img {
   right: 0;
   top: 0;
   height: var(--lt-header-height);
-  background: #fff;
+  background: var(--lt-surface);
   z-index: 2;
   pointer-events: none;
 }
 
 @media (max-width: 959px) {
   .lt-header {
-    background: #fff;
+    background: var(--lt-surface);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -312,7 +313,7 @@ html.lt-nav-lock body {
 
 .lt-drop-inner {
   min-width: 280px;
-  background: #fff;
+  background: var(--lt-surface);
   border-radius: 16px;
   padding: 8px;
   box-shadow:
@@ -405,7 +406,7 @@ html.lt-nav-lock body {
   border: 1px solid var(--lt-line);
   display: grid;
   place-items: center;
-  background: #fff;
+  background: var(--lt-surface);
   color: var(--lt-ink);
   position: relative;
   z-index: 3;
@@ -466,7 +467,7 @@ html.lt-nav-lock body {
   display: none;
   flex-direction: column;
   gap: 28px;
-  background: #fff;
+  background: var(--lt-surface);
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -546,7 +547,7 @@ html.lt-nav-lock body {
   gap: 14px;
   padding: 14px 16px;
   border-radius: 18px;
-  background: #fff;
+  background: var(--lt-surface);
   border: 1px solid rgba(0, 0, 0, 0.06);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   text-decoration: none;
@@ -581,11 +582,11 @@ html.lt-nav-lock body {
 }
 
 .lt-burger-ico--fuel {
-  background: color-mix(in srgb, var(--lt-orange) 16%, #fff);
+  background: color-mix(in srgb, var(--lt-orange) 16%, var(--lt-surface));
 }
 
 .lt-burger-ico--api {
-  background: color-mix(in srgb, #3b82f6 12%, #fff);
+  background: color-mix(in srgb, #3b82f6 12%, var(--lt-surface));
 }
 
 .lt-burger-copy {
@@ -676,7 +677,7 @@ html.lt-nav-lock body {
 
 .lt-btn--fill {
   background: var(--lt-black);
-  color: #fff;
+  color: var(--lt-bg);
 }
 
 .lt-btn--fill:hover {
@@ -684,7 +685,7 @@ html.lt-nav-lock body {
 }
 
 .lt-btn--ghost {
-  background: #fff;
+  background: var(--lt-surface);
   color: var(--lt-ink);
   border-color: #d4d4d4;
 }
@@ -857,4 +858,55 @@ html.lt-nav-lock body {
   .t-resize {
     transition: none !important;
   }
+}
+
+/* ---------- Dark theme ----------
+ * Follows the device (`prefers-color-scheme`), and only ever redefines tokens —
+ * every rule above is written against them, so nothing here restates a layout.
+ *
+ * Guarded on `html:not([data-theme="light"])` to match the pattern the app already
+ * uses (assets/app.css), which leaves room for an explicit toggle later without a
+ * rewrite. Palette values are DESIGN.md's: canvas #1a1a1a on page #0c0c0c, ink
+ * #ececec, muted white at 55%, lines white at 12%.
+ */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) {
+    color-scheme: dark;
+  }
+
+  /* `:root` IS <html>, so it must be the subject here, not a descendant. */
+  html:not([data-theme='light']),
+  html:not([data-theme='light']) body.lt-page {
+    --lt-bg: #0c0c0c;
+    --lt-surface: #1a1a1a;
+    --lt-ink: #ececec;
+    --lt-heading: #ececec;
+    --lt-body: #cfcfcf;
+    --lt-muted: rgba(255, 255, 255, 0.62);
+    --lt-faint: rgba(255, 255, 255, 0.45);
+    --lt-line: rgba(255, 255, 255, 0.12);
+    --lt-gray: #141414;
+    /* --lt-black is the "inverted button" colour, so in dark it becomes light and
+       the label on it (var(--lt-bg)) becomes dark. The pair flips together. */
+    --lt-black: #ececec;
+    --surface: #1a1a1a;
+    --surface-flat: #1a1a1a;
+  }
+}
+
+/* Explicit choice wins over the device in both directions. */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --lt-bg: #0c0c0c;
+  --lt-surface: #1a1a1a;
+  --lt-ink: #ececec;
+  --lt-heading: #ececec;
+  --lt-body: #cfcfcf;
+  --lt-muted: rgba(255, 255, 255, 0.62);
+  --lt-faint: rgba(255, 255, 255, 0.45);
+  --lt-line: rgba(255, 255, 255, 0.12);
+  --lt-gray: #141414;
+  --lt-black: #ececec;
+  --surface: #1a1a1a;
+  --surface-flat: #1a1a1a;
 }
