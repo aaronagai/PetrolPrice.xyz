@@ -2699,17 +2699,19 @@
       color: var(--lt-faint);
     }
     /* Sign-off. Landing page only, and it arrives when you reach it rather than
-       sitting on every page as chrome. Two lines: the statement, then the places. */
+       sitting on every page as chrome. Two lines, left-aligned to the same content
+       edge as the footer above it. */
     .lt-easter {
+      padding: 88px 0 calc(112px + env(safe-area-inset-bottom, 0px));
+    }
+    .lt-easter p {
       margin: 0;
-      min-height: 42vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 48px 24px calc(64px + env(safe-area-inset-bottom, 0px));
       font-size: 15px;
       line-height: 1.5;
       letter-spacing: -0.1px;
+      /* Explicit: the surrounding page centres text, and inheriting that quietly
+         undoes the whole layout. */
+      text-align: left;
     }
     .lt-easter span {
       display: block;
@@ -2721,7 +2723,7 @@
     }
     .lt-easter .lt-easter-made {
       font-weight: 500;
-      color: var(--lt-ink, #0f0f0f);
+      color: var(--lt-ink);
     }
     .lt-easter .lt-easter-where {
       color: var(--lt-faint);
@@ -2740,7 +2742,7 @@
       object-fit: contain;
     }
 
-    /* The words start invisible, so with reduced motion they are simply already
+    /* The lines start invisible, so with reduced motion they are simply already
        there — never left waiting on a transition that will not run. */
     @media (prefers-reduced-motion: reduce) {
       .lt-easter span {
@@ -3646,7 +3648,11 @@
       <p class="lt-footer-disclaimer">PetrolPrice.xyz publishes official pump prices and household electricity for research and comparison. Figures are as published by each market’s source and may lag. This is not financial, investment, or legal advice. © 2026 petrolprice.xyz.</p>
     </div>
   </footer>
-  <p class="lt-easter"><span class="lt-easter-made">Made with <img class="lt-easter-heart" src="/assets/icons/heart.svg" alt="love" width="15" height="15" /> in</span><span class="lt-easter-where">Kuching, Singapore and Stockholm</span></p>
+  <section class="lt-easter">
+    <div class="lt-wrap">
+      <p><span class="lt-easter-made">Made with <img class="lt-easter-heart" src="/assets/icons/heart.svg" alt="love" width="15" height="15" /> in</span><span class="lt-easter-where">Kuching, Singapore and Stockholm</span></p>
+    </div>
+  </section>
 
   <script src="/landing/ppx-digit-spans.js"></script>
   <script>
