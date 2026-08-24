@@ -1759,6 +1759,12 @@ pre.api-code .api-code-comment {
   grid-template-columns: 17px 1fr;
   gap: 0.6rem;
   align-items: start;
+  padding-left: 0;
+}
+
+/* The icon replaces the bullet — showing both reads as a rendering fault. */
+.pr-features li::before {
+  display: none;
 }
 
 .pr-features .pr-ico {
