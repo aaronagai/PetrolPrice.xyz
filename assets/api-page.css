@@ -15,6 +15,12 @@
   /* The "inverted" pair used by filled buttons — flips as a unit. */
   --api-invert-bg: #ffffff;
   --api-invert-fg: #000000;
+  --api-invert-hover: #f2f2f2;
+  /* Chrome that sits above the page surface: nav dropdown, burger panel. */
+  --api-elevated: #121212;
+  /* Syntax colours live on --api-code-bg, so they must move with it. */
+  --api-code-str: #7fd8a0;
+  --api-code-num: #ffa24d;
   --api-line: rgba(var(--api-ink-rgb), 0.08);
   --api-line-2: rgba(var(--api-ink-rgb), 0.14);
   --api-accent: #ff6a00;
@@ -95,8 +101,10 @@ body.api-page::before {
   --lt-muted: var(--api-muted);
   --lt-faint: var(--api-faint);
   --lt-line: var(--api-line);
-  --lt-gray: #161616;
+  --lt-gray: var(--api-surface-2);
   --lt-black: var(--api-fg);
+  /* Was missing: without it lt-shell's chrome surfaces ignore this page's palette. */
+  --lt-surface: var(--api-elevated);
 }
 
 .api-page .lt-header {
@@ -108,12 +116,12 @@ body.api-page::before {
 
 .api-page .lt-header:has(.lt-burger[open]),
 .api-page .lt-header.lt-header--nav-open {
-  background: #121212;
+  background: var(--api-elevated);
 }
 
 .api-page .lt-header:has(.lt-burger[open])::before,
 .api-page .lt-header.lt-header--nav-open::before {
-  background: #121212;
+  background: var(--api-elevated);
 }
 
 .api-page .lt-nav-glide {
@@ -130,7 +138,7 @@ body.api-page::before {
 }
 
 .api-page .lt-drop-inner {
-  background: #121212;
+  background: var(--api-elevated);
   box-shadow: 0 12px 40px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(var(--api-ink-rgb), 0.06);
 }
 
@@ -159,13 +167,13 @@ body.api-page::before {
 }
 
 .api-page .lt-burger summary {
-  background: #121212;
+  background: var(--api-elevated);
   border-color: var(--api-line);
   color: var(--api-fg);
 }
 
 .api-page .lt-burger-panel {
-  background: #121212;
+  background: var(--api-elevated);
   border-color: var(--api-line);
 }
 
@@ -179,7 +187,7 @@ body.api-page::before {
 }
 
 .api-page .lt-btn--fill:hover {
-  background: #f0f0f0;
+  background: var(--api-invert-hover);
 }
 
 .api-page .lt-btn--ghost {
@@ -305,7 +313,7 @@ body.api-page::before {
 }
 
 .api-btn--primary:hover {
-  background: #f2f2f2;
+  background: var(--api-invert-hover);
   color: var(--api-invert-fg);
 }
 
@@ -405,11 +413,11 @@ body.api-page::before {
 }
 
 .api-t-str {
-  color: #7fd8a0;
+  color: var(--api-code-str);
 }
 
 .api-t-num {
-  color: #ffa24d;
+  color: var(--api-code-num);
 }
 
 /* ---------- Section chrome ---------- */
@@ -899,7 +907,7 @@ pre.api-code .api-code-comment {
   .api-compare-table th:first-child,
   .api-fuel-table th:first-child {
     z-index: 2;
-    background: #171717;
+    background: var(--api-surface-2);
   }
 }
 
@@ -1244,8 +1252,8 @@ pre.api-code .api-code-comment {
 }
 
 .api-tier--featured .api-tier-cta:hover {
-  background: #f2f2f2;
-  border-color: #f2f2f2;
+  background: var(--api-invert-hover);
+  border-color: var(--api-invert-hover);
 }
 
 .api-enterprise {
@@ -1478,7 +1486,7 @@ pre.api-code .api-code-comment {
 }
 
 .api-submit:hover {
-  background: #f2f2f2;
+  background: var(--api-invert-hover);
 }
 
 .api-hp {
@@ -1891,6 +1899,10 @@ pre.api-code .api-code-comment {
     --api-method-fg: #15803d;
     --api-invert-bg: #0f0f0f;
     --api-invert-fg: #ffffff;
+    --api-invert-hover: #2a2a2a;
+    --api-elevated: #ffffff;
+    --api-code-str: #15803d;
+    --api-code-num: #b45309;
     --lt-black: #0f0f0f;
   }
 }
@@ -1912,5 +1924,9 @@ html[data-theme='light'] {
   --api-method-fg: #15803d;
   --api-invert-bg: #0f0f0f;
   --api-invert-fg: #ffffff;
+  --api-invert-hover: #2a2a2a;
+  --api-elevated: #ffffff;
+  --api-code-str: #15803d;
+  --api-code-num: #b45309;
   --lt-black: #0f0f0f;
 }
