@@ -25,17 +25,17 @@
     })();
   </script>
   <title>Live petrol prices across 196 markets | PetrolPrice.xyz</title>
-  <meta name="description" content="Official petrol and diesel prices across 196 markets, household electricity, and a JSON API. Compare markets from government and open data sources." />
+  <meta name="description" content="Official petrol and diesel prices across 196 markets, plus household electricity. Free to read, and connectable to Claude or ChatGPT. Sourced from government and open data." />
   <link rel="canonical" href="https://petrolprice.xyz/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://petrolprice.xyz/" />
   <meta property="og:title" content="Live petrol prices — PetrolPrice.xyz" />
-  <meta property="og:description" content="Official petrol and diesel prices across 196 markets, household electricity, and a JSON API. Compare markets from government and open data sources." />
+  <meta property="og:description" content="Official petrol and diesel prices across 196 markets, plus household electricity. Free to read, and connectable to Claude or ChatGPT. Sourced from government and open data." />
   <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Live petrol prices — PetrolPrice.xyz" />
-  <meta name="twitter:description" content="Official petrol and diesel prices across 196 markets, household electricity, and a JSON API. Compare markets from government and open data sources." />
+  <meta name="twitter:description" content="Official petrol and diesel prices across 196 markets, plus household electricity. Free to read, and connectable to Claude or ChatGPT. Sourced from government and open data." />
   <meta name="twitter:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <script type="application/ld+json">
   {
@@ -2707,6 +2707,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      /* A flex container drops whitespace-only text nodes, so the spaces between the
+         word spans vanish — "Madewith♥inKuching". The gap puts them back, and wrapping
+         keeps the line readable on a narrow screen. */
+      flex-wrap: wrap;
+      gap: 0.1em 0.28em;
       padding: 48px 24px calc(64px + env(safe-area-inset-bottom, 0px));
       text-align: center;
       font-size: clamp(1.25rem, 3.4vw, 2.1rem);
@@ -3329,8 +3334,8 @@
         <p>Household tariffs beside pump prices — one place to read energy as people actually pay it.</p>
       </article>
       <article class="lt-six-item">
-        <h3>JSON API</h3>
-        <p>The public prices endpoint matches the dashboard. Same countries, same timestamps.</p>
+        <h3>MCP for your AI</h3>
+        <p>Connect Claude or ChatGPT and ask in plain English. Same countries, same timestamps as the dashboard.</p>
       </article>
       <article class="lt-six-item">
         <h3>Sources</h3>
