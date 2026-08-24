@@ -137,6 +137,7 @@ function buildSitemap(published) {
     { loc: `${ORIGIN}/about`, priority: null },
     { loc: `${ORIGIN}/faq`, priority: null },
     { loc: `${ORIGIN}/mcp`, priority: null },
+    { loc: `${ORIGIN}/pricing`, priority: null },
     { loc: `${ORIGIN}/careers`, priority: null },
     { loc: `${ORIGIN}/blog`, priority: null },
     { loc: `${ORIGIN}/brand`, priority: null },
@@ -291,7 +292,7 @@ async function main() {
   console.log(`\n  wrote ${published.length} market pages → fuel-prices/`);
   console.log(`  wrote ${Object.keys(byRegion).length} region hubs`);
   console.log(`  wrote fuel-prices/index.html`);
-  console.log(`  wrote sitemap.xml (${indexable.length} market URLs + ${Object.keys(byRegion).length} hubs + 9 static)`);
+  console.log(`  wrote sitemap.xml (${indexable.length} market URLs + ${Object.keys(byRegion).length} hubs + 10 static)`);
   // A registry entry matching no market renders nowhere, so the page quietly
   // claims "not yet documented" for a market we did document. Surface it.
   const orphans = unmatchedSourceKeys();

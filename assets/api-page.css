@@ -1727,3 +1727,78 @@ pre.api-code .api-code-comment {
   }
 }
 
+
+/* ---------- Pricing page ---------- */
+.api-hero--pricing {
+  grid-template-columns: 1fr;
+  text-align: center;
+}
+
+.api-hero--pricing .api-hero-lede {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.pr-centered {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 42rem;
+}
+
+/* Who a plan is for — the line that stops someone reading four feature lists
+   to work out which column is theirs. */
+.pr-audience {
+  margin: 0.1rem 0 0.9rem;
+  font-size: 0.86rem;
+  color: var(--api-muted, rgba(255, 255, 255, 0.5));
+}
+
+.pr-features li {
+  display: grid;
+  grid-template-columns: 17px 1fr;
+  gap: 0.6rem;
+  align-items: start;
+}
+
+.pr-features .pr-ico {
+  margin-top: 0.28rem;
+  opacity: 0.55;
+}
+
+/* Group headers inside the comparison table. */
+.api-compare-table .pr-group th {
+  padding-top: 1.6rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--api-muted, rgba(255, 255, 255, 0.45));
+  border-bottom: 1px solid var(--api-line);
+  text-align: left;
+}
+
+.api-compare-table .pr-group:first-child th {
+  padding-top: 0.4rem;
+}
+
+/* Hoverable footnote marker. Native title= rather than a JS tooltip: it works on
+   keyboard focus and in a screen reader without us reimplementing either. */
+.pr-note {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 0.4rem;
+  border: 1px solid var(--api-line);
+  border-radius: 50%;
+  font-size: 0.62rem;
+  font-style: italic;
+  line-height: 1;
+  cursor: help;
+  color: var(--api-muted, rgba(255, 255, 255, 0.5));
+  vertical-align: middle;
+}
+
+.pr-note--inline {
+  margin-left: 0.1rem;
+}

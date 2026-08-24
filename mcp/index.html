@@ -52,7 +52,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/lt-shell.css?v=4" />
-  <link rel="stylesheet" href="/assets/api-page.css?v=7" />
+  <link rel="stylesheet" href="/assets/api-page.css?v=8" />
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -423,6 +423,7 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
         <p class="api-block-lede">Every price on this site stays free to read, quote and link. What you pay for is letting a machine pull it.</p>
       </div>
 
+      <!-- PRICING:START -->
       <div style="text-align:center">
         <div class="api-interval" role="group" aria-label="Billing interval">
           <button type="button" data-interval="month" aria-pressed="true">Monthly</button>
@@ -432,30 +433,35 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
 
       <div class="api-tiers" id="tiers" data-interval="month">
         <div class="api-tier">
+          
           <span class="api-tier-name">Free</span>
+          <p class="pr-audience">For anyone looking up a price</p>
           <p class="api-tier-price">$0</p>
           <p class="api-tier-annual">No card required</p>
           <p class="api-tier-quota">The website, unlimited</p>
-          <ul class="api-tier-list">
-            <li>Every market page, all 196 markets</li>
-            <li>Current prices and recent trend</li>
-            <li>Read, quote and link freely</li>
-            <li>No MCP access</li>
+          <ul class="api-tier-list pr-features">
+            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg><span>Every market page, all 196 markets</span></li>
+            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg><span>Current prices and recent trend</span></li>
+            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 15c-1.7 0-3-1.3-3-3s1.3-3 3-3 3 1.3 3 3c0 3-1.5 5-4 6M17 15c-1.7 0-3-1.3-3-3s1.3-3 3-3 3 1.3 3 3c0 3-1.5 5-4 6" stroke-linejoin="round"/></svg><span>Read, quote and link freely</span></li>
+            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>No MCP or API access</span></li>
           </ul>
           <a class="api-tier-cta" href="/fuel-prices">Browse the data</a>
         </div>
 
         <div class="api-tier">
+          
           <span class="api-tier-name">Starter</span>
+          <p class="pr-audience">For personal and internal use</p>
           <p class="api-tier-price" data-int="month">$15<span> / mo</span></p>
           <p class="api-tier-price" data-int="year">$150<span> / yr</span></p>
           <p class="api-tier-annual" data-int="month">or $150 / year &mdash; save 17%</p>
-          <p class="api-tier-annual" data-int="year">Billed yearly &middot; saves $30</p>
+          <p class="api-tier-annual" data-int="year">Billed yearly &middot; about 41c a day</p>
           <p class="api-tier-quota">50,000 calls / month</p>
-          <ul class="api-tier-list">
-            <li>All four tools, all 196 markets</li>
-            <li>3 years of history</li>
-            <li>Personal and internal use</li>
+          <ul class="api-tier-list pr-features">
+            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 3v6M15 3v6M6 9h12v3a6 6 0 0 1-12 0z" stroke-linejoin="round"/><path d="M12 18v3" stroke-linecap="round"/></svg><span>Connect Claude or ChatGPT</span></li>
+            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h6M4 12h9M4 17h4" stroke-linecap="round"/><circle cx="17" cy="17" r="3"/></svg><span>All four tools, all 196 markets</span></li>
+            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" stroke-linecap="round"/><path d="M3 4v5h5" stroke-linejoin="round"/><path d="M12 8v4.5l3 1.8" stroke-linecap="round"/></svg><span>3 years of history</span></li>
+            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6" stroke-linejoin="round"/></svg><span>Email support</span></li>
           </ul>
           <a class="api-tier-cta" href="mailto:hello@petrolprice.xyz?subject=Starter%20plan" data-plan="starter">Subscribe</a>
         </div>
@@ -463,21 +469,30 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
         <div class="api-tier api-tier--featured">
           <span class="api-tier-badge">For analysts</span>
           <span class="api-tier-name">Pro</span>
+          <p class="pr-audience">For work you are paid for</p>
           <p class="api-tier-price" data-int="month">$49<span> / mo</span></p>
           <p class="api-tier-price" data-int="year">$490<span> / yr</span></p>
           <p class="api-tier-annual" data-int="month">or $490 / year &mdash; save 17%</p>
-          <p class="api-tier-annual" data-int="year">Billed yearly &middot; saves $98</p>
+          <p class="api-tier-annual" data-int="year">Billed yearly &middot; about $1.34 a day</p>
           <p class="api-tier-quota">200,000 calls / month</p>
-          <ul class="api-tier-list">
-            <li>All four tools, all 196 markets</li>
-            <li><strong>The full archive</strong> &mdash; most markets to 2016</li>
-            <li>Commercial use inside your product</li>
+          <ul class="api-tier-list pr-features">
+            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 3v6M15 3v6M6 9h12v3a6 6 0 0 1-12 0z" stroke-linejoin="round"/><path d="M12 18v3" stroke-linecap="round"/></svg><span>Connect Claude or ChatGPT</span></li>
+            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4" stroke-linecap="round"/></svg><span>The full archive — most markets to 2016</span></li>
+            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg><span>Commercial use inside your product</span></li>
+            <li><svg class="pr-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v10M8 11l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke-linecap="round"/></svg><span>CSV export · 3 keys</span></li>
           </ul>
           <a class="api-tier-cta" href="mailto:hello@petrolprice.xyz?subject=Pro%20plan" data-plan="pro">Subscribe</a>
         </div>
       </div>
 
-      <p class="api-prose"><strong>What you may do with it.</strong> <strong>Display</strong> &mdash; showing our data to your own users, inside your own application, website or internal dashboard &mdash; is permitted on Pro, including charts, tables, alerts and derived visualisations. <strong>Caching</strong> is permitted and encouraged for up to 24 hours; caching is not redistribution. <strong>Redistribution</strong> &mdash; making the data available <em>as data</em> to a third party, including resale, sublicensing, API passthrough, bulk transfer, publishing to an open dataset, or building a product whose primary value is the data itself &mdash; needs a separate licence, as does using it to <strong>train or ground a machine learning model</strong> for third-party use. Internal analytics and forecasting are fine on any paid plan. <a href="/terms/">Full terms</a>.</p>
+      <div class="api-enterprise">
+        <div>
+          <span class="api-tier-name">Enterprise</span>
+          <p class="api-tier-price">Let's talk</p>
+        </div>
+        <p class="api-prose">Redistribution, resale, model-training rights, contractual SLAs, bulk delivery of the full archive as CSV or Parquet, or volumes beyond Pro. <a href="mailto:hello@petrolprice.xyz?subject=Enterprise%20plan">Contact us</a>.</p>
+      </div>
+      <!-- PRICING:END -->
 
       <p class="api-prose" id="ppx-checkout-note" role="status" hidden></p>
 

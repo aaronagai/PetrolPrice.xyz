@@ -1,0 +1,130 @@
+{
+  "_comment": "The one source of truth for customer-facing plan copy and prices. scripts/build-pricing.mjs renders both /pricing and the pricing block on /mcp from this file, and scripts/pricing.test.mjs asserts it agrees with TIERS in api/_lib/api-auth.js. Two hand-maintained copies is how the pricing spec sat wrong for a month, and how a $950 charge went out against a page advertising $490.",
+  "currency": "USD",
+  "annualDiscountPercent": 17,
+  "plans": [
+    {
+      "id": "free",
+      "name": "Free",
+      "audience": "For anyone looking up a price",
+      "monthly": 0,
+      "annual": 0,
+      "cta": { "label": "Browse the data", "href": "/fuel-prices" },
+      "quota": "The website, unlimited",
+      "features": [
+        { "icon": "globe", "text": "Every market page, all 196 markets" },
+        { "icon": "clock", "text": "Current prices and recent trend" },
+        { "icon": "quote", "text": "Read, quote and link freely" },
+        { "icon": "lock", "text": "No MCP or API access" }
+      ]
+    },
+    {
+      "id": "starter",
+      "name": "Starter",
+      "audience": "For personal and internal use",
+      "monthly": 15,
+      "annual": 150,
+      "cta": { "label": "Subscribe", "plan": "starter" },
+      "quota": "50,000 calls / month",
+      "features": [
+        { "icon": "plug", "text": "Connect Claude or ChatGPT" },
+        { "icon": "tools", "text": "All four tools, all 196 markets" },
+        { "icon": "history", "text": "3 years of history" },
+        { "icon": "mail", "text": "Email support" }
+      ]
+    },
+    {
+      "id": "pro",
+      "name": "Pro",
+      "badge": "For analysts",
+      "audience": "For work you are paid for",
+      "featured": true,
+      "monthly": 49,
+      "annual": 490,
+      "cta": { "label": "Subscribe", "plan": "pro" },
+      "quota": "200,000 calls / month",
+      "features": [
+        { "icon": "plug", "text": "Connect Claude or ChatGPT" },
+        { "icon": "archive", "text": "The full archive — most markets to 2016" },
+        { "icon": "briefcase", "text": "Commercial use inside your product" },
+        { "icon": "download", "text": "CSV export · 3 keys" }
+      ]
+    }
+  ],
+  "enterprise": {
+    "name": "Enterprise",
+    "blurb": "Redistribution, resale, model-training rights, contractual SLAs, bulk delivery of the full archive as CSV or Parquet, or volumes beyond Pro.",
+    "cta": { "label": "Contact us", "href": "mailto:hello@petrolprice.xyz?subject=Enterprise%20plan" }
+  },
+  "comparison": [
+    {
+      "group": "Access",
+      "rows": [
+        { "label": "Website, all 196 markets", "free": true, "starter": true, "pro": true, "enterprise": true },
+        { "label": "MCP server", "note": "Sign in with Google from Claude or ChatGPT — no key to paste.", "free": false, "starter": true, "pro": true, "enterprise": true },
+        { "label": "REST API", "note": "For clients that prefer a static key over a browser sign-in.", "free": false, "starter": true, "pro": true, "enterprise": true },
+        { "label": "API keys", "free": "—", "starter": "1", "pro": "3", "enterprise": "Unlimited" }
+      ]
+    },
+    {
+      "group": "Data",
+      "rows": [
+        { "label": "History depth", "note": "Measured across all 196 markets: 194 hold at least 3 years, 192 reach back to 2016.", "free": "—", "starter": "3 years", "pro": "Full archive", "enterprise": "Full archive" },
+        { "label": "Calls / month", "free": "—", "starter": "50,000", "pro": "200,000", "enterprise": "Custom" },
+        { "label": "Burst limit", "free": "—", "starter": "120/min", "pro": "300/min", "enterprise": "Negotiated" },
+        { "label": "CSV export", "free": false, "starter": false, "pro": true, "enterprise": true },
+        { "label": "Subsidy & FX-derived series", "free": false, "starter": false, "pro": false, "enterprise": true }
+      ]
+    },
+    {
+      "group": "Rights",
+      "rows": [
+        { "label": "Commercial use in your product", "note": "Showing our data to your own users, inside your own product.", "free": false, "starter": false, "pro": true, "enterprise": true },
+        { "label": "Attribution required", "free": "Yes", "starter": "Yes", "pro": "—", "enterprise": "—" },
+        { "label": "Redistribution", "note": "Making the data available as data to a third party — resale, sublicensing, API passthrough, bulk transfer.", "free": false, "starter": false, "pro": false, "enterprise": true },
+        { "label": "Model training", "free": false, "starter": false, "pro": false, "enterprise": true }
+      ]
+    },
+    {
+      "group": "Support",
+      "rows": [
+        { "label": "Support", "free": "Docs", "starter": "Best effort", "pro": "2 business days", "enterprise": "Named contact" },
+        { "label": "Uptime commitment", "free": "—", "starter": "—", "pro": "—", "enterprise": "Contractual" }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do I need a credit card to look up prices?",
+      "a": "No. Every price on petrolprice.xyz is free to read, quote and link, and always will be. You only pay when you want a machine to pull the data — an AI assistant, or your own code."
+    },
+    {
+      "q": "Can I cancel at any time?",
+      "a": "Yes, from your account page. You keep access until the end of the period you have paid for, and we do not ask why."
+    },
+    {
+      "q": "What happens if I go over my monthly calls?",
+      "a": "Nothing breaks. Usage past your included volume bills as overage — $1.50 per 1,000 calls on Starter, $1.00 on Pro — and we tell you at 80% and 100% before it happens. A key that dies mid-month is a terrible way to find out you have grown."
+    },
+    {
+      "q": "Will my price go up?",
+      "a": "Not for the first 50 customers. We lock your price for as long as you keep the subscription, even when list prices rise."
+    },
+    {
+      "q": "How do I switch between Starter and Pro?",
+      "a": "From your account page. Stripe prorates the difference, so you are never charged twice for the same days."
+    },
+    {
+      "q": "What payment methods do you take?",
+      "a": "All major cards, through Stripe. We never see or store your card details. Invoicing is available on Enterprise."
+    },
+    {
+      "q": "Do you offer a discount for academics?",
+      "a": "Ask us. We are a small team and we would rather hear what you are working on than publish a policy we have not thought through."
+    },
+    {
+      "q": "What is your refund policy?",
+      "a": "If it does not do what this page says it does, email hello@petrolprice.xyz within 30 days and we will refund you in full. No form to fill in."
+    }
+  ]
+}
