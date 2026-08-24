@@ -1791,12 +1791,21 @@ pre.api-code .api-code-comment {
   margin-left: 0.4rem;
   border: 1px solid var(--api-line);
   border-radius: 50%;
-  font-size: 0.62rem;
-  font-style: italic;
+  width: 15px;
+  height: 15px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  font-family: Georgia, 'Times New Roman', serif;
   line-height: 1;
   cursor: help;
-  color: var(--api-muted, rgba(255, 255, 255, 0.5));
+  border-color: rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.65);
   vertical-align: middle;
+}
+
+.pr-note:hover {
+  border-color: var(--orange, #ff6a00);
+  color: var(--orange, #ff6a00);
 }
 
 .pr-note--inline {

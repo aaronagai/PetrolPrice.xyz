@@ -87,13 +87,7 @@ export function renderCards() {
 ${plans.plans.map(planCard).join('\n\n')}
       </div>
 
-      <div class="api-enterprise">
-        <div>
-          <span class="api-tier-name">${esc(plans.enterprise.name)}</span>
-          <p class="api-tier-price">Let's talk</p>
-        </div>
-        <p class="api-prose">${esc(plans.enterprise.blurb)} <a href="${plans.enterprise.cta.href}">${esc(plans.enterprise.cta.label)}</a>.</p>
-      </div>`;
+      <p class="api-prose pr-centered pr-licence">${esc(plans.licenceNote)} <a href="mailto:hello@petrolprice.xyz?subject=Data%20licence">Email us</a>.</p>`;
 }
 
 const cell = (v) => {
@@ -105,11 +99,11 @@ const cell = (v) => {
 export function renderComparison() {
   const groups = plans.comparison
     .map(
-      (g) => `            <tr class="pr-group"><th colspan="5" scope="colgroup">${esc(g.group)}</th></tr>
+      (g) => `            <tr class="pr-group"><th colspan="4" scope="colgroup">${esc(g.group)}</th></tr>
 ${g.rows
   .map(
     (r) =>
-      `            <tr><th scope="row">${esc(r.label)}${r.note ? `<span class="pr-note" title="${esc(r.note)}">i</span>` : ''}</th>${cell(r.free)}${cell(r.starter)}${cell(r.pro)}${cell(r.enterprise)}</tr>`,
+      `            <tr><th scope="row">${esc(r.label)}${r.note ? `<span class="pr-note" title="${esc(r.note)}" aria-label="${esc(r.note)}">i</span>` : ''}</th>${cell(r.free)}${cell(r.starter)}${cell(r.pro)}</tr>`,
   )
   .join('\n')}`,
     )
@@ -123,7 +117,6 @@ ${g.rows
               <th scope="col">Free</th>
               <th scope="col">Starter</th>
               <th scope="col">Pro</th>
-              <th scope="col">Enterprise</th>
             </tr>
           </thead>
           <tbody>

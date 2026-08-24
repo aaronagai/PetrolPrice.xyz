@@ -29,6 +29,8 @@ assert.deepEqual(
 for (const id of ['free', 'starter', 'pro']) {
   assert.ok(TIERS[id], `${id} must exist in TIERS`);
 }
+// Enterprise is no longer sold on the page but is still a real tier a key can hold,
+// granted by hand for a negotiated licence.
 assert.ok(TIERS.enterprise, 'Enterprise must still exist in TIERS even though it has no card');
 ok('plan ids line up with TIERS');
 
@@ -88,10 +90,21 @@ assert.equal(quotaNumber(row('Burst limit').pro), TIERS.pro.burstPerMinute);
 ok('comparison table quotas and burst limits match TIERS');
 
 assert.equal(row('MCP server').free, false, 'Free must never show MCP as included');
-assert.equal(row('Redistribution').pro, false, 'redistribution is Enterprise-only — it is the licence');
-assert.equal(row('Model training').pro, false, 'model training is Enterprise-only');
-assert.equal(row('Redistribution').enterprise, true);
-ok('rights rows keep redistribution and model training on Enterprise');
+assert.equal(row('Commercial use in your product').starter, false, 'commercial use starts at Pro');
+assert.equal(row('Commercial use in your product').pro, true);
+ok('rights rows put commercial use at Pro');
+
+// Enterprise was removed from the page 2026-08-24. The *rights* it used to carry did not
+// disappear with it — selling Pro while silently implying it includes redistribution
+// would be the expensive kind of wrong.
+assert.ok(plans.licenceNote, 'a licence note must survive the removal of the Enterprise card');
+assert.match(plans.licenceNote, /redistribution/i);
+assert.match(plans.licenceNote, /model-training/i);
+assert.ok(
+  rows.every((r) => !('enterprise' in r)),
+  'no stray enterprise column left in the comparison data',
+);
+ok('Enterprise is off the page, but its rights are still spelled out');
 
 /* ---------- nothing sold that does not exist ---------- */
 

@@ -9,13 +9,28 @@
       "audience": "For anyone looking up a price",
       "monthly": 0,
       "annual": 0,
-      "cta": { "label": "Browse the data", "href": "/fuel-prices" },
+      "cta": {
+        "label": "Browse the data",
+        "href": "/fuel-prices"
+      },
       "quota": "The website, unlimited",
       "features": [
-        { "icon": "globe", "text": "Every market page, all 196 markets" },
-        { "icon": "clock", "text": "Current prices and recent trend" },
-        { "icon": "quote", "text": "Read, quote and link freely" },
-        { "icon": "lock", "text": "No MCP or API access" }
+        {
+          "icon": "globe",
+          "text": "Every market page, all 196 markets"
+        },
+        {
+          "icon": "clock",
+          "text": "Current prices and recent trend"
+        },
+        {
+          "icon": "quote",
+          "text": "Read, quote and link freely"
+        },
+        {
+          "icon": "lock",
+          "text": "No MCP or API access"
+        }
       ]
     },
     {
@@ -24,13 +39,28 @@
       "audience": "For personal and internal use",
       "monthly": 15,
       "annual": 150,
-      "cta": { "label": "Subscribe", "plan": "starter" },
+      "cta": {
+        "label": "Subscribe",
+        "plan": "starter"
+      },
       "quota": "50,000 calls / month",
       "features": [
-        { "icon": "plug", "text": "Connect Claude or ChatGPT" },
-        { "icon": "tools", "text": "All four tools, all 196 markets" },
-        { "icon": "history", "text": "3 years of history" },
-        { "icon": "mail", "text": "Email support" }
+        {
+          "icon": "plug",
+          "text": "Connect Claude or ChatGPT"
+        },
+        {
+          "icon": "tools",
+          "text": "All four tools, all 196 markets"
+        },
+        {
+          "icon": "history",
+          "text": "3 years of history"
+        },
+        {
+          "icon": "mail",
+          "text": "Email support"
+        }
       ]
     },
     {
@@ -41,55 +71,120 @@
       "featured": true,
       "monthly": 49,
       "annual": 490,
-      "cta": { "label": "Subscribe", "plan": "pro" },
+      "cta": {
+        "label": "Subscribe",
+        "plan": "pro"
+      },
       "quota": "200,000 calls / month",
       "features": [
-        { "icon": "plug", "text": "Connect Claude or ChatGPT" },
-        { "icon": "archive", "text": "The full archive — most markets to 2016" },
-        { "icon": "briefcase", "text": "Commercial use inside your product" },
-        { "icon": "download", "text": "CSV export · 3 keys" }
+        {
+          "icon": "plug",
+          "text": "Connect Claude or ChatGPT"
+        },
+        {
+          "icon": "archive",
+          "text": "The full archive — most markets to 2016"
+        },
+        {
+          "icon": "briefcase",
+          "text": "Commercial use inside your product"
+        },
+        {
+          "icon": "download",
+          "text": "CSV export · 3 keys"
+        }
       ]
     }
   ],
-  "enterprise": {
-    "name": "Enterprise",
-    "blurb": "Redistribution, resale, model-training rights, contractual SLAs, bulk delivery of the full archive as CSV or Parquet, or volumes beyond Pro.",
-    "cta": { "label": "Contact us", "href": "mailto:hello@petrolprice.xyz?subject=Enterprise%20plan" }
-  },
   "comparison": [
     {
       "group": "Access",
       "rows": [
-        { "label": "Website, all 196 markets", "free": true, "starter": true, "pro": true, "enterprise": true },
-        { "label": "MCP server", "note": "Sign in with Google from Claude or ChatGPT — no key to paste.", "free": false, "starter": true, "pro": true, "enterprise": true },
-        { "label": "REST API", "note": "For clients that prefer a static key over a browser sign-in.", "free": false, "starter": true, "pro": true, "enterprise": true },
-        { "label": "API keys", "free": "—", "starter": "1", "pro": "3", "enterprise": "Unlimited" }
+        {
+          "label": "Website, all 196 markets",
+          "free": true,
+          "starter": true,
+          "pro": true
+        },
+        {
+          "label": "MCP server",
+          "note": "Sign in with Google from Claude or ChatGPT — no key to paste.",
+          "free": false,
+          "starter": true,
+          "pro": true
+        },
+        {
+          "label": "REST API",
+          "note": "For clients that prefer a static key over a browser sign-in.",
+          "free": false,
+          "starter": true,
+          "pro": true
+        },
+        {
+          "label": "API keys",
+          "free": "—",
+          "starter": "1",
+          "pro": "3"
+        }
       ]
     },
     {
       "group": "Data",
       "rows": [
-        { "label": "History depth", "note": "Measured across all 196 markets: 194 hold at least 3 years, 192 reach back to 2016.", "free": "—", "starter": "3 years", "pro": "Full archive", "enterprise": "Full archive" },
-        { "label": "Calls / month", "free": "—", "starter": "50,000", "pro": "200,000", "enterprise": "Custom" },
-        { "label": "Burst limit", "free": "—", "starter": "120/min", "pro": "300/min", "enterprise": "Negotiated" },
-        { "label": "CSV export", "free": false, "starter": false, "pro": true, "enterprise": true },
-        { "label": "Subsidy & FX-derived series", "free": false, "starter": false, "pro": false, "enterprise": true }
+        {
+          "label": "History depth",
+          "note": "Measured across all 196 markets: 194 hold at least 3 years, 192 reach back to 2016.",
+          "free": "—",
+          "starter": "3 years",
+          "pro": "Full archive"
+        },
+        {
+          "label": "Calls / month",
+          "free": "—",
+          "starter": "50,000",
+          "pro": "200,000"
+        },
+        {
+          "label": "Burst limit",
+          "free": "—",
+          "starter": "120/min",
+          "pro": "300/min"
+        },
+        {
+          "label": "CSV export",
+          "free": false,
+          "starter": false,
+          "pro": true
+        }
       ]
     },
     {
       "group": "Rights",
       "rows": [
-        { "label": "Commercial use in your product", "note": "Showing our data to your own users, inside your own product.", "free": false, "starter": false, "pro": true, "enterprise": true },
-        { "label": "Attribution required", "free": "Yes", "starter": "Yes", "pro": "—", "enterprise": "—" },
-        { "label": "Redistribution", "note": "Making the data available as data to a third party — resale, sublicensing, API passthrough, bulk transfer.", "free": false, "starter": false, "pro": false, "enterprise": true },
-        { "label": "Model training", "free": false, "starter": false, "pro": false, "enterprise": true }
+        {
+          "label": "Commercial use in your product",
+          "note": "Showing our data to your own users, inside your own product.",
+          "free": false,
+          "starter": false,
+          "pro": true
+        },
+        {
+          "label": "Attribution required",
+          "free": "Yes",
+          "starter": "Yes",
+          "pro": "—"
+        }
       ]
     },
     {
       "group": "Support",
       "rows": [
-        { "label": "Support", "free": "Docs", "starter": "Best effort", "pro": "2 business days", "enterprise": "Named contact" },
-        { "label": "Uptime commitment", "free": "—", "starter": "—", "pro": "—", "enterprise": "Contractual" }
+        {
+          "label": "Support",
+          "free": "Docs",
+          "starter": "Best effort",
+          "pro": "2 business days"
+        }
       ]
     }
   ],
@@ -116,7 +211,7 @@
     },
     {
       "q": "What payment methods do you take?",
-      "a": "All major cards, through Stripe. We never see or store your card details. Invoicing is available on Enterprise."
+      "a": "All major cards, through Stripe. We never see or store your card details. Need an invoice instead? Ask us."
     },
     {
       "q": "Do you offer a discount for academics?",
@@ -126,5 +221,6 @@
       "q": "What is your refund policy?",
       "a": "If it does not do what this page says it does, email hello@petrolprice.xyz within 30 days and we will refund you in full. No form to fill in."
     }
-  ]
+  ],
+  "licenceNote": "Redistribution, resale, model-training rights and bulk delivery are not included in any plan here and need a separate licence. Tell us what you need and we will price it."
 }
