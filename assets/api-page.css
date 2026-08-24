@@ -359,7 +359,7 @@ body.api-page::before {
 .api-hero-micro {
   margin: 0;
   font-size: 0.8rem;
-  color: var(--api-faint);
+  color: var(--api-muted);
 }
 
 .api-hero-panel {

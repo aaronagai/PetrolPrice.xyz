@@ -115,6 +115,7 @@
       --tabs-text-active: #0f0f0f;
       --tabs-bar-bg: #f1f1f1;
       --tabs-pill-bg: var(--lt-surface);
+      --lt-ring-track: #dcfce7;
       --blur-small: 2px;
       --digit-dur: 500ms;
       --digit-distance: 8px;
@@ -318,19 +319,23 @@
         --lt-good: #4ade80;
         --lt-hover: rgba(255, 255, 255, 0.08);
         --lt-black-hover: #ffffff;
+        --lt-ring-track: color-mix(in srgb, #22c55e 28%, #1a1a1a);
       }
     }
     /* The trusted-by marks are dark monochrome image files with no dark variant.
        brightness(0) flattens each to solid black, invert(1) turns it white — which is
        what a monochrome mark should be on a dark canvas. Declared for BOTH routes: it
-       previously sat only inside the media query, so an explicit theme choice missed it. */
+       previously sat only inside the media query, so an explicit theme choice missed it.
+       Grid (desktop) and marquee set (mobile) both need the invert. */
     @media (prefers-color-scheme: dark) {
-      html:not([data-theme='light']) .lt-logo-grid img {
+      html:not([data-theme='light']) .lt-logo-grid img,
+      html:not([data-theme='light']) .lt-logo-set img {
         filter: brightness(0) invert(1);
         opacity: 0.75;
       }
     }
-    html[data-theme='dark'] .lt-logo-grid img {
+    html[data-theme='dark'] .lt-logo-grid img,
+    html[data-theme='dark'] .lt-logo-set img {
       filter: brightness(0) invert(1);
       opacity: 0.75;
     }
@@ -338,18 +343,23 @@
     /* asia-foundation.png is the one logo shipped as a white-background raster rather
        than a transparent mark (measured: 100% opaque, mean brightness 235). Inverting it
        turns the whole rectangle white and the logo disappears into its own background,
-       so it is excluded and given a light chip to sit on instead. Replace the asset with
-       a transparent version and this exception can go. */
-    html[data-theme='dark'] .lt-logo--asia-foundation img {
+       so it is excluded and given a light chip to sit on instead. mix-blend-mode:
+       multiply (the light-mode trick that drops the white) must be reset or the chip
+       multiplies into the dark canvas and the mark vanishes anyway. */
+    html[data-theme='dark'] .lt-logo-grid .lt-logo--asia-foundation img,
+    html[data-theme='dark'] .lt-logo-set .lt-logo--asia-foundation img {
       filter: none;
+      mix-blend-mode: normal;
       background: #f2f2f0;
       border-radius: 6px;
       padding: 3px 5px;
       opacity: 0.92;
     }
     @media (prefers-color-scheme: dark) {
-      html:not([data-theme='light']) .lt-logo--asia-foundation img {
+      html:not([data-theme='light']) .lt-logo-grid .lt-logo--asia-foundation img,
+      html:not([data-theme='light']) .lt-logo-set .lt-logo--asia-foundation img {
         filter: none;
+        mix-blend-mode: normal;
         background: #f2f2f0;
         border-radius: 6px;
         padding: 3px 5px;
@@ -373,6 +383,7 @@
       --lt-good: #4ade80;
       --lt-hover: rgba(255, 255, 255, 0.08);
       --lt-black-hover: #ffffff;
+      --lt-ring-track: color-mix(in srgb, #22c55e 28%, #1a1a1a);
     }
 
     body { overflow: visible; overflow-x: clip; }
@@ -562,7 +573,7 @@
       background: var(--lt-surface);
       border-radius: 16px;
       padding: 8px;
-      box-shadow: 0 12px 40px -16px rgba(0,0,0,0.28), 0 0 0 1px rgba(0,0,0,0.04);
+      box-shadow: 0 12px 40px -16px rgba(0,0,0,0.28), 0 0 0 1px var(--lt-line);
     }
     .lt-drop a {
       display: grid;
@@ -713,8 +724,8 @@
       padding: 14px 16px;
       border-radius: 18px;
       background: var(--lt-surface);
-      border: 1px solid rgba(0, 0, 0, 0.06);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--lt-line);
+      box-shadow: none;
       text-decoration: none;
       color: inherit;
     }
@@ -732,7 +743,7 @@
       overflow: hidden;
     }
     .lt-burger-ico img { width: 22px; height: 22px; display: block; }
-    .lt-burger-ico--fuel { background: color-mix(in srgb, var(--lt-orange) 16%, #fff); }
+    .lt-burger-ico--fuel { background: color-mix(in srgb, var(--lt-orange) 16%, var(--lt-surface)); }
     .lt-burger-ico--api { background: color-mix(in srgb, #3b82f6 12%, var(--lt-surface)); }
     .lt-burger-copy { flex: 1; min-width: 0; }
     .lt-burger-copy strong {
@@ -751,7 +762,7 @@
       line-height: 1.35;
       color: var(--lt-muted);
     }
-    .lt-burger-go { flex-shrink: 0; color: #b0b0ae; display: grid; place-items: center; }
+    .lt-burger-go { flex-shrink: 0; color: var(--lt-faint); display: grid; place-items: center; }
     .lt-burger-cta {
       display: none;
     }
@@ -903,7 +914,7 @@
     .lt-icon--flag {
       overflow: hidden;
       background: var(--lt-line);
-      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+      box-shadow: inset 0 0 0 1px var(--lt-line);
       transform: translateY(0.5px);
     }
     .lt-icon--flag .fi {
@@ -946,7 +957,7 @@
     /* Social proof — Mobbin 991481b9 (Grammarly): static grid desktop, 1-line marquee mobile */
     .lt-logos {
       padding: 64px 0 72px;
-      background: var(--lt-surface);
+      background: var(--lt-bg);
     }
     .lt-trust-copy {
       margin: 0 auto 28px;
@@ -1181,7 +1192,9 @@
       --tabs-text-muted: rgba(255, 255, 255, 0.62);
       --tabs-text-active: #171717;
       --tabs-bar-bg: #2a2a2a;
-      --tabs-pill-bg: var(--lt-surface);
+      /* Always a white pill on the dark widget — --lt-surface follows the page
+         theme and would make the selected tab vanish in dark mode. */
+      --tabs-pill-bg: #ffffff;
       --how-morph-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --how-morph-flip: 320ms;
       --how-morph-stagger: 180ms;
@@ -1498,7 +1511,7 @@
     /* Social proof — Mobbin Family “Friends of Family” (4048569d):
        People ♥ heading + Follow link + dual-row infinite marquee (rows scroll opposite ways) */
     .lt-voices {
-      background: var(--lt-surface);
+      background: var(--lt-bg);
       padding: 88px 0 80px;
       overflow: hidden;
     }
@@ -1730,7 +1743,7 @@
        centered headline + sub, 2-col portrait/name/role list with hairline divider.
        Adapted to two people only (one row); no partner-logo strip. */
     .lt-backed {
-      background: var(--lt-surface);
+      background: var(--lt-bg);
       padding: 72px 0 88px;
     }
     .lt-backed-head {
@@ -1987,7 +2000,7 @@
     .lt-ui-dot--w { background: #ececec; }
     .lt-ui--light {
       background: var(--lt-surface);
-      border: 1px solid #ececec;
+      border: 1px solid var(--lt-line);
       padding: 16px;
     }
     .lt-pill-ok {
@@ -2023,6 +2036,17 @@
       height: 132px;
       object-fit: contain;
       object-position: center;
+    }
+    /* globedot.svg is fill:#000. Fine on a light tile; on dark it disappears. */
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme='light']) .lt-tile-globe {
+        filter: invert(1);
+        opacity: 0.7;
+      }
+    }
+    html[data-theme='dark'] .lt-tile-globe {
+      filter: invert(1);
+      opacity: 0.7;
     }
 
     /* Compare explore tile — grey globe header / light copy, scoped so other tiles stay padded. */
@@ -2165,7 +2189,7 @@
       letter-spacing: -0.35px;
       border-radius: 999px;
       padding: 22px 36px 22px 22px;
-      border: 1px solid #cfeedd;
+      border: 1px solid color-mix(in srgb, var(--lt-good) 38%, transparent);
       box-shadow: 0 10px 28px -12px rgba(21, 128, 61, 0.35);
     }
     .lt-pill-icon {
@@ -2185,7 +2209,7 @@
       border-radius: 50%;
       --lt-ring: 210deg;
       background:
-        conic-gradient(#22c55e 0 var(--lt-ring), #dcfce7 var(--lt-ring) 360deg);
+        conic-gradient(#22c55e 0 var(--lt-ring), var(--lt-ring-track) var(--lt-ring) 360deg);
       mask: radial-gradient(farthest-side, transparent 58%, #000 60%);
       -webkit-mask: radial-gradient(farthest-side, transparent 58%, #000 60%);
     }
@@ -2230,6 +2254,7 @@
       align-items: center;
       gap: 14px;
       background: var(--lt-surface);
+      border: 1px solid var(--lt-line);
       border-radius: 18px;
       padding: 16px 18px;
       box-shadow: 0 18px 40px -24px rgba(0,0,0,0.28);
@@ -2314,7 +2339,7 @@
       border-radius: 50%;
       box-sizing: border-box;
       background: var(--lt-surface);
-      border: 2px solid #d4d4d4;
+      border: 2px solid var(--lt-line);
       position: relative;
       z-index: 1;
       transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
@@ -2322,7 +2347,7 @@
     .lt-step-item.is-done .lt-step-dot {
       background: #3b82f6;
       border-color: #3b82f6;
-      box-shadow: inset 0 0 0 3px #fff;
+      box-shadow: inset 0 0 0 3px var(--lt-gray);
     }
     .lt-step-item.is-now .lt-step-dot { border-color: #3b82f6; }
 
@@ -2359,7 +2384,7 @@
       border-width: 2.5px;
     }
     .lt-tile--dev .lt-step-item.is-done .lt-step-dot {
-      box-shadow: inset 0 0 0 4px #fff;
+      box-shadow: inset 0 0 0 4px var(--lt-gray);
     }
 
     .lt-dots i { transition: transform 0.4s ease, opacity 0.4s ease; }
@@ -2535,7 +2560,7 @@
       display: block;
       width: 8px;
       border-radius: 99px;
-      background: #d6d6d4;
+      background: var(--lt-line);
       font-style: normal;
     }
     .lt-spark i:nth-child(1) { height: 18px; }
@@ -2676,7 +2701,7 @@
       background: var(--lt-surface);
       border-radius: 999px;
       padding: 6px 6px 6px 18px;
-      border: 1px solid #ececec;
+      border: 1px solid var(--lt-line);
       box-sizing: border-box;
     }
     .lt-news-pill input {
@@ -2690,7 +2715,7 @@
       line-height: 1.3;
       color: var(--lt-ink);
     }
-    .lt-news-pill input::placeholder { color: #b4b4b2; }
+    .lt-news-pill input::placeholder { color: var(--lt-faint); }
     .lt-news-pill .lt-btn { flex-shrink: 0; }
 
     .lt-footer {
@@ -2772,7 +2797,7 @@
     .lt-footer-social a {
       display: grid;
       place-items: center;
-      color: #9a9a98;
+      color: var(--lt-faint);
       text-decoration: none;
     }
     .lt-footer-social a:hover { color: var(--lt-ink); }
