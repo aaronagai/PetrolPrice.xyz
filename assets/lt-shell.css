@@ -880,14 +880,14 @@ html.lt-nav-lock body {
   html:not([data-theme='light']),
   html:not([data-theme='light']) body.lt-page {
     --lt-bg: #0c0c0c;
-    --lt-surface: #1a1a1a;
+    --lt-surface: #202020;
     --lt-ink: #ececec;
     --lt-heading: #ececec;
     --lt-body: #cfcfcf;
     --lt-muted: rgba(255, 255, 255, 0.62);
     --lt-faint: rgba(255, 255, 255, 0.45);
-    --lt-line: rgba(255, 255, 255, 0.12);
-    --lt-gray: #141414;
+    --lt-line: rgba(255, 255, 255, 0.16);
+    --lt-gray: #1a1a1a;
     /* --lt-black is the "inverted button" colour, so in dark it becomes light and
        the label on it (var(--lt-bg)) becomes dark. The pair flips together. */
     --lt-black: #ececec;
@@ -902,14 +902,14 @@ html.lt-nav-lock body {
 html[data-theme='dark'] {
   color-scheme: dark;
   --lt-bg: #0c0c0c;
-  --lt-surface: #1a1a1a;
+  --lt-surface: #202020;
   --lt-ink: #ececec;
   --lt-heading: #ececec;
   --lt-body: #cfcfcf;
   --lt-muted: rgba(255, 255, 255, 0.62);
   --lt-faint: rgba(255, 255, 255, 0.45);
-  --lt-line: rgba(255, 255, 255, 0.12);
-  --lt-gray: #141414;
+  --lt-line: rgba(255, 255, 255, 0.16);
+  --lt-gray: #1a1a1a;
   --lt-black: #ececec;
   --surface: #1a1a1a;
   --surface-flat: #1a1a1a;

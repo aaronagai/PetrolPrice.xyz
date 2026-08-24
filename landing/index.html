@@ -304,41 +304,49 @@
       }
       /* `:root` IS <html>, so it must be the subject, not a descendant. */
       html:not([data-theme='light']),
-      /* The trusted-by marks are dark monochrome image files with no dark variant.
-         brightness(0) flattens each to solid black, invert(1) turns it white — which
-         is what a monochrome mark should be on a dark canvas. */
-      html:not([data-theme='light']) .lt-logo-grid img {
-        filter: brightness(0) invert(1);
-        opacity: 0.72;
-      }
       html:not([data-theme='light']) body {
         --lt-bg: #0c0c0c;
-        --lt-surface: #1a1a1a;
+        --lt-surface: #202020;
         --lt-ink: #ececec;
         --lt-heading: #ececec;
         --lt-body: #cfcfcf;
         --lt-muted: rgba(255, 255, 255, 0.62);
         --lt-faint: rgba(255, 255, 255, 0.45);
-        --lt-line: rgba(255, 255, 255, 0.12);
-        --lt-gray: #141414;
+        --lt-line: rgba(255, 255, 255, 0.16);
+        --lt-gray: #1a1a1a;
         --lt-black: #ececec;
         --lt-good: #4ade80;
         --lt-hover: rgba(255, 255, 255, 0.08);
         --lt-black-hover: #ffffff;
       }
     }
+    /* The trusted-by marks are dark monochrome image files with no dark variant.
+       brightness(0) flattens each to solid black, invert(1) turns it white — which is
+       what a monochrome mark should be on a dark canvas. Declared for BOTH routes: it
+       previously sat only inside the media query, so an explicit theme choice missed it. */
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme='light']) .lt-logo-grid img {
+        filter: brightness(0) invert(1);
+        opacity: 0.75;
+      }
+    }
+    html[data-theme='dark'] .lt-logo-grid img {
+      filter: brightness(0) invert(1);
+      opacity: 0.75;
+    }
+
     html[data-theme='dark'] body,
     html[data-theme='dark'] {
       color-scheme: dark;
       --lt-bg: #0c0c0c;
-      --lt-surface: #1a1a1a;
+      --lt-surface: #202020;
       --lt-ink: #ececec;
       --lt-heading: #ececec;
       --lt-body: #cfcfcf;
       --lt-muted: rgba(255, 255, 255, 0.62);
       --lt-faint: rgba(255, 255, 255, 0.45);
-      --lt-line: rgba(255, 255, 255, 0.12);
-      --lt-gray: #141414;
+      --lt-line: rgba(255, 255, 255, 0.16);
+      --lt-gray: #1a1a1a;
       --lt-black: #ececec;
       --lt-good: #4ade80;
       --lt-hover: rgba(255, 255, 255, 0.08);
