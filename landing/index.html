@@ -2779,6 +2779,11 @@
        sitting on every page as chrome. Two lines, left-aligned to the same content
        edge as the footer above it. */
     .lt-easter {
+      /* A distinct surface, not more of the same page — the point of a reveal is that
+         something different is underneath. --lt-gray sits just off the canvas in both
+         themes (#f3f3f2 under white, #141414 above near-black), so it reads as a
+         separate plane without becoming a slab. */
+      background: var(--lt-gray);
       padding: 88px 0 calc(112px + env(safe-area-inset-bottom, 0px));
     }
     .lt-easter p {
