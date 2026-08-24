@@ -266,7 +266,7 @@ html.lt-nav-lock body {
   font-weight: 500;
   letter-spacing: 0;
   line-height: 1;
-  color: #282624;
+  color: var(--lt-ink);
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
@@ -275,7 +275,7 @@ html.lt-nav-lock body {
 .lt-nav-trigger:hover,
 .lt-nav-item.is-open .lt-nav-trigger,
 .lt-nav-item:focus-within .lt-nav-trigger {
-  color: #111;
+  color: var(--lt-ink);
 }
 
 .lt-nav-item:last-of-type .lt-drop {
@@ -739,7 +739,7 @@ html.lt-nav-lock body {
   font-weight: 500;
   letter-spacing: -0.1px;
   line-height: 18px;
-  color: #171717;
+  color: var(--lt-ink);
 }
 
 .lt-footer-col {
@@ -759,7 +759,7 @@ html.lt-nav-lock body {
 }
 
 .lt-footer-col a:hover {
-  color: #171717;
+  color: var(--lt-ink);
 }
 
 .lt-foot-ico {
