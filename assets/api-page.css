@@ -1817,3 +1817,41 @@ pre.api-code .api-code-comment {
 .pr-note--inline {
   margin-left: 0.1rem;
 }
+
+/* ---------- 404 ---------- */
+.nf-block {
+  min-height: 52vh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.nf-code {
+  margin: 0 0 0.6rem;
+  font-size: clamp(3.5rem, 12vw, 6rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--api-line-2, rgba(255, 255, 255, 0.16));
+  font-variant-numeric: tabular-nums;
+}
+
+.nf-title {
+  margin: 0 0 0.6rem;
+}
+
+.nf-lede {
+  margin: 0 auto 1.8rem;
+  max-width: 30rem;
+}
+
+.nf-actions {
+  justify-content: center;
+}
+
+.nf-foot {
+  margin-top: 2.5rem;
+  max-width: 34rem;
+  font-size: 0.9rem;
+}
