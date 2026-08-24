@@ -335,6 +335,28 @@
       opacity: 0.75;
     }
 
+    /* asia-foundation.png is the one logo shipped as a white-background raster rather
+       than a transparent mark (measured: 100% opaque, mean brightness 235). Inverting it
+       turns the whole rectangle white and the logo disappears into its own background,
+       so it is excluded and given a light chip to sit on instead. Replace the asset with
+       a transparent version and this exception can go. */
+    html[data-theme='dark'] .lt-logo--asia-foundation img {
+      filter: none;
+      background: #f2f2f0;
+      border-radius: 6px;
+      padding: 3px 5px;
+      opacity: 0.92;
+    }
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme='light']) .lt-logo--asia-foundation img {
+        filter: none;
+        background: #f2f2f0;
+        border-radius: 6px;
+        padding: 3px 5px;
+        opacity: 0.92;
+      }
+    }
+
     html[data-theme='dark'] body,
     html[data-theme='dark'] {
       color-scheme: dark;
