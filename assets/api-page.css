@@ -208,10 +208,6 @@ body.api-page::before {
   color: var(--api-fg);
 }
 
-.api-page .lt-footer-brand {
-  color: var(--api-fg);
-}
-
 .api-page .lt-footer-social a {
   color: var(--api-faint);
 }

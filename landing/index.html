@@ -2723,6 +2723,8 @@
     .lt-footer {
       padding: 32px 0 40px;
       padding-bottom: max(40px, env(safe-area-inset-bottom, 0px));
+      border-bottom-left-radius: var(--lt-radius);
+      border-bottom-right-radius: var(--lt-radius);
     }
     .lt-footer-grid {
       display: grid;
@@ -2770,26 +2772,9 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 16px;
       padding: 8px 0 28px;
-    }
-    .lt-footer-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      font-family: var(--lt-wordmark);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      font-size: 1.125rem;
-      line-height: 1;
-      color: var(--lt-ink);
-      text-decoration: none;
-    }
-    .lt-footer-brand img {
-      height: 1.375rem;
-      width: auto;
-      display: block;
     }
     .lt-footer-social {
       display: flex;
@@ -2940,6 +2925,10 @@
     .lt-easter.is-in .lt-easter-sticker--kuching { transition-delay: 260ms; }
     .lt-easter.is-in .lt-easter-sticker--singapore { transition-delay: 390ms; }
     .lt-easter.is-in .lt-easter-sticker--stockholm { transition-delay: 520ms; }
+    /* Same crop as the row sticker — wider than Kuching/Stockholm at equal height. */
+    .lt-easter-sticker--inline.lt-easter-sticker--singapore {
+      height: 1.03em;
+    }
 
     /* Wide screens run the inline arrangement: a sticker tucked after each city.
        The row above the words and the short conjunction are the phone's, and stay
@@ -2972,6 +2961,11 @@
         height: min(2em, 16vw);
         margin: 0;
         vertical-align: baseline;
+      }
+      /* Singapore's crop is wider than the other two at the same height, so it
+         reads heavy in the row. ~14% smaller keeps the ratio and evens the set. */
+      .lt-easter-sticker--row.lt-easter-sticker--singapore {
+        height: min(1.72em, 13.8vw);
       }
       .lt-easter-sticker--inline {
         display: none;
@@ -3881,10 +3875,6 @@
         </div>
       </div>
       <div class="lt-footer-brandrow">
-        <a class="lt-footer-brand" href="/" aria-label="PetrolPrice.xyz home">
-          <img src="/assets/brand/logo.svg" alt="" width="28" height="28" />
-          petrolprice.xyz
-        </a>
         <div class="lt-footer-social">
           <a href="https://x.com/petrolprice_xyz" rel="noopener noreferrer" target="_blank" aria-label="PetrolPrice on X">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2H21.5l-7.5 8.57L22.5 22h-6.56l-5.14-6.72L5.2 22H1.94l8.02-9.16L1.5 2h6.72l4.64 6.16L18.244 2Zm-1.15 18.08h1.8L6.98 3.82H5.06l12.03 16.26Z"/></svg>
@@ -3894,7 +3884,7 @@
           </a>
         </div>
       </div>
-      <p class="lt-footer-disclaimer">© 2026 petrolprice.xyz</p>
+      <p class="lt-footer-disclaimer">© 2026 PetrolPrice. All rights reserved.</p>
     </div>
     <div id="lt-reveal-sentinel" aria-hidden="true"></div>
   </footer>
