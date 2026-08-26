@@ -165,18 +165,9 @@ function gradeLabel(g) {
    Shell
 -------------------------------------------------------------------------- */
 
-/* Copied from app.html: applies the stored theme before first paint so the page
-   doesn't flash light before going dark. Kept byte-identical in behaviour — if
-   app.html's version changes, change this too. */
-const THEME_SCRIPT = `(function(){try{var KEY='ppx:theme';var LEGACY=['ppx_theme','app_theme','theme'];
-function norm(raw){if(!raw)return null;var v=String(raw).trim().toLowerCase();
-if(v==='device'||v==='auto'||v==='os')v='system';
-if(v==='light'||v==='dark'||v==='system')return v;return null;}
-var pref=norm(localStorage.getItem(KEY));
-if(!pref){for(var i=0;i<LEGACY.length;i++){pref=norm(localStorage.getItem(LEGACY[i]));if(pref)break;}}
-if(!pref)pref='system';
-var resolved=pref==='system'?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):pref;
-document.documentElement.setAttribute('data-theme',resolved);}catch(e){}})();`;
+/* No theme boot script here on purpose. This is a marketing page: it is pinned
+   light by data-theme on <html>, so there is no stored preference to apply and
+   nothing to flash. The dashboard (app.html) still has its own. */
 
 /* Only what app.css has no equivalent for. Everything structural above this
    uses the dashboard's own classes. */
@@ -380,7 +371,7 @@ const PAGE_CSS = `
 
 function head({ title, description, canonical, noindex }) {
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -388,8 +379,7 @@ function head({ title, description, canonical, noindex }) {
 <meta name="description" content="${esc(description)}" />
 ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel="canonical" href="${esc(canonical)}" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0c0c" />
+<meta name="theme-color" content="#ffffff" />
 <!-- Same icons, same cache-bust versions, as the market pages and the dashboard.
      These were missing here, so every /electricity page fell back to whatever the
      browser guessed. -->
@@ -417,7 +407,6 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="${esc(canonical)}" />
-<script>${THEME_SCRIPT}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" />

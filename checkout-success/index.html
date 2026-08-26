@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -11,17 +11,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
   <style>
+    /* Light only, like the rest of petrolprice.xyz. Values track the marketing
+       palette (assets/lt-shell.css) and the light half of assets/api-page.css, so
+       this page sits in the same family as /pricing, which it is reached from. */
     :root {
-      color-scheme: dark;
-      --bg: #0c0c0c;
-      --surface: #131314;
-      --fg: #ebebee;
-      --muted: rgba(235, 235, 238, 0.62);
-      --faint: rgba(235, 235, 238, 0.38);
-      --line: rgba(255, 255, 255, 0.10);
+      color-scheme: light;
+      --bg: #ffffff;
+      --surface: #f7f7f6;
+      --fg: #0f0f0f;
+      --muted: rgba(0, 0, 0, 0.58);
+      --faint: rgba(0, 0, 0, 0.42);
+      --line: rgba(0, 0, 0, 0.12);
       --accent: #ff6a00;
-      --code-bg: #08090a;
-      --ok: #4ade80;
+      --code-bg: #f5f5f4;
+      /* DESIGN.md's light value — #4ade80 washes out on white. */
+      --ok: #15803d;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -119,6 +123,9 @@
     }
 
     .next { margin: 1.75rem 0 0; font-size: 0.85rem; line-height: 1.7; color: var(--muted); }
+    /* Every link on the page, not just the ones in .next — the error states inject
+       their own <a>, which was falling through to the UA's default blue. */
+    a { color: var(--accent); }
     .next a { color: var(--accent); }
 
     pre {

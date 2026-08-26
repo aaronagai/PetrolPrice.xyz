@@ -42,44 +42,12 @@ const MENU_ICON = `<span class="t-icon-swap" data-state="a" aria-hidden="true">
 
 export function pageHead({ title, description }) {
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="application-name" content="PetrolPrice" />
-  <meta name="theme-color" content="#f1f1f0" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
-  <script>
-    /* Apply stored appearance before CSS paints (avoids light→dark flash). */
-    (function () {
-      try {
-        var KEY = 'ppx:theme';
-        var LEGACY = ['ppx_theme', 'app_theme', 'theme'];
-        function norm(raw) {
-          if (!raw) return null;
-          var v = String(raw).trim().toLowerCase();
-          if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
-          if (v === 'light' || v === 'dark' || v === 'system') return v;
-          return null;
-        }
-        var pref = norm(localStorage.getItem(KEY));
-        if (!pref) {
-          for (var i = 0; i < LEGACY.length; i++) {
-            pref = norm(localStorage.getItem(LEGACY[i]));
-            if (pref) break;
-          }
-        }
-        if (!pref) pref = 'system';
-        var resolved = pref;
-        if (pref === 'system') {
-          resolved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
-            ? 'dark' : 'light';
-        }
-        document.documentElement.setAttribute('data-theme', resolved);
-        document.documentElement.style.colorScheme = resolved;
-      } catch (_) {}
-    })();
-  </script>
+  <meta name="theme-color" content="#f1f1f0" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
   <title>${title}</title>

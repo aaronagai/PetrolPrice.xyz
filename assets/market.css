@@ -12,20 +12,6 @@
   --down: #16a34a;
 }
 
-@media (prefers-color-scheme: dark) {
-  html { color-scheme: dark; }
-  :root {
-    --bg: #0c0c0c;
-    --text: #ececec;
-    --text-muted: rgba(255, 255, 255, 0.55);
-    --line: rgba(255, 255, 255, 0.12);
-    --border: rgba(255, 255, 255, 0.12);
-    --surface: #161616;
-    --up: #f87171;
-    --down: #4ade80;
-  }
-}
-
 *, *::before, *::after { box-sizing: border-box; }
 
 html {

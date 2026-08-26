@@ -1,42 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="application-name" content="PetrolPrice" />
-  <meta name="theme-color" content="#f1f1f0" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
-  <script>
-    /* Apply stored appearance before CSS paints (avoids light→dark flash). */
-    (function () {
-      try {
-        var KEY = 'ppx:theme';
-        var LEGACY = ['ppx_theme', 'app_theme', 'theme'];
-        function norm(raw) {
-          if (!raw) return null;
-          var v = String(raw).trim().toLowerCase();
-          if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
-          if (v === 'light' || v === 'dark' || v === 'system') return v;
-          return null;
-        }
-        var pref = norm(localStorage.getItem(KEY));
-        if (!pref) {
-          for (var i = 0; i < LEGACY.length; i++) {
-            pref = norm(localStorage.getItem(LEGACY[i]));
-            if (pref) break;
-          }
-        }
-        if (!pref) pref = 'system';
-        var resolved = pref;
-        if (pref === 'system') {
-          resolved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
-            ? 'dark' : 'light';
-        }
-        document.documentElement.setAttribute('data-theme', resolved);
-        document.documentElement.style.colorScheme = resolved;
-      } catch (_) {}
-    })();
-  </script>
+  <meta name="theme-color" content="#f1f1f0" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
   <title>The price of intelligence — AI token prices | PetrolPrice.xyz</title>
@@ -189,23 +157,8 @@
   <td class="app-home-td intel-td--rate">$0.150</td>
   <td class="app-home-td app-home-td--price"><span class="ai-price">$0.066</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="entry" data-price="0.07175" data-model="deepseek v4 flash" data-input="0.0574" data-cache="0.011479999999999999" data-output="0.1148">
-  <td class="app-home-td app-home-td--rank">4</td>
-  <td class="app-home-td app-home-td--name">
-    <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/deepseek.svg')"></span></span>
-      <div class="app-home-region-label">
-        <span class="app-home-region-country">DeepSeek V4 Flash</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">DeepSeek · Entry</span></span>
-      </div>
-    </div>
-  </td>
-  <td class="app-home-td intel-td--rate">$0.057</td>
-  <td class="app-home-td intel-td--rate">$0.011</td>
-  <td class="app-home-td intel-td--rate">$0.115</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.072</span></td>
-</tr>
 <tr class="app-home-row ai-row" data-grade="entry" data-price="0.105" data-model="nova lite" data-input="0.06" data-cache="" data-output="0.24">
-  <td class="app-home-td app-home-td--rank">5</td>
+  <td class="app-home-td app-home-td--rank">4</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">A</span>
       <div class="app-home-region-label">
@@ -220,7 +173,7 @@
   <td class="app-home-td app-home-td--price"><span class="ai-price">$0.105</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="entry" data-price="0.10624999999999998" data-model="mistral small 3.2" data-input="0.075" data-cache="" data-output="0.19999999999999998">
-  <td class="app-home-td app-home-td--rank">6</td>
+  <td class="app-home-td app-home-td--rank">5</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/mistral.svg')"></span></span>
       <div class="app-home-region-label">
@@ -233,6 +186,21 @@
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$0.200</td>
   <td class="app-home-td app-home-td--price"><span class="ai-price">$0.106</span></td>
+</tr>
+<tr class="app-home-row ai-row" data-grade="entry" data-price="0.11075750000000001" data-model="deepseek v4 flash" data-input="0.088606" data-cache="0.017721200000000003" data-output="0.177212">
+  <td class="app-home-td app-home-td--rank">6</td>
+  <td class="app-home-td app-home-td--name">
+    <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/deepseek.svg')"></span></span>
+      <div class="app-home-region-label">
+        <span class="app-home-region-country">DeepSeek V4 Flash</span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">DeepSeek · Entry</span></span>
+      </div>
+    </div>
+  </td>
+  <td class="app-home-td intel-td--rate">$0.089</td>
+  <td class="app-home-td intel-td--rate">$0.018</td>
+  <td class="app-home-td intel-td--rate">$0.177</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.111</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="0.29000000000000004" data-model="deepseek v3.2" data-input="0.26" data-cache="0.13" data-output="0.38">
   <td class="app-home-td app-home-td--rank">7</td>
@@ -279,23 +247,8 @@
   <td class="app-home-td intel-td--rate">$1.28</td>
   <td class="app-home-td app-home-td--price"><span class="ai-price">$0.560</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="advanced" data-price="0.65772" data-model="deepseek v4 pro" data-input="0.526176" data-cache="0.043848000000000005" data-output="1.052352">
-  <td class="app-home-td app-home-td--rank">10</td>
-  <td class="app-home-td app-home-td--name">
-    <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/deepseek.svg')"></span></span>
-      <div class="app-home-region-label">
-        <span class="app-home-region-country">DeepSeek V4 Pro</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">DeepSeek · Advanced</span></span>
-      </div>
-    </div>
-  </td>
-  <td class="app-home-td intel-td--rate">$0.526</td>
-  <td class="app-home-td intel-td--rate">$0.044</td>
-  <td class="app-home-td intel-td--rate">$1.05</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.658</span></td>
-</tr>
 <tr class="app-home-row ai-row" data-grade="advanced" data-price="0.75" data-model="mistral large" data-input="0.5" data-cache="0.049999999999999996" data-output="1.5">
-  <td class="app-home-td app-home-td--rank">11</td>
+  <td class="app-home-td app-home-td--rank">10</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/mistral.svg')"></span></span>
       <div class="app-home-region-label">
@@ -310,7 +263,7 @@
   <td class="app-home-td app-home-td--price"><span class="ai-price">$0.750</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="0.8" data-model="mistral medium 3.1" data-input="0.39999999999999997" data-cache="0.04" data-output="2">
-  <td class="app-home-td app-home-td--rank">12</td>
+  <td class="app-home-td app-home-td--rank">11</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/mistral.svg')"></span></span>
       <div class="app-home-region-label">
@@ -325,7 +278,7 @@
   <td class="app-home-td app-home-td--price"><span class="ai-price">$0.800</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="entry" data-price="0.85" data-model="gemini 3.5 flash lite" data-input="0.3" data-cache="0.03" data-output="2.5">
-  <td class="app-home-td app-home-td--rank">13</td>
+  <td class="app-home-td app-home-td--rank">12</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/google.svg')"></span></span>
       <div class="app-home-region-label">
@@ -340,7 +293,7 @@
   <td class="app-home-td app-home-td--price"><span class="ai-price">$0.850</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="1.075" data-model="kimi k2 thinking" data-input="0.6" data-cache="0.15" data-output="2.5">
-  <td class="app-home-td app-home-td--rank">14</td>
+  <td class="app-home-td app-home-td--rank">13</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/moonshot.svg')"></span></span>
       <div class="app-home-region-label">
@@ -353,6 +306,21 @@
   <td class="app-home-td intel-td--rate">$0.150</td>
   <td class="app-home-td intel-td--rate">$2.50</td>
   <td class="app-home-td app-home-td--price"><span class="ai-price">$1.07</span></td>
+</tr>
+<tr class="app-home-row ai-row" data-grade="advanced" data-price="1.0875" data-model="deepseek v4 pro" data-input="0.87" data-cache="0.0725" data-output="1.74">
+  <td class="app-home-td app-home-td--rank">14</td>
+  <td class="app-home-td app-home-td--name">
+    <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/deepseek.svg')"></span></span>
+      <div class="app-home-region-label">
+        <span class="app-home-region-country">DeepSeek V4 Pro</span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">DeepSeek · Advanced</span></span>
+      </div>
+    </div>
+  </td>
+  <td class="app-home-td intel-td--rate">$0.870</td>
+  <td class="app-home-td intel-td--rate">$0.072</td>
+  <td class="app-home-td intel-td--rate">$1.74</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.09</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="advanced" data-price="1.15" data-model="deepseek r1" data-input="0.7" data-cache="" data-output="2.5">
   <td class="app-home-td app-home-td--rank">15</td>
@@ -694,7 +662,7 @@
       </p>
 
       <p class="intel-meta">
-        36 models · updated 2026-08-24 ·
+        36 models · updated 2026-08-26 ·
         basket: 3:1 input:output, list price, no caching or batch discounts ·
         <a href="/methodology/">Methodology</a>
       </p>

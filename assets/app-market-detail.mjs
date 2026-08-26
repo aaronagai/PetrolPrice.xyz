@@ -605,6 +605,13 @@ function makeCrosshairPlugin() {
         if (typeof window !== 'undefined' && typeof window.ppxResolvedTheme === 'function') {
           return window.ppxResolvedTheme() === 'dark';
         }
+        /* An explicit data-theme on <html> settles it before the device does. The
+           dashboard loads utils.js and is handled above; /electricity does not, and
+           it is pinned light — without this the chart strokes would still darken on
+           a dark OS while the page around them stayed white. */
+        const pinned = typeof document !== 'undefined' &&
+          document.documentElement.getAttribute('data-theme');
+        if (pinned === 'light' || pinned === 'dark') return pinned === 'dark';
         return !!(typeof window !== 'undefined' && window.matchMedia &&
           window.matchMedia('(prefers-color-scheme: dark)').matches);
       } catch (_) {
