@@ -129,7 +129,7 @@
   "aria.dieselPlusNearYou": "附近的柴油 Plus",
   "aria.marketsInYourCountry": "您所在国家的市场",
   "aria.yourCountryMarkets": "您国家的市场",
-  "footer.rights": "© 2026 Petrolprice Pte Ltd. 保留所有权利。",
+  "footer.rights": "© 2026 PetrolPrice. 保留所有权利。",
   "settings.commaDecimals": "使用逗号作为小数点",
   "forecast.noteCrude": "虚线：预测的下次价格——基于近期布伦特原油走势和该市场的历史传导关系估算。",
   "forecast.accuracy": "最近 {n} 次更新中方向正确率为 {pct}%。",

@@ -133,7 +133,7 @@ export function appFooterAndMenu() {
       <div class="footer-divider" aria-hidden="true"></div>
       <div class="footer-row footer-row-bottom">
         <div class="footer-legal">
-          <span class="footer-copyright">© 2026 Petrolprice Pte Ltd. All rights reserved.</span>
+          <span class="footer-copyright">© 2026 PetrolPrice. All rights reserved.</span>
         </div>
       </div>
     </footer>
