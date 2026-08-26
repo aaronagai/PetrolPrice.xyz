@@ -2920,10 +2920,10 @@
          before the SVG lands, so a lazy sticker never reflows the sentence — or the
          spacer the sticky reveal measured from it. */
       width: auto;
-      /* Negative on both sides: the markup spaces (a non-breaking one before, a normal
-         one after) are a full word space at this size, which parks each sticker in its
-         own gutter. Pulling it back in is what makes it read as stuck onto the line. */
-      margin: 0 -0.1em 0 -0.14em;
+      /* Its own small left gap now that the markup no longer carries one, and a
+         negative right one to claw back most of the word space that follows — that
+         tightening is what makes it read as stuck onto the line. */
+      margin: 0 -0.1em 0 0.12em;
       vertical-align: -0.29em;
       opacity: 0;
       transform: scale(0.86) rotate(-3deg);
@@ -2940,6 +2940,54 @@
     .lt-easter.is-in .lt-easter-sticker--kuching { transition-delay: 260ms; }
     .lt-easter.is-in .lt-easter-sticker--singapore { transition-delay: 390ms; }
     .lt-easter.is-in .lt-easter-sticker--stockholm { transition-delay: 520ms; }
+
+    /* Wide screens run the inline arrangement: a sticker tucked after each city.
+       The row above the words and the short conjunction are the phone's, and stay
+       out of the way here. A display:none lazy image is never fetched, so only one
+       set of the three files is ever downloaded. */
+    .lt-easter-stickers,
+    .lt-easter-conj--narrow {
+      display: none;
+    }
+
+    /* Phone. Three cities each trailing a sticker is too much for one narrow line —
+       it broke into four ragged ones. So the stickers come out of the sentence and
+       sit in a row above it, which leaves the words to wrap as plain text. */
+    @media (max-width: 720px) {
+      .lt-easter-stickers {
+        display: flex;
+        justify-content: center;
+        /* They share a bottom edge now that each viewBox is cropped to its artwork,
+           so aligning on it lands them all on one ground line. */
+        align-items: flex-end;
+        gap: 0.55em;
+        margin: 0 0 0.42em;
+      }
+      .lt-easter-sticker--row {
+        /* Bigger than the inline ones: with nothing beside them to match, they are
+           the picture rather than punctuation. The vw ceiling only bites below about
+           360px, where three of them at 2em would be wider than the content column —
+           and the page clips horizontal overflow, so it would cut a sticker in half
+           rather than scroll. */
+        height: min(2em, 16vw);
+        margin: 0;
+        vertical-align: baseline;
+      }
+      .lt-easter-sticker--inline {
+        display: none;
+      }
+      .lt-easter-conj--wide {
+        display: none;
+      }
+      .lt-easter-conj--narrow {
+        display: inline;
+      }
+      .lt-easter .lt-easter-where {
+        /* The cap existed to stop one very wide line on a desktop band. With the
+           stickers lifted out there is nothing wide left to hold back. */
+        max-width: none;
+      }
+    }
 
     /* The lines and stickers start invisible, so with reduced motion they are simply
        already there — never left waiting on a transition that will not run. */
@@ -3852,7 +3900,7 @@
   </footer>
   <section class="lt-easter">
     <div class="lt-wrap">
-      <p><span class="lt-easter-made">Made in</span><span class="lt-easter-where"><span class="lt-easter-city">Kuching,&nbsp;<img class="lt-easter-sticker lt-easter-sticker--kuching" src="/assets/icons/madeinkuching.svg" alt="" aria-hidden="true" width="470" height="412" loading="lazy" decoding="async" /></span> <span class="lt-easter-city">Singapore&nbsp;<img class="lt-easter-sticker lt-easter-sticker--singapore" src="/assets/icons/madeinsingapore.svg" alt="" aria-hidden="true" width="561" height="300" loading="lazy" decoding="async" /></span> and <span class="lt-easter-city">Stockholm&nbsp;<img class="lt-easter-sticker lt-easter-sticker--stockholm" src="/assets/icons/madeinstockholm.svg" alt="" aria-hidden="true" width="520" height="385" loading="lazy" decoding="async" /></span></span></p>
+      <p><span class="lt-easter-stickers" aria-hidden="true"><img class="lt-easter-sticker lt-easter-sticker--row lt-easter-sticker--kuching" src="/assets/icons/madeinkuching.svg" alt="" aria-hidden="true" width="470" height="412" loading="lazy" decoding="async" /><img class="lt-easter-sticker lt-easter-sticker--row lt-easter-sticker--singapore" src="/assets/icons/madeinsingapore.svg" alt="" aria-hidden="true" width="561" height="300" loading="lazy" decoding="async" /><img class="lt-easter-sticker lt-easter-sticker--row lt-easter-sticker--stockholm" src="/assets/icons/madeinstockholm.svg" alt="" aria-hidden="true" width="520" height="385" loading="lazy" decoding="async" /></span><span class="lt-easter-made">Made in</span><span class="lt-easter-where"><span class="lt-easter-city">Kuching,<img class="lt-easter-sticker lt-easter-sticker--inline lt-easter-sticker--kuching" src="/assets/icons/madeinkuching.svg" alt="" aria-hidden="true" width="470" height="412" loading="lazy" decoding="async" /></span> <span class="lt-easter-city">Singapore<img class="lt-easter-sticker lt-easter-sticker--inline lt-easter-sticker--singapore" src="/assets/icons/madeinsingapore.svg" alt="" aria-hidden="true" width="561" height="300" loading="lazy" decoding="async" /></span> <span class="lt-easter-conj lt-easter-conj--wide">and </span><span class="lt-easter-conj lt-easter-conj--narrow">&amp;&nbsp;</span><span class="lt-easter-city">Stockholm<img class="lt-easter-sticker lt-easter-sticker--inline lt-easter-sticker--stockholm" src="/assets/icons/madeinstockholm.svg" alt="" aria-hidden="true" width="520" height="385" loading="lazy" decoding="async" /></span></span></p>
     </div>
   </section>
 
