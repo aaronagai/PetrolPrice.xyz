@@ -831,15 +831,69 @@
 
     /* Hero — first-screen fit: header + kicker + H1 + lede + CTAs + trust */
     .lt-hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       padding: clamp(28px, 5.5vh, 56px) 0 clamp(20px, 3.5vh, 36px);
     }
     @media (min-width: 1024px) {
       .lt-hero { padding: clamp(32px, 7vh, 64px) 0 40px; }
     }
+    .lt-hero-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* Dotted glow: white overlay with punched holes, blurred blobs behind.
+       Same construction as nemox.ai’s hero (CSS, not canvas/WebGL). */
+    .lt-hero-dots {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      contain: paint;
+    }
+    .lt-hero-dots-glow {
+      position: absolute;
+      inset: -12%;
+      background-color: #fff;
+      background-image:
+        radial-gradient(ellipse 28% 24% at 32% 40%, rgba(20, 20, 20, 0.38), transparent 62%),
+        radial-gradient(ellipse 22% 28% at 68% 52%, rgba(20, 20, 20, 0.22), transparent 68%),
+        radial-gradient(ellipse 18% 18% at 50% 22%, rgba(20, 20, 20, 0.16), transparent 65%);
+      background-repeat: no-repeat;
+      background-size: 140% 140%, 155% 150%, 130% 130%;
+      filter: blur(10px);
+      transform: translateZ(0);
+      animation: lt-hero-dots-drift 22s ease-in-out infinite alternate;
+    }
+    .lt-hero-dots-mask {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at center, transparent 0, transparent 1.2px, #fff 1.35px);
+      background-size: 10px 10px;
+    }
+    .lt-hero-dots-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 42%, #fff 90%);
+    }
+    @keyframes lt-hero-dots-drift {
+      0%   { background-position: 0% 12%, 82% 18%, 42% 78%; }
+      100% { background-position: 58% 72%, 8% 78%, 68% 8%; }
+    }
+    @media (max-width: 639px) {
+      .lt-hero-dots-mask { background-size: 12px 12px; }
+      .lt-hero-dots-glow { filter: blur(12px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lt-hero-dots-glow { animation: none; }
+    }
+
     .lt-kicker {
       display: flex;
       flex-wrap: wrap;
@@ -853,27 +907,22 @@
       color: var(--lt-body);
       letter-spacing: -0.09px;
     }
-    .lt-kicker .t-text-swap {
+    .lt-kicker-link {
       display: inline-flex;
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
       gap: 0.35em;
-    }
-    .lt-kicker-lead,
-    .lt-hero-place,
-    .lt-hero-country {
-      font-weight: 500;
-    }
-    .lt-kicker-lead,
-    .lt-hero-place {
+      color: inherit;
+      text-decoration: none;
       white-space: nowrap;
     }
-    .lt-hero-place {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35em;
-      color: inherit;
+    .lt-kicker-link:hover {
+      color: var(--lt-heading);
+    }
+    .lt-kicker-lead,
+    .lt-kicker-name {
+      font-weight: 500;
     }
     .lt-h1 {
       margin: 0 auto;
@@ -890,15 +939,14 @@
     }
     @media (min-width: 1280px) {
       .lt-h1 {
-        font-size: 68px;
+        font-size: 64px;
         letter-spacing: -0.02em;
-        max-width: none;
-        white-space: nowrap;
+        max-width: 16ch;
       }
     }
     @media (max-width: 579px) {
       .lt-h1 {
-        max-width: 9.4em;
+        max-width: 11em;
         font-size: clamp(2rem, 8.8vw, 2.5rem);
         line-height: 1.12;
         letter-spacing: -0.035em;
@@ -913,18 +961,18 @@
       height: 14px;
       border-radius: 50%;
     }
-    .lt-icon--flag {
+    .lt-icon--balaji {
       overflow: hidden;
       background: var(--lt-line);
       box-shadow: inset 0 0 0 1px var(--lt-line);
       transform: translateY(0.5px);
     }
-    .lt-icon--flag .fi {
+    .lt-icon--balaji img {
       display: block;
       width: 100%;
       height: 100%;
-      background-size: cover;
-      background-position: center;
+      object-fit: cover;
+      object-position: center 18%;
     }
     .lt-lede {
       margin: 16px auto 0;
@@ -3298,25 +3346,30 @@
 
 
   <main>
-    <section class="lt-wrap lt-hero">
+    <section class="lt-hero">
+      <div class="lt-hero-dots" aria-hidden="true">
+        <div class="lt-hero-dots-glow"></div>
+        <div class="lt-hero-dots-mask"></div>
+        <div class="lt-hero-dots-fade"></div>
+      </div>
+      <div class="lt-wrap lt-hero-inner">
       <p class="lt-kicker">
-        <span class="t-text-swap" id="lt-hero-kicker-swap">
-          <span class="lt-kicker-lead">Live energy markets in</span>
-          <span class="lt-hero-place">
-            <span class="lt-icon lt-icon--flag" id="lt-hero-flag" aria-hidden="true">
-              <span class="fi fi-my fis" id="lt-hero-flag-icon"></span>
-            </span>
-            <span class="lt-hero-country" id="lt-hero-country" aria-live="polite" aria-atomic="true">Malaysia</span>
+        <a class="lt-kicker-link" href="https://venture.angellist.com/v/back/balaji-fund" target="_blank" rel="noopener noreferrer" aria-label="Backed by the Balaji Fund">
+          <span class="lt-kicker-lead">Backed by the</span>
+          <span class="lt-icon lt-icon--balaji">
+            <img src="/landing/media/backed-by/backed-balaji.jpg" alt="" width="14" height="14" decoding="async" />
           </span>
-        </span>
+          <span class="lt-kicker-name">Balaji Fund</span>
+        </a>
       </p>
-      <h1 class="lt-h1">Making energy markets fun</h1>
+      <h1 class="lt-h1">Energy markets at your fingertips</h1>
       <p class="lt-lede">
         We made it easier than before to track, analyse and predict live energy markets.
       </p>
       <div class="lt-hero-ctas">
         <a class="lt-btn lt-btn--fill lt-btn--lg" data-app-path="/" href="https://app.petrolprice.xyz/">Open app</a>
         <a class="lt-btn lt-btn--ghost lt-btn--lg" href="/mcp">MCP</a>
+      </div>
       </div>
     </section>
 
@@ -5254,158 +5307,6 @@
       }
     })();
 
-    /* IP geo from /api/v1/geo (Vercel headers) — same as electricity Near You.
-       No navigator.geolocation prompt. HTML already reads Malaysia for no-JS. */
-    (function () {
-      var FALLBACK_ISO = 'MY';
-      var FALLBACK_NAME = 'Malaysia';
-      var SKIP = { XX: 1, T1: 1, A1: 1, A2: 1, ZZ: 1 };
-
-      // Major-market ticker shortlist (changes every few seconds).
-      // Canonical source: `landing/landing.js` → `TICKER_MARKETS`.
-      var SHORTLIST_ISO2 = ['MY', 'SG', 'US', 'GB', 'DE', 'JP', 'IN', 'ID', 'TH', 'AE', 'AU', 'BR'];
-
-      // Used when `/api/v1/countries` is unavailable.
-      var STATIC_NAME_BY_ISO2 = {
-        MY: 'Malaysia',
-        SG: 'Singapore',
-        US: 'United States',
-        GB: 'United Kingdom',
-        DE: 'Germany',
-        JP: 'Japan',
-        IN: 'India',
-        ID: 'Indonesia',
-        TH: 'Thailand',
-        AE: 'United Arab Emirates',
-        AU: 'Australia',
-        BR: 'Brazil',
-      };
-
-      var TICK_INTERVAL_MS = 3000;
-      var TEXT_SWAP_DUR_MS = 150; /* keep in sync with --text-swap-dur */
-
-      var reducedMotion = false;
-      try {
-        reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      } catch (_) {}
-
-      var tickerTimer = null;
-      var swapTimer = null;
-      var pendingSwap = null;
-
-      var currentIso = FALLBACK_ISO;
-      var currentName = FALLBACK_NAME;
-      var cycleIdx = -1;
-
-      var isoToName = null; // built from /api/v1/countries when available
-
-      function json(url) {
-        return fetch(url, { headers: { accept: 'application/json' } })
-          .then(function (r) { return r && r.ok ? r.json() : null; })
-          .catch(function () { return null; });
-      }
-
-      function flagIso(code) {
-        var iso = String(code || '').toUpperCase();
-        if (iso === 'UK') iso = 'GB';
-        if (!/^[A-Z]{2}$/.test(iso) || SKIP[iso]) return null;
-        return iso;
-      }
-
-      function nameFromIso(iso, countries) {
-        if (countries && countries.length) {
-          for (var i = 0; i < countries.length; i++) {
-            var row = countries[i];
-            if (row && String(row.country_code || '').toUpperCase() === iso) {
-              return row.country || null;
-            }
-          }
-        }
-        if (iso && STATIC_NAME_BY_ISO2[iso]) return STATIC_NAME_BY_ISO2[iso];
-        try {
-          var n = new Intl.DisplayNames(['en'], { type: 'region' }).of(iso);
-          if (n && n !== iso) return n;
-        } catch (_) {}
-        return null;
-      }
-
-      function setFlag(iso) {
-        var flagEl = document.getElementById('lt-hero-flag-icon');
-        if (!flagEl || !iso) return;
-        flagEl.className = 'fi fi-' + iso.toLowerCase() + ' fis';
-      }
-
-      function applyKicker(iso, name) {
-        var nameEl = document.getElementById('lt-hero-country');
-        setFlag(iso);
-        if (nameEl) nameEl.textContent = name;
-        currentIso = iso;
-        currentName = name;
-      }
-
-      function swapKicker(iso, name) {
-        var wrap = document.getElementById('lt-hero-kicker-swap');
-        pendingSwap = { iso: iso, name: name };
-        if (!wrap || reducedMotion) {
-          applyKicker(iso, name);
-          pendingSwap = null;
-          return;
-        }
-        if (swapTimer) return;
-        wrap.classList.remove('is-enter-start');
-        wrap.classList.add('is-exit');
-        swapTimer = setTimeout(function () {
-          swapTimer = null;
-          var next = pendingSwap;
-          pendingSwap = null;
-          if (next) applyKicker(next.iso, next.name);
-          wrap.classList.remove('is-exit');
-          wrap.classList.add('is-enter-start');
-          void wrap.offsetWidth;
-          wrap.classList.remove('is-enter-start');
-        }, TEXT_SWAP_DUR_MS);
-      }
-
-      function cycleTick() {
-        tickerTimer = null;
-        if (!SHORTLIST_ISO2.length || !isoToName) return;
-
-        cycleIdx = (cycleIdx + 1) % SHORTLIST_ISO2.length;
-        var nextIso = SHORTLIST_ISO2[cycleIdx];
-        var nextName = isoToName[nextIso] || nextIso;
-        swapKicker(nextIso, nextName);
-
-        tickerTimer = setTimeout(cycleTick, TICK_INTERVAL_MS);
-      }
-
-      Promise.all([json('/api/v1/geo'), json('/api/v1/countries')])
-        .then(function (res) {
-          var geo = res[0] || {};
-          var countries = (res[1] && res[1].data) || [];
-
-          // Build ISO2 → display name mapping for the demo shortlist.
-          isoToName = Object.create(null);
-          for (var i = 0; i < SHORTLIST_ISO2.length; i++) {
-            var sIso = SHORTLIST_ISO2[i];
-            var sName = nameFromIso(sIso, countries) || STATIC_NAME_BY_ISO2[sIso] || sIso;
-            isoToName[sIso] = sName;
-          }
-
-          // Initialize from geo-resolved `/api/v1/geo` first, then start cycling.
-          var geoIso = flagIso(geo.country_code);
-          var geoName = geoIso ? nameFromIso(geoIso, countries) : null;
-
-          applyKicker(geoIso || FALLBACK_ISO, geoName || FALLBACK_NAME);
-
-          // If the geo country is in the shortlist, advance to the next one.
-          cycleIdx = SHORTLIST_ISO2.indexOf(currentIso);
-          if (cycleIdx < 0) cycleIdx = -1;
-
-          if (tickerTimer) clearTimeout(tickerTimer);
-          tickerTimer = setTimeout(cycleTick, TICK_INTERVAL_MS);
-        })
-        .catch(function () {});
-    })();
   </script>
   <script>
     (function () {
