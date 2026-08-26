@@ -94,6 +94,7 @@
       --lt-body: #474645;
       --lt-muted: rgba(71, 70, 69, 0.7);
       --lt-faint: rgba(34, 34, 34, 0.4);
+      --lt-signoff: rgba(18, 18, 18, 0.24);
       --lt-line: #e8e8e8;
       --lt-gray: #f3f3f2;
       --lt-black: #171717;
@@ -313,6 +314,7 @@
         --lt-body: #cfcfcf;
         --lt-muted: rgba(255, 255, 255, 0.62);
         --lt-faint: rgba(255, 255, 255, 0.45);
+        --lt-signoff: rgba(255, 255, 255, 0.32);
         --lt-line: rgba(255, 255, 255, 0.16);
         --lt-gray: #1a1a1a;
         --lt-black: #ececec;
@@ -377,6 +379,7 @@
       --lt-body: #cfcfcf;
       --lt-muted: rgba(255, 255, 255, 0.62);
       --lt-faint: rgba(255, 255, 255, 0.45);
+      --lt-signoff: rgba(255, 255, 255, 0.32);
       --lt-line: rgba(255, 255, 255, 0.16);
       --lt-gray: #1a1a1a;
       --lt-black: #ececec;
@@ -2844,26 +2847,35 @@
     }
 
     /* Sign-off. Landing page only, and it arrives when you reach it rather than
-       sitting on every page as chrome. Two lines, left-aligned to the same content
-       edge as the footer above it. */
+       sitting on every page as chrome. Display-scale ghost type, centred, with each
+       city's sticker tucked in after its name. */
     .lt-easter {
       /* A distinct surface, not more of the same page — the point of a reveal is that
          something different is underneath. --lt-gray sits just off the canvas in both
-         themes (#f3f3f2 under white, #141414 above near-black), so it reads as a
+         themes (#f3f3f2 under white, #1a1a1a above near-black), so it reads as a
          separate plane without becoming a slab. */
       background: var(--lt-gray);
       padding: 88px 0 calc(112px + env(safe-area-inset-bottom, 0px));
     }
     .lt-easter p {
       margin: 0;
-      font-size: 15px;
-      line-height: 1.5;
-      letter-spacing: -0.1px;
+      font-family: var(--lt-display);
+      font-size: clamp(30px, 6.6vw, 64px);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      /* Display size, but it is still a sign-off: --lt-signoff is the page ink thinned
+         to a ghost, so the scale reads as a flourish rather than a heading. Defined per
+         theme alongside --lt-faint, never as a literal here. */
+      color: var(--lt-signoff);
       /* Explicit: the surrounding page centres text, and inheriting that quietly
          undoes the whole layout. */
-      text-align: left;
+      text-align: center;
     }
-    .lt-easter span {
+    /* Named rather than `.lt-easter span`, which would also catch the city wrappers
+       inside and turn each one into its own line. */
+    .lt-easter .lt-easter-made,
+    .lt-easter .lt-easter-where {
       display: block;
       opacity: 0;
       transform: translateY(8px);
@@ -2871,31 +2883,62 @@
         opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
         transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .lt-easter .lt-easter-made {
-      font-weight: 500;
-      color: var(--lt-ink);
+    /* A city and its sticker are one unit. A non-breaking space is not enough on its
+       own: Chrome still takes the break at the boundary of a replaced element, which
+       strands the sticker at the start of the next line. */
+    .lt-easter-city {
+      white-space: nowrap;
     }
     .lt-easter .lt-easter-where {
-      color: var(--lt-faint);
+      /* Capped so the cities wrap to two lines under "Made in" instead of stretching
+         across the whole band. In em, so the break survives every step of the clamp. */
+      max-width: min(13.2em, 100%);
+      margin-inline: auto;
       transition-delay: 110ms;
     }
-    .lt-easter.is-in span {
+    .lt-easter.is-in .lt-easter-made,
+    .lt-easter.is-in .lt-easter-where {
       opacity: 1;
       transform: none;
     }
-    .lt-easter-heart {
+    /* Stickers. Purely decorative — each repeats the city written right beside it, so
+       they are hidden from assistive tech rather than read out twice. Sized in em so
+       they track the type at every viewport, and dropped slightly below the baseline
+       so they sit *on* the line rather than perched above it. */
+    .lt-easter-sticker {
       display: inline-block;
-      width: 15px;
-      height: 15px;
-      margin: 0 1px;
-      vertical-align: -2px;
-      object-fit: contain;
+      height: 1.24em;
+      /* Width comes from the file's own ratio; the width/height attributes reserve it
+         before the SVG lands, so a lazy sticker never reflows the sentence — or the
+         spacer the sticky reveal measured from it. */
+      width: auto;
+      /* Negative on both sides: the markup spaces (a non-breaking one before, a normal
+         one after) are a full word space at this size, which parks each sticker in its
+         own gutter. Pulling it back in is what makes it read as stuck onto the line. */
+      margin: 0 -0.1em 0 -0.14em;
+      vertical-align: -0.3em;
+      opacity: 0;
+      transform: scale(0.86) rotate(-3deg);
+      transform-origin: 50% 80%;
+      transition:
+        opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 520ms cubic-bezier(0.34, 1.45, 0.64, 1);
     }
+    .lt-easter.is-in .lt-easter-sticker {
+      opacity: 1;
+      transform: none;
+    }
+    /* Applied one after the other, the way stickers actually go on. */
+    .lt-easter.is-in .lt-easter-sticker--kuching { transition-delay: 260ms; }
+    .lt-easter.is-in .lt-easter-sticker--singapore { transition-delay: 390ms; }
+    .lt-easter.is-in .lt-easter-sticker--stockholm { transition-delay: 520ms; }
 
-    /* The lines start invisible, so with reduced motion they are simply already
-       there — never left waiting on a transition that will not run. */
+    /* The lines and stickers start invisible, so with reduced motion they are simply
+       already there — never left waiting on a transition that will not run. */
     @media (prefers-reduced-motion: reduce) {
-      .lt-easter span {
+      .lt-easter .lt-easter-made,
+      .lt-easter .lt-easter-where,
+      .lt-easter-sticker {
         opacity: 1;
         transform: none;
         transition: none;
@@ -3801,7 +3844,7 @@
   </footer>
   <section class="lt-easter">
     <div class="lt-wrap">
-      <p><span class="lt-easter-made">Made with <img class="lt-easter-heart" src="/assets/icons/heart.svg" alt="love" width="15" height="15" /> in</span><span class="lt-easter-where">Kuching, Singapore and Stockholm</span></p>
+      <p><span class="lt-easter-made">Made in</span><span class="lt-easter-where"><span class="lt-easter-city">Kuching,&nbsp;<img class="lt-easter-sticker lt-easter-sticker--kuching" src="/assets/icons/madeinkuching.svg" alt="" aria-hidden="true" width="483" height="425" loading="lazy" decoding="async" /></span> <span class="lt-easter-city">Singapore&nbsp;<img class="lt-easter-sticker lt-easter-sticker--singapore" src="/assets/icons/madeinsingapore.svg" alt="" aria-hidden="true" width="561" height="425" loading="lazy" decoding="async" /></span> and <span class="lt-easter-city">Stockholm&nbsp;<img class="lt-easter-sticker lt-easter-sticker--stockholm" src="/assets/icons/madeinstockholm.svg" alt="" aria-hidden="true" width="520" height="425" loading="lazy" decoding="async" /></span></span></p>
     </div>
   </section>
 
