@@ -73,6 +73,13 @@ html {
   color-scheme: light;
 }
 
+/* Light marketing pages: beige canvas so footer radius is visible at scroll-end.
+   API pages keep a full-bleed dark body, so they are excluded. */
+html:has(body.lt-page:not(.api-page)),
+body.lt-page:not(.api-page) {
+  background: var(--lt-gray);
+}
+
 body.lt-page {
   margin: 0;
   padding: 0;
@@ -99,6 +106,15 @@ body.lt-page > .lt-easter {
 
 body.lt-page > .lt-footer {
   margin-top: auto;
+}
+
+body.lt-page:not(.api-page) > main,
+body.lt-page:not(.api-page) > .lt-footer {
+  background: var(--lt-bg);
+}
+
+body.lt-page:not(.api-page) > .lt-footer {
+  margin-bottom: var(--lt-radius);
 }
 
 body.lt-page a {
@@ -717,12 +733,13 @@ html.lt-nav-lock body {
   padding-bottom: max(40px, env(safe-area-inset-bottom, 0px));
   border-bottom-left-radius: var(--lt-radius);
   border-bottom-right-radius: var(--lt-radius);
+  overflow: hidden;
 }
 
 .lt-footer-grid {
   display: grid;
   gap: 28px 32px;
-  padding-bottom: 40px;
+  padding-bottom: 20px;
 }
 
 @media (min-width: 900px) {
@@ -779,15 +796,17 @@ html.lt-nav-lock body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 16px;
-  padding: 8px 0 28px;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 8px 0 0;
 }
 
 .lt-footer-social {
   display: flex;
   align-items: center;
   gap: 14px;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .lt-footer-social a {
@@ -809,6 +828,8 @@ html.lt-nav-lock body {
   line-height: 18px;
   letter-spacing: -0.1px;
   color: var(--lt-faint);
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* Compact easter line for subpages (landing keeps the tall scroll cue) */

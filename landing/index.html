@@ -24,7 +24,7 @@
       } catch (_) {}
     })();
   </script>
-  <title>Live petrol prices across 196 markets | PetrolPrice.xyz</title>
+  <title>PetrolPrice - Explore Energy Markets</title>
   <meta name="description" content="Official petrol and diesel prices across 196 markets, plus household electricity. Free to read, and connectable to Claude or ChatGPT. Sourced from government and open data." />
   <link rel="canonical" href="https://petrolprice.xyz/" />
   <meta property="og:type" content="website" />
@@ -292,7 +292,7 @@
     html {
       -webkit-text-size-adjust: 100%;
       overflow-x: clip;
-      background: var(--lt-bg);
+      background: var(--lt-gray);
     }
     /* ---------- Dark theme ----------
        Follows the device. Only tokens are redefined; every rule below is written
@@ -393,7 +393,7 @@
       font-family: var(--lt-font);
       font-weight: 400;
       font-size: 16px;
-      background: var(--lt-bg);
+      background: var(--lt-gray);
       color: var(--lt-body);
       line-height: 1.5;
       letter-spacing: 0;
@@ -2720,16 +2720,22 @@
     .lt-news-pill input::placeholder { color: var(--lt-faint); }
     .lt-news-pill .lt-btn { flex-shrink: 0; }
 
+    main,
+    .lt-footer {
+      background: var(--lt-bg);
+    }
     .lt-footer {
       padding: 32px 0 40px;
       padding-bottom: max(40px, env(safe-area-inset-bottom, 0px));
       border-bottom-left-radius: var(--lt-radius);
       border-bottom-right-radius: var(--lt-radius);
+      overflow: hidden;
+      margin-bottom: var(--lt-radius);
     }
     .lt-footer-grid {
       display: grid;
       gap: 28px 32px;
-      padding-bottom: 40px;
+      padding-bottom: 20px;
     }
     @media (min-width: 900px) {
       .lt-footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -2772,14 +2778,16 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: flex-end;
-      gap: 16px;
-      padding: 8px 0 28px;
+      justify-content: space-between;
+      gap: 12px 16px;
+      padding: 8px 0 0;
     }
     .lt-footer-social {
       display: flex;
       align-items: center;
       gap: 14px;
+      flex-shrink: 0;
+      margin-left: auto;
     }
     .lt-footer-social a {
       display: grid;
@@ -2796,6 +2804,8 @@
       line-height: 18px;
       letter-spacing: -0.1px;
       color: var(--lt-faint);
+      flex: 1 1 auto;
+      min-width: 0;
     }
     /* ---------- Sticky reveal sign-off ----------
        Only the sign-off sits fixed behind the page. Everything else — including the
@@ -2836,7 +2846,7 @@
     /* Nothing to reveal on a very short screen, and a fixed strip would eat it. */
     @media (max-height: 560px) {
       body.lt-has-reveal .lt-easter { position: static; }
-      body.lt-has-reveal .lt-footer { margin-bottom: 0; }
+      body.lt-has-reveal .lt-footer { margin-bottom: var(--lt-radius); }
     }
 
     /* Sign-off. Landing page only, and it arrives when you reach it rather than
@@ -2912,19 +2922,45 @@
       vertical-align: -0.29em;
       opacity: 0;
       transform: scale(0.86) rotate(-3deg);
-      transform-origin: 50% 80%;
-      transition:
-        opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
-        transform 520ms cubic-bezier(0.34, 1.45, 0.64, 1);
+      transform-origin: 50% 90%;
     }
     .lt-easter.is-in .lt-easter-sticker {
       opacity: 1;
       transform: none;
+      /* backwards: stay hidden during the stagger delay, then hand off to CSS
+         so a hover transform is not trapped under animation-fill forwards. */
+      animation: lt-sticker-pop 520ms cubic-bezier(0.34, 1.45, 0.64, 1) backwards;
     }
     /* Applied one after the other, the way stickers actually go on. */
-    .lt-easter.is-in .lt-easter-sticker--kuching { transition-delay: 260ms; }
-    .lt-easter.is-in .lt-easter-sticker--singapore { transition-delay: 390ms; }
-    .lt-easter.is-in .lt-easter-sticker--stockholm { transition-delay: 520ms; }
+    .lt-easter.is-in .lt-easter-sticker--kuching { animation-delay: 260ms; }
+    .lt-easter.is-in .lt-easter-sticker--singapore { animation-delay: 390ms; }
+    .lt-easter.is-in .lt-easter-sticker--stockholm { animation-delay: 520ms; }
+    @keyframes lt-sticker-pop {
+      from {
+        opacity: 0;
+        transform: scale(0.86) rotate(-3deg);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      @media (prefers-reduced-motion: no-preference) {
+        .lt-easter.is-in .lt-easter-sticker {
+          transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .lt-easter.is-in .lt-easter-sticker--kuching:hover {
+          transform: rotate(-6deg) scale(1.05);
+        }
+        .lt-easter.is-in .lt-easter-sticker--singapore:hover {
+          transform: rotate(6deg) scale(1.05);
+        }
+        .lt-easter.is-in .lt-easter-sticker--stockholm:hover {
+          transform: rotate(-5deg) scale(1.05);
+        }
+      }
+    }
     /* Same crop as the row sticker — wider than Kuching/Stockholm at equal height. */
     .lt-easter-sticker--inline.lt-easter-sticker--singapore {
       height: 1.03em;
@@ -2992,6 +3028,7 @@
         opacity: 1;
         transform: none;
         transition: none;
+        animation: none;
       }
     }
 
@@ -3875,6 +3912,7 @@
         </div>
       </div>
       <div class="lt-footer-brandrow">
+        <p class="lt-footer-disclaimer">© 2026 PetrolPrice. All rights reserved.</p>
         <div class="lt-footer-social">
           <a href="https://x.com/petrolprice_xyz" rel="noopener noreferrer" target="_blank" aria-label="PetrolPrice on X">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2H21.5l-7.5 8.57L22.5 22h-6.56l-5.14-6.72L5.2 22H1.94l8.02-9.16L1.5 2h6.72l4.64 6.16L18.244 2Zm-1.15 18.08h1.8L6.98 3.82H5.06l12.03 16.26Z"/></svg>
@@ -3884,7 +3922,6 @@
           </a>
         </div>
       </div>
-      <p class="lt-footer-disclaimer">© 2026 PetrolPrice. All rights reserved.</p>
     </div>
     <div id="lt-reveal-sentinel" aria-hidden="true"></div>
   </footer>

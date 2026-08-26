@@ -86,7 +86,7 @@ const KIND_LABEL = {
 
 const SHARED_CSS_V = 269;
 const MARKET_CSS_V = 3;
-const LT_SHELL_CSS_V = 4;
+const LT_SHELL_CSS_V = 11;
 const CAREERS_CSS_V = 11;
 const LT_SHELL_JS_V = 3;
 
