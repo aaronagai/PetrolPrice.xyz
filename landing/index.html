@@ -2831,6 +2831,15 @@
       /* Opaque, or the sign-off shows through the page meant to be hiding it. */
       background: var(--lt-bg);
     }
+    /* Opaque is not enough on its own — the cover has to be *continuous*. The
+       newsletter section ends on a 64px bottom margin, which collapses up through
+       .lt-wrap and out of main, so main's background stopped 64px short of the
+       footer and the sign-off showed through the seam. flow-root makes main
+       contain that margin instead of passing it on: same footer position, same
+       page height, 64px more of main actually painted. */
+    body.lt-has-reveal main {
+      display: flow-root;
+    }
     body.lt-has-reveal .lt-footer {
       margin-bottom: var(--lt-reveal-h, 0px);
     }
