@@ -220,15 +220,16 @@ const upgraded = await authenticateRequest(
 assert.equal(upgraded.headers['X-PetrolPrice-Tier'], 'pro');
 assert.equal(upgraded.headers['X-RateLimit-Limit'], '200000');
 
-// Cancellation downgrades rather than killing the key — a dead key is a support
-// ticket, a throttled one is an upgrade conversation.
+// Cancellation downgrades rather than killing the key, but Free no longer grants
+// machine access.
 await downgradeToFree(minted.hash);
 const cancelled = await authenticateRequest(
   new Request('https://petrolprice.xyz/api/v1/prices', { headers: { 'x-api-key': minted.key } }),
 );
-assert.equal(cancelled.response, undefined, 'a cancelled subscription must not break the key');
-assert.equal(cancelled.headers['X-PetrolPrice-Tier'], 'free');
-assert.equal(cancelled.headers['X-RateLimit-Limit'], '1000');
+assert.ok(cancelled.response, 'a cancelled subscription must not keep machine access');
+assert.equal(cancelled.response.status, 429);
+assert.equal(cancelled.response.headers.get('X-PetrolPrice-Tier'), 'free');
+assert.equal(cancelled.response.headers.get('X-RateLimit-Limit'), '0');
 
 // One-time reveal: first read returns the key, second returns nothing.
 await stashKeyForReveal('cs_test_123', minted.key);
