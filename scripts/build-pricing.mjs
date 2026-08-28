@@ -93,10 +93,14 @@ ${plans.plans.map(planCard).join('\n\n')}
       <p class="api-prose pr-centered pr-licence">${esc(plans.licenceNote)} <a href="mailto:hello@petrolprice.xyz?subject=Data%20licence">Email us</a>.</p>`;
 }
 
-const cell = (v) => {
-  if (v === true) return '<td class="api-yes">Yes</td>';
-  if (v === false) return '<td class="api-no">&mdash;</td>';
-  return `<td>${esc(v)}</td>`;
+const cell = (v, plan) => {
+  const classes = [];
+  if (v === true) classes.push('api-yes');
+  if (v === false) classes.push('api-no');
+  if (plan === 'Starter') classes.push('pr-plan-cell--starter');
+  const classAttr = classes.length ? ` class="${classes.join(' ')}"` : '';
+  const value = v === true ? 'Yes' : v === false ? '&mdash;' : esc(v);
+  return `<td${classAttr} data-plan="${plan}">${value}</td>`;
 };
 
 export function renderComparison() {
@@ -106,7 +110,7 @@ export function renderComparison() {
 ${g.rows
   .map(
     (r) =>
-      `            <tr><th scope="row">${esc(r.label)}${r.note ? `<span class="pr-note" title="${esc(r.note)}" aria-label="${esc(r.note)}">i</span>` : ''}</th>${cell(r.free)}${cell(r.starter)}${cell(r.pro)}</tr>`,
+      `            <tr><th scope="row">${esc(r.label)}${r.note ? `<span class="pr-note" title="${esc(r.note)}" aria-label="${esc(r.note)}">i</span>` : ''}</th>${cell(r.free, 'Free')}${cell(r.starter, 'Starter')}${cell(r.pro, 'Pro')}</tr>`,
   )
   .join('\n')}`,
     )

@@ -1868,6 +1868,102 @@ pre.api-code .api-code-comment {
   padding-top: 0.4rem;
 }
 
+@media (max-width: 720px) {
+  .api-compare-table {
+    min-width: 0;
+    display: block;
+  }
+
+  .api-compare-table thead {
+    display: none;
+  }
+
+  .api-compare-table tbody {
+    display: block;
+    padding: 0.8rem;
+  }
+
+  .api-compare-table tr {
+    display: block;
+  }
+
+  .api-compare-table tr:not(.pr-group) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0 0 0.72rem;
+    overflow: hidden;
+    border: 1px solid var(--api-line);
+    border-radius: 16px;
+    background: var(--api-surface);
+  }
+
+  .api-compare-table tr:not(.pr-group):last-child {
+    margin-bottom: 0;
+  }
+
+  .api-compare-table tr:not(.pr-group) th,
+  .api-compare-table tr:not(.pr-group) td,
+  .api-compare-table th:first-child,
+  .api-compare-table td:first-child {
+    position: static;
+    left: auto;
+    z-index: auto;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .api-compare-table tr:not(.pr-group) th {
+    grid-column: 1 / -1;
+    padding: 0.72rem 0.85rem 0.62rem;
+    border-bottom: 1px solid var(--api-line);
+    color: var(--api-fg);
+    font-size: 0.78rem;
+    letter-spacing: -0.01em;
+    text-transform: none;
+  }
+
+  .api-compare-table tr:not(.pr-group) td {
+    padding: 0.62rem 0.45rem 0.7rem;
+    border: 0;
+    border-right: 1px solid var(--api-line);
+    text-align: center;
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+
+  .api-compare-table tr:not(.pr-group) td:last-child {
+    border-right: 0;
+  }
+
+  .api-compare-table tr:not(.pr-group) td::before {
+    content: attr(data-plan);
+    display: block;
+    margin: 0 0 0.22rem;
+    color: var(--api-faint);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .api-compare-table tr:not(.pr-group) .pr-plan-cell--starter {
+    background: rgba(var(--api-ink-rgb), 0.045);
+    color: var(--api-fg);
+    font-weight: 600;
+  }
+
+  .api-compare-table .pr-group th {
+    display: block;
+    padding: 1rem 0.15rem 0.45rem;
+    border: 0;
+    background: transparent;
+  }
+
+  .api-compare-table .pr-group:first-child th {
+    padding-top: 0;
+  }
+}
+
 /* Hoverable footnote marker. Native title= rather than a JS tooltip: it works on
    keyboard focus and in a screen reader without us reimplementing either. */
 .pr-note {
