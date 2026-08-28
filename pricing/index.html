@@ -52,7 +52,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/lt-shell.css?v=12" />
-  <link rel="stylesheet" href="/assets/api-page.css?v=15" />
+  <link rel="stylesheet" href="/assets/api-page.css?v=16" />
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -305,8 +305,10 @@
         </div>
       </div>
 
+      <p class="pr-swipe-hint">Swipe plans. Starter is best for most AI use.</p>
+
       <div class="api-tiers" id="tiers" data-interval="month">
-        <div class="api-tier">
+        <div class="api-tier api-tier--free" data-plan-id="free">
           
           <span class="api-tier-name">Free</span>
           <p class="pr-audience">For anyone looking up a price</p>
@@ -323,8 +325,8 @@
           <a class="api-tier-cta" href="/mcp">Connect MCP</a>
         </div>
 
-        <div class="api-tier">
-          
+        <div class="api-tier api-tier--starter api-tier--featured" data-plan-id="starter">
+          <span class="api-tier-badge">Best value</span>
           <span class="api-tier-name">Starter</span>
           <p class="pr-audience">For personal and internal use</p>
           <p class="api-tier-price" data-int="month">$15<span> / mo</span></p>
@@ -341,7 +343,7 @@
           <a class="api-tier-cta" href="mailto:hello@petrolprice.xyz?subject=Starter%20plan" data-plan="starter">Subscribe</a>
         </div>
 
-        <div class="api-tier api-tier--featured">
+        <div class="api-tier api-tier--pro" data-plan-id="pro">
           <span class="api-tier-badge">For analysts</span>
           <span class="api-tier-name">Pro</span>
           <p class="pr-audience">For work you are paid for</p>
@@ -515,6 +517,19 @@
             b.setAttribute('aria-pressed', String(b === btn));
           });
         });
+      }
+
+      function focusStarterPlan() {
+        if (!tiers || !window.matchMedia('(max-width: 639px)').matches) return;
+        var starter = tiers.querySelector('[data-plan-id="starter"]');
+        if (!starter) return;
+        tiers.scrollLeft = starter.offsetLeft - (tiers.clientWidth - starter.offsetWidth) / 2;
+      }
+
+      if (tiers) {
+        focusStarterPlan();
+        window.addEventListener('load', focusStarterPlan, { once: true });
+        window.addEventListener('resize', focusStarterPlan);
       }
 
       /**

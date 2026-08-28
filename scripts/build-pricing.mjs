@@ -49,6 +49,7 @@ const icon = (name) =>
 
 function planCard(p) {
   const featured = p.featured ? ' api-tier--featured' : '';
+  const tierClass = ` api-tier--${esc(p.id)}`;
   const badge = p.badge ? `<span class="api-tier-badge">${esc(p.badge)}</span>` : '';
   const cta = p.cta.href
     ? `<a class="api-tier-cta" href="${p.cta.href}">${esc(p.cta.label)}</a>`
@@ -62,7 +63,7 @@ function planCard(p) {
     : `<p class="api-tier-price">${money(0)}</p>
           <p class="api-tier-annual">No card required</p>`;
 
-  return `        <div class="api-tier${featured}">
+  return `        <div class="api-tier${tierClass}${featured}" data-plan-id="${esc(p.id)}">
           ${badge}
           <span class="api-tier-name">${esc(p.name)}</span>
           <p class="pr-audience">${esc(p.audience)}</p>
@@ -82,6 +83,8 @@ export function renderCards() {
           <button type="button" data-interval="year" aria-pressed="false">Annual <span>save ${plans.annualDiscountPercent}%</span></button>
         </div>
       </div>
+
+      <p class="pr-swipe-hint">Swipe plans. Starter is best for most AI use.</p>
 
       <div class="api-tiers" id="tiers" data-interval="month">
 ${plans.plans.map(planCard).join('\n\n')}

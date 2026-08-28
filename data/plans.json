@@ -40,7 +40,9 @@
     {
       "id": "starter",
       "name": "Starter",
+      "badge": "Best value",
       "audience": "For personal and internal use",
+      "featured": true,
       "monthly": 15,
       "annual": 150,
       "cta": {
@@ -72,7 +74,6 @@
       "name": "Pro",
       "badge": "For analysts",
       "audience": "For work you are paid for",
-      "featured": true,
       "monthly": 49,
       "annual": 490,
       "cta": {
