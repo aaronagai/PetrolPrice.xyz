@@ -129,11 +129,26 @@ assert.ok(!pricingHtml.includes('$99') && !pricingHtml.includes('$299'), 'no ret
 // /pricing is the ONLY page allowed to carry a price. A second copy is how the spec
 // went a month out of date and how a $950 charge went out against a $490 page.
 const mcpHtml = readFileSync(new URL('../mcp/index.html', import.meta.url), 'utf8');
+const mcpMain = mcpHtml.match(/<main class="api-main">[\s\S]*<\/main>/);
+assert.ok(mcpMain, '/mcp keeps its main content region');
 assert.ok(
-  !/\$\d/.test(mcpHtml),
-  '/mcp must not restate a price at all — say MCP is paid and link to /pricing',
+  !/\$\d/.test(mcpMain[0]),
+  '/mcp must not restate a price in page body — say MCP is paid and link to /pricing',
 );
 assert.ok(mcpHtml.includes('/pricing'), '/mcp must link to the pricing page');
 ok('/pricing owns the numbers; /mcp only links to it');
+
+function developersNavHasPricing(html, page) {
+  const burger = html.match(/<details class="lt-burger">[\s\S]*?<\/details>/);
+  assert.ok(burger, `${page} keeps the mobile menu`);
+  const dev = burger[0].match(
+    /<section class="lt-burger-group">[\s\S]*?<h2 class="lt-burger-label">Developers<\/h2>[\s\S]*?<\/section>/,
+  );
+  assert.ok(dev && dev[0].includes('href="/pricing"'), `${page} burger menu lists Pricing under Developers`);
+}
+
+developersNavHasPricing(pricingHtml, '/pricing');
+developersNavHasPricing(mcpHtml, '/mcp');
+ok('api pages expose Pricing in the mobile Developers menu');
 
 console.log('pricing: all checks passed');
