@@ -26,19 +26,19 @@
     })();
   </script>
   <title>FAQ | PetrolPrice.xyz</title>
-  <meta name="description" content="Frequently asked questions about PetrolPrice.xyz — data sources, accuracy, coverage, free access, contributing, and how to get in touch." />
+  <meta name="description" content="Frequently asked questions about PetrolPrice.xyz — API and MCP access, data sources, freshness, coverage, commercial use and how to get in touch." />
   <link rel="canonical" href="https://petrolprice.xyz/faq" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://petrolprice.xyz/faq" />
   <meta property="og:title" content="FAQ — PetrolPrice.xyz" />
-  <meta property="og:description" content="Frequently asked questions about PetrolPrice.xyz — data sources, accuracy, coverage, free access, contributing, and how to get in touch." />
+  <meta property="og:description" content="Frequently asked questions about PetrolPrice.xyz — API and MCP access, data sources, freshness, coverage, commercial use and how to get in touch." />
   <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="petrolprice.xyz" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="FAQ — PetrolPrice.xyz" />
-  <meta name="twitter:description" content="Frequently asked questions about PetrolPrice.xyz — data sources, accuracy, coverage, free access, contributing, and how to get in touch." />
+  <meta name="twitter:description" content="Frequently asked questions about PetrolPrice.xyz — API and MCP access, data sources, freshness, coverage, commercial use and how to get in touch." />
   <meta name="twitter:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -73,7 +73,7 @@
         "name": "What is PetrolPrice.xyz?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "PetrolPrice.xyz is a real-time fuel price intelligence platform. We collect, structure, and analyse petrol and diesel prices across countries to make global fuel pricing more transparent and easier to understand."
+          "text": "PetrolPrice.xyz is a structured fuel-price data platform. We collect petrol and diesel prices across 196 markets so products, reports and AI agents can query them without scraping."
         }
       },
       {
@@ -81,7 +81,7 @@
         "name": "Where do you get your data from?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "We aggregate data from a mix of public sources, station listings, official announcements, and user-submitted updates. We also validate and clean the data to ensure consistency and accuracy."
+          "text": "We collect from public sources, official announcements, regulators and open listings, then validate and clean the data so the dashboard, API and MCP server use one schema."
         }
       },
       {
@@ -89,7 +89,7 @@
         "name": "How often is the data updated?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "It depends on the market. Some countries update daily, others weekly or based on government announcements. We continuously monitor and refresh data as new information becomes available."
+          "text": "It depends on the market. Some publishers update daily, others weekly or on announcement. Every API and MCP response includes the publish date so freshness is visible."
         }
       },
       {
@@ -97,7 +97,7 @@
         "name": "Is the data accurate?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "We aim for the highest possible accuracy by cross-checking multiple sources and flagging inconsistencies. However, fuel prices can change frequently and may vary slightly by location and station."
+          "text": "We cross-check sources, publish methodology, and preserve the market, currency and publish date with each number. Some markets vary by station or region, so source context matters."
         }
       },
       {
@@ -105,7 +105,7 @@
         "name": "Which countries do you cover?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "We cover 196 markets worldwide, with price history reaching back a decade in most of them. Coverage will continue to grow as we add more datasets and contributors."
+          "text": "We cover 196 markets worldwide, with most historical series starting in 2016. Coverage grows as more publishers are added."
         }
       },
       {
@@ -113,7 +113,7 @@
         "name": "Can I contribute data?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. We welcome contributors who can help improve coverage, especially in underreported regions. If you’re interested, reach out to our team at petrolprice.xyz@gmail.com."
+          "text": "Yes. We welcome contributors who can help improve source coverage, especially in underreported regions. If you are interested, email hello@petrolprice.xyz."
         }
       },
       {
@@ -121,7 +121,7 @@
         "name": "Is PetrolPrice.xyz free to use?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes, the platform is currently free to access. Some advanced features or datasets may become premium in the future."
+          "text": "The website is free to browse. Machine access through API keys and MCP is paid, with commercial use available on paid plans."
         }
       },
       {
@@ -129,7 +129,7 @@
         "name": "How can I contact you?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "For partnerships, data access, or general enquiries, email petrolprice.xyz@gmail.com."
+          "text": "For partnerships, data access, commercial licensing or general enquiries, email hello@petrolprice.xyz."
         }
       }
     ]
@@ -208,13 +208,13 @@
                   <span class="lt-drop-ico" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6a00" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" stroke-linejoin="round"/><path d="M18 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" stroke-linejoin="round"/></svg>
                   </span>
-                  <span class="lt-drop-copy"><strong>MCP Server</strong><small>Fuel prices inside your AI assistant.</small></span>
+                  <span class="lt-drop-copy"><strong>MCP Server</strong><small>Fuel data for AI assistants.</small></span>
                 </a>
                 <a href="/pricing">
                   <span class="lt-drop-ico" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M3 8.5 11 3l8 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" stroke-linejoin="round"/><path d="M9 13h4M11 11v4" stroke-linecap="round"/></svg>
                   </span>
-                  <span class="lt-drop-copy"><strong>Pricing</strong><small>Free to read, from $15/mo for agents.</small></span>
+                  <span class="lt-drop-copy"><strong>Pricing</strong><small>API and MCP from $15/mo.</small></span>
                 </a>
                 <a href="/methodology/">
                   <span class="lt-drop-ico" aria-hidden="true">
@@ -233,7 +233,7 @@
                   <span class="lt-drop-ico" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="8" r="1" fill="#6b6b6b" stroke="none"/></svg>
                   </span>
-                  <span class="lt-drop-copy"><strong>About</strong><small>The company and the product.</small></span>
+                  <span class="lt-drop-copy"><strong>About</strong><small>Why the feed exists.</small></span>
                 </a>
                 <a href="/careers/">
                   <span class="lt-drop-ico" aria-hidden="true">
@@ -252,7 +252,7 @@
           </div>
         </nav>
         <a class="lt-login" data-app-path="/me" href="https://app.petrolprice.xyz/me">Log in</a>
-        <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://app.petrolprice.xyz/">Get started</a>
+        <a class="lt-btn lt-btn--fill" href="/pricing">Get API access</a>
       </div>
       <details class="lt-burger">
         <summary class="lt-burger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="lt-mobile-nav">
@@ -326,13 +326,13 @@
                 <span class="lt-burger-ico lt-burger-ico--api" aria-hidden="true">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6a00" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" stroke-linejoin="round"/><path d="M18 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" stroke-linejoin="round"/></svg>
                 </span>
-                <span class="lt-burger-copy"><strong>MCP Server</strong><small>Fuel prices inside your AI assistant.</small></span>
+                <span class="lt-burger-copy"><strong>MCP Server</strong><small>Fuel data for AI assistants.</small></span>
               </a>
               <a class="lt-burger-card" href="/pricing">
                 <span class="lt-burger-ico lt-burger-ico--api" aria-hidden="true">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M3 8.5 11 3l8 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" stroke-linejoin="round"/><path d="M9 13h4M11 11v4" stroke-linecap="round"/></svg>
                 </span>
-                <span class="lt-burger-copy"><strong>Pricing</strong><small>Free to read, from $15/mo for agents.</small></span>
+                <span class="lt-burger-copy"><strong>Pricing</strong><small>API and MCP from $15/mo.</small></span>
               </a>
               <a class="lt-burger-card" href="/methodology/">
                 <span class="lt-burger-ico" aria-hidden="true">
@@ -347,7 +347,7 @@
                 <span class="lt-burger-ico" aria-hidden="true">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="8" r="1" fill="#6b6b6b" stroke="none"/></svg>
                 </span>
-                <span class="lt-burger-copy"><strong>About</strong><small>The company and the product.</small></span>
+                <span class="lt-burger-copy"><strong>About</strong><small>Why the feed exists.</small></span>
               </a>
               <a class="lt-burger-card" href="/careers/">
                 <span class="lt-burger-ico" aria-hidden="true">
@@ -365,7 +365,7 @@
           </div>
           <div class="lt-burger-cta">
             <a class="lt-btn lt-btn--ghost" data-app-path="/me" href="https://app.petrolprice.xyz/me">Log in</a>
-            <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://app.petrolprice.xyz/">Get started</a>
+            <a class="lt-btn lt-btn--fill" href="/pricing">Get API access</a>
           </div>
         </nav>
       </details>
@@ -373,7 +373,7 @@
   </header>
 <main class="careers-main">
     <h1 class="careers-title">Frequently Asked Questions</h1>
-    <p class="careers-page-lede">Data, coverage, accuracy, and how to reach us.</p>
+    <p class="careers-page-lede">API and MCP access, data sources, freshness, coverage and commercial use.</p>
 
     <div class="careers-roles">
       <details name="faq" class="careers-role">
@@ -384,7 +384,7 @@
         </summary>
         <div class="careers-role-body">
           <div class="careers-intro">
-            <p>PetrolPrice.xyz is a real-time fuel price intelligence platform. We collect, structure, and analyse petrol and diesel prices across countries to make global fuel pricing more transparent and easier to understand.</p>
+            <p>PetrolPrice.xyz is a structured fuel-price data platform. We collect petrol and diesel prices across 196 markets so products, reports and AI agents can query them without scraping.</p>
           </div>
         </div>
       </details>
@@ -397,7 +397,7 @@
         </summary>
         <div class="careers-role-body">
           <div class="careers-intro">
-            <p>We aggregate data from a mix of public sources, station listings, official announcements, and user-submitted updates. We also validate and clean the data to ensure consistency and accuracy.</p>
+            <p>We collect from public sources, official announcements, regulators and open listings, then validate and clean the data so the dashboard, API and MCP server use one schema.</p>
           </div>
         </div>
       </details>
@@ -410,7 +410,7 @@
         </summary>
         <div class="careers-role-body">
           <div class="careers-intro">
-            <p>It depends on the market. Some countries update daily, others weekly or based on government announcements. We continuously monitor and refresh data as new information becomes available.</p>
+            <p>It depends on the market. Some publishers update daily, others weekly or on announcement. Every API and MCP response includes the publish date so freshness is visible.</p>
           </div>
         </div>
       </details>
@@ -423,7 +423,7 @@
         </summary>
         <div class="careers-role-body">
           <div class="careers-intro">
-            <p>We aim for the highest possible accuracy by cross-checking multiple sources and flagging inconsistencies. However, fuel prices can change frequently and may vary slightly by location and station.</p>
+            <p>We cross-check sources, publish methodology, and preserve the market, currency and publish date with each number. Some markets vary by station or region, so source context matters.</p>
           </div>
         </div>
       </details>
@@ -436,7 +436,7 @@
         </summary>
         <div class="careers-role-body">
           <div class="careers-intro">
-            <p>We cover 196 markets worldwide, with price history reaching back a decade in most of them. Coverage will continue to grow as we add more datasets and contributors.</p>
+            <p>We cover 196 markets worldwide, with most historical series starting in 2016. Coverage grows as more publishers are added.</p>
           </div>
         </div>
       </details>
@@ -449,7 +449,7 @@
         </summary>
         <div class="careers-role-body">
           <div class="careers-intro">
-            <p>Yes. We welcome contributors who can help improve coverage, especially in underreported regions. If you’re interested, reach out to our team at <a href="mailto:petrolprice.xyz@gmail.com">petrolprice.xyz@gmail.com</a>.</p>
+            <p>Yes. We welcome contributors who can help improve source coverage, especially in underreported regions. If you are interested, email <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>
           </div>
         </div>
       </details>
@@ -462,7 +462,7 @@
         </summary>
         <div class="careers-role-body">
           <div class="careers-intro">
-            <p>Yes, the platform is currently free to access. Some advanced features or datasets may become premium in the future.</p>
+            <p>The website is free to browse. Machine access through API keys and MCP is paid, with commercial use available on paid plans.</p>
           </div>
         </div>
       </details>
@@ -475,7 +475,7 @@
         </summary>
         <div class="careers-role-body">
           <div class="careers-intro">
-            <p>For partnerships, data access, or general enquiries, email <a href="mailto:petrolprice.xyz@gmail.com">petrolprice.xyz@gmail.com</a>.</p>
+            <p>For partnerships, data access, commercial licensing or general enquiries, email <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>
           </div>
         </div>
       </details>
