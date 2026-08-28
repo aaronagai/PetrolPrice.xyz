@@ -187,10 +187,10 @@ ${ltHeader}
 
   <main class="careers-main">
     <h1 class="careers-title">Methodology</h1>
-    <p class="careers-page-lede">How prices are collected, checked and published. Last updated ${esc(registry.updated)}.</p>
+    <p class="careers-page-lede">How our fuel-price data is collected, checked, dated and made usable in the app, MCP server and API. Last updated ${esc(registry.updated)}.</p>
 
     <div class="careers-intro">
-      <p>We publish retail pump prices for ${markets.length} markets. This page states where each number comes from, how often it changes, and what we do when it is wrong. If something here is unclear or you believe a figure is incorrect, write to <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and we will look at it.</p>
+      <p>We publish retail pump prices for ${markets.length} markets. This page states where each number comes from, how often it changes, and what we do when it is wrong. The same source discipline feeds the free app, free MCP history window and paid API. If something here is unclear or you believe a figure is incorrect, write to <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and we will look at it.</p>
     </div>
 
       <hr class="careers-rule" aria-hidden="true" />
