@@ -10,10 +10,10 @@
       "monthly": 0,
       "annual": 0,
       "cta": {
-        "label": "Browse data",
-        "href": "/fuel-prices"
+        "label": "Connect MCP",
+        "href": "/mcp"
       },
-      "quota": "Free app and website",
+      "quota": "MCP included",
       "features": [
         {
           "icon": "globe",
@@ -28,8 +28,12 @@
           "text": "Read, quote and link freely"
         },
         {
-          "icon": "lock",
-          "text": "MCP and API access on paid plans"
+          "icon": "plug",
+          "text": "MCP access for Claude and ChatGPT"
+        },
+        {
+          "icon": "history",
+          "text": "1 year of history"
         }
       ]
     },
@@ -109,7 +113,7 @@
         {
           "label": "MCP server",
           "note": "Sign in with Google from Claude or ChatGPT — no key to paste.",
-          "free": false,
+          "free": true,
           "starter": true,
           "pro": true
         },
@@ -134,7 +138,7 @@
         {
           "label": "History depth",
           "note": "Measured across all 196 markets: 194 hold at least 3 years, 192 reach back to 2016.",
-          "free": "—",
+          "free": "1 year",
           "starter": "3 years",
           "pro": "Full archive"
         },
@@ -191,7 +195,7 @@
   "faq": [
     {
       "q": "Do I need a credit card to look up prices?",
-      "a": "No. The app and website are free to use, and every public market page is free to read, quote and link. You pay when you want to connect the data to Claude, ChatGPT, Cursor or your own agent through MCP or API keys."
+      "a": "No. Every price on petrolprice.xyz is free to read, quote and link, and MCP is free for Claude or ChatGPT with 1 year of history. You only pay when your own code needs API access, deeper history or product rights."
     },
     {
       "q": "Can I cancel at any time?",

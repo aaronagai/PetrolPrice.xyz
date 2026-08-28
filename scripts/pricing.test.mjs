@@ -55,10 +55,10 @@ ok(`annual pricing really is ~${plans.annualDiscountPercent}% cheaper than month
 
 /* ---------- the plan levers ---------- */
 
-assert.equal(TIERS.free.mcp, false, 'Free does not include MCP');
+assert.equal(TIERS.free.mcp, true, 'Free includes MCP');
 assert.ok(
-  byId.free.features.some((f) => /MCP and API access on paid plans/i.test(f.text)),
-  'the Free card must point MCP/API users to paid plans',
+  byId.free.features.some((f) => /MCP access/i.test(f.text)),
+  'the Free card must say MCP is included',
 );
 for (const id of ['starter', 'pro']) {
   assert.equal(TIERS[id].mcp, true);
@@ -67,7 +67,7 @@ for (const id of ['starter', 'pro']) {
     `${id} must advertise the thing it is actually selling`,
   );
 }
-ok('paid plans advertise MCP');
+ok('Free and paid plans advertise MCP');
 
 // Quota strings on the cards must be the real caps, not aspirational ones.
 const quotaNumber = (s) => Number(String(s).replace(/[^0-9]/g, ''));
@@ -80,10 +80,10 @@ ok('advertised call quotas match the enforced ones');
 const rows = plans.comparison.flatMap((g) => g.rows);
 const row = (label) => rows.find((r) => r.label === label);
 
-assert.equal(row('History depth').free, '—');
+assert.equal(row('History depth').free, '1 year');
 assert.equal(row('History depth').starter, '3 years');
 assert.equal(row('History depth').pro, 'Full archive');
-assert.equal(TIERS.free.historyDays, 0, 'Free has no keyed history access');
+assert.equal(TIERS.free.historyDays, 365, 'Free is 1 year');
 assert.equal(TIERS.starter.historyDays, 1_095, 'Starter is 3 years');
 assert.equal(TIERS.pro.historyDays, 3_650, 'Pro is the full archive');
 ok('advertised history depth matches TIERS');
@@ -94,7 +94,7 @@ assert.equal(quotaNumber(row('Burst limit').starter), TIERS.starter.burstPerMinu
 assert.equal(quotaNumber(row('Burst limit').pro), TIERS.pro.burstPerMinute);
 ok('comparison table quotas and burst limits match TIERS');
 
-assert.equal(row('MCP server').free, false, 'Free does not include MCP');
+assert.equal(row('MCP server').free, true, 'Free includes MCP');
 assert.equal(row('Commercial use in your product').starter, false, 'commercial use starts at Pro');
 assert.equal(row('Commercial use in your product').pro, true);
 ok('rights rows put commercial use at Pro');

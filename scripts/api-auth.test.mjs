@@ -145,13 +145,13 @@ assert.equal(
 
 // Guards against the table drifting from PetrolPrice-API-Pricing-Spec.md v2.0.
 assert.deepEqual(Object.keys(TIERS), ['free', 'starter', 'pro', 'enterprise']);
-assert.equal(TIERS.free.monthlyRequests, 0);
+assert.equal(TIERS.free.monthlyRequests, 1_000);
 assert.equal(TIERS.starter.monthlyRequests, 50_000);
 assert.equal(TIERS.pro.monthlyRequests, 200_000);
 assert.equal(TIERS.enterprise.monthlyRequests, Number.POSITIVE_INFINITY);
 
-// MCP is the paid machine-access path; the app and market pages stay free to browse.
-assert.equal(TIERS.free.mcp, false, 'Free does not include MCP');
+// MCP is now the free evaluation path; paid tiers add API keys, deeper history and rights.
+assert.equal(TIERS.free.mcp, true, 'Free includes MCP');
 assert.equal(TIERS.starter.mcp, true);
 assert.equal(TIERS.pro.mcp, true);
 assert.equal(TIERS.enterprise.mcp, true);
@@ -159,7 +159,7 @@ assert.equal(TIERS.enterprise.mcp, true);
 // History depth is the main upgrade lever — drift here is a customer-facing bug.
 // Measured live 2026-08-23: 194/196 markets have >=3y, 192/196 have >=10y, so
 // Starter's 3 years is a real fraction of Pro's archive on essentially every market.
-assert.equal(TIERS.free.historyDays, 0); // no keyed history access
+assert.equal(TIERS.free.historyDays, 365); // 1 year
 assert.equal(TIERS.starter.historyDays, 1_095); // 3 years
 assert.equal(TIERS.pro.historyDays, 3_650); // ~10 years = the full archive
 assert.equal(TIERS.enterprise.historyDays, Number.POSITIVE_INFINITY);
@@ -322,9 +322,10 @@ await withEnforcement('true', () => withKvEnv('https://kv.test', 'tok', () => wi
   async (calls) => {
     const token = 'ppx_at_' + 'o'.repeat(43);
     const ok = await authenticateRequest(reqWith({ authorization: `Bearer ${token}` }));
-    assert.ok(ok.response, 'Free OAuth tokens must not open MCP');
-    assert.equal(ok.response.status, 403);
-    assert.equal((await ok.response.clone().json()).error, 'mcp_not_included');
+    assert.equal(ok.response, undefined);
+    assert.equal(ok.mode, 'oauth');
+    assert.equal(ok.cacheable, false, 'OAuth-backed MCP calls must not be shared-cacheable');
+    assert.equal(ok.headers['X-PetrolPrice-Tier'], 'free');
     assert.deepEqual(calls, [['GET', `oauthtok:${await oauthSha256(token)}`]]);
   },
 )));
