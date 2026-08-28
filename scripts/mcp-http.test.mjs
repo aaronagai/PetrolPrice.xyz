@@ -108,13 +108,13 @@ try {
   assert.equal(forged.status, 401, 'a forged Origin must not stand in for a key on MCP');
   ok('forged Origin → 401 (no first-party bypass on MCP)');
 
-  // Free includes MCP, capped by the Free history depth.
+  // Free can browse the app, but cannot connect MCP.
   const freeKey = 'pp_live_' + 'f'.repeat(24);
   store.set(kvKeyForHash(await hashKey(freeKey)), { customerId: 'cus_free', tier: 'free', status: 'active' });
   const freeRes = await rpc(INIT, { Authorization: `Bearer ${freeKey}` });
-  assert.equal(freeRes.status, 200, 'Free includes MCP');
-  await freeRes.text();
-  ok('Free-tier key → MCP initialize accepted');
+  assert.equal(freeRes.status, 403, 'Free does not include MCP');
+  assert.equal((await freeRes.json()).error.data.reason, 'mcp_not_included');
+  ok('Free-tier key → MCP initialize rejected');
 
   /* ---------- the happy path ---------- */
 

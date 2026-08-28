@@ -60,7 +60,7 @@ const PREVIEW_HOST_RE = /^petrol-price-xyz-[a-z0-9-]+\.vercel\.app$/;
  * per-minute counter this module does not keep.
  */
 export const TIERS = Object.freeze({
-  free: { label: 'Free', monthlyRequests: 1_000, historyDays: 365, burstPerMinute: 10, mcp: true },
+  free: { label: 'Free', monthlyRequests: 0, historyDays: 0, burstPerMinute: 0, mcp: false },
   starter: { label: 'Starter', monthlyRequests: 50_000, historyDays: 1_095, burstPerMinute: 120, mcp: true },
   pro: { label: 'Pro', monthlyRequests: 200_000, historyDays: 3_650, burstPerMinute: 300, mcp: true },
   enterprise: {
