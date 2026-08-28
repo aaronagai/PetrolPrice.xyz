@@ -10,8 +10,8 @@
  * them. The page is client-side and its POST body is attacker-controllable; the only
  * thing that makes this safe is that the server checks again.
  *
- * A person with no paid plan is refused **here**, not at MCP call time, so they find
- * out on a page with a "See plans" link rather than through an opaque connector error.
+ * A person with no paid plan is still allowed through as Free; the plan lookup only
+ * upgrades them when their email has an active paid API key.
  */
 import { getClient, redirectUriAllowed, issueCode, tierForEmail } from '../_lib/oauth-store.mjs';
 import { userFromRequest, supabaseReady } from '../_lib/supabase-auth.js';
@@ -84,7 +84,7 @@ export default async function handler(req, res) {
       error: 'access_denied',
       error_description:
         `${user.email} does not have a PetrolPrice plan that includes MCP. ` +
-        'Subscribe at petrolprice.xyz/mcp, using this same Google account, then try connecting again.',
+        'See petrolprice.xyz/mcp for setup instructions.',
     });
   }
 

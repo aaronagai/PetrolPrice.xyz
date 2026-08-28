@@ -150,17 +150,16 @@ assert.equal(TIERS.starter.monthlyRequests, 50_000);
 assert.equal(TIERS.pro.monthlyRequests, 200_000);
 assert.equal(TIERS.enterprise.monthlyRequests, Number.POSITIVE_INFINITY);
 
-// MCP is the product: free is website-only, every paid tier gets the agent surface.
-// If this flips, /api/mcp starts giving away the thing customers pay for.
-assert.equal(TIERS.free.mcp, false, 'Free must never include MCP');
+// MCP is now the free evaluation path; paid tiers add API keys, deeper history and rights.
+assert.equal(TIERS.free.mcp, true, 'Free includes MCP');
 assert.equal(TIERS.starter.mcp, true);
 assert.equal(TIERS.pro.mcp, true);
 assert.equal(TIERS.enterprise.mcp, true);
 
-// History depth is the second paywall lever — drift here is a revenue bug.
+// History depth is the main upgrade lever — drift here is a customer-facing bug.
 // Measured live 2026-08-23: 194/196 markets have >=3y, 192/196 have >=10y, so
 // Starter's 3 years is a real fraction of Pro's archive on essentially every market.
-assert.equal(TIERS.free.historyDays, 0);
+assert.equal(TIERS.free.historyDays, 365); // 1 year
 assert.equal(TIERS.starter.historyDays, 1_095); // 3 years
 assert.equal(TIERS.pro.historyDays, 3_650); // ~10 years = the full archive
 assert.equal(TIERS.enterprise.historyDays, Number.POSITIVE_INFINITY);
@@ -271,6 +270,7 @@ const withStubbedKv = async (reply, fn) => {
 };
 
 const ACCOUNT = { customerId: 'cus_test01', email: 'a@b.com', tier: 'pro', status: 'active' };
+const { sha256: oauthSha256 } = await import('../api/_lib/oauth-store.mjs');
 
 // KV credentials absent → fail OPEN. A paying customer must never be blocked
 // because our own cache layer is down.
@@ -304,6 +304,29 @@ await withEnforcement('true', () => withKvEnv('https://kv.test', 'tok', () => wi
     assert.equal(ok.headers['X-RateLimit-Limit'], '200000');
     assert.equal(ok.headers['X-RateLimit-Remaining'], String(200000 - 12));
     assert.ok(calls.some((c) => c[0] === 'INCR'), 'usage must be counted');
+  },
+)));
+
+// OAuth bearer tokens are what Claude/ChatGPT receive after sign-in; they carry a tier
+// but are not API keys, so they are authenticated without monthly API metering.
+await withEnforcement('true', () => withKvEnv('https://kv.test', 'tok', () => withStubbedKv(
+  (cmd) => {
+    if (cmd[0] !== 'GET') return null;
+    return JSON.stringify({
+      kind: 'access',
+      email: 'free@example.com',
+      tier: 'free',
+      expiresAt: Date.now() + 60_000,
+    });
+  },
+  async (calls) => {
+    const token = 'ppx_at_' + 'o'.repeat(43);
+    const ok = await authenticateRequest(reqWith({ authorization: `Bearer ${token}` }));
+    assert.equal(ok.response, undefined);
+    assert.equal(ok.mode, 'oauth');
+    assert.equal(ok.cacheable, false, 'OAuth-backed MCP calls must not be shared-cacheable');
+    assert.equal(ok.headers['X-PetrolPrice-Tier'], 'free');
+    assert.deepEqual(calls, [['GET', `oauthtok:${await oauthSha256(token)}`]]);
   },
 )));
 

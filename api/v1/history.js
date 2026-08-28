@@ -5,7 +5,8 @@
  * market's own currency. This is the paid product: the depth returned is gated by the
  * caller's tier.
  *
- *   anonymous / Free      → none (empty series + a nudge to buy a key)
+ *   anonymous             → none (empty series + a nudge to connect MCP)
+ *   Free                  → no keyed history access
  *   Starter               → 3 years   (TIERS.starter.historyDays)
  *   Pro                   → full archive, ~10 years (TIERS.pro.historyDays)
  *   Enterprise            → full
@@ -65,7 +66,7 @@ export function grantedHistoryDays(auth) {
   if (auth.mode === 'keyed-degraded') return TIERS.starter.historyDays;
   const tier = auth.headers && auth.headers['X-PetrolPrice-Tier'];
   if (tier && TIERS[tier]) return TIERS[tier].historyDays;
-  return TIERS.free.historyDays; // anonymous and first-party → 0
+  return 0; // anonymous and first-party stay closed; Free must arrive as a real credential.
 }
 
 function parseIsoMs(s) {
@@ -150,13 +151,13 @@ export default async function handler(req) {
     return s;
   };
 
-  // No history entitlement (anonymous / Free) — return the shape, empty, with a nudge.
+  // No history entitlement (anonymous / first-party) — return the shape, empty, with a nudge.
   if (days <= 0) {
     return jsonResponse(
       200,
       {
         ...base,
-        notice: 'Historical data requires a paid key (Starter or Pro). See ' + DOCS,
+        notice: 'Historical data is available through MCP on the Free plan, or through paid API keys. See ' + DOCS,
         series: emptySeries(),
       },
       applyAuthHeaders(

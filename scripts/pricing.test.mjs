@@ -53,10 +53,13 @@ for (const id of ['starter', 'pro']) {
 }
 ok(`annual pricing really is ~${plans.annualDiscountPercent}% cheaper than monthly`);
 
-/* ---------- the two paywall levers ---------- */
+/* ---------- the plan levers ---------- */
 
-assert.equal(TIERS.free.mcp, false, 'Free is website-only — the whole business model');
-assert.match(byId.free.features.at(-1).text, /No MCP/i, 'the Free card must say MCP is not included');
+assert.equal(TIERS.free.mcp, true, 'Free includes MCP');
+assert.ok(
+  byId.free.features.some((f) => /MCP access/i.test(f.text)),
+  'the Free card must say MCP is included',
+);
 for (const id of ['starter', 'pro']) {
   assert.equal(TIERS[id].mcp, true);
   assert.ok(
@@ -64,7 +67,7 @@ for (const id of ['starter', 'pro']) {
     `${id} must advertise the thing it is actually selling`,
   );
 }
-ok('Free advertises no MCP; paid plans advertise it');
+ok('Free and paid plans advertise MCP');
 
 // Quota strings on the cards must be the real caps, not aspirational ones.
 const quotaNumber = (s) => Number(String(s).replace(/[^0-9]/g, ''));
@@ -77,8 +80,10 @@ ok('advertised call quotas match the enforced ones');
 const rows = plans.comparison.flatMap((g) => g.rows);
 const row = (label) => rows.find((r) => r.label === label);
 
+assert.equal(row('History depth').free, '1 year');
 assert.equal(row('History depth').starter, '3 years');
 assert.equal(row('History depth').pro, 'Full archive');
+assert.equal(TIERS.free.historyDays, 365, 'Free is 1 year');
 assert.equal(TIERS.starter.historyDays, 1_095, 'Starter is 3 years');
 assert.equal(TIERS.pro.historyDays, 3_650, 'Pro is the full archive');
 ok('advertised history depth matches TIERS');
@@ -89,7 +94,7 @@ assert.equal(quotaNumber(row('Burst limit').starter), TIERS.starter.burstPerMinu
 assert.equal(quotaNumber(row('Burst limit').pro), TIERS.pro.burstPerMinute);
 ok('comparison table quotas and burst limits match TIERS');
 
-assert.equal(row('MCP server').free, false, 'Free must never show MCP as included');
+assert.equal(row('MCP server').free, true, 'Free includes MCP');
 assert.equal(row('Commercial use in your product').starter, false, 'commercial use starts at Pro');
 assert.equal(row('Commercial use in your product').pro, true);
 ok('rights rows put commercial use at Pro');
@@ -126,7 +131,7 @@ assert.ok(!pricingHtml.includes('$99') && !pricingHtml.includes('$299'), 'no ret
 const mcpHtml = readFileSync(new URL('../mcp/index.html', import.meta.url), 'utf8');
 assert.ok(
   !/\$\d/.test(mcpHtml),
-  '/mcp must not restate a price at all — say "included on every paid plan" and link to /pricing',
+  '/mcp must not restate a price at all — say MCP is paid and link to /pricing',
 );
 assert.ok(mcpHtml.includes('/pricing'), '/mcp must link to the pricing page');
 ok('/pricing owns the numbers; /mcp only links to it');

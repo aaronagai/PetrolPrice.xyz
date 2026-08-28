@@ -10,11 +10,11 @@
  * - Tools wrap the public v1 JSON API (the same contract as /openapi.json). We call
  *   over HTTPS with a dedicated User-Agent so the traffic is identifiable (and can be
  *   excluded from the API's anonymous-shadow counters — see CLAUDE.md / api-auth).
- * - `ctx.apiKey` is the **caller's own** key, forwarded verbatim on every upstream call.
- *   Entitlement therefore lives in exactly one place — `/api/v1/history` decides depth
- *   from the tier on that key. This server is a thin proxy and never decides for itself
- *   what a customer is allowed to see; duplicating that logic here would be a second
- *   source of truth to drift out of sync with the first.
+ * - `ctx.apiKey` or `ctx.oauthToken` is the caller's own credential, forwarded verbatim
+ *   on every upstream call. Entitlement therefore lives in exactly one place —
+ *   `/api/v1/history` decides depth from the tier on that credential. This server is a
+ *   thin proxy and never decides for itself what a customer is allowed to see;
+ *   duplicating that logic here would be a second source of truth to drift.
  * - Prices are **per litre in each market's own currency** and are never converted, so
  *   nothing here ranks across currencies. `compare_fuel_prices` was removed 2026-08-23:
  *   it returned a multi-market list the caller still had to normalise by hand, which is
@@ -44,6 +44,7 @@ async function apiGet(path, ctx) {
   const headers = { 'User-Agent': UA, Accept: 'application/json' };
   // Act on the caller's behalf, never on our own authority — see the header comment.
   if (ctx && ctx.apiKey) headers['X-API-Key'] = ctx.apiKey;
+  else if (ctx && ctx.oauthToken) headers.Authorization = `Bearer ${ctx.oauthToken}`;
   const res = await fetch(BASE + path, { headers });
   if (res.status === 404) return { notFound: true };
   if (!res.ok) throw new Error(`upstream ${res.status} for ${path}`);
@@ -189,7 +190,7 @@ const getBrentCrude = {
 };
 
 /**
- * The paid depth lever. Starter reaches back 3 years, Pro the full archive (~10).
+ * The depth lever. Starter reaches back 3 years, Pro the full archive (~10).
  *
  * We do not gate here — the key is forwarded and `/api/v1/history` clips the window to
  * the tier's entitlement, returning `history_days_granted` so we can tell the model what
@@ -202,7 +203,7 @@ const getPriceHistory = {
   description:
     'Historical retail petrol and diesel price series for one market, per litre in that ' +
     "market's own currency. Returns [date, price] pairs per grade. Depth depends on the " +
-    'plan on your API key: Starter reaches back 3 years, Pro reaches the full archive ' +
+    'plan on your credential: Starter reaches back 3 years, Pro reaches the full archive ' +
     '(most markets begin 2016). Use this for trends, seasonality, and before/after ' +
     'comparisons — get_fuel_prices only returns today.',
   inputSchema: {

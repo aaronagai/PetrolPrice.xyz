@@ -9,12 +9,12 @@
  * are read-only and return in one shot, so no server→client streaming is required —
  * which is exactly what makes this safe on serverless (nothing outlives the request).
  *
- * **This surface is paid.** Free is website-only; Starter ($15) and Pro ($49) buy agent
- * access. Auth runs before the transport handshake so an unkeyed caller gets a plain
- * JSON 401 it can read, rather than a protocol-level error buried in a stream. The
- * caller's key is then handed to the tools, which forward it upstream — entitlement is
- * decided once, by /api/v1/history, not re-implemented here. See api/_lib/mcp-auth.mjs
- * for why this does not reuse authenticateRequest().
+ * Auth runs before the transport handshake so an unkeyed caller gets a plain JSON 401
+ * it can read, rather than a protocol-level error buried in a stream. Free OAuth
+ * sessions get one year of history; paid tiers add deeper history and API keys. The
+ * caller's key is handed to the tools when present, then forwarded upstream —
+ * entitlement is decided once, by /api/v1/history, not re-implemented here. See
+ * api/_lib/mcp-auth.mjs for why this does not reuse authenticateRequest().
  *
  * Verified: the tool logic (scripts/mcp-tools.test.mjs). Still to verify on deploy:
  * the transport handshake, with MCP Inspector, before submitting to OpenAI.
@@ -117,7 +117,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  const server = buildServer({ apiKey: auth.key, tier: auth.tier });
+  const server = buildServer({ apiKey: auth.key, oauthToken: auth.oauthToken, tier: auth.tier });
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   res.on('close', () => {
     transport.close();

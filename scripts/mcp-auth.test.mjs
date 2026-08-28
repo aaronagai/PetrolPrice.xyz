@@ -25,7 +25,7 @@ const { extractKeyFromNodeHeaders } = await import('../api/_lib/mcp-auth.mjs');
 const keyedAs = (tier) => ({ mode: 'keyed', headers: { 'X-PetrolPrice-Tier': tier } });
 
 assert.equal(grantedHistoryDays({ mode: 'anonymous-shadow', headers: {} }), 0);
-assert.equal(grantedHistoryDays(keyedAs('free')), 0);
+assert.equal(grantedHistoryDays(keyedAs('free')), 365);
 assert.equal(grantedHistoryDays(keyedAs('starter')), 1_095);
 assert.equal(grantedHistoryDays(keyedAs('pro')), 3_650);
 assert.equal(grantedHistoryDays(keyedAs('enterprise')), Number.POSITIVE_INFINITY);
@@ -74,11 +74,11 @@ ok('MCP ignores Origin entirely');
 
 /* ---------- the tier gate MCP applies ---------- */
 
-assert.equal(TIERS.free.mcp, false, 'Free is website-only — this is the whole business model');
+assert.equal(TIERS.free.mcp, true, 'Free includes MCP');
 for (const t of ['starter', 'pro', 'enterprise']) {
   assert.equal(TIERS[t].mcp, true, `${t} must include MCP`);
 }
-ok('free has no MCP; every paid tier does');
+ok('free and paid tiers include MCP');
 
 /* ---------- OAuth tokens are a first-class credential ---------- */
 

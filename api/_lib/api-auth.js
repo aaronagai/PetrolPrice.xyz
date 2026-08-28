@@ -21,6 +21,7 @@
  * runtime). We cannot recover a key from KV — by design.
  */
 import { kvGet, kvIncr, kvHIncrBy, kvReady } from './kv-rest.js';
+import { readAccessToken } from './oauth-store.mjs';
 
 /** Hosts whose browser traffic is our own frontend. Exact matches only. */
 const FIRST_PARTY_HOSTS = new Set([
@@ -41,14 +42,13 @@ const PREVIEW_HOST_RE = /^petrol-price-xyz-[a-z0-9-]+\.vercel\.app$/;
 /**
  * Tiers per PetrolPrice-API-Pricing-Spec.md v2.0.
  *
- * The product is **agent access**. A human reads petrolprice.xyz for free and always
- * will — the 181 market pages are the funnel and must never be gated. What you buy is
- * the right to let a machine pull the data: MCP (`/api/mcp`) and the REST API.
+ * A human reads petrolprice.xyz for free and always will — the app and market pages
+ * are the funnel and must never be gated. MCP/API access is the paid machine surface.
  *
  * Two levers, both categorical rather than numeric, because tiers separated only by a
  * bigger number cannibalise each other (v1.1 proved that with Pro vs Max):
  *
- *   `mcp`         — Free is website-only. Paid tiers get the agent surface at all.
+ *   `mcp`         — paid tiers can use the agent surface.
  *   `historyDays` — Starter gets 3 years, Pro gets the full archive.
  *
  * Depth measured live 2026-08-23 across all 196 markets: 194 have >= 3 years and 192
@@ -60,7 +60,7 @@ const PREVIEW_HOST_RE = /^petrol-price-xyz-[a-z0-9-]+\.vercel\.app$/;
  * per-minute counter this module does not keep.
  */
 export const TIERS = Object.freeze({
-  free: { label: 'Free', monthlyRequests: 1_000, historyDays: 0, burstPerMinute: 10, mcp: false },
+  free: { label: 'Free', monthlyRequests: 1_000, historyDays: 365, burstPerMinute: 10, mcp: true },
   starter: { label: 'Starter', monthlyRequests: 50_000, historyDays: 1_095, burstPerMinute: 120, mcp: true },
   pro: { label: 'Pro', monthlyRequests: 200_000, historyDays: 3_650, burstPerMinute: 300, mcp: true },
   enterprise: {
@@ -278,6 +278,29 @@ export async function authenticateRequest(req) {
     }
     return {
       response: errorResponse(401, 'missing_api_key', 'Send your key as X-API-Key. Get one at https://petrolprice.xyz/api'),
+    };
+  }
+
+  if (rawKey.startsWith('ppx_at_')) {
+    if (!kvReady()) {
+      return { response: errorResponse(503, 'auth_unavailable', 'Token verification is temporarily unavailable.') };
+    }
+    const oauth = await readAccessToken(rawKey);
+    if (!oauth) {
+      return { response: errorResponse(401, 'invalid_token', 'That token is not valid or has expired.') };
+    }
+    const tierName = TIERS[oauth.tier] ? oauth.tier : 'free';
+    const tier = TIERS[tierName];
+    if (!tier.mcp) {
+      return { response: errorResponse(403, 'mcp_not_included', `The ${tier.label} plan does not include MCP.`) };
+    }
+    return {
+      mode: 'oauth',
+      cacheable: false,
+      headers: {
+        'X-PetrolPrice-Auth': 'oauth',
+        'X-PetrolPrice-Tier': tierName,
+      },
     };
   }
 

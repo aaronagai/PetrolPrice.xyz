@@ -169,7 +169,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const [file, name, content] of targets) ok = inject(file, name, content) && ok;
   console.log(
     ok
-      ? `  pricing: rendered ${plans.plans.length} plans into /mcp and /pricing from data/plans.json`
+      ? `  pricing: rendered ${plans.plans.length} plans into /pricing from data/plans.json`
       : '  pricing: FAILED — see above',
   );
 }

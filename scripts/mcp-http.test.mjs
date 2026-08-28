@@ -6,8 +6,8 @@
  * the SDK's real StreamableHTTPClientTransport over the loopback. Verifies the full
  * HTTP MCP round-trip (POST initialize → tools/list → tools/call) end-to-end.
  *
- * MCP is a paid surface as of 2026-08-23, so this covers both halves: an unkeyed
- * caller must be refused before the handshake, and a keyed one must get all the way
+ * MCP is an authenticated surface, so this covers both halves: an unkeyed caller must
+ * be refused before the handshake, and a credentialed one must get all the way
  * through to real data. Network-dependent (the tools call the live v1 API), which is
  * why it stays out of the deploy build — see package.json.
  */
@@ -108,13 +108,13 @@ try {
   assert.equal(forged.status, 401, 'a forged Origin must not stand in for a key on MCP');
   ok('forged Origin → 401 (no first-party bypass on MCP)');
 
-  // A real key on a tier without MCP is a different refusal: 403, not 401.
+  // Free includes MCP, capped by the Free history depth.
   const freeKey = 'pp_live_' + 'f'.repeat(24);
   store.set(kvKeyForHash(await hashKey(freeKey)), { customerId: 'cus_free', tier: 'free', status: 'active' });
   const freeRes = await rpc(INIT, { Authorization: `Bearer ${freeKey}` });
-  assert.equal(freeRes.status, 403, 'Free is website-only');
-  assert.equal((await freeRes.json()).error.data.reason, 'mcp_not_included');
-  ok('Free-tier key → 403 mcp_not_included');
+  assert.equal(freeRes.status, 200, 'Free includes MCP');
+  await freeRes.text();
+  ok('Free-tier key → MCP initialize accepted');
 
   /* ---------- the happy path ---------- */
 

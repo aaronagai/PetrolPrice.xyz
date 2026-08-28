@@ -1,9 +1,8 @@
 /**
  * Authentication for the MCP server (`api/mcp.js`).
  *
- * MCP is the paid product: a human reads petrolprice.xyz for free, a machine pays.
- * Free has no MCP at all (`TIERS.free.mcp === false`), so unlike `/api/v1/*` there is
- * no "serve it anyway" path here — no key means no server.
+ * MCP is the paid machine-access path: people can browse the app for free, but
+ * connecting an assistant requires a paid entitlement.
  *
  * Why this exists separately from `authenticateRequest` in `api-auth.js`:
  *
@@ -56,7 +55,7 @@ export function extractKeyFromNodeHeaders(headers) {
 /**
  * Resolve a request's MCP entitlement.
  *
- * @returns {Promise<{ok: true, tier: string, key: string, account: object}
+ * @returns {Promise<{ok: true, tier: string, key: string, oauthToken?: string, account: object}
  *                  | {ok: false, status: number, code: string, message: string}>}
  */
 export async function authenticateMcp(headers) {
@@ -102,10 +101,10 @@ export async function authenticateMcp(headers) {
         ok: false,
         status: 403,
         code: 'mcp_not_included',
-        message: `The ${tier.label} plan is website-only and does not include MCP. See ${DOCS}`,
+        message: `The ${tier.label} plan does not include MCP. See ${DOCS}`,
       };
     }
-    return { ok: true, tier: oauth.tier, key: null, account: { email: oauth.email, via: 'oauth' }, oauth };
+    return { ok: true, tier: oauth.tier, key: null, oauthToken: rawKey, account: { email: oauth.email, via: 'oauth' }, oauth };
   }
 
   if (!looksLikeKey(rawKey)) {
@@ -135,9 +134,7 @@ export async function authenticateMcp(headers) {
       ok: false,
       status: 403,
       code: 'mcp_not_included',
-      message:
-        `The ${tier.label} plan is website-only and does not include MCP. ` +
-        `Starter ($15/mo) adds agent access with 3 years of history — ${DOCS}`,
+      message: `The ${tier.label} plan does not include MCP. See ${DOCS}`,
     };
   }
 

@@ -212,13 +212,13 @@ export async function consumeRefreshToken(token) {
  * signing in. If someone holds several keys we take the **best active** tier, since
  * that is the plan they are paying for.
  *
- * Returns null when there is no paid plan — the caller turns that into a readable
- * "subscribe first" rather than a bare 403.
+ * Returns Free when there is no paid plan: MCP is the free evaluation path, capped
+ * to the Free tier's history depth by the tools/API layer.
  */
 export async function tierForEmail(email, deps) {
   const { kvSMembers, kvGet: get, emailIndexKey, kvKeyForHash, TIERS } = deps;
   const hashes = await kvSMembers(emailIndexKey(email));
-  if (!hashes.length) return null;
+  if (!hashes.length) return 'free';
 
   const RANK = ['free', 'starter', 'pro', 'enterprise'];
   let best = null;
@@ -226,8 +226,8 @@ export async function tierForEmail(email, deps) {
     const record = await get(kvKeyForHash(hash));
     if (!record || record.status === 'revoked') continue;
     const tier = TIERS[record.tier] ? record.tier : 'free';
-    if (!TIERS[tier].mcp) continue; // free is website-only; it does not open MCP
+    if (!TIERS[tier].mcp) continue;
     if (best === null || RANK.indexOf(tier) > RANK.indexOf(best)) best = tier;
   }
-  return best;
+  return best || 'free';
 }

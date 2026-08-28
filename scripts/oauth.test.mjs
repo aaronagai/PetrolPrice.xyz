@@ -155,14 +155,14 @@ ok('refresh tokens are single-use (rotation)');
 
 const deps = { kvSMembers, kvGet, emailIndexKey, kvKeyForHash, TIERS };
 
-assert.equal(await O.tierForEmail('nobody@example.com', deps), null, 'no keys → no MCP');
+assert.equal(await O.tierForEmail('nobody@example.com', deps), 'free', 'no keys → browse-only Free');
 
 await kvSet(kvKeyForHash('h_free'), { tier: 'free', status: 'active' });
 await kvSAdd(emailIndexKey('free@example.com'), 'h_free');
 assert.equal(
   await O.tierForEmail('free@example.com', deps),
-  null,
-  'Free is website-only — signing in must not open MCP',
+  'free',
+  'Free remains browse-only for MCP',
 );
 
 await kvSet(kvKeyForHash('h_starter'), { tier: 'starter', status: 'active' });
@@ -173,8 +173,8 @@ assert.equal(await O.tierForEmail('both@example.com', deps), 'pro', 'best active
 
 await kvSet(kvKeyForHash('h_revoked'), { tier: 'pro', status: 'revoked' });
 await kvSAdd(emailIndexKey('gone@example.com'), 'h_revoked');
-assert.equal(await O.tierForEmail('gone@example.com', deps), null, 'revoked keys grant nothing');
-ok('entitlement: free and revoked grant no MCP; best active plan wins');
+assert.equal(await O.tierForEmail('gone@example.com', deps), 'free', 'revoked keys fall back to browse-only Free');
+ok('entitlement: signed-in users are Free unless an active paid plan wins');
 
 /* ---------- timing-safe compare ---------- */
 
