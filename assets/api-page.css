@@ -82,6 +82,15 @@ body.api-page::before {
   z-index: 1;
 }
 
+.api-page > .lt-header {
+  z-index: 40;
+}
+
+.api-page > .lt-header:has(.lt-burger[open]),
+.api-page > .lt-header.lt-header--nav-open {
+  z-index: 50;
+}
+
 .api-page > .lt-header,
 .api-page > .lt-footer,
 .api-page > .lt-easter {

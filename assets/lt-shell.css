@@ -427,7 +427,7 @@ html.lt-nav-lock body {
   background: var(--lt-surface);
   color: var(--lt-ink);
   position: relative;
-  z-index: 3;
+  z-index: 5;
 }
 
 .lt-burger summary::-webkit-details-marker,
@@ -479,7 +479,7 @@ html.lt-nav-lock body {
 .lt-burger-panel {
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 4;
   width: auto;
   max-width: none;
   display: none;
@@ -521,6 +521,13 @@ html.lt-nav-lock body {
     opacity 220ms var(--dropdown-ease),
     transform 220ms var(--dropdown-ease),
     visibility 0s;
+}
+
+.lt-burger--js[open] .lt-burger-panel:not(.is-closing) {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
 }
 
 .lt-burger--js .lt-burger-panel.is-closing {

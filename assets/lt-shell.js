@@ -118,7 +118,12 @@
 
   function syncHeaderHeight() {
     if (!header) return;
-    header.style.setProperty('--lt-header-height', header.offsetHeight + 'px');
+    var inner = header.querySelector('.lt-header-inner');
+    var styles = window.getComputedStyle(header);
+    var verticalPadding =
+      (parseFloat(styles.paddingTop) || 0) + (parseFloat(styles.paddingBottom) || 0);
+    var barHeight = inner ? inner.getBoundingClientRect().height : header.offsetHeight;
+    header.style.setProperty('--lt-header-height', Math.ceil(barHeight + verticalPadding) + 'px');
   }
 
   function lockScroll() {
@@ -149,13 +154,9 @@
     clearTimeout(closeTimer);
     panel.classList.remove('is-closing');
     burger.open = true;
+    panel.classList.add('is-open');
     setExpanded(true);
     lockScroll();
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        panel.classList.add('is-open');
-      });
-    });
   }
 
   function closeMenu() {
