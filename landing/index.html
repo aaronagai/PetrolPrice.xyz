@@ -2109,6 +2109,142 @@
     .lt-tile--compare .lt-tile-copy p {
       max-width: none;
     }
+    .lt-fetch-demo {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .lt-fetch-card {
+      width: min(100%, 268px);
+      background: color-mix(in srgb, var(--lt-surface) 92%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--lt-line);
+      border-radius: 18px;
+      padding: 14px 16px 12px;
+      box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.28);
+    }
+    .lt-fetch-stage {
+      position: relative;
+      display: grid;
+      min-height: 88px;
+      align-items: center;
+    }
+    .lt-fetch-phase {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+      transition:
+        opacity 0.45s ease,
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .lt-fetch-phase.is-on {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .lt-fetch-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lt-fetch-method {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: color-mix(in srgb, #3b82f6 12%, var(--lt-surface));
+      color: #2563eb;
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .lt-fetch-path {
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      color: var(--lt-ink);
+    }
+    .lt-fetch-hint,
+    .lt-fetch-status,
+    .lt-fetch-done {
+      margin: 8px 0 0;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: -0.08px;
+      color: var(--lt-muted);
+    }
+    .lt-fetch-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--lt-ink) 8%, var(--lt-surface));
+      overflow: hidden;
+    }
+    .lt-fetch-bar-fill {
+      display: block;
+      height: 100%;
+      width: 8%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    }
+    .lt-fetch-phase.is-on .lt-fetch-bar-fill {
+      animation: lt-fetch-progress 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .lt-fetch-result {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .lt-fetch-code {
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      color: #15803d;
+      font-variant-numeric: tabular-nums;
+    }
+    .lt-fetch-time {
+      margin: 0;
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      color: var(--lt-ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .lt-fetch-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .lt-fetch-dots i {
+      display: block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--lt-line);
+      font-style: normal;
+      transition: transform 0.4s ease, background 0.4s ease, opacity 0.4s ease;
+    }
+    .lt-fetch-dots i.is-on {
+      background: #3b82f6;
+      transform: scale(1.35);
+    }
+    .lt-fetch-dots:has(.is-on) i:not(.is-on) {
+      opacity: 0.55;
+    }
+    @keyframes lt-fetch-progress {
+      from { width: 8%; }
+      to { width: 100%; }
+    }
 
     /* Family-style product fragments inside explore tiles */
     .lt-menu {
@@ -3206,8 +3342,7 @@
       .lt-explore.is-playing .lt-pill-text--checking,
       .lt-explore.is-playing .lt-pill-text--verified,
       .lt-explore.is-playing .lt-backup-pill,
-      .lt-explore.is-playing .lt-float-card,
-      .lt-explore.is-playing .lt-agent-card {
+      .lt-explore.is-playing .lt-float-card {
         animation: none !important;
       }
       .lt-backup-pill .lt-ring { opacity: 0; }
@@ -3219,6 +3354,9 @@
       .lt-agent-phase { opacity: 0; transform: none; }
       .lt-agent-phase.is-on { opacity: 1; }
       .lt-explore.is-playing .lt-agent-mcp svg { animation: none; }
+      .lt-fetch-phase { opacity: 0; transform: none; }
+      .lt-fetch-phase.is-on { opacity: 1; }
+      .lt-fetch-phase.is-on .lt-fetch-bar-fill { animation: none; width: 100%; }
     }
   </style>
   <script>
@@ -3776,6 +3914,31 @@
             <div class="lt-hero-dots" aria-hidden="true">
               <div class="lt-hero-dots-glow"></div>
               <div class="lt-hero-dots-mask"></div>
+            </div>
+            <div class="lt-fetch-demo" aria-hidden="true">
+              <div class="lt-fetch-card">
+                <div class="lt-fetch-stage">
+                  <div class="lt-fetch-phase is-on">
+                    <div class="lt-fetch-line">
+                      <code class="lt-fetch-method">GET</code>
+                      <span class="lt-fetch-path">/v1/prices</span>
+                    </div>
+                    <p class="lt-fetch-hint">196 markets · petrol + diesel</p>
+                  </div>
+                  <div class="lt-fetch-phase">
+                    <div class="lt-fetch-bar"><span class="lt-fetch-bar-fill"></span></div>
+                    <p class="lt-fetch-status">Fetching markets…</p>
+                  </div>
+                  <div class="lt-fetch-phase">
+                    <div class="lt-fetch-result">
+                      <span class="lt-fetch-code">200</span>
+                      <p class="lt-fetch-time">0.42s</p>
+                    </div>
+                    <p class="lt-fetch-done">196 markets · JSON</p>
+                  </div>
+                </div>
+                <div class="lt-fetch-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></div>
+              </div>
             </div>
           </div>
           <div class="lt-tile-copy">
@@ -5463,12 +5626,15 @@
       var fuelDots = root.querySelectorAll('.lt-float-card .lt-dots i');
       var agentPhases = root.querySelectorAll('.lt-agent-phase');
       var agentDots = root.querySelectorAll('.lt-agent-dots i');
+      var fetchPhases = root.querySelectorAll('.lt-fetch-phase');
+      var fetchDots = root.querySelectorAll('.lt-fetch-dots i');
       var timers = [];
       var playing = false;
       var menuIdx = 0;
       var stepIdx = 1;
       var fuelIdx = 0;
       var agentIdx = 0;
+      var fetchIdx = 0;
 
       function clearTimers() {
         while (timers.length) clearInterval(timers.pop());
@@ -5514,6 +5680,12 @@
           setOn(agentPhases, agentIdx);
           setOn(agentDots, agentIdx);
         }, 2800));
+        timers.push(setInterval(function () {
+          if (!fetchPhases.length) return;
+          fetchIdx = (fetchIdx + 1) % fetchPhases.length;
+          setOn(fetchPhases, fetchIdx);
+          setOn(fetchDots, fetchIdx);
+        }, 2400));
       }
 
       function stopLoops() {
