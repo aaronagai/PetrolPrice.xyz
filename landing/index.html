@@ -2313,6 +2313,143 @@
     .lt-explore.is-playing .lt-float-card {
       animation: lt-chip-float 5.5s ease-in-out infinite;
     }
+    .lt-tile--agent .lt-tile-visual {
+      padding-bottom: 18px;
+    }
+    .lt-agent-card {
+      width: min(100%, 268px);
+      background: var(--lt-surface);
+      border: 1px solid var(--lt-line);
+      border-radius: 18px;
+      padding: 14px 16px 12px;
+      box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.28);
+    }
+    .lt-explore.is-playing .lt-agent-card {
+      animation: lt-chip-float 5.5s ease-in-out infinite;
+    }
+    .lt-agent-stage {
+      position: relative;
+      display: grid;
+      min-height: 92px;
+      align-items: center;
+    }
+    .lt-agent-phase {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+      transition:
+        opacity 0.45s ease,
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .lt-agent-phase.is-on {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .lt-agent-kicker {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--lt-faint);
+    }
+    .lt-agent-prompt {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -0.25px;
+      color: var(--lt-ink);
+    }
+    .lt-agent-tool-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lt-agent-mcp {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--lt-orange) 14%, var(--lt-surface));
+      color: var(--lt-orange);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .lt-agent-mcp svg {
+      display: block;
+      flex-shrink: 0;
+    }
+    .lt-agent-fn {
+      display: inline-block;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--lt-ink) 6%, var(--lt-surface));
+      border: 1px solid var(--lt-line);
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--lt-ink);
+    }
+    .lt-agent-args {
+      margin: 8px 0 0;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: -0.08px;
+      color: var(--lt-muted);
+    }
+    .lt-agent-price {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.45px;
+      line-height: 1.1;
+      color: var(--lt-ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .lt-agent-meta {
+      margin: 6px 0 0;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: -0.08px;
+      color: var(--lt-muted);
+    }
+    .lt-agent-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .lt-agent-dots i {
+      display: block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--lt-line);
+      font-style: normal;
+      transition: transform 0.4s ease, background 0.4s ease, opacity 0.4s ease;
+    }
+    .lt-agent-dots i.is-on {
+      background: var(--lt-orange);
+      transform: scale(1.35);
+    }
+    .lt-agent-dots:has(.is-on) i:not(.is-on) {
+      opacity: 0.55;
+    }
+    .lt-explore.is-playing .lt-agent-mcp svg {
+      animation: lt-agent-spark 2.8s ease-in-out infinite;
+    }
+    @keyframes lt-agent-spark {
+      0%, 100% { transform: rotate(0deg) scale(1); opacity: 1; }
+      50% { transform: rotate(18deg) scale(1.12); opacity: 0.82; }
+    }
     .lt-dots {
       display: flex;
       flex-direction: column;
@@ -3072,7 +3209,8 @@
       .lt-explore.is-playing .lt-pill-text--checking,
       .lt-explore.is-playing .lt-pill-text--verified,
       .lt-explore.is-playing .lt-backup-pill,
-      .lt-explore.is-playing .lt-float-card {
+      .lt-explore.is-playing .lt-float-card,
+      .lt-explore.is-playing .lt-agent-card {
         animation: none !important;
       }
       .lt-backup-pill .lt-ring { opacity: 0; }
@@ -3081,6 +3219,9 @@
       .lt-pill-text--verified { opacity: 1; transform: none; }
       .lt-fuel-word { opacity: 0; transform: none; }
       .lt-fuel-word.is-on { opacity: 1; }
+      .lt-agent-phase { opacity: 0; transform: none; }
+      .lt-agent-phase.is-on { opacity: 1; }
+      .lt-explore.is-playing .lt-agent-mcp svg { animation: none; }
     }
   </style>
   <script>
@@ -3598,16 +3739,34 @@
             <p>Use JSON in your app, or let Claude and ChatGPT query the same feed.</p>
           </div>
         </article>
-        <article class="lt-tile">
+        <article class="lt-tile lt-tile--agent">
           <div class="lt-tile-visual">
-            <div class="lt-float-card" aria-hidden="true">
-              <span class="lt-fuel-cycle">
-                <span class="lt-fuel-word is-on">Petrol</span>
-                <span class="lt-fuel-word">Diesel</span>
-                <span class="lt-fuel-word">Electricity</span>
-                <span class="lt-fuel-word">LPG</span>
-              </span>
-              <span class="lt-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i></span>
+            <div class="lt-agent-card" aria-hidden="true">
+              <div class="lt-agent-stage">
+                <div class="lt-agent-phase is-on">
+                  <span class="lt-agent-kicker">You</span>
+                  <p class="lt-agent-prompt">What's diesel in Malaysia?</p>
+                </div>
+                <div class="lt-agent-phase">
+                  <div class="lt-agent-tool-row">
+                    <span class="lt-agent-mcp">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" stroke-linejoin="round" />
+                        <path d="M18 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" stroke-linejoin="round" />
+                      </svg>
+                      MCP
+                    </span>
+                    <code class="lt-agent-fn">get_prices</code>
+                  </div>
+                  <p class="lt-agent-args">MY · diesel · 1 year history</p>
+                </div>
+                <div class="lt-agent-phase">
+                  <span class="lt-agent-kicker">Agent</span>
+                  <p class="lt-agent-price">2.15 MYR/L</p>
+                  <p class="lt-agent-meta">Malaysia · updated Feb 2026</p>
+                </div>
+              </div>
+              <div class="lt-agent-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></div>
             </div>
           </div>
           <div class="lt-tile-copy">
@@ -5305,11 +5464,14 @@
       var stepItems = root.querySelectorAll('.lt-step-item');
       var fuelWords = root.querySelectorAll('.lt-fuel-word');
       var fuelDots = root.querySelectorAll('.lt-float-card .lt-dots i');
+      var agentPhases = root.querySelectorAll('.lt-agent-phase');
+      var agentDots = root.querySelectorAll('.lt-agent-dots i');
       var timers = [];
       var playing = false;
       var menuIdx = 0;
       var stepIdx = 1;
       var fuelIdx = 0;
+      var agentIdx = 0;
 
       function clearTimers() {
         while (timers.length) clearInterval(timers.pop());
@@ -5343,10 +5505,18 @@
           applySteps(stepIdx);
         }, 1350));
         timers.push(setInterval(function () {
-          fuelIdx = (fuelIdx + 1) % fuelWords.length;
-          setOn(fuelWords, fuelIdx);
-          setOn(fuelDots, fuelIdx);
+          if (fuelWords.length) {
+            fuelIdx = (fuelIdx + 1) % fuelWords.length;
+            setOn(fuelWords, fuelIdx);
+            setOn(fuelDots, fuelIdx);
+          }
         }, 2600));
+        timers.push(setInterval(function () {
+          if (!agentPhases.length) return;
+          agentIdx = (agentIdx + 1) % agentPhases.length;
+          setOn(agentPhases, agentIdx);
+          setOn(agentDots, agentIdx);
+        }, 2800));
       }
 
       function stopLoops() {
