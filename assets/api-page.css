@@ -1701,7 +1701,10 @@ pre.api-code .api-code-comment {
   font-variant-numeric: tabular-nums;
 }
 
-.api-steps strong {
+/* Direct child only: the step's own heading. A descendant selector here turned any
+   inline <strong> inside a step's prose into a block heading, breaking the sentence
+   across lines. */
+.api-steps > li > strong {
   display: block;
   font-size: 1rem;
   font-weight: 600;

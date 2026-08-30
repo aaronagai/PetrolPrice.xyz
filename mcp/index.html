@@ -52,7 +52,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
   </noscript>
   <link rel="stylesheet" href="/assets/lt-shell.css?v=12" />
-  <link rel="stylesheet" href="/assets/api-page.css?v=17" />
+  <link rel="stylesheet" href="/assets/api-page.css?v=18" />
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -344,22 +344,34 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
 
       <ol class="api-steps">
         <li>
-          <strong>Connect</strong>
-          <p>MCP access is included on the Free plan with 1 year of history. Paid plans add deeper history, API keys and commercial rights.</p>
-          <a class="api-btn api-btn--fill" href="/pricing">See plans</a>
+          <strong>Nothing to sign up for first</strong>
+          <p>MCP is on the Free plan &mdash; 1 year of history, no card, no key to copy. Signing in with Google at the end of setup <em>is</em> the signup. Paid plans add deeper history, API keys and commercial rights.</p>
+          <a class="api-btn api-btn--link" href="/pricing">See plans <span class="api-arrow" aria-hidden="true">&rarr;</span></a>
         </li>
 
         <li>
           <strong>Pick your AI tool</strong>
           <p>We will give you the exact command to run.</p>
           <div class="api-tools" role="tablist" aria-label="Choose your AI tool">
-            <button type="button" class="api-tool" role="tab" data-tool="claude" aria-selected="true">
+            <button type="button" class="api-tool" role="tab" data-tool="claude-code" aria-selected="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7.5 10l2.5 2-2.5 2M12.5 14h4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Claude Code
+            </button>
+            <button type="button" class="api-tool" role="tab" data-tool="claude" aria-selected="false">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" stroke-linecap="round"/></svg>
               Claude
+            </button>
+            <button type="button" class="api-tool" role="tab" data-tool="cursor" aria-selected="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" stroke-linejoin="round"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" stroke-linejoin="round"/></svg>
+              Cursor
             </button>
             <button type="button" class="api-tool" role="tab" data-tool="chatgpt" aria-selected="false">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.9 7.75l16.2 8.5M20.1 7.75l-16.2 8.5" stroke-linecap="round"/></svg>
               ChatGPT
+            </button>
+            <button type="button" class="api-tool" role="tab" data-tool="other" aria-selected="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/></svg>
+              Other
             </button>
           </div>
         </li>
@@ -374,7 +386,7 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
         </li>
 
         <li>
-          <strong>Sign in</strong>
+          <strong>Authorize</strong>
           <p id="ppx-step4-hint">A browser opens. Continue with Google, approve, and you are connected.</p>
         </li>
 
@@ -550,23 +562,37 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
       /* ---------- Setup: tool picker + copy ---------- */
       /* The command differs per client, so showing all four at once is the thing that
          makes a setup section feel heavy. Pick one, see one. */
-      var KEY = 'pp_live_your_key_here';
       var ENDPOINT = 'https://mcp.petrolprice.xyz';
+
+      /* Every recipe is key-free on purpose. The server advertises its own OAuth
+         endpoints (RFC 9728 challenge -> protected-resource metadata -> DCR), so a
+         compliant client discovers how to sign in from the URL alone. A static key
+         is the fallback for clients that cannot do that, not the headline. */
       var RECIPES = {
+        'claude-code': {
+          hint: 'Open a terminal and run this command.',
+          cmd: 'claude mcp add petrolprice --scope user --transport http \\\n  ' + ENDPOINT,
+          auth: 'Start a new session and run <code>/mcp</code>. Select <strong>petrolprice</strong>, choose <strong>Authenticate</strong>, and a browser opens. Continue with Google and approve.'
+        },
         claude: {
-          hint: 'Settings → Connectors → Add custom connector, and paste the server URL. Claude opens a browser, you sign in with Google, done — no key to copy.',
-          check: 'Start a new chat and turn the PetrolPrice connector on. Ask for a price; it should answer with a figure and the date it was published.',
-          cmd:
-            ENDPOINT + '\n\n' +
-            '# Claude Code or Claude Desktop instead? Those take a key\n' +
-            '# directly, which skips the browser:\n' +
-            '# claude mcp add petrolprice --scope user --transport http \\\n' +
-            '#   ' + ENDPOINT + ' --header "Authorization: Bearer ' + KEY + '"'
+          hint: 'Settings → Connectors → Add custom connector, and paste this as the server URL.',
+          cmd: ENDPOINT,
+          auth: 'Claude opens a browser by itself. Continue with Google, approve, and the connector switches on.'
+        },
+        cursor: {
+          hint: 'Settings → MCP → Add new MCP server, or drop this into <code>~/.cursor/mcp.json</code>.',
+          cmd: '{\n  "mcpServers": {\n    "petrolprice": {\n      "url": "' + ENDPOINT + '"\n    }\n  }\n}',
+          auth: 'Cursor lists petrolprice as needing login. Click it, continue with Google, approve.'
         },
         chatgpt: {
-          hint: 'Settings → Connectors → Add custom connector, and paste the server URL. ChatGPT opens a browser, you sign in with Google, done. Connectors need a paid ChatGPT plan.',
-          check: 'Open a new chat, enable the PetrolPrice connector, and ask for a price. It should answer with a figure and the date it was published.',
-          cmd: ENDPOINT
+          hint: 'Settings → Connectors → Add custom connector, and paste this as the MCP server URL.',
+          cmd: ENDPOINT,
+          auth: 'ChatGPT opens a browser. Continue with Google and approve. Custom connectors need a paid ChatGPT plan.'
+        },
+        other: {
+          hint: 'Any client that speaks MCP over Streamable HTTP. Point it at this URL &mdash; the server advertises its own sign-in endpoints, so the client can register itself and open a browser without being told where to go.',
+          cmd: ENDPOINT,
+          auth: 'Your client opens a browser for Google sign-in. If it only accepts a fixed header, use an API key from your account instead of OAuth.'
         }
       };
 
@@ -579,8 +605,8 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
         var r = RECIPES[name];
         if (!r || !cmdEl) return;
         cmdEl.textContent = r.cmd;
-        if (hint3) hint3.textContent = r.hint;
-        if (hint4) hint4.innerHTML = r.check;
+        if (hint3) hint3.innerHTML = r.hint;
+        if (hint4) hint4.innerHTML = r.auth;
         tools.forEach(function (t) {
           t.setAttribute('aria-selected', String(t.getAttribute('data-tool') === name));
         });
@@ -589,7 +615,7 @@ Sources published 2026-08-20 and 2026-08-21.</code></pre>
       tools.forEach(function (t) {
         t.addEventListener('click', function () { selectTool(t.getAttribute('data-tool')); });
       });
-      selectTool('claude');
+      selectTool('claude-code');
 
       document.querySelectorAll('.api-copy').forEach(function (btn) {
         btn.addEventListener('click', function () {

@@ -141,9 +141,9 @@ export default async function handler(req, res) {
 
   <div id="signin">
     <h1>Sign in to connect ${esc(client.client_name)}</h1>
-    <p>Use the Google account your subscription is under. Nothing is shared until you approve.</p>
+    <p>Any Google account works &mdash; signing in creates one if you are new. Nothing is shared until you approve.</p>
     <button class="primary" id="google" type="button">Continue with Google</button>
-    <p class="who">No subscription yet? <a href="https://petrolprice.xyz/mcp#pricing" style="color:#ff6a00">See plans</a>.</p>
+    <p class="who">Free includes 1 year of price history. <a href="https://petrolprice.xyz/pricing" style="color:#ff6a00">Deeper plans</a>.</p>
   </div>
 
   <div id="consent" class="hide">
