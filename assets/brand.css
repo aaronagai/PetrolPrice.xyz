@@ -2,9 +2,16 @@
    b7851cbc-e94a-420f-99ca-09bf79787164 (hero grid, logo stage, color
    cards, best-practice tiles). PetrolPrice tokens from DESIGN.md. */
 
+/* Full-bleed white main (like landing). Content band via padding, not width. */
 .brand-main {
-  width: min(var(--lt-max, 1120px), calc(100% - 2 * var(--ppx-page-inset, 20px)));
-  margin-inline: auto;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  box-sizing: border-box;
+  padding-inline: max(
+    var(--ppx-page-inset, 20px),
+    calc((100% - var(--lt-max, 1120px)) / 2)
+  );
   padding-top: clamp(2.75rem, 5vw, 4rem);
   padding-bottom: clamp(4rem, 8vw, 6rem);
 }

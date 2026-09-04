@@ -7,11 +7,18 @@
   --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Same band as landing / lt-shell `.lt-wrap` (--lt-max 1120px, 20/32px gutters). */
+/* Full-bleed white main (like landing). Content band via padding, not width —
+   so the grey page canvas never shows as side gutters beside the sheet. */
 .careers-main,
 .mk-main {
-  width: min(var(--lt-max, 1120px), calc(100% - 2 * var(--ppx-page-inset, 20px)));
-  margin-inline: auto;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  box-sizing: border-box;
+  padding-inline: max(
+    var(--ppx-page-inset, 20px),
+    calc((100% - var(--lt-max, 1120px)) / 2)
+  );
   padding-top: clamp(2.5rem, 5vw, 3.75rem);
   padding-bottom: clamp(3.5rem, 7vw, 5rem);
 }

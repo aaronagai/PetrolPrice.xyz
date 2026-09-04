@@ -87,7 +87,7 @@ const KIND_LABEL = {
 const SHARED_CSS_V = 269;
 const MARKET_CSS_V = 3;
 const LT_SHELL_CSS_V = 11;
-const CAREERS_CSS_V = 11;
+const CAREERS_CSS_V = 12;
 const LT_SHELL_JS_V = 3;
 
 const PARTIALS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'partials');
