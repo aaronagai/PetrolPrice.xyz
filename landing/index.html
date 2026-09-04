@@ -1023,10 +1023,10 @@
       color: var(--lt-muted);
     }
     .lt-logo-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-items: center;
+      justify-content: center;
       column-gap: 40px;
       row-gap: 32px;
       margin: 0 auto;
@@ -1038,7 +1038,8 @@
       align-items: center;
       justify-content: center;
       box-sizing: border-box;
-      width: 100%;
+      flex: 0 1 calc((100% - 120px) / 4);
+      width: calc((100% - 120px) / 4);
       max-width: 180px;
       height: 56px; /* Fixed cell — equal visual slots */
       padding: 0 6px;
