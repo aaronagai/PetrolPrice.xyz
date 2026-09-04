@@ -9,23 +9,33 @@
       "permanent": true
     },
     {
+      "source": "/brand",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/brand/(.*)",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/mediakit",
-      "destination": "/brand",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/mediakit/(.*)",
-      "destination": "/brand",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/media-kit",
-      "destination": "/brand",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/media-kit/(.*)",
-      "destination": "/brand",
+      "destination": "/",
       "permanent": true
     },
     {
