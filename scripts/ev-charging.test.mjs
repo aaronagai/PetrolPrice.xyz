@@ -33,6 +33,7 @@ import {
   chooseHomeRate,
   convertRate,
   plausiblePerKwh,
+  latestClassRates,
   readMarketTab,
   seriesStats,
 } from './lib/electricity-data.mjs';
@@ -1104,6 +1105,62 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
   const legacy = parseElectricityMarketCsv(evBundle.sheets.malaysia);
   assert.ok(legacy.length > 0, 'the charging-tier shape still parses');
   assert.equal(legacy[0].shape, 'speed');
+}
+
+/* ---------- a class published later than the headline ----------
+
+   One tab, two clocks. Ofgem prices a UK quarter on its first day; DESNZ
+   publishes that quarter's business bands about six months later, and the
+   refresh fills the blanks when it does. Until then the newest row has a
+   household figure and nothing else — and the page must show the last
+   published business figure, not "—" for a rate that exists. But not for
+   ever: Ukraine's 2021 business average must not ride along with its 2024
+   household tariff. */
+{
+  const UK_CSV =
+    'date,provider,household,business,industrial\n' +
+    '2025-10-01,Ofgem,0.2635,0.4333,0.3548\n' +
+    '2026-01-01,Ofgem,0.2769,0.4203,0.3451\n' +
+    '2026-04-01,Ofgem,0.2467,,\n' +
+    '2026-07-01,Ofgem,0.2611,-,-\n';
+  const uk = readMarketTab(UK_CSV, { market: 'uk', currency: 'GBP' });
+  assert.equal(uk.home.amount, 0.2611, 'the headline is the newest row');
+  assert.equal(uk.home.period, '2026-07-01');
+  assert.deepEqual(
+    uk.home.classes,
+    { household: 0.2611, business: 0.4203, industrial: 0.3451 },
+    'business and industrial come from the last row that published them',
+  );
+  assert.deepEqual(
+    uk.home.classPeriods,
+    { household: '2026-07-01', business: '2026-01-01', industrial: '2026-01-01' },
+    'and each class says which period its figure is for',
+  );
+
+  const UA_CSV =
+    'date,provider,household,business,industrial\n' +
+    '2021-01-01,NEURC,1.6255,2.8862,2.555\n' +
+    '2021-10-01,NEURC,1.68,-,-\n' +
+    '2023-06-01,NEURC,2.64,-,-\n' +
+    '2024-06-01,NEURC,4.32,-,-\n';
+  const ua = readMarketTab(UA_CSV, { market: 'ukraine', currency: 'UAH' });
+  assert.equal(ua.home.amount, 4.32);
+  assert.deepEqual(
+    ua.home.classes,
+    { household: 4.32, business: null, industrial: null },
+    'a class more than CLASS_LAG_MAX_DAYS behind the headline is history, not a price',
+  );
+
+  assert.deepEqual(
+    latestClassRates(
+      [{ date: '2025-01-01', rates: { household: 1, business: 2, industrial: 3 } },
+       { date: '2026-01-01', rates: { household: 4, business: null, industrial: null } }],
+      { date: '2026-01-01', rates: { household: 4, business: null, industrial: null } },
+      30,
+    ),
+    { household: 4, business: null, industrial: null },
+    'the window is measured from the headline row, not from today',
+  );
 }
 
 /* ---------- a country billed by more than one utility ----------

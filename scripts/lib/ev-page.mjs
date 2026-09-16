@@ -1476,7 +1476,9 @@ export function renderIndex(markets, opts = {}) {
           currency: h.currency || null,
           perKwhUsd: usdRate(amount, fx),
           pct1m: pct1mFromPoints(ser && ser.points, cls),
-          effectiveFrom: h.period || null,
+          /* A class filled from an earlier row is "since" that row's date —
+             the UK's Q1 business figure did not take effect in Q3. */
+          effectiveFrom: (h.classPeriods && h.classPeriods[cls]) || h.period || null,
           basis: h.basis || null,
           authority: h.authority || null,
           url: h.url || null,

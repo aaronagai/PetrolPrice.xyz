@@ -215,6 +215,61 @@ export function rankHomeProviders(providers) {
     });
 }
 
+/**
+ * How far behind the headline row a customer class may trail and still be
+ * shown as current. The sources for one tab run on different clocks — Ofgem
+ * prices a UK quarter on its first day, DESNZ publishes the business bands
+ * ~6 months later; Eurostat semesters land the following spring — so the
+ * newest row of a well-kept tab routinely has blanks that an older row fills.
+ * A year plus a semester covers every known lag. Beyond it the figure is
+ * history, not a price: Ukraine's 2021 business rate must not ride along with
+ * its 2024 household tariff.
+ */
+export const CLASS_LAG_MAX_DAYS = 400;
+
+/**
+ * The customer classes for a provider's tariff card: the latest row's value
+ * for each class, or, where that row has none, the most recent earlier row
+ * that does — provided it is within CLASS_LAG_MAX_DAYS of the latest row.
+ * A blank in the newest row means "not yet published for this period", the
+ * refresh fills it later, and until then the last published figure is the
+ * current one. Mirrors `EvSheetModel.latest_for` in the refresh.
+ */
+export function latestClassRates(rows, latest, lagDays = CLASS_LAG_MAX_DAYS) {
+  return latestClasses(rows, latest, lagDays).rates;
+}
+
+/**
+ * The period each class figure is for — the latest row's date, or the date of
+ * the earlier row a class was taken from. A row on the page says "since" the
+ * date its own figure took effect, not the date of a row that did not carry it.
+ */
+export function latestClassPeriods(rows, latest, lagDays = CLASS_LAG_MAX_DAYS) {
+  return latestClasses(rows, latest, lagDays).periods;
+}
+
+function latestClasses(rows, latest, lagDays) {
+  const rates = { ...latest.rates };
+  const periods = {};
+  const cutoff = Date.parse(latest.date) - lagDays * 864e5;
+  for (const cls of Object.keys(rates)) {
+    if (rates[cls] != null) {
+      periods[cls] = latest.date;
+      continue;
+    }
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const r = rows[i];
+      if (Date.parse(r.date) < cutoff) break;
+      if (r.rates[cls] != null) {
+        rates[cls] = r.rates[cls];
+        periods[cls] = r.date;
+        break;
+      }
+    }
+  }
+  return { rates, periods };
+}
+
 /** Latest row per provider, keeping the whole series alongside it. */
 function byProvider(rows) {
   const out = new Map();
@@ -299,7 +354,8 @@ export function readMarketTab(csv, { market, currency, readAt = null }) {
           /* Every customer class the utility publishes, so a page can show the
              three side by side without a second read of the sheet. Absent on the
              legacy charging shape, which had no notion of a class. */
-          classes: rec.latest.shape === 'class' ? { ...rec.latest.rates } : null,
+          classes: rec.latest.shape === 'class' ? latestClassRates(rec.rows, rec.latest) : null,
+          classPeriods: rec.latest.shape === 'class' ? latestClassPeriods(rec.rows, rec.latest) : null,
           currency: curOf(rec.latest),
           basis: rec.latest.basis,
           authority: rec.latest.authority,
