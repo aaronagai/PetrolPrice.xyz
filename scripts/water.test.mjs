@@ -30,6 +30,7 @@ import { renderIndex, UTILITIES } from './lib/ev-page.mjs';
   assert.equal(plausiblePerM3(1302, 0.000735), true, 'Seoul in won');
   assert.equal(plausiblePerM3(1302, 1), false, '1,302 dollars a cubic metre is a units mistake');
   assert.equal(plausiblePerM3(0.005, 1), false, 'half a cent is too');
+  assert.equal(plausiblePerM3(0.97, 0.0207), true, 'Egypt is cheap, not wrong');
 }
 
 /* ---------- the builder ---------- */

@@ -19,12 +19,13 @@ import { identityForElectricityTab, readMarketTab } from './electricity-data.mjs
 
 /**
  * A plausible all-in cubic metre anywhere on earth, in USD: heavily subsidised
- * Gulf and South Asian tariffs at the bottom, Denmark (~USD 10) near the top.
+ * Egyptian and Gulf tariffs at the bottom (Egypt is ~USD 0.02), Denmark (~USD 10)
+ * near the top.
  * Zero is allowed separately — it is a published price in Ireland, not an
  * error. Anything else outside the band is a units mistake (litres, gallons,
  * an inverted fx_rate) and is refused with a warning rather than ranked.
  */
-export const WATER_BOUNDS_USD = [0.02, 15];
+export const WATER_BOUNDS_USD = [0.01, 15];
 
 export function plausiblePerM3(amount, usdPerUnit) {
   if (!Number.isFinite(amount)) return false;
