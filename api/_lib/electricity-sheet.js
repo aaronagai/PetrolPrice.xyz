@@ -191,12 +191,17 @@ function parseCsvRows(text) {
  * sheet where absence is written two ways already, a bare zero is far more
  * likely to be a placeholder than a genuinely free public charger.
  */
-function num(v) {
+function num(v, allowZero = false) {
   if (v == null) return null;
   const s = String(v).trim();
   if (!s || s === '-' || s === '—' || s === 'n/a') return null;
   const n = Number(s.replace(/[^0-9.eE+-]/g, ''));
-  return Number.isFinite(n) && n > 0 ? n : null;
+  if (!Number.isFinite(n)) return null;
+  /* `allowZero` is the water workbook's one exception: Ireland charges
+     households nothing, Delhi and Hong Kong give the first block free, and a
+     stored 0 with a `basis` saying so is a real published price. Electricity
+     keeps refusing it — there a bare zero is a placeholder. */
+  return n > 0 || (allowZero && n === 0) ? n : null;
 }
 
 function str(v) {
@@ -299,7 +304,7 @@ export function inferKindFromProvider(provider) {
  * `kindDeclared` records whether the sheet said so or we worked it out, so a
  * build can report how far the schema migration has got instead of guessing.
  */
-export function parseElectricityMarketCsv(csv) {
+export function parseElectricityMarketCsv(csv, { allowZero = false } = {}) {
   const rows = [];
   const shape = marketCsvShape((String(csv || '').trim().split(/\r?\n/)[0] || ''));
   /* Read the columns the tab actually has. Reading both unconditionally would
@@ -311,7 +316,7 @@ export function parseElectricityMarketCsv(csv) {
     const date = isoDate(row.date);
     if (!date) continue;
     const rates = {};
-    for (const col of priceCols) rates[col] = num(row[col]);
+    for (const col of priceCols) rates[col] = num(row[col], allowZero);
     if (priceCols.every((c) => rates[c] == null)) continue;
     const provider = str(row.provider) || 'Unknown';
     const declared = (str(row.kind) || '').toLowerCase();

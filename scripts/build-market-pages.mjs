@@ -129,10 +129,12 @@ function neighboursFor(market, published) {
     .slice(0, 5);
 }
 
-function buildSitemap(published) {
-  const staticPages = [
+const STATIC_SITEMAP_PAGES = [
     { loc: `${ORIGIN}/`, priority: null },
     { loc: `${ORIGIN}/fuel-prices`, priority: null },
+    /* The two utility indexes. Electricity had been missing since it shipped. */
+    { loc: `${ORIGIN}/electricity`, priority: null },
+    { loc: `${ORIGIN}/water`, priority: null },
     { loc: `${ORIGIN}/tools/fuel-surcharge`, priority: null },
     { loc: `${ORIGIN}/about`, priority: null },
     { loc: `${ORIGIN}/faq`, priority: null },
@@ -142,8 +144,11 @@ function buildSitemap(published) {
     { loc: `${ORIGIN}/blog`, priority: null },
     { loc: `${ORIGIN}/privacy`, priority: null },
     { loc: `${ORIGIN}/terms`, priority: null },
-  ];
+];
+const staticPagesCount = STATIC_SITEMAP_PAGES.length;
 
+function buildSitemap(published) {
+  const staticPages = STATIC_SITEMAP_PAGES;
   const today = new Date().toISOString().slice(0, 10);
   const indexable = published.filter((m) => m.indexable);
 
@@ -291,7 +296,7 @@ async function main() {
   console.log(`\n  wrote ${published.length} market pages → fuel-prices/`);
   console.log(`  wrote ${Object.keys(byRegion).length} region hubs`);
   console.log(`  wrote fuel-prices/index.html`);
-  console.log(`  wrote sitemap.xml (${indexable.length} market URLs + ${Object.keys(byRegion).length} hubs + 10 static)`);
+  console.log(`  wrote sitemap.xml (${indexable.length} market URLs + ${Object.keys(byRegion).length} hubs + ${staticPagesCount} static)`);
   // A registry entry matching no market renders nowhere, so the page quietly
   // claims "not yet documented" for a market we did document. Surface it.
   const orphans = unmatchedSourceKeys();

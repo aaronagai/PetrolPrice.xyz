@@ -723,6 +723,10 @@
     {
       "path": "/api/cron/refresh-electricity",
       "schedule": "30 6 * * *"
+    },
+    {
+      "path": "/api/cron/refresh-water",
+      "schedule": "45 6 * * *"
     }
   ]
 }

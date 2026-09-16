@@ -25,6 +25,11 @@ never will — every market page under `/fuel-prices` is open to people and answ
 - [All fuel prices — hub](https://petrolprice.xyz/fuel-prices): index of the 196 per-market pages
 - [Sitemap](https://petrolprice.xyz/sitemap.xml): every market and region page. Market pages include schema.org `Dataset` JSON-LD.
 
+## Household utilities (human-readable)
+
+- [Electricity prices by country](https://petrolprice.xyz/electricity): household electricity price per kWh in ~150 markets, by provider and customer class, with dated history where a regulator publishes one
+- [Water prices by country](https://petrolprice.xyz/water): household tap-water price per cubic metre — the monthly bill for a household using 15 m³ divided by 15, including sewerage where billed, fixed charges and tax (the IBNET/GWI convention). Each row states its basis and source. Curated from national regulators and utilities; coverage is growing.
+
 ## Apps
 
 - [Live dashboard](https://app.petrolprice.xyz/): current prices, compare markets, and price history over time

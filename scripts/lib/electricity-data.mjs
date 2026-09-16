@@ -302,8 +302,8 @@ function headlineTier(rates) {
  * `currency` is the market's declared default; a row carrying its own currency
  * overrides it. Nothing here falls back to "probably USD".
  */
-export function readMarketTab(csv, { market, currency, readAt = null }) {
-  const rows = parseElectricityMarketCsv(csv);
+export function readMarketTab(csv, { market, currency, readAt = null, allowZero = false }) {
+  const rows = parseElectricityMarketCsv(csv, { allowZero });
   if (!rows.length) return null;
 
   const curOf = (row) => row.currency || currency;

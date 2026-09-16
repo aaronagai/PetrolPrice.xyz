@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Water prices by country — what a cubic metre costs households | petrolprice.xyz</title>
+<meta name="description" content="Household tap-water price per cubic metre in 14 markets — supply, sewerage and tax included, at 15 m³ a month." />
+<link rel="canonical" href="https://petrolprice.xyz/water" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#ffffff" />
+<!-- Same icons, same cache-bust versions, as the market pages and the dashboard.
+     These were missing here, so every /electricity page fell back to whatever the
+     browser guessed. -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+<link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
+<script>
+  /* Non-prod icons: monochrome mark on localhost and staging so tabs
+     and Add-to-Home-Screen are never mistaken for live production. */
+  (function () {
+    try {
+      var h = window.location.hostname;
+      var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+      if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+      var icon = document.querySelector('link[rel="icon"]');
+      if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
+      document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+        el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
+      });
+      var manifest = document.querySelector('link[rel="manifest"]');
+      if (manifest) manifest.href = '/manifest-staging.webmanifest';
+    } catch (_) {}
+  })();
+</script>
+<meta property="og:title" content="Water prices by country — what a cubic metre costs households | petrolprice.xyz" />
+<meta property="og:description" content="Household tap-water price per cubic metre in 14 markets — supply, sewerage and tax included, at 15 m³ a month." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://petrolprice.xyz/water" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" />
+<!-- Same two sheets the dashboard loads, in the same order: shared.min.css owns
+     the wordmark lockup and footer, app.min.css owns the cards, rows and tokens.
+     Loaded plainly (not media=print→all) so the class-tab ink bar can measure
+     offsetLeft/Width on first paint — same trap as petrol if CSS arrives late. -->
+<link rel="stylesheet" href="/assets/shared.min.css?v=272" />
+<link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
+<link rel="stylesheet" href="/assets/app.min.css?v=src-1" />
+<script type="module" src="/assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>
+<script type="module" src="/assets/app-market-detail.mjs?v=md-1"></script>
+<style>
+    /* The dashboard declares this on html,body in app.html's inline <style> —
+       not in app.css — so every page that loads app.css without app.html gets
+       macOS's default subpixel antialiasing instead. Same font, same weight,
+       same size, visibly heavier strokes: it made every bold thing here (market
+       names, prices, column heads, the h1) read a notch bolder than the same
+       element on /home. Kept to the one property app.html sets, so the two
+       surfaces stay identical rather than merely both being deliberate. */
+    html, body{ -webkit-font-smoothing: antialiased; }
+
+    /* .mk-header-cta lives in market.css, which the dashboard never loads —
+       so the link gets its own minimal styling rather than a borrowed class. */
+    .ev-cta{ font-size: 13px; font-weight: 600; text-decoration: none; color: var(--text); border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); border-radius: 999px; padding: 7px 12px; white-space: nowrap; }
+    .ev-cta:hover{ background: color-mix(in srgb, var(--line) 45%, transparent); }
+    /* The dashboard does not centre a fixed-width column — --ppx-dsh-page-inset
+       already resolves to max(48px, (100vw - 1200px)/2), so each block just takes
+       that margin. Adding our own max-width on top produced the narrow column. */
+    .ev-wrap{ padding: 0 0 48px; margin: 0; max-width: none; }
+    .ev-wrap > .ev-hero,
+    .ev-wrap > .ev-lede,
+    .ev-wrap > .ev-controls,
+    .ev-wrap > .ev-meta,
+    .ev-wrap > .ev-empty,
+    .ev-wrap > .ev-grid{ margin-left: var(--ppx-dsh-page-inset); margin-right: var(--ppx-dsh-page-inset); }
+    .ev-lede{ margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 60ch; }
+    /* The card class is shared with the home carousel, which reserves a fixed
+       slide height. These are page cards, so they size to their content. */
+    .ev-wrap .app-home-near-you-card{ min-height: 0; }
+    .ev-hero{ margin: 20px 0 16px; }
+    .ev-hero-kicker{ font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+    .ev-hero-title{ font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 10px; }
+    .ev-hero-figure{ font-family: var(--font-display); font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .ev-hero-sub{ font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .ev-grid{ display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 860px){ .ev-grid{ grid-template-columns: 1fr 1fr; align-items: start; } .ev-grid > .ev-span{ grid-column: 1 / -1; } }
+    /* Dashboard row, minus the affordances of something you can tap. */
+    .ev-wrap .app-home-search-suggest-item{ cursor: default; }
+    .ev-wrap .app-home-search-suggest-item:hover{ background: transparent; }
+    .ev-row-label{ display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .ev-row-sub{ font-size: 12px; color: var(--muted); }
+    .ev-value{ font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--ppx-dsh-fs-suggest-val, 1.0625rem); white-space: nowrap; }
+    .ev-value-sub{ font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: end; }
+    .ev-cell{ display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+    .ev-best{ color: var(--orange); }
+    .ev-divider{ height: 1px; background: color-mix(in srgb, var(--line) 72%, transparent); margin: 8px 2px; }
+    .ev-group-label{ font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 6px 2px 2px; }
+    .ev-note{ border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .ev-note strong{ color: var(--text); font-weight: 600; }
+    .ev-warn{ border-color: color-mix(in srgb, var(--fresh-warn, #b45309) 40%, transparent); }
+    .ev-warn .ev-note-title{ color: var(--fresh-warn, #b45309); }
+    .ev-note-title{ font-weight: 600; color: var(--text); margin-bottom: 4px; font-size: 13px; }
+    .ev-list{ margin: 6px 0 0; padding-left: 18px; }
+    .ev-list li{ margin: 3px 0; }
+    .ev-meta{ font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+    .ev-verdicts{ margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+    .ev-verdicts .ev-meta{ margin: 0 0 4px; font-size: 13px; }
+    .ev-verdicts .ev-meta:last-child{ margin-bottom: 0; }
+    .ev-verdicts strong{ color: var(--text); font-weight: 600; }
+    .ev-meta a{ color: inherit; }
+    .ev-tag{ font-size: 11px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); color: var(--muted); white-space: nowrap; }
+    .ev-markets{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .ev-market-link{ display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); text-decoration: none; color: var(--text); font-size: 14px; font-weight: 600; }
+
+    /* History sparkline. Deliberately the same shape as the fuel market pages'
+       chart — server-rendered SVG, no canvas, no JS — but drawn with this
+       page's own tokens, because market.css is never loaded here. The accent
+       carries the series a reader came for; anything else is a hairline in the
+       text colour, so the chart stays monochrome-plus-one like the rest. */
+    .ev-chart-figure{ margin: 2px 0 0; }
+    .ev-chart{ display: block; width: 100%; height: 180px; overflow: visible; }
+    .ev-chart-line{ fill: none; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .ev-chart-line-0{ stroke: var(--orange); }
+    .ev-chart-line-1{ stroke: color-mix(in srgb, var(--text) 55%, transparent); }
+    .ev-chart-line-2{ stroke: color-mix(in srgb, var(--text) 35%, transparent); }
+    .ev-chart-line-3{ stroke: color-mix(in srgb, var(--text) 22%, transparent); }
+    .ev-chart-caption{ display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .ev-chart-legend{ display: flex; flex-wrap: wrap; gap: 10px; }
+    .ev-legend-item{ display: inline-flex; align-items: center; gap: 5px; }
+    .ev-swatch{ width: 10px; height: 2px; border-radius: 2px; display: inline-block; }
+    .ev-swatch-0{ background: var(--orange); }
+    .ev-swatch-1{ background: color-mix(in srgb, var(--text) 55%, transparent); }
+    .ev-swatch-2{ background: color-mix(in srgb, var(--text) 35%, transparent); }
+    .ev-swatch-3{ background: color-mix(in srgb, var(--text) 22%, transparent); }
+
+    /* ------------------------------------------------------------------
+       MIRRORED FROM app.html's inline <style> — tokens only.
+
+       app.css already owns every .app-home-* rule this page borrows: the
+       table, the header cells, the rows, the flags, and the responsive steps
+       that go with them. What it does not define is this handful of tokens,
+       which live in app.html's inline block that this page never loads.
+
+       This block used to mirror the component rules too, and that quietly
+       cost us parity rather than buying it: our <style> sits *after*
+       app.min.css here and *before* it on the dashboard, so copies that are
+       inert there shadowed the real rules here. Phones kept desktop header
+       sizes, the header hairline doubled up against the sticky shadow, and
+       the row rules drifted from the dashboard's. Add tokens here if you
+       need them; do not copy .app-home-* component rules back in.
+       ------------------------------------------------------------------ */
+    :root{
+      --ppx-bg: #f1f1f0;
+      --ppx-muted: rgba(0, 0, 0, 0.55);
+      --ppx-line: rgba(0, 0, 0, 0.1);
+    }
+    @media (prefers-color-scheme: dark){
+      :root:not([data-theme="light"]){
+        --ppx-bg: #0c0c0c;
+        --ppx-muted: rgba(255, 255, 255, 0.55);
+        --ppx-line: rgba(255, 255, 255, 0.1);
+      }
+    }
+    :root[data-theme="dark"]{
+      --ppx-bg: #0c0c0c;
+      --ppx-muted: rgba(255, 255, 255, 0.55);
+      --ppx-line: rgba(255, 255, 255, 0.1);
+    }
+    /* ------------------------- end mirrored block ------------------------- */
+
+    /* Index-specific additions. */
+    .ev-controls{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 4px 0 10px; }
+    /* app.css gives .app-home-fuel-tabs width:100%, which would push the search
+       box onto its own line. */
+    .ev-tabs{ flex: 1 1 auto; min-width: 0; width: auto; }
+    /* Ink bar is .app-home-fuel-tabs-indicator from app.css — JS positions it
+       the same way as petrol (homePositionFuelTabIndicator). Do not draw a
+       per-tab ::after; that would stack on top of the sliding bar. */
+    /* app.html strips the UA button chrome off this trigger in the same rule as
+       the column-head buttons. Only that rule's other half was ever mirrored
+       here, so the button kept its default border — and app.css's
+       border-radius:999px turned it into an oval floating around the icon.
+       Sizing, colour and font all come from app.css; this is only the reset. */
+    .app-home-period-trigger{ margin: 0; border: none; background: transparent; cursor: pointer; }
+    .ev-dd{ position: relative; }
+    /* One market picked and the trigger is the dashboard's exactly: the flag
+       says which, so the label stays screen-reader-only. Several picked is the
+       one case the dashboard reads poorly — it shows a bare globe and hides
+       "3 countries" from sight — so the count surfaces here. */
+    .ev-dd .app-home-country-tabs-trigger--filtered.is-multi .app-home-country-trigger-label{
+      position: static; width: auto; height: auto; margin: 0; padding: 0;
+      clip: auto; max-width: 14ch; overflow: hidden; text-overflow: ellipsis;
+    }
+    /* app.css's --filtered pill tint is written at a lower specificity than the
+       plain "background: transparent" two rules above it, so it never lands and
+       its orange status dot is left floating over bare canvas. Re-assert it at
+       a weight that sticks: the dot needs a pill to sit in to read as attached. */
+    .ev-dd .app-home-country-trigger.app-home-country-tabs-trigger--filtered{
+      background: color-mix(in srgb, var(--orange) 14%, transparent);
+      color: var(--text);
+    }
+    .ev-dd .app-home-country-trigger.app-home-country-tabs-trigger--filtered:hover{
+      background: color-mix(in srgb, var(--orange) 20%, transparent);
+    }
+    /* The light theme paints every country trigger #f8fafc at a specificity even
+       that can't reach, so tint over the top of it. */
+    html[data-theme="light"] .app-home .ev-dd .app-home-country-tabs-trigger--filtered{
+      background: color-mix(in srgb, var(--orange) 14%, #f8fafc);
+    }
+    /* The dot lands on top of the chevron once the label widens the pill. */
+    .ev-dd .app-home-country-tabs-trigger--filtered{ padding-inline-end: 8px; }
+    .ev-dd .app-home-country-tabs-trigger--filtered::before{ top: 5px; right: 5px; }
+    /* Sort rows borrow the country option so they get its ✓; without a flag to
+       sit beside it, the label wants the gap back. */
+    .ev-sort-option{ gap: 0; }
+    /* The two sheets are app.css's, but its search field lives inside the
+       dashboard's own shell; these are the few properties that shell supplies. */
+    .app-home-bottom-sheet .app-home-search{ display: flex; align-items: center; gap: 8px; padding: 0 16px 12px; border-bottom: 1px solid var(--hairline); }
+    .app-home-bottom-sheet .app-home-search > svg{ flex: 0 0 auto; width: 16px; height: 16px; color: var(--muted); }
+    /* 16px keeps iOS from auto-zooming the field on focus. */
+    .app-home-bottom-sheet .app-home-search-input{ flex: 1 1 auto; min-width: 0; margin: 0; padding: 4px 0; border: none; background: transparent; font-family: var(--font); font-size: 16px; color: var(--text); }
+    .app-home-bottom-sheet .app-home-search-input:focus{ outline: none; }
+    .app-home-bottom-sheet .app-home-search-input::placeholder{ color: var(--muted); }
+    .app-home-region-search-sheet a.app-home-search-suggest-item,
+    .app-home-region-search-sheet button.app-home-search-suggest-item{ text-decoration: none; color: inherit; background: transparent; font: inherit; width: 100%; }
+    .app-home-region-search-sheet-scroll{ overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+    .ev-table-outer{ margin-bottom: 8px; }
+    /* Column widths come from app.css (.app-home-th--rank / --name / --price / --chg)
+       — same rules the fuel table uses. Do not re-pin widths here. */
+    .ev-hidden-class{ display: none !important; }
+    .ev-row-class{ color: var(--muted); }
+    .ev-trow-link{ text-decoration: none; color: inherit; display: block; width: 100%;
+      background: none; border: 0; padding: 0; margin: 0; font: inherit; text-align: left; cursor: pointer; }
+    .ev-trow-link:hover .app-home-region-country{ text-decoration: underline; }
+    .ev-empty{ color: var(--muted); font-size: 14px; padding: 12px 2px; }
+    .ev-table .app-home-col-head-btn{ cursor: pointer; }
+    /* Every rule that used to live here — a hand-rolled two-line market cell, a
+       flex price stack, a native-currency subline, the up/down colours — has
+       been dropped in favour of the dashboard's own classes on the markup side
+       (app-home-region-country / -place, app-home-price-native).
+
+       The hand-rolled set was not merely duplicative, it was a shade off in
+       every direction: .app-home-td--name sets font-weight 600, and where the
+       dashboard resets it to 400 on the secondary lines, these never did. So
+       both sublines came out bold, the region name 13px against the
+       dashboard's 14px, and the native quote 13px against its 11.5px. The row
+       read as one flat weight instead of a name with detail beneath it. */
+</style>
+</head>
+<body class="ppx-shell ppx-shell--home">
+<div class="app-home app-home--page" id="app-home">
+<header class="app-home-top" aria-label="Water">
+  <div class="app-home-top-brand-row">
+    <a href="https://app.petrolprice.xyz/" class="app-home-brand site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz dashboard">
+      <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" fetchpriority="high" />
+      <span>petrolprice.xyz</span>
+    </a>
+    <div class="app-topbar-actions">
+      <a id="app-topbar-account" class="app-topbar-icon-btn" href="https://app.petrolprice.xyz/me" aria-label="Account">
+        <!-- user-circle (outline) from Reicon — https://reicon.dev — MIT, github.com/dqev/reicon -->
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M8.25 9C8.25 6.92893 9.92893 5.25 12 5.25C14.0711 5.25 15.75 6.92893 15.75 9C15.75 11.0711 14.0711 12.75 12 12.75C9.92893 12.75 8.25 11.0711 8.25 9ZM12 6.75C10.7574 6.75 9.75 7.75736 9.75 9C9.75 10.2426 10.7574 11.25 12 11.25C13.2426 11.25 14.25 10.2426 14.25 9C14.25 7.75736 13.2426 6.75 12 6.75Z" fill="currentColor"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M1.25 12C1.25 6.06294 6.06294 1.25 12 1.25C17.9371 1.25 22.75 6.06294 22.75 12C22.75 17.9371 17.9371 22.75 12 22.75C6.06294 22.75 1.25 17.9371 1.25 12ZM12 2.75C6.89137 2.75 2.75 6.89137 2.75 12C2.75 14.5456 3.77827 16.851 5.4421 18.5235C5.6225 17.5504 5.97694 16.6329 6.68837 15.8951C7.75252 14.7915 9.45416 14.25 12 14.25C14.5457 14.25 16.2474 14.7915 17.3115 15.8951C18.023 16.6329 18.3774 17.5505 18.5578 18.5236C20.2217 16.8511 21.25 14.5456 21.25 12C21.25 6.89137 17.1086 2.75 12 2.75ZM17.1937 19.6554C17.0918 18.4435 16.8286 17.5553 16.2318 16.9363C15.5823 16.2628 14.3789 15.75 12 15.75C9.62099 15.75 8.41761 16.2628 7.76815 16.9363C7.17127 17.5553 6.90811 18.4434 6.80622 19.6553C8.28684 20.6618 10.0747 21.25 12 21.25C13.9252 21.25 15.7131 20.6618 17.1937 19.6554Z" fill="currentColor"/>
+        </svg>
+      </a>
+      <div class="app-nav-menu-anchor">
+        <button type="button" id="app-nav-menu-trigger" class="app-topbar-icon-btn app-nav-menu-trigger"
+          aria-label="Open menu" aria-expanded="false" aria-controls="app-nav-overlay" aria-haspopup="menu">
+          <span class="t-icon-swap" data-state="a" aria-hidden="true">
+            <svg class="t-icon" data-icon="a" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="3" y1="5.5" x2="17" y2="5.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              <line x1="3" y1="10" x2="17" y2="10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              <line x1="3" y1="14.5" x2="17" y2="14.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+            <svg class="t-icon" data-icon="b" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="5" y1="5" x2="15" y2="15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              <line x1="15" y1="5" x2="5" y2="15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="app-home-scroll">
+<main class="ev-wrap">
+<div class="ev-hero">
+  <h1 class="ev-hero-kicker">Water</h1>
+</div>
+
+<section id="ev-near-section" class="app-home-near-table-section" hidden aria-hidden="true" aria-label="Water rates near you">
+  <h2 class="app-home-near-table-title" id="ev-near-title"></h2>
+  <div class="app-home-near-table-outer app-home-table-outer">
+    <table class="app-home-table app-home-near-table ev-table" aria-label="Water rates near you">
+      <thead>
+        <tr>
+          <th class="app-home-th app-home-th--rank" scope="col">#</th>
+          <th class="app-home-th app-home-th--name" scope="col">Market</th>
+          <th class="app-home-th app-home-th--price" scope="col">/m³</th>
+          <th class="app-home-th app-home-th--chg" scope="col">1M %</th>
+        </tr>
+      </thead>
+      <tbody id="ev-near-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<div class="ev-controls">
+  <nav class="app-home-fuel-tabs ev-tabs" aria-label="Customer type" role="tablist">
+    <div class="app-home-fuel-tabs-scroll" role="presentation">
+      <button type="button" role="tab" class="app-home-fuel-tab" data-ev-class="all" aria-selected="false">All</button>
+      <button type="button" role="tab" class="app-home-fuel-tab app-home-fuel-tab--active" data-ev-class="household" aria-selected="true">Household</button>
+      <button type="button" role="tab" class="app-home-fuel-tab" data-ev-class="business" aria-selected="false">Business</button>
+      <button type="button" role="tab" class="app-home-fuel-tab" data-ev-class="industrial" aria-selected="false">Industrial</button>
+      <span class="app-home-fuel-tabs-indicator" aria-hidden="true"></span>
+    </div>
+    <div class="app-home-fuel-tabs-actions">
+    <button type="button" id="ev-search-btn" class="app-home-fuel-tabs-search-btn" aria-label="Search markets" aria-haspopup="dialog" aria-controls="ev-search-sheet" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+    </button>
+    <div class="app-home-country-dropdown ev-dd" id="ev-market-dd">
+      <button type="button" id="ev-market-trigger" class="app-home-country-trigger app-home-country-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-market-sheet" aria-expanded="false" aria-label="Filter by market, all markets">
+        <span class="app-home-country-trigger-icon" id="ev-market-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
+        <span class="app-home-country-trigger-label" id="ev-market-label">All markets</span>
+        <svg class="app-home-country-tabs-trigger-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="app-home-period-dropdown ev-dd" id="ev-sort-dd">
+      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-sort-sheet" aria-expanded="false" aria-label="Choose sort, /m³">
+        <span class="app-home-period-trigger-label" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h12M3 18h6" /></svg>
+        </span>
+        <svg class="app-home-period-tabs-trigger-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+  </div>
+  </nav>
+</div>
+
+<div class="app-home-table-outer ev-table-outer">
+  <table class="app-home-table ev-table" aria-label="Water prices by market">
+    <thead>
+      <tr>
+        <th class="app-home-th app-home-th--rank">#</th>
+        <th class="app-home-th app-home-th--name app-home-th--sortable" data-sort-col="name" scope="col">
+      <button type="button" class="app-home-col-head-btn" data-sort="name">Market</button>
+    </th>
+        <th class="app-home-th app-home-th--price app-home-th--sortable" data-sort-col="kwh" scope="col" aria-sort="ascending">
+      <button type="button" class="app-home-col-head-btn app-home-col-head-btn--active" data-sort="kwh">/m³</button>
+    </th>
+        <th class="app-home-th app-home-th--chg app-home-th--sortable" data-sort-col="chg" scope="col">
+      <button type="button" class="app-home-col-head-btn" data-sort="chg">1M %</button>
+    </th>
+
+      </tr>
+    </thead>
+    <tbody id="ev-tbody">
+<tr class="app-home-row ev-trow" data-slug="ireland" data-region="europe" data-region-name="Europe" data-provider="Uisce Éireann" data-place="Ireland" data-country="Ireland" data-class="household" data-name="uisce éireann" data-kwh="0" data-chg="" data-local="0" data-ccy="EUR" data-fx="1.15378846">
+  <td class="app-home-td app-home-td--rank">1</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="ireland-household-uisce-ireann" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-ie" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Uisce Éireann</span><span class="app-home-region-place-row"><span class="app-home-region-place">Ireland · Household</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="0" data-ccy="EUR" data-fx="1.15378846">0.000 USD</span><span class="ppx-freshness ppx-freshness--since"> since Nov 2017</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="thailand" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Metropolitan Waterworks Authority (Bangkok)" data-place="Bangkok" data-country="Thailand" data-class="household" data-name="metropolitan waterworks authority" data-kwh="0.327" data-chg="" data-local="10.88" data-ccy="THB" data-fx="0.03003506">
+  <td class="app-home-td app-home-td--rank">2</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="thailand-household-metropolitan-waterworks-authority-bangkok" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-th" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Metropolitan Waterworks Authority</span><span class="app-home-region-place-row"><span class="app-home-region-place">Bangkok · Household</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="10.88" data-ccy="THB" data-fx="0.03003506">0.327 USD</span><span class="ppx-freshness ppx-freshness--since"> since Nov 2006</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Air Selangor (Selangor, KL, Putrajaya)" data-place="Selangor, KL, Putrajaya" data-country="Malaysia" data-class="household" data-name="air selangor" data-kwh="0.404" data-chg="" data-local="1.65" data-ccy="MYR" data-fx="0.24483202">
+  <td class="app-home-td app-home-td--rank">3</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="malaysia-household-air-selangor-selangor-kl-putrajaya" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-my" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Air Selangor</span><span class="app-home-region-place-row"><span class="app-home-region-place">Selangor, KL, Putrajaya · Household</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="1.65" data-ccy="MYR" data-fx="0.24483202">0.404 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jan 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="thailand" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Metropolitan Waterworks Authority (Bangkok)" data-place="Bangkok" data-country="Thailand" data-class="business" data-name="metropolitan waterworks authority" data-kwh="0.428" data-chg="" data-local="14.25" data-ccy="THB" data-fx="0.03003506">
+  <td class="app-home-td app-home-td--rank">4</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="thailand-business-metropolitan-waterworks-authority-bangkok" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-th" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Metropolitan Waterworks Authority</span><span class="app-home-region-place-row"><span class="app-home-region-place">Bangkok · Business</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="14.25" data-ccy="THB" data-fx="0.03003506">0.428 USD</span><span class="ppx-freshness ppx-freshness--since"> since Nov 2006</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="philippines" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Manila Water (Metro Manila East Zone)" data-place="Metro Manila East Zone" data-country="Philippines" data-class="household" data-name="manila water" data-kwh="0.48" data-chg="" data-local="30.2" data-ccy="PHP" data-fx="0.01590603">
+  <td class="app-home-td app-home-td--rank">5</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="philippines-household-manila-water-metro-manila-east-zone" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-ph" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Manila Water</span><span class="app-home-region-place-row"><span class="app-home-region-place">Metro Manila East Zone · Household</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="30.2" data-ccy="PHP" data-fx="0.01590603">0.480 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jan 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="thailand" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Metropolitan Waterworks Authority (Bangkok)" data-place="Bangkok" data-country="Thailand" data-class="industrial" data-name="metropolitan waterworks authority" data-kwh="0.498" data-chg="" data-local="16.59" data-ccy="THB" data-fx="0.03003506">
+  <td class="app-home-td app-home-td--rank">6</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="thailand-industrial-metropolitan-waterworks-authority-bangkok" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-th" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Metropolitan Waterworks Authority</span><span class="app-home-region-place-row"><span class="app-home-region-place">Bangkok · Industrial</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="16.59" data-ccy="THB" data-fx="0.03003506">0.498 USD</span><span class="ppx-freshness ppx-freshness--since"> since Nov 2006</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="hong-kong" data-region="east-asia" data-region-name="East Asia" data-provider="Water Supplies Department (WSD)" data-place="WSD" data-country="Hong Kong" data-class="household" data-name="water supplies department" data-kwh="0.804" data-chg="" data-local="6.31" data-ccy="HKD" data-fx="0.12748006">
+  <td class="app-home-td app-home-td--rank">7</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="hong-kong-household-water-supplies-department-wsd" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-hk" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Water Supplies Department</span><span class="app-home-region-place-row"><span class="app-home-region-place">WSD · Household</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="6.31" data-ccy="HKD" data-fx="0.12748006">0.804 USD</span><span class="ppx-freshness ppx-freshness--since"> since Apr 2017</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Air Selangor (Selangor, KL, Putrajaya)" data-place="Selangor, KL, Putrajaya" data-country="Malaysia" data-class="business" data-name="air selangor" data-kwh="0.911" data-chg="" data-local="3.72" data-ccy="MYR" data-fx="0.24483202">
+  <td class="app-home-td app-home-td--rank">8</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="malaysia-business-air-selangor-selangor-kl-putrajaya" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-my" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Air Selangor</span><span class="app-home-region-place-row"><span class="app-home-region-place">Selangor, KL, Putrajaya · Business</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="3.72" data-ccy="MYR" data-fx="0.24483202">0.911 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jan 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="malaysia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Air Selangor (Selangor, KL, Putrajaya)" data-place="Selangor, KL, Putrajaya" data-country="Malaysia" data-class="industrial" data-name="air selangor" data-kwh="0.935" data-chg="" data-local="3.82" data-ccy="MYR" data-fx="0.24483202">
+  <td class="app-home-td app-home-td--rank">9</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="malaysia-industrial-air-selangor-selangor-kl-putrajaya" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-my" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Air Selangor</span><span class="app-home-region-place-row"><span class="app-home-region-place">Selangor, KL, Putrajaya · Industrial</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="3.82" data-ccy="MYR" data-fx="0.24483202">0.935 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jan 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="hong-kong" data-region="east-asia" data-region-name="East Asia" data-provider="Water Supplies Department (WSD)" data-place="WSD" data-country="Hong Kong" data-class="business" data-name="water supplies department" data-kwh="0.956" data-chg="" data-local="7.5" data-ccy="HKD" data-fx="0.12748006">
+  <td class="app-home-td app-home-td--rank">10</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="hong-kong-business-water-supplies-department-wsd" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-hk" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Water Supplies Department</span><span class="app-home-region-place-row"><span class="app-home-region-place">WSD · Business</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="7.5" data-ccy="HKD" data-fx="0.12748006">0.956 USD</span><span class="ppx-freshness ppx-freshness--since"> since Apr 2017</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="hong-kong" data-region="east-asia" data-region-name="East Asia" data-provider="Water Supplies Department (WSD)" data-place="WSD" data-country="Hong Kong" data-class="industrial" data-name="water supplies department" data-kwh="0.956" data-chg="" data-local="7.5" data-ccy="HKD" data-fx="0.12748006">
+  <td class="app-home-td app-home-td--rank">11</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="hong-kong-industrial-water-supplies-department-wsd" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-hk" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Water Supplies Department</span><span class="app-home-region-place-row"><span class="app-home-region-place">WSD · Industrial</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="7.5" data-ccy="HKD" data-fx="0.12748006">0.956 USD</span><span class="ppx-freshness ppx-freshness--since"> since Apr 2017</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="south-korea" data-region="east-asia" data-region-name="East Asia" data-provider="Seoul Arisu" data-place="South Korea" data-country="South Korea" data-class="household" data-name="seoul arisu" data-kwh="0.957" data-chg="" data-local="1302" data-ccy="KRW" data-fx="0.0007351">
+  <td class="app-home-td app-home-td--rank">12</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="south-korea-household-seoul-arisu" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-kr" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Seoul Arisu</span><span class="app-home-region-place-row"><span class="app-home-region-place">South Korea · Household</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="1302" data-ccy="KRW" data-fx="0.0007351">0.957 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jan 2025</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="japan" data-region="east-asia" data-region-name="East Asia" data-provider="Tokyo Waterworks (23 wards)" data-place="23 wards" data-country="Japan" data-class="household" data-name="tokyo waterworks" data-kwh="1.39" data-chg="" data-local="215.6" data-ccy="JPY" data-fx="0.00644845">
+  <td class="app-home-td app-home-td--rank">13</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="japan-household-tokyo-waterworks-23-wards" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-jp" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Tokyo Waterworks</span><span class="app-home-region-place-row"><span class="app-home-region-place">23 wards · Household</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="215.6" data-ccy="JPY" data-fx="0.00644845">1.39 USD</span><span class="ppx-freshness ppx-freshness--since"> since Oct 2019</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="south-korea" data-region="east-asia" data-region-name="East Asia" data-provider="Seoul Arisu" data-place="South Korea" data-country="South Korea" data-class="business" data-name="seoul arisu" data-kwh="2.006" data-chg="" data-local="2729" data-ccy="KRW" data-fx="0.0007351">
+  <td class="app-home-td app-home-td--rank">14</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="south-korea-business-seoul-arisu" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-kr" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Seoul Arisu</span><span class="app-home-region-place-row"><span class="app-home-region-place">South Korea · Business</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="2729" data-ccy="KRW" data-fx="0.0007351">2.01 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jan 2025</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="south-korea" data-region="east-asia" data-region-name="East Asia" data-provider="Seoul Arisu" data-place="South Korea" data-country="South Korea" data-class="industrial" data-name="seoul arisu" data-kwh="2.426" data-chg="" data-local="3300" data-ccy="KRW" data-fx="0.0007351">
+  <td class="app-home-td app-home-td--rank">15</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="south-korea-industrial-seoul-arisu" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-kr" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Seoul Arisu</span><span class="app-home-region-place-row"><span class="app-home-region-place">South Korea · Industrial</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="3300" data-ccy="KRW" data-fx="0.0007351">2.43 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jan 2025</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="netherlands" data-region="europe" data-region-name="Europe" data-provider="Vitens" data-place="Netherlands" data-country="Netherlands" data-class="household" data-name="vitens" data-kwh="2.458" data-chg="" data-local="2.13" data-ccy="EUR" data-fx="1.15378846">
+  <td class="app-home-td app-home-td--rank">16</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="netherlands-household-vitens" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-nl" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Vitens</span><span class="app-home-region-place-row"><span class="app-home-region-place">Netherlands · Household</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="2.13" data-ccy="EUR" data-fx="1.15378846">2.46 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jan 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="philippines" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Manila Water (Metro Manila East Zone)" data-place="Metro Manila East Zone" data-country="Philippines" data-class="business" data-name="manila water" data-kwh="2.54" data-chg="" data-local="159.7" data-ccy="PHP" data-fx="0.01590603">
+  <td class="app-home-td app-home-td--rank">17</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="philippines-business-manila-water-metro-manila-east-zone" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-ph" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Manila Water</span><span class="app-home-region-place-row"><span class="app-home-region-place">Metro Manila East Zone · Business</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="159.7" data-ccy="PHP" data-fx="0.01590603">2.54 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jan 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="japan" data-region="east-asia" data-region-name="East Asia" data-provider="Tokyo Waterworks (23 wards)" data-place="23 wards" data-country="Japan" data-class="business" data-name="tokyo waterworks" data-kwh="2.543" data-chg="" data-local="394.4" data-ccy="JPY" data-fx="0.00644845">
+  <td class="app-home-td app-home-td--rank">18</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="japan-business-tokyo-waterworks-23-wards" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-jp" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Tokyo Waterworks</span><span class="app-home-region-place-row"><span class="app-home-region-place">23 wards · Business</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="394.4" data-ccy="JPY" data-fx="0.00644845">2.54 USD</span><span class="ppx-freshness ppx-freshness--since"> since Oct 2019</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="philippines" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Manila Water (Metro Manila East Zone)" data-place="Metro Manila East Zone" data-country="Philippines" data-class="industrial" data-name="manila water" data-kwh="2.586" data-chg="" data-local="162.56" data-ccy="PHP" data-fx="0.01590603">
+  <td class="app-home-td app-home-td--rank">19</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="philippines-industrial-manila-water-metro-manila-east-zone" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-ph" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Manila Water</span><span class="app-home-region-place-row"><span class="app-home-region-place">Metro Manila East Zone · Industrial</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="162.56" data-ccy="PHP" data-fx="0.01590603">2.59 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jan 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="singapore" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="PUB" data-place="Singapore" data-country="Singapore" data-class="household" data-name="pub" data-kwh="2.774" data-chg="" data-local="3.53" data-ccy="SGD" data-fx="0.78572001">
+  <td class="app-home-td app-home-td--rank">20</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="singapore-household-pub" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-sg" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">PUB</span><span class="app-home-region-place-row"><span class="app-home-region-place">Singapore · Household</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="3.53" data-ccy="SGD" data-fx="0.78572001">2.77 USD</span><span class="ppx-freshness ppx-freshness--since"> since Apr 2025</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="singapore" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="PUB" data-place="Singapore" data-country="Singapore" data-class="business" data-name="pub" data-kwh="2.774" data-chg="" data-local="3.53" data-ccy="SGD" data-fx="0.78572001">
+  <td class="app-home-td app-home-td--rank">21</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="singapore-business-pub" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-sg" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">PUB</span><span class="app-home-region-place-row"><span class="app-home-region-place">Singapore · Business</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="3.53" data-ccy="SGD" data-fx="0.78572001">2.77 USD</span><span class="ppx-freshness ppx-freshness--since"> since Apr 2025</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="singapore" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="PUB" data-place="Singapore" data-country="Singapore" data-class="industrial" data-name="pub" data-kwh="2.774" data-chg="" data-local="3.53" data-ccy="SGD" data-fx="0.78572001">
+  <td class="app-home-td app-home-td--rank">22</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="singapore-industrial-pub" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-sg" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">PUB</span><span class="app-home-region-place-row"><span class="app-home-region-place">Singapore · Industrial</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="3.53" data-ccy="SGD" data-fx="0.78572001">2.77 USD</span><span class="ppx-freshness ppx-freshness--since"> since Apr 2025</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="japan" data-region="east-asia" data-region-name="East Asia" data-provider="Tokyo Waterworks (23 wards)" data-place="23 wards" data-country="Japan" data-class="industrial" data-name="tokyo waterworks" data-kwh="4.414" data-chg="" data-local="684.5" data-ccy="JPY" data-fx="0.00644845">
+  <td class="app-home-td app-home-td--rank">23</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="japan-industrial-tokyo-waterworks-23-wards" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-jp" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Tokyo Waterworks</span><span class="app-home-region-place-row"><span class="app-home-region-place">23 wards · Industrial</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="684.5" data-ccy="JPY" data-fx="0.00644845">4.41 USD</span><span class="ppx-freshness ppx-freshness--since"> since Oct 2019</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="new-zealand" data-region="oceania" data-region-name="Oceania" data-provider="Watercare (Auckland)" data-place="Auckland" data-country="New Zealand" data-class="household" data-name="watercare" data-kwh="4.489" data-chg="" data-local="7.8" data-ccy="NZD" data-fx="0.57555679">
+  <td class="app-home-td app-home-td--rank">24</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="new-zealand-household-watercare-auckland" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-nz" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Watercare</span><span class="app-home-region-place-row"><span class="app-home-region-place">Auckland · Household</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="7.8" data-ccy="NZD" data-fx="0.57555679">4.49 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jul 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="germany" data-region="europe" data-region-name="Europe" data-provider="Berliner Wasserbetriebe" data-place="Germany" data-country="Germany" data-class="industrial" data-name="berliner wasserbetriebe" data-kwh="4.661" data-chg="" data-local="4.04" data-ccy="EUR" data-fx="1.15378846">
+  <td class="app-home-td app-home-td--rank">25</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="germany-industrial-berliner-wasserbetriebe" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-de" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Berliner Wasserbetriebe</span><span class="app-home-region-place-row"><span class="app-home-region-place">Germany · Industrial</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="4.04" data-ccy="EUR" data-fx="1.15378846">4.66 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jan 2024</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="germany" data-region="europe" data-region-name="Europe" data-provider="Berliner Wasserbetriebe" data-place="Germany" data-country="Germany" data-class="business" data-name="berliner wasserbetriebe" data-kwh="4.8" data-chg="" data-local="4.16" data-ccy="EUR" data-fx="1.15378846">
+  <td class="app-home-td app-home-td--rank">26</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="germany-business-berliner-wasserbetriebe" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-de" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Berliner Wasserbetriebe</span><span class="app-home-region-place-row"><span class="app-home-region-place">Germany · Business</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="4.16" data-ccy="EUR" data-fx="1.15378846">4.80 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jan 2024</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="germany" data-region="europe" data-region-name="Europe" data-provider="Berliner Wasserbetriebe" data-place="Germany" data-country="Germany" data-class="household" data-name="berliner wasserbetriebe" data-kwh="4.869" data-chg="" data-local="4.22" data-ccy="EUR" data-fx="1.15378846">
+  <td class="app-home-td app-home-td--rank">27</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="germany-household-berliner-wasserbetriebe" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-de" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Berliner Wasserbetriebe</span><span class="app-home-region-place-row"><span class="app-home-region-place">Germany · Household</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="4.22" data-ccy="EUR" data-fx="1.15378846">4.87 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jan 2024</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="france" data-region="europe" data-region-name="Europe" data-provider="Eau de Paris" data-place="France" data-country="France" data-class="household" data-name="eau de paris" data-kwh="4.881" data-chg="" data-local="4.23" data-ccy="EUR" data-fx="1.15378846">
+  <td class="app-home-td app-home-td--rank">28</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="france-household-eau-de-paris" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-fr" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Eau de Paris</span><span class="app-home-region-place-row"><span class="app-home-region-place">France · Household</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="4.23" data-ccy="EUR" data-fx="1.15378846">4.88 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jan 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="australia" data-region="oceania" data-region-name="Oceania" data-provider="Sydney Water" data-place="Australia" data-country="Australia" data-class="household" data-name="sydney water" data-kwh="6.336" data-chg="" data-local="8.89" data-ccy="AUD" data-fx="0.7126832">
+  <td class="app-home-td app-home-td--rank">29</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="australia-household-sydney-water" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-au" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Sydney Water</span><span class="app-home-region-place-row"><span class="app-home-region-place">Australia · Household</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="8.89" data-ccy="AUD" data-fx="0.7126832">6.34 USD</span><span class="ppx-freshness ppx-freshness--since"> since Jul 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="united-kingdom" data-region="europe" data-region-name="Europe" data-provider="Thames Water (London and Thames Valley)" data-place="London and Thames Valley" data-country="United Kingdom" data-class="household" data-name="thames water" data-kwh="7.129" data-chg="" data-local="5.29" data-ccy="GBP" data-fx="1.34765078">
+  <td class="app-home-td app-home-td--rank">30</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="united-kingdom-household-thames-water-london-and-thames-valley" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-gb" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Thames Water</span><span class="app-home-region-place-row"><span class="app-home-region-place">London and Thames Valley · Household</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="5.29" data-ccy="GBP" data-fx="1.34765078">7.13 USD</span><span class="ppx-freshness ppx-freshness--since"> since Apr 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+    </tbody>
+  </table>
+</div>
+<p class="ev-empty" id="ev-empty" hidden>No markets match that search.</p>
+<p class="ev-meta">Prices follow the currency in Settings, with each market ranked in USD so the
+order stays comparable. Each figure is the monthly bill for a household using <strong>15 m³</strong>
+divided by 15 — water supply, sewerage where it is billed, fixed charges and tax — the same basis the
+World Bank's IBNET and GWI tariff surveys use. Open a row for what its figure includes.</p>
+</main>
+<footer class="site-footer site-footer--home">
+  <div class="footer-row footer-row-top">
+    <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+    <nav class="footer-nav-primary" aria-label="Footer">
+      <a href="/fuel-prices/">Fuel prices</a>
+      <a href="/electricity">Electricity</a>
+      <a href="/water">Water</a>
+      <a href="/about/">About</a>
+      <a href="/faq/">FAQ</a>
+      <a href="/mcp">MCP</a>
+    </nav>
+  </div>
+  <div class="footer-divider" aria-hidden="true"></div>
+  <div class="footer-row footer-row-bottom">
+    <div class="footer-legal">
+      <span class="footer-copyright">© 2026 petrolprice.xyz. All rights reserved.</span>
+      <span class="footer-legal-sep" aria-hidden="true">·</span>
+      <a href="/privacy/">Privacy Policy</a>
+      <span class="footer-legal-sep" aria-hidden="true">·</span>
+      <a href="/terms/">Terms of Service</a>
+    </div>
+    <div class="footer-contact"><a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a></div>
+  </div>
+</footer>
+</div><!-- /.app-home-scroll -->
+</div><!-- /.app-home -->
+<div id="app-nav-overlay" class="app-nav-overlay" hidden aria-hidden="true">
+  <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
+  <div class="app-nav-overlay-panel" role="presentation">
+    <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
+      <a id="app-nav-dashboard-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/" data-app-path="/">
+      <span>Petrol &amp; Diesel</span>
+      <span class="app-nav-menu-item-sub">Pump prices in 196 markets</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/electricity" data-app-path="/electricity">
+      <span>Electricity</span>
+      <span class="app-nav-menu-item-sub">Household price per kWh</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/water" data-app-path="/water" data-current="1" aria-disabled="true">
+      <span>Water</span>
+      <span class="app-nav-menu-item-sub">Household price per m³</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/intelligence" data-app-path="/intelligence">
+      <span>Intelligence</span>
+      <span class="app-nav-menu-item-sub">What a million tokens costs</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/compare" data-app-path="/compare">
+      <span>Compare Markets</span>
+      <span class="app-nav-menu-item-sub">Find the cheapest fuel</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/garage" data-app-path="/garage">
+      <span>My Garage</span>
+      <span class="app-nav-menu-item-sub">Know what every tank costs</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/fuel-log" data-app-path="/fuel-log">
+      <span>Fuel Log</span>
+      <span class="app-nav-menu-item-sub">Track fuel &amp; spending</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/time-machine" data-app-path="/time-machine">
+      <span>Time Machine</span>
+      <span class="app-nav-menu-item-sub">Prices on any past date</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/settings" data-app-path="/settings">
+      <span>Settings</span>
+      <span class="app-nav-menu-item-sub">Currency, units &amp; display</span>
+    </a>
+      <a id="app-nav-home-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/">
+      <span>About</span>
+      <span class="app-nav-menu-item-sub">About us &amp; support</span>
+    </a>
+    </div>
+  </div>
+</div>
+<script defer src="/assets/app-nav-menu.min.js?v=navcurrent-0723"></script>
+<script>
+  /* Menu links follow the host you are reading. app-nav-menu.js already maps
+     Dashboard and About by id; these are the rest. Hrefs in the markup are the
+     production URLs so the menu still works with JS off, and an unknown host
+     (a Vercel preview) is left alone rather than guessed at. */
+  (function () {
+    try {
+      var h = location.hostname;
+      var port = location.port ? ':' + location.port : '';
+      var known = /(^|.)petrolprice.xyz$/.test(h) || h === 'localhost' || h === '127.0.0.1';
+      if (!known) return;
+      var onApp = h.indexOf('app.') === 0 || h === 'localhost' || h === '127.0.0.1';
+      var appBase = location.protocol + '//' + (onApp ? h : 'app.' + h.replace(/^www./, '')) + port;
+      document.querySelectorAll('[data-app-path]').forEach(function (el) {
+        el.setAttribute('href', appBase + el.getAttribute('data-app-path'));
+      });
+    } catch (_) {}
+  })();
+</script>
+<div class="app-home-country-sheet app-home-bottom-sheet" id="ev-market-sheet" hidden>
+  <button type="button" class="app-home-country-sheet-backdrop app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
+  <div class="app-home-country-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ev-market-sheet-title">
+    <div class="app-home-country-sheet-handle app-home-bottom-sheet-handle" role="presentation"><span class="app-home-country-sheet-handle-bar app-home-bottom-sheet-handle-bar"></span></div>
+    <div class="app-home-country-sheet-header app-home-bottom-sheet-header">
+      <h2 class="app-home-country-sheet-title app-home-bottom-sheet-title" id="ev-market-sheet-title">Market</h2>
+      <button type="button" class="app-home-bottom-sheet-close" aria-label="Close" data-ev-dismiss>&times;</button>
+    </div>
+    <div class="app-home-country-sheet-search app-home-region-search-sheet-field search-field" role="search">
+      <div class="app-home-search search"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg><input class="app-home-search-input" id="ev-market-search" type="search" placeholder="Search markets…" autocomplete="off" spellcheck="false" aria-label="Search markets" /></div>
+    </div>
+    <div class="app-home-country-sheet-list app-home-bottom-sheet-list" id="ev-market-list" role="listbox" aria-multiselectable="true" aria-label="Markets"></div>
+  </div>
+</div>
+<div class="app-home-region-search-sheet app-home-bottom-sheet" id="ev-search-sheet" hidden>
+  <button type="button" class="app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
+  <div class="app-home-region-search-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-label="Search markets">
+    <div class="app-home-bottom-sheet-handle" role="presentation"><span class="app-home-bottom-sheet-handle-bar"></span></div>
+    <div class="app-home-region-search-sheet-field search-field" role="search">
+      <div class="app-home-search search"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg><input class="app-home-search-input" id="ev-search" type="search" placeholder="Search markets…" autocomplete="off" spellcheck="false" aria-label="Search markets" /></div>
+    </div>
+    <div class="app-home-region-search-sheet-scroll">
+      <div class="app-home-search-suggestions">
+        <section class="app-home-search-suggest-section">
+          <div class="app-home-search-suggest-head"><span class="app-home-search-suggest-title" id="ev-search-head">All markets</span></div>
+          <div class="app-home-search-suggest-list" role="list" id="ev-search-list"></div>
+          <p class="ev-empty" id="ev-search-empty" hidden>No markets match that search.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="app-home-period-sheet app-home-bottom-sheet" id="ev-sort-sheet" hidden>
+  <button type="button" class="app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
+  <div class="app-home-period-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ev-sort-sheet-title">
+    <div class="app-home-bottom-sheet-handle" role="presentation"><span class="app-home-bottom-sheet-handle-bar"></span></div>
+    <div class="app-home-bottom-sheet-header">
+      <h2 class="app-home-bottom-sheet-title" id="ev-sort-sheet-title">Sort</h2>
+      <button type="button" class="app-home-bottom-sheet-close" aria-label="Close" data-ev-dismiss>&times;</button>
+    </div>
+    <div class="app-home-period-sheet-list app-home-bottom-sheet-list" id="ev-sort-list" role="listbox" aria-label="Sort"><button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="true" data-sortopt="kwh"><span class="app-home-country-option-label">/m³</span></button><button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="false" data-sortopt="chg"><span class="app-home-country-option-label">1M %</span></button><button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="false" data-sortopt="name"><span class="app-home-country-option-label">Market A–Z</span></button></div>
+  </div>
+</div>
+<div class="app-home-detail-sheet app-home-bottom-sheet" id="ev-market-detail" hidden aria-hidden="true">
+  <button type="button" class="app-home-detail-sheet-backdrop app-home-bottom-sheet-backdrop" id="ev-detail-backdrop" tabindex="-1" aria-label="Close details" data-ev-dismiss></button>
+  <div class="app-home-detail-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ev-detail-sheet-title">
+    <div class="app-home-detail-sheet-handle app-home-bottom-sheet-handle" id="ev-detail-sheet-handle" role="button" tabindex="0" aria-label="Drag down to close">
+      <span class="app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
+    </div>
+    <div class="app-home-detail-actions">
+      <button type="button" class="app-home-detail-action" id="ev-detail-share" aria-label="Share this market">
+        <svg class="app-home-detail-action-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 15V3"></path>
+          <path d="M8 7l4-4 4 4"></path>
+          <path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"></path>
+        </svg>
+      </button>
+    </div>
+    <button type="button" class="app-home-detail-sheet-close app-home-bottom-sheet-close" id="ev-detail-sheet-close" aria-label="Close" data-ev-dismiss>×</button>
+    <h2 id="ev-detail-sheet-title" class="app-home-detail-sheet-sr-title" hidden>Market details</h2>
+    <div class="app-home-detail-body sheet" id="ev-detail-body" aria-label="Market details">
+      <div class="sheet-scroll app-home-detail-scroll" id="ev-detail-scroll">
+        <div class="sheet-cards-stack">
+          <div class="card" id="ev-detail-chart-card">
+            <div class="app-home-detail-chart-head">
+              <div class="app-home-detail-chart-title-row">
+                <span class="app-home-flag app-home-flag--placeholder" id="ev-detail-chart-flag" aria-hidden="true"></span>
+                <div class="app-home-detail-chart-title-stack">
+                  <div class="app-home-detail-chart-title" id="ev-detail-chart-title">—</div>
+                  <div class="app-home-detail-chart-sub" id="ev-detail-chart-sub">—</div>
+                </div>
+              </div>
+              <div class="app-home-detail-chart-metric">
+                <div class="app-home-detail-chart-price" id="ev-detail-chart-price">—</div>
+                <div class="app-home-detail-chart-delta" id="ev-detail-chart-delta">—</div>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="ev-detail-chart" aria-label="Price history chart"></canvas>
+              <div class="app-home-detail-chart-xfollow" id="ev-detail-chart-xfollow" aria-hidden="true"></div>
+            </div>
+            <div class="app-home-detail-chart-footer">
+              <div class="app-home-detail-chart-tabs" role="tablist" aria-label="Chart timeframe" id="ev-detail-chart-tabs">
+                <span class="app-home-detail-chart-tabs-pill" aria-hidden="true"></span>
+                <button type="button" class="app-home-detail-chart-tab" data-range="1w" role="tab" aria-selected="false">1W</button>
+                <button type="button" class="app-home-detail-chart-tab is-active" data-range="1m" role="tab" aria-selected="true">1M</button>
+                <button type="button" class="app-home-detail-chart-tab" data-range="1y" role="tab" aria-selected="false">1Y</button>
+                <button type="button" class="app-home-detail-chart-tab" data-range="5y" role="tab" aria-selected="false" hidden>5Y</button>
+              </div>
+            </div>
+          </div>
+          <div class="card" id="ev-detail-hi-card">
+            <div class="pad">
+              <div class="sub" id="ev-detail-hi-sub">—</div>
+              <p class="app-home-detail-source" id="ev-detail-source" hidden></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var USD_RATES = {"USD":1,"MYR":0.24483202,"SGD":0.78572001,"BND":0.78657,"IDR":0.00005656,"THB":0.03003506,"PHP":0.01590603,"VND":0.00003846,"KHR":0.00024708,"LAK":0.00004473,"MMK":0.00047,"CNY":0.1489991,"TWD":0.03143666,"JPY":0.00644845,"KRW":0.0007351,"HKD":0.12748006,"INR":0.01042641,"MNT":0.00027856,"PKR":0.00361065,"BDT":0.0081298,"LKR":0.00303385,"NPR":0.00651906,"BTN":0.01042225,"MVR":0.06494123,"AFN":0.01541746,"KZT":0.00223846,"UZS":0.00008508,"KGS":0.01143513,"TJS":0.1085059,"TMT":0.2854215,"AED":0.27229408,"SAR":0.26644818,"QAR":0.27457818,"KWD":3.240804,"BHD":2.65304769,"OMR":2.600792,"ILS":0.3297898,"JOD":1.410455,"LBP":0.00001117,"IQD":0.00076307,"IRR":7.3e-7,"YER":0.00066445,"CAD":0.717785,"MXN":0.05832808,"GTQ":0.1311159,"CRC":0.00223681,"PAB":1,"AUD":0.7126832,"GBP":1.34765078,"EUR":1.15378846,"CHF":1.220475,"NZD":0.57555679,"FJD":0.4518993,"WST":0.3682,"TOP":0.4202,"DKK":0.1564359,"NOK":0.1069015,"SEK":0.1056547,"PLN":0.2653846,"CZK":0.04847122,"ALL":0.01259049,"DZD":0.0074735,"AOA":0.00108932,"XCD":0.37002091,"ARS":0.00066358,"AMD":0.0027537,"AZN":0.58823529,"BSD":1.000961,"BBD":0.496969,"BYN":0.355,"BZD":0.4976974,"XOF":0.00176006,"BOB":0.08666227,"BAM":0.5903285,"BWP":0.0739551,"BRL":0.1943824,"BGN":0.59,"BIF":0.00033448,"XAF":0.00176015,"CVE":0.01047104,"CLP":0.00105,"COP":0.00032269,"KMF":0.00234193,"CDF":0.00043291,"CUP":0.00833333,"DJF":0.00561851,"DOP":0.01702211,"EGP":0.01921281,"ERN":0.0666,"SZL":0.06157635,"ETB":0.00621118,"GMD":0.01361111,"GEL":0.3846666,"GHS":0.08714866,"GNF":0.00011374,"GYD":0.00478817,"HTG":0.00765187,"HNL":0.03714826,"ISK":0.00825083,"JMD":0.00635529,"KES":0.00771843,"LSL":0.06146282,"LRD":0.00572763,"LYD":0.15772871,"MOP":0.1238846,"MGA":0.00022857,"MWK":0.00057587,"MRU":0.02496879,"MUR":0.02118697,"MDL":0.057355,"MAD":0.10577062,"MZN":0.01564862,"NAD":0.0615497,"NIO":0.02731494,"NGN":0.00075435,"MKD":0.01874972,"PGK":0.22509848,"PYG":0.00016817,"PEN":0.29806259,"RON":0.2193656,"RUB":0.01183448,"RWF":0.0006814,"STN":0.0469,"RSD":0.00982828,"SCR":0.07351865,"SLE":0.00004,"SBD":0.12455,"SOS":0.0017564,"ZAR":0.06144431,"SSP":0.00021,"SDG":0.00166251,"SRD":0.02649007,"SYP":0.00905,"TZS":0.00037798,"TTD":0.1474977,"TND":0.343208,"TRY":0.02055182,"UGX":0.00025469,"UAH":0.02242082,"UYU":0.02486,"VUV":0.00845,"VES":0.0011888,"ZMW":0.05126314,"ZWL":0.001,"HUF":0.00321638};
+  var PPX_CURRENCIES = ["local","USD","EUR","GBP","CNY","JPY","RUB","AED","SAR","MXN","MYR","SGD"];
+  var EV_DETAIL = {"ireland-household-uisce-ireann":{"brand":"Uisce Éireann","place":"Ireland","clsLabel":"Household","iso2":"ie","name":"Ireland","slug":"ireland","perKwh":0,"currency":"EUR","fx":1.15378846,"pct1m":null,"authority":"","url":"https://www.water.ie/help/billing/","verified":"2026-09-16","basis":"Domestic water and wastewater services are not charged in Ireland: domestic charges were suspended in 2016 and abolished by the Water Services Act 2017 (an excess-use charge above 213,000 litres a year per household exists but does not apply at 15 m³/month). Funded from general taxation.","points":[{"date":"2017-11-17","value":0}]},"thailand-household-metropolitan-waterworks-authority-bangkok":{"brand":"Metropolitan Waterworks Authority","place":"Bangkok","clsLabel":"Household","iso2":"th","name":"Thailand","slug":"thailand","perKwh":10.88,"currency":"THB","fx":0.03003506,"pct1m":null,"authority":"","url":"https://www.mwa.co.th/services/users-should-know/users-service-rate/service-rate/","verified":"2026-09-16","basis":"15 m³/month: MWA residential (Type 1) block 0-30 m³ + monthly service charge for a 1/2-inch meter, + 7% VAT. Bangkok levies no household wastewater fee yet.","points":[{"date":"2006-11-01","value":10.88}]},"malaysia-household-air-selangor-selangor-kl-putrajaya":{"brand":"Air Selangor","place":"Selangor, KL, Putrajaya","clsLabel":"Household","iso2":"my","name":"Malaysia","slug":"malaysia","perKwh":1.65,"currency":"MYR","fx":0.24483202,"pct1m":null,"authority":"","url":"https://www5.airselangor.com/tariff2024/","verified":"2026-09-16","basis":"15 m³/month: Air Selangor domestic block 0-20 m³ + IWK domestic sewerage charge (flat monthly). No SST on domestic water.","points":[{"date":"2024-02-01","value":1.45},{"date":"2025-09-01","value":1.45},{"date":"2026-01-01","value":1.65}]},"thailand-business-metropolitan-waterworks-authority-bangkok":{"brand":"Metropolitan Waterworks Authority","place":"Bangkok","clsLabel":"Business","iso2":"th","name":"Thailand","slug":"thailand","perKwh":14.25,"currency":"THB","fx":0.03003506,"pct1m":null,"authority":"","url":"https://www.mwa.co.th/services/users-should-know/users-service-rate/service-rate/","verified":"2026-09-16","basis":"15 m³/month: MWA residential (Type 1) block 0-30 m³ + monthly service charge for a 1/2-inch meter, + 7% VAT. Bangkok levies no household wastewater fee yet.","points":[]},"philippines-household-manila-water-metro-manila-east-zone":{"brand":"Manila Water","place":"Metro Manila East Zone","clsLabel":"Household","iso2":"ph","name":"Philippines","slug":"philippines","perKwh":30.2,"currency":"PHP","fx":0.01590603,"pct1m":null,"authority":"","url":"https://mediafiles.manilawater.com/public/pages/671b900c531a3dbe8f0608a2/bill-info/2026-Standard-Rates-Tariff-Table-Original-Signed.pdf","verified":"2026-09-16","basis":"15 m³/month, regular residential: basic charge (first 10 m³ per connection + next block) + FCDA + environmental charge + maintenance service charge (1/2-inch meter) + 2% government taxes. Sewerage charge is 0% for residential. Local franchise tax excluded.","points":[{"date":"2025-01-01","value":27.12},{"date":"2026-01-01","value":30.2}]},"thailand-industrial-metropolitan-waterworks-authority-bangkok":{"brand":"Metropolitan Waterworks Authority","place":"Bangkok","clsLabel":"Industrial","iso2":"th","name":"Thailand","slug":"thailand","perKwh":16.59,"currency":"THB","fx":0.03003506,"pct1m":null,"authority":"","url":"https://www.mwa.co.th/services/users-should-know/users-service-rate/service-rate/","verified":"2026-09-16","basis":"15 m³/month: MWA residential (Type 1) block 0-30 m³ + monthly service charge for a 1/2-inch meter, + 7% VAT. Bangkok levies no household wastewater fee yet.","points":[]},"hong-kong-household-water-supplies-department-wsd":{"brand":"Water Supplies Department","place":"WSD","clsLabel":"Household","iso2":"hk","name":"Hong Kong","slug":"hong-kong","perKwh":6.31,"currency":"HKD","fx":0.12748006,"pct1m":null,"authority":"","url":"https://www.wsd.gov.hk/en/customer-services/manage-account-and-water-bills/water-sewage-tariff/index.html","verified":"2026-09-16","basis":"15 m³/month = 60 m³ per 4-month billing period: domestic water tiers (first 12 m³ free) + sewage charge (first 12 m³ exempt). No sales tax in Hong Kong. No fixed charge.","points":[{"date":"2017-04-01","value":6.31}]},"malaysia-business-air-selangor-selangor-kl-putrajaya":{"brand":"Air Selangor","place":"Selangor, KL, Putrajaya","clsLabel":"Business","iso2":"my","name":"Malaysia","slug":"malaysia","perKwh":3.72,"currency":"MYR","fx":0.24483202,"pct1m":null,"authority":"","url":"https://www5.airselangor.com/tariff2024/","verified":"2026-09-16","basis":"15 m³/month: Air Selangor domestic block 0-20 m³ + IWK domestic sewerage charge (flat monthly). No SST on domestic water.","points":[]},"malaysia-industrial-air-selangor-selangor-kl-putrajaya":{"brand":"Air Selangor","place":"Selangor, KL, Putrajaya","clsLabel":"Industrial","iso2":"my","name":"Malaysia","slug":"malaysia","perKwh":3.82,"currency":"MYR","fx":0.24483202,"pct1m":null,"authority":"","url":"https://www5.airselangor.com/tariff2024/","verified":"2026-09-16","basis":"15 m³/month: Air Selangor domestic block 0-20 m³ + IWK domestic sewerage charge (flat monthly). No SST on domestic water.","points":[]},"hong-kong-business-water-supplies-department-wsd":{"brand":"Water Supplies Department","place":"WSD","clsLabel":"Business","iso2":"hk","name":"Hong Kong","slug":"hong-kong","perKwh":7.5,"currency":"HKD","fx":0.12748006,"pct1m":null,"authority":"","url":"https://www.wsd.gov.hk/en/customer-services/manage-account-and-water-bills/water-sewage-tariff/index.html","verified":"2026-09-16","basis":"15 m³/month = 60 m³ per 4-month billing period: domestic water tiers (first 12 m³ free) + sewage charge (first 12 m³ exempt). No sales tax in Hong Kong. No fixed charge.","points":[]},"hong-kong-industrial-water-supplies-department-wsd":{"brand":"Water Supplies Department","place":"WSD","clsLabel":"Industrial","iso2":"hk","name":"Hong Kong","slug":"hong-kong","perKwh":7.5,"currency":"HKD","fx":0.12748006,"pct1m":null,"authority":"","url":"https://www.wsd.gov.hk/en/customer-services/manage-account-and-water-bills/water-sewage-tariff/index.html","verified":"2026-09-16","basis":"15 m³/month = 60 m³ per 4-month billing period: domestic water tiers (first 12 m³ free) + sewage charge (first 12 m³ exempt). No sales tax in Hong Kong. No fixed charge.","points":[]},"south-korea-household-seoul-arisu":{"brand":"Seoul Arisu","place":"South Korea","clsLabel":"Household","iso2":"kr","name":"South Korea","slug":"south-korea","perKwh":1302,"currency":"KRW","fx":0.0007351,"pct1m":null,"authority":"","url":"https://i121.seoul.go.kr/cs/cyber/front/cgcalc/NR_chargeTypeTariffInfo.do?_m=m5_5","verified":"2026-09-16","basis":"15 m³/month, 15 mm meter: water charge + sewerage charge + water-use charge (물이용부담금) + basic charge. Tap water is VAT-exempt in Korea.","points":[{"date":"2025-01-01","value":1302}]},"japan-household-tokyo-waterworks-23-wards":{"brand":"Tokyo Waterworks","place":"23 wards","clsLabel":"Household","iso2":"jp","name":"Japan","slug":"japan","perKwh":215.6,"currency":"JPY","fx":0.00644845,"pct1m":null,"authority":"","url":"https://www.waterworks.metro.tokyo.lg.jp/tetsuduki/ryokin/keisan_23","verified":"2026-09-16","basis":"15 m³/month, 13 mm meter: water basic charge + metered blocks, + sewerage fixed block and metered blocks, + 10% consumption tax.","points":[{"date":"2019-10-01","value":215.6}]},"south-korea-business-seoul-arisu":{"brand":"Seoul Arisu","place":"South Korea","clsLabel":"Business","iso2":"kr","name":"South Korea","slug":"south-korea","perKwh":2729,"currency":"KRW","fx":0.0007351,"pct1m":null,"authority":"","url":"https://i121.seoul.go.kr/cs/cyber/front/cgcalc/NR_chargeTypeTariffInfo.do?_m=m5_5","verified":"2026-09-16","basis":"15 m³/month, 15 mm meter: water charge + sewerage charge + water-use charge (물이용부담금) + basic charge. Tap water is VAT-exempt in Korea.","points":[]},"south-korea-industrial-seoul-arisu":{"brand":"Seoul Arisu","place":"South Korea","clsLabel":"Industrial","iso2":"kr","name":"South Korea","slug":"south-korea","perKwh":3300,"currency":"KRW","fx":0.0007351,"pct1m":null,"authority":"","url":"https://i121.seoul.go.kr/cs/cyber/front/cgcalc/NR_chargeTypeTariffInfo.do?_m=m5_5","verified":"2026-09-16","basis":"15 m³/month, 15 mm meter: water charge + sewerage charge + water-use charge (물이용부담금) + basic charge. Tap water is VAT-exempt in Korea.","points":[]},"netherlands-household-vitens":{"brand":"Vitens","place":"Netherlands","clsLabel":"Household","iso2":"nl","name":"Netherlands","slug":"netherlands","perKwh":2.13,"currency":"EUR","fx":1.15378846,"pct1m":null,"authority":"","url":"https://www.vitens.nl/tarieven-consumenten","verified":"2026-09-16","basis":"15 m³/month: drinking-water tariff + tap-water tax (Belasting op Leidingwater) + annual fixed fee (vastrecht), all incl. 9% VAT. WATER SUPPLY ONLY: sewerage (rioolheffing) and treatment (zuiveringsheffing) are municipal and water-board taxes levied per household, not per m³, and vary by municipality — excluded.","points":[{"date":"2026-01-01","value":2.13}]},"philippines-business-manila-water-metro-manila-east-zone":{"brand":"Manila Water","place":"Metro Manila East Zone","clsLabel":"Business","iso2":"ph","name":"Philippines","slug":"philippines","perKwh":159.7,"currency":"PHP","fx":0.01590603,"pct1m":null,"authority":"","url":"https://mediafiles.manilawater.com/public/pages/671b900c531a3dbe8f0608a2/bill-info/2026-Standard-Rates-Tariff-Table-Original-Signed.pdf","verified":"2026-09-16","basis":"15 m³/month, regular residential: basic charge (first 10 m³ per connection + next block) + FCDA + environmental charge + maintenance service charge (1/2-inch meter) + 2% government taxes. Sewerage charge is 0% for residential. Local franchise tax excluded.","points":[]},"japan-business-tokyo-waterworks-23-wards":{"brand":"Tokyo Waterworks","place":"23 wards","clsLabel":"Business","iso2":"jp","name":"Japan","slug":"japan","perKwh":394.4,"currency":"JPY","fx":0.00644845,"pct1m":null,"authority":"","url":"https://www.waterworks.metro.tokyo.lg.jp/tetsuduki/ryokin/keisan_23","verified":"2026-09-16","basis":"15 m³/month, 13 mm meter: water basic charge + metered blocks, + sewerage fixed block and metered blocks, + 10% consumption tax.","points":[]},"philippines-industrial-manila-water-metro-manila-east-zone":{"brand":"Manila Water","place":"Metro Manila East Zone","clsLabel":"Industrial","iso2":"ph","name":"Philippines","slug":"philippines","perKwh":162.56,"currency":"PHP","fx":0.01590603,"pct1m":null,"authority":"","url":"https://mediafiles.manilawater.com/public/pages/671b900c531a3dbe8f0608a2/bill-info/2026-Standard-Rates-Tariff-Table-Original-Signed.pdf","verified":"2026-09-16","basis":"15 m³/month, regular residential: basic charge (first 10 m³ per connection + next block) + FCDA + environmental charge + maintenance service charge (1/2-inch meter) + 2% government taxes. Sewerage charge is 0% for residential. Local franchise tax excluded.","points":[]},"singapore-household-pub":{"brand":"PUB","place":"Singapore","clsLabel":"Household","iso2":"sg","name":"Singapore","slug":"singapore","perKwh":3.53,"currency":"SGD","fx":0.78572001,"pct1m":null,"authority":"","url":"https://www.pub.gov.sg/Public/WaterLoop/Water-Price","verified":"2026-09-16","basis":"15 m³/month, first-40 m³ block: water tariff + water conservation tax + waterborne fee, + GST. No fixed charge.","points":[{"date":"2018-07-01","value":2.93},{"date":"2023-01-01","value":2.96},{"date":"2024-01-01","value":2.99},{"date":"2024-04-01","value":3.2},{"date":"2025-04-01","value":3.53}]},"singapore-business-pub":{"brand":"PUB","place":"Singapore","clsLabel":"Business","iso2":"sg","name":"Singapore","slug":"singapore","perKwh":3.53,"currency":"SGD","fx":0.78572001,"pct1m":null,"authority":"","url":"https://www.pub.gov.sg/Public/WaterLoop/Water-Price","verified":"2026-09-16","basis":"15 m³/month, first-40 m³ block: water tariff + water conservation tax + waterborne fee, + GST. No fixed charge.","points":[]},"singapore-industrial-pub":{"brand":"PUB","place":"Singapore","clsLabel":"Industrial","iso2":"sg","name":"Singapore","slug":"singapore","perKwh":3.53,"currency":"SGD","fx":0.78572001,"pct1m":null,"authority":"","url":"https://www.pub.gov.sg/Public/WaterLoop/Water-Price","verified":"2026-09-16","basis":"15 m³/month, first-40 m³ block: water tariff + water conservation tax + waterborne fee, + GST. No fixed charge.","points":[]},"japan-industrial-tokyo-waterworks-23-wards":{"brand":"Tokyo Waterworks","place":"23 wards","clsLabel":"Industrial","iso2":"jp","name":"Japan","slug":"japan","perKwh":684.5,"currency":"JPY","fx":0.00644845,"pct1m":null,"authority":"","url":"https://www.waterworks.metro.tokyo.lg.jp/tetsuduki/ryokin/keisan_23","verified":"2026-09-16","basis":"15 m³/month, 13 mm meter: water basic charge + metered blocks, + sewerage fixed block and metered blocks, + 10% consumption tax.","points":[]},"new-zealand-household-watercare-auckland":{"brand":"Watercare","place":"Auckland","clsLabel":"Household","iso2":"nz","name":"New Zealand","slug":"new-zealand","perKwh":7.8,"currency":"NZD","fx":0.57555679,"pct1m":null,"authority":"","url":"https://www.watercare.co.nz/residents/accounts/how-residential-charges-work","verified":"2026-09-16","basis":"15 m³/month, metered house: water volumetric charge + wastewater volumetric charge on 78.5% of water volume + fixed wastewater charge (annual, divided by 12). All figures include 15% GST.","points":[{"date":"2023-07-01","value":6.33},{"date":"2025-07-01","value":7.28},{"date":"2026-07-01","value":7.8}]},"germany-industrial-berliner-wasserbetriebe":{"brand":"Berliner Wasserbetriebe","place":"Germany","clsLabel":"Industrial","iso2":"de","name":"Germany","slug":"germany","perKwh":4.04,"currency":"EUR","fx":1.15378846,"pct1m":null,"authority":"","url":"https://www.bwb.de/de/tarife.php","verified":"2026-09-16","basis":"15 m³/month (180 m³/yr), Qn 2.5 meter: Trinkwasser Mengengebühr incl. 7% VAT + Schmutzwasser Mengengebühr (no VAT) + both Grundgebühren for the 101-200 m³/yr band. Niederschlagswasser (rainwater, per m2 of sealed area) excluded as property-based.","points":[]},"germany-business-berliner-wasserbetriebe":{"brand":"Berliner Wasserbetriebe","place":"Germany","clsLabel":"Business","iso2":"de","name":"Germany","slug":"germany","perKwh":4.16,"currency":"EUR","fx":1.15378846,"pct1m":null,"authority":"","url":"https://www.bwb.de/de/tarife.php","verified":"2026-09-16","basis":"15 m³/month (180 m³/yr), Qn 2.5 meter: Trinkwasser Mengengebühr incl. 7% VAT + Schmutzwasser Mengengebühr (no VAT) + both Grundgebühren for the 101-200 m³/yr band. Niederschlagswasser (rainwater, per m2 of sealed area) excluded as property-based.","points":[]},"germany-household-berliner-wasserbetriebe":{"brand":"Berliner Wasserbetriebe","place":"Germany","clsLabel":"Household","iso2":"de","name":"Germany","slug":"germany","perKwh":4.22,"currency":"EUR","fx":1.15378846,"pct1m":null,"authority":"","url":"https://www.bwb.de/de/tarife.php","verified":"2026-09-16","basis":"15 m³/month (180 m³/yr), Qn 2.5 meter: Trinkwasser Mengengebühr incl. 7% VAT + Schmutzwasser Mengengebühr (no VAT) + both Grundgebühren for the 101-200 m³/yr band. Niederschlagswasser (rainwater, per m2 of sealed area) excluded as property-based.","points":[{"date":"2024-01-01","value":4.22}]},"france-household-eau-de-paris":{"brand":"Eau de Paris","place":"France","clsLabel":"Household","iso2":"fr","name":"France","slug":"france","perKwh":4.23,"currency":"EUR","fx":1.15378846,"pct1m":null,"authority":"","url":"https://www.eaudeparis.fr/prix-de-leau","verified":"2026-09-16","basis":"Price per m³ TTC for potable water + collective sewerage + agency levies + VAT (5.5% water, 10% sewerage), as published by Eau de Paris. Subscription (abonnement) excluded: Paris apartment buildings share one meter and the per-household share is not published.","points":[{"date":"2026-01-01","value":4.23}]},"australia-household-sydney-water":{"brand":"Sydney Water","place":"Australia","clsLabel":"Household","iso2":"au","name":"Australia","slug":"australia","perKwh":8.89,"currency":"AUD","fx":0.7126832,"pct1m":null,"authority":"","url":"https://www.sydneywater.com.au/accounts-billing/paying-your-bill/our-prices/residential-pricing.html","verified":"2026-09-16","basis":"15 kL/month, house: water usage charge + (water service + wastewater service + stormwater service charges per quarter, divided by 3). Water and sewerage are GST-free in Australia.","points":[{"date":"2025-10-01","value":8.35},{"date":"2026-07-01","value":8.89}]},"united-kingdom-household-thames-water-london-and-thames-valley":{"brand":"Thames Water","place":"London and Thames Valley","clsLabel":"Household","iso2":"gb","name":"United Kingdom","slug":"united-kingdom","perKwh":5.29,"currency":"GBP","fx":1.34765078,"pct1m":null,"authority":"","url":"https://www.thameswater.co.uk/help/account-and-billing/understand-your-bill/metered-customers","verified":"2026-09-16","basis":"15 m³/month, metered household: water volumetric + wastewater volumetric (Thames charges wastewater on 100% of metered water) + water and wastewater fixed charges (annual, divided by 12). Household water carries no VAT in the UK.","points":[{"date":"2026-04-01","value":5.29}]}};
+  var tbody = document.getElementById('ev-tbody');
+  if (!tbody) return;
+  var rows = Array.prototype.slice.call(tbody.querySelectorAll('.ev-trow'));
+  var empty = document.getElementById('ev-empty');
+  /* Empty = no filter = every market, which is also the no-JS state. Same shape
+     as the dashboard's country filter, which is likewise a set, not one value. */
+  var picked = {};
+  var pickedCount = 0;
+  var sortCol = 'kwh';
+  var sortDir = 1;
+  /* A column's first click lands on the direction its own name promises —
+     cheapest first for the unit column, biggest movers first for 1M %, A→Z for names. */
+  var FIRST_DIR = { name: 1, kwh: 1, chg: -1 };
+
+  function formatKwhJs(amount, currency) {
+    if (amount == null || !isFinite(amount)) return '—';
+    var code = String(currency || '').toUpperCase();
+    var d = Math.abs(amount) < 1 ? 3 : 2;
+    var n = Number(amount).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+    return n + (code ? ' ' + code : '');
+  }
+  function currencyPref() {
+    try {
+      var raw = new URLSearchParams(window.location.search || '').get('currency');
+      var code = raw == null ? '' : String(raw).trim();
+      if (code && PPX_CURRENCIES.indexOf(code) !== -1) return code;
+    } catch (_) {}
+    try {
+      var v = localStorage.getItem('ppx:currency');
+      if (v && PPX_CURRENCIES.indexOf(v) !== -1) return v;
+      if (localStorage.getItem('app_highlight_usd') === '1') return 'USD';
+    } catch (_) {}
+    return 'USD';
+  }
+  function usdMult(sym) {
+    var code = String(sym || '').trim().toUpperCase();
+    var x = USD_RATES[code];
+    return x != null && isFinite(x) && x > 0 ? Number(x) : null;
+  }
+  /* storage → USD via the row's fx (same oriented rate fuel uses), then into
+     the Settings currency. 'local' and missing FX both show the published unit. */
+  function displayOf(local, ccy, fx) {
+    var loc = parseFloat(local);
+    if (!isFinite(loc)) return '—';
+    var pref = currencyPref();
+    if (pref === 'local') return formatKwhJs(loc, ccy);
+    var mFrom = (fx != null && isFinite(fx) && fx > 0) ? fx : usdMult(ccy);
+    if (mFrom == null) return formatKwhJs(loc, ccy);
+    if (pref === 'USD') return formatKwhJs(loc * mFrom, 'USD');
+    var mTo = usdMult(pref);
+    if (mTo == null) return formatKwhJs(loc, ccy);
+    return formatKwhJs(loc * mFrom / mTo, pref);
+  }
+  function displayAmount(local, ccy, fx) {
+    var loc = parseFloat(local);
+    if (!isFinite(loc)) return null;
+    var pref = currencyPref();
+    if (pref === 'local') return { amount: loc, ccy: ccy };
+    var mFrom = (fx != null && isFinite(fx) && fx > 0) ? fx : usdMult(ccy);
+    if (mFrom == null) return { amount: loc, ccy: ccy };
+    if (pref === 'USD') return { amount: loc * mFrom, ccy: 'USD' };
+    var mTo = usdMult(pref);
+    if (mTo == null) return { amount: loc, ccy: ccy };
+    return { amount: loc * mFrom / mTo, ccy: pref };
+  }
+  function paintPrices() {
+    var nodes = document.querySelectorAll('.ppx-price-val, .app-home-detail-chart-price[data-local]');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var local = el.getAttribute('data-local');
+      if (local == null || local === '') continue;
+      var fxRaw = parseFloat(el.getAttribute('data-fx'));
+      el.textContent = displayOf(local, el.getAttribute('data-ccy'), isFinite(fxRaw) ? fxRaw : null);
+    }
+  }
+
+  function num(el, key){ var v = el.getAttribute(key); return v === '' || v === null ? NaN : parseFloat(v); }
+
+  /* The class tabs and the market picker both narrow the same table, so they
+     share one visibility pass. Two independent filters each toggling hidden
+     would fight: whichever ran last would reveal rows the other had hidden. */
+  /* Matches the tab the server rendered as active. Read from the DOM rather
+     than hardcoded, so the two cannot drift apart. */
+  var classFilter = (function(){
+    var on = document.querySelector('[data-ev-class].app-home-fuel-tab--active');
+    return (on && on.getAttribute('data-ev-class')) || 'all';
+  })();
+  var CLASS_NEAR = { household: 'Household', business: 'Business', industrial: 'Industrial' };
+  function rowSublineJs(place, cls){
+    return [place, CLASS_NEAR[cls]].filter(Boolean).join(' · ');
+  }
+
+  function apply(){
+    var shown = 0;
+    rows.forEach(function(r){
+      var inMarket = pickedCount === 0 || picked[r.getAttribute('data-slug')] === true;
+      var inClass = classFilter === 'all' || r.getAttribute('data-class') === classFilter;
+      var show = inMarket && inClass;
+      r.hidden = !show;
+      if (show) shown++;
+    });
+    // Rank reflects what you can actually see, so it never skips numbers.
+    var n = 0;
+    rows.forEach(function(r){
+      if (r.hidden) return;
+      var cell = r.querySelector('.app-home-td--rank');
+      if (cell) cell.textContent = ++n;
+    });
+    if (empty) empty.hidden = shown !== 0;
+  }
+
+  /* Same two hooks the dashboard uses — app.css draws the ↑ / ↓ off aria-sort
+     and the full-strength label off --active. Keeping the sort menu's tick in
+     step matters because the four menu entries and the four sortable columns
+     are the same four sorts reached two different ways. */
+  function markSort(col, dir){
+    document.querySelectorAll('.ev-table .app-home-th--sortable').forEach(function(th){
+      var on = th.getAttribute('data-sort-col') === col;
+      var btn = th.querySelector('.app-home-col-head-btn');
+      if (on) th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+      else th.removeAttribute('aria-sort');
+      if (btn) btn.classList.toggle('app-home-col-head-btn--active', on);
+    });
+    var list = document.getElementById('ev-sort-list');
+    var trigger = document.getElementById('ev-sort-trigger');
+    if (!list) return;
+    var chosen = null;
+    list.querySelectorAll('[data-sortopt]').forEach(function(o){
+      var on = o.getAttribute('data-sortopt') === col;
+      if (on) chosen = o;
+      o.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (trigger && chosen) trigger.setAttribute('aria-label', 'Choose sort, ' + chosen.textContent.toLowerCase());
+  }
+
+  function sort(col){
+    if (sortCol === col) { sortDir = -sortDir; } else { sortCol = col; sortDir = FIRST_DIR[col] || 1; }
+    var sorted = rows.slice().sort(function(a,b){
+      if (col === 'name') {
+        return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name')) * sortDir;
+      }
+      var key = col === 'chg' ? 'data-chg' : 'data-kwh';
+      var av = num(a, key), bv = num(b, key);
+      // Missing values sink to the bottom whichever way the column is sorted.
+      if (isNaN(av) && isNaN(bv)) return 0;
+      if (isNaN(av)) return 1;
+      if (isNaN(bv)) return -1;
+      return (av - bv) * sortDir;
+    });
+    sorted.forEach(function(r){ tbody.appendChild(r); });
+    rows = sorted;
+    markSort(col, sortDir);
+    apply();
+  }
+
+  // Column headers still sort, so the table works without touching the toolbar.
+  document.querySelectorAll('[data-sort]').forEach(function(b){
+    b.addEventListener('click', function(){ sort(b.getAttribute('data-sort')); });
+  });
+
+  /* ---------------------------------------------------------------- sheets */
+
+  var GLOBE = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M2 12h20\"></path><path d=\"M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\"></path></svg>";
+  /* One market per row, so the row is the record: everything either sheet needs
+     is already on it. Read once, and neither list can drift from the table. */
+  var markets = rows.map(function(r){
+    var flag = r.querySelector('.app-home-flag');
+    var iso = (flag && (flag.className.match(/fi-([a-z]{2})\b/) || [])[1]) || '';
+    var prices = r.querySelectorAll('.app-home-td--price');
+    var kwh = prices[0];
+    var chg = r.querySelector('.app-home-td--chg');
+    var n = parseFloat(r.getAttribute('data-kwh'));
+    return {
+      slug: r.getAttribute('data-slug'),
+      name: r.getAttribute('data-country') || (r.querySelector('.app-home-region-country') || {}).textContent || '',
+      brand: (r.querySelector('.app-home-region-country') || {}).textContent || '',
+      provider: r.getAttribute('data-provider') || '',
+      place: r.getAttribute('data-place') || '',
+      cls: r.getAttribute('data-class') || '',
+      region: r.getAttribute('data-region-name') || '',
+      regionSlug: r.getAttribute('data-region') || '',
+      iso: iso,
+      rowId: (r.querySelector('[data-ev-open]') || {}).getAttribute
+        ? r.querySelector('[data-ev-open]').getAttribute('data-ev-open') : '',
+      kwhHtml: kwh ? kwh.innerHTML : '',
+      chgHtml: chg ? chg.innerHTML : '',
+      kwhUsd: isNaN(n) ? Infinity : n
+    };
+  }).sort(function(a,b){ return a.name.localeCompare(b.name); });
+
+  /* One entry per country for the market picker.
+     
+     The table carries a row per provider and per customer class, so feeding
+     the markets array straight into the picker listed Malaysia nine times — once per
+     row rather than once per country. The picker filters by market, so market
+     is the unit it must be built from. */
+  var countries = (function(){
+    var seen = {};
+    var out = [];
+    markets.forEach(function(m){
+      if (seen[m.slug]) return;
+      seen[m.slug] = true;
+      out.push(m);
+    });
+    return out;
+  })();
+
+  /* Picking a region one market at a time is ten taps for Europe, so the
+     regions are rows of their own — the bulk pick the old region menu used to
+     be, folded into the market list rather than living as a second control. */
+  var regions = [];
+  (function(){
+    var seen = {};
+    markets.forEach(function(m){
+      if (!m.regionSlug || seen[m.regionSlug]) return;
+      seen[m.regionSlug] = true;
+      regions.push({ slug: m.regionSlug, name: m.region });
+    });
+    regions.sort(function(a,b){ return a.name.localeCompare(b.name); });
+  })();
+
+  function regionMarkets(slug){
+    return markets.filter(function(m){ return m.regionSlug === slug; });
+  }
+  function regionFullyPicked(slug){
+    var inRegion = regionMarkets(slug);
+    return inRegion.length > 0 && inRegion.every(function(m){ return picked[m.slug] === true; });
+  }
+
+  function flagSpan(m, cls){
+    return m.iso
+      ? '<span class="' + cls + ' fi fi-' + m.iso + '" aria-hidden="true"></span>'
+      : '<span class="' + cls + '" aria-hidden="true"></span>';
+  }
+
+  var openSheet = null;
+  var lastFocus = null;
+
+  /* Same ink-bar placement as petrol homePositionFuelTabIndicator: width +
+     translateX of the selected tab. First place / resize snap instant; tab
+     switches tween via --tabs-dur / --tabs-ease on .app-home-fuel-tabs-indicator.
+     Refuse to place until offsetParent is the scroll strip (invalid geometry
+     if styles have not applied yet). */
+  var tabScroll = document.querySelector('.ev-tabs .app-home-fuel-tabs-scroll');
+  function positionClassTabIndicator(animate) {
+    if (!tabScroll) return;
+    var indicator = tabScroll.querySelector('.app-home-fuel-tabs-indicator');
+    if (!indicator) return;
+    var active = tabScroll.querySelector('.app-home-fuel-tab[aria-selected="true"]');
+    if (!active) {
+      indicator.hidden = true;
+      delete indicator.dataset.ppxPlaced;
+      return;
+    }
+    if (active.offsetParent !== tabScroll || !active.offsetWidth) {
+      indicator.hidden = true;
+      delete indicator.dataset.ppxPlaced;
+      return;
+    }
+    indicator.hidden = false;
+    var instant = !animate || !indicator.dataset.ppxPlaced;
+    if (instant) indicator.style.transition = 'none';
+    indicator.style.width = active.offsetWidth + 'px';
+    indicator.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+    if (instant) {
+      void indicator.offsetWidth;
+      indicator.style.transition = '';
+    }
+    indicator.dataset.ppxPlaced = '1';
+  }
+  function syncClassTabsUi() {
+    positionClassTabIndicator(true);
+    if (!tabScroll) return;
+    var activeTab = tabScroll.querySelector('.app-home-fuel-tab[aria-selected="true"]');
+    if (activeTab && typeof activeTab.scrollIntoView === 'function') {
+      try { activeTab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {}
+    }
+  }
+  if (tabScroll) {
+    tabScroll.addEventListener('scroll', function () { positionClassTabIndicator(false); });
+    window.addEventListener('resize', function () { positionClassTabIndicator(false); });
+    (function snapInkBarWhenReady(tries) {
+      positionClassTabIndicator(false);
+      var ind = tabScroll.querySelector('.app-home-fuel-tabs-indicator');
+      if ((!ind || !ind.dataset.ppxPlaced) && tries > 0) {
+        requestAnimationFrame(function () { snapInkBarWhenReady(tries - 1); });
+      }
+    })(180);
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+      document.fonts.ready.then(function () { positionClassTabIndicator(false); });
+    }
+    window.addEventListener('load', function () { positionClassTabIndicator(false); });
+  }
+
+  document.addEventListener('click', function(e){
+    var tab = e.target && e.target.closest ? e.target.closest('[data-ev-class]') : null;
+    if (!tab) return;
+    var all = document.querySelectorAll('[data-ev-class]');
+    for (var i = 0; i < all.length; i++) {
+      var on = all[i] === tab;
+      all[i].classList.toggle('app-home-fuel-tab--active', on);
+      all[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    classFilter = tab.getAttribute('data-ev-class') || 'all';
+    syncClassTabsUi();
+    apply();
+    /* Near You is geo-picked and stays put — class tabs only filter the main table. */
+  });
+
+  /* Detail card: petrol's shared pull-up (assets/app-market-detail.mjs).
+     This page only supplies { title, subtitle, series, currency }. */
+  var evDetailActiveId = null;
+  var evDetailCard = null;
+  var evDetailBound = false;
+  var evDetailHistoryDepth = 0;
+  var evDetailClosingFromPopstate = false;
+  var evDetailFromNear = false;
+
+  function evDetailApi() {
+    if (window.PpxMarketDetail) return Promise.resolve(window.PpxMarketDetail);
+    return import('/assets/app-market-detail.mjs').then(function(m) {
+      window.PpxMarketDetail = m.default || m;
+      return window.PpxMarketDetail;
+    });
+  }
+
+  function evCardCtl() {
+    if (evDetailCard) return Promise.resolve(evDetailCard);
+    return evDetailApi().then(function(api) {
+      var sheet = document.getElementById('ev-market-detail');
+      evDetailCard = api.mountMarketDetail(sheet);
+      return evDetailCard;
+    });
+  }
+
+  function destroyEvChart() {
+    if (evDetailCard && evDetailCard.close) evDetailCard.close();
+  }
+
+  function resizeOpenDetailChart() {
+    if (evDetailCard && evDetailCard.resize) evDetailCard.resize();
+  }
+
+  function paintEvSource(d) {
+    var el = document.getElementById('ev-detail-source');
+    if (!el) return;
+    el.textContent = '';
+    if (!d.authority && !d.basis) {
+      el.hidden = true;
+      return;
+    }
+    var parts = [];
+    if (d.authority) {
+      var wrap = document.createElement('span');
+      wrap.appendChild(document.createTextNode('Source: '));
+      if (d.url) {
+        var a = document.createElement('a');
+        a.href = d.url;
+        a.target = '_blank';
+        a.rel = 'noopener nofollow';
+        a.textContent = d.authority;
+        wrap.appendChild(a);
+      } else {
+        wrap.appendChild(document.createTextNode(d.authority));
+      }
+      parts.push(wrap);
+    }
+    if (d.slug && false) {
+      var link = document.createElement('a');
+      link.href = '/water/' + d.slug;
+      link.textContent = 'Full history';
+      parts.push(link);
+    }
+    parts.forEach(function(node, i) {
+      if (i) el.appendChild(document.createTextNode(' · '));
+      el.appendChild(node);
+    });
+    el.hidden = !parts.length;
+  }
+
+  function paintEvHiSub(d) {
+    var el = document.getElementById('ev-detail-hi-sub');
+    if (!el) return;
+    var bits = [];
+    if (d.freshDays != null && isFinite(d.freshDays)) {
+      bits.push(d.freshDays === 0 ? 'Updated today' : ('Updated ' + d.freshDays + 'd ago'));
+    } else if (d.verified) {
+      bits.push('Checked ' + d.verified);
+    }
+    if (d.basis) bits.push(d.basis);
+    el.textContent = bits.length ? bits.join(' · ') : '—';
+  }
+
+  function evDetailPayload(d) {
+    var pref = currencyPref();
+    var ccyLabel = pref === 'local' ? (d.currency || '') : (pref === 'USD' ? 'USD' : pref);
+    var series = (d.points || []).map(function(pt) {
+      var disp = displayAmount(pt.value, d.currency, d.fx);
+      return { date: pt.date, value: disp ? disp.amount : pt.value };
+    });
+    var latest = displayAmount(d.perKwh, d.currency, d.fx);
+    var subParts = [d.place || d.name, d.clsLabel, ccyLabel];
+    var subtitle = (window.PpxMarketDetail && typeof window.PpxMarketDetail.chartHeaderSubtitle === 'function')
+      ? window.PpxMarketDetail.chartHeaderSubtitle(subParts)
+      : subParts.filter(Boolean).join(' · ');
+    return {
+      title: d.brand || '—',
+      subtitle: subtitle,
+      iso2: d.iso2 || '',
+      series: series,
+      currency: (latest && latest.ccy) || ccyLabel || d.currency || '',
+      unit: "/m³",
+      value: latest ? latest.amount : d.perKwh
+    };
+  }
+
+  function fillMarketDetail(id) {
+    var d = EV_DETAIL[id];
+    if (!d) return false;
+    evDetailActiveId = id;
+    var scroll = document.getElementById('ev-detail-scroll');
+    if (scroll) {
+      scroll.scrollTop = 0;
+      scroll.style.setProperty('--sheet-top-fade', '0px');
+    }
+    paintEvHiSub(d);
+    paintEvSource(d);
+    var sr = document.getElementById('ev-detail-sheet-title');
+    if (sr) sr.textContent = (d.brand || 'Market') + ' details';
+    return true;
+  }
+
+  function paintOpenDetailChart() {
+    if (!evDetailActiveId || !EV_DETAIL[evDetailActiveId]) return;
+    var d = EV_DETAIL[evDetailActiveId];
+    evCardCtl().then(function(ctl) {
+      ctl.open(evDetailPayload(d));
+    }).catch(function(){});
+  }
+
+  function refreshOpenDetailCurrency() {
+    var sheet = document.getElementById('ev-market-detail');
+    if (!sheet || sheet.hidden || !evDetailActiveId || !EV_DETAIL[evDetailActiveId]) return;
+    paintOpenDetailChart();
+  }
+
+  function highlightActiveRow(id) {
+    document.querySelectorAll('tr.app-home-row.app-home-row--active').forEach(function(tr) {
+      tr.classList.remove('app-home-row--active');
+    });
+    if (!id) return;
+    var btn = document.querySelector('[data-ev-open="' + id + '"]');
+    var tr = btn && btn.closest ? btn.closest('tr.app-home-row') : null;
+    if (tr) tr.classList.add('app-home-row--active');
+  }
+
+  function detailPageUrl(rowId) {
+    var params = new URLSearchParams(window.location.search || '');
+    if (rowId) params.set('market', rowId);
+    else params.delete('market');
+    var qs = params.toString();
+    return window.location.pathname + (qs ? '?' + qs : '') + (window.location.hash || '');
+  }
+
+  function detailSyncUrl(rowId, opts) {
+    try {
+      var next = detailPageUrl(rowId);
+      var current = window.location.pathname + window.location.search + window.location.hash;
+      if (current === next) return;
+      var push = !!(opts && opts.push) && !!rowId && evDetailHistoryDepth === 0;
+      if (push && history.pushState) {
+        history.pushState({ evMarket: rowId }, '', next);
+        evDetailHistoryDepth = 1;
+      } else if (history.replaceState) {
+        history.replaceState({ evMarket: rowId || null }, '', next);
+      }
+    } catch (_) {}
+  }
+
+  function detailPopOwnHistory() {
+    if (!evDetailHistoryDepth) return false;
+    evDetailHistoryDepth = 0;
+    try { history.back(); return true; } catch (_) { return false; }
+  }
+
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function applyDetailSheetHeight() {
+    var sheet = document.getElementById('ev-market-detail');
+    if (!sheet) return;
+    var vh = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
+    var expanded = Math.round(Math.min(vh - 48, vh * 0.97));
+    sheet.style.setProperty('--home-detail-sheet-h', expanded + 'px');
+  }
+
+  function visibleDetailIds() {
+    var root = evDetailFromNear
+      ? document.getElementById('ev-near-body')
+      : document.getElementById('ev-tbody');
+    if (!root) return [];
+    var out = [];
+    var list = root.querySelectorAll('tr.ev-trow');
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].hidden) continue;
+      var btn = list[i].querySelector('[data-ev-open]');
+      var id = btn && btn.getAttribute('data-ev-open');
+      if (id) out.push(id);
+    }
+    return out;
+  }
+
+  function stepDetailMarket(dir) {
+    var ids = visibleDetailIds();
+    var at = ids.indexOf(evDetailActiveId);
+    if (at < 0) return;
+    var next = ids[at + dir];
+    if (!next) return;
+    openMarketDetail(next, { fromHistory: true });
+  }
+
+  function openMarketDetail(slug, opts) {
+    if (!fillMarketDetail(slug)) return;
+    wireEvDetailSheet();
+    var sheet = document.getElementById('ev-market-detail');
+    var already = !!(sheet && !sheet.hidden && openSheet && openSheet.id === 'ev-market-detail');
+    if (!already) showSheet('ev-market-detail', null, null);
+    else applyDetailSheetHeight();
+    highlightActiveRow(slug);
+    detailSyncUrl(slug, { push: !(opts && opts.fromHistory) && !already });
+    requestAnimationFrame(function() {
+      paintOpenDetailChart();
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    var btn = e.target && e.target.closest ? e.target.closest('[data-ev-open]') : null;
+    if (!btn) return;
+    e.preventDefault();
+    evDetailFromNear = !!(btn.closest && btn.closest('#ev-near-body'));
+    openMarketDetail(btn.getAttribute('data-ev-open'));
+  });
+
+  var shareBtn = document.getElementById('ev-detail-share');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', function() {
+      var d = evDetailActiveId ? EV_DETAIL[evDetailActiveId] : null;
+      var title = d ? (d.brand + ' ' + "water") : "Water prices";
+      var url = window.location.origin + detailPageUrl(evDetailActiveId).split('#')[0];
+      if (navigator.share) {
+        navigator.share({ title: title, url: url }).catch(function(){});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(function(){});
+      }
+    });
+  }
+
+  function syncHomeSheetOpen() {
+    var home = document.getElementById('app-home');
+    if (!home) return;
+    var present = false;
+    if (openSheet) {
+      var el = document.getElementById(openSheet.id);
+      present = !!(el && !el.hidden && !el.classList.contains('is-closing'));
+    }
+    home.classList.toggle('app-home--sheet-open', present);
+  }
+
+  function closeSheet(opts) {
+    if (!openSheet) return;
+    var el = document.getElementById(openSheet.id);
+    var instant = !!(opts && opts.instant);
+    if (el && el.classList.contains('is-closing') && !instant) return;
+    var isDetail = openSheet.id === 'ev-market-detail';
+    var panel = el && el.querySelector('.app-home-bottom-sheet-panel');
+    var triggerId = openSheet.trigger;
+
+    function finalize() {
+      if (el) {
+        el.classList.remove('is-closing');
+        el.hidden = true;
+        el.setAttribute('aria-hidden', 'true');
+        if (isDetail) {
+          el.classList.remove('app-home-detail-sheet--peek');
+          el.style.removeProperty('--home-detail-sheet-h');
+        }
+      }
+      if (panel) {
+        panel.classList.remove('is-sheet-dragging');
+        panel.style.transition = '';
+        panel.style.transform = '';
+        panel.style.animation = '';
+      }
+      var t = document.getElementById(triggerId);
+      if (t) t.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      if (isDetail) {
+        destroyEvChart();
+        highlightActiveRow(null);
+        var body = document.getElementById('ev-detail-body');
+        if (body) body.classList.remove('sheet-scrollable');
+        if (evDetailClosingFromPopstate || !detailPopOwnHistory()) {
+          detailSyncUrl(null);
+        }
+      }
+      openSheet = null;
+      syncHomeSheetOpen();
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    if (!el) { openSheet = null; finalize(); return; }
+
+    if (instant || prefersReducedMotion() || !panel) {
+      finalize();
+      return;
+    }
+
+    el.classList.add('is-closing');
+    el.setAttribute('aria-hidden', 'true');
+    syncHomeSheetOpen();
+
+    var done = false;
+    var cleanup = function() {
+      if (done) return;
+      done = true;
+      panel.removeEventListener('transitionend', onEnd);
+      finalize();
+    };
+    var onEnd = function(ev) {
+      if (!ev || ev.target !== panel) return;
+      if (ev.propertyName && ev.propertyName !== 'transform' && ev.propertyName !== 'opacity') return;
+      cleanup();
+    };
+    panel.addEventListener('transitionend', onEnd);
+    setTimeout(cleanup, 420);
+  }
+
+  function showSheet(id, triggerId, focusId){
+    closeSheet({ instant: true });
+    var el = document.getElementById(id);
+    if (!el) return;
+    lastFocus = document.activeElement;
+    el.classList.remove('is-closing');
+    el.hidden = false;
+    el.setAttribute('aria-hidden', 'false');
+    var t = document.getElementById(triggerId);
+    if (t) t.setAttribute('aria-expanded','true');
+    // The sheet scrolls its own list; the page behind it must not scroll too.
+    document.body.style.overflow = 'hidden';
+    openSheet = { id: id, trigger: triggerId };
+    if (id === 'ev-market-detail') applyDetailSheetHeight();
+    syncHomeSheetOpen();
+    var f = focusId && document.getElementById(focusId);
+    if (f) setTimeout(function(){ f.focus(); }, 60);
+  }
+
+  function wireEvDetailPullDismiss(panel) {
+    if (!panel || panel.dataset.ppxPullDismissWired === '1') return;
+    panel.dataset.ppxPullDismissWired = '1';
+    var scrollEl = document.getElementById('ev-detail-scroll');
+    var handleSelector = '.app-home-detail-sheet-handle';
+    var chromeSelector = '.app-home-detail-chart-head';
+    var blockDragSelector = '.chart-wrap, #ev-detail-chart';
+    var DISMISS_PX = 72;
+    var DISMISS_FRAC = 0.12;
+    var TAP_PX = 10;
+    var SCROLL_DRAG_START_PX = 8;
+    var dragging = false;
+    var suppressClick = false;
+    var startY = 0;
+    var startX = 0;
+    var activePointer = null;
+    var captureEl = null;
+    var tapOnHandle = false;
+    var pendingScroll = null;
+
+    var clearTransform = function(animate) {
+      panel.classList.remove('is-sheet-dragging');
+      panel.style.animation = '';
+      panel.style.transition = animate ? 'transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)' : 'none';
+      panel.style.transform = '';
+      if (!animate) panel.style.transition = '';
+    };
+    var setTransformDy = function(dy) {
+      var y = Math.max(0, dy);
+      panel.style.transform = y > 0.5 ? 'translateY(' + y + 'px)' : '';
+    };
+    var unbindWindowDrag = function() {
+      window.removeEventListener('pointermove', onPointerMove, true);
+      window.removeEventListener('pointerup', onPointerEnd, true);
+      window.removeEventListener('pointercancel', onPointerEnd, true);
+    };
+    var finishDrag = function(dy, totalMove) {
+      unbindWindowDrag();
+      var h = panel.getBoundingClientRect().height || 400;
+      if (tapOnHandle && totalMove < TAP_PX) {
+        clearTransform(false);
+        closeSheet();
+        return;
+      }
+      if (dy >= SCROLL_DRAG_START_PX) suppressClick = true;
+      if (dy >= DISMISS_PX || dy >= h * DISMISS_FRAC) {
+        var closed = false;
+        var runClose = function() {
+          if (closed) return;
+          closed = true;
+          clearTransform(false);
+          closeSheet();
+        };
+        panel.style.transition = 'transform 0.25s cubic-bezier(0.4, 0, 1, 1)';
+        panel.style.transform = 'translateY(' + Math.ceil(h + 48) + 'px)';
+        var done = function() {
+          panel.removeEventListener('transitionend', done);
+          runClose();
+        };
+        panel.addEventListener('transitionend', done);
+        window.setTimeout(runClose, 320);
+        return;
+      }
+      clearTransform(true);
+    };
+    var beginDrag = function(ev, el, fromHandle) {
+      dragging = true;
+      tapOnHandle = !!fromHandle;
+      captureEl = el || panel;
+      startY = ev.clientY;
+      startX = ev.clientX;
+      activePointer = ev.pointerId != null ? ev.pointerId : null;
+      panel.classList.add('is-sheet-dragging');
+      panel.style.animation = 'none';
+      panel.style.transition = 'none';
+      if (scrollEl) scrollEl.style.touchAction = 'none';
+      if (captureEl.setPointerCapture && activePointer != null) {
+        try { captureEl.setPointerCapture(activePointer); } catch (_) {}
+      }
+      window.addEventListener('pointermove', onPointerMove, true);
+      window.addEventListener('pointerup', onPointerEnd, true);
+      window.addEventListener('pointercancel', onPointerEnd, true);
+    };
+    var onPointerDown = function(ev) {
+      if (ev.button != null && ev.button !== 0) return;
+      var sheet = panel.closest('.app-home-bottom-sheet');
+      if (sheet && sheet.hidden) return;
+      var target = ev.target;
+      if (target && target.closest && target.closest('input, textarea')) return;
+      if (blockDragSelector && target && target.closest && target.closest(blockDragSelector)) return;
+      var onHandle = !!(target && target.closest && target.closest(handleSelector));
+      var onChrome = !!(target && target.closest && target.closest(chromeSelector));
+      var inScroll = !!(scrollEl && target && scrollEl.contains(target));
+      if (onHandle) {
+        beginDrag(ev, target.closest(handleSelector), true);
+        if (ev.cancelable) ev.preventDefault();
+        return;
+      }
+      if (onChrome) {
+        beginDrag(ev, target.closest(chromeSelector), false);
+        if (ev.cancelable) ev.preventDefault();
+        return;
+      }
+      if (inScroll && scrollEl && (scrollEl.scrollTop || 0) <= 2) {
+        pendingScroll = { startY: ev.clientY, startX: ev.clientX, pointerId: ev.pointerId != null ? ev.pointerId : null };
+      }
+    };
+    var onPointerMove = function(ev) {
+      if (evDetailCard && evDetailCard.isScrubbing && evDetailCard.isScrubbing()) {
+        if (pendingScroll) pendingScroll = null;
+        if (dragging) {
+          dragging = false;
+          unbindWindowDrag();
+          clearTransform(false);
+          if (scrollEl) scrollEl.style.touchAction = '';
+        }
+        return;
+      }
+      if (pendingScroll && !dragging) {
+        if (pendingScroll.pointerId != null && ev.pointerId !== pendingScroll.pointerId) return;
+        var pdy = ev.clientY - pendingScroll.startY;
+        var pdx = ev.clientX - pendingScroll.startX;
+        if (pdy > SCROLL_DRAG_START_PX && pdy > Math.abs(pdx) * 1.1) {
+          if (scrollEl && (scrollEl.scrollTop || 0) > 2) { pendingScroll = null; return; }
+          pendingScroll = null;
+          beginDrag(ev, scrollEl, false);
+          setTransformDy(pdy);
+          if (ev.cancelable) ev.preventDefault();
+        }
+        return;
+      }
+      if (!dragging) return;
+      if (scrollEl && (scrollEl.scrollTop || 0) > 2 && ev.clientY - startY < 0) {
+        dragging = false;
+        unbindWindowDrag();
+        clearTransform(false);
+        if (scrollEl) scrollEl.style.touchAction = '';
+        return;
+      }
+      var dy = ev.clientY - startY;
+      if (dy > 0) setTransformDy(dy);
+      else clearTransform(false);
+      if (ev.cancelable) ev.preventDefault();
+    };
+    var onPointerEnd = function(ev) {
+      if (pendingScroll) {
+        if (pendingScroll.pointerId == null || ev.pointerId === pendingScroll.pointerId) pendingScroll = null;
+        return;
+      }
+      if (!dragging) return;
+      dragging = false;
+      if (scrollEl) scrollEl.style.touchAction = '';
+      if (captureEl && captureEl.releasePointerCapture && activePointer != null) {
+        try { captureEl.releasePointerCapture(activePointer); } catch (_) {}
+      }
+      captureEl = null;
+      activePointer = null;
+      finishDrag(Math.max(0, ev.clientY - startY), Math.abs(ev.clientY - startY));
+      if (ev.cancelable) ev.preventDefault();
+    };
+    panel.addEventListener('pointerdown', onPointerDown);
+    panel.addEventListener('pointermove', onPointerMove);
+    panel.addEventListener('pointerup', onPointerEnd);
+    panel.addEventListener('pointercancel', onPointerEnd);
+    panel.addEventListener('click', function(ev) {
+      if (!suppressClick) return;
+      suppressClick = false;
+      ev.preventDefault();
+      ev.stopPropagation();
+    }, true);
+    var handle = panel.querySelector(handleSelector);
+    if (handle) {
+      handle.style.touchAction = 'none';
+      handle.addEventListener('keydown', function(ev) {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        var sheet = panel.closest('.app-home-bottom-sheet');
+        if (sheet && sheet.hidden) return;
+        ev.preventDefault();
+        closeSheet();
+      });
+    }
+  }
+
+  function wireEvDetailSheet() {
+    if (evDetailBound) return;
+    var sheet = document.getElementById('ev-market-detail');
+    if (!sheet) return;
+    evDetailBound = true;
+    var panel = sheet.querySelector('.app-home-detail-sheet-panel');
+    var scrollEl = document.getElementById('ev-detail-scroll');
+    if (scrollEl) {
+      var lastFade = -1;
+      scrollEl.addEventListener('scroll', function() {
+        var fade = Math.min(Math.round(scrollEl.scrollTop || 0), 56);
+        if (fade === lastFade) return;
+        lastFade = fade;
+        scrollEl.style.setProperty('--sheet-top-fade', fade + 'px');
+      }, { passive: true });
+    }
+    if (panel) {
+      wireEvDetailPullDismiss(panel);
+      var swipeX0 = 0, swipeY0 = 0, swipeTracking = false;
+      panel.addEventListener('pointerdown', function(ev) {
+        if (!ev.isPrimary || (ev.button != null && ev.button !== 0)) return;
+        if (ev.target && ev.target.closest && ev.target.closest('.chart-wrap, #ev-detail-chart')) return;
+        swipeTracking = true;
+        swipeX0 = ev.clientX;
+        swipeY0 = ev.clientY;
+      }, { passive: true });
+      panel.addEventListener('pointerup', function(ev) {
+        if (!swipeTracking) return;
+        swipeTracking = false;
+        var dx = ev.clientX - swipeX0;
+        var dy = ev.clientY - swipeY0;
+        if (Math.abs(dx) < 60 || Math.abs(dy) > 45) return;
+        stepDetailMarket(dx < 0 ? 1 : -1);
+      }, { passive: true });
+      panel.addEventListener('pointercancel', function() { swipeTracking = false; }, { passive: true });
+    }
+    window.addEventListener('resize', function() {
+      var sheetNow = document.getElementById('ev-market-detail');
+      if (!sheetNow || sheetNow.hidden) return;
+      applyDetailSheetHeight();
+      resizeOpenDetailChart();
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function() {
+        var sheetNow = document.getElementById('ev-market-detail');
+        if (!sheetNow || sheetNow.hidden) return;
+        applyDetailSheetHeight();
+        resizeOpenDetailChart();
+      });
+    }
+    window.addEventListener('popstate', function() {
+      var params = new URLSearchParams(window.location.search || '');
+      var rowKey = params.get('market');
+      var sheetNow = document.getElementById('ev-market-detail');
+      var isOpen = !!(sheetNow && !sheetNow.hidden);
+      evDetailHistoryDepth = 0;
+      if (!rowKey) {
+        if (isOpen) {
+          evDetailClosingFromPopstate = true;
+          try { closeSheet(); } finally { evDetailClosingFromPopstate = false; }
+        }
+        return;
+      }
+      if (!isOpen || evDetailActiveId !== rowKey) {
+        openMarketDetail(rowKey, { fromHistory: true });
+      }
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('[data-ev-dismiss]');
+    if (d) { e.preventDefault(); closeSheet(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && openSheet) closeSheet();
+  });
+
+  /* ------------------------------------------------- market filter sheet */
+
+  var mList = document.getElementById('ev-market-list');
+  var mSearch = document.getElementById('ev-market-search');
+  var mTrigger = document.getElementById('ev-market-trigger');
+
+  function renderMarketList(q){
+    if (!mList) return;
+    q = (q || '').trim().toLowerCase();
+    var hits = countries.filter(function(m){
+      return !q || m.name.toLowerCase().indexOf(q) !== -1
+        || (m.brand || '').toLowerCase().indexOf(q) !== -1
+        || (m.place || '').toLowerCase().indexOf(q) !== -1
+        || (m.provider || '').toLowerCase().indexOf(q) !== -1
+        || (m.region || '').toLowerCase().indexOf(q) !== -1;
+    });
+    var html = '';
+    // "All markets" is the reset, so it only belongs in an unfiltered list.
+    if (!q) {
+      html += '<button type="button" class="app-home-country-option app-home-country-option--all" role="option" aria-selected="' +
+        (pickedCount === 0) + '" data-pick="">' +
+        '<span class="app-home-country-option-flag app-home-country-option-flag--globe" aria-hidden="true">' + GLOBE + '</span>' +
+        '<span class="app-home-country-option-label">All markets</span></button>';
+    }
+    if (hits.length) {
+      hits.forEach(function(m){
+        html += '<button type="button" class="app-home-country-option" role="option" aria-selected="' +
+          (picked[m.slug] === true) + '" data-pick="' + m.slug + '">' +
+          flagSpan(m, 'app-home-country-option-flag') +
+          '<span class="app-home-country-option-label">' + m.name + '</span></button>';
+      });
+    }
+    if (!hits.length) html += '<p class="ev-empty">No markets match that search.</p>';
+    mList.innerHTML = html;
+  }
+
+  /* The dashboard's trigger states, one for one: globe when nothing is picked,
+     the market's own flag when exactly one is, globe and a count beyond that. */
+  function syncMarketTrigger(){
+    var icon = document.getElementById('ev-market-icon');
+    var label = document.getElementById('ev-market-label');
+    if (!mTrigger || !icon || !label) return;
+    var only = null;
+    if (pickedCount === 1) {
+      for (var i = 0; i < countries.length; i++) if (picked[countries[i].slug]) { only = countries[i]; break; }
+    }
+    if (pickedCount === 0) {
+      icon.className = 'app-home-country-trigger-icon';
+      icon.innerHTML = GLOBE;
+      label.textContent = 'All markets';
+    } else if (only) {
+      if (only.iso) { icon.className = 'app-home-country-trigger-icon fi fi-' + only.iso; icon.innerHTML = ''; }
+      else { icon.className = 'app-home-country-trigger-icon'; icon.innerHTML = GLOBE; }
+      label.textContent = only.name;
+    } else {
+      // Exactly one region's worth and nothing else? Name it — "Europe" tells
+      // you what you are looking at in a way "38 markets" never does.
+      var whole = null;
+      for (var j = 0; j < regions.length; j++) {
+        if (regionFullyPicked(regions[j].slug) && regionMarkets(regions[j].slug).length === pickedCount) {
+          whole = regions[j];
+          break;
+        }
+      }
+      icon.className = 'app-home-country-trigger-icon';
+      icon.innerHTML = GLOBE;
+      label.textContent = whole ? whole.name : pickedCount + ' markets';
+    }
+    mTrigger.classList.toggle('app-home-country-tabs-trigger--filtered', pickedCount > 0);
+    mTrigger.classList.toggle('is-multi', pickedCount > 1);
+    mTrigger.setAttribute('aria-label', 'Filter by market, ' + label.textContent.toLowerCase());
+  }
+
+  function setPicked(slug, on){
+    if (on && !picked[slug]) { picked[slug] = true; pickedCount++; }
+    else if (!on && picked[slug]) { delete picked[slug]; pickedCount--; }
+  }
+
+  if (mList) mList.addEventListener('click', function(e){
+    var g = e.target.closest('[data-pick-region]');
+    if (g) {
+      var gs = g.getAttribute('data-pick-region');
+      // Already all in? Then the tap means "drop this region", not "re-add it".
+      var on = !regionFullyPicked(gs);
+      regionMarkets(gs).forEach(function(m){ setPicked(m.slug, on); });
+    } else {
+      var b = e.target.closest('[data-pick]');
+      if (!b) return;
+      var slug = b.getAttribute('data-pick');
+      if (!slug) { picked = {}; pickedCount = 0; }
+      else setPicked(slug, !picked[slug]);
+    }
+    renderMarketList(mSearch ? mSearch.value : '');
+    syncMarketTrigger();
+    apply();
+  });
+  if (mSearch) mSearch.addEventListener('input', function(){ renderMarketList(mSearch.value); });
+  if (mTrigger) mTrigger.addEventListener('click', function(e){
+    e.stopPropagation();
+    renderMarketList('');
+    if (mSearch) mSearch.value = '';
+    showSheet('ev-market-sheet','ev-market-trigger','ev-market-search');
+  });
+
+  /* -------------------------------------------------------- search sheet */
+
+  var sList = document.getElementById('ev-search-list');
+  var sSearch = document.getElementById('ev-search');
+  var sHead = document.getElementById('ev-search-head');
+  var sEmpty = document.getElementById('ev-search-empty');
+
+  function renderSearchList(q){
+    if (!sList) return;
+    q = (q || '').trim().toLowerCase();
+    var hits = markets.filter(function(m){
+      return !q || m.name.toLowerCase().indexOf(q) !== -1
+        || (m.brand || '').toLowerCase().indexOf(q) !== -1
+        || (m.place || '').toLowerCase().indexOf(q) !== -1
+        || (m.provider || '').toLowerCase().indexOf(q) !== -1
+        || (m.region || '').toLowerCase().indexOf(q) !== -1;
+    });
+    sList.innerHTML = hits.map(function(m){
+      var open = m.rowId
+        ? 'button type="button" class="app-home-search-suggest-item" role="listitem" data-ev-open="' + m.rowId + '" aria-haspopup="dialog" aria-controls="ev-market-detail"'
+        : 'span class="app-home-search-suggest-item" role="listitem"';
+      var close = m.rowId ? 'button' : 'span';
+      return '<' + open + '>' +
+        '<div class="app-home-search-suggest-item-main">' +
+          flagSpan(m, 'app-home-flag') +
+          '<div class="app-home-search-suggest-text">' +
+            '<div class="app-home-region-label">' +
+              '<span class="app-home-region-country">' + (m.brand || m.provider) + '</span>' +
+              '<span class="app-home-region-place-row"><span class="app-home-region-place">' +
+                rowSublineJs(m.place || m.name, m.cls) +
+              '</span></span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</' + close + '>';
+    }).join('');
+    if (sHead) sHead.textContent = q ? hits.length + (hits.length === 1 ? ' market' : ' markets') : 'All markets';
+    if (sEmpty) sEmpty.hidden = hits.length !== 0;
+  }
+
+  var searchBtn = document.getElementById('ev-search-btn');
+  if (searchBtn) searchBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    renderSearchList('');
+    if (sSearch) sSearch.value = '';
+    showSheet('ev-search-sheet','ev-search-btn','ev-search');
+  });
+  if (sSearch) sSearch.addEventListener('input', function(){ renderSearchList(sSearch.value); });
+
+  /* ---------------------------------------------------------- sort sheet */
+
+  var sortTrigger = document.getElementById('ev-sort-trigger');
+  var sortList = document.getElementById('ev-sort-list');
+  if (sortTrigger) sortTrigger.addEventListener('click', function(e){
+    e.stopPropagation();
+    showSheet('ev-sort-sheet','ev-sort-trigger');
+  });
+  if (sortList) sortList.addEventListener('click', function(e){
+    var b = e.target.closest('[data-sortopt]');
+    if (!b) return;
+    // Always land on the column's own default, never toggle out from under it.
+    sortCol = null;
+    sort(b.getAttribute('data-sortopt')); // markSort() ticks the option
+    closeSheet();
+  });
+
+  /* ------------------------------------------------------------- near you */
+
+  /* Located the way the dashboard locates you: IP geo from /api/v1/geo, which
+     reads Vercel's edge headers. Deliberately not navigator.geolocation — a
+     permission prompt on load to reorder a table nobody asked to reorder is a
+     bad trade, and the dashboard doesn't make it either.
+
+     Country first; in Malaysia, the local utility if geo can name it.
+     Tenaga Nasional, SESB and Sarawak Energy do not share a grid, so a KL
+     visitor should not be shown a Kuching tariff. Ambiguous geo keeps every
+     Malaysian utility rather than guessing. */
+  var nearIso = '';
+  var nearElectricity = '';
+
+  function providerMatchesElectricity(provider, region) {
+    if (!region) return true;
+    var p = String(provider || '').toLowerCase();
+    if (region === 'Semenanjung') return /tenaga|peninsular/.test(p);
+    if (region === 'Sabah') return /sabah/.test(p);
+    if (region === 'Sarawak') return /sarawak/.test(p);
+    return true;
+  }
+
+  function nearRow(m, idx){
+    var open = m.rowId
+      ? 'button type="button" class="ev-trow-link" data-ev-open="' + m.rowId + '" aria-haspopup="dialog" aria-controls="ev-market-detail"'
+      : 'a class="ev-trow-link" href="/water/' + m.slug + '"';
+    var close = m.rowId ? 'button' : 'a';
+    return '<tr class="app-home-row ev-trow app-home-near-table-row">' +
+      '<td class="app-home-td app-home-td--rank">' + (idx + 1) + '</td>' +
+      '<td class="app-home-td app-home-td--name">' +
+        '<' + open + '>' +
+          '<div class="app-home-region-cell">' +
+            flagSpan(m, 'app-home-flag') +
+            '<div class="app-home-search-suggest-text app-home-near-table-text">' +
+              '<div class="app-home-region-label">' +
+                '<span class="app-home-region-country">' + (m.brand || m.provider) + '</span>' +
+                '<span class="app-home-region-place-row"><span class="app-home-region-place">' +
+                  rowSublineJs(m.place || m.name, m.cls) +
+                '</span></span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</' + close + '>' +
+      '</td>' +
+      '<td class="app-home-td app-home-td--price">' + m.kwhHtml + '</td>' +
+      '<td class="app-home-td app-home-td--chg">' + (m.chgHtml || '') + '</td>' +
+    '</tr>';
+  }
+
+  function renderNear(iso, electricityRegion){
+    var section = document.getElementById('ev-near-section');
+    var body = document.getElementById('ev-near-body');
+    var title = document.getElementById('ev-near-title');
+    if (!section || !body || !title) return;
+    var mine = [];
+    for (var i = 0; i < markets.length; i++) {
+      if (markets[i].iso === iso) mine.push(markets[i]);
+    }
+    // No household rate for where they are: nothing here is "near you".
+    if (!mine.length) return;
+    var local = mine.filter(function(m){ return providerMatchesElectricity(m.provider, electricityRegion); });
+    if (!local.length) local = mine;
+    /* Do not re-filter by Household/Business/Industrial — those tabs only
+       narrow the main table. Near You stays on the geo-picked utility's rows. */
+    // Same as fuel Near You: cheapest first so the # column is a real ranking.
+    local = local.slice().sort(function(a, b){
+      var av = a.kwhUsd, bv = b.kwhUsd;
+      if (av === bv) return 0;
+      if (!(av < Infinity) && !(bv < Infinity)) return 0;
+      if (!(av < Infinity)) return 1;
+      if (!(bv < Infinity)) return -1;
+      return av - bv;
+    });
+    var html = '';
+    for (var j = 0; j < local.length; j++) html += nearRow(local[j], j);
+    body.innerHTML = html;
+    title.textContent = mine[0].name;
+    section.hidden = false;
+    section.removeAttribute('aria-hidden');
+    paintPrices();
+  }
+
+  /* Open on the reader's own market when we publish it.
+     
+     Deliberately conditional. Preselecting a country we do not carry would show
+     an empty table to someone who had chosen nothing, which is worse than the
+     full list — so a reader in a market we have no tariff for keeps All markets.
+     It also yields to any choice already made: geo resolves asynchronously, and
+     a reader who picked a market in the meantime should not have it overwritten
+     from under them. */
+  function preselectOwnMarket(iso){
+    if (pickedCount !== 0) return;
+    var mine = null;
+    for (var i = 0; i < countries.length; i++) {
+      if ((countries[i].iso || '').toLowerCase() === iso) { mine = countries[i]; break; }
+    }
+    if (!mine) return;
+    setPicked(mine.slug, true);
+    renderMarketList(mSearch ? mSearch.value : '');
+    syncMarketTrigger();
+    apply();
+  }
+
+  try {
+    fetch('/api/v1/geo', { headers: { accept: 'application/json' } })
+      .then(function(r){ return r && r.ok ? r.json() : null; })
+      .then(function(g){
+        var iso = g && g.country_code ? String(g.country_code).toLowerCase() : '';
+        if (!iso) return;
+        nearIso = iso;
+        nearElectricity = (g && g["my_water"]) ? String(g["my_water"]) : '';
+        renderNear(nearIso, nearElectricity);
+        preselectOwnMarket(iso);
+      })
+      .catch(function(){ /* no geo, no section — never an error state */ });
+  } catch (_) {}
+
+  /* The default tab is rendered active, so narrow the table to match it. */
+  apply();
+
+  function paintPricesAndDetail() {
+    paintPrices();
+    refreshOpenDetailCurrency();
+  }
+  paintPricesAndDetail();
+  window.addEventListener('pageshow', paintPricesAndDetail);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) paintPricesAndDetail(); });
+  window.addEventListener('focus', paintPricesAndDetail);
+  window.addEventListener('storage', function(e){
+    if (!e.key || e.key === 'ppx:currency' || e.key === 'app_highlight_usd') paintPricesAndDetail();
+  });
+  try {
+    var bootMarket = new URLSearchParams(window.location.search || '').get('market');
+    if (bootMarket) openMarketDetail(bootMarket, { fromHistory: true });
+  } catch (_) {}
+})();
+</script>
+</body>
+</html>

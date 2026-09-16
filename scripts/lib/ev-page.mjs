@@ -13,6 +13,54 @@
 
 const ORIGIN = 'https://petrolprice.xyz';
 
+/**
+ * The two utilities this file renders an index for. Everything the index says
+ * about its unit, its route and its copy comes from here, so `/water` is the
+ * electricity page with `m³` where `kWh` was — same search, filters, sort,
+ * detail sheet — rather than a second copy that drifts. Electricity is the
+ * default so existing callers render exactly what they always did.
+ */
+export const UTILITIES = {
+  electricity: {
+    slug: 'electricity',
+    label: 'Electricity',
+    unit: 'kWh',
+    unitLabel: '/kWh',
+    navSub: 'Household price per kWh',
+    title: 'Electricity prices by country — cost to charge an EV | petrolprice.xyz',
+    description: (n) =>
+      `Household electricity price per kWh in ${n} markets, and what that costs to drive 100 km in an electric car.`,
+    tableAria: 'Electricity prices by market',
+    shareTitle: 'Electricity prices',
+    footnote: `Prices follow the currency in Settings, with each market ranked in USD so the
+order stays comparable. These are <strong>household</strong> tariffs, not public fast-charging,
+which typically costs two to four times as much. Each market's page sets its rate against the petrol and diesel
+we track there.`,
+    marketPages: true,
+    geoKey: 'my_electricity',
+  },
+  water: {
+    slug: 'water',
+    label: 'Water',
+    unit: 'm³',
+    unitLabel: '/m³',
+    navSub: 'Household price per m³',
+    title: 'Water prices by country — what a cubic metre costs households | petrolprice.xyz',
+    description: (n) =>
+      `Household tap-water price per cubic metre in ${n} markets — supply, sewerage and tax included, at 15 m³ a month.`,
+    tableAria: 'Water prices by market',
+    shareTitle: 'Water prices',
+    footnote: `Prices follow the currency in Settings, with each market ranked in USD so the
+order stays comparable. Each figure is the monthly bill for a household using <strong>15 m³</strong>
+divided by 15 — water supply, sewerage where it is billed, fixed charges and tax — the same basis the
+World Bank's IBNET and GWI tariff surveys use. Open a row for what its figure includes.`,
+    marketPages: false,
+    geoKey: 'my_water',
+  },
+};
+
+let U = UTILITIES.electricity;
+
 export function esc(s) {
   return String(s == null ? '' : s).replace(
     /[&<>"']/g,
@@ -495,6 +543,7 @@ function navOverlay(current) {
     <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
       ${item('/', 'Petrol & Diesel', 'Pump prices in 196 markets', false, { id: 'app-nav-dashboard-link' })}
       ${item('/electricity', 'Electricity', 'Household price per kWh', current === 'electricity')}
+      ${item('/water', 'Water', 'Household price per m³', current === 'water')}
       ${item('/intelligence', 'Intelligence', 'What a million tokens costs', current === 'intelligence')}
       ${item('/compare', 'Compare Markets', 'Find the cheapest fuel', false)}
       ${item('/garage', 'My Garage', 'Know what every tank costs', false)}
@@ -534,6 +583,7 @@ function footer() {
     <nav class="footer-nav-primary" aria-label="Footer">
       <a href="/fuel-prices/">Fuel prices</a>
       <a href="/electricity">Electricity</a>
+      <a href="/water">Water</a>
       <a href="/about/">About</a>
       <a href="/faq/">FAQ</a>
       <a href="/mcp">MCP</a>
@@ -1271,15 +1321,15 @@ function marketSheet() {
    price, so a visitor we can't place never sees an empty box. The body is
    filled by script from the rows already in the table. */
 function nearSection() {
-  return `<section id="ev-near-section" class="app-home-near-table-section" hidden aria-hidden="true" aria-label="Electricity rates near you">
+  return `<section id="ev-near-section" class="app-home-near-table-section" hidden aria-hidden="true" aria-label="${esc(U.label)} rates near you">
   <h2 class="app-home-near-table-title" id="ev-near-title"></h2>
   <div class="app-home-near-table-outer app-home-table-outer">
-    <table class="app-home-table app-home-near-table ev-table" aria-label="Electricity rates near you">
+    <table class="app-home-table app-home-near-table ev-table" aria-label="${esc(U.label)} rates near you">
       <thead>
         <tr>
           <th class="app-home-th app-home-th--rank" scope="col">#</th>
           <th class="app-home-th app-home-th--name" scope="col">Market</th>
-          <th class="app-home-th app-home-th--price" scope="col">/kWh</th>
+          <th class="app-home-th app-home-th--price" scope="col">${esc(U.unitLabel)}</th>
           <th class="app-home-th app-home-th--chg" scope="col">1M %</th>
         </tr>
       </thead>
@@ -1399,13 +1449,13 @@ function searchSheet() {
 }
 
 export function renderIndex(markets, opts = {}) {
+  U = opts.utility || UTILITIES.electricity;
   const today = opts.today || new Date().toISOString().slice(0, 10);
   const usdRates = opts.usdRates && typeof opts.usdRates === 'object' ? opts.usdRates : { USD: 1 };
-  const title = 'Electricity prices by country — cost to charge an EV | petrolprice.xyz';
+  const title = U.title;
   /* Count came from the markets actually published, not a number typed once and
      left behind — it said 39 while the table listed 63. */
-  const description =
-    `Household electricity price per kWh in ${markets.length} markets, and what that costs to drive 100 km in an electric car.`;
+  const description = U.description(markets.length);
 
   /* Rows are rendered server-side so the table is complete without JS and
      crawlable; the script below only filters, sorts, and paints the display
@@ -1520,7 +1570,7 @@ export function renderIndex(markets, opts = {}) {
     .sort((a, b) => (a.perKwhUsd ?? Infinity) - (b.perKwhUsd ?? Infinity));
 
   const SORTS = [
-    ['kwh', '/kWh'],
+    ['kwh', U.unitLabel],
     ['chg', '1M %'],
     ['name', 'Market A–Z'],
   ];
@@ -1554,7 +1604,7 @@ export function renderIndex(markets, opts = {}) {
       </button>
     </div>
     <div class="app-home-period-dropdown ev-dd" id="ev-sort-dd">
-      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-sort-sheet" aria-expanded="false" aria-label="Choose sort, /kwh">
+      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-sort-sheet" aria-expanded="false" aria-label="Choose sort, ${esc(U.unitLabel.toLowerCase())}">
         <span class="app-home-period-trigger-label" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h12M3 18h6" /></svg>
         </span>
@@ -1633,11 +1683,11 @@ export function renderIndex(markets, opts = {}) {
       }" data-sort="${col}">${esc(label)}</button>
     </th>`;
 
-  return `${head({ title, description, canonical: `${ORIGIN}/electricity`, noindex: !markets.some((m) => m.indexable) })}
-${header('Electricity')}
+  return `${head({ title, description, canonical: `${ORIGIN}/${U.slug}`, noindex: !markets.some((m) => m.indexable) })}
+${header(U.label)}
 <main class="ev-wrap">
 <div class="ev-hero">
-  <h1 class="ev-hero-kicker">Electricity</h1>
+  <h1 class="ev-hero-kicker">${esc(U.label)}</h1>
 </div>
 
 ${nearSection()}
@@ -1653,12 +1703,12 @@ ${nearSection()}
 </div>
 
 <div class="app-home-table-outer ev-table-outer">
-  <table class="app-home-table ev-table" aria-label="Electricity prices by market">
+  <table class="app-home-table ev-table" aria-label="${esc(U.tableAria)}">
     <thead>
       <tr>
         <th class="app-home-th app-home-th--rank">#</th>
         ${th('Market', 'name', 'app-home-th--name')}
-        ${th('/kWh', 'kwh', 'app-home-th--price', true)}
+        ${th(U.unitLabel, 'kwh', 'app-home-th--price', true)}
         ${th('1M %', 'chg', 'app-home-th--chg')}
 
       </tr>
@@ -1669,15 +1719,12 @@ ${body}
   </table>
 </div>
 <p class="ev-empty" id="ev-empty" hidden>No markets match that search.</p>
-<p class="ev-meta">Prices follow the currency in Settings, with each market ranked in USD so the
-order stays comparable. These are <strong>household</strong> tariffs, not public fast-charging,
-which typically costs two to four times as much. Each market's page sets its rate against the petrol and diesel
-we track there.</p>
+<p class="ev-meta">${U.footnote}</p>
 </main>
 ${footer()}
 </div><!-- /.app-home-scroll -->
 </div><!-- /.app-home -->
-${navOverlay('electricity')}
+${navOverlay(U.slug)}
 ${marketSheet()}
 ${searchSheet()}
 ${sortSheet(sortOptions)}
@@ -1732,7 +1779,7 @@ function indexScript(usdRates, detailRows) {
   var sortCol = 'kwh';
   var sortDir = 1;
   /* A column's first click lands on the direction its own name promises —
-     cheapest first for /kWh, biggest movers first for 1M %, A→Z for names. */
+     cheapest first for the unit column, biggest movers first for 1M %, A→Z for names. */
   var FIRST_DIR = { name: 1, kwh: 1, chg: -1 };
 
   function formatKwhJs(amount, currency) {
@@ -2088,9 +2135,9 @@ function indexScript(usdRates, detailRows) {
       }
       parts.push(wrap);
     }
-    if (d.slug) {
+    if (d.slug && ${U.marketPages ? 'true' : 'false'}) {
       var link = document.createElement('a');
-      link.href = '/electricity/' + d.slug;
+      link.href = '/${U.slug}/' + d.slug;
       link.textContent = 'Full history';
       parts.push(link);
     }
@@ -2132,7 +2179,7 @@ function indexScript(usdRates, detailRows) {
       iso2: d.iso2 || '',
       series: series,
       currency: (latest && latest.ccy) || ccyLabel || d.currency || '',
-      unit: '/kWh',
+      unit: ${JSON.stringify(U.unitLabel)},
       value: latest ? latest.amount : d.perKwh
     };
   }
@@ -2269,7 +2316,7 @@ function indexScript(usdRates, detailRows) {
   if (shareBtn) {
     shareBtn.addEventListener('click', function() {
       var d = evDetailActiveId ? EV_DETAIL[evDetailActiveId] : null;
-      var title = d ? (d.brand + ' electricity') : 'Electricity prices';
+      var title = d ? (d.brand + ' ' + ${JSON.stringify(U.label.toLowerCase())}) : ${JSON.stringify(U.shareTitle)};
       var url = window.location.origin + detailPageUrl(evDetailActiveId).split('#')[0];
       if (navigator.share) {
         navigator.share({ title: title, url: url }).catch(function(){});
@@ -2834,7 +2881,7 @@ function indexScript(usdRates, detailRows) {
   function nearRow(m, idx){
     var open = m.rowId
       ? 'button type="button" class="ev-trow-link" data-ev-open="' + m.rowId + '" aria-haspopup="dialog" aria-controls="ev-market-detail"'
-      : 'a class="ev-trow-link" href="/electricity/' + m.slug + '"';
+      : 'a class="ev-trow-link" href="/${U.slug}/' + m.slug + '"';
     var close = m.rowId ? 'button' : 'a';
     return '<tr class="app-home-row ev-trow app-home-near-table-row">' +
       '<td class="app-home-td app-home-td--rank">' + (idx + 1) + '</td>' +
@@ -2919,7 +2966,7 @@ function indexScript(usdRates, detailRows) {
         var iso = g && g.country_code ? String(g.country_code).toLowerCase() : '';
         if (!iso) return;
         nearIso = iso;
-        nearElectricity = (g && g.my_electricity) ? String(g.my_electricity) : '';
+        nearElectricity = (g && g[${JSON.stringify(U.geoKey)}]) ? String(g[${JSON.stringify(U.geoKey)}]) : '';
         renderNear(nearIso, nearElectricity);
         preselectOwnMarket(iso);
       })

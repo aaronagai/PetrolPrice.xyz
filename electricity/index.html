@@ -5388,6 +5388,7 @@ we track there.</p>
     <nav class="footer-nav-primary" aria-label="Footer">
       <a href="/fuel-prices/">Fuel prices</a>
       <a href="/electricity">Electricity</a>
+      <a href="/water">Water</a>
       <a href="/about/">About</a>
       <a href="/faq/">FAQ</a>
       <a href="/mcp">MCP</a>
@@ -5418,6 +5419,10 @@ we track there.</p>
       <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/electricity" data-app-path="/electricity" data-current="1" aria-disabled="true">
       <span>Electricity</span>
       <span class="app-nav-menu-item-sub">Household price per kWh</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/water" data-app-path="/water">
+      <span>Water</span>
+      <span class="app-nav-menu-item-sub">Household price per m³</span>
     </a>
       <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/intelligence" data-app-path="/intelligence">
       <span>Intelligence</span>
@@ -5944,7 +5949,7 @@ we track there.</p>
       }
       parts.push(wrap);
     }
-    if (d.slug) {
+    if (d.slug && true) {
       var link = document.createElement('a');
       link.href = '/electricity/' + d.slug;
       link.textContent = 'Full history';
@@ -5988,7 +5993,7 @@ we track there.</p>
       iso2: d.iso2 || '',
       series: series,
       currency: (latest && latest.ccy) || ccyLabel || d.currency || '',
-      unit: '/kWh',
+      unit: "/kWh",
       value: latest ? latest.amount : d.perKwh
     };
   }
@@ -6125,7 +6130,7 @@ we track there.</p>
   if (shareBtn) {
     shareBtn.addEventListener('click', function() {
       var d = evDetailActiveId ? EV_DETAIL[evDetailActiveId] : null;
-      var title = d ? (d.brand + ' electricity') : 'Electricity prices';
+      var title = d ? (d.brand + ' ' + "electricity") : "Electricity prices";
       var url = window.location.origin + detailPageUrl(evDetailActiveId).split('#')[0];
       if (navigator.share) {
         navigator.share({ title: title, url: url }).catch(function(){});
@@ -6775,7 +6780,7 @@ we track there.</p>
         var iso = g && g.country_code ? String(g.country_code).toLowerCase() : '';
         if (!iso) return;
         nearIso = iso;
-        nearElectricity = (g && g.my_electricity) ? String(g.my_electricity) : '';
+        nearElectricity = (g && g["my_electricity"]) ? String(g["my_electricity"]) : '';
         renderNear(nearIso, nearElectricity);
         preselectOwnMarket(iso);
       })
