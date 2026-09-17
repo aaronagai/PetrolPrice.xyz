@@ -55,7 +55,9 @@ order stays comparable. Each figure is the monthly bill for a household using <s
 divided by 15 — water supply, sewerage where it is billed, fixed charges and tax — the same basis the
 World Bank's IBNET and GWI tariff surveys use. Open a row for what its figure includes.`,
     marketPages: false,
-    geoKey: 'my_water',
+    /* Same territory split as electricity (Peninsular / Sabah / Sarawak): the
+       water utilities follow it too, and /api/v1/geo only resolves that one. */
+    geoKey: 'my_electricity',
   },
 };
 
@@ -106,9 +108,11 @@ function money(amount, currency, dp = 2) {
   return currency ? `${n} ${currency}` : n;
 }
 
-/** Per-kWh and per-litre need more precision than a per-100km total. */
+/** Per-kWh and per-litre need more precision than a per-100km total. A price
+    of exactly zero (Delhi and Ireland bill households nothing) is "0.00", not
+    "0.000": three decimals suggest a small number, and this is not one. */
 function rate(amount, currency) {
-  return money(amount, currency, amount != null && amount < 1 ? 3 : 2);
+  return money(amount, currency, amount != null && amount !== 0 && amount < 1 ? 3 : 2);
 }
 
 /** Same currency codes the dashboard Settings list offers. */
@@ -119,29 +123,35 @@ function formatKwh(amount, currency) {
   return rate(amount, currency);
 }
 
-/** 1M % against the nearest reading ~30 days before the latest, same window as fuel. */
-function pct1mFromPoints(points, tier) {
+/**
+ * 1M %: the tariff in force today against the one in force 30 days ago.
+ *
+ * Tariffs are steps, not ticks. Fuel's window ("the reading ~30 days before the
+ * latest") assumes the latest reading is today's; here the latest row can be
+ * eight months old, and measuring from it showed Bratislava "▲ 3.9%" in
+ * September for a rise that happened in January. So the window is anchored on
+ * the build date: a step that started inside the last 30 days is a change, an
+ * older one is not — and "—" means nothing moved this month, not "no data".
+ */
+function pct1mFromPoints(points, tier, today) {
   if (!points || points.length < 2) return null;
-  const series = tier
-    ? points.filter((p) => !p.tier || p.tier === tier)
-    : points;
+  const series = (tier ? points.filter((p) => !p.tier || p.tier === tier) : points)
+    .filter((p) => Number.isFinite(p.value) && Number.isFinite(Date.parse(p.date)));
   if (series.length < 2) return null;
-  const latest = series[series.length - 1];
-  const now = latest.value;
-  if (!Number.isFinite(now) || now === 0) return null;
-  const targetMs = Date.parse(latest.date) - 30 * 86400000;
-  let best = null;
-  for (const p of series) {
-    if (!Number.isFinite(p.value)) continue;
-    const t = Date.parse(p.date);
-    if (t > targetMs) break;
-    best = p;
-  }
-  if (!best || best.date === latest.date) return null;
-  const spanDays = (Date.parse(latest.date) - Date.parse(best.date)) / 86400000;
-  if (spanDays < 15 || spanDays > 75) return null;
-  if (!best.value) return null;
-  return ((now - best.value) / best.value) * 100;
+  const nowMs = Date.parse(`${today || new Date().toISOString().slice(0, 10)}T00:00:00Z`);
+  const inForceAt = (ms) => {
+    let best = null;
+    for (const p of series) {
+      if (Date.parse(p.date) > ms) break;
+      best = p;
+    }
+    return best;
+  };
+  const current = inForceAt(nowMs);
+  const before = inForceAt(nowMs - 30 * 86400000);
+  if (!current || !before || current.date === before.date) return null;
+  if (!before.value || !current.value) return null;
+  return ((current.value - before.value) / before.value) * 100;
 }
 
 function freshnessDays(iso, today) {
@@ -660,8 +670,16 @@ function splitProviderLabel(raw) {
   return { brand: s || 'Household tariff', place: '' };
 }
 
-function rowSubline(place, clsLabel) {
-  return [place, clsLabel].filter(Boolean).join(' · ');
+/**
+ * "Malaysia · Peninsular · Household". The country always leads: a
+ * parenthetical is sometimes a territory (Sarawak) and sometimes a tariff
+ * class (manzana popular, subsidised, national tariff), and a row whose only
+ * text was "manzana popular · Household" had lost its country to the flag.
+ */
+function rowSubline(country, place, clsLabel) {
+  const c = String(country || '').trim();
+  const p = String(place || '').trim();
+  return [c, p && p.toLowerCase() !== c.toLowerCase() ? p : '', clsLabel].filter(Boolean).join(' · ');
 }
 
 function tariffsCard(m) {
@@ -1525,7 +1543,7 @@ export function renderIndex(markets, opts = {}) {
           perKwh: amount,
           currency: h.currency || null,
           perKwhUsd: usdRate(amount, fx),
-          pct1m: pct1mFromPoints(ser && ser.points, cls),
+          pct1m: pct1mFromPoints(ser && ser.points, cls, today),
           /* A class filled from an earlier row is "since" that row's date —
              the UK's Q1 business figure did not take effect in Q3. */
           effectiveFrom: (h.classPeriods && h.classPeriods[cls]) || h.period || null,
@@ -1558,7 +1576,7 @@ export function renderIndex(markets, opts = {}) {
         perKwh: c ? c.perKwh : null,
         currency: c ? c.currency : null,
         perKwhUsd: c ? usdRate(c.perKwh, fx) : null,
-        pct1m: pct1mFromPoints(fallbackSeries && fallbackSeries.points, 'household'),
+        pct1m: pct1mFromPoints(fallbackSeries && fallbackSeries.points, 'household', today),
         effectiveFrom: (c && (c.period || c.verified)) || null,
         points: fbPts,
       },
@@ -1659,7 +1677,7 @@ export function renderIndex(markets, opts = {}) {
       <div class="app-home-region-cell">${flag}<div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">${esc(
         r.brand || r.provider,
       )}</span><span class="app-home-region-place-row"><span class="app-home-region-place">${esc(
-        rowSubline(r.place || r.name, r.clsLabel),
+        rowSubline(r.name, r.place, r.clsLabel),
       )}</span></span></div></div></div>
     </button>
   </td>
@@ -1746,7 +1764,7 @@ function indexScript(usdRates, detailRows) {
   for (const r of detailRows || []) {
     detailPayload[r.rowId] = {
       brand: r.brand || r.provider,
-      place: r.place || r.name,
+      place: r.place || '',
       clsLabel: r.clsLabel || '',
       iso2: r.iso2 || '',
       name: r.name || '',
@@ -1785,7 +1803,7 @@ function indexScript(usdRates, detailRows) {
   function formatKwhJs(amount, currency) {
     if (amount == null || !isFinite(amount)) return '—';
     var code = String(currency || '').toUpperCase();
-    var d = Math.abs(amount) < 1 ? 3 : 2;
+    var d = amount !== 0 && Math.abs(amount) < 1 ? 3 : 2;
     var n = Number(amount).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
     return n + (code ? ' ' + code : '');
   }
@@ -1856,8 +1874,9 @@ function indexScript(usdRates, detailRows) {
     return (on && on.getAttribute('data-ev-class')) || 'all';
   })();
   var CLASS_NEAR = { household: 'Household', business: 'Business', industrial: 'Industrial' };
-  function rowSublineJs(place, cls){
-    return [place, CLASS_NEAR[cls]].filter(Boolean).join(' · ');
+  function rowSublineJs(country, place, cls){
+    var c = String(country || ''), p = String(place || '');
+    return [c, p && p.toLowerCase() !== c.toLowerCase() ? p : '', CLASS_NEAR[cls]].filter(Boolean).join(' · ');
   }
 
   function apply(){
@@ -2169,7 +2188,7 @@ function indexScript(usdRates, detailRows) {
       return { date: pt.date, value: disp ? disp.amount : pt.value };
     });
     var latest = displayAmount(d.perKwh, d.currency, d.fx);
-    var subParts = [d.place || d.name, d.clsLabel, ccyLabel];
+    var subParts = [d.name, (d.place && d.place.toLowerCase() !== String(d.name || '').toLowerCase()) ? d.place : '', d.clsLabel, ccyLabel];
     var subtitle = (window.PpxMarketDetail && typeof window.PpxMarketDetail.chartHeaderSubtitle === 'function')
       ? window.PpxMarketDetail.chartHeaderSubtitle(subParts)
       : subParts.filter(Boolean).join(' · ');
@@ -2818,7 +2837,7 @@ function indexScript(usdRates, detailRows) {
             '<div class="app-home-region-label">' +
               '<span class="app-home-region-country">' + (m.brand || m.provider) + '</span>' +
               '<span class="app-home-region-place-row"><span class="app-home-region-place">' +
-                rowSublineJs(m.place || m.name, m.cls) +
+                rowSublineJs(m.name, m.place, m.cls) +
               '</span></span>' +
             '</div>' +
           '</div>' +
@@ -2867,9 +2886,9 @@ function indexScript(usdRates, detailRows) {
      visitor should not be shown a Kuching tariff. Ambiguous geo keeps every
      Malaysian utility rather than guessing. */
   var nearIso = '';
-  var nearElectricity = '';
+  var nearTerritory = '';
 
-  function providerMatchesElectricity(provider, region) {
+  function providerMatchesTerritory(provider, region) {
     if (!region) return true;
     var p = String(provider || '').toLowerCase();
     if (region === 'Semenanjung') return /tenaga|peninsular/.test(p);
@@ -2893,7 +2912,7 @@ function indexScript(usdRates, detailRows) {
               '<div class="app-home-region-label">' +
                 '<span class="app-home-region-country">' + (m.brand || m.provider) + '</span>' +
                 '<span class="app-home-region-place-row"><span class="app-home-region-place">' +
-                  rowSublineJs(m.place || m.name, m.cls) +
+                  rowSublineJs(m.name, m.place, m.cls) +
                 '</span></span>' +
               '</div>' +
             '</div>' +
@@ -2905,7 +2924,7 @@ function indexScript(usdRates, detailRows) {
     '</tr>';
   }
 
-  function renderNear(iso, electricityRegion){
+  function renderNear(iso, territory){
     var section = document.getElementById('ev-near-section');
     var body = document.getElementById('ev-near-body');
     var title = document.getElementById('ev-near-title');
@@ -2916,7 +2935,7 @@ function indexScript(usdRates, detailRows) {
     }
     // No household rate for where they are: nothing here is "near you".
     if (!mine.length) return;
-    var local = mine.filter(function(m){ return providerMatchesElectricity(m.provider, electricityRegion); });
+    var local = mine.filter(function(m){ return providerMatchesTerritory(m.provider, territory); });
     if (!local.length) local = mine;
     /* Do not re-filter by Household/Business/Industrial — those tabs only
        narrow the main table. Near You stays on the geo-picked utility's rows. */
@@ -2966,8 +2985,8 @@ function indexScript(usdRates, detailRows) {
         var iso = g && g.country_code ? String(g.country_code).toLowerCase() : '';
         if (!iso) return;
         nearIso = iso;
-        nearElectricity = (g && g[${JSON.stringify(U.geoKey)}]) ? String(g[${JSON.stringify(U.geoKey)}]) : '';
-        renderNear(nearIso, nearElectricity);
+        nearTerritory = (g && g[${JSON.stringify(U.geoKey)}]) ? String(g[${JSON.stringify(U.geoKey)}]) : '';
+        renderNear(nearIso, nearTerritory);
         preselectOwnMarket(iso);
       })
       .catch(function(){ /* no geo, no section — never an error state */ });

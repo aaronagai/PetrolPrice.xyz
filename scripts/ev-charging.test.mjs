@@ -1476,7 +1476,10 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
   assert.equal(formatKwh(0.2193, 'MYR'), '0.219 MYR');
   assert.equal(formatKwh(0.3191, 'SGD'), '0.319 SGD');
   assert.equal(formatKwh(null, 'MYR'), '—', 'a missing rate is still a dash');
-  assert.equal(pct1mFromPoints([{ date: '2026-07-01', value: 0.2 }], 'household'), null);
+  assert.equal(formatKwh(0, 'USD'), '0.00 USD', 'an exact zero is two decimals, not a small number');
+  assert.equal(pct1mFromPoints([{ date: '2026-07-01', value: 0.2 }], 'household', '2026-07-20'), null);
+  /* Anchored on the build date: a step that started inside the last 30 days is
+     the month's change, measured against the tariff in force 30 days ago. */
   assert.equal(
     pct1mFromPoints(
       [
@@ -1484,8 +1487,21 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
         { date: '2026-07-15', value: 0.22, tier: 'household' },
       ],
       'household',
+      '2026-07-20',
     ).toFixed(1),
     '10.0',
+  );
+  assert.equal(
+    pct1mFromPoints(
+      [
+        { date: '2025-10-22', value: 3.5885, tier: 'household' },
+        { date: '2026-01-01', value: 3.73, tier: 'household' },
+      ],
+      'household',
+      '2026-09-17',
+    ),
+    null,
+    'a rise eight months ago is not this month\'s change (Bratislava showed ▲ 3.9% in September)',
   );
   assert.equal(
     pct1mFromPoints(
@@ -1494,9 +1510,10 @@ const EV_READ_AT = evBundle.fetchedAt.slice(0, 10);
         { date: '2025-07-01', value: 0.22, tier: 'household' },
       ],
       'household',
-    ),
-    null,
-    'multi-year gaps are not a 1M change',
+      '2025-07-10',
+    ).toFixed(1),
+    '-12.0',
+    'a step that started this month is a change however old the previous one is',
   );
   assert.equal(freshnessDays('2026-08-14', '2026-08-14'), 0);
   assert.equal(freshnessDays('2026-08-01', '2026-08-14'), 13);
