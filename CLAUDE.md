@@ -74,6 +74,21 @@ report with `--base https://staging.petrolprice.xyz` therefore shows staging's o
 
 Some Gulf markets (e.g. SA, KW) may show very old sheet dates when sources publish infrequently — track trend, not just absolute age.
 
+### Three workbooks, one model — the Google Sheet is the record
+
+Petrol (`PetrolPrice`), electricity (`ElectricityPrice.xyz`) and water (`WaterPrice.xyz`) each
+have their own workbook and their own pipeline folder under
+`~/Library/Application Support/PetrolPrice/` (`petrol/`, `electric/`, `water/`; model stated in
+its root `README.md`). For all three: what a tab holds is what the site publishes; feeds and
+people **append rows to the sheet**; seed scripts/files bootstrap a tab once and live in
+`archive/` (running one on an existing tab reverts it). Every workbook carries the same 196
+market tabs, A–Z after `Overview`; an unpriced market is an empty tab with `live = No`
+(`shared/ensure_tabs.py`). Publish endpoints: `/api/cron/refresh-prices`,
+`/api/cron/refresh-electricity`, `/api/cron/refresh-water` — the launchd jobs call them after a
+run, so a sheet edit reaches the site without a deploy (the `/electricity` and `/water` pages
+themselves re-render on the next deploy). Water's basis: 15 m³/month all-in per m³
+(`water/README.md`); electricity's: Eurostat bands DC/IA/IB (`electric/REFRESH_SOURCES.md`).
+
 ### After local sheet updates (pp-refresh)
 
 Google Sheets tabs are **oldest row at top, latest at bottom** (chronological ascending). Parsers sort by date; row order is fine.
