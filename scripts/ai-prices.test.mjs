@@ -5,42 +5,55 @@ import assert from 'node:assert/strict';
 import {
   BASKET,
   blendedPerMillion,
-  rowsFromFeed,
+  rowsFromBundle,
   rankRows,
   filterByGrade,
   pctChange,
   formatPrice,
   bookCost,
   formatBookCost,
-  historyRows,
-  parseHistoryCsv,
-  toCsvLine,
-  HISTORY_HEADER,
 } from './lib/ai-prices.mjs';
+import {
+  intelligenceBundleReadable,
+  intelligenceBundleMayReplace,
+  intelligenceBundleTabs,
+  isIntelligencePriceCsv,
+  isIntelligenceModelsCsv,
+  mergeIntelligenceBundles,
+} from '../api/_lib/intelligence-sheet.js';
 
-const registry = {
-  grades: [
-    { id: 'entry', label: 'Entry' },
-    { id: 'regular', label: 'Regular' },
-    { id: 'advanced', label: 'Advanced' },
-  ],
-  providers: { acme: { name: 'Acme' }, byte: { name: 'Byte' } },
-  models: [
-    { id: 'acme-big', provider: 'acme', model: 'Big', grade: 'advanced', feed_id: 'acme/big', status: 'live' },
-    { id: 'acme-small', provider: 'acme', model: 'Small', grade: 'entry', feed_id: 'acme/small', status: 'live' },
-    { id: 'byte-mid', provider: 'byte', model: 'Mid', grade: 'regular', feed_id: 'byte/mid', status: 'live' },
-    { id: 'byte-gone', provider: 'byte', model: 'Gone', grade: 'regular', feed_id: 'byte/gone', status: 'live' },
-    { id: 'byte-old', provider: 'byte', model: 'Old', grade: 'regular', feed_id: 'byte/old', status: 'retired' },
-  ],
-};
-
-const feed = {
-  data: [
-    { id: 'acme/big', pricing: { prompt: '0.000005', completion: '0.000025', input_cache_read: '0.0000005' }, context_length: 1000000 },
-    { id: 'acme/small', pricing: { prompt: '0.0000001', completion: '0.0000004' }, context_length: 128000 },
-    { id: 'byte/mid', pricing: { prompt: '0.000002', completion: '0.00001' }, context_length: 200000 },
-  ],
-};
+/* A workbook the way the pipeline writes it: an Overview of providers, the
+   Models registry, one tab per provider with change-point rows per model. */
+const OVERVIEW = [
+  'group,market,currency,fx_rate,live,notes,name',
+  'north_america,acme,USD,1,Yes,,Acme',
+  'e_asia,byte,USD,1,Yes,,Byte',
+  'europe,dead,USD,1,No,,Dead Co',
+].join('\n');
+const MODELS = [
+  'provider,model_id,model,grade,feed_id,source,status,reasoning,notes',
+  'acme,acme-big,Big,advanced,acme/big,https://acme.example/pricing,live,yes,',
+  'acme,acme-small,Small,entry,acme/small,,live,,',
+  'byte,byte-mid,Mid,regular,byte/mid,,live,,',
+  'byte,byte-gone,Gone,regular,byte/gone,,live,,',
+  'byte,byte-old,Old,regular,byte/old,,retired,,',
+  'dead,dead-one,One,regular,dead/one,,live,,',
+].join('\n');
+const ACME = [
+  'date,model_id,input,output,blended,cache_read,context,verified',
+  '2026-08-03,acme-big,5,25,10,0.5,1000000,2026-08-26',
+  '2026-09-01,acme-big,3,15,6,0.3,1000000,2026-09-17',
+  '2026-08-03,acme-small,0.1,0.4,0.175,-,128000,2026-09-17',
+  '2027-01-01,acme-small,0.05,0.2,0.0875,-,128000,',
+].join('\n');
+const BYTE = [
+  'date,model_id,input,output,blended,cache_read,context,verified',
+  '2026-08-03,byte-mid,2,10,4,-,200000,2026-09-17',
+  '2026-08-03,byte-old,1,5,2,-,200000,2026-08-03',
+].join('\n');
+const DEAD = ['date,model_id,input,output,blended,cache_read,context,verified', '2026-08-03,dead-one,1,1,1,-,1,'].join('\n');
+const bundle = { sheets: { Overview: OVERVIEW, Models: MODELS, acme: ACME, byte: BYTE, dead: DEAD }, fetchedAt: '2026-09-17T10:00:00Z', source: 'test' };
+const TODAY = '2026-09-17';
 
 /* 1. The basket is 3:1 and the blend is arithmetic, not a surprise. */
 {
@@ -50,53 +63,55 @@ const feed = {
   assert.equal(blendedPerMillion(null, 10), null);
 }
 
-/* 2. Feed → rows: prices land per million, retired models are out, and a model
-      the feed dropped is flagged rather than silently disappearing. */
+/* 2. Workbook → rows: the row in force today per model, retired models out,
+      a dead provider out, a future (announced) row not yet in force, and a
+      tracked model with no row flagged rather than silently disappearing. */
 {
-  const rows = rowsFromFeed(registry, feed);
-  assert.equal(rows.length, 4, 'retired model excluded');
+  const { registry, rows, history } = rowsFromBundle(bundle, { today: TODAY });
+  assert.equal(rows.length, 4, 'retired model and dead provider excluded');
   const big = rows.find((r) => r.id === 'acme-big');
-  assert.equal(big.input, 5);
-  assert.equal(big.output, 25);
-  assert.equal(big.blended, 10);
-  assert.equal(big.cacheRead, 0.5);
-  assert.equal(big.providerName, 'Acme');
-  assert.equal(big.context, 1000000);
+  assert.equal(big.blended, 6, 'the September row is in force, not August');
+  assert.equal(big.input, 3);
+  assert.equal(big.cacheRead, 0.3);
+  assert.equal(big.since, '2026-09-01');
+  assert.equal(big.providerName, 'Acme', 'display name from the Overview');
+  assert.equal(big.reasoning, true);
+  const small = rows.find((r) => r.id === 'acme-small');
+  assert.equal(small.blended, 0.175, 'the 2027 row is announced, not in force');
   const gone = rows.find((r) => r.id === 'byte-gone');
-  assert.equal(gone.missing, true, 'model absent from feed is flagged');
-  assert.equal(gone.blended, null);
+  assert.equal(gone.missing, true, 'tracked, never priced: flagged');
+  assert.equal(history.filter((h) => h.model_id === 'acme-big').length, 2);
+  assert.ok(!history.some((h) => h.date > TODAY), 'future rows are not history yet');
+  assert.equal(registry.grades.map((g) => g.id).join(','), 'entry,regular,advanced');
+  assert.equal(registry.providers.byte.name, 'Byte');
 }
 
-/* 3. Ranking is cheapest first and drops rows with no price. */
+/* 3. Cheapest first, unpriced rows out of the ranking. */
 {
-  const ranked = rankRows(rowsFromFeed(registry, feed));
-  assert.deepEqual(ranked.map((r) => r.id), ['acme-small', 'byte-mid', 'acme-big']);
-  assert.ok(!ranked.some((r) => r.missing), 'missing rows never rank');
+  const ranked = rankRows(rowsFromBundle(bundle, { today: TODAY }).rows);
+  assert.deepEqual(
+    ranked.map((r) => r.id),
+    ['acme-small', 'byte-mid', 'acme-big'],
+  );
 }
 
-/* 4. Grade tabs filter, and "all" is everything. */
+/* 4. Grade tabs narrow, "all" does not. */
 {
-  const rows = rankRows(rowsFromFeed(registry, feed));
-  assert.equal(filterByGrade(rows, 'entry').length, 1);
-  assert.equal(filterByGrade(rows, 'regular')[0].id, 'byte-mid');
+  const rows = rankRows(rowsFromBundle(bundle, { today: TODAY }).rows);
   assert.equal(filterByGrade(rows, 'all').length, 3);
-  assert.equal(filterByGrade(rows, null).length, 3);
+  assert.equal(filterByGrade(rows, 'entry').length, 1);
+  assert.equal(filterByGrade(rows, 'advanced')[0].id, 'acme-big');
 }
 
-/* 5. Change is measured against the newest row at or before the target, and is
-      null — never 0 — when nothing is old enough. Day one must not claim 0%. */
+/* 5. Change is the step function: the price in force N days ago, from the
+      change points. Down is negative — a price cut reads as good news. */
 {
-  const day = 86400000;
-  const iso = (msAgo) => new Date(Date.now() - msAgo).toISOString().slice(0, 10);
-  const history = [
-    { date: iso(60 * day), model_id: 'acme-big', blended: 20 },
-    { date: iso(40 * day), model_id: 'acme-big', blended: 15 },
-    { date: iso(2 * day), model_id: 'acme-big', blended: 10 },
-  ];
-  assert.equal(pctChange(history, 'acme-big', 10, 30), -33.33333333333333, '30d back finds the 15');
-  assert.equal(pctChange(history, 'acme-big', 10, 90), null, 'nothing that old');
-  assert.equal(pctChange(history, 'nobody', 10, 30), null, 'unknown model');
-  assert.equal(pctChange([], 'acme-big', 10, 30), null, 'empty history');
+  const { history } = rowsFromBundle(bundle, { today: TODAY });
+  assert.equal(pctChange(history, 'acme-big', 6, 30, TODAY), -40, '30 days back is August: 10 → 6');
+  assert.equal(pctChange(history, 'acme-big', 6, 7, TODAY), 0, 'a week back is already 6');
+  assert.equal(pctChange(history, 'acme-big', 6, 90, TODAY), null, 'nothing that old');
+  assert.equal(pctChange(history, 'nobody', 10, 30, TODAY), null, 'unknown model');
+  assert.equal(pctChange([], 'acme-big', 10, 30, TODAY), null, 'empty history');
 }
 
 /* 6. Prices format readably across four orders of magnitude, with a fixed
@@ -122,16 +137,22 @@ const feed = {
   assert.equal(formatBookCost(0.004), '<1¢');
 }
 
-/* 8. History rows round-trip through CSV. */
+/* 8. The bundle gates: the tab predicates tell the three shapes apart, a
+      readable book needs Overview + Models + a priced provider, and a thinner
+      fetch never replaces a fuller last-known-good. */
 {
-  const rows = rowsFromFeed(registry, feed);
-  const hist = historyRows(rows, '2026-08-03');
-  assert.equal(hist.length, 3, 'one row per priced model');
-  const csv = [HISTORY_HEADER, ...hist.map(toCsvLine)].join('\n');
-  const back = parseHistoryCsv(csv);
-  assert.equal(back.length, 3);
-  assert.equal(back[0].date, '2026-08-03');
-  assert.equal(back.find((r) => r.model_id === 'acme-big').blended, 10);
+  assert.ok(isIntelligencePriceCsv(ACME));
+  assert.ok(!isIntelligencePriceCsv(MODELS));
+  assert.ok(isIntelligenceModelsCsv(MODELS));
+  assert.ok(!isIntelligenceModelsCsv(ACME));
+  assert.deepEqual(intelligenceBundleTabs(bundle), ['Overview', 'Models', 'acme', 'byte'], 'declared live providers only');
+  assert.ok(intelligenceBundleReadable(bundle));
+  assert.ok(!intelligenceBundleReadable({ sheets: { Overview: OVERVIEW, acme: ACME } }), 'no Models: not readable');
+  const thin = { sheets: { Overview: OVERVIEW, Models: MODELS, acme: ACME }, fetchedAt: '2026-09-18T10:00:00Z' };
+  assert.ok(!intelligenceBundleMayReplace(thin, bundle), 'a book missing a live provider must not overwrite a full one');
+  const merged = mergeIntelligenceBundles(thin, bundle);
+  assert.equal(merged.sheets.byte, BYTE, 'merge keeps the tab the fetch dropped');
+  assert.ok(intelligenceBundleMayReplace(merged, bundle));
 }
 
 console.log('ai-prices: all checks passed');

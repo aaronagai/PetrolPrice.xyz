@@ -1,18 +1,40 @@
 /**
- * Pure logic for /ai-prices — no fetching, no filesystem, so it can be tested
- * without a network. See INTELLIGENCE-PRICE-PLAN.md for the locked basket.
+ * Pure logic for /intelligence — no fetching, no filesystem, so it can be
+ * tested without a network. See INTELLIGENCE-PRICE-PLAN.md for the locked basket.
  *
  * Headline = USD per million tokens, blended 3 input : 1 output, list price,
  * no caching, no batch, standard context. The blend ratio is fixed and public;
  * once the series is published it cannot move without breaking every history
  * row behind it.
+ *
+ * Since 2026-09-18 the record is the `IntelligencePrice.xyz` workbook, the same
+ * way the fuel, electricity and water sheets are the record: the pipeline in
+ * `~/Library/Application Support/PetrolPrice/intelligence/` reads the feed once
+ * a day and appends a row to a provider's tab when a model's price moved. This
+ * module turns that workbook (as the bundle `/api/intelligence-bundle` serves)
+ * into the rows the page ranks.
  */
+
+import {
+  parseIntelligenceModels,
+  parseIntelligenceOverview,
+  parseIntelligencePriceCsv,
+  INTELLIGENCE_MODELS_TAB,
+  INTELLIGENCE_OVERVIEW_TAB,
+} from '../../api/_lib/intelligence-sheet.js';
 
 /** Locked. Do not retune without versioning the whole series. */
 export const BASKET = Object.freeze({ input: 3, output: 1 });
 
 /** 750 words ≈ 1000 tokens; a 300-page book ≈ 82,500 words. */
 export const BOOK_TOKENS = 110000;
+
+/** The grade ladder, in the order the tabs show it. The vendor's own tiers, mapped. */
+export const GRADES = Object.freeze([
+  { id: 'entry', label: 'Entry', blurb: 'small and fast tiers' },
+  { id: 'regular', label: 'Regular', blurb: 'the standard workhorse' },
+  { id: 'advanced', label: 'Advanced', blurb: 'flagship and reasoning tiers' },
+]);
 
 const MS_DAY = 86400000;
 
@@ -22,52 +44,71 @@ export function blendedPerMillion(inputPerM, outputPerM) {
   return (inputPerM * input + outputPerM * output) / (input + output);
 }
 
-function perMillion(raw) {
-  const n = Number(raw);
-  if (!Number.isFinite(n) || n <= 0) return null;
-  return n * 1e6;
-}
-
 /**
- * Registry + aggregator feed → one row per tracked model.
+ * Workbook bundle → { registry, rows, history }.
  *
- * A model in the registry the feed does not carry comes back with `missing:
- * true` rather than being dropped: a tracked model that silently vanishes from
- * the table looks the same as one that was never tracked, and the first is a
- * problem we want to see.
+ * `rows` is one per live model on a live provider: the row in force today
+ * (the latest dated at or before `today`) with the model's registry fields.
+ * A tracked model whose tab has no row yet comes back `missing: true` rather
+ * than being dropped — a model that silently vanishes from the table looks the
+ * same as one never tracked, and the first is a problem we want to see.
+ *
+ * `history` is every change point, oldest → latest, the shape `pctChange`
+ * reads: a row is the price from its date until the next row for that model.
  */
-export function rowsFromFeed(registry, feed) {
-  const byFeedId = new Map();
-  for (const m of (feed && feed.data) || []) {
-    if (m && m.id) byFeedId.set(m.id, m);
+export function rowsFromBundle(bundle, { today } = {}) {
+  const cap = today || new Date().toISOString().slice(0, 10);
+  const sheets = (bundle && bundle.sheets) || {};
+  const providers = parseIntelligenceOverview(sheets[INTELLIGENCE_OVERVIEW_TAB] || sheets.overview || '');
+  const models = parseIntelligenceModels(sheets[INTELLIGENCE_MODELS_TAB] || '');
+
+  const history = [];
+  const latest = new Map();
+  for (const [key, p] of Object.entries(providers)) {
+    if (!p.live) continue;
+    const csv = sheets[key] || sheets[p.market] || '';
+    for (const r of parseIntelligencePriceCsv(csv, { today: cap })) {
+      history.push(r);
+      const prev = latest.get(r.model_id);
+      if (!prev || r.date >= prev.date) latest.set(r.model_id, r);
+    }
   }
+  history.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
   const rows = [];
-  for (const entry of registry.models || []) {
-    if (entry.status === 'retired') continue;
-    const provider = (registry.providers || {})[entry.provider] || {};
-    const model = byFeedId.get(entry.feed_id);
-    const pricing = (model && model.pricing) || {};
-    const input = perMillion(pricing.prompt);
-    const output = perMillion(pricing.completion);
-    const blended = blendedPerMillion(input, output);
-
+  for (const m of models) {
+    if (m.status === 'retired') continue;
+    const p = providers[m.provider];
+    if (!p || !p.live) continue;
+    const cur = latest.get(m.id);
     rows.push({
-      id: entry.id,
-      provider: entry.provider,
-      providerName: provider.name || entry.provider,
-      model: entry.model,
-      grade: entry.grade,
-      input,
-      output,
-      cacheRead: perMillion(pricing.input_cache_read),
-      cacheWrite: perMillion(pricing.input_cache_write),
-      context: (model && model.context_length) || null,
-      blended,
-      missing: !model || blended == null,
+      id: m.id,
+      provider: m.provider,
+      providerName: p.name || m.provider,
+      model: m.model,
+      grade: m.grade,
+      source: m.source,
+      reasoning: m.reasoning,
+      input: cur ? cur.input : null,
+      output: cur ? cur.output : null,
+      cacheRead: cur ? cur.cache_read : null,
+      context: cur ? cur.context : null,
+      blended: cur ? cur.blended : null,
+      since: cur ? cur.date : null,
+      verified: cur ? cur.verified : null,
+      missing: !cur || !Number.isFinite(cur.blended) || cur.blended <= 0,
     });
   }
-  return rows;
+
+  return {
+    registry: {
+      grades: GRADES.map((g) => ({ ...g })),
+      providers: Object.fromEntries(Object.entries(providers).map(([k, p]) => [k, { name: p.name, group: p.group }])),
+      models,
+    },
+    rows,
+    history,
+  };
 }
 
 /** Cheapest first — the ranking the dashboard table uses, for the same reason. */
@@ -84,15 +125,17 @@ export function filterByGrade(rows, grade) {
 }
 
 /**
- * Percent change against the newest history row at or before `target`.
- *
- * Same shape as the fuel table's change columns, and the same rule: a price
- * that fell is good news. Returns null when there is no row old enough — which
- * is every model on day one, and must read as "no data", never as 0%.
+ * Percent change against the price in force `days` ago: the newest history
+ * row for the model dated at or before that day. Rows are change points, so
+ * this is the step function, not the nearest reading — the same rule the
+ * water and electricity pages moved to (a rise in January is not September's
+ * change). Null when nothing that old exists, which is every model on day
+ * one and must read as "no data", never as 0%. A price that fell is good news.
  */
-export function pctChange(history, modelId, latest, days) {
+export function pctChange(history, modelId, latest, days, today) {
   if (!Array.isArray(history) || !Number.isFinite(latest)) return null;
-  const target = Date.now() - days * MS_DAY;
+  const now = today ? Date.parse(today + 'T00:00:00Z') : Date.now();
+  const target = now - days * MS_DAY;
   let best = null;
   for (const row of history) {
     if (row.model_id !== modelId) continue;
@@ -130,37 +173,4 @@ export function formatBookCost(value) {
   if (value < 0.01) return '<1¢';
   if (value < 1) return Math.round(value * 100) + '¢';
   return '$' + value.toFixed(2);
-}
-
-/** Six decimals: enough for a $0.015 model, short of float noise like 0.06562499999999999. */
-const round6 = (n) => (Number.isFinite(n) ? Math.round(n * 1e6) / 1e6 : '');
-
-/** One CSV row per model per day. Append-only; the archive is the asset. */
-export function historyRows(rows, dateIso) {
-  return rankRows(rows).map((r) => ({
-    date: dateIso,
-    model_id: r.id,
-    input: round6(r.input),
-    output: round6(r.output),
-    blended: round6(r.blended),
-    context: r.context || '',
-  }));
-}
-
-export const HISTORY_HEADER = 'date,model_id,input,output,blended,context';
-
-export function toCsvLine(row) {
-  return [row.date, row.model_id, row.input, row.output, row.blended, row.context].join(',');
-}
-
-export function parseHistoryCsv(text) {
-  const out = [];
-  const lines = String(text || '').split('\n');
-  for (let i = 1; i < lines.length; i++) {
-    const line = lines[i].trim();
-    if (!line) continue;
-    const [date, model_id, input, output, blended, context] = line.split(',');
-    out.push({ date, model_id, input: +input, output: +output, blended: +blended, context });
-  }
-  return out;
 }

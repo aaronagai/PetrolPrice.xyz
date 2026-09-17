@@ -1,6 +1,6 @@
 /**
  * Sync provider marks into assets/vendor/ai-logos/ for static hosting — the same
- * pattern as copy-flag-icons.js, because on `/ai-prices` the provider mark sits
+ * pattern as copy-flag-icons.js, because on `/intelligence` the provider mark sits
  * in the slot the market flag occupies on the dashboard.
  *
  * Source is @lobehub/icons-static-svg (MIT): a set built for exactly this — AI
@@ -11,7 +11,7 @@
  *
  * The marks are consumed as CSS masks, not <img>, so only their alpha matters —
  * they take the row's own colour and follow the theme. See providerMark() in
- * scripts/build-ai-prices.mjs.
+ * scripts/build-intelligence.mjs.
  *
  * To override any mark with an official file: this script writes only the slugs
  * it knows, so an SVG dropped at assets/vendor/ai-logos/<slug>.svg under a slug
@@ -24,7 +24,7 @@ const root = path.join(__dirname, '..');
 const destRoot = path.join(root, 'assets', 'vendor', 'ai-logos');
 const srcRoot = path.join(root, 'node_modules', '@lobehub', 'icons-static-svg', 'icons');
 
-/** provider slug in data/ai-models-registry.json → icon file in the set. */
+/** provider slug on the workbook's Overview (see api/_lib/intelligence-sheet.js) → icon file in the set. */
 const ICONS = {
   anthropic: 'anthropic.svg',
   openai: 'openai.svg',

@@ -5,86 +5,86 @@
  * tabs go, cheapest first, one comparable unit, a change column that reads
  * down-is-good.
  *
- *   node scripts/build-intelligence.mjs              # fetch, record, render
- *   node scripts/build-intelligence.mjs --dry-run    # report only, write nothing
- *   node scripts/build-intelligence.mjs --no-record  # render without touching history
+ *   node scripts/build-intelligence.mjs                                   # fetch the workbook, render
+ *   node scripts/build-intelligence.mjs --dry-run                         # report only, write nothing
+ *   node scripts/build-intelligence.mjs --refresh-intelligence-snapshot   # re-baseline the fallback
+ *   PPX_INTELLIGENCE_BUNDLE_URL=… reads /api/intelligence-bundle instead of the workbook
  *
- * Two things this writes, and only one of them is the page:
- *
- *   intelligence/index.html       rebuilt every deploy, disposable
- *   data/ai-prices-history.csv    append-only, one row per model per day
- *
- * The CSV is the asset. Nobody archives token prices — vendors reprice and
- * rewrite the page the same day — so the series exists only because we write it
- * down, and it can never be back-filled. Appending is idempotent per date, so
- * five deploys in a day record one row, not five.
+ * The record is the IntelligencePrice.xyz workbook, the same way the fuel,
+ * electricity and water sheets are the record: the pipeline in
+ * ~/Library/Application Support/PetrolPrice/intelligence/ reads the feed once a
+ * day and appends a row to a provider's tab when a model's price moved. This
+ * build only reads — the workbook directly, as build-water does, with
+ * data/intelligence-snapshot.json as the break-glass fallback so a deploy never
+ * depends on Google being up. It writes one thing, intelligence/index.html,
+ * rebuilt every deploy and disposable.
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  rowsFromFeed,
+  rowsFromBundle,
   rankRows,
+  pctChange,
   formatPrice,
   bookCost,
   formatBookCost,
-  historyRows,
-  parseHistoryCsv,
-  toCsvLine,
-  HISTORY_HEADER,
   BASKET,
 } from './lib/ai-prices.mjs';
 import { esc } from './lib/market-page.mjs';
 import { pageHead, appHeader, appFooterAndMenu } from './lib/intelligence-page.mjs';
+import {
+  fetchIntelligenceBundlePayload,
+  intelligenceBundleReadable,
+  looksLikeIntelligenceBundle,
+} from '../api/_lib/intelligence-sheet.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const FEED_URL = 'https://openrouter.ai/api/v1/models';
-const REGISTRY = join(ROOT, 'data', 'ai-models-registry.json');
-const SNAPSHOT = join(ROOT, 'data', 'ai-prices-snapshot.json');
-const HISTORY = join(ROOT, 'data', 'ai-prices-history.csv');
+const SNAPSHOT = process.env.PPX_INTELLIGENCE_SNAPSHOT || join(ROOT, 'data', 'intelligence-snapshot.json');
+const BUNDLE_URL = process.env.PPX_INTELLIGENCE_BUNDLE_URL || null;
 const OUT_DIR = join(ROOT, 'intelligence');
 
 const argv = process.argv.slice(2);
 const DRY = argv.includes('--dry-run');
-const NO_RECORD = argv.includes('--no-record');
+const REFRESH_SNAPSHOT = argv.includes('--refresh-intelligence-snapshot');
+const TODAY = new Date().toISOString().slice(0, 10);
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
+function snapshotFallback(err) {
+  process.stderr.write(`build-intelligence: workbook fetch failed (${err.message}), using snapshot\n`);
+  if (!existsSync(SNAPSHOT)) throw new Error(`workbook unavailable and no snapshot at ${SNAPSHOT}`);
+  const bundle = JSON.parse(readFileSync(SNAPSHOT, 'utf8'));
+  if (!looksLikeIntelligenceBundle(bundle)) throw new Error('snapshot is not a bundle');
+  return { bundle, live: false };
+}
 
 /**
- * Live feed, falling back to the last snapshot. A build must never fail because
- * a third party is having a bad afternoon — the same break-glass rule as
+ * The workbook, or the committed snapshot. A build must never fail because
+ * Google is having a bad afternoon — the same break-glass rule as
  * data/prices-snapshot.json for the fuel bundle.
  */
-async function loadFeed() {
+async function loadBundle() {
   try {
-    const res = await fetch(FEED_URL, { signal: AbortSignal.timeout(20000) });
-    if (!res.ok) throw new Error(`feed ${res.status}`);
-    const json = await res.json();
-    if (!json || !Array.isArray(json.data) || !json.data.length) throw new Error('feed empty');
-    if (!DRY) writeFileSync(SNAPSHOT, JSON.stringify(json));
-    return { feed: json, live: true };
+    let bundle;
+    if (BUNDLE_URL) {
+      const u = new URL(BUNDLE_URL);
+      u.searchParams.set('build', String(Date.now()));
+      const res = await fetch(u, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      bundle = await res.json();
+    } else {
+      bundle = await fetchIntelligenceBundlePayload({ source: 'build-intelligence' });
+    }
+    if (!intelligenceBundleReadable(bundle)) throw new Error('bundle failed the readability gate');
+    const bootstrap = !existsSync(SNAPSHOT);
+    if (!DRY && (bootstrap || REFRESH_SNAPSHOT)) {
+      mkdirSync(dirname(SNAPSHOT), { recursive: true });
+      writeFileSync(SNAPSHOT, JSON.stringify(bundle));
+      process.stdout.write(`build-intelligence: snapshot ${bootstrap ? 'created' : 'refreshed'} → ${SNAPSHOT}\n`);
+    }
+    return { bundle, live: true };
   } catch (err) {
-    if (!existsSync(SNAPSHOT)) throw new Error(`feed unavailable and no snapshot: ${err.message}`);
-    process.stderr.write(`build-intelligence: feed failed (${err.message}), using snapshot\n`);
-    return { feed: JSON.parse(readFileSync(SNAPSHOT, 'utf8')), live: false };
+    return snapshotFallback(err);
   }
-}
-
-function loadHistory() {
-  if (!existsSync(HISTORY)) return [];
-  return parseHistoryCsv(readFileSync(HISTORY, 'utf8'));
-}
-
-function recordToday(rows, history, date) {
-  if (history.some((r) => r.date === date)) return { added: 0, already: true };
-  const fresh = historyRows(rows, date);
-  if (!fresh.length) return { added: 0, already: false };
-  const body = fresh.map(toCsvLine).join('\n') + '\n';
-  if (!DRY && !NO_RECORD) {
-    if (existsSync(HISTORY)) writeFileSync(HISTORY, readFileSync(HISTORY, 'utf8') + body);
-    else writeFileSync(HISTORY, HISTORY_HEADER + '\n' + body);
-  }
-  return { added: fresh.length, already: false };
 }
 
 const LOGO_DIR = join(ROOT, 'assets', 'vendor', 'ai-logos');
@@ -111,9 +111,27 @@ function providerMark(row) {
 }
 
 
+function sinceHtml(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return '';
+  const d = new Date(`${iso}T00:00:00Z`);
+  const label = d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return `<span class="ppx-freshness ppx-freshness--since"> since ${esc(label)}</span>`;
+}
+
+/** The dashboard's change cell. Down is green: a price cut is good news. */
+function pctCellHtml(p) {
+  if (p == null || !Number.isFinite(p)) return '<span class="app-dsh-pct app-dsh-pct--na">—</span>';
+  const up = p > 0.0001;
+  const down = p < -0.0001;
+  const arrow = up ? '▲' : down ? '▼' : '';
+  const cls = up ? 'app-dsh-pct app-dsh-pct--up' : down ? 'app-dsh-pct app-dsh-pct--down' : 'app-dsh-pct app-dsh-pct--flat';
+  return `<span class="${cls}">${arrow ? `${arrow} ` : ''}${esc(Math.abs(p).toFixed(1) + '%')}</span>`;
+}
+
 function renderRow(row, rank, history, gradeLabels) {
   const grade = gradeLabels[row.grade] || row.grade;
-  return `<tr class="app-home-row ai-row" data-grade="${esc(row.grade)}" data-price="${row.blended}" data-model="${esc(row.model.toLowerCase())}" data-input="${row.input}" data-cache="${Number.isFinite(row.cacheRead) ? row.cacheRead : ''}" data-output="${row.output}">
+  const chg = pctChange(history, row.id, row.blended, 30, TODAY);
+  return `<tr class="app-home-row ai-row" data-grade="${esc(row.grade)}" data-price="${row.blended}" data-model="${esc(row.model.toLowerCase())}" data-input="${row.input}" data-cache="${Number.isFinite(row.cacheRead) ? row.cacheRead : ''}" data-output="${row.output}" data-chg="${chg == null ? '' : chg}">
   <td class="app-home-td app-home-td--rank">${rank}</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell">${providerMark(row)}
@@ -126,7 +144,8 @@ function renderRow(row, rank, history, gradeLabels) {
   <td class="app-home-td intel-td--rate">${formatPrice(row.input)}</td>
   <td class="app-home-td intel-td--rate">${Number.isFinite(row.cacheRead) ? formatPrice(row.cacheRead) : '<span class="intel-none">—</span>'}</td>
   <td class="app-home-td intel-td--rate">${formatPrice(row.output)}</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">${formatPrice(row.blended)}</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">${formatPrice(row.blended)}</span>${sinceHtml(row.since)}</td>
+  <td class="app-home-td app-home-td--chg">${pctCellHtml(chg)}</td>
 </tr>`;
 }
 
@@ -182,6 +201,9 @@ ${appHeader()}
               <th class="app-home-th app-home-th--price app-home-th--sortable" data-sort-col="price" scope="col" aria-sort="ascending">
                 <button type="button" class="app-home-col-head-btn app-home-col-head-btn--active" aria-label="Sort by blended price">Mtok</button>
               </th>
+              <th class="app-home-th app-home-th--chg app-home-th--sortable" data-sort-col="chg" scope="col">
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by one-month change">1M %</button>
+              </th>
             </tr>
           </thead>
           <tbody id="ai-tbody">
@@ -196,7 +218,7 @@ ${ranked.map((r, i) => renderRow(r, i + 1, history, gradeLabels)).join('\n')}
       </p>
 
       <p class="intel-meta">
-        ${ranked.length} models · ${live ? 'updated' : 'last verified'} ${esc(date)} ·
+        ${ranked.length} models · ${live ? 'read from the record' : 'last read'} ${esc(date)} ·
         basket: ${BASKET.input}:${BASKET.output} input:output, list price, no caching or batch discounts ·
         <a href="/methodology/">Methodology</a>
       </p>
@@ -220,13 +242,13 @@ ${appFooterAndMenu()}
       var sortCol = 'price';
       var sortAsc = true;
 
-      var ATTR = { price: 'data-price', input: 'data-input', cache: 'data-cache', output: 'data-output' };
+      var ATTR = { price: 'data-price', input: 'data-input', cache: 'data-cache', output: 'data-output', chg: 'data-chg' };
 
       function key(row) {
         if (sortCol === 'model') return row.getAttribute('data-model');
         var raw = row.getAttribute(ATTR[sortCol]);
-        /* A model that publishes no cache rate sorts last either way — an
-           unpublished rate is not a rate of zero. */
+        /* A model that publishes no cache rate, or no month-old price to change
+           against, sorts last either way — an unpublished rate is not a rate of zero. */
         if (!raw) return null;
         return parseFloat(raw);
       }
@@ -287,18 +309,13 @@ ${appFooterAndMenu()}
 }
 
 async function main() {
-  const registry = JSON.parse(readFileSync(REGISTRY, 'utf8'));
-  const { feed, live } = await loadFeed();
-  const rows = rowsFromFeed(registry, feed);
+  const { bundle, live } = await loadBundle();
+  const { registry, rows, history } = rowsFromBundle(bundle, { today: TODAY });
   const ranked = rankRows(rows);
   const missing = rows.filter((r) => r.missing);
-  const date = todayIso();
+  const date = String(bundle.fetchedAt || '').slice(0, 10) || TODAY;
 
-  const history = loadHistory();
-  const rec = recordToday(rows, history, date);
-
-  /* Today's rows are not in the loaded history, and a change measured against
-     today would be 0% for everything. Feed the renderer the prior days only. */
+  if (!ranked.length) throw new Error('no priced models in the bundle');
   const html = renderPage({ registry, rows, history, live, date });
 
   if (!DRY) {
@@ -308,14 +325,14 @@ async function main() {
 
   process.stdout.write(
     `build-intelligence: ${ranked.length} models ranked` +
-      (missing.length ? `, ${missing.length} missing from feed (${missing.map((m) => m.id).join(', ')})` : '') +
-      `, history ${rec.already ? 'already has ' + date : '+' + rec.added + ' rows'}` +
+      (missing.length ? `, ${missing.length} tracked but unpriced (${missing.map((m) => m.id).join(', ')})` : '') +
+      `, record read ${date}` +
       (live ? '' : ', SNAPSHOT FALLBACK') +
       (DRY ? ' [dry run]' : '') +
       '\n',
   );
 
-  /* A registry entry the feed cannot price is a tracked model that vanished.
+  /* A registry entry with no row is a tracked model the pipeline never priced.
      Worth failing a --dry-run check on, not worth failing a deploy over. */
   if (missing.length > rows.length / 3) {
     process.stderr.write('build-intelligence: more than a third of tracked models are unpriced\n');
