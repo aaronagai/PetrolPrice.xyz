@@ -487,6 +487,72 @@
           "value": "staging.petrolprice.xyz"
         }
       ]
+    },
+    {
+      "source": "/electricity",
+      "destination": "https://app.petrolprice.xyz/electricity",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/electricity",
+      "destination": "https://app.petrolprice.xyz/electricity",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "www.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/electricity",
+      "destination": "https://app.staging.petrolprice.xyz/electricity",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/water",
+      "destination": "https://app.petrolprice.xyz/water",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/water",
+      "destination": "https://app.petrolprice.xyz/water",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "www.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/water",
+      "destination": "https://app.staging.petrolprice.xyz/water",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "staging.petrolprice.xyz"
+        }
+      ]
     }
   ],
   "rewrites": [

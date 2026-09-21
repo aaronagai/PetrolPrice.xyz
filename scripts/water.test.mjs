@@ -85,13 +85,13 @@ const CATALOG = [
   const { markets } = buildWaterMarkets(BUNDLE, { catalog: CATALOG });
   const html = renderIndex(markets, { utility: UTILITIES.water, today: '2026-09-16', usdRates: { USD: 1, SGD: 0.7857, EUR: 1.1538 } });
   assert.match(html, /<title>Water prices by country/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/petrolprice\.xyz\/water" \/>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/app\.petrolprice\.xyz\/water" \/>/);
   assert.match(html, /aria-label="Water prices by market"/);
   assert.match(html, />\/m³</, 'the price column is per cubic metre');
   assert.doesNotMatch(html, />\/kWh</, 'and never per kilowatt-hour');
   assert.match(html, /data-country="Ireland"[^>]*data-local="0"/, 'the zero row renders');
   assert.match(html, /15 m³/, 'the footnote states the basis');
-  assert.match(html, /href="\/water"/, 'the nav links to itself');
+  assert.match(html, /data-app-path="\/water"/, 'the nav links to itself, on the app host');
   assert.doesNotMatch(html, /\/electricity\/' \+ d\.slug/, 'no links to market pages that do not exist');
 
   /* Electricity is byte-for-byte what it was: the default utility. */

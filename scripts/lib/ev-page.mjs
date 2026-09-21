@@ -11,7 +11,10 @@
  * accent, borders and typography carrying hierarchy. Nothing decorative added.
  */
 
-const ORIGIN = 'https://petrolprice.xyz';
+/* These pages live on the app host, beside the dashboard they borrow their
+   chrome from — same as /intelligence. The marketing host 308s across, so the
+   canonical has to name where you actually land or the two disagree. */
+const ORIGIN = 'https://app.petrolprice.xyz';
 
 /**
  * The two utilities this file renders an index for. Everything the index says
@@ -592,8 +595,8 @@ function footer() {
     <div class="footer-brand site-wordmark">petrolprice.xyz</div>
     <nav class="footer-nav-primary" aria-label="Footer">
       <a href="/fuel-prices/">Fuel prices</a>
-      <a href="/electricity">Electricity</a>
-      <a href="/water">Water</a>
+      <a data-app-path="/electricity" href="https://app.petrolprice.xyz/electricity">Electricity</a>
+      <a data-app-path="/water" href="https://app.petrolprice.xyz/water">Water</a>
       <a href="/about/">About</a>
       <a href="/faq/">FAQ</a>
       <a href="/mcp">MCP</a>
