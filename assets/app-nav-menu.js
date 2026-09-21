@@ -416,7 +416,45 @@ function initAppNavMenu() {
   return { open: open, close: close, toggle: toggle };
 }
 
+/**
+ * Two hosts, one set of files. Vercel serves whatever file matches on whichever
+ * host asked, so /about answers on the app host and /water answered on the
+ * marketing one — same page, two URLs. The routing table 308s the strays, but a
+ * link should not need the bounce: `data-app-path` aims a link at the dashboard
+ * host and `data-site-path` at the marketing host, while the href in the markup
+ * stays the production URL so both still work with JS off.
+ *
+ * Rewriting them here is what keeps a staging reader on staging rather than
+ * dropping them into production mid-session. An unknown host (a Vercel preview
+ * URL, which has no marketing/app pair) is left alone rather than guessed at.
+ */
+function initHostLinks() {
+  try {
+    var h = window.location.hostname;
+    var port = window.location.port ? ':' + window.location.port : '';
+    var protocol = window.location.protocol;
+    var local = h === 'localhost' || h === '127.0.0.1';
+    if (!local && !/(^|\.)petrolprice\.xyz$/.test(h)) return;
+    /* Local dev serves both surfaces from one origin, so it counts as the app
+       host and both bases collapse to it. */
+    var onApp = local || h.indexOf('app.') === 0;
+    var marketing = h.replace(/^app\./, '').replace(/^www\./, '');
+    var bases = {
+      'data-app-path': protocol + '//' + (onApp ? h : 'app.' + marketing) + port,
+      'data-site-path': protocol + '//' + (local ? h : marketing) + port,
+    };
+    Object.keys(bases).forEach(function (attr) {
+      document.querySelectorAll('[' + attr + ']').forEach(function (el) {
+        el.setAttribute('href', bases[attr] + (el.getAttribute(attr) || '/'));
+      });
+    });
+  } catch (_) {}
+}
+
 document.addEventListener('DOMContentLoaded', function () {
+  try {
+    initHostLinks();
+  } catch (_) {}
   try {
     initAppNavMenu();
   } catch (_) {}

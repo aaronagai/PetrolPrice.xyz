@@ -414,28 +414,6 @@
       ]
     },
     {
-      "source": "/fuel-prices/(.*)",
-      "destination": "https://petrolprice.xyz/fuel-prices/$1",
-      "permanent": true,
-      "has": [
-        {
-          "type": "host",
-          "value": "app.petrolprice.xyz"
-        }
-      ]
-    },
-    {
-      "source": "/fuel-prices/(.*)",
-      "destination": "https://staging.petrolprice.xyz/fuel-prices/$1",
-      "permanent": true,
-      "has": [
-        {
-          "type": "host",
-          "value": "app.staging.petrolprice.xyz"
-        }
-      ]
-    },
-    {
       "source": "/fuel-prices/cote-divoire",
       "destination": "/fuel-prices/ivory-coast",
       "permanent": true
@@ -551,6 +529,72 @@
         {
           "type": "host",
           "value": "staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/(about|blog|careers|faq|methodology|mcp|pricing|privacy|terms|fuel-prices)",
+      "destination": "https://petrolprice.xyz/$1",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/(about|blog|careers|faq|methodology|pricing|privacy|terms|tools|fuel-prices)/(.*)",
+      "destination": "https://petrolprice.xyz/$1/$2",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/landing",
+      "destination": "https://petrolprice.xyz/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/(about|blog|careers|faq|methodology|mcp|pricing|privacy|terms|fuel-prices)",
+      "destination": "https://staging.petrolprice.xyz/$1",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/(about|blog|careers|faq|methodology|pricing|privacy|terms|tools|fuel-prices)/(.*)",
+      "destination": "https://staging.petrolprice.xyz/$1/$2",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/landing",
+      "destination": "https://staging.petrolprice.xyz/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
         }
       ]
     }

@@ -19,7 +19,7 @@ const APP_ORIGIN = 'https://app.petrolprice.xyz';
 export const ASSET_V = {
   shared: '268',
   app: 'summary-tier-2',
-  nav: 'navcurrent-0723',
+  nav: 'navhosts-0921',
   page: 'intel-1',
 };
 
@@ -121,13 +121,13 @@ export function appFooterAndMenu() {
       <div class="footer-row footer-row-top">
         <div class="footer-brand site-wordmark">petrolprice.xyz</div>
         <nav class="footer-nav-primary" aria-label="Footer">
-          <a href="/about/">About</a>
-          <a href="/careers/">Careers</a>
-          <a href="/blog/">Blog</a>
-          <a href="/brand/">Brand</a>
-          <a href="/faq/">FAQ</a>
-          <a href="/methodology/">Methodology</a>
-          <a href="/mcp">MCP</a>
+          <a data-site-path="/about/" href="https://petrolprice.xyz/about/">About</a>
+          <a data-site-path="/careers/" href="https://petrolprice.xyz/careers/">Careers</a>
+          <a data-site-path="/blog/" href="https://petrolprice.xyz/blog/">Blog</a>
+          <a data-site-path="/brand/" href="https://petrolprice.xyz/brand/">Brand</a>
+          <a data-site-path="/faq/" href="https://petrolprice.xyz/faq/">FAQ</a>
+          <a data-site-path="/methodology/" href="https://petrolprice.xyz/methodology/">Methodology</a>
+          <a data-site-path="/mcp" href="https://petrolprice.xyz/mcp">MCP</a>
         </nav>
       </div>
       <div class="footer-divider" aria-hidden="true"></div>
