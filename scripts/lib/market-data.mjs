@@ -47,6 +47,10 @@ export const GATE = {
   hardStaleDays: 120,
   minGrades: 1,
   minHistoryPoints: 8,
+  /* How long a recorded source check stays good. The refresh batches run
+     weekly to monthly, so 45 days is a missed cycle plus slack — past it we no
+     longer know the price is current, whether or not it ever moves. */
+  maxVerifiedDays: 45,
 };
 
 /* ---------------------------------------------------------------------------
@@ -357,18 +361,36 @@ export function reportInvertedFx(markets, log = console.log) {
 export function parseCurrencyTab(csv) {
   const fx = {};
   const region = {};
-  const lines = String(csv || '').trim().split('\n').slice(1);
+  /** market -> ISO date the refresh last confirmed the price against its source. */
+  const verified = {};
+  const lines = String(csv || '').trim().split('\n');
+  /* Read by header name, not position: `last_verified` was appended to the tab
+     after this parser was written, and a positional read would either miss it
+     or shift if the columns are ever reordered. */
+  const header = splitQuoted(lines[0] || '').map((c) => c.trim().toLowerCase());
+  const col = (name, fallback) => {
+    const i = header.indexOf(name);
+    return i === -1 ? fallback : i;
+  };
+  const iGroup = col('group', 0);
+  const iMarket = col('market', 1);
+  const iRate = col('fx_rate', 2);
+  const iVerified = col('last_verified', -1);
   let group = '';
-  for (const line of lines) {
+  for (const line of lines.slice(1)) {
     const cells = splitQuoted(line);
-    if (cells[0]) group = cells[0].trim().toLowerCase();
-    const market = (cells[1] || '').trim();
+    if (cells[iGroup]) group = cells[iGroup].trim().toLowerCase();
+    const market = (cells[iMarket] || '').trim();
     if (!market) continue;
-    const rate = asNum(cells[2]);
+    const rate = asNum(cells[iRate]);
     if (rate != null && rate > 0) fx[market] = rate;
     if (group) region[market] = group;
+    if (iVerified !== -1) {
+      const v = (cells[iVerified] || '').trim().slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v)) verified[market] = v;
+    }
   }
-  return { fx, region };
+  return { fx, region, verified };
 }
 
 /** Subsidised grade names, keyed by registry country name. */
@@ -666,7 +688,7 @@ function titleCase(s) {
  */
 export function buildMarkets(bundle, opts = {}) {
   const today = opts.today || isoDate(Date.now());
-  const { fx, region } = parseCurrencyTab(
+  const { fx, region, verified } = parseCurrencyTab(
     (bundle.sheets && (bundle.sheets.Currency || bundle.sheets.overview)) || '',
   );
   const subsidies = loadSubsidies();
@@ -718,6 +740,8 @@ export function buildMarkets(bundle, opts = {}) {
     const { rate: fxRate, inverted: fxInverted } = orientFxRate(sheetFx, country.currency);
     const regionKey = region[tabKey] || null;
     const regionInfo = regionKey ? REGIONS[regionKey] : null;
+    const verifiedOn = verified[tabKey] || null;
+    const verifiedDays = verifiedOn ? daysBetween(verifiedOn, today) : null;
 
     const changes = {};
     for (const g of grades) {
@@ -735,8 +759,24 @@ export function buildMarkets(bundle, opts = {}) {
       cadence ? Math.round(cadence * GATE.cadenceMultiplier) : GATE.minFreshDays,
     );
     const blockReasons = [];
-    if (ageDays > GATE.hardStaleDays) blockReasons.push(`data ${ageDays} days old (hard cap ${GATE.hardStaleDays})`);
-    else if (ageDays > allowedAge) blockReasons.push(`data ${ageDays} days old (expected ≤${allowedAge} for this market)`);
+    /* Two different facts, and until now the gate only had one of them.
+       `ageDays` is how old the newest price is; `verifiedDays` is how long since
+       the refresh last confirmed that price against its source. A market whose
+       price genuinely does not move — Brunei has sat at 0.31 for years — was
+       noindexed for being correct, while a market whose feed had quietly died
+       looked no different. Where a check is recorded, gate on the check. Where
+       none is, fall back to the old age rule so nothing regresses. */
+    if (verifiedDays != null) {
+      if (verifiedDays > GATE.maxVerifiedDays) {
+        blockReasons.push(
+          `source last confirmed ${verifiedDays} days ago (expected ≤${GATE.maxVerifiedDays})`,
+        );
+      }
+    } else if (ageDays > GATE.hardStaleDays) {
+      blockReasons.push(`data ${ageDays} days old (hard cap ${GATE.hardStaleDays})`);
+    } else if (ageDays > allowedAge) {
+      blockReasons.push(`data ${ageDays} days old (expected ≤${allowedAge} for this market)`);
+    }
     if (grades.length < GATE.minGrades) blockReasons.push('no fuel grades');
     if (series.length < GATE.minHistoryPoints) blockReasons.push(`only ${series.length} history points`);
 
@@ -755,6 +795,8 @@ export function buildMarkets(bundle, opts = {}) {
       latest,
       ageDays,
       cadenceDays: cadence,
+      verifiedOn,
+      verifiedDays,
       allowedAgeDays: allowedAge,
       historyPoints: series.length,
       records: priceRecords(series, grades),

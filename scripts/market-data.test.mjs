@@ -8,7 +8,7 @@
  */
 import assert from 'node:assert/strict';
 
-import { orientFxRate } from './lib/market-data.mjs';
+import { orientFxRate, parseCurrencyTab } from './lib/market-data.mjs';
 
 /* ---------- the four rows the Currency tab actually has upside down ---------- */
 
@@ -70,5 +70,52 @@ assert.equal(orientFxRate(0.25, 'ZZZ').inverted, false, 'unknown currency is nev
    (~0.87) is the same order of magnitude. */
 assert.equal(orientFxRate(1.144005, 'EUR').inverted, false);
 assert.equal(orientFxRate(0.87, 'EUR').inverted, false, 'ambiguous readings resolve to leaving it alone');
+
+/* ---------- the Currency tab, read by header ---------- */
+
+/* `last_verified` was appended to the tab long after this parser was written.
+   Reading by position would have missed it, and would silently mis-read every
+   column if the tab is ever reordered — so the parser locates by name. */
+{
+  const csv = [
+    'group,market,fx_rate,live,last_verified',
+    'sea,malaysia,0.2452,Yes,2026-09-21',
+    ',singapore,0.7842,Yes,',
+    'europe,germany,1.1538,Yes,2026-08-01',
+  ].join('\n');
+  const { fx, region, verified } = parseCurrencyTab(csv);
+  assert.equal(fx.malaysia, 0.2452);
+  assert.equal(region.singapore, 'sea', 'group carries down the block');
+  assert.equal(verified.malaysia, '2026-09-21');
+  assert.equal(verified.germany, '2026-08-01');
+  assert.equal(verified.singapore, undefined, 'a blank stamp is absent, not today');
+}
+
+/* Reordered columns must still read correctly — the whole point of by-name. */
+{
+  const { fx, verified } = parseCurrencyTab(
+    ['last_verified,market,live,group,fx_rate', '2026-09-21,malaysia,Yes,sea,0.2452'].join('\n'),
+  );
+  assert.equal(fx.malaysia, 0.2452);
+  assert.equal(verified.malaysia, '2026-09-21');
+}
+
+/* A tab with no such column is the pre-existing shape: parse it, report no
+   checks, and let the caller fall back to the age rule. */
+{
+  const { fx, verified } = parseCurrencyTab(
+    ['group,market,fx_rate,live', 'sea,malaysia,0.2452,Yes'].join('\n'),
+  );
+  assert.equal(fx.malaysia, 0.2452);
+  assert.deepEqual(verified, {}, 'no column means no claim, not a stale claim');
+}
+
+/* Junk in the column must not be mistaken for a date. */
+{
+  const { verified } = parseCurrencyTab(
+    ['group,market,fx_rate,live,last_verified', 'sea,malaysia,0.2452,Yes,soon'].join('\n'),
+  );
+  assert.deepEqual(verified, {});
+}
 
 console.log('market-data: all checks passed');
