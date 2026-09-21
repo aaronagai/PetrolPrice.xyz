@@ -41,11 +41,13 @@ function initAppNavMenu() {
       var h = window.location.hostname;
       var port = window.location.port ? ':' + window.location.port : '';
       var protocol = window.location.protocol;
-      if (h === 'app.petrolprice.xyz') return 'https://petrolprice.xyz/';
       if (h === 'app.localhost') return protocol + '//localhost' + port + '/';
       if (h === 'localhost' || h === '127.0.0.1') return protocol + '//' + h + port + '/';
-      if (h.indexOf('app.') === 0) {
-        return protocol + '//' + h.slice(4) + port + '/';
+      /* Already on a marketing host? Stay on it. Only an `app.` prefix is
+         stepped down, so staging.petrolprice.xyz resolves to itself rather
+         than falling through to the production fallback below. */
+      if (/(^|\.)petrolprice\.xyz$/.test(h)) {
+        return protocol + '//' + h.replace(/^app\./, '').replace(/^www\./, '') + port + '/';
       }
     } catch (_) {}
     return 'https://petrolprice.xyz/';

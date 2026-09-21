@@ -19,7 +19,7 @@ const APP_ORIGIN = 'https://app.petrolprice.xyz';
 export const ASSET_V = {
   shared: '268',
   app: 'summary-tier-2',
-  nav: 'navhosts-0921',
+  nav: 'navhosts-0921-2',
   page: 'intel-1',
 };
 
