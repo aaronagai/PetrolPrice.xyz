@@ -1783,6 +1783,7 @@ ${body}
 </div>
 <p class="ev-empty" id="ev-empty" hidden>No markets match that search.</p>
 <p class="ev-meta">${U.footnote}</p>
+${opts.outroHtml || ''}
 </main>
 ${footer()}
 </div><!-- /.app-home-scroll -->
@@ -1845,10 +1846,11 @@ function indexScript(usdRates, detailRows) {
      cheapest first for the unit column, biggest movers first for 1M %, A→Z for names. */
   var FIRST_DIR = { name: 1, kwh: 1, chg: -1 };
 
-  function formatKwhJs(amount, currency) {
+  function formatKwhJs(amount, currency, whole) {
     if (amount == null || !isFinite(amount)) return '—';
     var code = String(currency || '').toUpperCase();
-    var d = amount !== 0 && Math.abs(amount) < 1 ? 3 : 2;
+    /* A per-ticket amount (a fuel surcharge) of 100 or more reads in whole units. */
+    var d = whole && Math.abs(amount) >= 100 ? 0 : amount !== 0 && Math.abs(amount) < 1 ? 3 : 2;
     var n = Number(amount).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
     return n + (code ? ' ' + code : '');
   }
@@ -1894,17 +1896,19 @@ function indexScript(usdRates, detailRows) {
   }
   /* storage → USD via the row's fx (same oriented rate fuel uses), then into
      the Settings currency. 'local' and missing FX both show the published unit. */
-  function displayOf(local, ccy, fx) {
-    var loc = parseFloat(local) * volMult();
+  /* 'novol': an amount per ticket, not per unit of volume — Settings → Units
+     does not apply, and it reads in whole units. */
+  function displayOf(local, ccy, fx, novol) {
+    var loc = parseFloat(local) * (novol ? 1 : volMult());
     if (!isFinite(loc)) return '—';
     var pref = currencyPref();
-    if (pref === 'local') return formatKwhJs(loc, ccy);
+    if (pref === 'local') return formatKwhJs(loc, ccy, novol);
     var mFrom = (fx != null && isFinite(fx) && fx > 0) ? fx : usdMult(ccy);
-    if (mFrom == null) return formatKwhJs(loc, ccy);
-    if (pref === 'USD') return formatKwhJs(loc * mFrom, 'USD');
+    if (mFrom == null) return formatKwhJs(loc, ccy, novol);
+    if (pref === 'USD') return formatKwhJs(loc * mFrom, 'USD', novol);
     var mTo = usdMult(pref);
-    if (mTo == null) return formatKwhJs(loc, ccy);
-    return formatKwhJs(loc * mFrom / mTo, pref);
+    if (mTo == null) return formatKwhJs(loc, ccy, novol);
+    return formatKwhJs(loc * mFrom / mTo, pref, novol);
   }
   function displayAmount(local, ccy, fx) {
     var loc = parseFloat(local) * volMult();
@@ -1925,7 +1929,7 @@ function indexScript(usdRates, detailRows) {
       var local = el.getAttribute('data-local');
       if (local == null || local === '') continue;
       var fxRaw = parseFloat(el.getAttribute('data-fx'));
-      el.textContent = displayOf(local, el.getAttribute('data-ccy'), isFinite(fxRaw) ? fxRaw : null);
+      el.textContent = displayOf(local, el.getAttribute('data-ccy'), isFinite(fxRaw) ? fxRaw : null, el.hasAttribute('data-novol'));
     }
     if (!VOLUME) return;
     var unit = unitLabel();

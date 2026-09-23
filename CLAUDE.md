@@ -95,7 +95,9 @@ run, so a sheet edit reaches the site without a deploy (the `/electricity`, `/wa
 intelligence's: USD per million tokens, 3 input : 1 output, list price (`scripts/lib/ai-prices.mjs`);
 jet fuel's: local currency per litre, each row's `basis` saying benchmark or airport price
 (`jetfuel/README.md`). Jet fuel tabs use `domestic` / `international` columns, mapped to the
-class shape on fetch (`api/_lib/jetfuel-sheet.js`); `/jet-fuel` honours Settings → Units.
+class shape on fetch (`api/_lib/jetfuel-sheet.js`); `/jet-fuel` honours Settings → Units. The same
+workbook holds airline fuel surcharges: an `Airlines` registry and one `sc_<key>` tab per schedule
+(`jetfuel/surcharges.py`), rendered by `scripts/lib/jetfuel-surcharges.mjs`.
 
 ### After local sheet updates (pp-refresh)
 

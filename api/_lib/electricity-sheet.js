@@ -156,7 +156,7 @@ export const ELECTRICITY_MIN_RATIO = 0.8;
 -------------------------------------------------------------------------- */
 
 /** Rows as objects keyed by the sheet's own header names, blank rows dropped. */
-function parseCsvRows(text) {
+export function parseCsvRows(text) {
   const lines = String(text || '')
     .replace(/\r\n?/g, '\n')
     .split('\n')

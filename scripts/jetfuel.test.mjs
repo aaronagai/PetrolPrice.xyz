@@ -16,6 +16,8 @@ import { isElectricityMarketCsv, parseElectricityMarketCsv } from '../api/_lib/e
 import { buildJetFuelMarkets, plausiblePerLitre } from './lib/jetfuel-data.mjs';
 import { monthlyFromDaily, parseFredCsv, renderBenchmarkCard } from './lib/jetfuel-chart.mjs';
 import { renderIndex, UTILITIES } from './lib/ev-page.mjs';
+import { buildSurcharges, renderSurchargeSection } from './lib/jetfuel-surcharges.mjs';
+import { isAirlinesRegistryCsv, isSurchargeCsv, parseAirlinesRegistry } from '../api/_lib/jetfuel-sheet.js';
 
 /* ---------- the sheet's own column names map onto the class shape ---------- */
 {
@@ -146,6 +148,60 @@ const CATALOG = [
   assert.match(card, /Jun 2026 to date/, 'the current month says it is partial');
   assert.match(card, /role="img" aria-label="Line chart/);
   assert.equal(renderBenchmarkCard(rows.slice(0, 5)), '', 'too little history draws nothing');
+}
+
+/* ---------- airline fuel surcharges ---------- */
+{
+  const REG = 'key,airline,origin,currency,live,how,url,notes\n' +
+    'kal,Korean Air,South Korea,KRW,Yes,typed,https://example.test/kal,Monthly\n' +
+    'cn,All Chinese airlines,China (domestic flights),CNY,Yes,typed,,\n' +
+    'off,Retired,Nowhere,USD,No,typed,,\n' +
+    'ana_ow,ANA,Any country except Japan,USD,Yes,feed,,\n' +
+    'ana_jp,ANA,Japan,JPY,Yes,feed,,\n';
+  assert.equal(isAirlinesRegistryCsv(REG), true);
+  assert.equal(isSurchargeCsv(REG), false);
+  assert.deepEqual(parseAirlinesRegistry(REG).map((a) => a.key), ['kal', 'cn', 'ana_ow', 'ana_jp'], 'live is opt-in');
+  const H = 'date,route,amount,currency,reference,url,verified\n';
+  const bundle = { sheets: {
+    Airlines: REG,
+    sc_kal: H +
+      '2026-09-01,Korea–US East (longest band),259200,KRW,Level 21,,\n' +
+      '2026-10-01,Korea–US East (longest band),362600,KRW,Level 23,,2026-09-23\n' +
+      '2026-10-01,Korea–Fukuoka (shortest band),49000,KRW,Level 23,,\n',
+    sc_cn: H +
+      '2026-01-05,Domestic up to 800 km,10,CNY,,,\n' +
+      '2026-08-05,Domestic up to 800 km,40,CNY,,,\n' +
+      '2026-07-05,Domestic over 800 km,100,CNY,,,\n' +
+      '2026-08-05,Domestic over 800 km,70,CNY,,,\n',
+    sc_ana_ow: H + '2026-09-01,Japan-Europe,352,USD,,,\n',
+    sc_ana_jp: H + '2026-09-01,Japan-Europe,55000,JPY,,,\n',
+  } };
+  assert.equal(isSurchargeCsv(bundle.sheets.sc_kal), true);
+  const s = buildSurcharges(bundle, { today: '2026-09-23' });
+  assert.deepEqual(s.map((x) => x.key), ['cn', 'ana_jp', 'ana_ow', 'kal'], 'by origin, "any country except Japan" beside Japan');
+  const kal = s.find((x) => x.key === 'kal');
+  const east = kal.routes.find((r) => /East/.test(r.route));
+  assert.equal(east.current.amount, 259200, 'in force today is September');
+  assert.equal(east.upcoming.amount, 362600, 'October is announced, not current');
+  const fuk = kal.routes.find((r) => /Fukuoka/.test(r.route));
+  assert.equal(fuk.current, null, 'a route with only an announced amount has no current one');
+  assert.equal(fuk.upcoming.amount, 49000);
+
+  const html = renderSurchargeSection(s, { usdRates: { USD: 1, KRW: 0.00072, CNY: 0.14, JPY: 0.0062 }, today: '2026-09-23' });
+  assert.match(html, /Airline fuel surcharges/);
+  assert.match(html, /data-novol="1" data-local="259200" data-ccy="KRW" data-fx="0.00072"/, 'painted like a price, but never per gallon');
+  assert.match(html, /→ <span class="ppx-price-val"[^>]*data-local="362600"/, 'the announced amount rides along');
+  assert.match(html, /from 1 Oct 2026/);
+  assert.match(html, /▼ 30%/, 'China over 800 km: 100 → 70 a month apart is a real change, down is good news');
+  assert.doesNotMatch(html, /▲ 300%/, 'Jan → Aug with the months between missing is not shown as one jump');
+  assert.match(html, /Japan–Europe/, 'ANA hyphens typeset as dashes');
+  assert.match(html, /Journey starts in: Any country except Japan/);
+  assert.equal(renderSurchargeSection([]), '', 'no schedules, no section');
+
+  /* The page paints 'novol' amounts without the gallon multiplier. */
+  const page = renderIndex([], { utility: UTILITIES.jetfuel, today: '2026-09-23', outroHtml: html });
+  assert.match(page, /el\.hasAttribute\('data-novol'\)/);
+  assert.match(page, /id="surcharges"/, 'the section renders below the airport table');
 }
 
 /* ---------- policy wiring ---------- */

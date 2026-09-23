@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { buildMarkets, ORIGIN, urlSlug } from './lib/market-data.mjs';
 import { buildJetFuelMarkets } from './lib/jetfuel-data.mjs';
 import { monthlyFromDaily, parseFredCsv, renderBenchmarkCard } from './lib/jetfuel-chart.mjs';
+import { buildSurcharges, renderSurchargeSection } from './lib/jetfuel-surcharges.mjs';
 import { renderIndex, UTILITIES } from './lib/ev-page.mjs';
 import { fetchJetFuelBundlePayload, looksLikeJetFuelBundle, jetfuelBundleReadable } from '../api/_lib/jetfuel-sheet.js';
 import { COUNTRIES } from '../api/_lib/v1-common.js';
@@ -146,9 +147,24 @@ async function main() {
   if (skipped.length) console.log(`  skipped: ${skipped.map((s) => `${s.market} (${s.reason})`).join(', ')}`);
   for (const w of warnings) console.log(`  ! ${w}`);
 
+  const surcharges = buildSurcharges(jet, { today: TODAY });
+  for (const sc of surcharges) {
+    const top = sc.routes[0];
+    const shown = top.current || top.upcoming;
+    console.log(`  ✈ ${sc.airline.padEnd(24)} from ${sc.origin.padEnd(26)} ${sc.routes.length} route(s), top ${shown.amount} ${shown.currency}`);
+  }
+
   if (DRY) {
     console.log('\n  --dry-run: nothing written');
     return;
+  }
+  const usdRates = Object.fromEntries([
+    ['USD', 1],
+    ...fuelMarkets.filter((m) => m.currency && Number.isFinite(m.fx) && m.fx > 0).map((m) => [m.currency, m.fx]),
+    ...markets.filter((m) => m.fx).map((m) => [m.currency, m.fx]),
+  ]);
+  for (const sc of surcharges) {
+    if (!usdRates[sc.currency]) console.warn(`  ! ${sc.key}: no USD rate for ${sc.currency}; shown in ${sc.currency} only`);
   }
   fs.mkdirSync(PAGE_DIR, { recursive: true });
   fs.writeFileSync(
@@ -157,14 +173,11 @@ async function main() {
       utility: UTILITIES.jetfuel,
       today: TODAY,
       introHtml: renderBenchmarkCard(bench, { today: TODAY }),
-      usdRates: Object.fromEntries([
-        ['USD', 1],
-        ...fuelMarkets.filter((m) => m.currency && Number.isFinite(m.fx) && m.fx > 0).map((m) => [m.currency, m.fx]),
-        ...markets.filter((m) => m.fx).map((m) => [m.currency, m.fx]),
-      ]),
+      outroHtml: renderSurchargeSection(surcharges, { usdRates, today: TODAY }),
+      usdRates,
     }),
   );
-  console.log(`  wrote /jet-fuel (${markets.length} market(s))`);
+  console.log(`  wrote /jet-fuel (${markets.length} market(s), ${surcharges.length} surcharge schedule(s))`);
 }
 
 main().catch((err) => {
