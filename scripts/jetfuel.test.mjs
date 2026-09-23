@@ -195,7 +195,17 @@ const CATALOG = [
   assert.match(html, /▼ 30%/, 'China over 800 km: 100 → 70 a month apart is a real change, down is good news');
   assert.doesNotMatch(html, /▲ 300%/, 'Jan → Aug with the months between missing is not shown as one jump');
   assert.match(html, /Japan–Europe/, 'ANA hyphens typeset as dashes');
-  assert.match(html, /Journey starts in: Any country except Japan/);
+  assert.match(html, /Japan–Europe · from Outside Japan/);
+  assert.match(
+    html,
+    /data-sc-origin="china"[^]*data-sc-origin="japan"[^]*data-sc-origin="outside-japan"[^]*data-sc-origin="south-korea"/,
+    "origin tabs keep the schedules' order",
+  );
+  assert.match(
+    html,
+    /data-origin="outside-japan">\s*<td class="app-home-td app-home-td--rank">1</,
+    'one table, biggest surcharge first (in USD)',
+  );
   assert.equal(renderSurchargeSection([]), '', 'no schedules, no section');
 
   /* The page paints 'novol' amounts without the gallon multiplier. */

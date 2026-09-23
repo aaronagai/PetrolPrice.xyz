@@ -108,92 +108,111 @@ function changeHtml(cur, prev) {
   return `<span class="app-dsh-pct ${up ? 'app-dsh-pct--up' : 'app-dsh-pct--down'}">${up ? '▲' : '▼'} ${Math.abs(p).toFixed(0)}%</span>`;
 }
 
+const ORIGIN_SHORT = (o) => (/^any country except japan/i.test(o) ? 'Outside Japan' : o.replace(/\s*\(.*\)$/, ''));
+
 /**
+ * One long table, like the airport prices above it: a row per airline and
+ * route, biggest surcharge first (ranked in USD so the order is comparable),
+ * with a tab per country the journey starts in.
+ *
  * @param schedules  output of buildSurcharges
- * @param opts.usdRates  { CCY: USD per 1 unit } for the display-currency paint
+ * @param opts.usdRates  { CCY: USD per 1 unit } for ranking and the display-currency paint
  * @returns the section's HTML, or '' when there is nothing to show
  */
 export function renderSurchargeSection(schedules, { usdRates = {}, today = null } = {}) {
   if (!Array.isArray(schedules) || !schedules.length) return '';
-  const cards = schedules.map((s) => {
-    const latest = s.routes
-      .flatMap((r) => r.history)
-      .filter((r) => !today || r.date <= today)
-      .reduce((m, r) => (r.date > m ? r.date : m), '');
-    const ref = s.routes.map((r) => (r.current || r.upcoming).reference).find(Boolean);
-    const rows = s.routes
-      .map((r) => {
-        const shown = r.current || r.upcoming;
-        const soon = r.current && r.upcoming
-          ? `<span class="jf-sc-soon">→ ${money(r.upcoming.amount, r.upcoming.currency, usdRates)} from ${esc(dayLabel(r.upcoming.date))}</span>`
-          : !r.current && r.upcoming
-            ? `<span class="jf-sc-soon">from ${esc(dayLabel(r.upcoming.date))}</span>`
-            : '';
-        const hist = r.history.length > 1
-          ? `<details class="jf-sc-hist"><summary>History</summary><ul>${r.history
-              .slice()
-              .reverse()
-              .map((h) => `<li><span>${esc(dayLabel(h.date))}</span><span>${localMoney(h.amount, h.currency)}</span></li>`)
-              .join('')}</ul></details>`
-          : '';
-        return `<tr>
-          <td class="jf-sc-route">${esc(r.route.replace(/^Japan-/, 'Japan–'))}${hist}</td>
-          <td class="jf-sc-amt">${money(shown.amount, shown.currency, usdRates)}<span class="jf-sc-local">${localMoney(shown.amount, shown.currency)}</span>${soon}</td>
-          <td class="jf-sc-chg">${changeHtml(r.current, r.previous)}</td>
-        </tr>`;
-      })
-      .join('');
-    return `<article class="jf-sc-card">
-      <header class="jf-sc-head">
-        <h3 class="jf-sc-airline">${esc(s.airline)}</h3>
-        <span class="jf-sc-origin">Journey starts in: ${esc(s.origin)}</span>
-      </header>
-      ${s.notes ? `<p class="jf-sc-note">${esc(s.notes)}</p>` : ''}
-      ${ref ? `<p class="jf-sc-note">Based on: ${esc(ref)}</p>` : ''}
-      <table class="jf-sc-table">
-        <thead><tr><th scope="col">Route</th><th scope="col">One way</th><th scope="col">Change</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      <p class="jf-sc-src">${latest ? `In force since ${esc(dayLabel(latest))} · ` : ''}${
-        s.url ? `<a href="${esc(s.url)}" rel="noopener nofollow" target="_blank">Source</a>` : ''
-      }${s.how === 'typed' ? ' · typed from the airline\'s announcement' : ''}</p>
-    </article>`;
-  });
+  const rows = [];
+  for (const s of schedules) {
+    for (const r of s.routes) {
+      const shown = r.current || r.upcoming;
+      const fx = usdRates[shown.currency];
+      rows.push({ s, r, shown, usd: fx ? shown.amount * fx : null });
+    }
+  }
+  rows.sort((a, b) => (b.usd ?? -1) - (a.usd ?? -1));
+  /* Tabs in the schedules' own order (by origin, "outside Japan" beside Japan), not the ranking's. */
+  const origins = [...new Set(schedules.map((x) => ORIGIN_SHORT(x.origin)))];
+  const slug = (o) => o.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+  const body = rows
+    .map(({ s, r, shown }, i) => {
+      const soon = r.current && r.upcoming
+        ? `<span class="jf-sc-soon">→ ${money(r.upcoming.amount, r.upcoming.currency, usdRates)} from ${esc(dayLabel(r.upcoming.date))}</span>`
+        : !r.current && r.upcoming
+          ? `<span class="jf-sc-soon">from ${esc(dayLabel(r.upcoming.date))}</span>`
+          : `<span class="jf-sc-soon">since ${esc(dayLabel(shown.date))}</span>`;
+      const hist = r.history.length > 1
+        ? `<details class="jf-sc-hist"><summary>History</summary><ul>${r.history
+            .slice()
+            .reverse()
+            .map((h) => `<li><span>${esc(dayLabel(h.date))}</span><span>${localMoney(h.amount, h.currency)}</span></li>`)
+            .join('')}</ul></details>`
+        : '';
+      const src = (shown.url || s.url)
+        ? ` · <a href="${esc(shown.url || s.url)}" rel="noopener nofollow" target="_blank">${s.how === 'typed' ? 'Announcement' : 'Source'}</a>`
+        : '';
+      return `<tr class="app-home-row jf-sc-row" data-origin="${esc(slug(ORIGIN_SHORT(s.origin)))}">
+  <td class="app-home-td app-home-td--rank">${i + 1}</td>
+  <td class="app-home-td app-home-td--name">
+    <div class="app-home-region-label"><span class="app-home-region-country">${esc(s.airline)}</span><span class="app-home-region-place-row"><span class="app-home-region-place">${esc(r.route.replace(/^Japan-/, 'Japan–'))} · from ${esc(ORIGIN_SHORT(s.origin))}${src}</span></span></div>${hist}
+  </td>
+  <td class="app-home-td app-home-td--price">${money(shown.amount, shown.currency, usdRates)}${
+        shown.currency === 'USD' ? '' : `<span class="jf-sc-local">${localMoney(shown.amount, shown.currency)}</span>`
+      }${soon}</td>
+  <td class="app-home-td app-home-td--chg">${changeHtml(r.current, r.previous)}</td>
+</tr>`;
+    })
+    .join('\n');
+
+  const tabs = [['all', 'All'], ...origins.map((o) => [slug(o), o])]
+    .map(([k, label], i) => `<button type="button" role="tab" class="app-home-fuel-tab${i === 0 ? ' app-home-fuel-tab--active' : ''}" data-sc-origin="${esc(k)}" aria-selected="${i === 0}">${esc(label)}</button>`)
+    .join('');
 
   return `<section class="jf-sc" id="surcharges" aria-labelledby="jf-sc-title">
   <h2 class="jf-sc-title" id="jf-sc-title">Airline fuel surcharges</h2>
-  <p class="jf-sc-lede">What airlines add to each ticket for fuel, one way, per passenger, per flight — from each airline's own announcements. Amounts follow the currency in Settings; the small figure under each is what the airline charges.</p>
-  <div class="jf-sc-grid">
-    ${cards.join('\n    ')}
+  <p class="jf-sc-lede">What airlines add to each ticket for fuel — one way, per passenger, per flight — from each airline's own announcements, biggest first. Amounts follow the currency in Settings; the small figure is what the airline charges.</p>
+  <nav class="app-home-fuel-tabs jf-sc-tabs" aria-label="Where the journey starts" role="tablist">
+    <div class="app-home-fuel-tabs-scroll" role="presentation">${tabs}</div>
+  </nav>
+  <div class="app-home-table-outer ev-table-outer">
+  <table class="app-home-table jf-sc-table" aria-label="Airline fuel surcharges">
+    <thead><tr>
+      <th class="app-home-th app-home-th--rank" scope="col">#</th>
+      <th class="app-home-th app-home-th--name" scope="col">Airline · route</th>
+      <th class="app-home-th app-home-th--price" scope="col">One way</th>
+      <th class="app-home-th app-home-th--chg" scope="col">Change</th>
+    </tr></thead>
+    <tbody id="jf-sc-tbody">
+${body}
+    </tbody>
+  </table>
   </div>
 </section>
 <style>
-.jf-sc{margin:28px var(--ppx-dsh-page-inset,20px) 0}
-.jf-sc-title{margin:0;font-size:17px;font-weight:600}
-.jf-sc-lede{margin:4px 0 14px;font-size:13px;color:var(--muted);max-width:70ch;line-height:1.5}
-.jf-sc-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
-.jf-sc-card{padding:14px 16px;border:1px solid color-mix(in srgb,var(--line) 72%,transparent);border-radius:12px;background:var(--surface,transparent)}
-.jf-sc-head{display:flex;flex-direction:column;gap:2px}
-.jf-sc-airline{margin:0;font-size:15px;font-weight:600}
-.jf-sc-origin,.jf-sc-note,.jf-sc-src{font-size:12px;color:var(--muted)}
-.jf-sc-note{margin:6px 0 0;line-height:1.45}
-.jf-sc-src{margin:8px 0 0}
-.jf-sc-src a{color:inherit}
-.jf-sc-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
-.jf-sc-table th{white-space:nowrap;text-align:left;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:0 0 6px}
-.jf-sc-table th:nth-child(2),.jf-sc-table th:nth-child(3),.jf-sc-amt,.jf-sc-chg{text-align:right}
-.jf-sc-table td{padding:8px 0;border-top:1px solid color-mix(in srgb,var(--line) 72%,transparent);vertical-align:top}
-.jf-sc-route{padding-right:10px!important;line-height:1.35}
-.jf-sc-amt{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.jf-sc-chg{padding-left:10px!important;white-space:nowrap}
-.jf-sc-local{display:block;font-weight:400;font-size:11px;color:var(--muted)}
-.jf-sc-table th:nth-child(2){padding-left:10px}
-.jf-sc-table th:nth-child(3){padding-left:12px}
-.jf-sc-soon{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+/* Same geometry as the airport table above: the heading block takes the page
+   inset, the table spans the band and app.css insets its cells. */
+.jf-sc{margin:32px 0 0}
+.jf-sc-title,.jf-sc-lede,.jf-sc-tabs{margin-left:var(--ppx-dsh-page-inset,20px);margin-right:var(--ppx-dsh-page-inset,20px)}
+.jf-sc-title{margin-top:0;margin-bottom:0;font-size:17px;font-weight:600}
+.jf-sc-lede{margin-top:4px;margin-bottom:12px;font-size:13px;color:var(--muted);max-width:70ch;line-height:1.5}
+.jf-sc-tabs{margin-bottom:6px}
+.jf-sc-tabs .app-home-fuel-tab--active{box-shadow:inset 0 -2px 0 var(--orange,#ff6a00)}
+.jf-sc-table .app-home-region-place a{color:inherit}
+.jf-sc-local,.jf-sc-soon{display:block;font-weight:400;font-size:11px;color:var(--muted);white-space:nowrap}
 .jf-sc-soon .ppx-price-val{font-weight:500}
-.jf-sc-hist{margin-top:4px;font-size:12px;color:var(--muted)}
+.jf-sc-hist{margin-top:2px;font-size:12px;color:var(--muted)}
 .jf-sc-hist summary{cursor:pointer}
-.jf-sc-hist ul{list-style:none;margin:4px 0 0;padding:0}
+.jf-sc-hist ul{list-style:none;margin:4px 0 0;padding:0;max-width:260px}
 .jf-sc-hist li{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
-</style>`;
+</style>
+<script>
+(function(){
+  var tabs=document.querySelectorAll('[data-sc-origin]'),rows=document.querySelectorAll('.jf-sc-row');
+  tabs.forEach(function(t){t.addEventListener('click',function(){
+    var k=t.getAttribute('data-sc-origin'),n=0;
+    tabs.forEach(function(x){var on=x===t;x.classList.toggle('app-home-fuel-tab--active',on);x.setAttribute('aria-selected',on?'true':'false');});
+    rows.forEach(function(r){var show=k==='all'||r.getAttribute('data-origin')===k;r.hidden=!show;if(show){var c=r.querySelector('.app-home-td--rank');if(c)c.textContent=++n;}});
+  });});
+})();
+</script>`;
 }
