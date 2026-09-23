@@ -132,9 +132,10 @@ function neighboursFor(market, published) {
 const STATIC_SITEMAP_PAGES = [
     { loc: `${ORIGIN}/`, priority: null },
     { loc: `${ORIGIN}/fuel-prices`, priority: null },
-    /* The two utility indexes. Electricity had been missing since it shipped. */
+    /* The utility indexes. Electricity had been missing since it shipped. */
     { loc: `${ORIGIN}/electricity`, priority: null },
     { loc: `${ORIGIN}/water`, priority: null },
+    { loc: `${ORIGIN}/jet-fuel`, priority: null },
     { loc: `${ORIGIN}/tools/fuel-surcharge`, priority: null },
     { loc: `${ORIGIN}/about`, priority: null },
     { loc: `${ORIGIN}/faq`, priority: null },

@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Jet fuel prices by country — airport and benchmark prices | petrolprice.xyz</title>
+<meta name="description" content="Jet fuel price per litre in 6 markets — the US Gulf Coast benchmark and posted airport prices, with what each figure includes." />
+<link rel="canonical" href="https://app.petrolprice.xyz/jet-fuel" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#ffffff" />
+<!-- Same icons, same cache-bust versions, as the market pages and the dashboard.
+     These were missing here, so every /electricity page fell back to whatever the
+     browser guessed. -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+<link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
+<script>
+  /* Non-prod icons: monochrome mark on localhost and staging so tabs
+     and Add-to-Home-Screen are never mistaken for live production. */
+  (function () {
+    try {
+      var h = window.location.hostname;
+      var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+      if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+      var icon = document.querySelector('link[rel="icon"]');
+      if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
+      document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+        el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
+      });
+      var manifest = document.querySelector('link[rel="manifest"]');
+      if (manifest) manifest.href = '/manifest-staging.webmanifest';
+    } catch (_) {}
+  })();
+</script>
+<meta property="og:title" content="Jet fuel prices by country — airport and benchmark prices | petrolprice.xyz" />
+<meta property="og:description" content="Jet fuel price per litre in 6 markets — the US Gulf Coast benchmark and posted airport prices, with what each figure includes." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://app.petrolprice.xyz/jet-fuel" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" />
+<!-- Same two sheets the dashboard loads, in the same order: shared.min.css owns
+     the wordmark lockup and footer, app.min.css owns the cards, rows and tokens.
+     Loaded plainly (not media=print→all) so the class-tab ink bar can measure
+     offsetLeft/Width on first paint — same trap as petrol if CSS arrives late. -->
+<link rel="stylesheet" href="/assets/shared.min.css?v=272" />
+<link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
+<link rel="stylesheet" href="/assets/app.min.css?v=src-1" />
+<script type="module" src="/assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>
+<script type="module" src="/assets/app-market-detail.mjs?v=md-1"></script>
+<style>
+    /* The dashboard declares this on html,body in app.html's inline <style> —
+       not in app.css — so every page that loads app.css without app.html gets
+       macOS's default subpixel antialiasing instead. Same font, same weight,
+       same size, visibly heavier strokes: it made every bold thing here (market
+       names, prices, column heads, the h1) read a notch bolder than the same
+       element on /home. Kept to the one property app.html sets, so the two
+       surfaces stay identical rather than merely both being deliberate. */
+    html, body{ -webkit-font-smoothing: antialiased; }
+
+    /* .mk-header-cta lives in market.css, which the dashboard never loads —
+       so the link gets its own minimal styling rather than a borrowed class. */
+    .ev-cta{ font-size: 13px; font-weight: 600; text-decoration: none; color: var(--text); border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); border-radius: 999px; padding: 7px 12px; white-space: nowrap; }
+    .ev-cta:hover{ background: color-mix(in srgb, var(--line) 45%, transparent); }
+    /* The dashboard does not centre a fixed-width column — --ppx-dsh-page-inset
+       already resolves to max(48px, (100vw - 1200px)/2), so each block just takes
+       that margin. Adding our own max-width on top produced the narrow column. */
+    .ev-wrap{ padding: 0 0 48px; margin: 0; max-width: none; }
+    .ev-wrap > .ev-hero,
+    .ev-wrap > .ev-lede,
+    .ev-wrap > .ev-controls,
+    .ev-wrap > .ev-meta,
+    .ev-wrap > .ev-empty,
+    .ev-wrap > .ev-grid{ margin-left: var(--ppx-dsh-page-inset); margin-right: var(--ppx-dsh-page-inset); }
+    .ev-lede{ margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 60ch; }
+    /* The card class is shared with the home carousel, which reserves a fixed
+       slide height. These are page cards, so they size to their content. */
+    .ev-wrap .app-home-near-you-card{ min-height: 0; }
+    .ev-hero{ margin: 20px 0 16px; }
+    .ev-hero-kicker{ font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+    .ev-hero-title{ font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 10px; }
+    .ev-hero-figure{ font-family: var(--font-display); font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .ev-hero-sub{ font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .ev-grid{ display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 860px){ .ev-grid{ grid-template-columns: 1fr 1fr; align-items: start; } .ev-grid > .ev-span{ grid-column: 1 / -1; } }
+    /* Dashboard row, minus the affordances of something you can tap. */
+    .ev-wrap .app-home-search-suggest-item{ cursor: default; }
+    .ev-wrap .app-home-search-suggest-item:hover{ background: transparent; }
+    .ev-row-label{ display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .ev-row-sub{ font-size: 12px; color: var(--muted); }
+    .ev-value{ font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--ppx-dsh-fs-suggest-val, 1.0625rem); white-space: nowrap; }
+    .ev-value-sub{ font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: end; }
+    .ev-cell{ display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+    .ev-best{ color: var(--orange); }
+    .ev-divider{ height: 1px; background: color-mix(in srgb, var(--line) 72%, transparent); margin: 8px 2px; }
+    .ev-group-label{ font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 6px 2px 2px; }
+    .ev-note{ border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .ev-note strong{ color: var(--text); font-weight: 600; }
+    .ev-warn{ border-color: color-mix(in srgb, var(--fresh-warn, #b45309) 40%, transparent); }
+    .ev-warn .ev-note-title{ color: var(--fresh-warn, #b45309); }
+    .ev-note-title{ font-weight: 600; color: var(--text); margin-bottom: 4px; font-size: 13px; }
+    .ev-list{ margin: 6px 0 0; padding-left: 18px; }
+    .ev-list li{ margin: 3px 0; }
+    .ev-meta{ font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+    .ev-verdicts{ margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+    .ev-verdicts .ev-meta{ margin: 0 0 4px; font-size: 13px; }
+    .ev-verdicts .ev-meta:last-child{ margin-bottom: 0; }
+    .ev-verdicts strong{ color: var(--text); font-weight: 600; }
+    .ev-meta a{ color: inherit; }
+    .ev-tag{ font-size: 11px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); color: var(--muted); white-space: nowrap; }
+    .ev-markets{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .ev-market-link{ display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); text-decoration: none; color: var(--text); font-size: 14px; font-weight: 600; }
+
+    /* History sparkline. Deliberately the same shape as the fuel market pages'
+       chart — server-rendered SVG, no canvas, no JS — but drawn with this
+       page's own tokens, because market.css is never loaded here. The accent
+       carries the series a reader came for; anything else is a hairline in the
+       text colour, so the chart stays monochrome-plus-one like the rest. */
+    .ev-chart-figure{ margin: 2px 0 0; }
+    .ev-chart{ display: block; width: 100%; height: 180px; overflow: visible; }
+    .ev-chart-line{ fill: none; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .ev-chart-line-0{ stroke: var(--orange); }
+    .ev-chart-line-1{ stroke: color-mix(in srgb, var(--text) 55%, transparent); }
+    .ev-chart-line-2{ stroke: color-mix(in srgb, var(--text) 35%, transparent); }
+    .ev-chart-line-3{ stroke: color-mix(in srgb, var(--text) 22%, transparent); }
+    .ev-chart-caption{ display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .ev-chart-legend{ display: flex; flex-wrap: wrap; gap: 10px; }
+    .ev-legend-item{ display: inline-flex; align-items: center; gap: 5px; }
+    .ev-swatch{ width: 10px; height: 2px; border-radius: 2px; display: inline-block; }
+    .ev-swatch-0{ background: var(--orange); }
+    .ev-swatch-1{ background: color-mix(in srgb, var(--text) 55%, transparent); }
+    .ev-swatch-2{ background: color-mix(in srgb, var(--text) 35%, transparent); }
+    .ev-swatch-3{ background: color-mix(in srgb, var(--text) 22%, transparent); }
+
+    /* ------------------------------------------------------------------
+       MIRRORED FROM app.html's inline <style> — tokens only.
+
+       app.css already owns every .app-home-* rule this page borrows: the
+       table, the header cells, the rows, the flags, and the responsive steps
+       that go with them. What it does not define is this handful of tokens,
+       which live in app.html's inline block that this page never loads.
+
+       This block used to mirror the component rules too, and that quietly
+       cost us parity rather than buying it: our <style> sits *after*
+       app.min.css here and *before* it on the dashboard, so copies that are
+       inert there shadowed the real rules here. Phones kept desktop header
+       sizes, the header hairline doubled up against the sticky shadow, and
+       the row rules drifted from the dashboard's. Add tokens here if you
+       need them; do not copy .app-home-* component rules back in.
+       ------------------------------------------------------------------ */
+    :root{
+      --ppx-bg: #f1f1f0;
+      --ppx-muted: rgba(0, 0, 0, 0.55);
+      --ppx-line: rgba(0, 0, 0, 0.1);
+    }
+    @media (prefers-color-scheme: dark){
+      :root:not([data-theme="light"]){
+        --ppx-bg: #0c0c0c;
+        --ppx-muted: rgba(255, 255, 255, 0.55);
+        --ppx-line: rgba(255, 255, 255, 0.1);
+      }
+    }
+    :root[data-theme="dark"]{
+      --ppx-bg: #0c0c0c;
+      --ppx-muted: rgba(255, 255, 255, 0.55);
+      --ppx-line: rgba(255, 255, 255, 0.1);
+    }
+    /* ------------------------- end mirrored block ------------------------- */
+
+    /* Index-specific additions. */
+    .ev-controls{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 4px 0 10px; }
+    /* app.css gives .app-home-fuel-tabs width:100%, which would push the search
+       box onto its own line. */
+    .ev-tabs{ flex: 1 1 auto; min-width: 0; width: auto; }
+    /* Ink bar is .app-home-fuel-tabs-indicator from app.css — JS positions it
+       the same way as petrol (homePositionFuelTabIndicator). Do not draw a
+       per-tab ::after; that would stack on top of the sliding bar. */
+    /* app.html strips the UA button chrome off this trigger in the same rule as
+       the column-head buttons. Only that rule's other half was ever mirrored
+       here, so the button kept its default border — and app.css's
+       border-radius:999px turned it into an oval floating around the icon.
+       Sizing, colour and font all come from app.css; this is only the reset. */
+    .app-home-period-trigger{ margin: 0; border: none; background: transparent; cursor: pointer; }
+    .ev-dd{ position: relative; }
+    /* One market picked and the trigger is the dashboard's exactly: the flag
+       says which, so the label stays screen-reader-only. Several picked is the
+       one case the dashboard reads poorly — it shows a bare globe and hides
+       "3 countries" from sight — so the count surfaces here. */
+    .ev-dd .app-home-country-tabs-trigger--filtered.is-multi .app-home-country-trigger-label{
+      position: static; width: auto; height: auto; margin: 0; padding: 0;
+      clip: auto; max-width: 14ch; overflow: hidden; text-overflow: ellipsis;
+    }
+    /* app.css's --filtered pill tint is written at a lower specificity than the
+       plain "background: transparent" two rules above it, so it never lands and
+       its orange status dot is left floating over bare canvas. Re-assert it at
+       a weight that sticks: the dot needs a pill to sit in to read as attached. */
+    .ev-dd .app-home-country-trigger.app-home-country-tabs-trigger--filtered{
+      background: color-mix(in srgb, var(--orange) 14%, transparent);
+      color: var(--text);
+    }
+    .ev-dd .app-home-country-trigger.app-home-country-tabs-trigger--filtered:hover{
+      background: color-mix(in srgb, var(--orange) 20%, transparent);
+    }
+    /* The light theme paints every country trigger #f8fafc at a specificity even
+       that can't reach, so tint over the top of it. */
+    html[data-theme="light"] .app-home .ev-dd .app-home-country-tabs-trigger--filtered{
+      background: color-mix(in srgb, var(--orange) 14%, #f8fafc);
+    }
+    /* The dot lands on top of the chevron once the label widens the pill. */
+    .ev-dd .app-home-country-tabs-trigger--filtered{ padding-inline-end: 8px; }
+    .ev-dd .app-home-country-tabs-trigger--filtered::before{ top: 5px; right: 5px; }
+    /* Sort rows borrow the country option so they get its ✓; without a flag to
+       sit beside it, the label wants the gap back. */
+    .ev-sort-option{ gap: 0; }
+    /* The two sheets are app.css's, but its search field lives inside the
+       dashboard's own shell; these are the few properties that shell supplies. */
+    .app-home-bottom-sheet .app-home-search{ display: flex; align-items: center; gap: 8px; padding: 0 16px 12px; border-bottom: 1px solid var(--hairline); }
+    .app-home-bottom-sheet .app-home-search > svg{ flex: 0 0 auto; width: 16px; height: 16px; color: var(--muted); }
+    /* 16px keeps iOS from auto-zooming the field on focus. */
+    .app-home-bottom-sheet .app-home-search-input{ flex: 1 1 auto; min-width: 0; margin: 0; padding: 4px 0; border: none; background: transparent; font-family: var(--font); font-size: 16px; color: var(--text); }
+    .app-home-bottom-sheet .app-home-search-input:focus{ outline: none; }
+    .app-home-bottom-sheet .app-home-search-input::placeholder{ color: var(--muted); }
+    .app-home-region-search-sheet a.app-home-search-suggest-item,
+    .app-home-region-search-sheet button.app-home-search-suggest-item{ text-decoration: none; color: inherit; background: transparent; font: inherit; width: 100%; }
+    .app-home-region-search-sheet-scroll{ overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+    .ev-table-outer{ margin-bottom: 8px; }
+    /* Column widths come from app.css (.app-home-th--rank / --name / --price / --chg)
+       — same rules the fuel table uses. Do not re-pin widths here. */
+    .ev-hidden-class{ display: none !important; }
+    .ev-row-class{ color: var(--muted); }
+    .ev-trow-link{ text-decoration: none; color: inherit; display: block; width: 100%;
+      background: none; border: 0; padding: 0; margin: 0; font: inherit; text-align: left; cursor: pointer; }
+    .ev-trow-link:hover .app-home-region-country{ text-decoration: underline; }
+    .ev-empty{ color: var(--muted); font-size: 14px; padding: 12px 2px; }
+    .ev-table .app-home-col-head-btn{ cursor: pointer; }
+    /* Every rule that used to live here — a hand-rolled two-line market cell, a
+       flex price stack, a native-currency subline, the up/down colours — has
+       been dropped in favour of the dashboard's own classes on the markup side
+       (app-home-region-country / -place, app-home-price-native).
+
+       The hand-rolled set was not merely duplicative, it was a shade off in
+       every direction: .app-home-td--name sets font-weight 600, and where the
+       dashboard resets it to 400 on the secondary lines, these never did. So
+       both sublines came out bold, the region name 13px against the
+       dashboard's 14px, and the native quote 13px against its 11.5px. The row
+       read as one flat weight instead of a name with detail beneath it. */
+</style>
+</head>
+<body class="ppx-shell ppx-shell--home">
+<div class="app-home app-home--page" id="app-home">
+<header class="app-home-top" aria-label="Jet fuel">
+  <div class="app-home-top-brand-row">
+    <a href="https://app.petrolprice.xyz/" class="app-home-brand site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz dashboard">
+      <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" fetchpriority="high" />
+      <span>petrolprice.xyz</span>
+    </a>
+    <div class="app-topbar-actions">
+      <a id="app-topbar-account" class="app-topbar-icon-btn" href="https://app.petrolprice.xyz/me" aria-label="Account">
+        <!-- user-circle (outline) from Reicon — https://reicon.dev — MIT, github.com/dqev/reicon -->
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M8.25 9C8.25 6.92893 9.92893 5.25 12 5.25C14.0711 5.25 15.75 6.92893 15.75 9C15.75 11.0711 14.0711 12.75 12 12.75C9.92893 12.75 8.25 11.0711 8.25 9ZM12 6.75C10.7574 6.75 9.75 7.75736 9.75 9C9.75 10.2426 10.7574 11.25 12 11.25C13.2426 11.25 14.25 10.2426 14.25 9C14.25 7.75736 13.2426 6.75 12 6.75Z" fill="currentColor"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M1.25 12C1.25 6.06294 6.06294 1.25 12 1.25C17.9371 1.25 22.75 6.06294 22.75 12C22.75 17.9371 17.9371 22.75 12 22.75C6.06294 22.75 1.25 17.9371 1.25 12ZM12 2.75C6.89137 2.75 2.75 6.89137 2.75 12C2.75 14.5456 3.77827 16.851 5.4421 18.5235C5.6225 17.5504 5.97694 16.6329 6.68837 15.8951C7.75252 14.7915 9.45416 14.25 12 14.25C14.5457 14.25 16.2474 14.7915 17.3115 15.8951C18.023 16.6329 18.3774 17.5505 18.5578 18.5236C20.2217 16.8511 21.25 14.5456 21.25 12C21.25 6.89137 17.1086 2.75 12 2.75ZM17.1937 19.6554C17.0918 18.4435 16.8286 17.5553 16.2318 16.9363C15.5823 16.2628 14.3789 15.75 12 15.75C9.62099 15.75 8.41761 16.2628 7.76815 16.9363C7.17127 17.5553 6.90811 18.4434 6.80622 19.6553C8.28684 20.6618 10.0747 21.25 12 21.25C13.9252 21.25 15.7131 20.6618 17.1937 19.6554Z" fill="currentColor"/>
+        </svg>
+      </a>
+      <div class="app-nav-menu-anchor">
+        <button type="button" id="app-nav-menu-trigger" class="app-topbar-icon-btn app-nav-menu-trigger"
+          aria-label="Open menu" aria-expanded="false" aria-controls="app-nav-overlay" aria-haspopup="menu">
+          <span class="t-icon-swap" data-state="a" aria-hidden="true">
+            <svg class="t-icon" data-icon="a" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="3" y1="5.5" x2="17" y2="5.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              <line x1="3" y1="10" x2="17" y2="10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              <line x1="3" y1="14.5" x2="17" y2="14.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+            <svg class="t-icon" data-icon="b" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="5" y1="5" x2="15" y2="15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              <line x1="15" y1="5" x2="5" y2="15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="app-home-scroll">
+<main class="ev-wrap">
+<div class="ev-hero">
+  <h1 class="ev-hero-kicker">Jet fuel</h1>
+</div>
+<section class="jf-bench" aria-labelledby="jf-bench-title">
+  <div class="jf-bench-head">
+    <h2 class="jf-bench-title" id="jf-bench-title">Jet fuel vs Brent crude</h2>
+    <p class="jf-bench-sub">US Gulf Coast jet fuel and Brent crude, monthly average, USD per barrel</p>
+  </div>
+  <div class="jf-bench-stats">
+    <div><span class="jf-stat-val">$71.9</span><span class="jf-stat-lab">jet over crude, Sep 2026 to date (+65%)</span></div>
+    <div><span class="jf-stat-val">$19.2</span><span class="jf-stat-lab">average gap since 2016</span></div>
+    <div><span class="jf-stat-val">$66.3</span><span class="jf-stat-lab">previous widest, Jan 2023</span></div>
+  </div>
+  <ul class="jf-legend" aria-hidden="true">
+    <li><span class="jf-key jf-key--jet"></span>Jet fuel (US Gulf Coast)</li>
+    <li><span class="jf-key jf-key--brent"></span>Brent crude</li>
+  </ul>
+  <div class="jf-plot">
+    <span class="jf-axis jf-axis--y" style="top:90.00%">0</span><span class="jf-axis jf-axis--y" style="top:68.54%">50</span><span class="jf-axis jf-axis--y" style="top:47.08%">100</span><span class="jf-axis jf-axis--y" style="top:25.62%">150</span><span class="jf-axis jf-axis--y" style="top:4.17%">200</span>
+    <div class="jf-area">
+    <svg viewBox="0 0 720 240" preserveAspectRatio="none" role="img" aria-label="Line chart, Apr 1990 to Sep 2026: US Gulf Coast jet fuel $182 and Brent $110 a barrel in the latest month, a gap of $71.9.">
+      <line x1="0" x2="716" y1="216.0" y2="216.0" class="jf-grid"/>
+      <line x1="0" x2="716" y1="164.5" y2="164.5" class="jf-grid"/>
+      <line x1="0" x2="716" y1="113.0" y2="113.0" class="jf-grid"/>
+      <line x1="0" x2="716" y1="61.5" y2="61.5" class="jf-grid"/>
+      <line x1="0" x2="716" y1="10.0" y2="10.0" class="jf-grid"/>
+      <path d="M0.0 198.9L1.6 199.2L3.3 200.4L4.9 198.3L6.6 188.0L8.2 180.1L9.8 178.9L11.5 181.9L13.1 186.9L14.7 191.7L16.4 195.9L18.0 196.3L19.7 196.2L21.3 196.2L22.9 197.3L24.6 196.0L26.2 195.6L27.9 194.9L29.5 193.1L31.1 194.3L32.8 197.1L34.4 197.3L36.0 197.4L37.7 197.9L39.3 196.5L41.0 195.5L42.6 194.2L44.2 195.2L45.9 195.7L47.5 195.1L49.2 195.2L50.8 196.2L52.4 197.3L54.1 198.1L55.7 197.0L57.3 196.6L59.0 196.8L60.6 196.9L62.3 197.8L63.9 198.7L65.5 198.8L67.2 199.6L68.8 198.8L70.5 200.4L72.1 201.9L73.7 201.3L75.4 201.9L77.0 201.7L78.6 200.0L80.3 199.3L81.9 198.8L83.6 197.7L85.2 198.5L86.8 199.7L88.5 198.9L90.1 198.3L91.8 199.6L93.4 198.8L95.0 198.3L96.7 198.1L98.3 196.8L99.9 197.1L101.6 197.7L103.2 199.7L104.9 199.5L106.5 198.8L108.1 199.4L109.8 198.6L111.4 197.4L113.1 197.4L114.7 197.5L116.3 195.5L118.0 194.4L119.6 196.3L121.2 197.0L122.9 195.7L124.5 195.1L126.2 192.7L127.8 190.9L129.4 192.5L131.1 191.5L132.7 191.8L134.4 194.5L136.0 196.4L137.6 197.9L139.3 196.4L140.9 197.8L142.5 197.0L144.2 197.0L145.8 197.2L147.5 195.5L149.1 196.2L150.7 198.2L152.4 200.4L154.0 201.3L155.7 202.6L157.3 201.9L158.9 201.1L160.6 203.6L162.2 203.6L163.8 203.8L165.5 202.1L167.1 202.9L168.8 204.7L170.4 205.9L172.0 204.6L173.7 205.4L175.3 202.9L177.0 200.3L178.6 200.1L180.2 199.5L181.9 196.2L183.5 195.3L185.1 192.4L186.8 193.4L188.4 190.6L190.1 189.7L191.7 189.8L193.3 187.4L195.0 187.3L196.6 192.7L198.3 187.6L199.9 185.3L201.5 186.0L203.2 185.1L204.8 181.7L206.4 184.2L208.1 182.2L209.7 189.3L211.4 189.8L213.0 187.9L214.6 191.1L216.3 189.5L217.9 186.8L219.6 187.3L221.2 190.7L222.8 189.7L224.5 191.1L226.1 194.9L227.7 196.7L229.4 196.7L231.0 195.8L232.7 195.4L234.3 191.5L235.9 189.4L237.6 189.8L239.2 191.3L240.9 189.5L242.5 188.7L244.1 186.8L245.8 187.4L247.4 190.6L249.0 187.1L250.7 183.9L252.3 182.4L254.0 184.3L255.6 190.0L257.2 189.2L258.9 187.6L260.5 186.9L262.2 185.2L263.8 187.9L265.4 185.5L267.1 186.4L268.7 185.3L270.3 183.6L272.0 184.0L273.6 181.4L275.3 181.6L276.9 177.4L278.5 179.7L280.2 176.6L281.8 171.9L283.5 171.0L285.1 164.7L286.7 171.6L288.4 175.2L290.0 170.3L291.6 169.0L293.3 160.9L294.9 162.1L296.6 166.1L298.2 160.0L299.8 156.8L301.5 150.1L303.1 151.0L304.8 155.7L306.4 159.2L308.0 157.4L309.7 151.0L311.3 154.1L312.9 152.8L314.6 142.5L316.2 144.4L317.9 145.4L319.5 140.1L321.1 140.6L322.8 152.2L324.4 156.5L326.1 155.5L327.7 151.7L329.3 160.7L331.0 156.8L332.6 152.0L334.2 146.5L335.9 146.8L337.5 142.8L339.2 136.8L340.8 143.1L342.4 136.5L344.1 131.2L345.7 120.8L347.4 122.3L349.0 121.1L350.6 118.2L352.3 109.3L353.9 103.7L355.5 89.5L357.2 79.7L358.8 79.3L360.5 99.4L362.1 115.9L363.7 142.3L365.4 162.0L367.0 174.9L368.6 171.3L370.3 171.4L371.9 168.1L373.6 164.3L375.2 157.0L376.8 145.3L378.5 149.6L380.1 141.3L381.8 146.3L383.4 141.0L385.0 137.0L386.7 139.3L388.3 137.5L389.9 140.0L391.6 134.8L393.2 128.6L394.9 137.8L396.5 139.0L398.1 138.2L399.8 136.6L401.4 135.8L403.1 130.9L404.7 128.2L406.3 121.8L408.0 116.6L409.6 109.2L411.2 97.9L412.9 89.0L414.5 97.6L416.2 98.8L417.8 95.5L419.4 102.5L421.1 99.8L422.7 103.2L424.4 101.9L426.0 104.9L427.6 102.0L429.3 93.1L430.9 86.8L432.5 93.0L434.2 102.3L435.8 118.0L437.5 110.3L439.1 99.2L440.7 99.8L442.4 100.9L444.0 103.7L445.7 103.2L447.3 99.7L448.9 96.5L450.6 104.3L452.2 110.7L453.8 110.4L455.5 110.0L457.1 104.8L458.8 101.4L460.4 101.1L462.0 103.6L463.7 105.0L465.3 101.9L467.0 104.6L468.6 103.8L470.2 105.3L471.9 105.0L473.5 103.2L475.1 100.8L476.8 106.0L478.4 111.3L480.1 116.0L481.7 125.9L483.3 134.2L485.0 151.8L486.6 166.8L488.3 156.2L489.9 158.4L491.5 154.7L493.2 150.0L494.8 152.7L496.4 157.7L498.1 168.1L499.7 167.0L501.4 166.1L503.0 170.4L504.6 176.8L506.3 184.4L507.9 182.9L509.6 176.6L511.2 173.2L512.8 167.9L514.5 166.3L516.1 169.7L517.7 168.8L519.4 168.0L521.0 165.0L522.7 169.9L524.3 161.1L525.9 159.8L527.6 159.5L529.2 162.9L530.9 162.1L532.5 164.2L534.1 168.2L535.8 166.1L537.4 162.7L539.0 158.2L540.7 156.8L542.3 151.4L544.0 149.7L545.6 144.8L547.2 148.7L548.9 148.0L550.5 141.7L552.2 136.7L553.8 139.4L555.4 139.5L557.1 141.3L558.7 134.7L560.3 132.5L562.0 149.3L563.6 156.9L565.3 154.8L566.9 150.1L568.5 147.9L570.2 142.6L571.8 142.5L573.5 149.9L575.1 150.2L576.7 155.2L578.4 151.3L580.0 154.5L581.6 150.9L583.3 146.8L584.9 150.4L586.6 158.7L588.2 183.0L589.8 197.1L591.5 185.7L593.1 174.5L594.8 171.5L596.4 169.9L598.0 173.9L599.7 174.6L601.3 172.0L602.9 164.5L604.6 159.6L606.2 151.9L607.9 148.6L609.5 149.2L611.1 145.4L612.8 140.6L614.4 138.6L616.1 143.1L617.7 139.3L619.3 130.0L621.0 132.5L622.6 139.6L624.2 126.9L625.9 116.0L627.5 95.2L629.2 108.3L630.8 99.3L632.4 89.6L634.1 100.7L635.7 112.5L637.4 123.5L639.0 119.9L640.6 121.8L642.3 132.7L643.9 131.0L645.5 130.9L647.2 135.2L648.8 128.8L650.5 138.3L652.1 138.9L653.7 133.5L655.4 127.3L657.0 119.5L658.7 122.7L660.3 130.6L661.9 136.0L663.6 133.5L665.2 130.0L666.8 128.0L668.5 123.4L670.1 131.8L671.8 131.3L673.4 128.3L675.0 133.2L676.7 139.8L678.3 138.1L680.0 139.4L681.6 139.9L683.2 134.4L684.9 138.3L686.5 141.1L688.1 145.8L689.8 149.6L691.4 142.4L693.1 142.8L694.7 146.1L696.3 146.0L698.0 149.5L699.6 150.3L701.3 151.6L702.9 147.4L704.5 143.0L706.2 109.8L707.8 95.2L709.4 105.6L711.1 128.0L712.7 129.7L714.4 122.2L716.0 102.9" class="jf-line jf-line--brent"/>
+      <path d="M0.0 192.6L1.6 193.7L3.3 194.6L4.9 192.9L6.6 181.8L8.2 172.2L9.8 164.7L11.5 173.9L13.1 181.2L14.7 183.9L16.4 188.2L18.0 191.8L19.7 192.1L21.3 191.4L22.9 192.3L24.6 190.6L26.2 189.1L27.9 188.5L29.5 186.9L31.1 188.1L32.8 193.4L34.4 194.1L36.0 192.5L37.7 193.8L39.3 192.5L41.0 191.0L42.6 189.4L44.2 189.6L45.9 190.5L47.5 189.0L49.2 189.1L50.8 191.7L52.4 192.4L54.1 192.9L55.7 192.1L57.3 191.9L59.0 192.1L60.6 192.1L62.3 193.2L63.9 194.6L65.5 194.4L67.2 192.8L68.8 191.5L70.5 193.0L72.1 196.7L73.7 192.8L75.4 193.9L77.0 196.5L78.6 195.8L80.3 195.6L81.9 194.8L83.6 194.0L85.2 194.8L86.8 195.0L88.5 193.9L90.1 193.7L91.8 195.0L93.4 195.6L95.0 195.8L96.7 196.6L98.3 194.4L99.9 194.0L101.6 195.3L103.2 195.8L104.9 194.6L106.5 194.2L108.1 194.3L109.8 193.4L111.4 192.2L113.1 192.2L114.7 192.1L116.3 190.8L118.0 189.1L119.6 191.6L121.2 193.8L122.9 192.1L124.5 189.3L126.2 186.1L127.8 185.8L129.4 186.0L131.1 186.1L132.7 186.6L134.4 189.2L136.0 191.8L137.6 192.6L139.3 192.3L140.9 193.4L142.5 192.8L144.2 191.9L145.8 192.6L147.5 191.1L149.1 192.2L150.7 194.5L152.4 195.3L154.0 196.8L155.7 198.0L157.3 197.6L158.9 198.2L160.6 199.2L162.2 199.3L163.8 199.8L165.5 197.9L167.1 197.9L168.8 200.0L170.4 203.0L172.0 201.8L173.7 202.6L175.3 199.6L177.0 197.4L178.6 197.8L180.2 197.1L181.9 194.0L183.5 191.8L185.1 189.3L186.8 190.4L188.4 187.4L190.1 185.9L191.7 181.6L193.3 182.3L195.0 181.9L196.6 184.8L198.3 183.1L199.9 182.2L201.5 181.7L203.2 177.5L204.8 171.9L206.4 173.1L208.1 171.4L209.7 178.4L211.4 177.5L213.0 180.5L214.6 183.6L216.3 182.1L217.9 180.5L219.6 182.6L221.2 185.1L222.8 182.9L224.5 183.8L226.1 189.1L227.7 192.5L229.4 193.6L231.0 193.0L232.7 192.2L234.3 188.9L235.9 187.1L237.6 187.3L239.2 187.9L240.9 186.1L242.5 184.9L244.1 181.3L245.8 181.6L247.4 185.6L249.0 180.9L250.7 177.6L252.3 170.3L254.0 176.9L255.6 184.1L257.2 185.4L258.9 183.8L260.5 182.3L262.2 180.5L263.8 184.1L265.4 180.9L267.1 180.1L268.7 178.0L270.3 173.2L272.0 175.7L273.6 175.1L275.3 173.8L276.9 168.9L278.5 171.4L280.2 166.4L281.8 163.0L283.5 156.7L285.1 150.5L286.7 158.4L288.4 163.4L290.0 157.9L291.6 158.7L293.3 148.7L294.9 147.8L296.6 152.4L298.2 144.7L299.8 144.1L301.5 135.3L303.1 125.4L304.8 110.2L306.4 142.5L308.0 141.3L309.7 136.6L311.3 140.1L312.9 135.1L314.6 127.0L316.2 126.3L317.9 125.6L319.5 122.8L321.1 124.2L322.8 137.8L324.4 140.3L326.1 140.8L327.7 137.9L329.3 144.5L331.0 140.5L332.6 136.0L334.2 127.9L335.9 127.6L337.5 125.2L339.2 123.5L340.8 125.5L342.4 118.0L344.1 113.4L345.7 100.3L347.4 103.5L349.0 103.3L350.6 98.0L352.3 80.8L353.9 70.5L355.5 54.3L357.2 48.2L358.8 47.9L360.5 74.5L362.1 70.0L363.7 115.8L365.4 134.7L367.0 156.5L368.6 152.4L370.3 161.5L371.9 161.2L373.6 156.8L375.2 151.6L376.8 137.9L378.5 142.0L380.1 134.5L381.8 140.3L383.4 132.0L385.0 130.1L386.7 130.4L388.3 127.2L389.9 129.7L391.6 124.8L393.2 119.0L394.9 126.8L396.5 127.0L398.1 128.6L399.8 125.9L401.4 124.6L403.1 118.7L404.7 115.5L406.3 109.9L408.0 102.7L409.6 93.2L411.2 80.8L412.9 74.7L414.5 82.6L416.2 84.1L417.8 79.7L419.4 85.8L421.1 88.5L422.7 87.7L424.4 84.2L426.0 91.7L427.6 82.5L429.3 77.3L430.9 75.2L432.5 76.4L434.2 87.3L435.8 100.1L437.5 90.9L439.1 79.5L440.7 78.0L442.4 81.4L444.0 88.0L445.7 88.8L447.3 82.3L448.9 76.8L450.6 87.5L452.2 94.5L453.8 98.1L455.5 96.2L457.1 90.8L458.8 86.1L460.4 89.1L462.0 91.2L463.7 93.6L465.3 88.1L467.0 89.6L468.6 87.7L470.2 91.0L471.9 91.1L473.5 91.9L475.1 91.3L476.8 94.1L478.4 93.2L480.1 97.9L481.7 109.5L483.3 116.6L485.0 138.1L486.6 151.3L488.3 139.3L489.9 145.5L491.5 142.4L493.2 136.0L494.8 141.1L496.4 149.3L498.1 155.9L499.7 155.7L501.4 155.8L503.0 158.6L504.6 169.1L506.3 175.9L507.9 174.0L509.6 169.8L511.2 166.4L512.8 160.0L514.5 156.2L516.1 161.3L517.7 160.0L519.4 158.9L521.0 153.0L522.7 157.4L524.3 151.5L525.9 150.6L527.6 149.1L529.2 153.5L530.9 150.8L532.5 155.0L534.1 160.0L535.8 154.5L537.4 148.5L539.0 138.6L540.7 144.2L542.3 139.9L544.0 137.4L545.6 131.5L547.2 135.9L548.9 135.8L550.5 128.8L552.2 122.7L553.8 125.6L555.4 125.3L557.1 124.4L558.7 121.3L560.3 118.7L562.0 131.5L563.6 141.9L565.3 138.4L566.9 133.4L568.5 133.7L570.2 130.5L571.8 130.6L573.5 137.4L575.1 133.1L576.7 138.1L578.4 134.8L580.0 135.5L581.6 137.2L583.3 134.3L584.9 139.5L586.6 150.7L588.2 174.8L589.8 189.8L591.5 186.3L593.1 173.5L594.8 169.1L596.4 167.9L598.0 172.5L599.7 170.7L601.3 167.0L602.9 158.7L604.6 154.6L606.2 146.7L607.9 144.1L609.5 143.8L611.1 140.2L612.8 135.7L614.4 134.4L616.1 137.4L617.7 129.3L619.3 116.7L621.0 121.1L622.6 125.4L624.2 110.2L625.9 100.0L627.5 64.8L629.2 46.7L630.8 47.2L632.4 37.8L634.1 65.5L635.7 71.6L637.4 74.9L639.0 55.3L640.6 79.3L642.3 90.7L643.9 62.8L645.5 95.3L647.2 100.1L648.8 113.3L650.5 122.0L652.1 118.7L653.7 108.4L655.4 86.7L657.0 81.0L658.7 91.4L660.3 97.7L661.9 112.8L663.6 104.2L665.2 99.9L666.8 103.8L668.5 103.3L670.1 113.0L671.8 112.5L673.4 111.3L675.0 121.9L676.7 130.3L678.3 126.6L680.0 126.7L681.6 125.3L683.2 114.5L684.9 118.1L686.5 126.5L688.1 130.5L689.8 132.6L691.4 125.4L693.1 118.9L694.7 128.4L696.3 125.6L698.0 122.8L699.6 118.3L701.3 131.0L702.9 128.1L704.5 118.1L706.2 56.1L707.8 46.1L709.4 45.4L711.1 84.4L712.7 68.8L714.4 54.9L716.0 28.9" class="jf-line jf-line--jet"/>
+      <line class="jf-cross" id="jf-cross" y1="10" y2="216" x1="0" x2="0" hidden/>
+      <rect class="jf-hit" x="0" y="10" width="716" height="206"/>
+    </svg>
+    <span class="jf-axis jf-axis--x" style="left:12.97%">1995</span><span class="jf-axis jf-axis--x" style="left:26.62%">2000</span><span class="jf-axis jf-axis--x" style="left:40.28%">2005</span><span class="jf-axis jf-axis--x" style="left:53.93%">2010</span><span class="jf-axis jf-axis--x" style="left:67.59%">2015</span><span class="jf-axis jf-axis--x" style="left:81.24%">2020</span><span class="jf-axis jf-axis--x" style="left:94.89%">2025</span>
+    <div class="jf-tip" id="jf-tip" hidden></div>
+    </div>
+  </div>
+  <p class="jf-bench-note">The gap is what refining crude into jet fuel is worth. It widens when refined fuel is scarcer than crude, as in 2022 and again in 2026. Source: EIA and FRED (DJFUELUSGULF, DCOILBRENTEU); a gallon is 1/42 of a barrel.</p>
+</section>
+<style>
+.jf-bench{margin:0 var(--ppx-dsh-page-inset,20px) 18px;padding:14px 16px;border:1px solid color-mix(in srgb,var(--line) 72%,transparent);border-radius:12px;background:var(--surface,transparent)}
+.jf-bench-title{margin:0;font-size:15px;font-weight:600}
+.jf-bench-sub,.jf-bench-note{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.jf-bench-note{margin-top:10px}
+.jf-bench-stats{display:flex;flex-wrap:wrap;gap:12px 24px;margin:12px 0 8px}
+.jf-bench-stats>div{display:flex;flex-direction:column}
+.jf-stat-val{font-family:var(--font-display,inherit);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.jf-stat-lab{font-size:12px;color:var(--muted)}
+.jf-legend{display:flex;gap:16px;list-style:none;margin:0 0 6px;padding:0;font-size:12px;color:var(--muted)}
+.jf-legend li{display:flex;align-items:center;gap:6px}
+.jf-key{display:inline-block;width:14px;height:2px;border-radius:1px}
+.jf-key--jet{background:var(--orange,#ff6a00)}
+.jf-key--brent{background:var(--muted)}
+.jf-plot{position:relative;padding-left:34px}
+.jf-area{position:relative}
+.jf-plot svg{display:block;width:100%;height:220px}
+.jf-grid{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.jf-axis{position:absolute;color:var(--muted);font-size:11px;line-height:1;font-variant-numeric:tabular-nums;pointer-events:none}
+.jf-axis--y{left:0;width:28px;text-align:right;transform:translateY(-50%)}
+.jf-axis--x{bottom:0;transform:translateX(-50%)}
+.jf-line{fill:none;stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.jf-line--jet{stroke:var(--orange,#ff6a00)}
+.jf-line--brent{stroke:var(--muted)}
+.jf-cross{stroke:var(--text);stroke-width:1;opacity:.35;vector-effect:non-scaling-stroke}
+.jf-hit{fill:transparent;cursor:crosshair}
+.jf-tip{position:absolute;top:0;pointer-events:none;padding:6px 8px;border-radius:8px;border:1px solid color-mix(in srgb,var(--line) 72%,transparent);background:var(--bg,#fff);color:var(--text);font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.jf-tip b{font-weight:600}
+@media (max-width:480px){.jf-plot svg{height:180px}}
+</style>
+<script>
+(function(){
+  var D=[["1990-04",22.67,16.61],["1990-05",21.69,16.35],["1990-06",20.75,15.1],["1990-07",22.46,17.17],["1990-08",33.2,27.17],["1990-09",42.5,34.9],["1990-10",49.8,36.02],["1990-11",40.9,33.07],["1990-12",33.79,28.27],["1991-01",31.15,23.57],["1991-02",26.95,19.54],["1991-03",23.45,19.08],["1991-04",23.16,19.18],["1991-05",23.91,19.19],["1991-06",23,18.17],["1991-07",24.62,19.39],["1991-08",26.11,19.79],["1991-09",26.68,20.51],["1991-10",28.21,22.19],["1991-11",27.08,21.11],["1991-12",21.91,18.34],["1992-01",21.31,18.16],["1992-02",22.86,18.05],["1992-03",21.58,17.61],["1992-04",22.81,18.95],["1992-05",24.27,19.88],["1992-06",25.81,21.16],["1992-07",25.67,20.24],["1992-08",24.76,19.74],["1992-09",26.2,20.26],["1992-10",26.07,20.24],["1992-11",23.56,19.21],["1992-12",22.87,18.14],["1993-01",22.38,17.38],["1993-02",23.19,18.47],["1993-03",23.44,18.79],["1993-04",23.16,18.68],["1993-05",23.24,18.51],["1993-06",22.16,17.65],["1993-07",20.75,16.75],["1993-08",20.94,16.72],["1993-09",22.52,15.93],["1993-10",23.82,16.69],["1993-11",22.29,15.11],["1993-12",18.75,13.68],["1994-01",22.52,14.28],["1994-02",21.47,13.66],["1994-03",18.96,13.89],["1994-04",19.61,15.49],["1994-05",19.82,16.18],["1994-06",20.57,16.69],["1994-07",21.4,17.72],["1994-08",20.62,17.02],["1994-09",20.43,15.86],["1994-10",21.41,16.58],["1994-11",21.63,17.19],["1994-12",20.37,15.88],["1995-01",19.81,16.69],["1995-02",19.59,17.17],["1995-03",18.87,17.42],["1995-04",20.98,18.61],["1995-05",21.34,18.39],["1995-06",20.05,17.73],["1995-07",19.61,15.86],["1995-08",20.79,16.06],["1995-09",21.14,16.74],["1995-10",21.1,16.07],["1995-11",21.97,16.94],["1995-12",23.12,18.08],["1996-01",23.09,18.05],["1996-02",23.25,17.97],["1996-03",24.45,19.95],["1996-04",26.14,20.94],["1996-05",23.65,19.15],["1996-06",21.58,18.47],["1996-07",23.2,19.69],["1996-08",25.89,20.33],["1996-09",28.99,22.62],["1996-10",29.34,24.35],["1996-11",29.12,22.79],["1996-12",29.02,23.8],["1997-01",28.56,23.51],["1997-02",26.06,20.83],["1997-03",23.49,19.04],["1997-04",22.68,17.59],["1997-05",23,19.04],["1997-06",21.92,17.71],["1997-07",22.52,18.45],["1997-08",23.37,18.47],["1997-09",22.74,18.22],["1997-10",24.17,19.93],["1997-11",23.06,19.24],["1997-12",20.84,17.31],["1998-01",20.08,15.18],["1998-02",18.62,14.26],["1998-03",17.46,13.04],["1998-04",17.84,13.68],["1998-05",17.32,14.42],["1998-06",16.34,12.04],["1998-07",16.2,12.08],["1998-08",15.7,11.8],["1998-09",17.56,13.49],["1998-10",17.55,12.67],["1998-11",15.57,11],["1998-12",12.65,9.83],["1999-01",13.77,11.06],["1999-02",13.03,10.28],["1999-03",15.92,12.76],["1999-04",18.04,15.22],["1999-05",17.66,15.44],["1999-06",18.39,15.98],["1999-07",21.33,19.24],["1999-08",23.48,20.14],["1999-09",25.95,22.91],["1999-10",24.83,21.97],["1999-11",27.74,24.62],["1999-12",29.19,25.58],["2000-01",33.37,25.43],["2000-02",32.73,27.77],["2000-03",33.12,27.87],["2000-04",30.32,22.66],["2000-05",31.97,27.62],["2000-06",32.78,29.79],["2000-07",33.31,29.17],["2000-08",37.39,30],["2000-09",42.86,33.29],["2000-10",41.64,30.9],["2000-11",43.27,32.77],["2000-12",36.55,25.88],["2001-01",37.39,25.48],["2001-02",34.49,27.31],["2001-03",31.42,24.21],["2001-04",32.9,25.77],["2001-05",34.46,28.31],["2001-06",32.4,27.82],["2001-07",29.96,24.59],["2001-08",32.11,25.58],["2001-09",31.22,24.21],["2001-10",26.14,20.44],["2001-11",22.79,18.75],["2001-12",21.71,18.69],["2002-01",22.34,19.64],["2002-02",23.12,20.04],["2002-03",26.34,23.77],["2002-04",28.06,25.85],["2002-05",27.82,25.46],["2002-06",27.31,23.98],["2002-07",29.01,25.69],["2002-08",30.22,26.5],["2002-09",33.67,28.32],["2002-10",33.35,27.77],["2002-11",29.53,24.65],["2002-12",34.04,28.09],["2003-01",37.27,31.18],["2003-02",44.38,32.64],["2003-03",37.96,30.74],["2003-04",30.96,25.29],["2003-05",29.7,26.05],["2003-06",31.28,27.56],["2003-07",32.76,28.24],["2003-08",34.5,29.88],["2003-09",31.01,27.28],["2003-10",34.1,29.62],["2003-11",34.87,28.78],["2003-12",36.89,29.79],["2004-01",41.54,31.41],["2004-02",39.14,31.07],["2004-03",39.69,33.57],["2004-04",40.94,33.43],["2004-05",45.77,37.52],["2004-06",43.31,35.21],["2004-07",48.11,38.22],["2004-08",51.49,42.8],["2004-09",57.54,43.72],["2004-10",63.6,49.78],["2004-11",55.92,43.11],["2004-12",51.1,39.63],["2005-01",56.37,44.39],["2005-02",55.64,45.63],["2005-03",65.35,53.46],["2005-04",66.19,52.34],["2005-05",61.77,48.47],["2005-06",69.18,54.37],["2005-07",69.81,57.45],["2005-08",78.31,63.98],["2005-09",87.98,63.07],["2005-10",102.76,58.52],["2005-11",71.34,55.18],["2005-12",72.49,56.86],["2006-01",77.08,63.15],["2006-02",73.71,60.09],["2006-03",78.54,61.32],["2006-04",86.43,71.4],["2006-05",87.07,69.54],["2006-06",87.78,68.56],["2006-07",90.46,73.67],["2006-08",89.13,73.23],["2006-09",75.94,61.96],["2006-10",73.47,57.81],["2006-11",72.97,58.76],["2006-12",75.82,62.47],["2007-01",69.43,53.68],["2007-02",73.33,57.48],["2007-03",77.63,62.16],["2007-04",85.53,67.49],["2007-05",85.87,67.21],["2007-06",88.17,71.05],["2007-07",89.76,76.93],["2007-08",87.86,70.76],["2007-09",95.14,77.17],["2007-10",99.65,82.34],["2007-11",112.29,92.41],["2007-12",109.25,90.93],["2008-01",109.41,92.18],["2008-02",114.59,94.99],["2008-03",131.23,103.64],["2008-04",141.31,109.07],["2008-05",156.99,122.8],["2008-06",162.89,132.32],["2008-07",163.23,132.72],["2008-08",137.37,113.24],["2008-09",141.75,97.23],["2008-10",97.24,71.58],["2008-11",78.95,52.45],["2008-12",57.76,39.95],["2009-01",61.71,43.44],["2009-02",52.9,43.32],["2009-03",53.24,46.54],["2009-04",57.51,50.18],["2009-05",62.5,57.3],["2009-06",75.81,68.61],["2009-07",71.89,64.44],["2009-08",79.16,72.51],["2009-09",73.46,67.65],["2009-10",81.57,72.77],["2009-11",83.42,76.66],["2009-12",83.13,74.46],["2010-01",86.2,76.17],["2010-02",83.81,73.75],["2010-03",88.55,78.83],["2010-04",94.19,84.82],["2010-05",86.64,75.95],["2010-06",86.42,74.76],["2010-07",84.82,75.58],["2010-08",87.5,77.04],["2010-09",88.77,77.84],["2010-10",94.42,82.66],["2010-11",97.58,85.27],["2010-12",103.03,91.45],["2011-01",110,96.52],["2011-02",119.25,103.72],["2011-03",131.25,114.64],["2011-04",137.2,123.26],["2011-05",129.55,114.99],["2011-06",128.05,113.83],["2011-07",132.29,116.97],["2011-08",126.36,110.22],["2011-09",123.81,112.83],["2011-10",124.56,109.55],["2011-11",127.93,110.77],["2011-12",120.66,107.87],["2012-01",129.66,110.69],["2012-02",134.7,119.33],["2012-03",136.74,125.45],["2012-04",135.49,119.42],["2012-05",124.91,110.34],["2012-06",112.48,95.16],["2012-07",121.47,102.62],["2012-08",132.56,113.36],["2012-09",134.02,112.86],["2012-10",130.66,111.71],["2012-11",124.31,109.06],["2012-12",123.47,109.49],["2013-01",129.83,112.96],["2013-02",135.14,116.05],["2013-03",124.71,108.47],["2013-04",117.92,102.25],["2013-05",114.45,102.56],["2013-06",116.28,102.92],["2013-07",121.56,107.93],["2013-08",126.13,111.28],["2013-09",123.24,111.6],["2013-10",121.15,109.08],["2013-11",118.86,107.79],["2013-12",124.18,110.76],["2014-01",122.68,108.12],["2014-02",124.53,108.9],["2014-03",121.4,107.48],["2014-04",121.29,107.76],["2014-05",120.45,109.54],["2014-06",121.09,111.8],["2014-07",118.32,106.77],["2014-08",119.23,101.61],["2014-09",114.63,97.09],["2014-10",103.42,87.47],["2014-11",96.49,79.44],["2014-12",75.65,62.33],["2015-01",62.81,47.76],["2015-02",74.44,58.1],["2015-03",68.4,55.89],["2015-04",71.49,59.52],["2015-05",77.68,64.08],["2015-06",72.76,61.48],["2015-07",64.77,56.56],["2015-08",58.34,46.52],["2015-09",58.5,47.62],["2015-10",58.42,48.43],["2015-11",55.75,44.27],["2015-12",45.54,38.01],["2016-01",38.98,30.7],["2016-02",40.81,32.18],["2016-03",44.9,38.21],["2016-04",48.19,41.58],["2016-05",54.41,46.74],["2016-06",58.05,48.25],["2016-07",53.12,44.95],["2016-08",54.41,45.84],["2016-09",55.47,46.57],["2016-10",61.19,49.52],["2016-11",56.85,44.73],["2016-12",62.58,53.31],["2017-01",63.47,54.58],["2017-02",64.97,54.87],["2017-03",60.71,51.59],["2017-04",63.27,52.31],["2017-05",59.23,50.33],["2017-06",54.39,46.37],["2017-07",59.74,48.48],["2017-08",65.55,51.7],["2017-09",75.17,56.15],["2017-10",69.67,57.51],["2017-11",73.89,62.71],["2017-12",76.29,64.37],["2018-01",82.08,69.08],["2018-02",77.72,65.32],["2018-03",77.83,66.02],["2018-04",84.65,72.11],["2018-05",90.54,76.98],["2018-06",87.76,74.4],["2018-07",88.1,74.25],["2018-08",88.96,72.53],["2018-09",91.91,78.89],["2018-10",94.45,81.03],["2018-11",82.03,64.75],["2018-12",71.9,57.36],["2019-01",75.31,59.41],["2019-02",80.18,63.96],["2019-03",79.87,66.14],["2019-04",83.03,71.23],["2019-05",82.87,71.32],["2019-06",76.31,64.22],["2019-07",80.51,63.92],["2019-08",75.61,59.04],["2019-09",78.85,62.83],["2019-10",78.17,59.71],["2019-11",76.5,63.21],["2019-12",79.35,67.22],["2020-01",74.32,63.65],["2020-02",63.39,55.66],["2020-03",40.04,32.01],["2020-04",25.45,18.38],["2020-05",28.81,29.38],["2020-06",41.28,40.27],["2020-07",45.54,43.24],["2020-08",46.71,44.74],["2020-09",42.27,40.91],["2020-10",43.99,40.19],["2020-11",47.57,42.69],["2020-12",55.6,49.99],["2021-01",59.66,54.77],["2021-02",67.24,62.28],["2021-03",69.77,65.41],["2021-04",70.11,64.81],["2021-05",73.6,68.53],["2021-06",78,73.16],["2021-07",79.25,75.17],["2021-08",76.32,70.75],["2021-09",84.14,74.49],["2021-10",96.44,83.54],["2021-11",92.11,81.05],["2021-12",88,74.17],["2022-01",102.73,86.51],["2022-02",112.63,97.13],["2022-03",146.79,117.25],["2022-04",164.37,104.58],["2022-05",163.87,113.34],["2022-06",173.04,122.71],["2022-07",146.08,111.93],["2022-08",140.24,100.45],["2022-09",136.98,89.76],["2022-10",156.04,93.33],["2022-11",132.73,91.42],["2022-12",121.66,80.92],["2023-01",148.75,82.5],["2023-02",117.17,82.59],["2023-03",112.51,78.43],["2023-04",99.71,84.64],["2023-05",91.25,75.47],["2023-06",94.49,74.84],["2023-07",104.49,80.11],["2023-08",125.52,86.15],["2023-09",131.05,93.72],["2023-10",121.01,90.6],["2023-11",114.84,82.94],["2023-12",100.24,77.63],["2024-01",108.58,80.12],["2024-02",112.69,83.48],["2024-03",108.92,85.41],["2024-04",109.41,89.94],["2024-05",99.97,81.75],["2024-06",100.53,82.25],["2024-07",101.61,85.15],["2024-08",91.39,80.36],["2024-09",83.23,74.02],["2024-10",86.84,75.63],["2024-11",86.73,74.35],["2024-12",88.07,73.86],["2025-01",98.56,79.27],["2025-02",95.09,75.44],["2025-03",86.88,72.73],["2025-04",82.98,68.13],["2025-05",80.99,64.45],["2025-06",87.94,71.44],["2025-07",94.26,71.04],["2025-08",85.01,67.87],["2025-09",87.75,67.99],["2025-10",90.48,64.54],["2025-11",94.84,63.8],["2025-12",82.53,62.54],["2026-01",85.3,66.6],["2026-02",95.02,70.89],["2026-03",155.29,103.13],["2026-04",164.99,117.29],["2026-05",165.59,107.14],["2026-06",127.75,85.4],["2026-07",142.93,83.76],["2026-08",156.41,91.08],["2026-09",181.65,109.78]],W=720,L=0,IW=716;
+  var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var svg=document.querySelector('.jf-plot svg'),tip=document.getElementById('jf-tip'),cross=document.getElementById('jf-cross'),hit=svg&&svg.querySelector('.jf-hit');
+  if(!svg||!tip||!cross||!hit)return;
+  function show(ev){
+    var r=svg.getBoundingClientRect();if(!r.width)return;
+    var vx=(ev.clientX-r.left)/r.width*W;
+    var i=Math.round((vx-L)/IW*(D.length-1));i=Math.max(0,Math.min(D.length-1,i));
+    var d=D[i],cx=L+i/(D.length-1)*IW;
+    cross.setAttribute('x1',cx);cross.setAttribute('x2',cx);cross.removeAttribute('hidden');
+    tip.innerHTML='<b>'+M[+d[0].slice(5,7)-1]+' '+d[0].slice(0,4)+'</b><br>Jet fuel $'+d[1].toFixed(2)+'<br>Brent $'+d[2].toFixed(2)+'<br>Gap $'+(d[1]-d[2]).toFixed(2);
+    tip.hidden=false;
+    var px=cx/W*r.width,tw=tip.offsetWidth;
+    tip.style.left=Math.max(0,Math.min(r.width-tw,px+10>r.width-tw?px-tw-10:px+10))+'px';
+  }
+  function hide(){tip.hidden=true;cross.setAttribute('hidden','');}
+  hit.addEventListener('pointermove',show);hit.addEventListener('pointerdown',show);hit.addEventListener('pointerleave',hide);
+})();
+</script>
+
+<section id="ev-near-section" class="app-home-near-table-section" hidden aria-hidden="true" aria-label="Jet fuel rates near you">
+  <h2 class="app-home-near-table-title" id="ev-near-title"></h2>
+  <div class="app-home-near-table-outer app-home-table-outer">
+    <table class="app-home-table app-home-near-table ev-table" aria-label="Jet fuel rates near you">
+      <thead>
+        <tr>
+          <th class="app-home-th app-home-th--rank" scope="col">#</th>
+          <th class="app-home-th app-home-th--name" scope="col">Market</th>
+          <th class="app-home-th app-home-th--price" scope="col"><span class="ev-unit">/L</span></th>
+          <th class="app-home-th app-home-th--chg" scope="col">1M %</th>
+        </tr>
+      </thead>
+      <tbody id="ev-near-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<div class="ev-controls">
+  <nav class="app-home-fuel-tabs ev-tabs" aria-label="Customer type" role="tablist">
+    <div class="app-home-fuel-tabs-scroll" role="presentation">
+      <button type="button" role="tab" class="app-home-fuel-tab" data-ev-class="all" aria-selected="false">All</button>
+      <button type="button" role="tab" class="app-home-fuel-tab app-home-fuel-tab--active" data-ev-class="household" aria-selected="true">Domestic</button>
+      <span class="app-home-fuel-tabs-indicator" aria-hidden="true"></span>
+    </div>
+    <div class="app-home-fuel-tabs-actions">
+    <button type="button" id="ev-search-btn" class="app-home-fuel-tabs-search-btn" aria-label="Search markets" aria-haspopup="dialog" aria-controls="ev-search-sheet" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+    </button>
+    <div class="app-home-country-dropdown ev-dd" id="ev-market-dd">
+      <button type="button" id="ev-market-trigger" class="app-home-country-trigger app-home-country-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-market-sheet" aria-expanded="false" aria-label="Filter by market, all markets">
+        <span class="app-home-country-trigger-icon" id="ev-market-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
+        <span class="app-home-country-trigger-label" id="ev-market-label">All markets</span>
+        <svg class="app-home-country-tabs-trigger-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="app-home-period-dropdown ev-dd" id="ev-sort-dd">
+      <button type="button" id="ev-sort-trigger" class="app-home-period-trigger app-home-period-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-sort-sheet" aria-expanded="false" aria-label="Choose sort, /l">
+        <span class="app-home-period-trigger-label" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h12M3 18h6" /></svg>
+        </span>
+        <svg class="app-home-period-tabs-trigger-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+  </div>
+  </nav>
+</div>
+
+<div class="app-home-table-outer ev-table-outer">
+  <table class="app-home-table ev-table" aria-label="Jet fuel prices by market">
+    <thead>
+      <tr>
+        <th class="app-home-th app-home-th--rank">#</th>
+        <th class="app-home-th app-home-th--name app-home-th--sortable" data-sort-col="name" scope="col">
+      <button type="button" class="app-home-col-head-btn" data-sort="name">Market</button>
+    </th>
+        <th class="app-home-th app-home-th--price app-home-th--sortable" data-sort-col="kwh" scope="col" aria-sort="ascending">
+      <button type="button" class="app-home-col-head-btn app-home-col-head-btn--active" data-sort="kwh"><span class="ev-unit">/L</span></button>
+    </th>
+        <th class="app-home-th app-home-th--chg app-home-th--sortable" data-sort-col="chg" scope="col">
+      <button type="button" class="app-home-col-head-btn" data-sort="chg">1M %</button>
+    </th>
+
+      </tr>
+    </thead>
+    <tbody id="ev-tbody">
+<tr class="app-home-row ev-trow" data-slug="mexico" data-region="north-america" data-region-name="North America" data-provider="Mexico City airport (ASA)" data-place="ASA" data-country="Mexico" data-class="household" data-name="mexico city airport" data-kwh="1.083" data-chg="2.073487809265275" data-local="18.7263" data-ccy="MXN" data-fx="0.05785831">
+  <td class="app-home-td app-home-td--rank">1</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="mexico-household-mexico-city-airport-asa" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-mx" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Mexico City airport</span><span class="app-home-region-place-row"><span class="app-home-region-place">Mexico · ASA · Domestic</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="18.7263" data-ccy="MXN" data-fx="0.05785831">1.08 USD</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--up">▲ 2.1%</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="united-states" data-region="north-america" data-region-name="North America" data-provider="US Gulf Coast spot" data-place="United States" data-country="United States" data-class="household" data-name="us gulf coast spot" data-kwh="1.243" data-chg="26.00364963503648" data-local="1.2429" data-ccy="USD" data-fx="1">
+  <td class="app-home-td app-home-td--rank">2</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="united-states-household-us-gulf-coast-spot" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-us" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">US Gulf Coast spot</span><span class="app-home-region-place-row"><span class="app-home-region-place">United States · Domestic</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="1.2429" data-ccy="USD" data-fx="1">1.24 USD</span><span class="ppx-freshness ev-native-gal" data-local="1.2429" data-ccy="USD" data-fx="1" hidden></span><span class="ppx-freshness ppx-freshness--since"> since Sept 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--up">▲ 26.0%</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="indonesia" data-region="southeast-asia" data-region-name="Southeast Asia" data-provider="Soekarno-Hatta, Jakarta (Pertamina)" data-place="Pertamina" data-country="Indonesia" data-class="household" data-name="soekarno-hatta, jakarta" data-kwh="1.26" data-chg="6.487536726376647" data-local="22471" data-ccy="IDR" data-fx="0.00005606">
+  <td class="app-home-td app-home-td--rank">3</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="indonesia-household-soekarno-hatta-jakarta-pertamina" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-id" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Soekarno-Hatta, Jakarta</span><span class="app-home-region-place-row"><span class="app-home-region-place">Indonesia · Pertamina · Domestic</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="22471" data-ccy="IDR" data-fx="0.00005606">1.26 USD</span><span class="ppx-freshness ppx-freshness--since"> since Sept 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--up">▲ 6.5%</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="india" data-region="south-asia" data-region-name="South Asia" data-provider="Delhi (IndianOil)" data-place="IndianOil" data-country="India" data-class="household" data-name="delhi" data-kwh="1.268" data-chg="5.460869565217393" data-local="121.28" data-ccy="INR" data-fx="0.01045502">
+  <td class="app-home-td app-home-td--rank">4</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="india-household-delhi-indianoil" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-in" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Delhi</span><span class="app-home-region-place-row"><span class="app-home-region-place">India · IndianOil · Domestic</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="121.28" data-ccy="INR" data-fx="0.01045502">1.27 USD</span><span class="ppx-freshness ppx-freshness--since"> since Sept 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--up">▲ 5.5%</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="bangladesh" data-region="south-asia" data-region-name="South Asia" data-provider="Jet A-1 (BERC)" data-place="BERC" data-country="Bangladesh" data-class="household" data-name="jet a-1" data-kwh="1.298" data-chg="" data-local="159.52" data-ccy="BDT" data-fx="0.00813938">
+  <td class="app-home-td app-home-td--rank">5</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="bangladesh-household-jet-a-1-berc" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-bd" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Jet A-1</span><span class="app-home-region-place-row"><span class="app-home-region-place">Bangladesh · BERC · Domestic</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="159.52" data-ccy="BDT" data-fx="0.00813938">1.30 USD</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+<tr class="app-home-row ev-trow" data-slug="zambia" data-region="africa" data-region-name="Africa" data-provider="Lusaka airport (ERB)" data-place="ERB" data-country="Zambia" data-class="household" data-name="lusaka airport" data-kwh="1.456" data-chg="" data-local="28.71" data-ccy="ZMW" data-fx="0.05069885">
+  <td class="app-home-td app-home-td--rank">6</td>
+  <td class="app-home-td app-home-td--name">
+    <button type="button" class="ev-trow-link" data-ev-open="zambia-household-lusaka-airport-erb" aria-haspopup="dialog" aria-controls="ev-market-detail">
+      <div class="app-home-region-cell"><span class="app-home-flag fi fi-zm" aria-hidden="true"></span><div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">Lusaka airport</span><span class="app-home-region-place-row"><span class="app-home-region-place">Zambia · ERB · Domestic</span></span></div></div></div>
+    </button>
+  </td>
+  <td class="app-home-td app-home-td--price"><span class="ppx-price-val" data-local="28.71" data-ccy="ZMW" data-fx="0.05069885">1.46 USD</span><span class="ppx-freshness ppx-freshness--since"> since Sept 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--na">—</span></td>
+</tr>
+    </tbody>
+  </table>
+</div>
+<p class="ev-empty" id="ev-empty" hidden>No markets match that search.</p>
+<p class="ev-meta">Prices follow the currency and units in Settings, with each market ranked in USD per
+litre so the order stays comparable. Figures are <strong>not all on one basis</strong>: the United States
+row is the Gulf Coast wholesale spot price, a benchmark rather than what any airport charges, and the others
+are posted airport prices, some before tax. Open a row for what its figure includes and where it comes from.</p>
+</main>
+<footer class="site-footer site-footer--home">
+  <div class="footer-row footer-row-top">
+    <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+    <nav class="footer-nav-primary" aria-label="Footer">
+      <a data-site-path="/fuel-prices/" href="https://petrolprice.xyz/fuel-prices/">Fuel prices</a>
+      <a data-app-path="/electricity" href="https://app.petrolprice.xyz/electricity">Electricity</a>
+      <a data-app-path="/water" href="https://app.petrolprice.xyz/water">Water</a>
+      <a data-app-path="/jet-fuel" href="https://app.petrolprice.xyz/jet-fuel">Jet fuel</a>
+      <a data-site-path="/about/" href="https://petrolprice.xyz/about/">About</a>
+      <a data-site-path="/faq/" href="https://petrolprice.xyz/faq/">FAQ</a>
+      <a data-site-path="/mcp" href="https://petrolprice.xyz/mcp">MCP</a>
+    </nav>
+  </div>
+  <div class="footer-divider" aria-hidden="true"></div>
+  <div class="footer-row footer-row-bottom">
+    <div class="footer-legal">
+      <span class="footer-copyright">© 2026 petrolprice.xyz. All rights reserved.</span>
+      <span class="footer-legal-sep" aria-hidden="true">·</span>
+      <a data-site-path="/privacy/" href="https://petrolprice.xyz/privacy/">Privacy Policy</a>
+      <span class="footer-legal-sep" aria-hidden="true">·</span>
+      <a data-site-path="/terms/" href="https://petrolprice.xyz/terms/">Terms of Service</a>
+    </div>
+    <div class="footer-contact"><a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a></div>
+  </div>
+</footer>
+</div><!-- /.app-home-scroll -->
+</div><!-- /.app-home -->
+<div id="app-nav-overlay" class="app-nav-overlay" hidden aria-hidden="true">
+  <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
+  <div class="app-nav-overlay-panel" role="presentation">
+    <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
+      <a id="app-nav-dashboard-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/" data-app-path="/">
+      <span>Petrol &amp; Diesel</span>
+      <span class="app-nav-menu-item-sub">Pump prices in 196 markets</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/electricity" data-app-path="/electricity">
+      <span>Electricity</span>
+      <span class="app-nav-menu-item-sub">Household price per kWh</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/water" data-app-path="/water">
+      <span>Water</span>
+      <span class="app-nav-menu-item-sub">Household price per m³</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/jet-fuel" data-app-path="/jet-fuel" data-current="1" aria-disabled="true">
+      <span>Jet fuel</span>
+      <span class="app-nav-menu-item-sub">Airport and benchmark prices</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/intelligence" data-app-path="/intelligence">
+      <span>Intelligence</span>
+      <span class="app-nav-menu-item-sub">What a million tokens costs</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/compare" data-app-path="/compare">
+      <span>Compare Markets</span>
+      <span class="app-nav-menu-item-sub">Find the cheapest fuel</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/garage" data-app-path="/garage">
+      <span>My Garage</span>
+      <span class="app-nav-menu-item-sub">Know what every tank costs</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/fuel-log" data-app-path="/fuel-log">
+      <span>Fuel Log</span>
+      <span class="app-nav-menu-item-sub">Track fuel &amp; spending</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/time-machine" data-app-path="/time-machine">
+      <span>Time Machine</span>
+      <span class="app-nav-menu-item-sub">Prices on any past date</span>
+    </a>
+      <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/settings" data-app-path="/settings">
+      <span>Settings</span>
+      <span class="app-nav-menu-item-sub">Currency, units &amp; display</span>
+    </a>
+      <a id="app-nav-home-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/">
+      <span>About</span>
+      <span class="app-nav-menu-item-sub">About us &amp; support</span>
+    </a>
+    </div>
+  </div>
+</div>
+<script defer src="/assets/app-nav-menu.min.js?v=navhosts-0921-2"></script>
+<script>
+  /* Menu links follow the host you are reading. app-nav-menu.js already maps
+     Dashboard and About by id; these are the rest. Hrefs in the markup are the
+     production URLs so the menu still works with JS off, and an unknown host
+     (a Vercel preview) is left alone rather than guessed at. */
+  (function () {
+    try {
+      var h = location.hostname;
+      var port = location.port ? ':' + location.port : '';
+      var known = /(^|.)petrolprice.xyz$/.test(h) || h === 'localhost' || h === '127.0.0.1';
+      if (!known) return;
+      var onApp = h.indexOf('app.') === 0 || h === 'localhost' || h === '127.0.0.1';
+      var appBase = location.protocol + '//' + (onApp ? h : 'app.' + h.replace(/^www./, '')) + port;
+      document.querySelectorAll('[data-app-path]').forEach(function (el) {
+        el.setAttribute('href', appBase + el.getAttribute('data-app-path'));
+      });
+    } catch (_) {}
+  })();
+</script>
+<div class="app-home-country-sheet app-home-bottom-sheet" id="ev-market-sheet" hidden>
+  <button type="button" class="app-home-country-sheet-backdrop app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
+  <div class="app-home-country-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ev-market-sheet-title">
+    <div class="app-home-country-sheet-handle app-home-bottom-sheet-handle" role="presentation"><span class="app-home-country-sheet-handle-bar app-home-bottom-sheet-handle-bar"></span></div>
+    <div class="app-home-country-sheet-header app-home-bottom-sheet-header">
+      <h2 class="app-home-country-sheet-title app-home-bottom-sheet-title" id="ev-market-sheet-title">Market</h2>
+      <button type="button" class="app-home-bottom-sheet-close" aria-label="Close" data-ev-dismiss>&times;</button>
+    </div>
+    <div class="app-home-country-sheet-search app-home-region-search-sheet-field search-field" role="search">
+      <div class="app-home-search search"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg><input class="app-home-search-input" id="ev-market-search" type="search" placeholder="Search markets…" autocomplete="off" spellcheck="false" aria-label="Search markets" /></div>
+    </div>
+    <div class="app-home-country-sheet-list app-home-bottom-sheet-list" id="ev-market-list" role="listbox" aria-multiselectable="true" aria-label="Markets"></div>
+  </div>
+</div>
+<div class="app-home-region-search-sheet app-home-bottom-sheet" id="ev-search-sheet" hidden>
+  <button type="button" class="app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
+  <div class="app-home-region-search-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-label="Search markets">
+    <div class="app-home-bottom-sheet-handle" role="presentation"><span class="app-home-bottom-sheet-handle-bar"></span></div>
+    <div class="app-home-region-search-sheet-field search-field" role="search">
+      <div class="app-home-search search"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg><input class="app-home-search-input" id="ev-search" type="search" placeholder="Search markets…" autocomplete="off" spellcheck="false" aria-label="Search markets" /></div>
+    </div>
+    <div class="app-home-region-search-sheet-scroll">
+      <div class="app-home-search-suggestions">
+        <section class="app-home-search-suggest-section">
+          <div class="app-home-search-suggest-head"><span class="app-home-search-suggest-title" id="ev-search-head">All markets</span></div>
+          <div class="app-home-search-suggest-list" role="list" id="ev-search-list"></div>
+          <p class="ev-empty" id="ev-search-empty" hidden>No markets match that search.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="app-home-period-sheet app-home-bottom-sheet" id="ev-sort-sheet" hidden>
+  <button type="button" class="app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
+  <div class="app-home-period-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ev-sort-sheet-title">
+    <div class="app-home-bottom-sheet-handle" role="presentation"><span class="app-home-bottom-sheet-handle-bar"></span></div>
+    <div class="app-home-bottom-sheet-header">
+      <h2 class="app-home-bottom-sheet-title" id="ev-sort-sheet-title">Sort</h2>
+      <button type="button" class="app-home-bottom-sheet-close" aria-label="Close" data-ev-dismiss>&times;</button>
+    </div>
+    <div class="app-home-period-sheet-list app-home-bottom-sheet-list" id="ev-sort-list" role="listbox" aria-label="Sort"><button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="true" data-sortopt="kwh"><span class="app-home-country-option-label">/L</span></button><button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="false" data-sortopt="chg"><span class="app-home-country-option-label">1M %</span></button><button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="false" data-sortopt="name"><span class="app-home-country-option-label">Market A–Z</span></button></div>
+  </div>
+</div>
+<div class="app-home-detail-sheet app-home-bottom-sheet" id="ev-market-detail" hidden aria-hidden="true">
+  <button type="button" class="app-home-detail-sheet-backdrop app-home-bottom-sheet-backdrop" id="ev-detail-backdrop" tabindex="-1" aria-label="Close details" data-ev-dismiss></button>
+  <div class="app-home-detail-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ev-detail-sheet-title">
+    <div class="app-home-detail-sheet-handle app-home-bottom-sheet-handle" id="ev-detail-sheet-handle" role="button" tabindex="0" aria-label="Drag down to close">
+      <span class="app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
+    </div>
+    <div class="app-home-detail-actions">
+      <button type="button" class="app-home-detail-action" id="ev-detail-share" aria-label="Share this market">
+        <svg class="app-home-detail-action-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 15V3"></path>
+          <path d="M8 7l4-4 4 4"></path>
+          <path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"></path>
+        </svg>
+      </button>
+    </div>
+    <button type="button" class="app-home-detail-sheet-close app-home-bottom-sheet-close" id="ev-detail-sheet-close" aria-label="Close" data-ev-dismiss>×</button>
+    <h2 id="ev-detail-sheet-title" class="app-home-detail-sheet-sr-title" hidden>Market details</h2>
+    <div class="app-home-detail-body sheet" id="ev-detail-body" aria-label="Market details">
+      <div class="sheet-scroll app-home-detail-scroll" id="ev-detail-scroll">
+        <div class="sheet-cards-stack">
+          <div class="card" id="ev-detail-chart-card">
+            <div class="app-home-detail-chart-head">
+              <div class="app-home-detail-chart-title-row">
+                <span class="app-home-flag app-home-flag--placeholder" id="ev-detail-chart-flag" aria-hidden="true"></span>
+                <div class="app-home-detail-chart-title-stack">
+                  <div class="app-home-detail-chart-title" id="ev-detail-chart-title">—</div>
+                  <div class="app-home-detail-chart-sub" id="ev-detail-chart-sub">—</div>
+                </div>
+              </div>
+              <div class="app-home-detail-chart-metric">
+                <div class="app-home-detail-chart-price" id="ev-detail-chart-price">—</div>
+                <div class="app-home-detail-chart-delta" id="ev-detail-chart-delta">—</div>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="ev-detail-chart" aria-label="Price history chart"></canvas>
+              <div class="app-home-detail-chart-xfollow" id="ev-detail-chart-xfollow" aria-hidden="true"></div>
+            </div>
+            <div class="app-home-detail-chart-footer">
+              <div class="app-home-detail-chart-tabs" role="tablist" aria-label="Chart timeframe" id="ev-detail-chart-tabs">
+                <span class="app-home-detail-chart-tabs-pill" aria-hidden="true"></span>
+                <button type="button" class="app-home-detail-chart-tab" data-range="1w" role="tab" aria-selected="false">1W</button>
+                <button type="button" class="app-home-detail-chart-tab is-active" data-range="1m" role="tab" aria-selected="true">1M</button>
+                <button type="button" class="app-home-detail-chart-tab" data-range="1y" role="tab" aria-selected="false">1Y</button>
+                <button type="button" class="app-home-detail-chart-tab" data-range="5y" role="tab" aria-selected="false" hidden>5Y</button>
+              </div>
+            </div>
+          </div>
+          <div class="card" id="ev-detail-hi-card">
+            <div class="pad">
+              <div class="sub" id="ev-detail-hi-sub">—</div>
+              <p class="app-home-detail-source" id="ev-detail-source" hidden></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var USD_RATES = {"USD":1,"MYR":0.2453326,"SGD":0.7835148,"BND":0.7839187,"IDR":0.00005606,"THB":0.03012275,"PHP":0.01595622,"VND":0.00003849,"KHR":0.00024628,"LAK":0.0000446,"MMK":0.00047,"CNY":0.1492582,"TWD":0.03153481,"JPY":0.00634222,"KRW":0.00073573,"HKD":0.127489,"INR":0.01045502,"MNT":0.00027856,"PKR":0.00360562,"BDT":0.00813938,"LKR":0.00303569,"NPR":0.00653669,"BTN":0.01045015,"MVR":0.06469388,"AFN":0.01575682,"KZT":0.00223478,"UZS":0.00008457,"KGS":0.01143511,"TJS":0.1083143,"TMT":0.28624,"AED":0.27229408,"SAR":0.26625713,"QAR":0.27461377,"KWD":3.237157,"BHD":2.65025,"OMR":2.600829,"ILS":0.3320935,"JOD":1.410455,"LBP":0.00001115,"IQD":0.00076274,"IRR":7.3e-7,"YER":0.00066445,"CAD":0.710015,"MXN":0.05785831,"GTQ":0.1309373,"CRC":0.00223953,"PAB":1,"AUD":0.70985,"GBP":1.332165,"EUR":1.14275266,"CHF":1.217113,"NZD":0.57097,"FJD":0.4470013,"WST":0.3682,"TOP":0.4202,"DKK":0.1564359,"NOK":0.105622,"SEK":0.1056547,"PLN":0.262792,"CZK":0.04847122,"ALL":0.01251441,"DZD":0.0074655,"AOA":0.00109051,"XCD":0.37002091,"ARS":0.0006604,"AMD":0.00275283,"AZN":0.58823529,"BSD":0.999226,"BBD":0.4961084,"BYN":0.355,"BZD":0.4968183,"XOF":0.00174648,"BOB":0.09084316,"BAM":0.585779,"BWP":0.07377745,"BRL":0.1959785,"BGN":0.59,"BIF":0.00033228,"XAF":0.00174657,"CVE":0.01039021,"CLP":0.00106,"COP":0.00031195,"KMF":0.00232559,"CDF":0.00043214,"CUP":0.00833333,"DJF":0.00560851,"DOP":0.01680638,"EGP":0.01937211,"ERN":0.0666,"SZL":0.06156703,"ETB":0.00617865,"GMD":0.01361111,"GEL":0.3854266,"GHS":0.0864294,"GNF":0.00011356,"GYD":0.00478121,"HTG":0.00763837,"HNL":0.03722373,"ISK":0.00825764,"JMD":0.0063359,"KES":0.00771903,"LSL":0.06159788,"LRD":0.0057702,"LYD":0.1566102,"MOP":0.1236867,"MGA":0.00022813,"MWK":0.00057569,"MRU":0.02493161,"MUR":0.02089466,"MDL":0.05687,"MAD":0.1046309,"MZN":0.01565107,"NAD":0.06159788,"NIO":0.02714942,"NGN":0.00075489,"MKD":0.01860538,"PGK":0.2241417,"PYG":0.00016792,"PEN":0.2957788,"RON":0.2165958,"RUB":0.01183354,"RWF":0.00067697,"STN":0.0469,"RSD":0.0097343,"SCR":0.07256006,"SLE":0.00004,"SBD":0.1246,"SOS":0.00175328,"ZAR":0.06170897,"SSP":0.00021,"SDG":0.00166251,"SRD":0.02649709,"SYP":0.00905,"TZS":0.00037736,"TTD":0.1470561,"TND":0.33875258,"TRY":0.02047628,"UGX":0.00025617,"UAH":0.02230202,"UYU":0.02495,"VUV":0.00845,"VES":0.00117462,"ZMW":0.05069885,"ZWL":0.001,"HUF":0.00321638};
+  var PPX_CURRENCIES = ["local","USD","EUR","GBP","CNY","JPY","RUB","AED","SAR","MXN","MYR","SGD"];
+  var EV_DETAIL = {"mexico-household-mexico-city-airport-asa":{"brand":"Mexico City airport","place":"ASA","clsLabel":"Domestic","iso2":"mx","name":"Mexico","slug":"mexico","perKwh":18.7263,"currency":"MXN","fx":0.05785831,"pct1m":2.073487809265275,"authority":"","url":"https://www.asa.gob.mx/es/ASA/Tarifas_ASA","verified":"2026-09-23","basis":"Lowest posted into-plane price at Mexico City International (MEX): Pemex's turbosina price plus ASA's storage and hydrant delivery charges, per litre, before VAT. Weekly, from ASA's published tariff files.","points":[{"date":"2024-01-02","value":11.934},{"date":"2024-01-09","value":12.2831},{"date":"2024-01-16","value":12.7907},{"date":"2024-01-23","value":13.0647},{"date":"2024-01-30","value":13.3734},{"date":"2024-02-06","value":13.4862},{"date":"2024-02-13","value":13.9135},{"date":"2024-02-16","value":13.9175},{"date":"2024-02-20","value":13.7925},{"date":"2024-02-27","value":13.1673},{"date":"2024-03-05","value":13.0317},{"date":"2024-03-12","value":12.8208},{"date":"2024-03-16","value":12.8198},{"date":"2024-03-19","value":12.936},{"date":"2024-03-26","value":12.892},{"date":"2024-04-02","value":12.5102},{"date":"2024-04-09","value":13.1371},{"date":"2024-04-16","value":12.9885},{"date":"2024-04-23","value":12.8686},{"date":"2024-04-30","value":12.7152},{"date":"2024-05-07","value":12.353},{"date":"2024-05-14","value":12.06},{"date":"2024-05-16","value":12.0619},{"date":"2024-05-21","value":11.8567},{"date":"2024-05-28","value":11.8097},{"date":"2024-06-04","value":11.8592},{"date":"2024-06-11","value":12.0534},{"date":"2024-06-16","value":12.0525},{"date":"2024-06-18","value":13.2247},{"date":"2024-06-25","value":13.4745},{"date":"2024-07-01","value":13.5463},{"date":"2024-07-02","value":13.3177},{"date":"2024-07-09","value":13.827},{"date":"2024-07-16","value":13.0516},{"date":"2024-07-23","value":12.7862},{"date":"2024-07-30","value":12.8109},{"date":"2024-08-06","value":12.5977},{"date":"2024-08-13","value":12.5628},{"date":"2024-08-20","value":12.5846},{"date":"2024-08-27","value":12.2354},{"date":"2024-09-03","value":12.6264},{"date":"2024-09-10","value":12.1707},{"date":"2024-09-17","value":11.6509},{"date":"2024-09-24","value":11.6905},{"date":"2024-10-01","value":11.8399},{"date":"2024-10-08","value":12.0992},{"date":"2024-10-15","value":12.5842},{"date":"2024-10-22","value":12.1108},{"date":"2024-10-29","value":12.2823},{"date":"2024-11-05","value":12.2374},{"date":"2024-11-12","value":12.6873},{"date":"2024-11-19","value":12.555},{"date":"2024-11-26","value":12.7595},{"date":"2024-12-03","value":12.9233},{"date":"2024-12-10","value":12.436},{"date":"2024-12-17","value":12.7497},{"date":"2024-12-24","value":12.9079},{"date":"2024-12-31","value":12.8673},{"date":"2025-01-07","value":13.8957},{"date":"2025-01-14","value":13.9279},{"date":"2025-01-21","value":14.6629},{"date":"2025-01-28","value":14.2072},{"date":"2025-02-04","value":13.9411},{"date":"2025-02-11","value":13.9754},{"date":"2025-02-18","value":13.9894},{"date":"2025-02-25","value":13.6149},{"date":"2025-03-04","value":13.239},{"date":"2025-03-11","value":12.8956},{"date":"2025-03-18","value":12.3674},{"date":"2025-03-25","value":12.6229},{"date":"2025-04-01","value":13.0797},{"date":"2025-04-08","value":13.2309},{"date":"2025-04-15","value":12.2802},{"date":"2025-04-22","value":12.0509},{"date":"2025-04-29","value":11.8168},{"date":"2025-05-06","value":11.4986},{"date":"2025-05-13","value":11.2653},{"date":"2025-05-20","value":11.7944},{"date":"2025-05-27","value":11.4613},{"date":"2025-06-03","value":11.1345},{"date":"2025-06-10","value":11.2195},{"date":"2025-06-17","value":11.6042},{"date":"2025-06-24","value":12.9343},{"date":"2025-07-01","value":11.9413},{"date":"2025-07-08","value":11.9086},{"date":"2025-07-15","value":12.1403},{"date":"2025-07-22","value":12.3516},{"date":"2025-07-29","value":12.1192},{"date":"2025-08-05","value":12.1182},{"date":"2025-08-12","value":11.5085},{"date":"2025-08-19","value":11.4197},{"date":"2025-08-26","value":11.5855},{"date":"2025-09-02","value":11.66},{"date":"2025-09-09","value":11.9002},{"date":"2025-09-16","value":11.7861},{"date":"2025-09-23","value":11.8008},{"date":"2025-09-30","value":12.0689},{"date":"2025-10-07","value":11.8822},{"date":"2025-10-14","value":11.8778},{"date":"2025-10-21","value":11.4983},{"date":"2025-10-28","value":11.8597},{"date":"2025-11-04","value":12.459},{"date":"2025-11-11","value":12.4841},{"date":"2025-11-18","value":12.3697},{"date":"2025-11-25","value":12.4941},{"date":"2025-12-02","value":11.8266},{"date":"2025-12-09","value":11.369},{"date":"2025-12-16","value":11.0091},{"date":"2025-12-23","value":10.4614},{"date":"2025-12-30","value":10.7063},{"date":"2026-01-06","value":10.5658},{"date":"2026-01-13","value":10.4982},{"date":"2026-01-20","value":11.0909},{"date":"2026-01-27","value":11.341},{"date":"2026-02-03","value":11.9041},{"date":"2026-02-10","value":11.6667},{"date":"2026-02-16","value":11.6891},{"date":"2026-02-17","value":11.4978},{"date":"2026-02-24","value":11.9108},{"date":"2026-03-03","value":11.9495},{"date":"2026-03-10","value":17.6124},{"date":"2026-03-17","value":19.5173},{"date":"2026-03-24","value":21.567},{"date":"2026-03-31","value":22.1223},{"date":"2026-04-07","value":22.8114},{"date":"2026-04-14","value":21.2804},{"date":"2026-04-21","value":18.7326},{"date":"2026-04-28","value":19.2212},{"date":"2026-06-30","value":14.0225},{"date":"2026-07-07","value":14.1128},{"date":"2026-07-14","value":15.0089},{"date":"2026-07-21","value":17.4999},{"date":"2026-07-28","value":18.407},{"date":"2026-08-04","value":18.5451},{"date":"2026-08-11","value":17.0552},{"date":"2026-08-18","value":18.3459},{"date":"2026-08-25","value":18.7263}]},"united-states-household-us-gulf-coast-spot":{"brand":"US Gulf Coast spot","place":"","clsLabel":"Domestic","iso2":"us","name":"United States","slug":"united-states","perKwh":1.2429,"currency":"USD","fx":1,"pct1m":26.00364963503648,"authority":"","url":"https://fred.stlouisfed.org/series/DJFUELUSGULF","verified":"2026-09-23","basis":"Kerosene-type jet fuel spot price, US Gulf Coast (EIA, via FRED series DJFUELUSGULF). A wholesale benchmark, not an airport price. Published per US gallon; divided by 3.785411784.","points":[{"date":"2022-01-03","value":0.5799},{"date":"2022-01-04","value":0.5936},{"date":"2022-01-05","value":0.5978},{"date":"2022-01-06","value":0.6116},{"date":"2022-01-07","value":0.6153},{"date":"2022-01-10","value":0.6211},{"date":"2022-01-11","value":0.6417},{"date":"2022-01-12","value":0.6456},{"date":"2022-01-13","value":0.6456},{"date":"2022-01-14","value":0.6567},{"date":"2022-01-18","value":0.6758},{"date":"2022-01-19","value":0.671},{"date":"2022-01-20","value":0.6562},{"date":"2022-01-21","value":0.6654},{"date":"2022-01-24","value":0.6517},{"date":"2022-01-25","value":0.6496},{"date":"2022-01-26","value":0.6773},{"date":"2022-01-27","value":0.7008},{"date":"2022-01-28","value":0.685},{"date":"2022-01-31","value":0.6816},{"date":"2022-02-01","value":0.681},{"date":"2022-02-02","value":0.6855},{"date":"2022-02-03","value":0.7006},{"date":"2022-02-04","value":0.7082},{"date":"2022-02-07","value":0.7217},{"date":"2022-02-08","value":0.709},{"date":"2022-02-09","value":0.7151},{"date":"2022-02-10","value":0.7098},{"date":"2022-02-11","value":0.7397},{"date":"2022-02-14","value":0.7368},{"date":"2022-02-15","value":0.7093},{"date":"2022-02-16","value":0.6895},{"date":"2022-02-17","value":0.6826},{"date":"2022-02-18","value":0.6866},{"date":"2022-02-22","value":0.694},{"date":"2022-02-23","value":0.7056},{"date":"2022-02-24","value":0.7188},{"date":"2022-02-25","value":0.7112},{"date":"2022-02-28","value":0.7545},{"date":"2022-03-01","value":0.8031},{"date":"2022-03-02","value":0.8937},{"date":"2022-03-03","value":0.8763},{"date":"2022-03-04","value":0.9478},{"date":"2022-03-07","value":0.9806},{"date":"2022-03-08","value":1.0831},{"date":"2022-03-09","value":0.8448},{"date":"2022-03-10","value":0.8234},{"date":"2022-03-11","value":0.8575},{"date":"2022-03-14","value":0.811},{"date":"2022-03-15","value":0.7466},{"date":"2022-03-16","value":0.7804},{"date":"2022-03-17","value":0.8691},{"date":"2022-03-18","value":0.8908},{"date":"2022-03-21","value":0.9579},{"date":"2022-03-22","value":0.9478},{"date":"2022-03-23","value":1.0149},{"date":"2022-03-24","value":1.0466},{"date":"2022-03-25","value":1.0105},{"date":"2022-03-28","value":0.9196},{"date":"2022-03-29","value":1.0596},{"date":"2022-03-30","value":1.0567},{"date":"2022-03-31","value":1.0131},{"date":"2022-04-01","value":0.9576},{"date":"2022-04-04","value":1.0068},{"date":"2022-04-05","value":0.9587},{"date":"2022-04-06","value":0.9486},{"date":"2022-04-07","value":0.8895},{"date":"2022-04-08","value":0.8998},{"date":"2022-04-11","value":0.8831},{"date":"2022-04-12","value":0.9251},{"date":"2022-04-13","value":0.9838},{"date":"2022-04-14","value":1.0165},{"date":"2022-04-18","value":1.0165},{"date":"2022-04-19","value":1.0036},{"date":"2022-04-20","value":1.0311},{"date":"2022-04-21","value":1.021},{"date":"2022-04-22","value":1.0253},{"date":"2022-04-25","value":1.1167},{"date":"2022-04-26","value":1.1941},{"date":"2022-04-27","value":1.2651},{"date":"2022-04-28","value":1.3383},{"date":"2022-04-29","value":1.1964},{"date":"2022-05-02","value":1.1798},{"date":"2022-05-03","value":1.1103},{"date":"2022-05-04","value":1.1428},{"date":"2022-05-05","value":1.1042},{"date":"2022-05-06","value":1.0976},{"date":"2022-05-09","value":1.0464},{"date":"2022-05-10","value":1.0892},{"date":"2022-05-11","value":1.0815},{"date":"2022-05-12","value":1.0591},{"date":"2022-05-13","value":1.0622},{"date":"2022-05-16","value":1.011},{"date":"2022-05-17","value":0.9629},{"date":"2022-05-18","value":0.9172},{"date":"2022-05-19","value":0.9415},{"date":"2022-05-20","value":0.9257},{"date":"2022-05-23","value":0.9291},{"date":"2022-05-24","value":0.9605},{"date":"2022-05-25","value":0.9883},{"date":"2022-05-26","value":1.0099},{"date":"2022-05-27","value":1.0176},{"date":"2022-05-31","value":1.0078},{"date":"2022-06-01","value":1.039},{"date":"2022-06-02","value":1.0704},{"date":"2022-06-03","value":1.0842},{"date":"2022-06-06","value":1.0968},{"date":"2022-06-07","value":1.0794},{"date":"2022-06-08","value":1.0778},{"date":"2022-06-09","value":1.113},{"date":"2022-06-10","value":1.1021},{"date":"2022-06-13","value":1.0776},{"date":"2022-06-14","value":1.1098},{"date":"2022-06-15","value":1.141},{"date":"2022-06-16","value":1.1626},{"date":"2022-06-17","value":1.1122},{"date":"2022-06-21","value":1.1122},{"date":"2022-06-22","value":1.1074},{"date":"2022-06-23","value":1.0741},{"date":"2022-06-24","value":1.1235},{"date":"2022-06-27","value":1.0918},{"date":"2022-06-28","value":1.0673},{"date":"2022-06-29","value":1.0229},{"date":"2022-06-30","value":0.9914},{"date":"2022-07-01","value":0.9983},{"date":"2022-07-05","value":0.9011},{"date":"2022-07-06","value":0.8575},{"date":"2022-07-07","value":0.9246},{"date":"2022-07-08","value":0.9309},{"date":"2022-07-11","value":0.9529},{"date":"2022-07-12","value":0.9294},{"date":"2022-07-13","value":0.9463},{"date":"2022-07-14","value":0.9346},{"date":"2022-07-15","value":0.9357},{"date":"2022-07-18","value":0.9154},{"date":"2022-07-19","value":0.9101},{"date":"2022-07-20","value":0.8992},{"date":"2022-07-21","value":0.8926},{"date":"2022-07-22","value":0.8807},{"date":"2022-07-25","value":0.8831},{"date":"2022-07-26","value":0.9077},{"date":"2022-07-27","value":0.9471},{"date":"2022-07-28","value":0.9301},{"date":"2022-07-29","value":0.8987},{"date":"2022-08-01","value":0.8572},{"date":"2022-08-02","value":0.8401},{"date":"2022-08-03","value":0.8427},{"date":"2022-08-04","value":0.8092},{"date":"2022-08-05","value":0.7841},{"date":"2022-08-08","value":0.7769},{"date":"2022-08-09","value":0.8131},{"date":"2022-08-10","value":0.8488},{"date":"2022-08-11","value":0.8631},{"date":"2022-08-12","value":0.8609},{"date":"2022-08-15","value":0.848},{"date":"2022-08-16","value":0.8483},{"date":"2022-08-17","value":0.8768},{"date":"2022-08-18","value":0.8895},{"date":"2022-08-19","value":0.9024},{"date":"2022-08-22","value":0.9217},{"date":"2022-08-23","value":0.9389},{"date":"2022-08-24","value":0.9949},{"date":"2022-08-25","value":0.9751},{"date":"2022-08-26","value":0.9914},{"date":"2022-08-29","value":0.9645},{"date":"2022-08-30","value":0.937},{"date":"2022-08-31","value":0.904},{"date":"2022-09-01","value":0.8638},{"date":"2022-09-02","value":0.886},{"date":"2022-09-06","value":0.8734},{"date":"2022-09-07","value":0.8765},{"date":"2022-09-08","value":0.8741},{"date":"2022-09-09","value":0.8847},{"date":"2022-09-12","value":0.8929},{"date":"2022-09-13","value":0.8792},{"date":"2022-09-14","value":0.8308},{"date":"2022-09-15","value":0.7841},{"date":"2022-09-16","value":0.7772},{"date":"2022-09-19","value":0.8073},{"date":"2022-09-20","value":0.8432},{"date":"2022-09-21","value":0.8454},{"date":"2022-09-22","value":0.8586},{"date":"2022-09-23","value":0.8221},{"date":"2022-09-26","value":0.8063},{"date":"2022-09-27","value":0.857},{"date":"2022-09-28","value":0.9095},{"date":"2022-09-29","value":0.9912},{"date":"2022-09-30","value":0.9304},{"date":"2022-10-03","value":0.8776},{"date":"2022-10-04","value":0.9088},{"date":"2022-10-05","value":0.9619},{"date":"2022-10-06","value":1.0046},{"date":"2022-10-07","value":1.0377},{"date":"2022-10-11","value":0.9582},{"date":"2022-10-12","value":0.9571},{"date":"2022-10-13","value":1.0065},{"date":"2022-10-14","value":0.9634},{"date":"2022-10-17","value":0.9803},{"date":"2022-10-18","value":0.9257},{"date":"2022-10-19","value":0.9},{"date":"2022-10-20","value":0.867},{"date":"2022-10-21","value":0.8953},{"date":"2022-10-24","value":0.9904},{"date":"2022-10-25","value":0.9943},{"date":"2022-10-26","value":1.0601},{"date":"2022-10-27","value":1.0828},{"date":"2022-10-28","value":1.1531},{"date":"2022-10-31","value":1.105},{"date":"2022-11-01","value":0.8741},{"date":"2022-11-02","value":0.8905},{"date":"2022-11-03","value":0.9523},{"date":"2022-11-04","value":0.95},{"date":"2022-11-07","value":0.9111},{"date":"2022-11-08","value":0.8897},{"date":"2022-11-09","value":0.8398},{"date":"2022-11-10","value":0.8179},{"date":"2022-11-14","value":0.8298},{"date":"2022-11-15","value":0.8564},{"date":"2022-11-16","value":0.8538},{"date":"2022-11-17","value":0.8287},{"date":"2022-11-18","value":0.8308},{"date":"2022-11-21","value":0.8255},{"date":"2022-11-22","value":0.8018},{"date":"2022-11-23","value":0.759},{"date":"2022-11-25","value":0.7394},{"date":"2022-11-28","value":0.7185},{"date":"2022-11-29","value":0.7529},{"date":"2022-11-30","value":0.7753},{"date":"2022-12-01","value":0.7532},{"date":"2022-12-02","value":0.7397},{"date":"2022-12-05","value":0.6942},{"date":"2022-12-06","value":0.6763},{"date":"2022-12-07","value":0.6441},{"date":"2022-12-08","value":0.6995},{"date":"2022-12-09","value":0.6837},{"date":"2022-12-12","value":0.722},{"date":"2022-12-13","value":0.7592},{"date":"2022-12-14","value":0.8057},{"date":"2022-12-15","value":0.8018},{"date":"2022-12-16","value":0.7616},{"date":"2022-12-19","value":0.7402},{"date":"2022-12-20","value":0.7281},{"date":"2022-12-21","value":0.7703},{"date":"2022-12-22","value":0.7753},{"date":"2022-12-23","value":0.8055},{"date":"2022-12-27","value":0.8691},{"date":"2022-12-28","value":0.8739},{"date":"2022-12-29","value":0.8863},{"date":"2022-12-30","value":0.8805},{"date":"2023-01-03","value":0.8208},{"date":"2023-01-04","value":0.8131},{"date":"2023-01-05","value":0.8166},{"date":"2023-01-06","value":0.843},{"date":"2023-01-09","value":0.8982},{"date":"2023-01-10","value":0.8757},{"date":"2023-01-11","value":0.9169},{"date":"2023-01-12","value":0.9254},{"date":"2023-01-13","value":1.0083},{"date":"2023-01-17","value":0.9423},{"date":"2023-01-18","value":0.9399},{"date":"2023-01-19","value":0.9518},{"date":"2023-01-20","value":1.0345},{"date":"2023-01-23","value":1.0142},{"date":"2023-01-24","value":0.9867},{"date":"2023-01-25","value":1.0028},{"date":"2023-01-26","value":1.0546},{"date":"2023-01-27","value":1.0007},{"date":"2023-01-30","value":0.9589},{"date":"2023-01-31","value":0.908},{"date":"2023-02-01","value":0.7833},{"date":"2023-02-02","value":0.7273},{"date":"2023-02-03","value":0.6808},{"date":"2023-02-06","value":0.7106},{"date":"2023-02-07","value":0.7606},{"date":"2023-02-08","value":0.7624},{"date":"2023-02-09","value":0.7402},{"date":"2023-02-10","value":0.7386},{"date":"2023-02-13","value":0.7415},{"date":"2023-02-14","value":0.751},{"date":"2023-02-15","value":0.7114},{"date":"2023-02-16","value":0.6942},{"date":"2023-02-17","value":0.6713},{"date":"2023-02-21","value":0.6868},{"date":"2023-02-22","value":0.7344},{"date":"2023-02-23","value":0.7307},{"date":"2023-02-24","value":0.7812},{"date":"2023-02-27","value":0.8107},{"date":"2023-02-28","value":0.7854},{"date":"2023-03-01","value":0.7967},{"date":"2023-03-02","value":0.769},{"date":"2023-03-03","value":0.7891},{"date":"2023-03-06","value":0.7738},{"date":"2023-03-07","value":0.7481},{"date":"2023-03-08","value":0.7397},{"date":"2023-03-09","value":0.7209},{"date":"2023-03-10","value":0.7339},{"date":"2023-03-13","value":0.7325},{"date":"2023-03-14","value":0.6985},{"date":"2023-03-15","value":0.6681},{"date":"2023-03-16","value":0.6779},{"date":"2023-03-17","value":0.6604},{"date":"2023-03-20","value":0.6596},{"date":"2023-03-21","value":0.661},{"date":"2023-03-22","value":0.6623},{"date":"2023-03-23","value":0.6544},{"date":"2023-03-24","value":0.6678},{"date":"2023-03-27","value":0.7201},{"date":"2023-03-28","value":0.7119},{"date":"2023-03-29","value":0.6808},{"date":"2023-03-30","value":0.6779},{"date":"2023-03-31","value":0.6713},{"date":"2023-04-03","value":0.6797},{"date":"2023-04-04","value":0.6818},{"date":"2023-04-05","value":0.6837},{"date":"2023-04-06","value":0.6649},{"date":"2023-04-10","value":0.6684},{"date":"2023-04-11","value":0.662},{"date":"2023-04-12","value":0.6691},{"date":"2023-04-13","value":0.662},{"date":"2023-04-14","value":0.6374},{"date":"2023-04-17","value":0.6242},{"date":"2023-04-18","value":0.6102},{"date":"2023-04-19","value":0.6044},{"date":"2023-04-20","value":0.5899},{"date":"2023-04-21","value":0.5933},{"date":"2023-04-24","value":0.6007},{"date":"2023-04-25","value":0.5814},{"date":"2023-04-26","value":0.5659},{"date":"2023-04-27","value":0.5659},{"date":"2023-04-28","value":0.5703},{"date":"2023-05-01","value":0.573},{"date":"2023-05-02","value":0.5553},{"date":"2023-05-03","value":0.54},{"date":"2023-05-04","value":0.5416},{"date":"2023-05-05","value":0.568},{"date":"2023-05-08","value":0.5846},{"date":"2023-05-09","value":0.5899},{"date":"2023-05-10","value":0.5954},{"date":"2023-05-11","value":0.5851},{"date":"2023-05-12","value":0.5688},{"date":"2023-05-15","value":0.5859},{"date":"2023-05-16","value":0.5767},{"date":"2023-05-17","value":0.5947},{"date":"2023-05-18","value":0.5912},{"date":"2023-05-19","value":0.5796},{"date":"2023-05-22","value":0.5814},{"date":"2023-05-23","value":0.573},{"date":"2023-05-24","value":0.5878},{"date":"2023-05-25","value":0.5682},{"date":"2023-05-26","value":0.577},{"date":"2023-05-30","value":0.5574},{"date":"2023-05-31","value":0.5524},{"date":"2023-06-01","value":0.5719},{"date":"2023-06-02","value":0.5862},{"date":"2023-06-05","value":0.5878},{"date":"2023-06-06","value":0.5912},{"date":"2023-06-07","value":0.61},{"date":"2023-06-08","value":0.6028},{"date":"2023-06-09","value":0.5939},{"date":"2023-06-12","value":0.5735},{"date":"2023-06-13","value":0.5952},{"date":"2023-06-14","value":0.5777},{"date":"2023-06-15","value":0.6063},{"date":"2023-06-16","value":0.625},{"date":"2023-06-20","value":0.5981},{"date":"2023-06-21","value":0.6319},{"date":"2023-06-22","value":0.6065},{"date":"2023-06-23","value":0.5836},{"date":"2023-06-26","value":0.5952},{"date":"2023-06-27","value":0.5836},{"date":"2023-06-28","value":0.5822},{"date":"2023-06-29","value":0.5854},{"date":"2023-06-30","value":0.5933},{"date":"2023-07-03","value":0.583},{"date":"2023-07-05","value":0.6113},{"date":"2023-07-06","value":0.6113},{"date":"2023-07-07","value":0.6266},{"date":"2023-07-10","value":0.6264},{"date":"2023-07-11","value":0.6324},{"date":"2023-07-12","value":0.6401},{"date":"2023-07-13","value":0.6382},{"date":"2023-07-14","value":0.6322},{"date":"2023-07-17","value":0.6295},{"date":"2023-07-18","value":0.6372},{"date":"2023-07-19","value":0.6467},{"date":"2023-07-20","value":0.6554},{"date":"2023-07-21","value":0.6744},{"date":"2023-07-24","value":0.6837},{"date":"2023-07-25","value":0.6876},{"date":"2023-07-26","value":0.7048},{"date":"2023-07-27","value":0.7238},{"date":"2023-07-28","value":0.7444},{"date":"2023-07-31","value":0.7555},{"date":"2023-08-01","value":0.7664},{"date":"2023-08-02","value":0.7558},{"date":"2023-08-03","value":0.7756},{"date":"2023-08-04","value":0.7653},{"date":"2023-08-07","value":0.7592},{"date":"2023-08-08","value":0.7711},{"date":"2023-08-09","value":0.8092},{"date":"2023-08-10","value":0.7944},{"date":"2023-08-11","value":0.7843},{"date":"2023-08-14","value":0.7753},{"date":"2023-08-15","value":0.7661},{"date":"2023-08-16","value":0.7613},{"date":"2023-08-17","value":0.7838},{"date":"2023-08-18","value":0.8205},{"date":"2023-08-21","value":0.8147},{"date":"2023-08-22","value":0.807},{"date":"2023-08-23","value":0.797},{"date":"2023-08-24","value":0.8049},{"date":"2023-08-25","value":0.8422},{"date":"2023-08-28","value":0.8123},{"date":"2023-08-29","value":0.8163},{"date":"2023-08-30","value":0.7812},{"date":"2023-08-31","value":0.7941},{"date":"2023-09-01","value":0.7878},{"date":"2023-09-05","value":0.8155},{"date":"2023-09-06","value":0.7909},{"date":"2023-09-07","value":0.7994},{"date":"2023-09-08","value":0.8142},{"date":"2023-09-11","value":0.8308},{"date":"2023-09-12","value":0.8218},{"date":"2023-09-13","value":0.8559},{"date":"2023-09-14","value":0.8636},{"date":"2023-09-15","value":0.8306},{"date":"2023-09-18","value":0.807},{"date":"2023-09-19","value":0.8287},{"date":"2023-09-20","value":0.8493},{"date":"2023-09-21","value":0.8469},{"date":"2023-09-22","value":0.8321},{"date":"2023-09-25","value":0.8118},{"date":"2023-09-26","value":0.8063},{"date":"2023-09-27","value":0.8269},{"date":"2023-09-28","value":0.8308},{"date":"2023-09-29","value":0.8353},{"date":"2023-10-02","value":0.7923},{"date":"2023-10-03","value":0.7867},{"date":"2023-10-04","value":0.7394},{"date":"2023-10-05","value":0.7016},{"date":"2023-10-06","value":0.709},{"date":"2023-10-10","value":0.7561},{"date":"2023-10-11","value":0.7529},{"date":"2023-10-12","value":0.7529},{"date":"2023-10-13","value":0.8097},{"date":"2023-10-16","value":0.7975},{"date":"2023-10-17","value":0.8002},{"date":"2023-10-18","value":0.7542},{"date":"2023-10-19","value":0.7674},{"date":"2023-10-20","value":0.7798},{"date":"2023-10-23","value":0.7645},{"date":"2023-10-24","value":0.7463},{"date":"2023-10-25","value":0.7495},{"date":"2023-10-26","value":0.7563},{"date":"2023-10-27","value":0.7553},{"date":"2023-10-30","value":0.7539},{"date":"2023-10-31","value":0.7579},{"date":"2023-11-01","value":0.7595},{"date":"2023-11-02","value":0.8203},{"date":"2023-11-03","value":0.7495},{"date":"2023-11-06","value":0.7632},{"date":"2023-11-07","value":0.7418},{"date":"2023-11-08","value":0.7196},{"date":"2023-11-09","value":0.704},{"date":"2023-11-10","value":0.7051},{"date":"2023-11-13","value":0.7368},{"date":"2023-11-14","value":0.7561},{"date":"2023-11-15","value":0.7463},{"date":"2023-11-16","value":0.7156},{"date":"2023-11-17","value":0.6898},{"date":"2023-11-20","value":0.7119},{"date":"2023-11-21","value":0.7138},{"date":"2023-11-22","value":0.7011},{"date":"2023-11-24","value":0.6871},{"date":"2023-11-27","value":0.6916},{"date":"2023-11-28","value":0.7032},{"date":"2023-11-29","value":0.699},{"date":"2023-11-30","value":0.6541},{"date":"2023-12-01","value":0.6343},{"date":"2023-12-04","value":0.6343},{"date":"2023-12-05","value":0.6227},{"date":"2023-12-06","value":0.6084},{"date":"2023-12-07","value":0.605},{"date":"2023-12-08","value":0.6073},{"date":"2023-12-11","value":0.6134},{"date":"2023-12-12","value":0.5685},{"date":"2023-12-13","value":0.5801},{"date":"2023-12-14","value":0.6211},{"date":"2023-12-15","value":0.6298},{"date":"2023-12-18","value":0.648},{"date":"2023-12-19","value":0.6718},{"date":"2023-12-20","value":0.6702},{"date":"2023-12-21","value":0.6713},{"date":"2023-12-22","value":0.6599},{"date":"2023-12-26","value":0.6612},{"date":"2023-12-27","value":0.6475},{"date":"2023-12-28","value":0.6301},{"date":"2023-12-29","value":0.6248},{"date":"2024-01-02","value":0.6163},{"date":"2024-01-03","value":0.6433},{"date":"2024-01-04","value":0.6422},{"date":"2024-01-05","value":0.6514},{"date":"2024-01-08","value":0.6533},{"date":"2024-01-09","value":0.6702},{"date":"2024-01-10","value":0.6758},{"date":"2024-01-11","value":0.6966},{"date":"2024-01-12","value":0.6858},{"date":"2024-01-16","value":0.6813},{"date":"2024-01-17","value":0.6829},{"date":"2024-01-18","value":0.6826},{"date":"2024-01-19","value":0.6784},{"date":"2024-01-22","value":0.6853},{"date":"2024-01-23","value":0.6932},{"date":"2024-01-24","value":0.6874},{"date":"2024-01-25","value":0.7135},{"date":"2024-01-26","value":0.7262},{"date":"2024-01-29","value":0.736},{"date":"2024-01-30","value":0.7273},{"date":"2024-01-31","value":0.7133},{"date":"2024-02-01","value":0.7001},{"date":"2024-02-02","value":0.6831},{"date":"2024-02-05","value":0.6972},{"date":"2024-02-06","value":0.7035},{"date":"2024-02-07","value":0.7275},{"date":"2024-02-08","value":0.7439},{"date":"2024-02-09","value":0.7579},{"date":"2024-02-12","value":0.7555},{"date":"2024-02-13","value":0.7368},{"date":"2024-02-14","value":0.7135},{"date":"2024-02-15","value":0.7164},{"date":"2024-02-16","value":0.7151},{"date":"2024-02-20","value":0.695},{"date":"2024-02-21","value":0.7038},{"date":"2024-02-22","value":0.7122},{"date":"2024-02-23","value":0.6805},{"date":"2024-02-26","value":0.6979},{"date":"2024-02-27","value":0.6929},{"date":"2024-02-28","value":0.6691},{"date":"2024-02-29","value":0.6742},{"date":"2024-03-01","value":0.6892},{"date":"2024-03-04","value":0.6742},{"date":"2024-03-05","value":0.6633},{"date":"2024-03-06","value":0.6829},{"date":"2024-03-07","value":0.6913},{"date":"2024-03-08","value":0.6752},{"date":"2024-03-11","value":0.6837},{"date":"2024-03-12","value":0.6795},{"date":"2024-03-13","value":0.6985},{"date":"2024-03-14","value":0.6942},{"date":"2024-03-15","value":0.7014},{"date":"2024-03-18","value":0.718},{"date":"2024-03-19","value":0.7056},{"date":"2024-03-20","value":0.6884},{"date":"2024-03-21","value":0.689},{"date":"2024-03-22","value":0.6821},{"date":"2024-03-25","value":0.6824},{"date":"2024-03-26","value":0.6684},{"date":"2024-03-27","value":0.6668},{"date":"2024-03-28","value":0.6673},{"date":"2024-04-01","value":0.6824},{"date":"2024-04-02","value":0.7114},{"date":"2024-04-03","value":0.7199},{"date":"2024-04-04","value":0.7249},{"date":"2024-04-05","value":0.7196},{"date":"2024-04-08","value":0.7178},{"date":"2024-04-09","value":0.7048},{"date":"2024-04-10","value":0.7082},{"date":"2024-04-11","value":0.6961},{"date":"2024-04-12","value":0.7059},{"date":"2024-04-15","value":0.7106},{"date":"2024-04-16","value":0.709},{"date":"2024-04-17","value":0.6892},{"date":"2024-04-18","value":0.6578},{"date":"2024-04-19","value":0.6594},{"date":"2024-04-22","value":0.667},{"date":"2024-04-23","value":0.6654},{"date":"2024-04-24","value":0.6591},{"date":"2024-04-25","value":0.6599},{"date":"2024-04-26","value":0.6588},{"date":"2024-04-29","value":0.6599},{"date":"2024-04-30","value":0.6525},{"date":"2024-05-01","value":0.6345},{"date":"2024-05-02","value":0.6327},{"date":"2024-05-03","value":0.6303},{"date":"2024-05-06","value":0.6411},{"date":"2024-05-07","value":0.6419},{"date":"2024-05-08","value":0.6433},{"date":"2024-05-09","value":0.6409},{"date":"2024-05-10","value":0.6237},{"date":"2024-05-13","value":0.6256},{"date":"2024-05-14","value":0.6187},{"date":"2024-05-15","value":0.6195},{"date":"2024-05-16","value":0.6282},{"date":"2024-05-17","value":0.648},{"date":"2024-05-20","value":0.6462},{"date":"2024-05-21","value":0.6404},{"date":"2024-05-22","value":0.6176},{"date":"2024-05-23","value":0.6163},{"date":"2024-05-24","value":0.6171},{"date":"2024-05-28","value":0.6343},{"date":"2024-05-29","value":0.6216},{"date":"2024-05-30","value":0.606},{"date":"2024-05-31","value":0.6052},{"date":"2024-06-03","value":0.5838},{"date":"2024-06-04","value":0.5875},{"date":"2024-06-05","value":0.5923},{"date":"2024-06-06","value":0.6071},{"date":"2024-06-07","value":0.6057},{"date":"2024-06-10","value":0.6229},{"date":"2024-06-11","value":0.6264},{"date":"2024-06-12","value":0.6274},{"date":"2024-06-13","value":0.6417},{"date":"2024-06-14","value":0.6401},{"date":"2024-06-17","value":0.643},{"date":"2024-06-18","value":0.6536},{"date":"2024-06-20","value":0.6575},{"date":"2024-06-21","value":0.6496},{"date":"2024-06-24","value":0.6581},{"date":"2024-06-25","value":0.6544},{"date":"2024-06-26","value":0.6538},{"date":"2024-06-27","value":0.6578},{"date":"2024-06-28","value":0.6517},{"date":"2024-07-01","value":0.6715},{"date":"2024-07-02","value":0.6765},{"date":"2024-07-03","value":0.6935},{"date":"2024-07-05","value":0.6736},{"date":"2024-07-08","value":0.6625},{"date":"2024-07-09","value":0.6517},{"date":"2024-07-10","value":0.6522},{"date":"2024-07-11","value":0.6525},{"date":"2024-07-12","value":0.6451},{"date":"2024-07-15","value":0.6454},{"date":"2024-07-16","value":0.6345},{"date":"2024-07-17","value":0.6404},{"date":"2024-07-18","value":0.6369},{"date":"2024-07-19","value":0.624},{"date":"2024-07-22","value":0.6264},{"date":"2024-07-23","value":0.6245},{"date":"2024-07-24","value":0.6237},{"date":"2024-07-25","value":0.6298},{"date":"2024-07-26","value":0.6097},{"date":"2024-07-29","value":0.5991},{"date":"2024-07-30","value":0.5841},{"date":"2024-07-31","value":0.6023},{"date":"2024-08-01","value":0.605},{"date":"2024-08-02","value":0.5785},{"date":"2024-08-05","value":0.5727},{"date":"2024-08-06","value":0.5709},{"date":"2024-08-07","value":0.5875},{"date":"2024-08-08","value":0.5875},{"date":"2024-08-09","value":0.5793},{"date":"2024-08-12","value":0.5952},{"date":"2024-08-13","value":0.5886},{"date":"2024-08-14","value":0.5825},{"date":"2024-08-15","value":0.5902},{"date":"2024-08-16","value":0.582},{"date":"2024-08-19","value":0.5627},{"date":"2024-08-20","value":0.5627},{"date":"2024-08-21","value":0.5582},{"date":"2024-08-22","value":0.5653},{"date":"2024-08-23","value":0.5643},{"date":"2024-08-26","value":0.5735},{"date":"2024-08-27","value":0.5593},{"date":"2024-08-28","value":0.55},{"date":"2024-08-29","value":0.5682},{"date":"2024-08-30","value":0.5619},{"date":"2024-09-03","value":0.541},{"date":"2024-09-04","value":0.5294},{"date":"2024-09-05","value":0.5349},{"date":"2024-09-06","value":0.5223},{"date":"2024-09-09","value":0.5281},{"date":"2024-09-10","value":0.5093},{"date":"2024-09-11","value":0.5162},{"date":"2024-09-12","value":0.5207},{"date":"2024-09-13","value":0.5075},{"date":"2024-09-16","value":0.5096},{"date":"2024-09-17","value":0.5212},{"date":"2024-09-18","value":0.5178},{"date":"2024-09-19","value":0.5302},{"date":"2024-09-20","value":0.5302},{"date":"2024-09-23","value":0.5281},{"date":"2024-09-24","value":0.5331},{"date":"2024-09-25","value":0.5289},{"date":"2024-09-26","value":0.5196},{"date":"2024-09-27","value":0.5223},{"date":"2024-09-30","value":0.5199},{"date":"2024-10-01","value":0.5349},{"date":"2024-10-02","value":0.5371},{"date":"2024-10-03","value":0.5822},{"date":"2024-10-04","value":0.5653},{"date":"2024-10-07","value":0.5862},{"date":"2024-10-08","value":0.5632},{"date":"2024-10-09","value":0.5553},{"date":"2024-10-10","value":0.5693},{"date":"2024-10-11","value":0.5746},{"date":"2024-10-15","value":0.5339},{"date":"2024-10-16","value":0.5302},{"date":"2024-10-17","value":0.5355},{"date":"2024-10-18","value":0.527},{"date":"2024-10-21","value":0.5328},{"date":"2024-10-22","value":0.5466},{"date":"2024-10-23","value":0.5421},{"date":"2024-10-24","value":0.536},{"date":"2024-10-25","value":0.5418},{"date":"2024-10-28","value":0.5172},{"date":"2024-10-29","value":0.5223},{"date":"2024-10-30","value":0.5347},{"date":"2024-10-31","value":0.5484},{"date":"2024-11-01","value":0.5394},{"date":"2024-11-04","value":0.5585},{"date":"2024-11-05","value":0.5635},{"date":"2024-11-06","value":0.5545},{"date":"2024-11-07","value":0.5534},{"date":"2024-11-08","value":0.5431},{"date":"2024-11-12","value":0.5334},{"date":"2024-11-13","value":0.5381},{"date":"2024-11-14","value":0.5376},{"date":"2024-11-15","value":0.5276},{"date":"2024-11-18","value":0.5492},{"date":"2024-11-19","value":0.5458},{"date":"2024-11-20","value":0.5442},{"date":"2024-11-21","value":0.5534},{"date":"2024-11-22","value":0.5521},{"date":"2024-11-25","value":0.5437},{"date":"2024-11-26","value":0.5453},{"date":"2024-11-27","value":0.5429},{"date":"2024-11-29","value":0.5389},{"date":"2024-12-02","value":0.5394},{"date":"2024-12-03","value":0.5482},{"date":"2024-12-04","value":0.5339},{"date":"2024-12-05","value":0.5312},{"date":"2024-12-06","value":0.5241},{"date":"2024-12-09","value":0.5376},{"date":"2024-12-10","value":0.5402},{"date":"2024-12-11","value":0.5566},{"date":"2024-12-12","value":0.5632},{"date":"2024-12-13","value":0.5701},{"date":"2024-12-16","value":0.5627},{"date":"2024-12-17","value":0.5556},{"date":"2024-12-18","value":0.5603},{"date":"2024-12-19","value":0.5598},{"date":"2024-12-20","value":0.5603},{"date":"2024-12-23","value":0.5566},{"date":"2024-12-24","value":0.5534},{"date":"2024-12-26","value":0.5519},{"date":"2024-12-27","value":0.5606},{"date":"2024-12-30","value":0.5783},{"date":"2024-12-31","value":0.5886},{"date":"2025-01-02","value":0.5986},{"date":"2025-01-03","value":0.6002},{"date":"2025-01-06","value":0.6031},{"date":"2025-01-07","value":0.6057},{"date":"2025-01-08","value":0.6039},{"date":"2025-01-10","value":0.6356},{"date":"2025-01-13","value":0.6301},{"date":"2025-01-14","value":0.6248},{"date":"2025-01-15","value":0.6507},{"date":"2025-01-16","value":0.6419},{"date":"2025-01-17","value":0.639},{"date":"2025-01-21","value":0.6369},{"date":"2025-01-22","value":0.6258},{"date":"2025-01-23","value":0.624},{"date":"2025-01-24","value":0.6298},{"date":"2025-01-27","value":0.6139},{"date":"2025-01-28","value":0.6102},{"date":"2025-01-29","value":0.6121},{"date":"2025-01-30","value":0.6036},{"date":"2025-01-31","value":0.6081},{"date":"2025-02-03","value":0.6229},{"date":"2025-02-04","value":0.6079},{"date":"2025-02-05","value":0.5999},{"date":"2025-02-06","value":0.606},{"date":"2025-02-07","value":0.6079},{"date":"2025-02-10","value":0.6057},{"date":"2025-02-11","value":0.6227},{"date":"2025-02-12","value":0.6015},{"date":"2025-02-13","value":0.5997},{"date":"2025-02-14","value":0.6013},{"date":"2025-02-18","value":0.5976},{"date":"2025-02-19","value":0.6155},{"date":"2025-02-20","value":0.6229},{"date":"2025-02-21","value":0.5986},{"date":"2025-02-24","value":0.5836},{"date":"2025-02-25","value":0.5714},{"date":"2025-02-26","value":0.5598},{"date":"2025-02-27","value":0.5722},{"date":"2025-02-28","value":0.5666},{"date":"2025-03-03","value":0.5516},{"date":"2025-03-04","value":0.5484},{"date":"2025-03-05","value":0.5519},{"date":"2025-03-06","value":0.545},{"date":"2025-03-07","value":0.5471},{"date":"2025-03-10","value":0.5299},{"date":"2025-03-11","value":0.5386},{"date":"2025-03-12","value":0.5389},{"date":"2025-03-13","value":0.5281},{"date":"2025-03-14","value":0.5276},{"date":"2025-03-17","value":0.5376},{"date":"2025-03-18","value":0.5363},{"date":"2025-03-19","value":0.5458},{"date":"2025-03-20","value":0.5505},{"date":"2025-03-21","value":0.55},{"date":"2025-03-24","value":0.5524},{"date":"2025-03-25","value":0.5603},{"date":"2025-03-26","value":0.5611},{"date":"2025-03-27","value":0.5577},{"date":"2025-03-28","value":0.5529},{"date":"2025-03-31","value":0.564},{"date":"2025-04-01","value":0.5608},{"date":"2025-04-02","value":0.564},{"date":"2025-04-03","value":0.5312},{"date":"2025-04-04","value":0.5091},{"date":"2025-04-07","value":0.5038},{"date":"2025-04-08","value":0.4895},{"date":"2025-04-09","value":0.5143},{"date":"2025-04-10","value":0.4977},{"date":"2025-04-11","value":0.5017},{"date":"2025-04-14","value":0.5077},{"date":"2025-04-15","value":0.5064},{"date":"2025-04-16","value":0.5157},{"date":"2025-04-17","value":0.5225},{"date":"2025-04-21","value":0.5143},{"date":"2025-04-22","value":0.5379},{"date":"2025-04-23","value":0.5307},{"date":"2025-04-24","value":0.5352},{"date":"2025-04-25","value":0.5442},{"date":"2025-04-28","value":0.5434},{"date":"2025-04-29","value":0.526},{"date":"2025-04-30","value":0.5043},{"date":"2025-05-01","value":0.4982},{"date":"2025-05-02","value":0.4985},{"date":"2025-05-05","value":0.4929},{"date":"2025-05-06","value":0.4924},{"date":"2025-05-07","value":0.4805},{"date":"2025-05-08","value":0.5022},{"date":"2025-05-09","value":0.5085},{"date":"2025-05-12","value":0.5199},{"date":"2025-05-13","value":0.5355},{"date":"2025-05-14","value":0.5418},{"date":"2025-05-15","value":0.5257},{"date":"2025-05-16","value":0.522},{"date":"2025-05-19","value":0.5199},{"date":"2025-05-20","value":0.5215},{"date":"2025-05-21","value":0.5217},{"date":"2025-05-22","value":0.5141},{"date":"2025-05-23","value":0.5146},{"date":"2025-05-27","value":0.5019},{"date":"2025-05-28","value":0.5035},{"date":"2025-05-29","value":0.4943},{"date":"2025-05-30","value":0.4877},{"date":"2025-06-02","value":0.5022},{"date":"2025-06-03","value":0.5136},{"date":"2025-06-04","value":0.5054},{"date":"2025-06-05","value":0.5093},{"date":"2025-06-06","value":0.517},{"date":"2025-06-09","value":0.522},{"date":"2025-06-10","value":0.5191},{"date":"2025-06-11","value":0.5331},{"date":"2025-06-12","value":0.5336},{"date":"2025-06-13","value":0.5817},{"date":"2025-06-16","value":0.5804},{"date":"2025-06-17","value":0.6087},{"date":"2025-06-18","value":0.6208},{"date":"2025-06-20","value":0.6205},{"date":"2025-06-23","value":0.5632},{"date":"2025-06-24","value":0.5574},{"date":"2025-06-25","value":0.5622},{"date":"2025-06-26","value":0.5809},{"date":"2025-06-27","value":0.5566},{"date":"2025-06-30","value":0.5751},{"date":"2025-07-01","value":0.5685},{"date":"2025-07-02","value":0.5912},{"date":"2025-07-03","value":0.5791},{"date":"2025-07-07","value":0.5917},{"date":"2025-07-08","value":0.5986},{"date":"2025-07-09","value":0.5899},{"date":"2025-07-10","value":0.5851},{"date":"2025-07-11","value":0.6034},{"date":"2025-07-14","value":0.5828},{"date":"2025-07-15","value":0.5878},{"date":"2025-07-16","value":0.5857},{"date":"2025-07-17","value":0.6052},{"date":"2025-07-18","value":0.6013},{"date":"2025-07-21","value":0.6121},{"date":"2025-07-22","value":0.6097},{"date":"2025-07-23","value":0.6089},{"date":"2025-07-24","value":0.5981},{"date":"2025-07-25","value":0.5952},{"date":"2025-07-28","value":0.5983},{"date":"2025-07-29","value":0.6105},{"date":"2025-07-30","value":0.5725},{"date":"2025-07-31","value":0.5674},{"date":"2025-08-01","value":0.5386},{"date":"2025-08-04","value":0.5434},{"date":"2025-08-05","value":0.5283},{"date":"2025-08-06","value":0.5294},{"date":"2025-08-07","value":0.5312},{"date":"2025-08-08","value":0.5339},{"date":"2025-08-11","value":0.5389},{"date":"2025-08-12","value":0.5257},{"date":"2025-08-13","value":0.5262},{"date":"2025-08-14","value":0.526},{"date":"2025-08-15","value":0.5231},{"date":"2025-08-18","value":0.5276},{"date":"2025-08-19","value":0.5302},{"date":"2025-08-20","value":0.5347},{"date":"2025-08-21","value":0.5468},{"date":"2025-08-22","value":0.5434},{"date":"2025-08-25","value":0.5537},{"date":"2025-08-26","value":0.5355},{"date":"2025-08-27","value":0.5368},{"date":"2025-08-28","value":0.5416},{"date":"2025-08-29","value":0.5336},{"date":"2025-09-02","value":0.56},{"date":"2025-09-03","value":0.5566},{"date":"2025-09-04","value":0.5482},{"date":"2025-09-05","value":0.5392},{"date":"2025-09-08","value":0.5468},{"date":"2025-09-09","value":0.5471},{"date":"2025-09-10","value":0.5508},{"date":"2025-09-11","value":0.5355},{"date":"2025-09-12","value":0.5397},{"date":"2025-09-15","value":0.5503},{"date":"2025-09-16","value":0.5669},{"date":"2025-09-17","value":0.555},{"date":"2025-09-18","value":0.5529},{"date":"2025-09-19","value":0.5421},{"date":"2025-09-22","value":0.5408},{"date":"2025-09-23","value":0.5516},{"date":"2025-09-24","value":0.5611},{"date":"2025-09-25","value":0.5754},{"date":"2025-09-26","value":0.5711},{"date":"2025-09-29","value":0.5505},{"date":"2025-09-30","value":0.5484},{"date":"2025-10-01","value":0.5418},{"date":"2025-10-02","value":0.5278},{"date":"2025-10-03","value":0.5381},{"date":"2025-10-06","value":0.5595},{"date":"2025-10-07","value":0.5659},{"date":"2025-10-08","value":0.5793},{"date":"2025-10-09","value":0.5759},{"date":"2025-10-10","value":0.5563},{"date":"2025-10-14","value":0.5561},{"date":"2025-10-15","value":0.5534},{"date":"2025-10-16","value":0.5445},{"date":"2025-10-17","value":0.5505},{"date":"2025-10-20","value":0.5529},{"date":"2025-10-21","value":0.554},{"date":"2025-10-22","value":0.5714},{"date":"2025-10-23","value":0.5983},{"date":"2025-10-24","value":0.6015},{"date":"2025-10-27","value":0.6134},{"date":"2025-10-28","value":0.5944},{"date":"2025-10-29","value":0.596},{"date":"2025-10-30","value":0.596},{"date":"2025-10-31","value":0.5931},{"date":"2025-11-03","value":0.5954},{"date":"2025-11-04","value":0.6039},{"date":"2025-11-05","value":0.6018},{"date":"2025-11-06","value":0.6105},{"date":"2025-11-07","value":0.6057},{"date":"2025-11-10","value":0.6102},{"date":"2025-11-12","value":0.6047},{"date":"2025-11-13","value":0.6026},{"date":"2025-11-14","value":0.6197},{"date":"2025-11-17","value":0.6211},{"date":"2025-11-18","value":0.6612},{"date":"2025-11-19","value":0.6504},{"date":"2025-11-20","value":0.5983},{"date":"2025-11-21","value":0.5619},{"date":"2025-11-24","value":0.5608},{"date":"2025-11-25","value":0.5463},{"date":"2025-11-26","value":0.541},{"date":"2025-11-28","value":0.5416},{"date":"2025-12-01","value":0.5519},{"date":"2025-12-02","value":0.5418},{"date":"2025-12-03","value":0.5363},{"date":"2025-12-04","value":0.5416},{"date":"2025-12-05","value":0.5542},{"date":"2025-12-08","value":0.5357},{"date":"2025-12-09","value":0.5273},{"date":"2025-12-10","value":0.5318},{"date":"2025-12-11","value":0.5209},{"date":"2025-12-12","value":0.5122},{"date":"2025-12-15","value":0.5062},{"date":"2025-12-16","value":0.4932},{"date":"2025-12-17","value":0.5059},{"date":"2025-12-18","value":0.4916},{"date":"2025-12-19","value":0.4895},{"date":"2025-12-22","value":0.5149},{"date":"2025-12-23","value":0.527},{"date":"2025-12-24","value":0.5183},{"date":"2025-12-26","value":0.4998},{"date":"2025-12-29","value":0.5043},{"date":"2025-12-30","value":0.5106},{"date":"2025-12-31","value":0.5048},{"date":"2026-01-02","value":0.4959},{"date":"2026-01-05","value":0.4966},{"date":"2026-01-06","value":0.4848},{"date":"2026-01-07","value":0.4811},{"date":"2026-01-08","value":0.5077},{"date":"2026-01-09","value":0.5043},{"date":"2026-01-12","value":0.5159},{"date":"2026-01-13","value":0.5339},{"date":"2026-01-14","value":0.5381},{"date":"2026-01-15","value":0.5328},{"date":"2026-01-16","value":0.5408},{"date":"2026-01-20","value":0.5471},{"date":"2026-01-21","value":0.5611},{"date":"2026-01-22","value":0.5497},{"date":"2026-01-23","value":0.5561},{"date":"2026-01-26","value":0.5453},{"date":"2026-01-27","value":0.5661},{"date":"2026-01-28","value":0.5783},{"date":"2026-01-29","value":0.5939},{"date":"2026-01-30","value":0.6015},{"date":"2026-02-02","value":0.55},{"date":"2026-02-03","value":0.568},{"date":"2026-02-04","value":0.5725},{"date":"2026-02-05","value":0.5534},{"date":"2026-02-06","value":0.5563},{"date":"2026-02-09","value":0.5719},{"date":"2026-02-10","value":0.5661},{"date":"2026-02-11","value":0.5748},{"date":"2026-02-12","value":0.5574},{"date":"2026-02-13","value":0.5751},{"date":"2026-02-17","value":0.5767},{"date":"2026-02-18","value":0.6105},{"date":"2026-02-19","value":0.6337},{"date":"2026-02-20","value":0.6277},{"date":"2026-02-23","value":0.6565},{"date":"2026-02-24","value":0.6657},{"date":"2026-02-25","value":0.6525},{"date":"2026-02-26","value":0.6456},{"date":"2026-02-27","value":0.6414},{"date":"2026-03-02","value":0.7233},{"date":"2026-03-03","value":0.7835},{"date":"2026-03-04","value":0.8258},{"date":"2026-03-05","value":0.862},{"date":"2026-03-06","value":0.9045},{"date":"2026-03-09","value":0.8189},{"date":"2026-03-10","value":0.8451},{"date":"2026-03-11","value":0.9362},{"date":"2026-03-12","value":0.9914},{"date":"2026-03-13","value":1.0017},{"date":"2026-03-16","value":0.9613},{"date":"2026-03-17","value":1.0054},{"date":"2026-03-18","value":1.1019},{"date":"2026-03-19","value":1.0884},{"date":"2026-03-20","value":1.1766},{"date":"2026-03-23","value":1.0379},{"date":"2026-03-24","value":1.0348},{"date":"2026-03-25","value":1.0089},{"date":"2026-03-26","value":1.0651},{"date":"2026-03-27","value":1.1486},{"date":"2026-03-30","value":1.1193},{"date":"2026-03-31","value":1.0474},{"date":"2026-04-01","value":1.0142},{"date":"2026-04-02","value":1.1233},{"date":"2026-04-06","value":1.0926},{"date":"2026-04-07","value":1.0831},{"date":"2026-04-08","value":1.0105},{"date":"2026-04-09","value":1.0245},{"date":"2026-04-10","value":0.9735},{"date":"2026-04-13","value":0.9901},{"date":"2026-04-14","value":0.9666},{"date":"2026-04-15","value":0.9986},{"date":"2026-04-16","value":1.0208},{"date":"2026-04-17","value":0.9228},{"date":"2026-04-20","value":0.9531},{"date":"2026-04-21","value":1.0202},{"date":"2026-04-22","value":1.0461},{"date":"2026-04-23","value":1.0765},{"date":"2026-04-24","value":1.063},{"date":"2026-04-27","value":1.0638},{"date":"2026-04-28","value":1.0691},{"date":"2026-04-29","value":1.1476},{"date":"2026-04-30","value":1.1325},{"date":"2026-05-01","value":1.0815},{"date":"2026-05-04","value":1.0997},{"date":"2026-05-05","value":1.1048},{"date":"2026-05-06","value":1.0337},{"date":"2026-05-07","value":1.0556},{"date":"2026-05-08","value":1.0546},{"date":"2026-05-11","value":1.086},{"date":"2026-05-12","value":1.1267},{"date":"2026-05-13","value":1.0876},{"date":"2026-05-14","value":1.0765},{"date":"2026-05-15","value":1.1077},{"date":"2026-05-18","value":1.1071},{"date":"2026-05-19","value":1.1433},{"date":"2026-05-20","value":1.0723},{"date":"2026-05-21","value":1.0564},{"date":"2026-05-22","value":1.0533},{"date":"2026-05-26","value":0.8961},{"date":"2026-05-27","value":0.8594},{"date":"2026-05-28","value":0.8728},{"date":"2026-05-29","value":0.8551},{"date":"2026-06-01","value":0.8874},{"date":"2026-06-02","value":0.89},{"date":"2026-06-03","value":0.9346},{"date":"2026-06-04","value":0.8826},{"date":"2026-06-05","value":0.8586},{"date":"2026-06-08","value":0.8691},{"date":"2026-06-09","value":0.8485},{"date":"2026-06-10","value":0.8665},{"date":"2026-06-11","value":0.8377},{"date":"2026-06-12","value":0.7856},{"date":"2026-06-15","value":0.7521},{"date":"2026-06-16","value":0.7238},{"date":"2026-06-17","value":0.7436},{"date":"2026-06-18","value":0.7798},{"date":"2026-06-22","value":0.7127},{"date":"2026-06-23","value":0.7304},{"date":"2026-06-24","value":0.7381},{"date":"2026-06-25","value":0.7656},{"date":"2026-06-26","value":0.736},{"date":"2026-06-29","value":0.7735},{"date":"2026-06-30","value":0.7574},{"date":"2026-07-01","value":0.7278},{"date":"2026-07-02","value":0.7167},{"date":"2026-07-06","value":0.7471},{"date":"2026-07-07","value":0.7621},{"date":"2026-07-08","value":0.8419},{"date":"2026-07-09","value":0.7888},{"date":"2026-07-10","value":0.7843},{"date":"2026-07-13","value":0.8852},{"date":"2026-07-14","value":0.9383},{"date":"2026-07-15","value":0.9288},{"date":"2026-07-16","value":0.9412},{"date":"2026-07-17","value":0.9249},{"date":"2026-07-20","value":0.9375},{"date":"2026-07-21","value":0.9481},{"date":"2026-07-22","value":0.9695},{"date":"2026-07-23","value":1.0208},{"date":"2026-07-24","value":0.9795},{"date":"2026-07-27","value":0.9463},{"date":"2026-07-28","value":0.9806},{"date":"2026-07-29","value":1.0105},{"date":"2026-07-30","value":0.9724},{"date":"2026-07-31","value":1.025},{"date":"2026-08-03","value":0.9262},{"date":"2026-08-04","value":0.8776},{"date":"2026-08-05","value":0.8879},{"date":"2026-08-06","value":0.9296},{"date":"2026-08-07","value":0.9101},{"date":"2026-08-10","value":0.9809},{"date":"2026-08-11","value":1.0076},{"date":"2026-08-12","value":1.0097},{"date":"2026-08-13","value":0.9864},{"date":"2026-08-14","value":0.9949},{"date":"2026-08-17","value":1.0334},{"date":"2026-08-18","value":1.0461},{"date":"2026-08-19","value":1.029},{"date":"2026-08-20","value":1.0371},{"date":"2026-08-21","value":1.035},{"date":"2026-08-24","value":0.9864},{"date":"2026-08-25","value":0.956},{"date":"2026-08-26","value":0.9708},{"date":"2026-08-27","value":0.988},{"date":"2026-08-28","value":1.0052},{"date":"2026-08-31","value":1.0622},{"date":"2026-09-01","value":1.1069},{"date":"2026-09-02","value":1.0879},{"date":"2026-09-03","value":1.0733},{"date":"2026-09-04","value":1.0612},{"date":"2026-09-08","value":1.09},{"date":"2026-09-09","value":1.1468},{"date":"2026-09-10","value":1.2369},{"date":"2026-09-11","value":1.1943},{"date":"2026-09-14","value":1.1856},{"date":"2026-09-15","value":1.2429}]},"indonesia-household-soekarno-hatta-jakarta-pertamina":{"brand":"Soekarno-Hatta, Jakarta","place":"Pertamina","clsLabel":"Domestic","iso2":"id","name":"Indonesia","slug":"indonesia","perKwh":22471,"currency":"IDR","fx":0.00005606,"pct1m":6.487536726376647,"authority":"","url":"https://www.cnbcindonesia.com/news/20260907084952-4-765635/daftar-terbaru-harga-bbm-avtur-di-bandara-berlaku-7-september-2026","verified":"2026-09-23","basis":"Pertamina Patra Niaga's posted avtur price for domestic flights at the Soekarno-Hatta fuel terminal (CGK), per litre. Revised monthly.","points":[{"date":"2026-08-01","value":21102},{"date":"2026-09-01","value":22471}]},"india-household-delhi-indianoil":{"brand":"Delhi","place":"IndianOil","clsLabel":"Domestic","iso2":"in","name":"India","slug":"india","perKwh":121.28,"currency":"INR","fx":0.01045502,"pct1m":5.460869565217393,"authority":"","url":"https://www.indiatvnews.com/business/news/jet-fuel-atf-prices-for-domestic-airlines-increased-by-rs-6-28-per-litre-will-flight-travel-get-costlier-2026-09-01-1052907","verified":"2026-09-23","basis":"IndianOil's ATF price for domestic airlines at Delhi, per litre (IndianOil publishes it per kilolitre). Revised on the 1st of each month.","points":[{"date":"2026-08-01","value":115},{"date":"2026-09-01","value":121.28}]},"bangladesh-household-jet-a-1-berc":{"brand":"Jet A-1","place":"BERC","clsLabel":"Domestic","iso2":"bd","name":"Bangladesh","slug":"bangladesh","perKwh":159.52,"currency":"BDT","fx":0.00813938,"pct1m":null,"authority":"","url":"https://www.thedailystar.net/business/global-economy/news/jet-fuel-price-raised-21-4243911","verified":"2026-09-23","basis":"Jet A-1 price for domestic flights set by the Bangladesh Energy Regulatory Commission, per litre. International flights are priced separately in USD, duty and VAT free (USD 1.0358/L from 10 Aug 2026).","points":[{"date":"2026-07-08","value":130.99},{"date":"2026-08-10","value":159.52}]},"zambia-household-lusaka-airport-erb":{"brand":"Lusaka airport","place":"ERB","clsLabel":"Domestic","iso2":"zm","name":"Zambia","slug":"zambia","perKwh":28.71,"currency":"ZMW","fx":0.05069885,"pct1m":null,"authority":"","url":"https://www.erb.org.zm/","verified":"2026-09-23","basis":"Posted airfield price of Jet A-1 at Kenneth Kaunda International (Lusaka), set monthly by the Energy Regulation Board, per litre.","points":[{"date":"2026-09-01","value":28.71}]}};
+  var tbody = document.getElementById('ev-tbody');
+  if (!tbody) return;
+  var rows = Array.prototype.slice.call(tbody.querySelectorAll('.ev-trow'));
+  var empty = document.getElementById('ev-empty');
+  /* Empty = no filter = every market, which is also the no-JS state. Same shape
+     as the dashboard's country filter, which is likewise a set, not one value. */
+  var picked = {};
+  var pickedCount = 0;
+  var sortCol = 'kwh';
+  var sortDir = 1;
+  /* A column's first click lands on the direction its own name promises —
+     cheapest first for the unit column, biggest movers first for 1M %, A→Z for names. */
+  var FIRST_DIR = { name: 1, kwh: 1, chg: -1 };
+
+  function formatKwhJs(amount, currency) {
+    if (amount == null || !isFinite(amount)) return '—';
+    var code = String(currency || '').toUpperCase();
+    var d = amount !== 0 && Math.abs(amount) < 1 ? 3 : 2;
+    var n = Number(amount).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+    return n + (code ? ' ' + code : '');
+  }
+  /* Settings → Units, the same key and link override the dashboard reads
+     (assets/utils.js ppxUnitPref): 'auto', 'L' or 'gal'. Storage is per litre.
+     Auto keeps the ranked column per litre and shows a per-gallon market's own
+     quote as a subline; only an explicit Gallon turns the column. */
+  var VOLUME = true;
+  var GALLON_L = 3.785411784;
+  function unitPref() {
+    if (!VOLUME) return 'auto';
+    try {
+      var raw = String(new URLSearchParams(window.location.search || '').get('unit') || '').trim().toLowerCase();
+      if (raw === 'l' || raw === 'litre' || raw === 'liter') return 'L';
+      if (raw === 'gal' || raw === 'gallon') return 'gal';
+    } catch (_) {}
+    try {
+      var v = localStorage.getItem('ppx:unit');
+      return v === 'L' || v === 'gal' ? v : 'auto';
+    } catch (_) {
+      return 'auto';
+    }
+  }
+  function volMult() { return unitPref() === 'gal' ? GALLON_L : 1; }
+  function unitLabel() { return VOLUME && unitPref() === 'gal' ? '/gal' : "/L"; }
+  function currencyPref() {
+    try {
+      var raw = new URLSearchParams(window.location.search || '').get('currency');
+      var code = raw == null ? '' : String(raw).trim();
+      if (code && PPX_CURRENCIES.indexOf(code) !== -1) return code;
+    } catch (_) {}
+    try {
+      var v = localStorage.getItem('ppx:currency');
+      if (v && PPX_CURRENCIES.indexOf(v) !== -1) return v;
+      if (localStorage.getItem('app_highlight_usd') === '1') return 'USD';
+    } catch (_) {}
+    return 'USD';
+  }
+  function usdMult(sym) {
+    var code = String(sym || '').trim().toUpperCase();
+    var x = USD_RATES[code];
+    return x != null && isFinite(x) && x > 0 ? Number(x) : null;
+  }
+  /* storage → USD via the row's fx (same oriented rate fuel uses), then into
+     the Settings currency. 'local' and missing FX both show the published unit. */
+  function displayOf(local, ccy, fx) {
+    var loc = parseFloat(local) * volMult();
+    if (!isFinite(loc)) return '—';
+    var pref = currencyPref();
+    if (pref === 'local') return formatKwhJs(loc, ccy);
+    var mFrom = (fx != null && isFinite(fx) && fx > 0) ? fx : usdMult(ccy);
+    if (mFrom == null) return formatKwhJs(loc, ccy);
+    if (pref === 'USD') return formatKwhJs(loc * mFrom, 'USD');
+    var mTo = usdMult(pref);
+    if (mTo == null) return formatKwhJs(loc, ccy);
+    return formatKwhJs(loc * mFrom / mTo, pref);
+  }
+  function displayAmount(local, ccy, fx) {
+    var loc = parseFloat(local) * volMult();
+    if (!isFinite(loc)) return null;
+    var pref = currencyPref();
+    if (pref === 'local') return { amount: loc, ccy: ccy };
+    var mFrom = (fx != null && isFinite(fx) && fx > 0) ? fx : usdMult(ccy);
+    if (mFrom == null) return { amount: loc, ccy: ccy };
+    if (pref === 'USD') return { amount: loc * mFrom, ccy: 'USD' };
+    var mTo = usdMult(pref);
+    if (mTo == null) return { amount: loc, ccy: ccy };
+    return { amount: loc * mFrom / mTo, ccy: pref };
+  }
+  function paintPrices() {
+    var nodes = document.querySelectorAll('.ppx-price-val, .app-home-detail-chart-price[data-local]');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var local = el.getAttribute('data-local');
+      if (local == null || local === '') continue;
+      var fxRaw = parseFloat(el.getAttribute('data-fx'));
+      el.textContent = displayOf(local, el.getAttribute('data-ccy'), isFinite(fxRaw) ? fxRaw : null);
+    }
+    if (!VOLUME) return;
+    var unit = unitLabel();
+    document.querySelectorAll('.ev-unit').forEach(function(u){ u.textContent = unit; });
+    var auto = unitPref() === 'auto';
+    document.querySelectorAll('.ev-native-gal').forEach(function(g){
+      g.hidden = !auto;
+      if (!auto) return;
+      var fxg = parseFloat(g.getAttribute('data-fx'));
+      g.textContent = ' ' + displayOf(parseFloat(g.getAttribute('data-local')) * GALLON_L, g.getAttribute('data-ccy'), isFinite(fxg) ? fxg : null) + '/gal';
+    });
+  }
+
+  function num(el, key){ var v = el.getAttribute(key); return v === '' || v === null ? NaN : parseFloat(v); }
+
+  /* The class tabs and the market picker both narrow the same table, so they
+     share one visibility pass. Two independent filters each toggling hidden
+     would fight: whichever ran last would reveal rows the other had hidden. */
+  /* Matches the tab the server rendered as active. Read from the DOM rather
+     than hardcoded, so the two cannot drift apart. */
+  var classFilter = (function(){
+    var on = document.querySelector('[data-ev-class].app-home-fuel-tab--active');
+    return (on && on.getAttribute('data-ev-class')) || 'all';
+  })();
+  var CLASS_NEAR = {"household":"Domestic","business":"International","industrial":"Industrial"};
+  function rowSublineJs(country, place, cls){
+    var c = String(country || ''), p = String(place || '');
+    return [c, p && p.toLowerCase() !== c.toLowerCase() ? p : '', CLASS_NEAR[cls]].filter(Boolean).join(' · ');
+  }
+
+  function apply(){
+    var shown = 0;
+    rows.forEach(function(r){
+      var inMarket = pickedCount === 0 || picked[r.getAttribute('data-slug')] === true;
+      var inClass = classFilter === 'all' || r.getAttribute('data-class') === classFilter;
+      var show = inMarket && inClass;
+      r.hidden = !show;
+      if (show) shown++;
+    });
+    // Rank reflects what you can actually see, so it never skips numbers.
+    var n = 0;
+    rows.forEach(function(r){
+      if (r.hidden) return;
+      var cell = r.querySelector('.app-home-td--rank');
+      if (cell) cell.textContent = ++n;
+    });
+    if (empty) empty.hidden = shown !== 0;
+  }
+
+  /* Same two hooks the dashboard uses — app.css draws the ↑ / ↓ off aria-sort
+     and the full-strength label off --active. Keeping the sort menu's tick in
+     step matters because the four menu entries and the four sortable columns
+     are the same four sorts reached two different ways. */
+  function markSort(col, dir){
+    document.querySelectorAll('.ev-table .app-home-th--sortable').forEach(function(th){
+      var on = th.getAttribute('data-sort-col') === col;
+      var btn = th.querySelector('.app-home-col-head-btn');
+      if (on) th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+      else th.removeAttribute('aria-sort');
+      if (btn) btn.classList.toggle('app-home-col-head-btn--active', on);
+    });
+    var list = document.getElementById('ev-sort-list');
+    var trigger = document.getElementById('ev-sort-trigger');
+    if (!list) return;
+    var chosen = null;
+    list.querySelectorAll('[data-sortopt]').forEach(function(o){
+      var on = o.getAttribute('data-sortopt') === col;
+      if (on) chosen = o;
+      o.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (trigger && chosen) trigger.setAttribute('aria-label', 'Choose sort, ' + chosen.textContent.toLowerCase());
+  }
+
+  function sort(col){
+    if (sortCol === col) { sortDir = -sortDir; } else { sortCol = col; sortDir = FIRST_DIR[col] || 1; }
+    var sorted = rows.slice().sort(function(a,b){
+      if (col === 'name') {
+        return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name')) * sortDir;
+      }
+      var key = col === 'chg' ? 'data-chg' : 'data-kwh';
+      var av = num(a, key), bv = num(b, key);
+      // Missing values sink to the bottom whichever way the column is sorted.
+      if (isNaN(av) && isNaN(bv)) return 0;
+      if (isNaN(av)) return 1;
+      if (isNaN(bv)) return -1;
+      return (av - bv) * sortDir;
+    });
+    sorted.forEach(function(r){ tbody.appendChild(r); });
+    rows = sorted;
+    markSort(col, sortDir);
+    apply();
+  }
+
+  // Column headers still sort, so the table works without touching the toolbar.
+  document.querySelectorAll('[data-sort]').forEach(function(b){
+    b.addEventListener('click', function(){ sort(b.getAttribute('data-sort')); });
+  });
+
+  /* ---------------------------------------------------------------- sheets */
+
+  var GLOBE = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M2 12h20\"></path><path d=\"M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\"></path></svg>";
+  /* One market per row, so the row is the record: everything either sheet needs
+     is already on it. Read once, and neither list can drift from the table. */
+  var markets = rows.map(function(r){
+    var flag = r.querySelector('.app-home-flag');
+    var iso = (flag && (flag.className.match(/fi-([a-z]{2})\b/) || [])[1]) || '';
+    var prices = r.querySelectorAll('.app-home-td--price');
+    var kwh = prices[0];
+    var chg = r.querySelector('.app-home-td--chg');
+    var n = parseFloat(r.getAttribute('data-kwh'));
+    return {
+      slug: r.getAttribute('data-slug'),
+      name: r.getAttribute('data-country') || (r.querySelector('.app-home-region-country') || {}).textContent || '',
+      brand: (r.querySelector('.app-home-region-country') || {}).textContent || '',
+      provider: r.getAttribute('data-provider') || '',
+      place: r.getAttribute('data-place') || '',
+      cls: r.getAttribute('data-class') || '',
+      region: r.getAttribute('data-region-name') || '',
+      regionSlug: r.getAttribute('data-region') || '',
+      iso: iso,
+      rowId: (r.querySelector('[data-ev-open]') || {}).getAttribute
+        ? r.querySelector('[data-ev-open]').getAttribute('data-ev-open') : '',
+      kwhHtml: kwh ? kwh.innerHTML : '',
+      chgHtml: chg ? chg.innerHTML : '',
+      kwhUsd: isNaN(n) ? Infinity : n
+    };
+  }).sort(function(a,b){ return a.name.localeCompare(b.name); });
+
+  /* One entry per country for the market picker.
+     
+     The table carries a row per provider and per customer class, so feeding
+     the markets array straight into the picker listed Malaysia nine times — once per
+     row rather than once per country. The picker filters by market, so market
+     is the unit it must be built from. */
+  var countries = (function(){
+    var seen = {};
+    var out = [];
+    markets.forEach(function(m){
+      if (seen[m.slug]) return;
+      seen[m.slug] = true;
+      out.push(m);
+    });
+    return out;
+  })();
+
+  /* Picking a region one market at a time is ten taps for Europe, so the
+     regions are rows of their own — the bulk pick the old region menu used to
+     be, folded into the market list rather than living as a second control. */
+  var regions = [];
+  (function(){
+    var seen = {};
+    markets.forEach(function(m){
+      if (!m.regionSlug || seen[m.regionSlug]) return;
+      seen[m.regionSlug] = true;
+      regions.push({ slug: m.regionSlug, name: m.region });
+    });
+    regions.sort(function(a,b){ return a.name.localeCompare(b.name); });
+  })();
+
+  function regionMarkets(slug){
+    return markets.filter(function(m){ return m.regionSlug === slug; });
+  }
+  function regionFullyPicked(slug){
+    var inRegion = regionMarkets(slug);
+    return inRegion.length > 0 && inRegion.every(function(m){ return picked[m.slug] === true; });
+  }
+
+  function flagSpan(m, cls){
+    return m.iso
+      ? '<span class="' + cls + ' fi fi-' + m.iso + '" aria-hidden="true"></span>'
+      : '<span class="' + cls + '" aria-hidden="true"></span>';
+  }
+
+  var openSheet = null;
+  var lastFocus = null;
+
+  /* Same ink-bar placement as petrol homePositionFuelTabIndicator: width +
+     translateX of the selected tab. First place / resize snap instant; tab
+     switches tween via --tabs-dur / --tabs-ease on .app-home-fuel-tabs-indicator.
+     Refuse to place until offsetParent is the scroll strip (invalid geometry
+     if styles have not applied yet). */
+  var tabScroll = document.querySelector('.ev-tabs .app-home-fuel-tabs-scroll');
+  function positionClassTabIndicator(animate) {
+    if (!tabScroll) return;
+    var indicator = tabScroll.querySelector('.app-home-fuel-tabs-indicator');
+    if (!indicator) return;
+    var active = tabScroll.querySelector('.app-home-fuel-tab[aria-selected="true"]');
+    if (!active) {
+      indicator.hidden = true;
+      delete indicator.dataset.ppxPlaced;
+      return;
+    }
+    if (active.offsetParent !== tabScroll || !active.offsetWidth) {
+      indicator.hidden = true;
+      delete indicator.dataset.ppxPlaced;
+      return;
+    }
+    indicator.hidden = false;
+    var instant = !animate || !indicator.dataset.ppxPlaced;
+    if (instant) indicator.style.transition = 'none';
+    indicator.style.width = active.offsetWidth + 'px';
+    indicator.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+    if (instant) {
+      void indicator.offsetWidth;
+      indicator.style.transition = '';
+    }
+    indicator.dataset.ppxPlaced = '1';
+  }
+  function syncClassTabsUi() {
+    positionClassTabIndicator(true);
+    if (!tabScroll) return;
+    var activeTab = tabScroll.querySelector('.app-home-fuel-tab[aria-selected="true"]');
+    if (activeTab && typeof activeTab.scrollIntoView === 'function') {
+      try { activeTab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {}
+    }
+  }
+  if (tabScroll) {
+    tabScroll.addEventListener('scroll', function () { positionClassTabIndicator(false); });
+    window.addEventListener('resize', function () { positionClassTabIndicator(false); });
+    (function snapInkBarWhenReady(tries) {
+      positionClassTabIndicator(false);
+      var ind = tabScroll.querySelector('.app-home-fuel-tabs-indicator');
+      if ((!ind || !ind.dataset.ppxPlaced) && tries > 0) {
+        requestAnimationFrame(function () { snapInkBarWhenReady(tries - 1); });
+      }
+    })(180);
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+      document.fonts.ready.then(function () { positionClassTabIndicator(false); });
+    }
+    window.addEventListener('load', function () { positionClassTabIndicator(false); });
+  }
+
+  document.addEventListener('click', function(e){
+    var tab = e.target && e.target.closest ? e.target.closest('[data-ev-class]') : null;
+    if (!tab) return;
+    var all = document.querySelectorAll('[data-ev-class]');
+    for (var i = 0; i < all.length; i++) {
+      var on = all[i] === tab;
+      all[i].classList.toggle('app-home-fuel-tab--active', on);
+      all[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    classFilter = tab.getAttribute('data-ev-class') || 'all';
+    syncClassTabsUi();
+    apply();
+    /* Near You is geo-picked and stays put — class tabs only filter the main table. */
+  });
+
+  /* Detail card: petrol's shared pull-up (assets/app-market-detail.mjs).
+     This page only supplies { title, subtitle, series, currency }. */
+  var evDetailActiveId = null;
+  var evDetailCard = null;
+  var evDetailBound = false;
+  var evDetailHistoryDepth = 0;
+  var evDetailClosingFromPopstate = false;
+  var evDetailFromNear = false;
+
+  function evDetailApi() {
+    if (window.PpxMarketDetail) return Promise.resolve(window.PpxMarketDetail);
+    return import('/assets/app-market-detail.mjs').then(function(m) {
+      window.PpxMarketDetail = m.default || m;
+      return window.PpxMarketDetail;
+    });
+  }
+
+  function evCardCtl() {
+    if (evDetailCard) return Promise.resolve(evDetailCard);
+    return evDetailApi().then(function(api) {
+      var sheet = document.getElementById('ev-market-detail');
+      evDetailCard = api.mountMarketDetail(sheet);
+      return evDetailCard;
+    });
+  }
+
+  function destroyEvChart() {
+    if (evDetailCard && evDetailCard.close) evDetailCard.close();
+  }
+
+  function resizeOpenDetailChart() {
+    if (evDetailCard && evDetailCard.resize) evDetailCard.resize();
+  }
+
+  function paintEvSource(d) {
+    var el = document.getElementById('ev-detail-source');
+    if (!el) return;
+    el.textContent = '';
+    if (!d.authority && !d.basis) {
+      el.hidden = true;
+      return;
+    }
+    var parts = [];
+    if (d.authority) {
+      var wrap = document.createElement('span');
+      wrap.appendChild(document.createTextNode('Source: '));
+      if (d.url) {
+        var a = document.createElement('a');
+        a.href = d.url;
+        a.target = '_blank';
+        a.rel = 'noopener nofollow';
+        a.textContent = d.authority;
+        wrap.appendChild(a);
+      } else {
+        wrap.appendChild(document.createTextNode(d.authority));
+      }
+      parts.push(wrap);
+    }
+    if (d.slug && false) {
+      var link = document.createElement('a');
+      link.href = '/jet-fuel/' + d.slug;
+      link.textContent = 'Full history';
+      parts.push(link);
+    }
+    parts.forEach(function(node, i) {
+      if (i) el.appendChild(document.createTextNode(' · '));
+      el.appendChild(node);
+    });
+    el.hidden = !parts.length;
+  }
+
+  function paintEvHiSub(d) {
+    var el = document.getElementById('ev-detail-hi-sub');
+    if (!el) return;
+    var bits = [];
+    if (d.freshDays != null && isFinite(d.freshDays)) {
+      bits.push(d.freshDays === 0 ? 'Updated today' : ('Updated ' + d.freshDays + 'd ago'));
+    } else if (d.verified) {
+      bits.push('Checked ' + d.verified);
+    }
+    if (d.basis) bits.push(d.basis);
+    el.textContent = bits.length ? bits.join(' · ') : '—';
+  }
+
+  function evDetailPayload(d) {
+    var pref = currencyPref();
+    var ccyLabel = pref === 'local' ? (d.currency || '') : (pref === 'USD' ? 'USD' : pref);
+    var series = (d.points || []).map(function(pt) {
+      var disp = displayAmount(pt.value, d.currency, d.fx);
+      return { date: pt.date, value: disp ? disp.amount : pt.value };
+    });
+    var latest = displayAmount(d.perKwh, d.currency, d.fx);
+    var subParts = [d.name, (d.place && d.place.toLowerCase() !== String(d.name || '').toLowerCase()) ? d.place : '', d.clsLabel, ccyLabel];
+    var subtitle = (window.PpxMarketDetail && typeof window.PpxMarketDetail.chartHeaderSubtitle === 'function')
+      ? window.PpxMarketDetail.chartHeaderSubtitle(subParts)
+      : subParts.filter(Boolean).join(' · ');
+    return {
+      title: d.brand || '—',
+      subtitle: subtitle,
+      iso2: d.iso2 || '',
+      series: series,
+      currency: (latest && latest.ccy) || ccyLabel || d.currency || '',
+      unit: unitLabel(),
+      value: latest ? latest.amount : d.perKwh
+    };
+  }
+
+  function fillMarketDetail(id) {
+    var d = EV_DETAIL[id];
+    if (!d) return false;
+    evDetailActiveId = id;
+    var scroll = document.getElementById('ev-detail-scroll');
+    if (scroll) {
+      scroll.scrollTop = 0;
+      scroll.style.setProperty('--sheet-top-fade', '0px');
+    }
+    paintEvHiSub(d);
+    paintEvSource(d);
+    var sr = document.getElementById('ev-detail-sheet-title');
+    if (sr) sr.textContent = (d.brand || 'Market') + ' details';
+    return true;
+  }
+
+  function paintOpenDetailChart() {
+    if (!evDetailActiveId || !EV_DETAIL[evDetailActiveId]) return;
+    var d = EV_DETAIL[evDetailActiveId];
+    evCardCtl().then(function(ctl) {
+      ctl.open(evDetailPayload(d));
+    }).catch(function(){});
+  }
+
+  function refreshOpenDetailCurrency() {
+    var sheet = document.getElementById('ev-market-detail');
+    if (!sheet || sheet.hidden || !evDetailActiveId || !EV_DETAIL[evDetailActiveId]) return;
+    paintOpenDetailChart();
+  }
+
+  function highlightActiveRow(id) {
+    document.querySelectorAll('tr.app-home-row.app-home-row--active').forEach(function(tr) {
+      tr.classList.remove('app-home-row--active');
+    });
+    if (!id) return;
+    var btn = document.querySelector('[data-ev-open="' + id + '"]');
+    var tr = btn && btn.closest ? btn.closest('tr.app-home-row') : null;
+    if (tr) tr.classList.add('app-home-row--active');
+  }
+
+  function detailPageUrl(rowId) {
+    var params = new URLSearchParams(window.location.search || '');
+    if (rowId) params.set('market', rowId);
+    else params.delete('market');
+    var qs = params.toString();
+    return window.location.pathname + (qs ? '?' + qs : '') + (window.location.hash || '');
+  }
+
+  function detailSyncUrl(rowId, opts) {
+    try {
+      var next = detailPageUrl(rowId);
+      var current = window.location.pathname + window.location.search + window.location.hash;
+      if (current === next) return;
+      var push = !!(opts && opts.push) && !!rowId && evDetailHistoryDepth === 0;
+      if (push && history.pushState) {
+        history.pushState({ evMarket: rowId }, '', next);
+        evDetailHistoryDepth = 1;
+      } else if (history.replaceState) {
+        history.replaceState({ evMarket: rowId || null }, '', next);
+      }
+    } catch (_) {}
+  }
+
+  function detailPopOwnHistory() {
+    if (!evDetailHistoryDepth) return false;
+    evDetailHistoryDepth = 0;
+    try { history.back(); return true; } catch (_) { return false; }
+  }
+
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function applyDetailSheetHeight() {
+    var sheet = document.getElementById('ev-market-detail');
+    if (!sheet) return;
+    var vh = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
+    var expanded = Math.round(Math.min(vh - 48, vh * 0.97));
+    sheet.style.setProperty('--home-detail-sheet-h', expanded + 'px');
+  }
+
+  function visibleDetailIds() {
+    var root = evDetailFromNear
+      ? document.getElementById('ev-near-body')
+      : document.getElementById('ev-tbody');
+    if (!root) return [];
+    var out = [];
+    var list = root.querySelectorAll('tr.ev-trow');
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].hidden) continue;
+      var btn = list[i].querySelector('[data-ev-open]');
+      var id = btn && btn.getAttribute('data-ev-open');
+      if (id) out.push(id);
+    }
+    return out;
+  }
+
+  function stepDetailMarket(dir) {
+    var ids = visibleDetailIds();
+    var at = ids.indexOf(evDetailActiveId);
+    if (at < 0) return;
+    var next = ids[at + dir];
+    if (!next) return;
+    openMarketDetail(next, { fromHistory: true });
+  }
+
+  function openMarketDetail(slug, opts) {
+    if (!fillMarketDetail(slug)) return;
+    wireEvDetailSheet();
+    var sheet = document.getElementById('ev-market-detail');
+    var already = !!(sheet && !sheet.hidden && openSheet && openSheet.id === 'ev-market-detail');
+    if (!already) showSheet('ev-market-detail', null, null);
+    else applyDetailSheetHeight();
+    highlightActiveRow(slug);
+    detailSyncUrl(slug, { push: !(opts && opts.fromHistory) && !already });
+    requestAnimationFrame(function() {
+      paintOpenDetailChart();
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    var btn = e.target && e.target.closest ? e.target.closest('[data-ev-open]') : null;
+    if (!btn) return;
+    e.preventDefault();
+    evDetailFromNear = !!(btn.closest && btn.closest('#ev-near-body'));
+    openMarketDetail(btn.getAttribute('data-ev-open'));
+  });
+
+  var shareBtn = document.getElementById('ev-detail-share');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', function() {
+      var d = evDetailActiveId ? EV_DETAIL[evDetailActiveId] : null;
+      var title = d ? (d.brand + ' ' + "jet fuel") : "Jet fuel prices";
+      var url = window.location.origin + detailPageUrl(evDetailActiveId).split('#')[0];
+      if (navigator.share) {
+        navigator.share({ title: title, url: url }).catch(function(){});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(function(){});
+      }
+    });
+  }
+
+  function syncHomeSheetOpen() {
+    var home = document.getElementById('app-home');
+    if (!home) return;
+    var present = false;
+    if (openSheet) {
+      var el = document.getElementById(openSheet.id);
+      present = !!(el && !el.hidden && !el.classList.contains('is-closing'));
+    }
+    home.classList.toggle('app-home--sheet-open', present);
+  }
+
+  function closeSheet(opts) {
+    if (!openSheet) return;
+    var el = document.getElementById(openSheet.id);
+    var instant = !!(opts && opts.instant);
+    if (el && el.classList.contains('is-closing') && !instant) return;
+    var isDetail = openSheet.id === 'ev-market-detail';
+    var panel = el && el.querySelector('.app-home-bottom-sheet-panel');
+    var triggerId = openSheet.trigger;
+
+    function finalize() {
+      if (el) {
+        el.classList.remove('is-closing');
+        el.hidden = true;
+        el.setAttribute('aria-hidden', 'true');
+        if (isDetail) {
+          el.classList.remove('app-home-detail-sheet--peek');
+          el.style.removeProperty('--home-detail-sheet-h');
+        }
+      }
+      if (panel) {
+        panel.classList.remove('is-sheet-dragging');
+        panel.style.transition = '';
+        panel.style.transform = '';
+        panel.style.animation = '';
+      }
+      var t = document.getElementById(triggerId);
+      if (t) t.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      if (isDetail) {
+        destroyEvChart();
+        highlightActiveRow(null);
+        var body = document.getElementById('ev-detail-body');
+        if (body) body.classList.remove('sheet-scrollable');
+        if (evDetailClosingFromPopstate || !detailPopOwnHistory()) {
+          detailSyncUrl(null);
+        }
+      }
+      openSheet = null;
+      syncHomeSheetOpen();
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    if (!el) { openSheet = null; finalize(); return; }
+
+    if (instant || prefersReducedMotion() || !panel) {
+      finalize();
+      return;
+    }
+
+    el.classList.add('is-closing');
+    el.setAttribute('aria-hidden', 'true');
+    syncHomeSheetOpen();
+
+    var done = false;
+    var cleanup = function() {
+      if (done) return;
+      done = true;
+      panel.removeEventListener('transitionend', onEnd);
+      finalize();
+    };
+    var onEnd = function(ev) {
+      if (!ev || ev.target !== panel) return;
+      if (ev.propertyName && ev.propertyName !== 'transform' && ev.propertyName !== 'opacity') return;
+      cleanup();
+    };
+    panel.addEventListener('transitionend', onEnd);
+    setTimeout(cleanup, 420);
+  }
+
+  function showSheet(id, triggerId, focusId){
+    closeSheet({ instant: true });
+    var el = document.getElementById(id);
+    if (!el) return;
+    lastFocus = document.activeElement;
+    el.classList.remove('is-closing');
+    el.hidden = false;
+    el.setAttribute('aria-hidden', 'false');
+    var t = document.getElementById(triggerId);
+    if (t) t.setAttribute('aria-expanded','true');
+    // The sheet scrolls its own list; the page behind it must not scroll too.
+    document.body.style.overflow = 'hidden';
+    openSheet = { id: id, trigger: triggerId };
+    if (id === 'ev-market-detail') applyDetailSheetHeight();
+    syncHomeSheetOpen();
+    var f = focusId && document.getElementById(focusId);
+    if (f) setTimeout(function(){ f.focus(); }, 60);
+  }
+
+  function wireEvDetailPullDismiss(panel) {
+    if (!panel || panel.dataset.ppxPullDismissWired === '1') return;
+    panel.dataset.ppxPullDismissWired = '1';
+    var scrollEl = document.getElementById('ev-detail-scroll');
+    var handleSelector = '.app-home-detail-sheet-handle';
+    var chromeSelector = '.app-home-detail-chart-head';
+    var blockDragSelector = '.chart-wrap, #ev-detail-chart';
+    var DISMISS_PX = 72;
+    var DISMISS_FRAC = 0.12;
+    var TAP_PX = 10;
+    var SCROLL_DRAG_START_PX = 8;
+    var dragging = false;
+    var suppressClick = false;
+    var startY = 0;
+    var startX = 0;
+    var activePointer = null;
+    var captureEl = null;
+    var tapOnHandle = false;
+    var pendingScroll = null;
+
+    var clearTransform = function(animate) {
+      panel.classList.remove('is-sheet-dragging');
+      panel.style.animation = '';
+      panel.style.transition = animate ? 'transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)' : 'none';
+      panel.style.transform = '';
+      if (!animate) panel.style.transition = '';
+    };
+    var setTransformDy = function(dy) {
+      var y = Math.max(0, dy);
+      panel.style.transform = y > 0.5 ? 'translateY(' + y + 'px)' : '';
+    };
+    var unbindWindowDrag = function() {
+      window.removeEventListener('pointermove', onPointerMove, true);
+      window.removeEventListener('pointerup', onPointerEnd, true);
+      window.removeEventListener('pointercancel', onPointerEnd, true);
+    };
+    var finishDrag = function(dy, totalMove) {
+      unbindWindowDrag();
+      var h = panel.getBoundingClientRect().height || 400;
+      if (tapOnHandle && totalMove < TAP_PX) {
+        clearTransform(false);
+        closeSheet();
+        return;
+      }
+      if (dy >= SCROLL_DRAG_START_PX) suppressClick = true;
+      if (dy >= DISMISS_PX || dy >= h * DISMISS_FRAC) {
+        var closed = false;
+        var runClose = function() {
+          if (closed) return;
+          closed = true;
+          clearTransform(false);
+          closeSheet();
+        };
+        panel.style.transition = 'transform 0.25s cubic-bezier(0.4, 0, 1, 1)';
+        panel.style.transform = 'translateY(' + Math.ceil(h + 48) + 'px)';
+        var done = function() {
+          panel.removeEventListener('transitionend', done);
+          runClose();
+        };
+        panel.addEventListener('transitionend', done);
+        window.setTimeout(runClose, 320);
+        return;
+      }
+      clearTransform(true);
+    };
+    var beginDrag = function(ev, el, fromHandle) {
+      dragging = true;
+      tapOnHandle = !!fromHandle;
+      captureEl = el || panel;
+      startY = ev.clientY;
+      startX = ev.clientX;
+      activePointer = ev.pointerId != null ? ev.pointerId : null;
+      panel.classList.add('is-sheet-dragging');
+      panel.style.animation = 'none';
+      panel.style.transition = 'none';
+      if (scrollEl) scrollEl.style.touchAction = 'none';
+      if (captureEl.setPointerCapture && activePointer != null) {
+        try { captureEl.setPointerCapture(activePointer); } catch (_) {}
+      }
+      window.addEventListener('pointermove', onPointerMove, true);
+      window.addEventListener('pointerup', onPointerEnd, true);
+      window.addEventListener('pointercancel', onPointerEnd, true);
+    };
+    var onPointerDown = function(ev) {
+      if (ev.button != null && ev.button !== 0) return;
+      var sheet = panel.closest('.app-home-bottom-sheet');
+      if (sheet && sheet.hidden) return;
+      var target = ev.target;
+      if (target && target.closest && target.closest('input, textarea')) return;
+      if (blockDragSelector && target && target.closest && target.closest(blockDragSelector)) return;
+      var onHandle = !!(target && target.closest && target.closest(handleSelector));
+      var onChrome = !!(target && target.closest && target.closest(chromeSelector));
+      var inScroll = !!(scrollEl && target && scrollEl.contains(target));
+      if (onHandle) {
+        beginDrag(ev, target.closest(handleSelector), true);
+        if (ev.cancelable) ev.preventDefault();
+        return;
+      }
+      if (onChrome) {
+        beginDrag(ev, target.closest(chromeSelector), false);
+        if (ev.cancelable) ev.preventDefault();
+        return;
+      }
+      if (inScroll && scrollEl && (scrollEl.scrollTop || 0) <= 2) {
+        pendingScroll = { startY: ev.clientY, startX: ev.clientX, pointerId: ev.pointerId != null ? ev.pointerId : null };
+      }
+    };
+    var onPointerMove = function(ev) {
+      if (evDetailCard && evDetailCard.isScrubbing && evDetailCard.isScrubbing()) {
+        if (pendingScroll) pendingScroll = null;
+        if (dragging) {
+          dragging = false;
+          unbindWindowDrag();
+          clearTransform(false);
+          if (scrollEl) scrollEl.style.touchAction = '';
+        }
+        return;
+      }
+      if (pendingScroll && !dragging) {
+        if (pendingScroll.pointerId != null && ev.pointerId !== pendingScroll.pointerId) return;
+        var pdy = ev.clientY - pendingScroll.startY;
+        var pdx = ev.clientX - pendingScroll.startX;
+        if (pdy > SCROLL_DRAG_START_PX && pdy > Math.abs(pdx) * 1.1) {
+          if (scrollEl && (scrollEl.scrollTop || 0) > 2) { pendingScroll = null; return; }
+          pendingScroll = null;
+          beginDrag(ev, scrollEl, false);
+          setTransformDy(pdy);
+          if (ev.cancelable) ev.preventDefault();
+        }
+        return;
+      }
+      if (!dragging) return;
+      if (scrollEl && (scrollEl.scrollTop || 0) > 2 && ev.clientY - startY < 0) {
+        dragging = false;
+        unbindWindowDrag();
+        clearTransform(false);
+        if (scrollEl) scrollEl.style.touchAction = '';
+        return;
+      }
+      var dy = ev.clientY - startY;
+      if (dy > 0) setTransformDy(dy);
+      else clearTransform(false);
+      if (ev.cancelable) ev.preventDefault();
+    };
+    var onPointerEnd = function(ev) {
+      if (pendingScroll) {
+        if (pendingScroll.pointerId == null || ev.pointerId === pendingScroll.pointerId) pendingScroll = null;
+        return;
+      }
+      if (!dragging) return;
+      dragging = false;
+      if (scrollEl) scrollEl.style.touchAction = '';
+      if (captureEl && captureEl.releasePointerCapture && activePointer != null) {
+        try { captureEl.releasePointerCapture(activePointer); } catch (_) {}
+      }
+      captureEl = null;
+      activePointer = null;
+      finishDrag(Math.max(0, ev.clientY - startY), Math.abs(ev.clientY - startY));
+      if (ev.cancelable) ev.preventDefault();
+    };
+    panel.addEventListener('pointerdown', onPointerDown);
+    panel.addEventListener('pointermove', onPointerMove);
+    panel.addEventListener('pointerup', onPointerEnd);
+    panel.addEventListener('pointercancel', onPointerEnd);
+    panel.addEventListener('click', function(ev) {
+      if (!suppressClick) return;
+      suppressClick = false;
+      ev.preventDefault();
+      ev.stopPropagation();
+    }, true);
+    var handle = panel.querySelector(handleSelector);
+    if (handle) {
+      handle.style.touchAction = 'none';
+      handle.addEventListener('keydown', function(ev) {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        var sheet = panel.closest('.app-home-bottom-sheet');
+        if (sheet && sheet.hidden) return;
+        ev.preventDefault();
+        closeSheet();
+      });
+    }
+  }
+
+  function wireEvDetailSheet() {
+    if (evDetailBound) return;
+    var sheet = document.getElementById('ev-market-detail');
+    if (!sheet) return;
+    evDetailBound = true;
+    var panel = sheet.querySelector('.app-home-detail-sheet-panel');
+    var scrollEl = document.getElementById('ev-detail-scroll');
+    if (scrollEl) {
+      var lastFade = -1;
+      scrollEl.addEventListener('scroll', function() {
+        var fade = Math.min(Math.round(scrollEl.scrollTop || 0), 56);
+        if (fade === lastFade) return;
+        lastFade = fade;
+        scrollEl.style.setProperty('--sheet-top-fade', fade + 'px');
+      }, { passive: true });
+    }
+    if (panel) {
+      wireEvDetailPullDismiss(panel);
+      var swipeX0 = 0, swipeY0 = 0, swipeTracking = false;
+      panel.addEventListener('pointerdown', function(ev) {
+        if (!ev.isPrimary || (ev.button != null && ev.button !== 0)) return;
+        if (ev.target && ev.target.closest && ev.target.closest('.chart-wrap, #ev-detail-chart')) return;
+        swipeTracking = true;
+        swipeX0 = ev.clientX;
+        swipeY0 = ev.clientY;
+      }, { passive: true });
+      panel.addEventListener('pointerup', function(ev) {
+        if (!swipeTracking) return;
+        swipeTracking = false;
+        var dx = ev.clientX - swipeX0;
+        var dy = ev.clientY - swipeY0;
+        if (Math.abs(dx) < 60 || Math.abs(dy) > 45) return;
+        stepDetailMarket(dx < 0 ? 1 : -1);
+      }, { passive: true });
+      panel.addEventListener('pointercancel', function() { swipeTracking = false; }, { passive: true });
+    }
+    window.addEventListener('resize', function() {
+      var sheetNow = document.getElementById('ev-market-detail');
+      if (!sheetNow || sheetNow.hidden) return;
+      applyDetailSheetHeight();
+      resizeOpenDetailChart();
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function() {
+        var sheetNow = document.getElementById('ev-market-detail');
+        if (!sheetNow || sheetNow.hidden) return;
+        applyDetailSheetHeight();
+        resizeOpenDetailChart();
+      });
+    }
+    window.addEventListener('popstate', function() {
+      var params = new URLSearchParams(window.location.search || '');
+      var rowKey = params.get('market');
+      var sheetNow = document.getElementById('ev-market-detail');
+      var isOpen = !!(sheetNow && !sheetNow.hidden);
+      evDetailHistoryDepth = 0;
+      if (!rowKey) {
+        if (isOpen) {
+          evDetailClosingFromPopstate = true;
+          try { closeSheet(); } finally { evDetailClosingFromPopstate = false; }
+        }
+        return;
+      }
+      if (!isOpen || evDetailActiveId !== rowKey) {
+        openMarketDetail(rowKey, { fromHistory: true });
+      }
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('[data-ev-dismiss]');
+    if (d) { e.preventDefault(); closeSheet(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && openSheet) closeSheet();
+  });
+
+  /* ------------------------------------------------- market filter sheet */
+
+  var mList = document.getElementById('ev-market-list');
+  var mSearch = document.getElementById('ev-market-search');
+  var mTrigger = document.getElementById('ev-market-trigger');
+
+  function renderMarketList(q){
+    if (!mList) return;
+    q = (q || '').trim().toLowerCase();
+    var hits = countries.filter(function(m){
+      return !q || m.name.toLowerCase().indexOf(q) !== -1
+        || (m.brand || '').toLowerCase().indexOf(q) !== -1
+        || (m.place || '').toLowerCase().indexOf(q) !== -1
+        || (m.provider || '').toLowerCase().indexOf(q) !== -1
+        || (m.region || '').toLowerCase().indexOf(q) !== -1;
+    });
+    var html = '';
+    // "All markets" is the reset, so it only belongs in an unfiltered list.
+    if (!q) {
+      html += '<button type="button" class="app-home-country-option app-home-country-option--all" role="option" aria-selected="' +
+        (pickedCount === 0) + '" data-pick="">' +
+        '<span class="app-home-country-option-flag app-home-country-option-flag--globe" aria-hidden="true">' + GLOBE + '</span>' +
+        '<span class="app-home-country-option-label">All markets</span></button>';
+    }
+    if (hits.length) {
+      hits.forEach(function(m){
+        html += '<button type="button" class="app-home-country-option" role="option" aria-selected="' +
+          (picked[m.slug] === true) + '" data-pick="' + m.slug + '">' +
+          flagSpan(m, 'app-home-country-option-flag') +
+          '<span class="app-home-country-option-label">' + m.name + '</span></button>';
+      });
+    }
+    if (!hits.length) html += '<p class="ev-empty">No markets match that search.</p>';
+    mList.innerHTML = html;
+  }
+
+  /* The dashboard's trigger states, one for one: globe when nothing is picked,
+     the market's own flag when exactly one is, globe and a count beyond that. */
+  function syncMarketTrigger(){
+    var icon = document.getElementById('ev-market-icon');
+    var label = document.getElementById('ev-market-label');
+    if (!mTrigger || !icon || !label) return;
+    var only = null;
+    if (pickedCount === 1) {
+      for (var i = 0; i < countries.length; i++) if (picked[countries[i].slug]) { only = countries[i]; break; }
+    }
+    if (pickedCount === 0) {
+      icon.className = 'app-home-country-trigger-icon';
+      icon.innerHTML = GLOBE;
+      label.textContent = 'All markets';
+    } else if (only) {
+      if (only.iso) { icon.className = 'app-home-country-trigger-icon fi fi-' + only.iso; icon.innerHTML = ''; }
+      else { icon.className = 'app-home-country-trigger-icon'; icon.innerHTML = GLOBE; }
+      label.textContent = only.name;
+    } else {
+      // Exactly one region's worth and nothing else? Name it — "Europe" tells
+      // you what you are looking at in a way "38 markets" never does.
+      var whole = null;
+      for (var j = 0; j < regions.length; j++) {
+        if (regionFullyPicked(regions[j].slug) && regionMarkets(regions[j].slug).length === pickedCount) {
+          whole = regions[j];
+          break;
+        }
+      }
+      icon.className = 'app-home-country-trigger-icon';
+      icon.innerHTML = GLOBE;
+      label.textContent = whole ? whole.name : pickedCount + ' markets';
+    }
+    mTrigger.classList.toggle('app-home-country-tabs-trigger--filtered', pickedCount > 0);
+    mTrigger.classList.toggle('is-multi', pickedCount > 1);
+    mTrigger.setAttribute('aria-label', 'Filter by market, ' + label.textContent.toLowerCase());
+  }
+
+  function setPicked(slug, on){
+    if (on && !picked[slug]) { picked[slug] = true; pickedCount++; }
+    else if (!on && picked[slug]) { delete picked[slug]; pickedCount--; }
+  }
+
+  if (mList) mList.addEventListener('click', function(e){
+    var g = e.target.closest('[data-pick-region]');
+    if (g) {
+      var gs = g.getAttribute('data-pick-region');
+      // Already all in? Then the tap means "drop this region", not "re-add it".
+      var on = !regionFullyPicked(gs);
+      regionMarkets(gs).forEach(function(m){ setPicked(m.slug, on); });
+    } else {
+      var b = e.target.closest('[data-pick]');
+      if (!b) return;
+      var slug = b.getAttribute('data-pick');
+      if (!slug) { picked = {}; pickedCount = 0; }
+      else setPicked(slug, !picked[slug]);
+    }
+    renderMarketList(mSearch ? mSearch.value : '');
+    syncMarketTrigger();
+    apply();
+  });
+  if (mSearch) mSearch.addEventListener('input', function(){ renderMarketList(mSearch.value); });
+  if (mTrigger) mTrigger.addEventListener('click', function(e){
+    e.stopPropagation();
+    renderMarketList('');
+    if (mSearch) mSearch.value = '';
+    showSheet('ev-market-sheet','ev-market-trigger','ev-market-search');
+  });
+
+  /* -------------------------------------------------------- search sheet */
+
+  var sList = document.getElementById('ev-search-list');
+  var sSearch = document.getElementById('ev-search');
+  var sHead = document.getElementById('ev-search-head');
+  var sEmpty = document.getElementById('ev-search-empty');
+
+  function renderSearchList(q){
+    if (!sList) return;
+    q = (q || '').trim().toLowerCase();
+    var hits = markets.filter(function(m){
+      return !q || m.name.toLowerCase().indexOf(q) !== -1
+        || (m.brand || '').toLowerCase().indexOf(q) !== -1
+        || (m.place || '').toLowerCase().indexOf(q) !== -1
+        || (m.provider || '').toLowerCase().indexOf(q) !== -1
+        || (m.region || '').toLowerCase().indexOf(q) !== -1;
+    });
+    sList.innerHTML = hits.map(function(m){
+      var open = m.rowId
+        ? 'button type="button" class="app-home-search-suggest-item" role="listitem" data-ev-open="' + m.rowId + '" aria-haspopup="dialog" aria-controls="ev-market-detail"'
+        : 'span class="app-home-search-suggest-item" role="listitem"';
+      var close = m.rowId ? 'button' : 'span';
+      return '<' + open + '>' +
+        '<div class="app-home-search-suggest-item-main">' +
+          flagSpan(m, 'app-home-flag') +
+          '<div class="app-home-search-suggest-text">' +
+            '<div class="app-home-region-label">' +
+              '<span class="app-home-region-country">' + (m.brand || m.provider) + '</span>' +
+              '<span class="app-home-region-place-row"><span class="app-home-region-place">' +
+                rowSublineJs(m.name, m.place, m.cls) +
+              '</span></span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</' + close + '>';
+    }).join('');
+    if (sHead) sHead.textContent = q ? hits.length + (hits.length === 1 ? ' market' : ' markets') : 'All markets';
+    if (sEmpty) sEmpty.hidden = hits.length !== 0;
+  }
+
+  var searchBtn = document.getElementById('ev-search-btn');
+  if (searchBtn) searchBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    renderSearchList('');
+    if (sSearch) sSearch.value = '';
+    showSheet('ev-search-sheet','ev-search-btn','ev-search');
+  });
+  if (sSearch) sSearch.addEventListener('input', function(){ renderSearchList(sSearch.value); });
+
+  /* ---------------------------------------------------------- sort sheet */
+
+  var sortTrigger = document.getElementById('ev-sort-trigger');
+  var sortList = document.getElementById('ev-sort-list');
+  if (sortTrigger) sortTrigger.addEventListener('click', function(e){
+    e.stopPropagation();
+    showSheet('ev-sort-sheet','ev-sort-trigger');
+  });
+  if (sortList) sortList.addEventListener('click', function(e){
+    var b = e.target.closest('[data-sortopt]');
+    if (!b) return;
+    // Always land on the column's own default, never toggle out from under it.
+    sortCol = null;
+    sort(b.getAttribute('data-sortopt')); // markSort() ticks the option
+    closeSheet();
+  });
+
+  /* ------------------------------------------------------------- near you */
+
+  /* Located the way the dashboard locates you: IP geo from /api/v1/geo, which
+     reads Vercel's edge headers. Deliberately not navigator.geolocation — a
+     permission prompt on load to reorder a table nobody asked to reorder is a
+     bad trade, and the dashboard doesn't make it either.
+
+     Country first; in Malaysia, the local utility if geo can name it.
+     Tenaga Nasional, SESB and Sarawak Energy do not share a grid, so a KL
+     visitor should not be shown a Kuching tariff. Ambiguous geo keeps every
+     Malaysian utility rather than guessing. */
+  var nearIso = '';
+  var nearTerritory = '';
+
+  function providerMatchesTerritory(provider, region) {
+    if (!region) return true;
+    var p = String(provider || '').toLowerCase();
+    if (region === 'Semenanjung') return /tenaga|peninsular/.test(p);
+    if (region === 'Sabah') return /sabah/.test(p);
+    if (region === 'Sarawak') return /sarawak/.test(p);
+    return true;
+  }
+
+  function nearRow(m, idx){
+    var open = m.rowId
+      ? 'button type="button" class="ev-trow-link" data-ev-open="' + m.rowId + '" aria-haspopup="dialog" aria-controls="ev-market-detail"'
+      : 'a class="ev-trow-link" href="/jet-fuel/' + m.slug + '"';
+    var close = m.rowId ? 'button' : 'a';
+    return '<tr class="app-home-row ev-trow app-home-near-table-row">' +
+      '<td class="app-home-td app-home-td--rank">' + (idx + 1) + '</td>' +
+      '<td class="app-home-td app-home-td--name">' +
+        '<' + open + '>' +
+          '<div class="app-home-region-cell">' +
+            flagSpan(m, 'app-home-flag') +
+            '<div class="app-home-search-suggest-text app-home-near-table-text">' +
+              '<div class="app-home-region-label">' +
+                '<span class="app-home-region-country">' + (m.brand || m.provider) + '</span>' +
+                '<span class="app-home-region-place-row"><span class="app-home-region-place">' +
+                  rowSublineJs(m.name, m.place, m.cls) +
+                '</span></span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</' + close + '>' +
+      '</td>' +
+      '<td class="app-home-td app-home-td--price">' + m.kwhHtml + '</td>' +
+      '<td class="app-home-td app-home-td--chg">' + (m.chgHtml || '') + '</td>' +
+    '</tr>';
+  }
+
+  function renderNear(iso, territory){
+    var section = document.getElementById('ev-near-section');
+    var body = document.getElementById('ev-near-body');
+    var title = document.getElementById('ev-near-title');
+    if (!section || !body || !title) return;
+    var mine = [];
+    for (var i = 0; i < markets.length; i++) {
+      if (markets[i].iso === iso) mine.push(markets[i]);
+    }
+    // No household rate for where they are: nothing here is "near you".
+    if (!mine.length) return;
+    var local = mine.filter(function(m){ return providerMatchesTerritory(m.provider, territory); });
+    if (!local.length) local = mine;
+    /* Do not re-filter by Household/Business/Industrial — those tabs only
+       narrow the main table. Near You stays on the geo-picked utility's rows. */
+    // Same as fuel Near You: cheapest first so the # column is a real ranking.
+    local = local.slice().sort(function(a, b){
+      var av = a.kwhUsd, bv = b.kwhUsd;
+      if (av === bv) return 0;
+      if (!(av < Infinity) && !(bv < Infinity)) return 0;
+      if (!(av < Infinity)) return 1;
+      if (!(bv < Infinity)) return -1;
+      return av - bv;
+    });
+    var html = '';
+    for (var j = 0; j < local.length; j++) html += nearRow(local[j], j);
+    body.innerHTML = html;
+    title.textContent = mine[0].name;
+    section.hidden = false;
+    section.removeAttribute('aria-hidden');
+    paintPrices();
+  }
+
+  /* Open on the reader's own market when we publish it.
+     
+     Deliberately conditional. Preselecting a country we do not carry would show
+     an empty table to someone who had chosen nothing, which is worse than the
+     full list — so a reader in a market we have no tariff for keeps All markets.
+     It also yields to any choice already made: geo resolves asynchronously, and
+     a reader who picked a market in the meantime should not have it overwritten
+     from under them. */
+  function preselectOwnMarket(iso){
+    if (pickedCount !== 0) return;
+    var mine = null;
+    for (var i = 0; i < countries.length; i++) {
+      if ((countries[i].iso || '').toLowerCase() === iso) { mine = countries[i]; break; }
+    }
+    if (!mine) return;
+    setPicked(mine.slug, true);
+    renderMarketList(mSearch ? mSearch.value : '');
+    syncMarketTrigger();
+    apply();
+  }
+
+  try {
+    fetch('/api/v1/geo', { headers: { accept: 'application/json' } })
+      .then(function(r){ return r && r.ok ? r.json() : null; })
+      .then(function(g){
+        var iso = g && g.country_code ? String(g.country_code).toLowerCase() : '';
+        if (!iso) return;
+        nearIso = iso;
+        nearTerritory = (g && g["my_electricity"]) ? String(g["my_electricity"]) : '';
+        renderNear(nearIso, nearTerritory);
+        preselectOwnMarket(iso);
+      })
+      .catch(function(){ /* no geo, no section — never an error state */ });
+  } catch (_) {}
+
+  /* The default tab is rendered active, so narrow the table to match it. */
+  apply();
+
+  function paintPricesAndDetail() {
+    paintPrices();
+    refreshOpenDetailCurrency();
+  }
+  paintPricesAndDetail();
+  window.addEventListener('pageshow', paintPricesAndDetail);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) paintPricesAndDetail(); });
+  window.addEventListener('focus', paintPricesAndDetail);
+  window.addEventListener('storage', function(e){
+    if (!e.key || e.key === 'ppx:currency' || e.key === 'app_highlight_usd' || e.key === 'ppx:unit') paintPricesAndDetail();
+  });
+  try {
+    var bootMarket = new URLSearchParams(window.location.search || '').get('market');
+    if (bootMarket) openMarketDetail(bootMarket, { fromHistory: true });
+  } catch (_) {}
+})();
+</script>
+</body>
+</html>

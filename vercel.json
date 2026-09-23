@@ -533,6 +533,39 @@
       ]
     },
     {
+      "source": "/jet-fuel",
+      "destination": "https://app.petrolprice.xyz/jet-fuel",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/jet-fuel",
+      "destination": "https://app.petrolprice.xyz/jet-fuel",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "www.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/jet-fuel",
+      "destination": "https://app.staging.petrolprice.xyz/jet-fuel",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
       "source": "/(about|blog|careers|faq|methodology|mcp|pricing|privacy|terms|fuel-prices)",
       "destination": "https://petrolprice.xyz/$1",
       "permanent": true,
@@ -841,6 +874,10 @@
     {
       "path": "/api/cron/refresh-intelligence",
       "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/refresh-jetfuel",
+      "schedule": "15 7 * * *"
     }
   ]
 }

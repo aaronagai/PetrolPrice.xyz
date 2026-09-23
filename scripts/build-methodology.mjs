@@ -233,6 +233,12 @@ ${[...primary, ...crossChecked].sort(byName).map(row).join('\n')}
         <p>All prices are published <strong>per litre in the market&rsquo;s local currency</strong>, including markets that quote in gallons domestically &mdash; United States figures are converted from US gallons at 3.785411784 litres. Grade names are mapped to a common set (entry, regular, premium, diesel and market-specific variants) because a &ldquo;RON 95&rdquo; in one market is not the same product as in another. Where a market reports by region, province or fuel brand, we keep that dimension rather than flattening it to a single national average.</p>
       </div>
 
+      <h2 class="careers-section-title">Jet fuel</h2>
+      <div class="careers-intro">
+        <p>The <a href="https://app.petrolprice.xyz/jet-fuel">jet fuel page</a> uses the same units rule &mdash; <strong>per litre in local currency</strong> &mdash; but its figures are not all the same kind of price, and each row says which it is. The United States row is the <strong>US Gulf Coast spot price</strong> (EIA, via FRED), a wholesale benchmark converted from US gallons; it is not what any airport charges. The other rows are <strong>posted airport prices</strong> from the body that sets or publishes them: Mexico City from Aeropuertos y Servicios Auxiliares (Pemex price plus storage and hydrant delivery, before VAT, weekly); Lusaka from Zambia&rsquo;s Energy Regulation Board; Delhi from IndianOil; Jakarta from Pertamina; Bangladesh from its Energy Regulatory Commission. Where a market prices domestic and international flights separately, we show the domestic price.</p>
+        <p>We do not republish the IATA/Platts regional jet fuel index: it is licensed data. The page&rsquo;s benchmark chart sets US Gulf Coast jet fuel against Brent crude, both per barrel, so the refining margin between them is visible.</p>
+      </div>
+
       <h2 class="careers-section-title">Corrections</h2>
       <div class="careers-intro">
         <p>Historical figures are occasionally corrected &mdash; a source restates a number, or we find a parsing error. When that happens we fix the series rather than leaving a known-wrong value in place. If a correction affects a figure you have already cited, write to us and we will tell you exactly what changed and when.</p>

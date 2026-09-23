@@ -475,7 +475,7 @@ export function electricityBundleMayReplace(incoming, previous) {
  * of guesses would be worse than an empty one: the caller's quality gate sees
  * `Overview` missing, refuses to serve, and last-known-good stays up.
  *
- * @param {{ sheetId?: string, tabs?: string[], source?: string }} [opts]
+ * @param {{ sheetId?: string, tabs?: string[], source?: string, fetchPolicy?: object, mapCsv?: (csv: string) => string }} [opts]
  */
 export async function fetchElectricityBundlePayload(opts = {}) {
   const sheetId = opts.sheetId || ELECTRICITY_SHEET_ID;
@@ -491,8 +491,14 @@ export async function fetchElectricityBundlePayload(opts = {}) {
   const sheets = await fetchSheetTabs(tabs, {
     sheetId,
     fetchInit,
-    policy: ELECTRICITY_FETCH_POLICY,
+    policy: opts.fetchPolicy || ELECTRICITY_FETCH_POLICY,
   });
+  /* A workbook on this machinery whose columns carry its own names (jet fuel's
+     `domestic` / `international`) maps them onto the class shape here, once, so
+     KV, the snapshot and every parser downstream see a tab they already read. */
+  if (typeof opts.mapCsv === 'function') {
+    for (const k of Object.keys(sheets)) if (sheets[k]) sheets[k] = opts.mapCsv(sheets[k]);
+  }
 
   /* Fetched separately above (the tab list came out of it), so put it back. */
   sheets[ELECTRICITY_OVERVIEW_TAB] = overviewOk ? overview : '';

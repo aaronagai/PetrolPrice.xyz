@@ -62,9 +62,42 @@ World Bank's IBNET and GWI tariff surveys use. Open a row for what its figure in
        water utilities follow it too, and /api/v1/geo only resolves that one. */
     geoKey: 'my_electricity',
   },
+  jetfuel: {
+    slug: 'jet-fuel',
+    label: 'Jet fuel',
+    unit: 'L',
+    unitLabel: '/L',
+    navSub: 'Airport and benchmark prices',
+    title: 'Jet fuel prices by country — airport and benchmark prices | petrolprice.xyz',
+    description: (n) =>
+      `Jet fuel price per litre in ${n} markets — the US Gulf Coast benchmark and posted airport prices, with what each figure includes.`,
+    tableAria: 'Jet fuel prices by market',
+    shareTitle: 'Jet fuel prices',
+    footnote: `Prices follow the currency and units in Settings, with each market ranked in USD per
+litre so the order stays comparable. Figures are <strong>not all on one basis</strong>: the United States
+row is the Gulf Coast wholesale spot price, a benchmark rather than what any airport charges, and the others
+are posted airport prices, some before tax. Open a row for what its figure includes and where it comes from.`,
+    marketPages: false,
+    geoKey: 'my_electricity',
+    /* The workbook's `domestic` / `international` columns are read as the
+       household / business classes (api/_lib/jetfuel-sheet.js); the page calls
+       them what they are. */
+    classLabels: { household: 'Domestic', business: 'International', industrial: 'Industrial' },
+    /* Stored per litre; Settings → Units (`ppx:unit`) can show US gallons. */
+    volume: true,
+    /* Markets whose own quote is per gallon: under the default Auto unit the
+       ranked column stays per litre and this figure drops to a subline
+       (DESIGN.md, 2026-07-15). */
+    nativeGallon: ['us'],
+  },
 };
 
 let U = UTILITIES.electricity;
+
+/** The label a class goes by on the current utility's page. */
+function classLabel(cls) {
+  return (U.classLabels && U.classLabels[cls]) || CLASS_LABEL[cls];
+}
 
 export function esc(s) {
   return String(s == null ? '' : s).replace(
@@ -557,6 +590,7 @@ function navOverlay(current) {
       ${item('/', 'Petrol & Diesel', 'Pump prices in 196 markets', false, { id: 'app-nav-dashboard-link' })}
       ${item('/electricity', 'Electricity', 'Household price per kWh', current === 'electricity')}
       ${item('/water', 'Water', 'Household price per m³', current === 'water')}
+      ${item('/jet-fuel', 'Jet fuel', 'Airport and benchmark prices', current === 'jet-fuel')}
       ${item('/intelligence', 'Intelligence', 'What a million tokens costs', current === 'intelligence')}
       ${item('/compare', 'Compare Markets', 'Find the cheapest fuel', false)}
       ${item('/garage', 'My Garage', 'Know what every tank costs', false)}
@@ -597,6 +631,7 @@ function footer() {
       <a data-site-path="/fuel-prices/" href="https://petrolprice.xyz/fuel-prices/">Fuel prices</a>
       <a data-app-path="/electricity" href="https://app.petrolprice.xyz/electricity">Electricity</a>
       <a data-app-path="/water" href="https://app.petrolprice.xyz/water">Water</a>
+      <a data-app-path="/jet-fuel" href="https://app.petrolprice.xyz/jet-fuel">Jet fuel</a>
       <a data-site-path="/about/" href="https://petrolprice.xyz/about/">About</a>
       <a data-site-path="/faq/" href="https://petrolprice.xyz/faq/">FAQ</a>
       <a data-site-path="/mcp" href="https://petrolprice.xyz/mcp">MCP</a>
@@ -725,7 +760,7 @@ function tariffsCard(m) {
       <thead>
         <tr>
           <th class="app-home-th app-home-th--name" scope="col">Provider</th>
-          ${classes.map((c) => `<th class="app-home-th app-home-th--price" scope="col">${esc(CLASS_LABEL[c])}</th>`).join('\n          ')}
+          ${classes.map((c) => `<th class="app-home-th app-home-th--price" scope="col">${esc(classLabel(c))}</th>`).join('\n          ')}
         </tr>
       </thead>
       <tbody>
@@ -1350,7 +1385,7 @@ function nearSection() {
         <tr>
           <th class="app-home-th app-home-th--rank" scope="col">#</th>
           <th class="app-home-th app-home-th--name" scope="col">Market</th>
-          <th class="app-home-th app-home-th--price" scope="col">${esc(U.unitLabel)}</th>
+          <th class="app-home-th app-home-th--price" scope="col"><span class="ev-unit">${esc(U.unitLabel)}</span></th>
           <th class="app-home-th app-home-th--chg" scope="col">1M %</th>
         </tr>
       </thead>
@@ -1541,7 +1576,7 @@ export function renderIndex(markets, opts = {}) {
           provider,
           ...splitProviderLabel(provider),
           cls,
-          clsLabel: CLASS_LABEL[cls],
+          clsLabel: classLabel(cls),
           rowId: `${m.slug}-${cls}-${slugish(provider)}`,
           perKwh: amount,
           currency: h.currency || null,
@@ -1574,7 +1609,7 @@ export function renderIndex(markets, opts = {}) {
         provider,
         ...splitProviderLabel(provider),
         cls: 'household',
-        clsLabel: CLASS_LABEL.household,
+        clsLabel: classLabel('household'),
         rowId: `${m.slug}-household`,
         perKwh: c ? c.perKwh : null,
         currency: c ? c.currency : null,
@@ -1642,7 +1677,7 @@ export function renderIndex(markets, opts = {}) {
      an All view mixes three customers into one ranking where the cheapest row
      may be an industrial tariff nobody reading can buy. All stays available. */
   const defaultClass = presentClasses.includes('household') ? 'household' : 'all';
-  const classTabs = [['all', 'All'], ...presentClasses.map((c) => [c, CLASS_LABEL[c]])]
+  const classTabs = [['all', 'All'], ...presentClasses.map((c) => [c, classLabel(c)])]
     .map(
       ([key, label]) =>
         `<button type="button" role="tab" class="app-home-fuel-tab${
@@ -1661,7 +1696,13 @@ export function renderIndex(markets, opts = {}) {
           r.currency || '',
         )}" data-fx="${esc(r.fx == null ? '' : String(r.fx))}">${esc(
           formatKwh(r.perKwhUsd ?? r.perKwh, r.perKwhUsd != null ? 'USD' : r.currency),
-        )}</span>` + sinceHtml(r.effectiveFrom);
+        )}</span>` +
+        (U.volume && (U.nativeGallon || []).includes(r.iso2)
+          ? `<span class="ppx-freshness ev-native-gal" data-local="${esc(String(r.perKwh ?? ''))}" data-ccy="${esc(
+              r.currency || '',
+            )}" data-fx="${esc(r.fx == null ? '' : String(r.fx))}" hidden></span>`
+          : '') +
+        sinceHtml(r.effectiveFrom);
 
       return `<tr class="app-home-row ev-trow" data-slug="${esc(r.slug)}" data-region="${esc(
         r.regionSlug,
@@ -1695,13 +1736,13 @@ export function renderIndex(markets, opts = {}) {
      text off the second. Rendering it server-side means the arrow is on the
      default (cheapest /kWh) column before any script runs — which is
      also the only thing telling a reader these headers are sortable at all. */
-  const th = (label, col, cls = '', sorted = false) =>
+  const th = (label, col, cls = '', sorted = false, unit = false) =>
     `<th class="app-home-th ${cls} app-home-th--sortable" data-sort-col="${col}" scope="col"${
       sorted ? ' aria-sort="ascending"' : ''
     }>
       <button type="button" class="app-home-col-head-btn${
         sorted ? ' app-home-col-head-btn--active' : ''
-      }" data-sort="${col}">${esc(label)}</button>
+      }" data-sort="${col}">${unit ? `<span class="ev-unit">${esc(label)}</span>` : esc(label)}</button>
     </th>`;
 
   return `${head({ title, description, canonical: `${ORIGIN}/${U.slug}`, noindex: !markets.some((m) => m.indexable) })}
@@ -1710,6 +1751,7 @@ ${header(U.label)}
 <div class="ev-hero">
   <h1 class="ev-hero-kicker">${esc(U.label)}</h1>
 </div>
+${opts.introHtml || ''}
 
 ${nearSection()}
 
@@ -1729,7 +1771,7 @@ ${nearSection()}
       <tr>
         <th class="app-home-th app-home-th--rank">#</th>
         ${th('Market', 'name', 'app-home-th--name')}
-        ${th(U.unitLabel, 'kwh', 'app-home-th--price', true)}
+        ${th(U.unitLabel, 'kwh', 'app-home-th--price', true, true)}
         ${th('1M %', 'chg', 'app-home-th--chg')}
 
       </tr>
@@ -1810,6 +1852,28 @@ function indexScript(usdRates, detailRows) {
     var n = Number(amount).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
     return n + (code ? ' ' + code : '');
   }
+  /* Settings → Units, the same key and link override the dashboard reads
+     (assets/utils.js ppxUnitPref): 'auto', 'L' or 'gal'. Storage is per litre.
+     Auto keeps the ranked column per litre and shows a per-gallon market's own
+     quote as a subline; only an explicit Gallon turns the column. */
+  var VOLUME = ${U.volume ? 'true' : 'false'};
+  var GALLON_L = 3.785411784;
+  function unitPref() {
+    if (!VOLUME) return 'auto';
+    try {
+      var raw = String(new URLSearchParams(window.location.search || '').get('unit') || '').trim().toLowerCase();
+      if (raw === 'l' || raw === 'litre' || raw === 'liter') return 'L';
+      if (raw === 'gal' || raw === 'gallon') return 'gal';
+    } catch (_) {}
+    try {
+      var v = localStorage.getItem('ppx:unit');
+      return v === 'L' || v === 'gal' ? v : 'auto';
+    } catch (_) {
+      return 'auto';
+    }
+  }
+  function volMult() { return unitPref() === 'gal' ? GALLON_L : 1; }
+  function unitLabel() { return VOLUME && unitPref() === 'gal' ? '/gal' : ${JSON.stringify(U.unitLabel)}; }
   function currencyPref() {
     try {
       var raw = new URLSearchParams(window.location.search || '').get('currency');
@@ -1831,7 +1895,7 @@ function indexScript(usdRates, detailRows) {
   /* storage → USD via the row's fx (same oriented rate fuel uses), then into
      the Settings currency. 'local' and missing FX both show the published unit. */
   function displayOf(local, ccy, fx) {
-    var loc = parseFloat(local);
+    var loc = parseFloat(local) * volMult();
     if (!isFinite(loc)) return '—';
     var pref = currencyPref();
     if (pref === 'local') return formatKwhJs(loc, ccy);
@@ -1843,7 +1907,7 @@ function indexScript(usdRates, detailRows) {
     return formatKwhJs(loc * mFrom / mTo, pref);
   }
   function displayAmount(local, ccy, fx) {
-    var loc = parseFloat(local);
+    var loc = parseFloat(local) * volMult();
     if (!isFinite(loc)) return null;
     var pref = currencyPref();
     if (pref === 'local') return { amount: loc, ccy: ccy };
@@ -1863,6 +1927,16 @@ function indexScript(usdRates, detailRows) {
       var fxRaw = parseFloat(el.getAttribute('data-fx'));
       el.textContent = displayOf(local, el.getAttribute('data-ccy'), isFinite(fxRaw) ? fxRaw : null);
     }
+    if (!VOLUME) return;
+    var unit = unitLabel();
+    document.querySelectorAll('.ev-unit').forEach(function(u){ u.textContent = unit; });
+    var auto = unitPref() === 'auto';
+    document.querySelectorAll('.ev-native-gal').forEach(function(g){
+      g.hidden = !auto;
+      if (!auto) return;
+      var fxg = parseFloat(g.getAttribute('data-fx'));
+      g.textContent = ' ' + displayOf(parseFloat(g.getAttribute('data-local')) * GALLON_L, g.getAttribute('data-ccy'), isFinite(fxg) ? fxg : null) + '/gal';
+    });
   }
 
   function num(el, key){ var v = el.getAttribute(key); return v === '' || v === null ? NaN : parseFloat(v); }
@@ -1876,7 +1950,7 @@ function indexScript(usdRates, detailRows) {
     var on = document.querySelector('[data-ev-class].app-home-fuel-tab--active');
     return (on && on.getAttribute('data-ev-class')) || 'all';
   })();
-  var CLASS_NEAR = { household: 'Household', business: 'Business', industrial: 'Industrial' };
+  var CLASS_NEAR = ${JSON.stringify({ household: classLabel('household'), business: classLabel('business'), industrial: classLabel('industrial') })};
   function rowSublineJs(country, place, cls){
     var c = String(country || ''), p = String(place || '');
     return [c, p && p.toLowerCase() !== c.toLowerCase() ? p : '', CLASS_NEAR[cls]].filter(Boolean).join(' · ');
@@ -2201,7 +2275,7 @@ function indexScript(usdRates, detailRows) {
       iso2: d.iso2 || '',
       series: series,
       currency: (latest && latest.ccy) || ccyLabel || d.currency || '',
-      unit: ${JSON.stringify(U.unitLabel)},
+      unit: unitLabel(),
       value: latest ? latest.amount : d.perKwh
     };
   }
@@ -3007,7 +3081,7 @@ function indexScript(usdRates, detailRows) {
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) paintPricesAndDetail(); });
   window.addEventListener('focus', paintPricesAndDetail);
   window.addEventListener('storage', function(e){
-    if (!e.key || e.key === 'ppx:currency' || e.key === 'app_highlight_usd') paintPricesAndDetail();
+    if (!e.key || e.key === 'ppx:currency' || e.key === 'app_highlight_usd' || e.key === 'ppx:unit') paintPricesAndDetail();
   });
   try {
     var bootMarket = new URLSearchParams(window.location.search || '').get('market');

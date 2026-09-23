@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 412" aria-hidden="true">
+  <defs>
+    <style>
+      .j-1 { fill: #455a64; }
+      .j-2 { fill: #78909c; }
+      .j-3 { fill: #b0bec5; }
+    </style>
+  </defs>
+  <!-- An airliner seen from above: the same flat two-tone treatment as the other utility icons. -->
+  <path class="j-2" d="M200 150 L380 236 C390 241 392 256 382 258 L200 222 Z"/>
+  <path class="j-1" d="M200 150 L20 236 C10 241 8 256 18 258 L200 222 Z"/>
+  <path class="j-2" d="M200 330 L290 372 C298 376 298 390 290 390 L200 372 Z"/>
+  <path class="j-1" d="M200 330 L110 372 C102 376 102 390 110 390 L200 372 Z"/>
+  <path class="j-1" d="M200 8 C176 8 170 44 170 80 L170 336 C170 372 182 404 200 404 Z"/>
+  <path class="j-2" d="M200 8 C224 8 230 44 230 80 L230 336 C230 372 218 404 200 404 Z"/>
+  <path class="j-3" d="M186 52 C186 36 214 36 214 52 L214 70 L186 70 Z"/>
+</svg>

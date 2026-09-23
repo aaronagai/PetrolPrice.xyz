@@ -155,6 +155,10 @@ export function appFooterAndMenu() {
           <span>Water</span>
           <span class="app-nav-menu-item-sub">Household price per m³</span>
         </a>
+        <a id="app-nav-jetfuel-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/jet-fuel" data-app-path="/jet-fuel">
+          <span>Jet fuel</span>
+          <span class="app-nav-menu-item-sub">Airport and benchmark prices</span>
+        </a>
         <a id="app-nav-intelligence-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/intelligence" data-app-path="/intelligence" data-current="1" aria-disabled="true">
           <span>Intelligence</span>
           <span class="app-nav-menu-item-sub">What a million tokens costs</span>

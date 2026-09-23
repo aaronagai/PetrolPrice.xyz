@@ -74,24 +74,28 @@ report with `--base https://staging.petrolprice.xyz` therefore shows staging's o
 
 Some Gulf markets (e.g. SA, KW) may show very old sheet dates when sources publish infrequently — track trend, not just absolute age.
 
-### Four workbooks, one model — the Google Sheet is the record
+### Five workbooks, one model — the Google Sheet is the record
 
-Petrol (`PetrolPrice`), electricity (`ElectricityPrice.xyz`), water (`WaterPrice.xyz`) and
-intelligence (`IntelligencePrice.xyz`, token prices) each have their own workbook and their own
-pipeline folder under `~/Library/Application Support/PetrolPrice/` (`petrol/`, `electric/`,
-`water/`, `intelligence/`; model stated in its root `README.md`). For all four: what a tab holds
+Petrol (`PetrolPrice`), electricity (`ElectricityPrice.xyz`), water (`WaterPrice.xyz`),
+intelligence (`IntelligencePrice.xyz`, token prices) and jet fuel (`JetFuelPrice.xyz`) each have
+their own workbook and their own pipeline folder under `~/Library/Application Support/PetrolPrice/`
+(`petrol/`, `electric/`, `water/`, `intelligence/`, `jetfuel/`; model stated in its root
+`README.md`). For all five: what a tab holds
 is what the site publishes; feeds and people **append rows to the sheet**; seed scripts/files
 bootstrap a tab once and live in `archive/` (running one on an existing tab reverts it). The
 three utility workbooks carry the same 196 market tabs, A–Z after `Overview`; an unpriced market
 is an empty tab with `live = No` (`shared/ensure_tabs.py`). Intelligence's "markets" are the
 providers (one tab each), its rows are priced per model, and a `Models` tab is the registry.
 Publish endpoints: `/api/cron/refresh-prices`, `/api/cron/refresh-electricity`,
-`/api/cron/refresh-water`, `/api/cron/refresh-intelligence` — the launchd jobs call them after a
+`/api/cron/refresh-water`, `/api/cron/refresh-intelligence`, `/api/cron/refresh-jetfuel` — the launchd jobs call them after a
 run, so a sheet edit reaches the site without a deploy (the `/electricity`, `/water` and
 `/intelligence` pages themselves re-render on the next deploy from the workbook, with
 `data/*-snapshot.json` as the break-glass fallback). Water's basis: 15 m³/month all-in per m³
 (`water/README.md`); electricity's: Eurostat bands DC/IA/IB (`electric/REFRESH_SOURCES.md`);
-intelligence's: USD per million tokens, 3 input : 1 output, list price (`scripts/lib/ai-prices.mjs`).
+intelligence's: USD per million tokens, 3 input : 1 output, list price (`scripts/lib/ai-prices.mjs`);
+jet fuel's: local currency per litre, each row's `basis` saying benchmark or airport price
+(`jetfuel/README.md`). Jet fuel tabs use `domestic` / `international` columns, mapped to the
+class shape on fetch (`api/_lib/jetfuel-sheet.js`); `/jet-fuel` honours Settings → Units.
 
 ### After local sheet updates (pp-refresh)
 
