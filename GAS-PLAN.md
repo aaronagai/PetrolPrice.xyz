@@ -1,5 +1,10 @@
 # Plan — Natural gas prices
 
+> **Status 2026-09-24:** Phases 0–2 built. `GasPrice.xyz` workbook (32 live markets: 30 Eurostat,
+> USA via EIA, UK via Eurostat→Ofgem), weekly launchd `com.petrolprice.gas-sync`, `/natural-gas`
+> (slug chosen over `/gas` so `/lpg` can sit beside it), `/api/gas-bundle`, `/api/cron/refresh-gas`.
+> Poland, Ukraine, Albania left empty (newest Eurostat figure >3 years old). Phase 3–4 open.
+
 ## What changes (one line)
 Alongside petrol, electricity and water, the site starts answering **"what a kilowatt-hour of
 piped household gas costs here, all taxes in — and whether it is cheaper to heat with gas or with

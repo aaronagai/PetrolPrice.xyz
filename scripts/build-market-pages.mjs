@@ -136,6 +136,7 @@ const STATIC_SITEMAP_PAGES = [
     { loc: `${ORIGIN}/electricity`, priority: null },
     { loc: `${ORIGIN}/water`, priority: null },
     { loc: `${ORIGIN}/jet-fuel`, priority: null },
+    { loc: `${ORIGIN}/natural-gas`, priority: null },
     { loc: `${ORIGIN}/tools/fuel-surcharge`, priority: null },
     { loc: `${ORIGIN}/about`, priority: null },
     { loc: `${ORIGIN}/faq`, priority: null },

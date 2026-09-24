@@ -533,6 +533,39 @@
       ]
     },
     {
+      "source": "/natural-gas",
+      "destination": "https://app.petrolprice.xyz/natural-gas",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/natural-gas",
+      "destination": "https://app.petrolprice.xyz/natural-gas",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "www.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/natural-gas",
+      "destination": "https://app.staging.petrolprice.xyz/natural-gas",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
       "source": "/jet-fuel",
       "destination": "https://app.petrolprice.xyz/jet-fuel",
       "permanent": true,
@@ -878,6 +911,10 @@
     {
       "path": "/api/cron/refresh-jetfuel",
       "schedule": "15 7 * * *"
+    },
+    {
+      "path": "/api/cron/refresh-gas",
+      "schedule": "30 7 * * *"
     }
   ]
 }

@@ -28,11 +28,15 @@ import { identityForElectricityTab, readMarketTab } from './electricity-data.mjs
 export const WATER_BOUNDS_USD = [0.01, 15];
 
 export function plausiblePerM3(amount, usdPerUnit) {
+  return plausibleIn(WATER_BOUNDS_USD, amount, usdPerUnit, true);
+}
+
+function plausibleIn(bounds, amount, usdPerUnit, allowZero) {
   if (!Number.isFinite(amount)) return false;
-  if (amount === 0) return true;
+  if (amount === 0) return allowZero;
   if (!Number.isFinite(usdPerUnit) || usdPerUnit <= 0) return amount > 0;
   const usd = amount * usdPerUnit;
-  return usd >= WATER_BOUNDS_USD[0] && usd <= WATER_BOUNDS_USD[1];
+  return usd >= bounds[0] && usd <= bounds[1];
 }
 
 /**
@@ -42,7 +46,19 @@ export function plausiblePerM3(amount, usdPerUnit) {
  * @returns `{ markets: [...], warnings: [], skipped: [] }` — markets ready for
  *          `renderIndex(markets, { utility: UTILITIES.water })`
  */
-export function buildWaterMarkets(bundle, { fuelMarkets = [], catalog = [], readAt = null } = {}) {
+export function buildWaterMarkets(bundle, opts = {}) {
+  return buildTariffMarkets(bundle, { ...opts, bounds: WATER_BOUNDS_USD, unit: 'm³', allowZero: true });
+}
+
+/**
+ * The same read for any utility workbook on this shape (water, natural gas):
+ * `bounds` is the plausible USD range for one `unit`, and `allowZero` says
+ * whether a published 0 is a price (Irish water) or a mistake.
+ */
+export function buildTariffMarkets(
+  bundle,
+  { fuelMarkets = [], catalog = [], readAt = null, bounds, unit, allowZero = false } = {},
+) {
   const sheets = (bundle && bundle.sheets) || {};
   const overview = parseElectricityOverview(sheets[ELECTRICITY_OVERVIEW_TAB] || sheets.overview || '');
   const markets = [];
@@ -61,7 +77,7 @@ export function buildWaterMarkets(bundle, { fuelMarkets = [], catalog = [], read
       skipped.push({ market: key, reason: 'no iso2 mapping' });
       continue;
     }
-    const read = readMarketTab(csv, { market: key, currency: meta.currency, readAt, allowZero: true });
+    const read = readMarketTab(csv, { market: key, currency: meta.currency, readAt, allowZero });
     if (!read || !read.home) {
       skipped.push({ market: key, reason: 'no usable household row' });
       continue;
@@ -70,11 +86,11 @@ export function buildWaterMarkets(bundle, { fuelMarkets = [], catalog = [], read
     if (!Number.isFinite(fx) || fx <= 0) {
       warnings.push(`${key}: Overview declares no fx_rate for ${meta.currency}; ranked last`);
     }
-    const bad = read.homeAll.find((h) => !plausiblePerM3(h.amount, fx));
+    const bad = read.homeAll.find((h) => !plausibleIn(bounds, h.amount, fx, allowZero));
     if (bad) {
       warnings.push(
-        `${key}: ${bad.provider} household ${bad.amount} ${meta.currency}/m³ is outside any plausible price ` +
-          `(USD ${WATER_BOUNDS_USD[0]}–${WATER_BOUNDS_USD[1]}); market skipped — check units and fx_rate`,
+        `${key}: ${bad.provider} household ${bad.amount} ${meta.currency}/${unit} is outside any plausible price ` +
+          `(USD ${bounds[0]}–${bounds[1]}); market skipped — check units and fx_rate`,
       );
       skipped.push({ market: key, reason: 'implausible price' });
       continue;
@@ -106,7 +122,7 @@ export function buildWaterMarkets(bundle, { fuelMarkets = [], catalog = [], read
         verified: h.verified,
       })),
       series: read.series,
-      /* The page gates indexing on this; every water market with a household
+      /* The page gates indexing on this; every market with a household
          figure earns its row, there is no separate coverage claim to police. */
       indexable: true,
       cheapestCharge: null,

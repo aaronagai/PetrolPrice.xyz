@@ -155,6 +155,10 @@ export function appFooterAndMenu() {
           <span>Water</span>
           <span class="app-nav-menu-item-sub">Household price per m³</span>
         </a>
+        <a id="app-nav-gas-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/natural-gas" data-app-path="/natural-gas">
+          <span>Natural gas</span>
+          <span class="app-nav-menu-item-sub">Household price per kWh</span>
+        </a>
         <a id="app-nav-jetfuel-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/jet-fuel" data-app-path="/jet-fuel">
           <span>Jet fuel</span>
           <span class="app-nav-menu-item-sub">Airport and benchmark prices</span>

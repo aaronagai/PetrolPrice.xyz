@@ -104,9 +104,9 @@
                   <span class="lt-drop-ico"><img src="/assets/icons/lp-gas.svg" alt="" width="22" height="22" /></span>
                   <span class="lt-drop-copy"><strong>LPG</strong><small>Cylinder and autogas in the app.</small></span>
                 </a>
-                <a data-app-path="/" href="https://app.petrolprice.xyz/">
+                <a data-app-path="/natural-gas" href="https://app.petrolprice.xyz/natural-gas">
                   <span class="lt-drop-ico"><img src="/assets/icons/natural-gas.svg" alt="" width="22" height="22" /></span>
-                  <span class="lt-drop-copy"><strong>Natural gas</strong><small>Piped series in the app.</small></span>
+                  <span class="lt-drop-copy"><strong>Natural gas</strong><small>Household price per kWh.</small></span>
                 </a>
               </div>
             </div>
@@ -231,9 +231,9 @@
                 <span class="lt-burger-copy"><strong>LPG</strong><small>Cylinder and autogas in the app.</small></span>
                 <span class="lt-burger-go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M10 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               </a>
-              <a class="lt-burger-card" data-app-path="/" href="https://app.petrolprice.xyz/">
+              <a class="lt-burger-card" data-app-path="/natural-gas" href="https://app.petrolprice.xyz/natural-gas">
                 <span class="lt-burger-ico"><img src="/assets/icons/natural-gas.svg" alt="" width="22" height="22" /></span>
-                <span class="lt-burger-copy"><strong>Natural gas</strong><small>Piped series in the app.</small></span>
+                <span class="lt-burger-copy"><strong>Natural gas</strong><small>Household price per kWh.</small></span>
                 <span class="lt-burger-go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M10 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               </a>
             </section>
@@ -311,7 +311,7 @@
     <p class="careers-page-lede">How our fuel-price data is collected, checked, dated and made usable in the app, MCP server and API. Last updated 2026-07-28.</p>
 
     <div class="careers-intro">
-      <p>We publish retail pump prices for 198 markets. This page states where each number comes from, how often it changes, and what we do when it is wrong. The same source discipline feeds the free app, free MCP history window and paid API. If something here is unclear or you believe a figure is incorrect, write to <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and we will look at it.</p>
+      <p>We publish retail pump prices for 199 markets. This page states where each number comes from, how often it changes, and what we do when it is wrong. The same source discipline feeds the free app, free MCP history window and paid API. If something here is unclear or you believe a figure is incorrect, write to <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and we will look at it.</p>
     </div>
 
       <hr class="careers-rule" aria-hidden="true" />
@@ -558,6 +558,12 @@
         <p>All prices are published <strong>per litre in the market&rsquo;s local currency</strong>, including markets that quote in gallons domestically &mdash; United States figures are converted from US gallons at 3.785411784 litres. Grade names are mapped to a common set (entry, regular, premium, diesel and market-specific variants) because a &ldquo;RON 95&rdquo; in one market is not the same product as in another. Where a market reports by region, province or fuel brand, we keep that dimension rather than flattening it to a single national average.</p>
       </div>
 
+      <h2 class="careers-section-title">Natural gas</h2>
+      <div class="careers-intro">
+        <p>The <a href="https://app.petrolprice.xyz/natural-gas">natural gas page</a> publishes what a household that <strong>heats with gas</strong> pays <strong>per kWh, all taxes, levies and fixed charges in</strong>, in local currency &mdash; per kWh rather than per cubic metre so it can be read beside electricity. In Europe the figure is Eurostat&rsquo;s band D2 (20&ndash;199 GJ a year, series <code>nrg_pc_202</code>); euro-area markets are taken in euros throughout, because Eurostat&rsquo;s &ldquo;national currency&rdquo; series changes unit when a country adopts the euro. The United States row is the EIA&rsquo;s average residential price, which already includes every tax and charge, weighted by residential volume into half-years and converted from thousand cubic feet at 1,036 Btu per cubic foot. Great Britain after 2020 is the Ofgem default-tariff cap for Direct Debit customers, with the daily standing charge spread over Ofgem&rsquo;s typical 11,500 kWh a year.</p>
+        <p>These are official statistics, not live tariffs: Eurostat publishes half-years about nine months after they end. Every figure is dated to the <strong>period it describes</strong>, never to the day we collected it, and each row says which period that is. Markets whose newest official figure is more than three years old (Poland, Ukraine, Albania) are left out rather than shown as current.</p>
+      </div>
+
       <h2 class="careers-section-title">Jet fuel</h2>
       <div class="careers-intro">
         <p>The <a href="https://app.petrolprice.xyz/jet-fuel">jet fuel page</a> uses the same units rule &mdash; <strong>per litre in local currency</strong> &mdash; but its figures are not all the same kind of price, and each row says which it is. The United States row is the <strong>US Gulf Coast spot price</strong> (EIA, via FRED), a wholesale benchmark converted from US gallons; it is not what any airport charges. The other rows are <strong>posted airport prices</strong> from the body that sets or publishes them: Mexico City from Aeropuertos y Servicios Auxiliares (Pemex price plus storage and hydrant delivery, before VAT, weekly); Lusaka from Zambia&rsquo;s Energy Regulation Board; Delhi from IndianOil; Jakarta from Pertamina; Bangladesh from its Energy Regulatory Commission. Where a market prices domestic and international flights separately, we show the domestic price.</p>
@@ -578,7 +584,7 @@
       <h2 class="careers-section-title">Citing this data</h2>
       <div class="careers-intro">
         <p>Cite the market page you used, with the date you retrieved it &mdash; prices change and the page you saw is a point in time. For example:</p>
-        <p><em>PetrolPrice.xyz (2026). Retail fuel prices: Malaysia. Retrieved 2026-09-23, from https://petrolprice.xyz/fuel-prices/malaysia</em></p>
+        <p><em>PetrolPrice.xyz (2026). Retail fuel prices: Malaysia. Retrieved 2026-09-24, from https://petrolprice.xyz/fuel-prices/malaysia</em></p>
       <p>For machine access see the <a href="/mcp">MCP server</a>.</p>
     </div>
   </main>
@@ -593,7 +599,7 @@
           <a data-app-path="/water" href="https://app.petrolprice.xyz/water"><img class="lt-foot-ico" src="/assets/icons/water.svg" alt="" width="22" height="22" />Water</a>
           <a data-app-path="/jet-fuel" href="https://app.petrolprice.xyz/jet-fuel"><img class="lt-foot-ico" src="/assets/icons/jet-fuel.svg" alt="" width="22" height="22" />Jet fuel</a>
           <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/icons/lp-gas.svg" alt="" width="22" height="22" />LP Gas</a>
-          <a data-app-path="/" href="https://app.petrolprice.xyz/"><img class="lt-foot-ico" src="/assets/icons/natural-gas.svg" alt="" width="22" height="22" />Natural Gas</a>
+          <a data-app-path="/natural-gas" href="https://app.petrolprice.xyz/natural-gas"><img class="lt-foot-ico" src="/assets/icons/natural-gas.svg" alt="" width="22" height="22" />Natural Gas</a>
         </div>
         <div class="lt-footer-col">
           <h4>Resources</h4>

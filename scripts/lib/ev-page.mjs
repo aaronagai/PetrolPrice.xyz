@@ -17,7 +17,7 @@
 const ORIGIN = 'https://app.petrolprice.xyz';
 
 /**
- * The two utilities this file renders an index for. Everything the index says
+ * The utilities this file renders an index for. Everything the index says
  * about its unit, its route and its copy comes from here, so `/water` is the
  * electricity page with `m³` where `kWh` was — same search, filters, sort,
  * detail sheet — rather than a second copy that drifts. Electricity is the
@@ -60,6 +60,26 @@ World Bank's IBNET and GWI tariff surveys use. Open a row for what its figure in
     marketPages: false,
     /* Same territory split as electricity (Peninsular / Sabah / Sarawak): the
        water utilities follow it too, and /api/v1/geo only resolves that one. */
+    geoKey: 'my_electricity',
+  },
+  gas: {
+    slug: 'natural-gas',
+    label: 'Natural gas',
+    unit: 'kWh',
+    unitLabel: '/kWh',
+    navSub: 'Household price per kWh',
+    title: 'Natural gas prices by country — what a kWh costs households | petrolprice.xyz',
+    description: (n) =>
+      `Household natural gas price per kWh in ${n} markets — all taxes and fixed charges in, for a home heated with gas.`,
+    tableAria: 'Natural gas prices by market',
+    shareTitle: 'Natural gas prices',
+    footnote: `Prices follow the currency in Settings, with each market ranked in USD so the
+order stays comparable. Each figure is what a household that <strong>heats with gas</strong> pays per kWh,
+all taxes, levies and fixed charges in — Eurostat's band D2 (20–199 GJ a year) in Europe, the EIA
+residential average in the United States, the Ofgem price cap in Great Britain. Official figures are
+half-yearly and arrive months late, so each row says the period it is for. Per kWh, so it sits beside
+<a href="/electricity">electricity</a> in the same unit.`,
+    marketPages: false,
     geoKey: 'my_electricity',
   },
   jetfuel: {
@@ -590,6 +610,7 @@ function navOverlay(current) {
       ${item('/', 'Petrol & Diesel', 'Pump prices in 196 markets', false, { id: 'app-nav-dashboard-link' })}
       ${item('/electricity', 'Electricity', 'Household price per kWh', current === 'electricity')}
       ${item('/water', 'Water', 'Household price per m³', current === 'water')}
+      ${item('/natural-gas', 'Natural gas', 'Household price per kWh', current === 'natural-gas')}
       ${item('/jet-fuel', 'Jet fuel', 'Airport and benchmark prices', current === 'jet-fuel')}
       ${item('/intelligence', 'Intelligence', 'What a million tokens costs', current === 'intelligence')}
       ${item('/compare', 'Compare Markets', 'Find the cheapest fuel', false)}
@@ -631,6 +652,7 @@ function footer() {
       <a data-site-path="/fuel-prices/" href="https://petrolprice.xyz/fuel-prices/">Fuel prices</a>
       <a data-app-path="/electricity" href="https://app.petrolprice.xyz/electricity">Electricity</a>
       <a data-app-path="/water" href="https://app.petrolprice.xyz/water">Water</a>
+      <a data-app-path="/natural-gas" href="https://app.petrolprice.xyz/natural-gas">Natural gas</a>
       <a data-app-path="/jet-fuel" href="https://app.petrolprice.xyz/jet-fuel">Jet fuel</a>
       <a data-site-path="/about/" href="https://petrolprice.xyz/about/">About</a>
       <a data-site-path="/faq/" href="https://petrolprice.xyz/faq/">FAQ</a>
