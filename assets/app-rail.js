@@ -158,9 +158,9 @@
 
   /* ---- phones: the same sections as a drawer, after X's -------------------
      The hamburger slides this in from the right while the page slides left,
-     rounded and dimmed (app-rail.css). Account sits in the header, as X's
-     avatar does; the big rows are Home, Search and every market; the small
-     ones under the rule are the tools and settings. Built from GROUPS, so it
+     rounded and dimmed (app-rail.css). The big rows are Home and every
+     market; the small ones under the rule are the tools, settings and
+     Account. Built from GROUPS, so it
      can never list something the sidebar does not. */
   var drawerItems = function (filter) {
     var out = [];
@@ -177,19 +177,16 @@
   drawer.setAttribute('aria-label', 'Menu');
   drawer.setAttribute('aria-hidden', 'true');
   drawer.setAttribute('inert', '');
+  /* No header: the page's own top bar already carries the brand. The list
+     starts at the top; Account sits with Settings and About at the foot, as
+     in the sidebar. */
   drawer.innerHTML =
-    '<div class="ppx-drawer-head">' +
-    '<a class="ppx-drawer-logo" href="' + APP + '/home" data-app-path="/home" aria-label="Home">' +
-    '<img src="/assets/brand/logo.svg" alt="" width="34" height="34" decoding="async" /></a>' +
-    '<a class="ppx-drawer-acct" href="' + APP + '/me" data-app-path="/me" data-route="/me" data-proxy="app-topbar-account" aria-label="Account">' +
-    ICON.account + '</a></div>' +
-    '<p class="ppx-drawer-name">petrolprice.xyz</p>' +
-    '<p class="ppx-drawer-sub">Energy prices in 196 markets</p>' +
     '<div class="ppx-drawer-list ppx-drawer-list--main">' +
-    drawerItems(function (it, g) { return !g.end && g.heading !== 'Tools'; }) +
+    /* Search is the top bar's own icon on phones, so the drawer skips it. */
+    drawerItems(function (it, g) { return !g.end && g.heading !== 'Tools' && it.action !== 'search'; }) +
     '</div><hr class="ppx-drawer-rule" />' +
     '<div class="ppx-drawer-list ppx-drawer-list--more">' +
-    drawerItems(function (it, g) { return (g.heading === 'Tools' || g.end) && it.route !== '/me'; }) +
+    drawerItems(function (it, g) { return g.heading === 'Tools' || g.end; }) +
     '</div>';
   var scrim = document.createElement('div');
   scrim.className = 'ppx-drawer-scrim';
@@ -246,6 +243,30 @@
       setOpen(false);
       if (document.activeElement && nav.contains(document.activeElement)) document.activeElement.blur();
     }
+  });
+
+  /* ---- phones: Search takes the top bar's account slot --------------------
+     The page's top bar carries Account then the hamburger; on phones Account
+     lives in the drawer's header, so its slot becomes Search, opening the
+     same palette as ⌘K. The account icon is hidden by app-rail.css before
+     paint; this adds the search icon once the top bar exists. */
+  document.addEventListener('DOMContentLoaded', function () {
+    var acct = document.getElementById('app-topbar-account');
+    if (!acct || document.getElementById('ppx-topbar-search')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'ppx-topbar-search';
+    btn.className = 'app-topbar-icon-btn ppx-topbar-search';
+    btn.setAttribute('aria-label', 'Search');
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.innerHTML = ICON.search;
+    acct.parentNode.insertBefore(btn, acct);
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeDrawer();
+      openSearch();
+    });
   });
 
   /* One click handler for the sidebar and the drawer alike. */

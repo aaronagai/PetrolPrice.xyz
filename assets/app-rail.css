@@ -659,10 +659,30 @@ html.has-ppx-rail .site-footer {
   .ppx-rail.is-open .ppx-rail-heading { height: 34px; }
 }
 
+/* ---- phones: Search in the top bar's account slot (assets/app-rail.js) ----- */
+.ppx-topbar-search {
+  display: none;
+}
+@media (max-width: 639.98px) {
+  html.has-ppx-rail #app-topbar-account {
+    display: none;
+  }
+  html.has-ppx-rail .ppx-topbar-search {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ppx-topbar-search svg {
+    width: 21px;
+    height: 21px;
+    stroke-width: 1.8;
+  }
+}
+
 /* ---- phones: the drawer, after X's (measured off an iPhone capture) -------
    313pt wide on a 393pt screen (80%); the page slides the same distance,
    rounds its near corners and dims. Mirrored to open from the RIGHT, under
-   the page's top-right hamburger (user's choice, 2026-09-25). Header: mark and Account, then the name.
+   the page's top-right hamburger (user's choice, 2026-09-25). No header.
    Big rows (Home, Search, every market): 19px bold at x=79, icon at x=31,
    51px apart. Under a rule, smaller rows (tools, settings): 16px, 44px apart. */
 .ppx-drawer,
@@ -684,8 +704,8 @@ html.has-ppx-rail .site-footer {
     width: var(--ppx-drawer-w);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: calc(env(safe-area-inset-top, 0px) + 22px) 20px calc(env(safe-area-inset-bottom, 0px) + 24px) 31px;
-    background: var(--ppx-shell-canvas);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 20px calc(env(safe-area-inset-bottom, 0px) + 24px) 31px;
+    background: var(--ppx-drawer-bg, var(--ppx-shell-canvas));
     color: var(--ppx-rail-fg);
     font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -721,7 +741,10 @@ html.has-ppx-rail .site-footer {
     right: var(--ppx-drawer-w);
     z-index: 255;
     border-radius: 0 28px 28px 0;
-    background: rgba(18, 16, 12, 0.16);
+    /* X washes the page LIGHTER behind its drawer, not darker: black #000
+       reads #161617 — white at ~8.6% (measured). Light mode keeps the same
+       relation: a shade-darker drawer beside a page faded towards white. */
+    background: rgba(255, 255, 255, 0.45);
     opacity: 0;
     pointer-events: none;
     transform: translateX(var(--ppx-drawer-w));
@@ -733,48 +756,15 @@ html.has-ppx-rail .site-footer {
     transform: none;
   }
   html[data-theme='dark'] .ppx-drawer-scrim {
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(255, 255, 255, 0.086);
   }
-
-  .ppx-drawer-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 44px;
+  .ppx-drawer {
+    --ppx-drawer-bg: #f5f3f0;
+    --ppx-drawer-pill: #e9e6e1;
   }
-  .ppx-drawer-logo img {
-    display: block;
-    width: 34px;
-    height: 34px;
-  }
-  .ppx-drawer-acct {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    color: var(--ppx-rail-fg);
-    box-shadow: inset 0 0 0 1.5px var(--ppx-rail-fg);
-  }
-  .ppx-drawer-acct svg {
-    width: 22px;
-    height: 22px;
-  }
-  .ppx-drawer-acct[aria-current='page'] {
-    background: var(--ppx-rail-pill);
-  }
-  .ppx-drawer-name {
-    margin: 12px 0 0;
-    font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
-    font-size: 1.125rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
-  .ppx-drawer-sub {
-    margin: 4px 0 0;
-    font-size: 0.9375rem;
-    color: var(--ppx-rail-muted);
+  html[data-theme='dark'] .ppx-drawer {
+    --ppx-drawer-bg: #000000;
+    --ppx-drawer-pill: #1c1b1a;
   }
 
   .ppx-drawer-list {
@@ -782,7 +772,7 @@ html.has-ppx-rail .site-footer {
     flex-direction: column;
   }
   .ppx-drawer-list--main {
-    margin-top: 24px;
+    margin-top: 8px;
   }
   .ppx-drawer .ppx-rail-item {
     position: relative;
@@ -803,7 +793,7 @@ html.has-ppx-rail .site-footer {
   }
   .ppx-drawer .ppx-rail-item:active,
   .ppx-drawer .ppx-rail-item[aria-current='page'] {
-    background: var(--ppx-rail-pill);
+    background: var(--ppx-drawer-pill, var(--ppx-rail-pill));
   }
   .ppx-drawer .ppx-rail-ico {
     flex: 0 0 24px;
@@ -833,7 +823,7 @@ html.has-ppx-rail .site-footer {
     height: 1px;
     margin: 14px 0 12px;
     border: 0;
-    background: var(--ppx-rail-pill);
+    background: var(--ppx-drawer-pill, var(--ppx-rail-pill));
   }
   .ppx-drawer-list--more .ppx-rail-item {
     height: 44px;
@@ -847,9 +837,7 @@ html.has-ppx-rail .site-footer {
     font-size: 1rem;
     font-weight: 500;
   }
-  .ppx-drawer .ppx-rail-item:focus-visible,
-  .ppx-drawer-acct:focus-visible,
-  .ppx-drawer-logo:focus-visible {
+  .ppx-drawer .ppx-rail-item:focus-visible {
     outline: 2px solid var(--orange, #ff6a00);
     outline-offset: 2px;
   }
