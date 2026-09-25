@@ -156,13 +156,54 @@
   document.documentElement.classList.add('has-ppx-rail');
   (document.body || document.documentElement).insertBefore(nav, document.body ? document.body.firstChild : null);
 
+  /* ---- phones: the same sections as a drawer, after X's -------------------
+     The hamburger slides this in from the left while the page slides right,
+     rounded and dimmed (app-rail.css). Account sits in the header, as X's
+     avatar does; the big rows are Home, Search and every market; the small
+     ones under the rule are the tools and settings. Built from GROUPS, so it
+     can never list something the sidebar does not. */
+  var drawerItems = function (filter) {
+    var out = [];
+    GROUPS.forEach(function (g) {
+      g.items.forEach(function (it) {
+        if (filter(it, g)) out.push(itemHtml(it, false));
+      });
+    });
+    return out.join('');
+  };
+  var drawer = document.createElement('aside');
+  drawer.className = 'ppx-drawer';
+  drawer.id = 'ppx-drawer';
+  drawer.setAttribute('aria-label', 'Menu');
+  drawer.setAttribute('aria-hidden', 'true');
+  drawer.setAttribute('inert', '');
+  drawer.innerHTML =
+    '<div class="ppx-drawer-head">' +
+    '<a class="ppx-drawer-logo" href="' + APP + '/home" data-app-path="/home" aria-label="Home">' +
+    '<img src="/assets/brand/logo.svg" alt="" width="34" height="34" decoding="async" /></a>' +
+    '<a class="ppx-drawer-acct" href="' + APP + '/me" data-app-path="/me" data-route="/me" data-proxy="app-topbar-account" aria-label="Account">' +
+    ICON.account + '</a></div>' +
+    '<p class="ppx-drawer-name">petrolprice.xyz</p>' +
+    '<p class="ppx-drawer-sub">Energy prices in 196 markets</p>' +
+    '<div class="ppx-drawer-list ppx-drawer-list--main">' +
+    drawerItems(function (it, g) { return !g.end && g.heading !== 'Tools'; }) +
+    '</div><hr class="ppx-drawer-rule" />' +
+    '<div class="ppx-drawer-list ppx-drawer-list--more">' +
+    drawerItems(function (it, g) { return (g.heading === 'Tools' || g.end) && it.route !== '/me'; }) +
+    '</div>';
+  var scrim = document.createElement('div');
+  scrim.className = 'ppx-drawer-scrim';
+  scrim.setAttribute('aria-hidden', 'true');
+  nav.parentNode.insertBefore(drawer, nav.nextSibling);
+  drawer.parentNode.insertBefore(scrim, drawer.nextSibling);
+
   /* ---- current marker ---------------------------------------------------- */
   function normalise(p) {
     return String(p || '/').replace(/\/(index|app)\.html$/, '/').replace(/\/+$/, '') || '/';
   }
   function markCurrent(path) {
     var p = normalise(path);
-    Array.prototype.forEach.call(nav.querySelectorAll('[data-route]'), function (el) {
+    Array.prototype.forEach.call(document.querySelectorAll('.ppx-rail [data-route], .ppx-drawer [data-route]'), function (el) {
       if (el.getAttribute('data-route') === p) el.setAttribute('aria-current', 'page');
       else el.removeAttribute('aria-current');
     });
@@ -207,6 +248,68 @@
     }
   });
 
+  /* One click handler for the sidebar and the drawer alike. */
+  function onClick(fn) {
+    nav.addEventListener('click', fn);
+    drawer.addEventListener('click', fn);
+  }
+
+  /* ---- the drawer: open / close ------------------------------------------ */
+  var phone = window.matchMedia ? window.matchMedia('(max-width: 639.98px)') : { matches: false };
+  var drawerOpener = null;
+  function openDrawer(trigger) {
+    drawerOpener = trigger || null;
+    drawer.removeAttribute('inert');
+    drawer.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('ppx-drawer-open');
+    if (trigger) trigger.setAttribute('aria-expanded', 'true');
+    var first = drawer.querySelector('.ppx-drawer-list a, .ppx-drawer-list button');
+    if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (_) {} }, 60);
+  }
+  function closeDrawer() {
+    if (!document.documentElement.classList.contains('ppx-drawer-open')) return;
+    document.documentElement.classList.remove('ppx-drawer-open');
+    drawer.setAttribute('aria-hidden', 'true');
+    drawer.setAttribute('inert', '');
+    if (drawerOpener) {
+      drawerOpener.setAttribute('aria-expanded', 'false');
+      try { drawerOpener.focus({ preventScroll: true }); } catch (_) {}
+    }
+  }
+  /* On phones the page's hamburger opens the drawer instead of the old
+     dropdown menu (app-nav-menu.js), which is caught before it hears the
+     click. Wider screens keep the sidebar and never see this. */
+  document.addEventListener('click', function (e) {
+    if (!phone.matches) return;
+    var t = e.target.closest && e.target.closest('#app-nav-menu-trigger');
+    if (!t) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (document.documentElement.classList.contains('ppx-drawer-open')) closeDrawer();
+    else openDrawer(t);
+  }, true);
+  scrim.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  /* A swipe left on the drawer or the page edge closes it, as on X. */
+  var touchX = null;
+  var touchY = null;
+  [drawer, scrim].forEach(function (el) {
+    el.addEventListener('touchstart', function (e) {
+      touchX = e.touches[0].clientX;
+      touchY = e.touches[0].clientY;
+    }, { passive: true });
+    el.addEventListener('touchend', function (e) {
+      if (touchX == null) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      var dy = e.changedTouches[0].clientY - touchY;
+      touchX = null;
+      if (dx < -48 && Math.abs(dx) > Math.abs(dy)) closeDrawer();
+    }, { passive: true });
+  });
+  if (phone.addEventListener) phone.addEventListener('change', function () { if (!phone.matches) closeDrawer(); });
+
   /* ---- Petrol & Diesel follows where you are ------------------------------
      The dashboard no longer carries a separate "your country" table; the
      sidebar's link opens the main table filtered to the reader's market
@@ -233,19 +336,20 @@
       })
       .catch(function () { return ''; });
   }
-  nav.addEventListener('click', function (e) {
+  onClick(function (e) {
     var a = e.target.closest && e.target.closest('[data-route="/"]');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     setOpen(false);
+    closeDrawer();
     geoSlug().then(function (slug) {
       location.href = slug ? '/?country=' + encodeURIComponent(slug) : '/';
     });
   });
 
   /* ---- clicks: hand in-app views to the menu that owns them --------------- */
-  nav.addEventListener('click', function (e) {
+  onClick(function (e) {
     var a = e.target.closest && e.target.closest('a');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
     var proxyId = a.getAttribute('data-proxy');
@@ -258,6 +362,7 @@
     if (!target) return; // a plain link on this page
     e.preventDefault();
     setOpen(false);
+    closeDrawer();
     /* Settings, Garage and Fuel Log share one full-page view; the time machine
        lives underneath it, so leave that view before handing over or the time
        machine opens hidden behind it. */
@@ -607,11 +712,12 @@
     if (btn && getComputedStyle(nav).display !== 'none') btn.focus({ preventScroll: true });
   }
 
-  nav.addEventListener('click', function (e) {
+  onClick(function (e) {
     var b = e.target.closest && e.target.closest('[data-action="search"]');
     if (!b) return;
     e.preventDefault();
     setOpen(false);
+    closeDrawer();
     openSearch();
   });
   document.addEventListener('keydown', function (e) {
