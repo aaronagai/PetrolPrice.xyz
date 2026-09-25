@@ -34,6 +34,7 @@
 }
 .ov-fuel { grid-column: span 6; grid-row: span 2; }
 .ov-brent, .ov-elec, .ov-gas, .ov-water { grid-column: span 3; }
+.ov-near { grid-column: span 4; }
 .ov-movers { grid-column: span 5; }
 .ov-jet { grid-column: span 3; }
 .ov-ai { grid-column: span 4; }
@@ -42,6 +43,7 @@
   .ov-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .ov-fuel { grid-column: span 6; grid-row: auto; }
   .ov-brent, .ov-elec, .ov-gas, .ov-water, .ov-jet, .ov-ai { grid-column: span 3; }
+  .ov-near { grid-column: span 6; }
   /* Two columns of country names need the full width here. */
   .ov-movers { grid-column: span 6; }
 }
@@ -259,3 +261,10 @@ a.ov-tile:hover .ov-tile-go { opacity: 1; transform: none; }
 /* The fuel tile spans two rows; its chart takes the height the rows leave. */
 .ov-fuel .ov-chart { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 96px; }
 .ov-fuel .ov-spark--tall { flex: 1 1 auto; height: 0; min-height: 88px; }
+
+/* Highlights: your market first, then its nearest neighbours cheapest first. */
+.ov-near .ov-list li { gap: 10px; }
+.ov-near-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-near-you { font-weight: 600; }
+.ov-near-price { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ov-near .ov-delta { flex: 0 0 60px; text-align: right; }

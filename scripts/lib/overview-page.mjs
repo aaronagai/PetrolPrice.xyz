@@ -13,14 +13,16 @@
  *   │ Petrol &     │ Brent │ Elec. │
  *   │ Diesel (6×2) ├───────┼───────┤
  *   │              │ Gas   │ Water │
- *   ├────────┬─────┴─┬─────┴───────┤
- *   │ Movers │ Jet   │ Tokens      │
+ *   ├──────────┬─────┴────┬──────┴───┤
+ *   │ Regular  │ Premium  │ Diesel   │  near you: your market + neighbours
+ *   ├────────┬─┴─────┬────┴──────────┤
+ *   │ Movers │ Jet   │ Tokens        │
  *   └────────┴───────┴─────────────┘
  */
 
 import { appFooterAndMenu, appHeader, pageHead } from './intelligence-page.mjs';
 
-export const OVERVIEW_ASSET_V = 'ov-3';
+export const OVERVIEW_ASSET_V = 'ov-5';
 
 /** Line icons, the rail's own (assets/app-rail.js), so a tile and its sidebar item match. */
 const ICON = {
@@ -64,6 +66,9 @@ ${appHeader({ label: 'Energy overview' })}
           ${tile('electricity', { label: 'Electricity', icon: 'electricity', href: '/electricity', cls: 'ov-elec' })}
           ${tile('gas', { label: 'Natural gas', icon: 'gas', href: '/natural-gas', cls: 'ov-gas' })}
           ${tile('water', { label: 'Water', icon: 'water', href: '/water', cls: 'ov-water' })}
+          ${tile('near-RON95', { label: 'Regular near you', icon: 'fuel', href: '/', cls: 'ov-near' })}
+          ${tile('near-RON97', { label: 'Premium near you', icon: 'fuel', href: '/', cls: 'ov-near' })}
+          ${tile('near-diesel', { label: 'Diesel near you', icon: 'fuel', href: '/', cls: 'ov-near' })}
           ${tile('movers', { label: 'Biggest moves this week', icon: 'movers', href: '/compare', cls: 'ov-movers' })}
           ${tile('jet', { label: 'Jet fuel', icon: 'jet', href: '/jet-fuel', cls: 'ov-jet' })}
           ${tile('ai', { label: 'Intelligence', icon: 'intelligence', href: '/intelligence', cls: 'ov-ai' })}

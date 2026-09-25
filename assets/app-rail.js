@@ -201,6 +201,43 @@
     }
   });
 
+  /* ---- Petrol & Diesel follows where you are ------------------------------
+     The dashboard no longer carries a separate "your country" table; the
+     sidebar's link opens the main table filtered to the reader's market
+     instead (/?country=<slug>, the dashboard's own URL state). A search pick
+     sets its own ?country=, so the filter follows whichever the reader chose.
+     The market is looked up once per session. */
+  function geoSlug() {
+    try {
+      var cached = sessionStorage.getItem('ppx:geo-slug');
+      if (cached != null) return Promise.resolve(cached);
+    } catch (_) {}
+    var remember = function (slug) {
+      try { sessionStorage.setItem('ppx:geo-slug', slug || ''); } catch (_) {}
+      return slug || '';
+    };
+    return Promise.all([
+      fetch('/api/v1/geo', { headers: { accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }),
+      fetch('/assets/search-index.json', { headers: { accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : []; }),
+    ])
+      .then(function (x) {
+        var iso2 = x[0] && String(x[0].country_code || '').toUpperCase();
+        var hit = (x[1] || []).filter(function (m) { return m.i === iso2; })[0];
+        return remember(hit ? hit.s : '');
+      })
+      .catch(function () { return ''; });
+  }
+  nav.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-route="/"]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    setOpen(false);
+    geoSlug().then(function (slug) {
+      location.href = slug ? '/?country=' + encodeURIComponent(slug) : '/';
+    });
+  });
+
   /* ---- clicks: hand in-app views to the menu that owns them --------------- */
   nav.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a');

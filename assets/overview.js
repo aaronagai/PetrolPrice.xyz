@@ -222,6 +222,44 @@
       '<p class="ov-foot">Per million tokens, 3 input : 1 output, list price · ' + a.models + ' models</p>';
   }
 
+  /* Highlights, as the dashboard's were: per grade, your market and its
+     neighbours, in USD so they compare, cheapest neighbour first. */
+  var NEAR = [
+    { key: 'near-RON95', grade: 'RON95' },
+    { key: 'near-RON97', grade: 'RON97' },
+    { key: 'near-diesel', grade: 'diesel' },
+  ];
+  function renderNear(own, others, fx) {
+    NEAR.forEach(function (n) {
+      var el = $(n.key);
+      if (!el) return;
+      var row = function (m) {
+        var p = m && m.prices[n.grade];
+        var rate = m && fx[m.currency];
+        return p != null && rate ? { m: m, usd: p * rate, d: m.change30[n.grade] } : null;
+      };
+      var mine = row(own);
+      var near = others.map(row).filter(Boolean).sort(function (a, b) { return a.usd - b.usd; });
+      var rows = (mine ? [mine] : []).concat(near).slice(0, 5); // your market + its (up to four) neighbours
+      if (!rows.length) return fail(n.key, 'No ' + (n.grade === 'diesel' ? 'diesel' : 'grade') + ' prices near you.');
+      el.innerHTML =
+        '<ul class="ov-list">' +
+        rows.map(function (r, i) {
+          return '<li>' + flag(r.m.iso2) + '<span class="ov-near-name' + (i === 0 && mine ? ' ov-near-you' : '') + '">' + esc(r.m.name) + '</span>' +
+            '<span class="ov-near-price">' + money('US$', r.usd, 2) + '<span class="ov-unit">/L</span></span>' +
+            delta(r.d) + '</li>';
+        }).join('') +
+        '</ul><p class="ov-foot">Per litre in US dollars · change over 30 days</p>';
+      var tileEl = el.closest('a');
+      if (tileEl) {
+        var slugs = rows.map(function (r) { return (index[r.m.iso2] || {}).s; }).filter(Boolean);
+        var tok = n.grade === 'RON95' ? 'regular' : n.grade === 'RON97' ? 'premium' : 'diesel';
+        tileEl.setAttribute('href', '/?country=' + slugs.join(',') + '&fuel=' + tok);
+      }
+    });
+  }
+  var index = {};
+
   /* ---- load ---------------------------------------------------------------- */
 
   function where(name) {
@@ -238,7 +276,8 @@
   var slow = getJSON('/assets/overview-data.json').catch(function () { return null; });
 
   geo.then(function (iso2) {
-    getJSON('/api/overview?country=' + encodeURIComponent(iso2))
+    var own = getJSON('/api/overview?country=' + encodeURIComponent(iso2));
+    own
       .then(function (d) {
         renderFuel(d.market);
         renderBrent(d.brent);
@@ -259,6 +298,19 @@
       renderUtility('water', s.water, 'm³', iso2);
       renderJet(s.jet);
       renderAi(s.ai);
+      /* Neighbours: each its own cached read, the same one search uses. */
+      var near = (s.near && s.near[iso2]) || [];
+      Promise.all([
+        own.catch(function () { return null; }),
+        getJSON('/assets/search-index.json').catch(function () { return []; }),
+      ].concat(near.map(function (n) {
+        return getJSON('/api/overview?country=' + n).catch(function () { return null; });
+      }))).then(function (all) {
+        (all[1] || []).forEach(function (m) { index[m.i] = m; });
+        var mine = all[0] && all[0].market;
+        var others = all.slice(2).map(function (d) { return d && d.market; }).filter(Boolean);
+        renderNear(mine, others, s.fx || { USD: 1 });
+      });
     });
   });
 

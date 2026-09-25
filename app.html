@@ -306,6 +306,19 @@
       letter-spacing: -0.02em;
       color: var(--ppx-fg, #0f0f0f);
     }
+    /* 2026-09-25: Highlights moved to /home, and the geolocated "your country"
+       table is gone — the sidebar's Petrol & Diesel link filters the main table
+       to the reader's country instead (assets/app-rail.js). The sections stay
+       in the markup because the dashboard's scripts still address them. */
+    .app-home-highlights-block,
+    #app-home-near-table-section {
+      display: none !important;
+    }
+    /* The rule above the fuel tabs separated them from the Highlights; with
+       nothing above them now it is a stray line under an empty band. */
+    .app-home-toolbar-fuel::before {
+      display: none !important;
+    }
     .app-home-near-table-title {
       font-family: var(--font-display);
     }
@@ -625,7 +638,7 @@
   />
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
   <!-- Render-blocking and tiny: reserves the rail's left offset before first paint (app.min.css loads async). -->
-  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-12" />
+  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-13" />
   <link rel="stylesheet" href="assets/app.min.css?v=rail-4" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="assets/app.min.css?v=rail-4" /></noscript>
   <script>
@@ -648,7 +661,7 @@
   </script>
 </head>
 <body class="ppx-shell ppx-shell--home">
-  <script src="/assets/app-rail.min.js?v=rail-12"></script>
+  <script src="/assets/app-rail.min.js?v=rail-13"></script>
   <!-- The dashboard is client-rendered: without JS it is a page of skeletons.
        Send those visitors (and crawlers that don't execute scripts) to the static
        market pages, which carry the same prices as real HTML. -->
