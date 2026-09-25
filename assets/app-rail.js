@@ -267,9 +267,16 @@
   }
   var PAGES = pages();
 
-  /* The energies a market expands into, in sidebar order. */
+  /* What a market expands into, each a row that reads as the result itself:
+     flag · name · price · change. Pump grades use the dashboard's own names
+     and open it on that grade (?country=…&fuel=…); utilities open their
+     page's detail panel. */
+  var GRADES = [
+    { api: 'RON95', label: 'Regular', token: 'regular' },
+    { api: 'RON97', label: 'Premium', token: 'premium' },
+    { api: 'diesel', label: 'Diesel', token: 'diesel' },
+  ];
   var ENERGY = [
-    { key: 'fuel', label: 'Petrol & Diesel', img: 'petrol-diesel', unit: 'L', path: '/' },
     { key: 'electricity', label: 'Electricity', img: 'electricity', unit: 'kWh', path: '/electricity' },
     { key: 'water', label: 'Water', img: 'water', unit: 'm³', path: '/water' },
     { key: 'gas', label: 'Natural gas', img: 'natural-gas', unit: 'kWh', path: '/natural-gas' },
@@ -296,9 +303,9 @@
     fuel[iso2] = 'loading';
     getJSON('/api/overview?country=' + encodeURIComponent(iso2)).then(function (d) {
       var m = d && d.market;
-      var g = m && (m.prices.RON95 != null ? 'RON95' : m.prices.diesel != null ? 'diesel' : null);
-      fuel[iso2] = g ? { p: m.prices[g], c: m.currency, d: m.change30[g] } : null;
-      if (cmdk && !cmdk.hidden) render();
+      fuel[iso2] = m ? { c: m.currency, prices: m.prices, change: m.change30 } : null;
+      /* The grade rows exist only once we know which grades the market quotes. */
+      if (cmdk && !cmdk.hidden) refresh();
     });
   }
 
@@ -319,14 +326,25 @@
 
   function energyRows(m) {
     var rows = [];
+    var f = fuel[m.iso2];
+    if (f === undefined || f === 'loading') {
+      rows.push({ kind: 'result', market: m, label: 'Regular', wait: true, href: '/?country=' + encodeURIComponent(m.slug) });
+    } else if (f) {
+      GRADES.forEach(function (g) {
+        if (f.prices[g.api] == null) return;
+        rows.push({
+          kind: 'result', market: m, label: g.label, c: f.c, v: f.prices[g.api], unit: 'L', d: f.change[g.api], span: '1m',
+          href: '/?country=' + encodeURIComponent(m.slug) + '&fuel=' + g.token,
+        });
+      });
+    }
     ENERGY.forEach(function (e) {
-      if (e.key === 'fuel') {
-        rows.push({ kind: 'energy', e: e, market: m, href: '/?country=' + encodeURIComponent(m.slug) });
-        return;
-      }
       var u = utils && utils[e.key] && utils[e.key].markets && utils[e.key].markets[m.iso2];
       if (!u) return;
-      rows.push({ kind: 'energy', e: e, market: m, u: u, href: e.path + (u.id ? '?market=' + encodeURIComponent(u.id) : '') });
+      rows.push({
+        kind: 'result', market: m, label: e.label, c: u.c, v: u.v, unit: e.unit, d: u.yoy, span: '1y',
+        href: e.path + (u.id ? '?market=' + encodeURIComponent(u.id) : ''),
+      });
     });
     return rows;
   }
@@ -353,41 +371,36 @@
         .sort(function (a, b) { return a.s - b.s || a.r.label.localeCompare(b.r.label); })
         .map(function (x) { return x.r; });
     };
-    /* Sections first, then up to three markets, each expanded. */
+    /* Sections first, then up to three markets, each expanded into results. */
     var out = rank(PAGES).slice(0, 4);
-    rank(markets || []).slice(0, 3).forEach(function (m) {
-      out.push({ kind: 'group', market: m });
-      energyRows(m).forEach(function (r) { out.push(r); });
+    var hit = rank(markets || []).slice(0, 3);
+    hit.forEach(function (m) {
       loadFuel(m.iso2);
+      energyRows(m).forEach(function (r) {
+        r.many = hit.length > 1;
+        out.push(r);
+      });
     });
     return out;
   }
 
   function rowHtml(r, i) {
-    if (r.kind === 'group') {
-      return '<li class="ppx-cmdk-group" role="presentation"><span class="ppx-cmdk-flag fi fi-' + esc(r.market.iso2.toLowerCase()) +
-        '" aria-hidden="true"></span>' + esc(r.market.label) + '</li>';
-    }
-    var sel = i === active;
-    var open = '<li role="option" id="ppx-cmdk-' + i + '" class="ppx-cmdk-item' + (r.kind === 'energy' ? ' ppx-cmdk-item--energy' : '') +
-      '" data-i="' + i + '" aria-selected="' + sel + '">';
+    var open = '<li role="option" id="ppx-cmdk-' + i + '" class="ppx-cmdk-item' + (r.kind === 'result' ? ' ppx-cmdk-item--result' : '') +
+      '" data-i="' + i + '" aria-selected="' + (i === active) + '"' +
+      (r.kind === 'result' ? ' title="' + esc(r.market.label + ' · ' + r.label) + '"' : '') + '>';
     if (r.kind === 'page') {
       return open + '<span class="ppx-cmdk-ico">' + iconHtml(r) + '</span><span class="ppx-cmdk-label">' + esc(r.label) + '</span></li>';
     }
-    var value = '';
-    if (r.e.key === 'fuel') {
-      var f = fuel[r.market.iso2];
-      value = f === 'loading' || f === undefined
-        ? '<span class="ppx-cmdk-val ppx-cmdk-val--wait">…</span>'
-        : f
-          ? '<span class="ppx-cmdk-val"><span class="ppx-cmdk-ccy">' + esc(f.c) + '</span>' + num(f.p) + '<span class="ppx-cmdk-unit">/L</span></span>' + deltaHtml(f.d, '1m')
-          : '<span class="ppx-cmdk-val ppx-cmdk-val--wait">—</span>';
-    } else {
-      value = '<span class="ppx-cmdk-val"><span class="ppx-cmdk-ccy">' + esc(r.u.c) + '</span>' + num(r.u.v) +
-        '<span class="ppx-cmdk-unit">/' + r.e.unit + '</span></span>' + deltaHtml(r.u.yoy, '1y');
-    }
-    return open + '<span class="ppx-cmdk-ico"><img src="/assets/icons/' + r.e.img + '.svg" alt="" width="20" height="20" /></span>' +
-      '<span class="ppx-cmdk-label">' + esc(r.e.label) + '</span>' + value + '</li>';
+    var value = r.wait
+      ? '<span class="ppx-cmdk-val ppx-cmdk-val--wait">…</span><span class="ppx-cmdk-delta"></span>'
+      : '<span class="ppx-cmdk-val"><span class="ppx-cmdk-ccy">' + esc(r.c) + '</span>' + num(r.v) +
+        '<span class="ppx-cmdk-unit">/' + r.unit + '</span></span>' + deltaHtml(r.d, r.span);
+    return open +
+      '<span class="ppx-cmdk-flag fi fi-' + esc(r.market.iso2.toLowerCase()) + '" aria-hidden="true"></span>' +
+      '<span class="ppx-cmdk-label">' + esc(r.label) +
+      /* Several markets on screen: say whose row this is. */
+      (r.many ? '<span class="ppx-cmdk-country">' + esc(r.market.label) + '</span>' : '') +
+      '</span>' + value + '</li>';
   }
 
   function render() {
@@ -404,23 +417,23 @@
     if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
   }
 
-  function firstSelectable(from, dir) {
-    for (var i = from; i >= 0 && i < results.length; i += dir) {
-      if (results[i].kind !== 'group') return i;
-    }
-    return active;
-  }
-
   function update() {
     results = search(cmdk.querySelector('input').value);
-    active = firstSelectable(0, 1);
+    active = 0;
+    render();
+  }
+
+  /* New data for rows already on screen: rebuild, keep the reader's place. */
+  function refresh() {
+    results = search(cmdk.querySelector('input').value);
+    active = Math.min(active, Math.max(0, results.length - 1));
     render();
   }
 
   function go(r) {
     closeSearch();
-    if (!r || r.kind === 'group') return;
-    if (r.kind === 'energy') {
+    if (!r) return;
+    if (r.kind === 'result') {
       location.href = r.href;
       return;
     }
@@ -450,8 +463,8 @@
       var input = cmdk.querySelector('input');
       input.addEventListener('input', update);
       input.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowDown') { e.preventDefault(); active = firstSelectable(Math.min(results.length - 1, active + 1), 1); render(); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); active = firstSelectable(Math.max(0, active - 1), -1); render(); }
+        if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(results.length - 1, active + 1); render(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, active - 1); render(); }
         else if (e.key === 'Enter') { e.preventDefault(); go(results[active]); }
         else if (e.key === 'Escape') { e.preventDefault(); closeSearch(); }
       });

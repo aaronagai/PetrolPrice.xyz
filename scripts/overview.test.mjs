@@ -33,6 +33,18 @@ import { renderOverviewPage } from './lib/overview-page.mjs';
   assert.ok(!u.markets.ZZ, 'no household figure, no entry');
 }
 
+/* ---------- a year's change: rhythm-aware, never across a hole in the series ---------- */
+{
+  const mk = (pts) => ({ markets: { XX: { name: 'X', fx: 1, homeRates: [{ amount: pts[pts.length - 1][1], currency: 'USD', provider: 'P' }],
+    series: [{ label: 'P', kind: 'home', points: pts.map(([date, value]) => ({ date, value, tier: 'household' })) }] } } });
+  const semi = [['2018-01-01', 1], ['2018-07-01', 1], ['2019-01-01', 1], ['2019-07-01', 1], ['2020-01-01', 1], ['2026-07-01', 2]];
+  assert.equal(utilityTile(mk(semi)).markets.XX.yoy, null, 'six-year hole: no "yearly" change');
+  const steady = [['2024-01-01', 1], ['2024-07-01', 1], ['2025-01-01', 1], ['2025-07-01', 1.1]];
+  assert.equal(utilityTile(mk(steady)).markets.XX.yoy, 10, 'one year back: +10%');
+  const rare = [['2011-07-15', 0.23], ['2026-02-01', 0.2727]];
+  assert.equal(utilityTile(mk(rare)).markets.XX.yoy, 18.6, 'a tariff that never moved until now');
+}
+
 /* ---------- jet: barrels to litres, month on month ---------- */
 {
   const j = jetTile({ rows: [{ m: '2026-08', jet: 156.41 }, { m: '2026-09', jet: 181.65 }] });

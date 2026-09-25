@@ -41,8 +41,22 @@ function yearChange(m, provider) {
   const last = pts[pts.length - 1];
   const cut = Date.parse(last.date) - 365 * DAY;
   let prior = null;
-  for (const p of pts) if (Date.parse(p.date) <= cut) prior = p;
+  let after = null;
+  for (const p of pts) {
+    if (Date.parse(p.date) <= cut) prior = p;
+    else if (!after) after = p;
+  }
   if (!prior || !(prior.value > 0)) return null;
+  /* A hole in the series is not a year of no change. When the gap after the
+     "year ago" point is far longer than the series' own rhythm, the source
+     broke (the UK's gas: Eurostat to 2020, Ofgem from 2026) and the change
+     would span six years, not one — say nothing rather than +98%. A tariff
+     that simply never moved (two points, 2011 and 2026) is its own rhythm. */
+  const gaps = [];
+  for (let i = 1; i < pts.length; i++) gaps.push(Date.parse(pts[i].date) - Date.parse(pts[i - 1].date));
+  gaps.sort((a, b) => a - b);
+  const median = gaps[Math.floor(gaps.length / 2)] || 0;
+  if (after && Date.parse(after.date) - Date.parse(prior.date) > Math.max(400 * DAY, 3 * median)) return null;
   return Math.round(((last.value - prior.value) / prior.value) * 1000) / 10;
 }
 

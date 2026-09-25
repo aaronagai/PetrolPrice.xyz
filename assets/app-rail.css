@@ -535,23 +535,15 @@ html.has-ppx-rail .site-footer {
   color: var(--ppx-rail-hint);
   white-space: nowrap;
 }
-/* A market's header, then one row per energy with its price and change. */
-.ppx-cmdk-group {
+/* A market's results: flag · name · price · change, one row each. */
+.ppx-cmdk-item--result .ppx-cmdk-label {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 10px 4px;
+  align-items: baseline;
+  gap: 8px;
+}
+.ppx-cmdk-country {
   font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--ppx-rail-heading);
-}
-.ppx-cmdk-group .ppx-cmdk-flag {
-  flex-basis: 18px;
-  width: 18px;
-  height: 13px;
-}
-.ppx-cmdk-item--energy {
-  padding-left: 12px;
+  color: var(--ppx-rail-hint);
 }
 .ppx-cmdk-val {
   margin-left: auto;
