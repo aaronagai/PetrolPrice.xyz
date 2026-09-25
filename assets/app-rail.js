@@ -60,9 +60,8 @@
       ],
     },
     {
-      /* The landing page's product icons (assets/icons/*.svg), so a market
-         looks the same in the marketing menu and the app. Intelligence has
-         none there yet and keeps its line icon. */
+      /* The product icons (assets/icons/*.svg) the landing page uses, so a
+         market looks the same in the marketing menu and the app. */
       heading: 'Markets',
       items: [
         { route: '/', label: 'Petrol & Diesel', icon: 'fuel', img: 'petrol-diesel', proxy: 'app-nav-dashboard-link' },
@@ -70,7 +69,7 @@
         { route: '/water', label: 'Water', icon: 'water', img: 'water' },
         { route: '/natural-gas', label: 'Natural gas', icon: 'gas', img: 'natural-gas' },
         { route: '/jet-fuel', label: 'Jet fuel', icon: 'jet', img: 'jet-fuel' },
-        { route: '/intelligence', label: 'Intelligence', icon: 'intelligence' },
+        { route: '/intelligence', label: 'Intelligence', icon: 'intelligence', img: 'intelligence' },
       ],
     },
     {
@@ -103,9 +102,16 @@
     });
   }
 
+  /* Icons are served immutable for a year; bump this when one is redrawn
+     under the same name (jet-fuel.svg, 2026-09-25) or returning browsers keep
+     the old drawing. */
+  var ICON_V = '2';
+  function iconSrc(name) {
+    return '/assets/icons/' + name + '.svg?v=' + ICON_V;
+  }
   function iconHtml(it) {
     return it.img
-      ? '<img class="ppx-rail-img" src="/assets/icons/' + it.img + '.svg" alt="" width="22" height="22" decoding="async" />'
+      ? '<img class="ppx-rail-img" src="' + iconSrc(it.img) + '" alt="" width="22" height="22" decoding="async" />'
       : ICON[it.icon];
   }
 
