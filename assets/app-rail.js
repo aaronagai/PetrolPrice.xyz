@@ -38,21 +38,31 @@
     compare: SVG('<path d="M4 8h14"/><path d="m15 5 3 3-3 3"/><path d="M20 16H6"/><path d="m9 13-3 3 3 3"/>'),
     garage: SVG('<path d="M5 16.5V13l1.6-4.2A2 2 0 0 1 8.5 7.5h7a2 2 0 0 1 1.9 1.3L19 13v3.5"/><path d="M4 13h16v3.5H4z"/><path d="M6.5 16.5V19M17.5 16.5V19"/><circle cx="8" cy="14.8" r=".6"/><circle cx="16" cy="14.8" r=".6"/>'),
     fuellog: SVG('<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
-    home: SVG('<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z"/>'),
+    /* Filled when current, as Dash's Home is (app-rail.css). */
+    home: SVG('<path class="ppx-ico-fill" d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z"/>'),
+    search: SVG('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>'),
     timemachine: SVG('<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4h4"/><path d="M12 7.5V12l3 2"/>'),
     settings: SVG('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
     account: SVG('<circle cx="12" cy="12" r="8.75"/><circle cx="12" cy="10" r="3"/><path d="M6.7 18.4c1.2-1.9 3-2.9 5.3-2.9s4.1 1 5.3 2.9"/>'),
     about: SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/>'),
   };
 
-  /* Groups top to bottom: what we price, the tools, then settings at the
-     foot. `proxy` is the dashboard menu button that owns an in-app view. */
+  /* Top to bottom, after Dash: Home and Search with icons; then headed lists
+     — "Markets" (every price we publish) and "Tools" — as plain text rows,
+     which carry their icons only on the narrow rail where there is no text;
+     then settings at the foot. `proxy` is the dashboard menu button that owns
+     an in-app view. */
   var GROUPS = [
     {
-      /* No heading: like Dash's Home/Search, the main sections sit straight
-         under the brand; headings start with the second group. */
       items: [
         { route: '/home', label: 'Home', icon: 'home' },
+        { action: 'search', label: 'Search', icon: 'search' },
+      ],
+    },
+    {
+      heading: 'Markets',
+      plain: true,
+      items: [
         { route: '/', label: 'Petrol & Diesel', icon: 'fuel', proxy: 'app-nav-dashboard-link' },
         { route: '/electricity', label: 'Electricity', icon: 'electricity' },
         { route: '/water', label: 'Water', icon: 'water' },
@@ -63,6 +73,7 @@
     },
     {
       heading: 'Tools',
+      plain: true,
       items: [
         { route: '/compare', label: 'Compare Markets', icon: 'compare' },
         { route: '/garage', label: 'My Garage', icon: 'garage', proxy: 'app-nav-open-garage' },
@@ -82,19 +93,31 @@
     },
   ];
 
+  var IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
 
-  function itemHtml(it) {
+  function itemHtml(it, plain) {
+    var cls = 'ppx-rail-item' + (plain ? ' ppx-rail-item--plain' : '');
+    if (it.action === 'search') {
+      return (
+        '<button type="button" class="' + cls + '" data-action="search" title="Search (' + (IS_MAC ? '⌘' : 'Ctrl ') + 'K)" aria-haspopup="dialog">' +
+        '<span class="ppx-rail-ico">' + ICON[it.icon] + '</span>' +
+        '<span class="ppx-rail-label">' + esc(it.label) + '</span>' +
+        '<kbd class="ppx-rail-kbd ppx-rail-label">' + (IS_MAC ? '⌘ K' : 'Ctrl K') + '</kbd>' +
+        '</button>'
+      );
+    }
     var attrs = it.site
       ? 'href="' + it.href + '" data-site-path="/"'
       : 'href="' + APP + it.route + '" data-app-path="' + it.route + '" data-route="' + it.route + '"';
     if (it.proxy) attrs += ' data-proxy="' + it.proxy + '"';
     return (
-      '<a class="ppx-rail-item" ' + attrs + ' title="' + esc(it.label) + '">' +
+      '<a class="' + cls + '" ' + attrs + ' title="' + esc(it.label) + '">' +
       '<span class="ppx-rail-ico">' + ICON[it.icon] + '</span>' +
       '<span class="ppx-rail-label">' + esc(it.label) + '</span>' +
       '</a>'
@@ -112,7 +135,7 @@
     GROUPS.map(function (g) {
       return '<div class="ppx-rail-group' + (g.end ? ' ppx-rail-group--end' : '') + '">' +
         (g.heading ? '<div class="ppx-rail-heading" aria-hidden="true"><span>' + esc(g.heading) + '</span></div>' : '') +
-        g.items.map(itemHtml).join('') + '</div>';
+        g.items.map(function (it) { return itemHtml(it, g.plain); }).join('') + '</div>';
     }).join('') +
     '</div>';
 
@@ -207,4 +230,169 @@
     };
   });
   window.addEventListener('popstate', function () { markCurrent(location.pathname); });
+
+  /* ---- search (⌘K / Ctrl K), after Dash's --------------------------------
+     A palette over every section in the sidebar and every market we price.
+     A country opens the petrol dashboard filtered to it (`/?country=<slug>`,
+     the dashboard's own URL state). Markets load on first open from
+     /assets/search-index.json (built at deploy), so pages that never search
+     never pay for the list. */
+  var cmdk = null;
+  var markets = null;
+  var results = [];
+  var active = 0;
+
+  function pages() {
+    var out = [];
+    GROUPS.forEach(function (g) {
+      g.items.forEach(function (it) {
+        if (it.action) return;
+        out.push({ kind: 'page', label: it.label, icon: it.icon, it: it, hay: it.label.toLowerCase() });
+      });
+    });
+    return out;
+  }
+  var PAGES = pages();
+
+  function loadMarkets() {
+    if (markets) return Promise.resolve(markets);
+    return fetch('/assets/search-index.json', { headers: { accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .catch(function () { return []; })
+      .then(function (list) {
+        markets = (list || []).map(function (m) {
+          return { kind: 'market', label: m.n, iso2: m.i, slug: m.s, hay: (m.n + ' ' + m.i + ' ' + (m.a || '')).toLowerCase() };
+        });
+        return markets;
+      });
+  }
+
+  function search(q) {
+    q = q.trim().toLowerCase();
+    if (!q) return PAGES.slice();
+    /* An exact word (a code or alias: "uk", "usa") beats a prefix ("Ukraine"),
+       which beats a word start. Markets match only from the start of a word
+       — "gas" must not find Madagascar — while section names also match
+       inside, since there are few of them. */
+    var score = function (r) {
+      var h = r.hay;
+      if ((' ' + h + ' ').indexOf(' ' + q + ' ') !== -1) return 0;
+      if (h.indexOf(q) === 0) return 1;
+      if (h.indexOf(' ' + q) !== -1) return 2;
+      if (r.kind === 'page' && h.indexOf(q) !== -1) return 3;
+      return -1;
+    };
+    var hits = PAGES.concat(markets || [])
+      .map(function (r) { return { r: r, s: score(r) }; })
+      .filter(function (x) { return x.s >= 0; })
+      .sort(function (a, b) { return a.s - b.s || (a.r.kind === 'page' ? -1 : 1) - (b.r.kind === 'page' ? -1 : 1) || a.r.label.localeCompare(b.r.label); });
+    return hits.slice(0, 8).map(function (x) { return x.r; });
+  }
+
+  function render() {
+    var list = cmdk.querySelector('.ppx-cmdk-list');
+    var q = cmdk.querySelector('input').value.trim();
+    if (!results.length) {
+      list.innerHTML = '<li class="ppx-cmdk-empty">No section or market matches “' + esc(q) + '”.</li>';
+      return;
+    }
+    var head = q ? '' : '<li class="ppx-cmdk-head" role="presentation">Jump to</li>';
+    list.innerHTML = head + results.map(function (r, i) {
+      var lead = r.kind === 'market'
+        ? '<span class="ppx-cmdk-flag fi fi-' + esc(r.iso2.toLowerCase()) + '" aria-hidden="true"></span>'
+        : '<span class="ppx-cmdk-ico">' + ICON[r.icon] + '</span>';
+      var sub = r.kind === 'market' ? '<span class="ppx-cmdk-sub">Petrol &amp; Diesel prices</span>' : '';
+      return '<li role="option" id="ppx-cmdk-' + i + '" class="ppx-cmdk-item" data-i="' + i + '" aria-selected="' + (i === active) + '">' +
+        lead + '<span class="ppx-cmdk-label">' + esc(r.label) + '</span>' + sub + '</li>';
+    }).join('');
+    cmdk.querySelector('input').setAttribute('aria-activedescendant', 'ppx-cmdk-' + active);
+    var sel = list.querySelector('[aria-selected="true"]');
+    if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
+  }
+
+  function update() {
+    results = search(cmdk.querySelector('input').value);
+    active = 0;
+    render();
+  }
+
+  function go(r) {
+    closeSearch();
+    if (!r) return;
+    if (r.kind === 'market') {
+      location.href = '/?country=' + encodeURIComponent(r.slug);
+      return;
+    }
+    var it = r.it;
+    var el = nav.querySelector(it.route != null ? '[data-route="' + it.route + '"]' : '[data-site-path]');
+    if (el) el.click();
+  }
+
+  function openSearch() {
+    if (!cmdk) {
+      cmdk = document.createElement('div');
+      cmdk.className = 'ppx-cmdk';
+      cmdk.hidden = true;
+      cmdk.setAttribute('role', 'dialog');
+      cmdk.setAttribute('aria-modal', 'true');
+      cmdk.setAttribute('aria-label', 'Search');
+      cmdk.innerHTML =
+        '<div class="ppx-cmdk-scrim" data-close></div>' +
+        '<div class="ppx-cmdk-panel">' +
+        '<div class="ppx-cmdk-field"><span class="ppx-cmdk-ico">' + ICON.search + '</span>' +
+        '<input type="text" placeholder="Search markets and countries" autocomplete="off" spellcheck="false" ' +
+        'role="combobox" aria-expanded="true" aria-controls="ppx-cmdk-list" aria-autocomplete="list" />' +
+        '<kbd class="ppx-cmdk-esc">Esc</kbd></div>' +
+        '<ul class="ppx-cmdk-list" id="ppx-cmdk-list" role="listbox"></ul>' +
+        '</div>';
+      document.body.appendChild(cmdk);
+      var input = cmdk.querySelector('input');
+      input.addEventListener('input', update);
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(results.length - 1, active + 1); render(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, active - 1); render(); }
+        else if (e.key === 'Enter') { e.preventDefault(); go(results[active]); }
+        else if (e.key === 'Escape') { e.preventDefault(); closeSearch(); }
+      });
+      cmdk.addEventListener('mousemove', function (e) {
+        var li = e.target.closest && e.target.closest('.ppx-cmdk-item');
+        if (li && +li.getAttribute('data-i') !== active) { active = +li.getAttribute('data-i'); render(); }
+      });
+      cmdk.addEventListener('click', function (e) {
+        if (e.target.hasAttribute('data-close')) return closeSearch();
+        var li = e.target.closest && e.target.closest('.ppx-cmdk-item');
+        if (li) go(results[+li.getAttribute('data-i')]);
+      });
+    }
+    var input = cmdk.querySelector('input');
+    input.value = '';
+    cmdk.hidden = false;
+    document.documentElement.classList.add('ppx-cmdk-open');
+    update();
+    input.focus();
+    loadMarkets().then(function () { if (!cmdk.hidden && input.value) update(); });
+  }
+
+  function closeSearch() {
+    if (!cmdk || cmdk.hidden) return;
+    cmdk.hidden = true;
+    document.documentElement.classList.remove('ppx-cmdk-open');
+    var btn = nav.querySelector('[data-action="search"]');
+    if (btn && getComputedStyle(nav).display !== 'none') btn.focus({ preventScroll: true });
+  }
+
+  nav.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-action="search"]');
+    if (!b) return;
+    e.preventDefault();
+    setOpen(false);
+    openSearch();
+  });
+  document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && String(e.key).toLowerCase() === 'k') {
+      e.preventDefault();
+      if (cmdk && !cmdk.hidden) closeSearch();
+      else openSearch();
+    }
+  });
 })();

@@ -16,6 +16,21 @@ import { fileURLToPath } from 'node:url';
 
 import { buildOverviewData } from './lib/overview-data.mjs';
 import { renderOverviewPage } from './lib/overview-page.mjs';
+import { urlSlug } from './lib/market-data.mjs';
+import { COUNTRIES } from '../api/_lib/v1-common.js';
+
+/* Names people type that the registry spells differently. */
+const SEARCH_ALIASES = {
+  GB: 'uk britain great britain england',
+  US: 'usa us america',
+  AE: 'uae emirates dubai',
+  KR: 'korea',
+  KP: 'korea',
+  CZ: 'czech republic',
+  TR: 'turkiye',
+  NL: 'holland',
+  CI: 'ivory coast',
+};
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DRY = process.argv.includes('--dry-run');
@@ -47,7 +62,17 @@ if (DRY) {
   console.log('  --dry-run: nothing written');
 } else {
   fs.writeFileSync(path.join(ROOT, 'assets', 'overview-data.json'), JSON.stringify(data));
+  /* The sidebar's ⌘K search (assets/app-rail.js): every market, by the slug
+     the dashboard's ?country= reads (checked in overview.test.mjs). */
+  fs.writeFileSync(
+    path.join(ROOT, 'assets', 'search-index.json'),
+    JSON.stringify(
+      COUNTRIES.map((c) => ({ n: c.name, s: urlSlug(c.name), i: c.iso2, ...(SEARCH_ALIASES[c.iso2] ? { a: SEARCH_ALIASES[c.iso2] } : {}) })).sort(
+        (a, b) => a.n.localeCompare(b.n),
+      ),
+    ),
+  );
   fs.mkdirSync(path.join(ROOT, 'home'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'home', 'index.html'), renderOverviewPage({ built: TODAY }));
-  console.log('  wrote assets/overview-data.json and /home');
+  console.log('  wrote assets/overview-data.json, assets/search-index.json and /home');
 }

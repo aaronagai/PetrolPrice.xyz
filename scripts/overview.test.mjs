@@ -4,6 +4,10 @@
  *   node scripts/overview.test.mjs
  */
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+import { COUNTRIES } from '../api/_lib/v1-common.js';
+import { urlSlug } from './lib/market-data.mjs';
 
 import { aiTile, jetTile, utilityTile } from './lib/overview-data.mjs';
 import { renderOverviewPage } from './lib/overview-page.mjs';
@@ -57,6 +61,20 @@ import { renderOverviewPage } from './lib/overview-page.mjs';
   }
   assert.match(html, /id="app-nav-overview-link"[^>]*data-current="1"/, 'Home is current in the phone menu');
   assert.doesNotMatch(html, /data-app-path="\/intelligence" data-current/, 'and Intelligence is not');
+}
+
+/* ---------- ⌘K search: every market's slug is one the dashboard's ?country= reads ---------- */
+{
+  /* Mirrors homeCountrySlug in assets/app-home-core.js, over the dashboard's
+     own country names in assets/config.js. */
+  const dashSlug = (n) =>
+    n === "Côte d'Ivoire"
+      ? 'ivory-coast'
+      : n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const src = fs.readFileSync(new URL('../assets/config.js', import.meta.url), 'utf8');
+  const dash = new Set([...src.matchAll(/name:\s*"([^"]+)"|name:\s*'([^']+)'/g)].map((m) => dashSlug(m[1] || m[2])));
+  const missing = COUNTRIES.filter((c) => !dash.has(urlSlug(c.name))).map((c) => c.name);
+  assert.deepEqual(missing, [], 'a search result would open the dashboard unfiltered');
 }
 
 console.log('overview: all checks passed');

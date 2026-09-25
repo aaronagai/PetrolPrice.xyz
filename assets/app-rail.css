@@ -34,6 +34,7 @@
   --ppx-rail-heading: #686461;
   --ppx-rail-pill: #efede9;
   --ppx-rail-hover: #f5f3ef;
+  --ppx-rail-hint: #a09e9a;
   --ppx-sheet-shadow: 0 0 0 1px rgba(28, 25, 20, 0.035), 0 1px 2px rgba(28, 25, 20, 0.06),
     0 4px 14px -4px rgba(28, 25, 20, 0.07);
 }
@@ -44,6 +45,7 @@ html[data-theme='dark'] {
   --ppx-rail-heading: #8f8d89;
   --ppx-rail-pill: #232220;
   --ppx-rail-hover: #171615;
+  --ppx-rail-hint: #6f6d69;
   --ppx-sheet-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
@@ -236,6 +238,33 @@ html.has-ppx-rail .site-footer {
     font-weight: 400;
     letter-spacing: 0;
   }
+  /* Search is a <button>: reset it to a row. The shortcut hint sits right,
+     in Dash's lighter grey (#a09e9a). */
+  button.ppx-rail-item {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  button.ppx-rail-item:hover {
+    background: var(--ppx-rail-hover);
+  }
+  .ppx-rail-kbd {
+    margin-left: auto;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--ppx-rail-hint);
+    letter-spacing: 0.02em;
+  }
+
+  /* Home fills when it is the page you are on, as Dash's does. */
+  .ppx-rail-item[aria-current='page'] .ppx-ico-fill {
+    fill: currentColor;
+  }
+
 
   /* The sidebar replaces the top-bar menu and brand. */
   html.has-ppx-rail .app-nav-menu-anchor,
@@ -338,6 +367,14 @@ html.has-ppx-rail .site-footer {
   html.has-ppx-rail {
     --ppx-rail-w: 244px;
   }
+  /* Rows under a heading are text only, at x=21 like the heading — Dash's
+     lists. Their icons exist for the narrow rail, where there is no text. */
+  .ppx-rail-item--plain {
+    padding-left: 9px;
+  }
+  .ppx-rail-item--plain .ppx-rail-ico {
+    display: none;
+  }
   /* The body already paints the canvas. An opaque panel ends exactly where
      the sheet begins and painted over the sheet's shadow on that one side,
      so the left edge was a bare colour step while the other three had depth. */
@@ -370,4 +407,165 @@ html.has-ppx-rail .site-footer {
   .ppx-rail.is-open .ppx-rail-heading span {
     transition: none;
   }
+}
+
+/* ---- search palette (⌘K) -------------------------------------------------- */
+.ppx-cmdk {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 14vh 16px 16px;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.ppx-cmdk[hidden] {
+  display: none;
+}
+.ppx-cmdk-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(28, 25, 20, 0.18);
+  animation: ppx-cmdk-fade 120ms ease;
+}
+.ppx-cmdk-panel {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  box-shadow: 0 0 0 1px rgba(28, 25, 20, 0.06), 0 12px 40px -8px rgba(28, 25, 20, 0.28);
+  animation: ppx-cmdk-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ppx-cmdk-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line, rgba(0, 0, 0, 0.1)) 72%, transparent);
+  color: var(--ppx-rail-muted);
+}
+.ppx-cmdk-field input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ppx-rail-fg);
+}
+.ppx-cmdk-field input::placeholder {
+  color: var(--ppx-rail-hint);
+}
+.ppx-cmdk-esc {
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: var(--ppx-rail-hint);
+  border: 1px solid color-mix(in srgb, var(--line, rgba(0, 0, 0, 0.1)) 90%, transparent);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.ppx-cmdk-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+}
+.ppx-cmdk-head {
+  padding: 8px 10px 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ppx-rail-heading);
+}
+.ppx-cmdk-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  color: var(--ppx-rail-fg);
+  cursor: pointer;
+}
+.ppx-cmdk-item[aria-selected='true'] {
+  background: var(--ppx-rail-pill);
+}
+.ppx-cmdk-ico {
+  display: flex;
+  flex: 0 0 22px;
+  color: var(--ppx-rail-muted);
+}
+.ppx-cmdk-ico svg {
+  width: 20px;
+  height: 20px;
+}
+.ppx-cmdk-flag {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 15px;
+  border-radius: 3px;
+  background-size: cover;
+}
+.ppx-cmdk-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ppx-cmdk-sub {
+  font-size: 0.8125rem;
+  color: var(--ppx-rail-hint);
+  white-space: nowrap;
+}
+.ppx-cmdk-empty {
+  padding: 18px 10px;
+  font-size: 0.9375rem;
+  color: var(--ppx-rail-muted);
+}
+@keyframes ppx-cmdk-fade {
+  from { opacity: 0; }
+}
+@keyframes ppx-cmdk-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ppx-cmdk-scrim,
+  .ppx-cmdk-panel {
+    animation: none;
+  }
+}
+
+/* Short screens (a 13" laptop is ~780px tall): the open sidebar is 815px at
+   Dash's 40px rhythm, so Account would fall off the bottom. Tighten the rows
+   rather than drop anything; the pitch stays even. */
+@media (min-width: 640px) and (max-height: 860px) {
+  .ppx-rail-item,
+  .ppx-rail-brand {
+    height: 36px;
+  }
+  .ppx-rail-heading {
+    height: 34px;
+  }
+  .ppx-rail-brand {
+    margin-bottom: 12px;
+  }
+  .ppx-rail-group + .ppx-rail-group {
+    margin-top: 12px;
+  }
+  .ppx-rail-group--end {
+    padding-top: 12px;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) and (max-height: 860px) {
+  .ppx-rail-heading { height: 13px; }
+  .ppx-rail.is-open .ppx-rail-heading { height: 34px; }
 }
