@@ -6009,3 +6009,11 @@
 [data-ppx-lang='zh'] .app-home {
   font-family: 'Noto Sans SC', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
 }
+
+/* Desktop and tablet: no search icon next to the market picker — the sidebar's
+   Search (⌘K) does the job. Phones keep it (user, 2026-09-26). */
+@media (min-width: 640px){
+  .app-home-fuel-tabs-search-btn{
+    display: none !important;
+  }
+}
