@@ -47,7 +47,8 @@
      foot. `proxy` is the dashboard menu button that owns an in-app view. */
   var GROUPS = [
     {
-      heading: 'Prices',
+      /* No heading: like Dash's Home/Search, the main sections sit straight
+         under the brand; headings start with the second group. */
       items: [
         { route: '/', label: 'Petrol & Diesel', icon: 'fuel', proxy: 'app-nav-dashboard-link' },
         { route: '/electricity', label: 'Electricity', icon: 'electricity' },

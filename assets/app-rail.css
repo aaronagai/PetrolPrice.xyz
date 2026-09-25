@@ -1,39 +1,50 @@
 /*
- * The app shell: a sidebar on the canvas and the page as a rounded sheet
- * beside it (after Dropbox Dash, 2026-09-25). Pairs with assets/app-rail.js.
+ * The app shell: a sidebar on a warm canvas and the page as a rounded white
+ * sheet beside it — measured off Dropbox Dash (Mobbin, 1512px desktop capture,
+ * 2026-09-25) rather than eyeballed. Pairs with assets/app-rail.js.
  *
- *   >= 1024px  sidebar always open (232px): icon + label, section headings
- *   640–1023   icons only (64px); hover or keyboard focus slides the labels
- *              out OVER the sheet, nothing reflows
+ *   >= 1024px  sidebar always open, 244px
+ *   640–1023   64px icon rail; hover or keyboard focus slides it to 244px
+ *              OVER the sheet, nothing reflows
  *   < 640      untouched: full-bleed page, top-right menu
  *
- * Loaded render-blocking and small on purpose: it reserves the shell before
- * first paint, and `app.min.css` loads async (media=print → all).
+ * The grid (CSS px, from the reference):
+ *   canvas #fdfbf9 · sheet white, 12px radius, 8px gap top/right/bottom,
+ *   soft downward shadow (no hairline)
+ *   rows 40px on a 40px pitch, no gap · pill 12→240 (228 wide), radius 12,
+ *   #efede9 · icon glyph ~16px at x≈24 · label x = 58, 15px regular
+ *   active text #12100c, inactive text and icons #666460 — the pill and the
+ *   colour carry "current", never a heavier weight
+ *   section heading 15px semibold #686461 at x≈21, its own 40px row, 16px
+ *   above it · wordmark text aligned with the labels (x = 58)
  *
- * The sheet is the dashboard's own scroll surface (`.app-home--page` scrolls,
- * the body does not), so rounding it is a frame, not a new scroll container.
- * Colours are DESIGN.md tokens: the canvas is the page grey, the sheet is the
- * home canvas. The current section is a neutral pill, as in Dash.
+ * Loaded render-blocking and small on purpose: it reserves the shell before
+ * first paint, and `app.min.css` loads async (media=print → all). The sheet is
+ * the dashboard's own scroll surface (`.app-home--page` scrolls, the body does
+ * not), so rounding it is a frame, not a new scroll container.
  */
 :root {
   --ppx-rail-w: 0px;
-  --ppx-rail-w-open: 232px;
-  --ppx-shell-gap: 0px; /* the canvas showing round the sheet */
-  --ppx-shell-canvas: #f1f1f0;
+  --ppx-rail-w-open: 244px;
+  --ppx-shell-gap: 0px;
+  --ppx-shell-canvas: #fdfbf9;
   --ppx-rail-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ppx-rail-fg: #0f0f0f;
-  --ppx-rail-muted: rgba(0, 0, 0, 0.5);
-  --ppx-rail-pill: rgba(0, 0, 0, 0.065);
-  --ppx-rail-hover: rgba(0, 0, 0, 0.04);
-  --ppx-sheet-edge: rgba(0, 0, 0, 0.06);
+  --ppx-rail-fg: #12100c;
+  --ppx-rail-muted: #666460;
+  --ppx-rail-heading: #686461;
+  --ppx-rail-pill: #efede9;
+  --ppx-rail-hover: #f5f3ef;
+  --ppx-sheet-shadow: 0 0 0 1px rgba(28, 25, 20, 0.035), 0 1px 2px rgba(28, 25, 20, 0.06),
+    0 4px 14px -4px rgba(28, 25, 20, 0.07);
 }
 html[data-theme='dark'] {
   --ppx-shell-canvas: #000000;
-  --ppx-rail-fg: #ececec;
-  --ppx-rail-muted: rgba(255, 255, 255, 0.5);
-  --ppx-rail-pill: rgba(255, 255, 255, 0.09);
-  --ppx-rail-hover: rgba(255, 255, 255, 0.05);
-  --ppx-sheet-edge: rgba(255, 255, 255, 0.08);
+  --ppx-rail-fg: #ededeb;
+  --ppx-rail-muted: #9a9894;
+  --ppx-rail-heading: #8f8d89;
+  --ppx-rail-pill: #232220;
+  --ppx-rail-hover: #171615;
+  --ppx-sheet-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
 .ppx-rail {
@@ -44,20 +55,23 @@ html[data-theme='dark'] {
   html.has-ppx-rail {
     --ppx-rail-w: 64px;
     --ppx-shell-gap: 8px;
-    /* What the sheet's content band must subtract from 100vw: the rail on the
-       left, one gap on the right. Used by --ppx-dsh-page-inset in app.css. */
+    /* What the sheet's content band subtracts from 100vw: the sidebar on the
+       left, one gap on the right. Read by --ppx-dsh-page-inset in app.css. */
     --ppx-shell-x: calc(var(--ppx-rail-w) + var(--ppx-shell-gap));
-    background: var(--ppx-shell-canvas);
+    /* !important: app.css paints html and body.ppx-shell--home with the home
+       canvas (white) at higher specificity, for the Safari bottom inset; in
+       the shell that canvas belongs to the sheet, not the page behind it. */
+    background: var(--ppx-shell-canvas) !important;
   }
   html.has-ppx-rail body {
     padding: var(--ppx-shell-gap) var(--ppx-shell-gap) var(--ppx-shell-gap) var(--ppx-rail-w);
-    background: var(--ppx-shell-canvas);
+    background: var(--ppx-shell-canvas) !important;
   }
 
   /* The sheet. */
   html.has-ppx-rail .app-home.app-home--page {
     border-radius: 12px;
-    box-shadow: 0 0 0 1px var(--ppx-sheet-edge), 0 1px 2px rgba(0, 0, 0, 0.04);
+    box-shadow: var(--ppx-sheet-shadow);
   }
 
   .ppx-rail {
@@ -71,7 +85,8 @@ html[data-theme='dark'] {
     z-index: 131;
     width: var(--ppx-rail-w);
     font-family: var(--font, ui-rounded, 'SF Pro Rounded', system-ui, sans-serif);
-    color: var(--ppx-rail-fg);
+    color: var(--ppx-rail-muted);
+    -webkit-font-smoothing: antialiased;
   }
 
   .ppx-rail-panel {
@@ -82,24 +97,29 @@ html[data-theme='dark'] {
     width: var(--ppx-rail-w);
     display: flex;
     flex-direction: column;
-    padding: 14px 10px 14px;
-    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    /* 12px to the pill's left edge, 4px from its right edge to the sheet. */
+    padding: 15px 4px 16px 12px;
     overflow-x: hidden;
     overflow-y: auto;
     scrollbar-width: none;
     background: var(--ppx-shell-canvas);
     transition: width 150ms var(--ppx-rail-ease), box-shadow 150ms ease;
   }
+  .ppx-rail-panel::-webkit-scrollbar {
+    display: none;
+  }
 
+  /* Brand row: 40px, logo at x=19, wordmark text at x=58 like every label. */
   .ppx-rail-brand {
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
-    gap: 10px;
-    height: 36px;
-    padding: 0 8px;
-    margin-bottom: 12px;
-    border-radius: 8px;
-    color: inherit;
+    gap: 13px;
+    height: 40px;
+    padding: 0 0 0 7px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    color: var(--ppx-rail-fg);
     text-decoration: none;
     white-space: nowrap;
     outline: none;
@@ -110,72 +130,72 @@ html[data-theme='dark'] {
     height: 26px;
     display: block;
   }
+  .ppx-rail-label.ppx-rail-wordmark {
+    font-family: 'DM Sans', var(--font, system-ui), sans-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ppx-rail-fg);
+  }
 
   .ppx-rail-group {
+    flex: 0 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 2px;
   }
   .ppx-rail-group + .ppx-rail-group {
-    margin-top: 18px;
+    margin-top: 16px;
   }
   .ppx-rail-group--end {
     margin-top: auto !important;
-    padding-top: 18px;
+    padding-top: 16px;
   }
 
-  /* Section heading. At rest on the narrow rail it is a hairline, so the
-     groups still read as groups without words. */
   .ppx-rail-heading {
     position: relative;
-    height: 28px;
+    height: 40px;
     display: flex;
     align-items: center;
-    padding: 0 10px;
-    font-size: 0.8125rem;
+    padding: 0 0 0 9px;
+    font-size: 0.9375rem;
     font-weight: 600;
-    color: var(--ppx-rail-muted);
+    color: var(--ppx-rail-heading);
     white-space: nowrap;
-  }
-  .ppx-rail-heading::after {
-    content: '';
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    top: 50%;
-    height: 1px;
-    background: var(--ppx-sheet-edge);
-    transition: opacity 120ms ease;
   }
 
   .ppx-rail-item {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 12px;
-    height: 36px;
-    padding: 0 10px;
-    border-radius: 8px;
-    color: inherit;
+    gap: 14px;
+    height: 40px;
+    padding: 0 12px 0 10px;
+    border-radius: 12px;
+    color: var(--ppx-rail-muted);
     text-decoration: none;
     white-space: nowrap;
     outline: none;
-    transition: background-color 120ms ease;
+    transition: background-color 120ms ease, color 120ms ease;
   }
   .ppx-rail-ico {
-    flex: 0 0 20px;
+    flex: 0 0 22px;
     display: flex;
-    color: var(--ppx-rail-fg);
-    opacity: 0.8;
+  }
+  .ppx-rail-ico svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.6;
   }
   .ppx-rail-item:hover {
     background: var(--ppx-rail-hover);
+    color: var(--ppx-rail-fg);
   }
   .ppx-rail-item[aria-current='page'] {
     background: var(--ppx-rail-pill);
+    color: var(--ppx-rail-fg);
   }
-  .ppx-rail-item[aria-current='page'] .ppx-rail-ico {
-    opacity: 1;
+  .ppx-rail-item[aria-current='page'] .ppx-rail-ico svg {
+    stroke-width: 1.9;
   }
   .ppx-rail-item:focus-visible,
   .ppx-rail-brand:focus-visible {
@@ -184,20 +204,11 @@ html[data-theme='dark'] {
 
   .ppx-rail-label {
     font-size: 0.9375rem;
-    font-weight: 500;
-    letter-spacing: -0.005em;
-  }
-  .ppx-rail-item[aria-current='page'] .ppx-rail-label {
-    font-weight: 600;
-  }
-  .ppx-rail-wordmark {
-    font-family: 'DM Sans', var(--font, system-ui), sans-serif;
-    font-weight: 700;
-    font-size: 1.0625rem;
-    letter-spacing: -0.01em;
+    font-weight: 400;
+    letter-spacing: 0;
   }
 
-  /* The rail replaces the top-bar menu and brand. */
+  /* The sidebar replaces the top-bar menu and brand. */
   html.has-ppx-rail .app-nav-menu-anchor,
   html.has-ppx-rail .app-home-top .app-home-brand {
     display: none;
@@ -232,28 +243,47 @@ html[data-theme='dark'] {
   html.has-ppx-rail .app-settings-sheet.app-settings-sheet--standalone {
     top: var(--ppx-shell-gap);
     border-radius: 12px;
+    box-shadow: var(--ppx-sheet-shadow);
   }
 }
 
-/* ---- narrow rail: icons at rest, labels slide out over the sheet --------- */
+/* ---- narrow rail: 40px pills centred in 64px, labels slide out ------------ */
 @media (min-width: 640px) and (max-width: 1023.98px) {
+  .ppx-rail-panel {
+    padding: 15px 12px 16px;
+  }
+  .ppx-rail-item {
+    padding-left: 9px;
+  }
   .ppx-rail-label,
   .ppx-rail-heading span {
     opacity: 0;
     transform: translateX(-6px);
     transition: opacity 100ms ease, transform 100ms ease;
   }
+  /* At rest a heading collapses to a short rule between the groups. */
   .ppx-rail-heading {
     height: 17px;
+    transition: height 220ms var(--ppx-rail-ease);
   }
-  .ppx-rail-group + .ppx-rail-group,
-  .ppx-rail-group--end {
-    margin-top: 1px;
+  .ppx-rail-heading::after {
+    content: '';
+    position: absolute;
+    left: 10px;
+    width: 20px;
+    top: 50%;
+    height: 1px;
+    background: var(--ppx-rail-pill);
+    transition: opacity 120ms ease;
+  }
+  .ppx-rail-group + .ppx-rail-group {
+    margin-top: 4px;
   }
   .ppx-rail.is-open .ppx-rail-panel {
     width: var(--ppx-rail-w-open);
+    padding-right: 4px;
     border-radius: 0 12px 12px 0;
-    box-shadow: 8px 0 28px -12px rgba(0, 0, 0, 0.22);
+    box-shadow: 8px 0 28px -12px rgba(28, 25, 20, 0.22);
     transition: width 220ms var(--ppx-rail-ease), box-shadow 220ms ease;
   }
   .ppx-rail.is-open .ppx-rail-label,
@@ -263,23 +293,34 @@ html[data-theme='dark'] {
     transition: opacity 180ms ease 40ms, transform 220ms var(--ppx-rail-ease) 40ms;
   }
   .ppx-rail.is-open .ppx-rail-heading {
-    height: 28px;
+    height: 40px;
   }
   .ppx-rail.is-open .ppx-rail-heading::after {
     opacity: 0;
+  }
+  .ppx-rail.is-open .ppx-rail-group + .ppx-rail-group {
+    margin-top: 16px;
   }
 }
 
 /* ---- wide: always open --------------------------------------------------- */
 @media (min-width: 1024px) {
   html.has-ppx-rail {
-    --ppx-rail-w: 232px;
+    --ppx-rail-w: 244px;
   }
-  .ppx-rail-heading::after {
-    display: none;
+  /* Highlights cards fill the content band exactly — two across, three from
+     1400px — so the last visible card ends on the table's right edge and the
+     next one peeks into the margin. A fixed 380px card ended 2px past the
+     sheet's edge, which read as a clipped card rather than a peek.
+     band = min(1200, sheet − 2 × 48 inset); cards are 16px apart. */
+  html.has-ppx-rail .app-home {
+    --ppx-shell-band: min(var(--ppx-dsh-content-max, 1200px), calc(100vw - var(--ppx-shell-x) - 96px));
+    --ppx-dsh-carousel-slide-w: calc((var(--ppx-shell-band) - 16px) / 2);
   }
-  .ppx-rail-panel {
-    padding: 14px 12px;
+}
+@media (min-width: 1400px) {
+  html.has-ppx-rail .app-home {
+    --ppx-dsh-carousel-slide-w: calc((var(--ppx-shell-band) - 32px) / 3);
   }
 }
 
@@ -288,6 +329,7 @@ html[data-theme='dark'] {
   .ppx-rail.is-open .ppx-rail-panel,
   .ppx-rail-label,
   .ppx-rail.is-open .ppx-rail-label,
+  .ppx-rail-heading,
   .ppx-rail-heading span,
   .ppx-rail.is-open .ppx-rail-heading span {
     transition: none;
