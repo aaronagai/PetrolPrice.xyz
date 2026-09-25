@@ -47,6 +47,7 @@ CSS variables live in `assets/app.css` (`--bg`, `--text`, `--muted`, `--line`, `
 
 - **Approach:** Grid-disciplined, single-column on compare; home adds carousel + table
 - **Content band:** page inset + --ppx-dsh-content-max (centered 1200px) for home table and compare (card, intro, fuels table fill the band); no narrower inner cap on compare. Lede text keeps a 38ch readability width.
+- **App shell (≥640px, `assets/app-rail.css` + `app-rail.js`, after Dropbox Dash):** a sidebar on the page-grey canvas and the page as a white rounded sheet (12px radius, 8px canvas gap top/right/bottom) beside it. ≥1024px the sidebar is always open (232px: logo + wordmark, "Prices" and "Tools" headings, Settings/About at the foot); 640–1023px it is a 64px icon rail whose labels slide out *over* the sheet on hover (120ms dwell, 220ms open / 150ms close) or keyboard focus. Current section = neutral pill (`rgba(0,0,0,0.065)`), weight 600 — not orange. Phones (<640px) keep the full-bleed page and the top-right menu. The 1200px content band centres in the sheet, not the window (`--ppx-shell-x`).
 - **Border radius:** Cards 12px; controls 10px; pills full round
 - **Borders:** `1px solid color-mix(in srgb, var(--line) 72%, transparent)`
 
@@ -87,3 +88,4 @@ CSS variables live in `assets/app.css` (`--bg`, `--text`, `--muted`, `--line`, `
 | 2026-07-15 | Price deltas: **down = green, up = red** everywhere (`--pct-up` / `--pct-down`) | Dashboard used the stock-market mapping, market pages the driver's. Cheaper fuel is good news — the two surfaces now agree |
 | 2026-07-15 | Ranked tables show one comparable unit (per litre) when the visible rows mix conventions; the market's native quote drops to a subline | A sorted column interleaving `$0.90/L` with `$3.44/gal` reads as a broken ranking. Single-convention views (one country, or a forced Units pref) are untouched |
 | 2026-07-15 | My Garage gets top-level entry points (nav menu + empty-garage prompt in the detail sheet) | It was buried three taps deep under Settings despite being a flagship feature |
+| 2026-09-25 | App shell: sidebar + rounded sheet (Dropbox Dash style), replacing the top-right menu on ≥640px | User request with reference; one sidebar list feeds every app surface, so a new section is one line |

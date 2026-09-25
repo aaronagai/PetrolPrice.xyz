@@ -624,8 +624,9 @@
     }
     @media (min-width: 1200px) {
       .app-home{
-        /* Centre in the space right of the rail (assets/app-rail.css), not the window. */
-        --ppx-dsh-page-inset: max(48px, calc((100vw - var(--ppx-rail-w, 0px) - var(--ppx-dsh-content-max)) / 2));
+        /* Centre in the sheet (assets/app-rail.css), not the window: --ppx-shell-x is
+           the sidebar plus the canvas gap, 0 on phones. */
+        --ppx-dsh-page-inset: max(48px, calc((100vw - var(--ppx-shell-x, 0px) - var(--ppx-dsh-content-max)) / 2));
       }
     }
     /* Standalone home.html — one scroll surface (wordmark + table); not fixed top chrome. */

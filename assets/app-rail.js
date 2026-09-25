@@ -1,10 +1,10 @@
 /**
- * The app's left rail — one source of truth for the app's sections.
- *
- * Icons at rest (64px); hovering or tabbing into it slides the labels out over
- * the page (232px), so nothing underneath reflows. Phones (<640px) keep the
- * top-right menu and never see this. Touch screens (no hover) get icons only,
- * with the label as the accessible name and a tooltip.
+ * The app's sidebar — one source of truth for the app's sections. Styling and
+ * the three widths live in `app-rail.css`: always open from 1024px, icons that
+ * slide their labels out over the sheet on hover or keyboard focus from 640px,
+ * and nothing on phones (they keep the top-right menu). Touch screens never
+ * slide it open: a tap is a navigation, and each item carries its label as a
+ * tooltip.
  *
  * Loaded synchronously straight after <body> so the rail is in the DOM before
  * first paint — the page's left offset is reserved by `app-rail.css` from the
@@ -43,27 +43,36 @@
     about: SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/>'),
   };
 
-  /* Groups top to bottom: what we price, the tools, then the page's own
-     settings. `proxy` is the dashboard menu button that owns an in-app view. */
+  /* Groups top to bottom: what we price, the tools, then settings at the
+     foot. `proxy` is the dashboard menu button that owns an in-app view. */
   var GROUPS = [
-    [
-      { route: '/', label: 'Petrol & Diesel', icon: 'fuel', proxy: 'app-nav-dashboard-link' },
-      { route: '/electricity', label: 'Electricity', icon: 'electricity' },
-      { route: '/water', label: 'Water', icon: 'water' },
-      { route: '/natural-gas', label: 'Natural gas', icon: 'gas' },
-      { route: '/jet-fuel', label: 'Jet fuel', icon: 'jet' },
-      { route: '/intelligence', label: 'Intelligence', icon: 'intelligence' },
-    ],
-    [
-      { route: '/compare', label: 'Compare Markets', icon: 'compare' },
-      { route: '/garage', label: 'My Garage', icon: 'garage', proxy: 'app-nav-open-garage' },
-      { route: '/fuel-log', label: 'Fuel Log', icon: 'fuellog', proxy: 'app-nav-open-fuellog' },
-      { route: '/time-machine', label: 'Time Machine', icon: 'timemachine', proxy: 'app-nav-open-timemachine' },
-    ],
-    [
-      { route: '/settings', label: 'Settings', icon: 'settings', proxy: 'app-nav-open-settings' },
-      { href: 'https://petrolprice.xyz/', site: true, label: 'About', icon: 'about', proxy: 'app-nav-home-link' },
-    ],
+    {
+      heading: 'Prices',
+      items: [
+        { route: '/', label: 'Petrol & Diesel', icon: 'fuel', proxy: 'app-nav-dashboard-link' },
+        { route: '/electricity', label: 'Electricity', icon: 'electricity' },
+        { route: '/water', label: 'Water', icon: 'water' },
+        { route: '/natural-gas', label: 'Natural gas', icon: 'gas' },
+        { route: '/jet-fuel', label: 'Jet fuel', icon: 'jet' },
+        { route: '/intelligence', label: 'Intelligence', icon: 'intelligence' },
+      ],
+    },
+    {
+      heading: 'Tools',
+      items: [
+        { route: '/compare', label: 'Compare Markets', icon: 'compare' },
+        { route: '/garage', label: 'My Garage', icon: 'garage', proxy: 'app-nav-open-garage' },
+        { route: '/fuel-log', label: 'Fuel Log', icon: 'fuellog', proxy: 'app-nav-open-fuellog' },
+        { route: '/time-machine', label: 'Time Machine', icon: 'timemachine', proxy: 'app-nav-open-timemachine' },
+      ],
+    },
+    {
+      end: true,
+      items: [
+        { route: '/settings', label: 'Settings', icon: 'settings', proxy: 'app-nav-open-settings' },
+        { href: 'https://petrolprice.xyz/', site: true, label: 'About', icon: 'about', proxy: 'app-nav-home-link' },
+      ],
+    },
   ];
 
   function esc(s) {
@@ -93,9 +102,10 @@
     '<a class="ppx-rail-brand" href="' + APP + '/" data-app-path="/" data-proxy="app-home-brand-proxy" title="petrolprice.xyz">' +
     '<img src="/assets/brand/logo.svg" alt="" width="28" height="28" decoding="async" />' +
     '<span class="ppx-rail-label ppx-rail-wordmark">petrolprice.xyz</span></a>' +
-    GROUPS.map(function (g, i) {
-      return '<div class="ppx-rail-group' + (i === GROUPS.length - 1 ? ' ppx-rail-group--end' : '') + '">' +
-        g.map(itemHtml).join('') + '</div>';
+    GROUPS.map(function (g) {
+      return '<div class="ppx-rail-group' + (g.end ? ' ppx-rail-group--end' : '') + '">' +
+        (g.heading ? '<div class="ppx-rail-heading" aria-hidden="true"><span>' + esc(g.heading) + '</span></div>' : '') +
+        g.items.map(itemHtml).join('') + '</div>';
     }).join('') +
     '</div>';
 
@@ -121,9 +131,12 @@
      carries the timings). Focus opens it too, so the labels are there for
      keyboard users. Touch never opens it: a tap is a navigation. */
   var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  /* From 1024px the sidebar is always open; only the narrow rail slides. */
+  var narrow = window.matchMedia ? window.matchMedia('(max-width: 1023.98px)') : { matches: true };
   var openTimer = null;
   function setOpen(open) {
     clearTimeout(openTimer);
+    if (open && !narrow.matches) return;
     if (open) {
       openTimer = setTimeout(function () { nav.classList.add('is-open'); }, 120);
     } else {
@@ -138,7 +151,7 @@
     /* Only a keyboard focus opens it; a mouse click also focuses the link. */
     try { if (!e.target.matches(':focus-visible')) return; } catch (_) {}
     clearTimeout(openTimer);
-    nav.classList.add('is-open');
+    if (narrow.matches) nav.classList.add('is-open');
   });
   nav.addEventListener('focusout', function (e) {
     if (!nav.contains(e.relatedTarget)) setOpen(false);
