@@ -5967,11 +5967,20 @@
     }
 
     /* -----------------------------------------------------------------------
-       Desktop: Settings / My Garage / Fuel log open as a full page with their
+       Settings / My Garage / Fuel log / Account open as a full page with their
        own URL — rendered BELOW the app top bar (logo + hamburger), which stays
-       visible so navigation stays consistent across pages. Same DOM + routing;
-       phones keep the pull-up sheet below this breakpoint. */
-    @media (min-width: 900px) {
+       visible so navigation stays consistent across pages. Same DOM + routing.
+       Every width since 2026-09-25: phones used to get a pull-up sheet here,
+       which made pages feel like popups; they are pages, like on desktop. */
+    .app-settings-sheet{
+      --ppx-settings-pad: 20px;
+    }
+    @media (min-width: 640px) {
+      .app-settings-sheet{
+        --ppx-settings-pad: 48px;
+      }
+    }
+    @media all {
       /* Start below the top bar so it stays on screen — never cover it. */
       .app-settings-sheet{
         top: var(--ppx-top-chrome-block, 80px);
@@ -6006,11 +6015,11 @@
          formula here. */
       .app-settings-sheet .app-settings-sheet-header{
         justify-content: flex-start;
-        padding: 22px max(48px, calc((100vw - 1200px) / 2)) 12px;
+        padding: 22px max(var(--ppx-settings-pad), calc((100vw - 1200px) / 2)) 12px;
       }
       .app-settings-sheet .app-settings-sheet-body{
-        padding-inline: max(48px, calc((100vw - 1200px) / 2));
-        padding-bottom: 48px;
+        padding-inline: max(var(--ppx-settings-pad), calc((100vw - 1200px) / 2));
+        padding-bottom: max(48px, calc(env(safe-area-inset-bottom, 0px) + 24px));
       }
       .app-settings-sheet .app-settings-close{
         display: none;

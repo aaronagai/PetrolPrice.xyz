@@ -53,6 +53,12 @@ html[data-theme='dark'] {
   display: none;
 }
 
+/* Settings / Garage / Fuel Log / Account are pages on the app's white, at
+   every width — not the grey the pull-up sheet used to sit on. */
+html.has-ppx-rail .app-settings-sheet .app-settings-sheet-panel {
+  background: var(--ppx-home-canvas, var(--bg));
+}
+
 /* The app pages drop the site footer (2026-09-25): the sidebar and the phone
    menu carry About, and the rest (Careers, Blog, FAQ, Methodology, API) is the
    marketing site's footer. Only app pages load this file, so the marketing
@@ -284,20 +290,17 @@ html.has-ppx-rail .site-footer {
   }
 }
 
-/* From 900px Settings / Garage / Fuel Log render as a page below the sheet's
-   top bar (app.css). Inside the shell that page is the lower part of the
+/* Settings / Garage / Fuel Log render as a page below the sheet's top bar
+   (app.css), at every width. Inside the shell that page is the lower part of the
    sheet: same side and bottom edges, same white, and its content band centres
    in the sheet the way the dashboard's does. */
-@media (min-width: 900px) {
+@media (min-width: 640px) {
   html.has-ppx-rail .app-settings-sheet {
     left: var(--ppx-rail-w);
     right: var(--ppx-shell-gap);
     bottom: var(--ppx-shell-gap);
     border-radius: 0 0 12px 12px;
     overflow: hidden;
-  }
-  html.has-ppx-rail .app-settings-sheet .app-settings-sheet-panel {
-    background: var(--ppx-home-canvas, var(--bg));
   }
   html.has-ppx-rail .app-settings-sheet .app-settings-sheet-header {
     padding-left: max(48px, calc((100vw - var(--ppx-shell-x) - 1200px) / 2));
@@ -658,7 +661,8 @@ html.has-ppx-rail .site-footer {
 
 /* ---- phones: the drawer, after X's (measured off an iPhone capture) -------
    313pt wide on a 393pt screen (80%); the page slides the same distance,
-   rounds its near corners and dims. Header: mark and Account, then the name.
+   rounds its near corners and dims. Mirrored to open from the RIGHT, under
+   the page's top-right hamburger (user's choice, 2026-09-25). Header: mark and Account, then the name.
    Big rows (Home, Search, every market): 19px bold at x=79, icon at x=31,
    51px apart. Under a rule, smaller rows (tools, settings): 16px, 44px apart. */
 .ppx-drawer,
@@ -675,7 +679,7 @@ html.has-ppx-rail .site-footer {
     position: fixed;
     top: 0;
     bottom: 0;
-    left: 0;
+    right: 0;
     z-index: 260;
     width: var(--ppx-drawer-w);
     overflow-y: auto;
@@ -685,7 +689,7 @@ html.has-ppx-rail .site-footer {
     color: var(--ppx-rail-fg);
     font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     -webkit-font-smoothing: antialiased;
-    transform: translateX(-100%);
+    transform: translateX(100%);
     transition: transform 340ms var(--ppx-drawer-ease);
     scrollbar-width: none;
   }
@@ -701,8 +705,8 @@ html.has-ppx-rail .site-footer {
     transition: transform 340ms var(--ppx-drawer-ease), border-radius 340ms var(--ppx-drawer-ease);
   }
   html.ppx-drawer-open body > :not(.ppx-drawer):not(.ppx-drawer-scrim):not(.ppx-rail):not(.ppx-cmdk):not(script):not(style) {
-    transform: translateX(var(--ppx-drawer-w));
-    border-radius: 28px 0 0 28px;
+    transform: translateX(calc(-1 * var(--ppx-drawer-w)));
+    border-radius: 0 28px 28px 0;
     overflow: hidden;
   }
   html.ppx-drawer-open body {
@@ -713,14 +717,14 @@ html.has-ppx-rail .site-footer {
     position: fixed;
     top: 0;
     bottom: 0;
-    left: var(--ppx-drawer-w);
-    right: 0;
+    left: 0;
+    right: var(--ppx-drawer-w);
     z-index: 255;
-    border-radius: 28px 0 0 28px;
+    border-radius: 0 28px 28px 0;
     background: rgba(18, 16, 12, 0.16);
     opacity: 0;
     pointer-events: none;
-    transform: translateX(calc(-1 * var(--ppx-drawer-w)));
+    transform: translateX(var(--ppx-drawer-w));
     transition: opacity 340ms var(--ppx-drawer-ease), transform 340ms var(--ppx-drawer-ease);
   }
   html.ppx-drawer-open .ppx-drawer-scrim {

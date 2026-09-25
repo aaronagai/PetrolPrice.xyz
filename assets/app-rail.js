@@ -157,7 +157,7 @@
   (document.body || document.documentElement).insertBefore(nav, document.body ? document.body.firstChild : null);
 
   /* ---- phones: the same sections as a drawer, after X's -------------------
-     The hamburger slides this in from the left while the page slides right,
+     The hamburger slides this in from the right while the page slides left,
      rounded and dimmed (app-rail.css). Account sits in the header, as X's
      avatar does; the big rows are Home, Search and every market; the small
      ones under the rule are the tools and settings. Built from GROUPS, so it
@@ -292,7 +292,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeDrawer();
   });
-  /* A swipe left on the drawer or the page edge closes it, as on X. */
+  /* A swipe back toward the edge it came from (right) closes it, as on X. */
   var touchX = null;
   var touchY = null;
   [drawer, scrim].forEach(function (el) {
@@ -305,7 +305,7 @@
       var dx = e.changedTouches[0].clientX - touchX;
       var dy = e.changedTouches[0].clientY - touchY;
       touchX = null;
-      if (dx < -48 && Math.abs(dx) > Math.abs(dy)) closeDrawer();
+      if (dx > 48 && Math.abs(dx) > Math.abs(dy)) closeDrawer();
     }, { passive: true });
   });
   if (phone.addEventListener) phone.addEventListener('change', function () { if (!phone.matches) closeDrawer(); });

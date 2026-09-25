@@ -48,8 +48,10 @@ function initAppSettingsSheet(opts) {
     const p = String(pathname || '/').replace(/\/+$/, '') || '/';
     return Object.prototype.hasOwnProperty.call(ROUTE_VIEWS, p) ? ROUTE_VIEWS[p] : null;
   }
+  /* Settings and its sub-pages are full pages at every width (app.css) — phones
+     no longer get the pull-up sheet — so there is no slide-down to animate. */
   function isDesktopView() {
-    return !!(window.matchMedia && window.matchMedia('(min-width: 900px)').matches);
+    return true;
   }
   const onUsdToggle = opts && typeof opts.onUsdToggle === 'function' ? opts.onUsdToggle : null;
   if (!sheet) return null;
