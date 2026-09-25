@@ -79,7 +79,7 @@ html[data-theme="light"] body.ppx-shell--compare {
    1200px band, so the header logo sits at the same x as on /home. */
 @media (min-width: 1200px) {
   body.ppx-shell--compare {
-    --ppx-dsh-page-inset: max(48px, calc((100vw - var(--ppx-dsh-content-max)) / 2));
+    --ppx-dsh-page-inset: max(48px, calc((100vw - var(--ppx-shell-x, 0px) - var(--ppx-dsh-content-max)) / 2));
   }
 }
 

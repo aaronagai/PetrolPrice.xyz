@@ -81,6 +81,9 @@ half-yearly and arrive months late, so each row says the period it is for. Per k
 <a href="/electricity">electricity</a> in the same unit.`,
     marketPages: false,
     geoKey: 'my_electricity',
+    /* Every gas row's provider is "National average" (one official figure per
+       market), which is no title; the country is. */
+    countryLeads: true,
   },
   jetfuel: {
     slug: 'jet-fuel',
@@ -523,14 +526,16 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
 <meta property="og:url" content="${esc(canonical)}" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" />
 <!-- Same two sheets the dashboard loads, in the same order: shared.min.css owns
      the wordmark lockup and footer, app.min.css owns the cards, rows and tokens.
      Loaded plainly (not media=print→all) so the class-tab ink bar can measure
      offsetLeft/Width on first paint — same trap as petrol if CSS arrives late. -->
 <link rel="stylesheet" href="/assets/shared.min.css?v=272" />
 <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
-<link rel="stylesheet" href="/assets/app.min.css?v=src-1" />
+<link rel="stylesheet" href="/assets/app.min.css?v=rail-4" />
+<!-- The app shell: sidebar + sheet (assets/app-rail.js). Render-blocking and small. -->
+<link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-4" />
 <script type="module" src="/assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>
 <script type="module" src="/assets/app-market-detail.mjs?v=md-1"></script>
 <style>${PAGE_CSS}</style>
@@ -543,6 +548,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
    script /home and /compare use. */
 function header(contextLabel) {
   return `<body class="ppx-shell ppx-shell--home">
+<script src="/assets/app-rail.min.js?v=rail-4"></script>
 <div class="app-home app-home--page" id="app-home">
 <header class="app-home-top" aria-label="${esc(contextLabel)}">
   <div class="app-home-top-brand-row">
@@ -1741,9 +1747,9 @@ export function renderIndex(markets, opts = {}) {
   <td class="app-home-td app-home-td--name">
     <button type="button" class="ev-trow-link" data-ev-open="${esc(r.rowId)}" aria-haspopup="dialog" aria-controls="ev-market-detail">
       <div class="app-home-region-cell">${flag}<div class="app-home-search-suggest-text app-home-near-table-text"><div class="app-home-region-label"><span class="app-home-region-country">${esc(
-        r.brand || r.provider,
+        U.countryLeads ? r.name : r.brand || r.provider,
       )}</span><span class="app-home-region-place-row"><span class="app-home-region-place">${esc(
-        rowSubline(r.name, r.place, r.clsLabel),
+        U.countryLeads ? rowSubline('', r.place, r.clsLabel) : rowSubline(r.name, r.place, r.clsLabel),
       )}</span></span></div></div></div>
     </button>
   </td>

@@ -73,6 +73,24 @@ html[data-theme='dark'] {
     border-radius: 12px;
     box-shadow: var(--ppx-sheet-shadow);
   }
+  /* /compare scrolls the document rather than an inner surface; inside the
+     shell its layout wrapper becomes the sheet and the scroller, like
+     .app-home--page is on the dashboard. */
+  html.has-ppx-rail body.ppx-shell.ppx-shell--compare {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  html.has-ppx-rail .ppx-compare-layout {
+    height: 100%;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-radius: 12px;
+    box-shadow: var(--ppx-sheet-shadow);
+    scrollbar-width: thin;
+  }
 
   .ppx-rail {
     display: block;
@@ -212,7 +230,7 @@ html[data-theme='dark'] {
 
   /* The sidebar replaces the top-bar menu and brand. */
   html.has-ppx-rail .app-nav-menu-anchor,
-  html.has-ppx-rail .app-home-top .app-home-brand,
+  html.has-ppx-rail .app-home-top .app-home-brand.site-wordmark,
   html.has-ppx-rail #app-topbar-account {
     display: none;
   }
