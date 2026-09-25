@@ -1,6 +1,27 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
+  <script>
+    /* Appearance before paint: saved choice (ppx:theme), else the system's. */
+    (function () {
+      try {
+        var v = String(localStorage.getItem('ppx:theme') || '').toLowerCase();
+        if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+        if (v !== 'light' && v !== 'dark') {
+          v = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', v);
+        document.documentElement.style.colorScheme = v;
+        /* The browser bar: pages ship a light theme-color, so match the page. */
+        if (v === 'dark') {
+          document.addEventListener('DOMContentLoaded', function () {
+            var bg = getComputedStyle(document.body).backgroundColor;
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = bg; });
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light" />
@@ -860,11 +881,11 @@
     .lt-hero-dots-glow {
       position: absolute;
       inset: -12%;
-      background-color: #fff;
+      background-color: var(--lt-bg);
       background-image:
-        radial-gradient(ellipse 28% 24% at 32% 40%, rgba(20, 20, 20, 0.38), transparent 62%),
-        radial-gradient(ellipse 22% 28% at 68% 52%, rgba(20, 20, 20, 0.22), transparent 68%),
-        radial-gradient(ellipse 18% 18% at 50% 22%, rgba(20, 20, 20, 0.16), transparent 65%);
+        radial-gradient(ellipse 28% 24% at 32% 40%, color-mix(in srgb, var(--lt-ink) 38%, transparent), transparent 62%),
+        radial-gradient(ellipse 22% 28% at 68% 52%, color-mix(in srgb, var(--lt-ink) 22%, transparent), transparent 68%),
+        radial-gradient(ellipse 18% 18% at 50% 22%, color-mix(in srgb, var(--lt-ink) 16%, transparent), transparent 65%);
       background-repeat: no-repeat;
       background-size: 140% 140%, 155% 150%, 130% 130%;
       filter: blur(10px);
@@ -874,13 +895,13 @@
     .lt-hero-dots-mask {
       position: absolute;
       inset: 0;
-      background-image: radial-gradient(circle at center, transparent 0, transparent 1.2px, #fff 1.35px);
+      background-image: radial-gradient(circle at center, transparent 0, transparent 1.2px, var(--lt-bg) 1.35px);
       background-size: 10px 10px;
     }
     .lt-hero-dots-fade {
       position: absolute;
       inset: 0;
-      background: linear-gradient(to bottom, transparent 42%, #fff 90%);
+      background: linear-gradient(to bottom, transparent 42%, var(--lt-bg) 90%);
     }
     @keyframes lt-hero-dots-drift {
       0%   { background-position: 0% 12%, 82% 18%, 42% 78%; }

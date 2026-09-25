@@ -1,6 +1,27 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
+  <script>
+    /* Appearance before paint: saved choice (ppx:theme), else the system's. */
+    (function () {
+      try {
+        var v = String(localStorage.getItem('ppx:theme') || '').toLowerCase();
+        if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+        if (v !== 'light' && v !== 'dark') {
+          v = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', v);
+        document.documentElement.style.colorScheme = v;
+        /* The browser bar: pages ship a light theme-color, so match the page. */
+        if (v === 'dark') {
+          document.addEventListener('DOMContentLoaded', function () {
+            var bg = getComputedStyle(document.body).backgroundColor;
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = bg; });
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Your API key | PetrolPrice.xyz</title>
@@ -11,9 +32,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
   <style>
-    /* Light only, like the rest of petrolprice.xyz. Values track the marketing
-       palette (assets/lt-shell.css) and the light half of assets/api-page.css, so
-       this page sits in the same family as /pricing, which it is reached from. */
+    /* Follows the device (or the saved ppx:theme). Values track the marketing
+       palette (assets/lt-shell.css) and assets/api-page.css, so this page sits in
+       the same family as /pricing, which it is reached from. */
     :root {
       color-scheme: light;
       --bg: #ffffff;
@@ -26,6 +47,31 @@
       --code-bg: #f5f5f4;
       /* DESIGN.md's light value — #4ade80 washes out on white. */
       --ok: #15803d;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0c0c0c;
+        --surface: #161616;
+        --fg: #ececec;
+        --muted: rgba(255, 255, 255, 0.6);
+        --faint: rgba(255, 255, 255, 0.42);
+        --line: rgba(255, 255, 255, 0.12);
+        --code-bg: #1a1a1a;
+        --ok: #4ade80;
+      }
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c0c0c;
+      --surface: #161616;
+      --fg: #ececec;
+      --muted: rgba(255, 255, 255, 0.6);
+      --faint: rgba(255, 255, 255, 0.42);
+      --line: rgba(255, 255, 255, 0.12);
+      --code-bg: #1a1a1a;
+      --ok: #4ade80;
     }
 
     *, *::before, *::after { box-sizing: border-box; }

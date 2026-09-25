@@ -13,6 +13,8 @@
  * place to look.
  */
 
+import { THEME_BOOT } from './theme-boot.mjs';
+
 const APP_ORIGIN = 'https://app.petrolprice.xyz';
 
 /** Bumped when app.min.css / shared.min.css change — mirrors compare/index.html. */
@@ -42,8 +44,9 @@ const MENU_ICON = `<span class="t-icon-swap" data-state="a" aria-hidden="true">
 
 export function pageHead({ title, description, path = '/intelligence', css = `/assets/intelligence.css?v=${ASSET_V.page}` }) {
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
+  ${THEME_BOOT}
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="application-name" content="PetrolPrice" />
@@ -66,7 +69,7 @@ export function pageHead({ title, description, path = '/intelligence', css = `/a
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" /></noscript>
   <link rel="stylesheet" href="/assets/shared.min.css?v=${ASSET_V.shared}" />
   <link rel="stylesheet" href="/assets/app.min.css?v=${ASSET_V.app}" />
-  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-22" />
+  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-23" />
   <link rel="stylesheet" href="${css}" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging, same as the app. */
@@ -88,7 +91,7 @@ export function pageHead({ title, description, path = '/intelligence', css = `/a
 
 export function appHeader({ label = 'Intelligence prices' } = {}) {
   return `<body class="ppx-shell ppx-shell--home">
-  <script src="/assets/app-rail.min.js?v=rail-22"></script>
+  <script src="/assets/app-rail.min.js?v=rail-23"></script>
   <div class="app-home app-home--page" id="app-home" aria-hidden="false">
     <header class="app-home-top" aria-label="${label}">
       <div class="app-home-top-brand-row">

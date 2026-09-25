@@ -19,6 +19,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { THEME_BOOT } from './lib/theme-boot.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -111,8 +112,9 @@ const govCount = [...documented.values()].filter((e) => GOV_KINDS.has(e.kind)).l
 const nonGovCount = documented.size - govCount;
 
 const html = `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
+  ${THEME_BOOT}
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="application-name" content="PetrolPrice" />

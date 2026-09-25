@@ -11,6 +11,8 @@
  * accent, borders and typography carrying hierarchy. Nothing decorative added.
  */
 
+import { THEME_BOOT } from './theme-boot.mjs';
+
 /* These pages live on the app host, beside the dashboard they borrow their
    chrome from — same as /intelligence. The marketing host 308s across, so the
    canonical has to name where you actually land or the two disagree. */
@@ -488,8 +490,9 @@ const PAGE_CSS = `
 
 function head({ title, description, canonical, noindex }) {
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
+  ${THEME_BOOT}
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>${esc(title)}</title>
@@ -535,7 +538,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
 <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
 <link rel="stylesheet" href="/assets/app.min.css?v=pages-1" />
 <!-- The app shell: sidebar + sheet (assets/app-rail.js). Render-blocking and small. -->
-<link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-22" />
+<link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-23" />
 <script type="module" src="/assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>
 <script type="module" src="/assets/app-market-detail.mjs?v=md-1"></script>
 <style>${PAGE_CSS}</style>
@@ -548,7 +551,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
    script /home and /compare use. */
 function header(contextLabel) {
   return `<body class="ppx-shell ppx-shell--home">
-<script src="/assets/app-rail.min.js?v=rail-22"></script>
+<script src="/assets/app-rail.min.js?v=rail-23"></script>
 <div class="app-home app-home--page" id="app-home">
 <header class="app-home-top" aria-label="${esc(contextLabel)}">
   <div class="app-home-top-brand-row">

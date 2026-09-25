@@ -1,6 +1,27 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
+  <script>
+    /* Appearance before paint: saved choice (ppx:theme), else the system's. */
+    (function () {
+      try {
+        var v = String(localStorage.getItem('ppx:theme') || '').toLowerCase();
+        if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+        if (v !== 'light' && v !== 'dark') {
+          v = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', v);
+        document.documentElement.style.colorScheme = v;
+        /* The browser bar: pages ship a light theme-color, so match the page. */
+        if (v === 'dark') {
+          document.addEventListener('DOMContentLoaded', function () {
+            var bg = getComputedStyle(document.body).backgroundColor;
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = bg; });
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="application-name" content="PetrolPrice" />
@@ -65,6 +86,10 @@
     /* Calculator UI — chrome (header/footer/wordmark) comes from shared.css;
        tokens (--text, --text-muted, --border, --bg) from careers.css. */
     .fsc-accent { --fsc-orange: #ff6a00; --fsc-good: #15803d; --fsc-bad: #b91c1c; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .fsc-accent { --fsc-good: #4ade80; --fsc-bad: #f87171; }
+    }
+    html[data-theme="dark"] .fsc-accent { --fsc-good: #4ade80; --fsc-bad: #f87171; }
     .fsc-card {
       border: 1px solid var(--border);
       border-radius: 16px;

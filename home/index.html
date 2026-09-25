@@ -1,6 +1,27 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
+  <script>
+    /* Appearance before paint: saved choice (ppx:theme), else the system's. */
+    (function () {
+      try {
+        var v = String(localStorage.getItem('ppx:theme') || '').toLowerCase();
+        if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+        if (v !== 'light' && v !== 'dark') {
+          v = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', v);
+        document.documentElement.style.colorScheme = v;
+        /* The browser bar: pages ship a light theme-color, so match the page. */
+        if (v === 'dark') {
+          document.addEventListener('DOMContentLoaded', function () {
+            var bg = getComputedStyle(document.body).backgroundColor;
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = bg; });
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="application-name" content="PetrolPrice" />
@@ -25,7 +46,7 @@
   <link rel="stylesheet" href="/assets/shared.min.css?v=268" />
   <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
   <link rel="stylesheet" href="/assets/app.min.css?v=pages-1" />
-  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-22" />
+  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-23" />
   <link rel="stylesheet" href="/assets/overview.min.css?v=ov-5" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging, same as the app. */
@@ -44,7 +65,7 @@
   <script defer src="/assets/posthog.min.js?v=2"></script>
 </head>
 <body class="ppx-shell ppx-shell--home">
-  <script src="/assets/app-rail.min.js?v=rail-22"></script>
+  <script src="/assets/app-rail.min.js?v=rail-23"></script>
   <div class="app-home app-home--page" id="app-home" aria-hidden="false">
     <header class="app-home-top" aria-label="Energy overview">
       <div class="app-home-top-brand-row">

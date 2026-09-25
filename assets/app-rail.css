@@ -691,7 +691,8 @@ html.has-ppx-rail .site-footer {
 }
 @media (max-width: 639.98px) {
   :root {
-    --ppx-drawer-w: min(313px, 80vw);
+    /* One notch under X's measured 313px / 19px rows (user, 2026-09-25). */
+    --ppx-drawer-w: min(290px, 76vw);
     --ppx-drawer-ease: cubic-bezier(0.32, 0.72, 0, 1);
   }
   .ppx-drawer {
@@ -704,7 +705,7 @@ html.has-ppx-rail .site-footer {
     width: var(--ppx-drawer-w);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: calc(env(safe-area-inset-top, 0px) + 16px) 20px calc(env(safe-area-inset-bottom, 0px) + 24px) 31px;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 18px calc(env(safe-area-inset-bottom, 0px) + 22px) 28px;
     background: var(--ppx-drawer-bg, var(--ppx-shell-canvas));
     color: var(--ppx-rail-fg);
     font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -785,8 +786,8 @@ html.has-ppx-rail .site-footer {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 24px;
-    height: 51px;
+    gap: 22px;
+    height: 46px;
     margin-left: -10px;
     padding: 0 10px;
     border: 0;
@@ -803,14 +804,14 @@ html.has-ppx-rail .site-footer {
     background: var(--ppx-drawer-pill, var(--ppx-rail-pill));
   }
   .ppx-drawer .ppx-rail-ico {
-    flex: 0 0 24px;
+    flex: 0 0 22px;
     display: flex;
     justify-content: center;
   }
   .ppx-drawer .ppx-rail-ico svg,
   .ppx-drawer .ppx-rail-img {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     object-fit: contain;
     display: block;
   }
@@ -818,7 +819,7 @@ html.has-ppx-rail .site-footer {
     fill: currentColor;
   }
   .ppx-drawer .ppx-rail-label {
-    font-size: 1.1875rem;
+    font-size: 1.0625rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     white-space: nowrap;
@@ -833,15 +834,15 @@ html.has-ppx-rail .site-footer {
     background: var(--ppx-drawer-pill, var(--ppx-rail-pill));
   }
   .ppx-drawer-list--more .ppx-rail-item {
-    height: 44px;
+    height: 40px;
   }
   .ppx-drawer-list--more .ppx-rail-ico svg,
   .ppx-drawer-list--more .ppx-rail-img {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
   }
   .ppx-drawer-list--more .ppx-rail-label {
-    font-size: 1rem;
+    font-size: 0.9375rem;
     font-weight: 500;
   }
   .ppx-drawer .ppx-rail-item:focus-visible {

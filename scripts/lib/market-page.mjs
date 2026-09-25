@@ -20,6 +20,7 @@ import {
   formatUsd,
   toUsd,
 } from './market-data.mjs';
+import { THEME_BOOT } from './theme-boot.mjs';
 
 /**
  * Documented reference source per market, shared with /methodology so the two
@@ -85,7 +86,7 @@ const KIND_LABEL = {
 };
 
 const SHARED_CSS_V = 269;
-const MARKET_CSS_V = 3;
+const MARKET_CSS_V = 4;
 const LT_SHELL_CSS_V = 11;
 const CAREERS_CSS_V = 12;
 const LT_SHELL_JS_V = 3;
@@ -189,8 +190,9 @@ export function head({
   ogImage = `${ORIGIN}/assets/brand/og-image.png?v=4`,
 }) {
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
+  ${THEME_BOOT}
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="application-name" content="PetrolPrice" />
@@ -334,8 +336,9 @@ export function headLtShell({
   ogImage = `${ORIGIN}/assets/brand/og-image.png?v=4`,
 }) {
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
+  ${THEME_BOOT}
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="application-name" content="PetrolPrice" />

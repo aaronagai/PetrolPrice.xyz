@@ -12,10 +12,35 @@
   --down: #16a34a;
 }
 
+/* Dark: the device's setting, or the saved ppx:theme the boot script writes. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0c0c0c;
+    --text: #ececec;
+    --text-muted: rgba(255, 255, 255, 0.55);
+    --line: rgba(255, 255, 255, 0.12);
+    --border: rgba(255, 255, 255, 0.12);
+    --surface: #161616;
+    --up: #f87171;
+    --down: #4ade80;
+  }
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c0c0c;
+  --text: #ececec;
+  --text-muted: rgba(255, 255, 255, 0.55);
+  --line: rgba(255, 255, 255, 0.12);
+  --border: rgba(255, 255, 255, 0.12);
+  --surface: #161616;
+  --up: #f87171;
+  --down: #4ade80;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
-  color-scheme: light;
   -webkit-text-size-adjust: 100%;
 }
 
