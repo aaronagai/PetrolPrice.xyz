@@ -60,14 +60,16 @@
       ],
     },
     {
+      /* The landing page's product icons (assets/icons/*.svg), so a market
+         looks the same in the marketing menu and the app. Intelligence has
+         none there yet and keeps its line icon. */
       heading: 'Markets',
-      plain: true,
       items: [
-        { route: '/', label: 'Petrol & Diesel', icon: 'fuel', proxy: 'app-nav-dashboard-link' },
-        { route: '/electricity', label: 'Electricity', icon: 'electricity' },
-        { route: '/water', label: 'Water', icon: 'water' },
-        { route: '/natural-gas', label: 'Natural gas', icon: 'gas' },
-        { route: '/jet-fuel', label: 'Jet fuel', icon: 'jet' },
+        { route: '/', label: 'Petrol & Diesel', icon: 'fuel', img: 'petrol-diesel', proxy: 'app-nav-dashboard-link' },
+        { route: '/electricity', label: 'Electricity', icon: 'electricity', img: 'electricity' },
+        { route: '/water', label: 'Water', icon: 'water', img: 'water' },
+        { route: '/natural-gas', label: 'Natural gas', icon: 'gas', img: 'natural-gas' },
+        { route: '/jet-fuel', label: 'Jet fuel', icon: 'jet', img: 'jet-fuel' },
         { route: '/intelligence', label: 'Intelligence', icon: 'intelligence' },
       ],
     },
@@ -101,6 +103,12 @@
     });
   }
 
+  function iconHtml(it) {
+    return it.img
+      ? '<img class="ppx-rail-img" src="/assets/icons/' + it.img + '.svg" alt="" width="22" height="22" decoding="async" />'
+      : ICON[it.icon];
+  }
+
   function itemHtml(it, plain) {
     var cls = 'ppx-rail-item' + (plain ? ' ppx-rail-item--plain' : '');
     if (it.action === 'search') {
@@ -118,7 +126,7 @@
     if (it.proxy) attrs += ' data-proxy="' + it.proxy + '"';
     return (
       '<a class="' + cls + '" ' + attrs + ' title="' + esc(it.label) + '">' +
-      '<span class="ppx-rail-ico">' + ICON[it.icon] + '</span>' +
+      '<span class="ppx-rail-ico">' + iconHtml(it) + '</span>' +
       '<span class="ppx-rail-label">' + esc(it.label) + '</span>' +
       '</a>'
     );
@@ -247,7 +255,7 @@
     GROUPS.forEach(function (g) {
       g.items.forEach(function (it) {
         if (it.action) return;
-        out.push({ kind: 'page', label: it.label, icon: it.icon, it: it, hay: it.label.toLowerCase() });
+        out.push({ kind: 'page', label: it.label, icon: it.icon, img: it.img, it: it, hay: it.label.toLowerCase() });
       });
     });
     return out;
@@ -300,7 +308,7 @@
     list.innerHTML = head + results.map(function (r, i) {
       var lead = r.kind === 'market'
         ? '<span class="ppx-cmdk-flag fi fi-' + esc(r.iso2.toLowerCase()) + '" aria-hidden="true"></span>'
-        : '<span class="ppx-cmdk-ico">' + ICON[r.icon] + '</span>';
+        : '<span class="ppx-cmdk-ico">' + iconHtml(r) + '</span>';
       var sub = r.kind === 'market' ? '<span class="ppx-cmdk-sub">Petrol &amp; Diesel prices</span>' : '';
       return '<li role="option" id="ppx-cmdk-' + i + '" class="ppx-cmdk-item" data-i="' + i + '" aria-selected="' + (i === active) + '">' +
         lead + '<span class="ppx-cmdk-label">' + esc(r.label) + '</span>' + sub + '</li>';

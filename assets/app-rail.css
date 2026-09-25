@@ -225,6 +225,13 @@ html.has-ppx-rail .site-footer {
     background: var(--ppx-rail-pill);
     color: var(--ppx-rail-fg);
   }
+  /* The landing page's colour product icons, drawn at the line icons' 22px box. */
+  .ppx-rail-img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    display: block;
+  }
   .ppx-rail-item[aria-current='page'] .ppx-rail-ico svg {
     stroke-width: 1.9;
   }
@@ -503,9 +510,11 @@ html.has-ppx-rail .site-footer {
   flex: 0 0 22px;
   color: var(--ppx-rail-muted);
 }
-.ppx-cmdk-ico svg {
+.ppx-cmdk-ico svg,
+.ppx-cmdk-ico img {
   width: 20px;
   height: 20px;
+  object-fit: contain;
 }
 .ppx-cmdk-flag {
   flex: 0 0 20px;
