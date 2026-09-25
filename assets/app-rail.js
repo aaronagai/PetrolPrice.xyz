@@ -241,12 +241,17 @@
 
   /* ---- search (⌘K / Ctrl K), after Dash's --------------------------------
      A palette over every section in the sidebar and every market we price.
-     A country opens the petrol dashboard filtered to it (`/?country=<slug>`,
-     the dashboard's own URL state). Markets load on first open from
-     /assets/search-index.json (built at deploy), so pages that never search
-     never pay for the list. */
+     A market expands into one row per energy we publish for it — petrol and
+     diesel, electricity, water, natural gas — each with its price and change,
+     and each opening that page on that market (the dashboard's ?country=,
+     a utility page's ?market= detail). The market list and the utility
+     figures load on first open (/assets/search-index.json and
+     /assets/overview-data.json, built at deploy); pump prices are live from
+     /api/overview, fetched for the markets on screen only. */
   var cmdk = null;
   var markets = null;
+  var utils = null;
+  var fuel = {}; // iso2 -> { p, c, d } | 'loading' | null
   var results = [];
   var active = 0;
 
@@ -262,17 +267,68 @@
   }
   var PAGES = pages();
 
-  function loadMarkets() {
-    if (markets) return Promise.resolve(markets);
-    return fetch('/assets/search-index.json', { headers: { accept: 'application/json' } })
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .catch(function () { return []; })
-      .then(function (list) {
-        markets = (list || []).map(function (m) {
-          return { kind: 'market', label: m.n, iso2: m.i, slug: m.s, hay: (m.n + ' ' + m.i + ' ' + (m.a || '')).toLowerCase() };
-        });
-        return markets;
+  /* The energies a market expands into, in sidebar order. */
+  var ENERGY = [
+    { key: 'fuel', label: 'Petrol & Diesel', img: 'petrol-diesel', unit: 'L', path: '/' },
+    { key: 'electricity', label: 'Electricity', img: 'electricity', unit: 'kWh', path: '/electricity' },
+    { key: 'water', label: 'Water', img: 'water', unit: 'm³', path: '/water' },
+    { key: 'gas', label: 'Natural gas', img: 'natural-gas', unit: 'kWh', path: '/natural-gas' },
+  ];
+
+  function getJSON(url) {
+    return fetch(url, { headers: { accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
+  function loadIndex() {
+    if (markets) return Promise.resolve();
+    return Promise.all([getJSON('/assets/search-index.json'), getJSON('/assets/overview-data.json')]).then(function (x) {
+      markets = (x[0] || []).map(function (m) {
+        return { kind: 'market', label: m.n, iso2: m.i, slug: m.s, hay: (m.n + ' ' + m.i + ' ' + (m.a || '')).toLowerCase() };
       });
+      utils = x[1] || {};
+    });
+  }
+
+  function loadFuel(iso2) {
+    if (fuel[iso2] !== undefined) return;
+    fuel[iso2] = 'loading';
+    getJSON('/api/overview?country=' + encodeURIComponent(iso2)).then(function (d) {
+      var m = d && d.market;
+      var g = m && (m.prices.RON95 != null ? 'RON95' : m.prices.diesel != null ? 'diesel' : null);
+      fuel[iso2] = g ? { p: m.prices[g], c: m.currency, d: m.change30[g] } : null;
+      if (cmdk && !cmdk.hidden) render();
+    });
+  }
+
+  /* Numbers as the /home tiles write them: ISO code, then the figure. */
+  function num(v) {
+    var a = Math.abs(v);
+    var dp = a >= 100 ? 0 : a >= 1 ? 2 : 3;
+    return Number(v).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+  }
+  function deltaHtml(p, span) {
+    if (p == null || !isFinite(p)) return '<span class="ppx-cmdk-delta">—</span>';
+    var r = Math.round(p * 10) / 10;
+    /* Read from the payer's side, as everywhere on the site: up is red. */
+    var cls = r > 0 ? ' ppx-cmdk-delta--up' : r < 0 ? ' ppx-cmdk-delta--down' : '';
+    return '<span class="ppx-cmdk-delta' + cls + '">' + (r > 0 ? '▲ ' : r < 0 ? '▼ ' : '') + Math.abs(r).toFixed(1) + '%' +
+      '<span class="ppx-cmdk-span">' + span + '</span></span>';
+  }
+
+  function energyRows(m) {
+    var rows = [];
+    ENERGY.forEach(function (e) {
+      if (e.key === 'fuel') {
+        rows.push({ kind: 'energy', e: e, market: m, href: '/?country=' + encodeURIComponent(m.slug) });
+        return;
+      }
+      var u = utils && utils[e.key] && utils[e.key].markets && utils[e.key].markets[m.iso2];
+      if (!u) return;
+      rows.push({ kind: 'energy', e: e, market: m, u: u, href: e.path + (u.id ? '?market=' + encodeURIComponent(u.id) : '') });
+    });
+    return rows;
   }
 
   function search(q) {
@@ -290,11 +346,48 @@
       if (r.kind === 'page' && h.indexOf(q) !== -1) return 3;
       return -1;
     };
-    var hits = PAGES.concat(markets || [])
-      .map(function (r) { return { r: r, s: score(r) }; })
-      .filter(function (x) { return x.s >= 0; })
-      .sort(function (a, b) { return a.s - b.s || (a.r.kind === 'page' ? -1 : 1) - (b.r.kind === 'page' ? -1 : 1) || a.r.label.localeCompare(b.r.label); });
-    return hits.slice(0, 8).map(function (x) { return x.r; });
+    var rank = function (list) {
+      return list
+        .map(function (r) { return { r: r, s: score(r) }; })
+        .filter(function (x) { return x.s >= 0; })
+        .sort(function (a, b) { return a.s - b.s || a.r.label.localeCompare(b.r.label); })
+        .map(function (x) { return x.r; });
+    };
+    /* Sections first, then up to three markets, each expanded. */
+    var out = rank(PAGES).slice(0, 4);
+    rank(markets || []).slice(0, 3).forEach(function (m) {
+      out.push({ kind: 'group', market: m });
+      energyRows(m).forEach(function (r) { out.push(r); });
+      loadFuel(m.iso2);
+    });
+    return out;
+  }
+
+  function rowHtml(r, i) {
+    if (r.kind === 'group') {
+      return '<li class="ppx-cmdk-group" role="presentation"><span class="ppx-cmdk-flag fi fi-' + esc(r.market.iso2.toLowerCase()) +
+        '" aria-hidden="true"></span>' + esc(r.market.label) + '</li>';
+    }
+    var sel = i === active;
+    var open = '<li role="option" id="ppx-cmdk-' + i + '" class="ppx-cmdk-item' + (r.kind === 'energy' ? ' ppx-cmdk-item--energy' : '') +
+      '" data-i="' + i + '" aria-selected="' + sel + '">';
+    if (r.kind === 'page') {
+      return open + '<span class="ppx-cmdk-ico">' + iconHtml(r) + '</span><span class="ppx-cmdk-label">' + esc(r.label) + '</span></li>';
+    }
+    var value = '';
+    if (r.e.key === 'fuel') {
+      var f = fuel[r.market.iso2];
+      value = f === 'loading' || f === undefined
+        ? '<span class="ppx-cmdk-val ppx-cmdk-val--wait">…</span>'
+        : f
+          ? '<span class="ppx-cmdk-val"><span class="ppx-cmdk-ccy">' + esc(f.c) + '</span>' + num(f.p) + '<span class="ppx-cmdk-unit">/L</span></span>' + deltaHtml(f.d, '1m')
+          : '<span class="ppx-cmdk-val ppx-cmdk-val--wait">—</span>';
+    } else {
+      value = '<span class="ppx-cmdk-val"><span class="ppx-cmdk-ccy">' + esc(r.u.c) + '</span>' + num(r.u.v) +
+        '<span class="ppx-cmdk-unit">/' + r.e.unit + '</span></span>' + deltaHtml(r.u.yoy, '1y');
+    }
+    return open + '<span class="ppx-cmdk-ico"><img src="/assets/icons/' + r.e.img + '.svg" alt="" width="20" height="20" /></span>' +
+      '<span class="ppx-cmdk-label">' + esc(r.e.label) + '</span>' + value + '</li>';
   }
 
   function render() {
@@ -305,30 +398,30 @@
       return;
     }
     var head = q ? '' : '<li class="ppx-cmdk-head" role="presentation">Jump to</li>';
-    list.innerHTML = head + results.map(function (r, i) {
-      var lead = r.kind === 'market'
-        ? '<span class="ppx-cmdk-flag fi fi-' + esc(r.iso2.toLowerCase()) + '" aria-hidden="true"></span>'
-        : '<span class="ppx-cmdk-ico">' + iconHtml(r) + '</span>';
-      var sub = r.kind === 'market' ? '<span class="ppx-cmdk-sub">Petrol &amp; Diesel prices</span>' : '';
-      return '<li role="option" id="ppx-cmdk-' + i + '" class="ppx-cmdk-item" data-i="' + i + '" aria-selected="' + (i === active) + '">' +
-        lead + '<span class="ppx-cmdk-label">' + esc(r.label) + '</span>' + sub + '</li>';
-    }).join('');
+    list.innerHTML = head + results.map(rowHtml).join('');
     cmdk.querySelector('input').setAttribute('aria-activedescendant', 'ppx-cmdk-' + active);
     var sel = list.querySelector('[aria-selected="true"]');
     if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
   }
 
+  function firstSelectable(from, dir) {
+    for (var i = from; i >= 0 && i < results.length; i += dir) {
+      if (results[i].kind !== 'group') return i;
+    }
+    return active;
+  }
+
   function update() {
     results = search(cmdk.querySelector('input').value);
-    active = 0;
+    active = firstSelectable(0, 1);
     render();
   }
 
   function go(r) {
     closeSearch();
-    if (!r) return;
-    if (r.kind === 'market') {
-      location.href = '/?country=' + encodeURIComponent(r.slug);
+    if (!r || r.kind === 'group') return;
+    if (r.kind === 'energy') {
+      location.href = r.href;
       return;
     }
     var it = r.it;
@@ -348,7 +441,7 @@
         '<div class="ppx-cmdk-scrim" data-close></div>' +
         '<div class="ppx-cmdk-panel">' +
         '<div class="ppx-cmdk-field"><span class="ppx-cmdk-ico">' + ICON.search + '</span>' +
-        '<input type="text" placeholder="Search markets and countries" autocomplete="off" spellcheck="false" ' +
+        '<input type="text" placeholder="Search a country or a market" autocomplete="off" spellcheck="false" ' +
         'role="combobox" aria-expanded="true" aria-controls="ppx-cmdk-list" aria-autocomplete="list" />' +
         '<kbd class="ppx-cmdk-esc">Esc</kbd></div>' +
         '<ul class="ppx-cmdk-list" id="ppx-cmdk-list" role="listbox"></ul>' +
@@ -357,8 +450,8 @@
       var input = cmdk.querySelector('input');
       input.addEventListener('input', update);
       input.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(results.length - 1, active + 1); render(); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, active - 1); render(); }
+        if (e.key === 'ArrowDown') { e.preventDefault(); active = firstSelectable(Math.min(results.length - 1, active + 1), 1); render(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); active = firstSelectable(Math.max(0, active - 1), -1); render(); }
         else if (e.key === 'Enter') { e.preventDefault(); go(results[active]); }
         else if (e.key === 'Escape') { e.preventDefault(); closeSearch(); }
       });
@@ -378,7 +471,7 @@
     document.documentElement.classList.add('ppx-cmdk-open');
     update();
     input.focus();
-    loadMarkets().then(function () { if (!cmdk.hidden && input.value) update(); });
+    loadIndex().then(function () { if (!cmdk.hidden && input.value) update(); });
   }
 
   function closeSearch() {

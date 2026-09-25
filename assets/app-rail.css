@@ -439,8 +439,8 @@ html.has-ppx-rail .site-footer {
 }
 .ppx-cmdk-panel {
   position: relative;
-  width: min(560px, 100%);
-  max-height: 60vh;
+  width: min(600px, 100%);
+  max-height: 64vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -534,6 +534,68 @@ html.has-ppx-rail .site-footer {
   font-size: 0.8125rem;
   color: var(--ppx-rail-hint);
   white-space: nowrap;
+}
+/* A market's header, then one row per energy with its price and change. */
+.ppx-cmdk-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ppx-rail-heading);
+}
+.ppx-cmdk-group .ppx-cmdk-flag {
+  flex-basis: 18px;
+  width: 18px;
+  height: 13px;
+}
+.ppx-cmdk-item--energy {
+  padding-left: 12px;
+}
+.ppx-cmdk-val {
+  margin-left: auto;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ppx-rail-fg);
+}
+.ppx-cmdk-val--wait {
+  font-weight: 400;
+  color: var(--ppx-rail-hint);
+}
+.ppx-cmdk-ccy {
+  margin-right: 0.3em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ppx-rail-muted);
+}
+.ppx-cmdk-unit {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ppx-rail-muted);
+}
+.ppx-cmdk-delta {
+  flex: 0 0 76px;
+  text-align: right;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ppx-rail-hint);
+}
+.ppx-cmdk-delta--up {
+  color: var(--pct-up, #b91c1c);
+}
+.ppx-cmdk-delta--down {
+  color: var(--pct-down, #15803d);
+}
+.ppx-cmdk-span {
+  margin-left: 4px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--ppx-rail-hint);
 }
 .ppx-cmdk-empty {
   padding: 18px 10px;

@@ -18,13 +18,46 @@ import { filterByGrade, rankRows, rowsFromBundle } from './ai-prices.mjs';
 
 const LITRES_PER_BARREL = 158.987294928;
 
-/** `assets/<utility>-data.json` → `{ n, markets: { ISO: { name, v, c, usd, rank, since } }, cheapest, dearest }`. */
-export function utilityTile(data) {
+const DAY = 86400000;
+
+/** Mirrors `slugish` in ev-page.mjs, which builds the utility pages' row ids. */
+const slugish = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/**
+ * Change over a year for a household tariff: the latest figure against the
+ * one in force a year before it took effect. Measured back from the figure's
+ * own date, not from today, because official series land late — Eurostat's
+ * newest half-year is already a year old, and "a year ago today" would fall
+ * inside it and read 0%. Tariffs move once or twice a year, so a month's
+ * change is almost always 0% and says nothing.
+ */
+function yearChange(m, provider) {
+  const series = Array.isArray(m.series) ? m.series : [];
+  const s = series.find((x) => x && x.label === provider) || series.find((x) => x && x.kind === 'home');
+  const pts = ((s && s.points) || [])
+    .filter((p) => p && Number.isFinite(p.value) && p.date && (!p.tier || p.tier === 'household'))
+    .sort((a, b) => (a.date < b.date ? -1 : 1));
+  if (pts.length < 2) return null;
+  const last = pts[pts.length - 1];
+  const cut = Date.parse(last.date) - 365 * DAY;
+  let prior = null;
+  for (const p of pts) if (Date.parse(p.date) <= cut) prior = p;
+  if (!prior || !(prior.value > 0)) return null;
+  return Math.round(((last.value - prior.value) / prior.value) * 1000) / 10;
+}
+
+/**
+ * `assets/<utility>-data.json` → `{ n, markets: { ISO: { name, v, c, usd, rank, since, yoy, id } }, cheapest, dearest }`.
+ * `id` is the utility page's `?market=` row id for the headline tariff, kept
+ * only when `rowIds` (read off the built page) confirms it exists.
+ */
+export function utilityTile(data, { rowIds = null } = {}) {
   const rows = [];
   for (const [iso2, m] of Object.entries((data && data.markets) || {})) {
     const h = Array.isArray(m.homeRates) && m.homeRates[0];
     if (!h || !Number.isFinite(h.amount)) continue;
     const fx = Number.isFinite(m.fx) && m.fx > 0 ? m.fx : h.currency === 'USD' ? 1 : null;
+    const id = m.slug ? `${m.slug}-household-${slugish(h.provider)}` : null;
     rows.push({
       iso2,
       name: m.name || iso2,
@@ -32,6 +65,8 @@ export function utilityTile(data) {
       c: h.currency || m.currency,
       usd: fx ? Math.round(h.amount * fx * 10000) / 10000 : null,
       since: h.period || null,
+      yoy: yearChange(m, h.provider),
+      id: id && (!rowIds || rowIds.has(id)) ? id : null,
     });
   }
   const ranked = rows.filter((r) => r.usd != null).sort((a, b) => a.usd - b.usd);
@@ -40,7 +75,7 @@ export function utilityTile(data) {
   });
   const markets = {};
   for (const r of rows) {
-    markets[r.iso2] = { name: r.name, v: r.v, c: r.c, usd: r.usd, rank: r.rank || null, since: r.since };
+    markets[r.iso2] = { name: r.name, v: r.v, c: r.c, usd: r.usd, rank: r.rank || null, since: r.since, yoy: r.yoy, id: r.id };
   }
   const pick = (r) => (r ? { iso2: r.iso2, name: r.name, v: r.v, c: r.c, usd: r.usd } : null);
   return { n: ranked.length, markets, cheapest: pick(ranked[0]), dearest: pick(ranked[ranked.length - 1]) };
@@ -72,12 +107,12 @@ export function aiTile(bundle, { today } = {}) {
   return { advanced: top('advanced'), regular: top('regular'), models: ranked.length };
 }
 
-export function buildOverviewData({ electricity, water, gas, jetBench, aiBundle, today }) {
+export function buildOverviewData({ electricity, water, gas, jetBench, aiBundle, today, rowIds = {} }) {
   return {
     built: today,
-    electricity: utilityTile(electricity),
-    water: utilityTile(water),
-    gas: utilityTile(gas),
+    electricity: utilityTile(electricity, { rowIds: rowIds.electricity }),
+    water: utilityTile(water, { rowIds: rowIds.water }),
+    gas: utilityTile(gas, { rowIds: rowIds.gas }),
     jet: jetTile(jetBench),
     ai: aiBundle ? aiTile(aiBundle, { today }) : null,
   };

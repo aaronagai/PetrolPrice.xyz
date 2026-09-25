@@ -45,7 +45,18 @@ function read(rel) {
   }
 }
 
+/* The utility pages' `?market=` row ids, read off what their builds just wrote. */
+function rowIds(page) {
+  try {
+    const html = fs.readFileSync(path.join(ROOT, page, 'index.html'), 'utf8');
+    return new Set([...html.matchAll(/data-ev-open="([^"]+)"/g)].map((m) => m[1]));
+  } catch (_) {
+    return new Set();
+  }
+}
+
 const data = buildOverviewData({
+  rowIds: { electricity: rowIds('electricity'), water: rowIds('water'), gas: rowIds('natural-gas') },
   electricity: read('assets/ev-charging-data.json'),
   water: read('assets/water-data.json'),
   gas: read('assets/gas-data.json'),
