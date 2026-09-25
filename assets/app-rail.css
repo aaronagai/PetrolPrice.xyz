@@ -51,6 +51,15 @@ html[data-theme='dark'] {
   display: none;
 }
 
+/* The app pages drop the site footer (2026-09-25): the sidebar and the phone
+   menu carry About, and the rest (Careers, Blog, FAQ, Methodology, API) is the
+   marketing site's footer. Only app pages load this file, so the marketing
+   footer is untouched. The scroll-top button already handles a footer with no
+   height (app-home-core.js syncLift). */
+html.has-ppx-rail .site-footer {
+  display: none;
+}
+
 @media (min-width: 640px) {
   html.has-ppx-rail {
     --ppx-rail-w: 64px;
