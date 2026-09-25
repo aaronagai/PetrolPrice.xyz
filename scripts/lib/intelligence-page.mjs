@@ -66,7 +66,7 @@ export function pageHead({ title, description, path = '/intelligence', css = `/a
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" /></noscript>
   <link rel="stylesheet" href="/assets/shared.min.css?v=${ASSET_V.shared}" />
   <link rel="stylesheet" href="/assets/app.min.css?v=${ASSET_V.app}" />
-  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-11" />
+  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-12" />
   <link rel="stylesheet" href="${css}" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging, same as the app. */
@@ -88,7 +88,7 @@ export function pageHead({ title, description, path = '/intelligence', css = `/a
 
 export function appHeader({ label = 'Intelligence prices' } = {}) {
   return `<body class="ppx-shell ppx-shell--home">
-  <script src="/assets/app-rail.min.js?v=rail-11"></script>
+  <script src="/assets/app-rail.min.js?v=rail-12"></script>
   <div class="app-home app-home--page" id="app-home" aria-hidden="false">
     <header class="app-home-top" aria-label="${label}">
       <div class="app-home-top-brand-row">

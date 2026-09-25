@@ -540,6 +540,29 @@ html.has-ppx-rail .site-footer {
   display: flex;
   align-items: baseline;
   gap: 8px;
+  min-width: 0;
+}
+.ppx-cmdk-where {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  color: var(--ppx-rail-muted);
+}
+.ppx-cmdk-where::before {
+  content: '·';
+  margin-right: 8px;
+  color: var(--ppx-rail-hint);
+}
+.ppx-cmdk-hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 0.8125rem;
+  color: var(--ppx-rail-hint);
 }
 .ppx-cmdk-country {
   font-size: 0.8125rem;

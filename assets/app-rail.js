@@ -292,7 +292,8 @@
     if (markets) return Promise.resolve();
     return Promise.all([getJSON('/assets/search-index.json'), getJSON('/assets/overview-data.json')]).then(function (x) {
       markets = (x[0] || []).map(function (m) {
-        return { kind: 'market', label: m.n, iso2: m.i, slug: m.s, hay: (m.n + ' ' + m.i + ' ' + (m.a || '')).toLowerCase() };
+        var name = (m.n + ' ' + m.i + ' ' + (m.a || '')).toLowerCase();
+        return { kind: 'market', label: m.n, iso2: m.i, slug: m.s, name: name, hay: (name + ' ' + (m.r || []).join(' ')).toLowerCase() };
       });
       utils = x[1] || {};
     });
@@ -303,7 +304,7 @@
     fuel[iso2] = 'loading';
     getJSON('/api/overview?country=' + encodeURIComponent(iso2)).then(function (d) {
       var m = d && d.market;
-      fuel[iso2] = m ? { c: m.currency, prices: m.prices, change: m.change30 } : null;
+      fuel[iso2] = m ? { c: m.currency, prices: m.prices, change: m.change30, variants: m.variants || [] } : null;
       /* The grade rows exist only once we know which grades the market quotes. */
       if (cmdk && !cmdk.hidden) refresh();
     });
@@ -324,26 +325,73 @@
       '<span class="ppx-cmdk-span">' + span + '</span></span>';
   }
 
-  function energyRows(m) {
+  /* A place matches from the start of one of its words ("sab" → Sabah). */
+  function placeMatches(name, q) {
+    var h = ' ' + String(name || '').toLowerCase();
+    return h.indexOf(' ' + q) !== -1;
+  }
+
+  /* More regions than this and a market lists its averages plus a hint;
+     the US's 153 state rows would bury every other result. */
+  var MAX_VARIANTS = 18;
+  var MAX_UTILITY_ROWS = 6;
+
+  function energyRows(m, focus) {
     var rows = [];
+    var grade = {};
+    GRADES.forEach(function (g) { grade[g.api] = g; });
+    var fuelHref = function (g) { return '/?country=' + encodeURIComponent(m.slug) + '&fuel=' + g.token; };
     var f = fuel[m.iso2];
     if (f === undefined || f === 'loading') {
       rows.push({ kind: 'result', market: m, label: 'Regular', wait: true, href: '/?country=' + encodeURIComponent(m.slug) });
     } else if (f) {
-      GRADES.forEach(function (g) {
-        if (f.prices[g.api] == null) return;
-        rows.push({
-          kind: 'result', market: m, label: g.label, c: f.c, v: f.prices[g.api], unit: 'L', d: f.change[g.api], span: '1m',
-          href: '/?country=' + encodeURIComponent(m.slug) + '&fuel=' + g.token,
+      var vars = f.variants || [];
+      if (!focus) {
+        GRADES.forEach(function (g) {
+          if (f.prices[g.api] == null) return;
+          rows.push({
+            kind: 'result', market: m, label: g.label, where: vars.length ? 'average' : '', c: f.c, v: f.prices[g.api],
+            unit: 'L', d: f.change[g.api], span: '1m', href: fuelHref(g),
+          });
         });
-      });
+      }
+      var shown = focus ? vars.filter(function (x) { return placeMatches(x.where, focus); }) : vars;
+      if (shown.length <= MAX_VARIANTS) {
+        shown.forEach(function (x) {
+          var g = grade[x.grade];
+          if (!g) return;
+          rows.push({
+            kind: 'result', market: m, label: g.label, where: x.where, c: f.c, v: x.price,
+            unit: 'L', d: x.change30, span: '1m', href: fuelHref(g),
+          });
+        });
+      } else {
+        var places = {};
+        vars.forEach(function (x) { places[x.where] = 1; });
+        rows.push({ kind: 'hint', market: m, text: Object.keys(places).length + ' regions — type one to see its prices' });
+      }
     }
     ENERGY.forEach(function (e) {
       var u = utils && utils[e.key] && utils[e.key].markets && utils[e.key].markets[m.iso2];
       if (!u) return;
-      rows.push({
-        kind: 'result', market: m, label: e.label, c: u.c, v: u.v, unit: e.unit, d: u.yoy, span: '1y',
-        href: e.path + (u.id ? '?market=' + encodeURIComponent(u.id) : ''),
+      var all = u.providers
+        ? u.providers.map(function (p) { return { where: p.p, v: p.v, c: p.c, d: p.yoy, id: p.id }; })
+        : [{ where: '', v: u.v, c: u.c, d: u.yoy, id: u.id }];
+      var list = all;
+      if (focus) {
+        list = all.filter(function (x) { return x.where && placeMatches(x.where, focus); });
+      } else if (all.length > MAX_UTILITY_ROWS) {
+        /* The US bills by state (51): its headline, and the hint says type one. */
+        list = [{ where: '', v: u.v, c: u.c, d: u.yoy, id: u.id }];
+        if (!rows.some(function (r) { return r.kind === 'hint'; })) {
+          rows.push({ kind: 'hint', market: m, text: all.length + ' regions — type one to see its prices' });
+        }
+      }
+      list.forEach(function (x) {
+        rows.push({
+          kind: 'result', market: m, label: e.label, where: x.where, c: x.c, v: x.v, unit: e.unit, d: x.d, span: '1y',
+          href: e.path + (x.id ? '?market=' + encodeURIComponent(x.id) : ''),
+        });
       });
     });
     return rows;
@@ -376,7 +424,14 @@
     var hit = rank(markets || []).slice(0, 3);
     hit.forEach(function (m) {
       loadFuel(m.iso2);
-      energyRows(m).forEach(function (r) {
+      /* Typed the country (or its code) → everything in it. Typed a place in
+         it — a state, a city, a fuel company, a utility → just that place. */
+      var focus = (' ' + m.name).indexOf(' ' + q) !== -1 ? null : q;
+      var rows = energyRows(m, focus);
+      /* A place we index but price nothing under (only once the pump data
+         shows it) falls back to the whole market rather than nothing. */
+      if (focus && !rows.some(function (r) { return r.kind === 'result' || r.wait; })) rows = energyRows(m, null);
+      rows.forEach(function (r) {
         r.many = hit.length > 1;
         out.push(r);
       });
@@ -387,9 +442,13 @@
   function rowHtml(r, i) {
     var open = '<li role="option" id="ppx-cmdk-' + i + '" class="ppx-cmdk-item' + (r.kind === 'result' ? ' ppx-cmdk-item--result' : '') +
       '" data-i="' + i + '" aria-selected="' + (i === active) + '"' +
-      (r.kind === 'result' ? ' title="' + esc(r.market.label + ' · ' + r.label) + '"' : '') + '>';
+      (r.kind === 'result' ? ' title="' + esc(r.market.label + ' · ' + r.label + (r.where ? ' · ' + r.where : '')) + '"' : '') + '>';
     if (r.kind === 'page') {
       return open + '<span class="ppx-cmdk-ico">' + iconHtml(r) + '</span><span class="ppx-cmdk-label">' + esc(r.label) + '</span></li>';
+    }
+    if (r.kind === 'hint') {
+      return '<li class="ppx-cmdk-hint" role="presentation"><span class="ppx-cmdk-flag fi fi-' + esc(r.market.iso2.toLowerCase()) +
+        '" aria-hidden="true"></span>' + esc(r.text) + '</li>';
     }
     var value = r.wait
       ? '<span class="ppx-cmdk-val ppx-cmdk-val--wait">…</span><span class="ppx-cmdk-delta"></span>'
@@ -398,6 +457,7 @@
     return open +
       '<span class="ppx-cmdk-flag fi fi-' + esc(r.market.iso2.toLowerCase()) + '" aria-hidden="true"></span>' +
       '<span class="ppx-cmdk-label">' + esc(r.label) +
+      (r.where ? '<span class="ppx-cmdk-where">' + esc(r.where) + '</span>' : '') +
       /* Several markets on screen: say whose row this is. */
       (r.many ? '<span class="ppx-cmdk-country">' + esc(r.market.label) + '</span>' : '') +
       '</span>' + value + '</li>';
@@ -417,22 +477,31 @@
     if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
   }
 
+  function pickable(i) {
+    return results[i] && results[i].kind !== 'hint';
+  }
+  /* The next selectable row from `from` in direction `dir`, skipping hints. */
+  function step(from, dir) {
+    for (var i = from; i >= 0 && i < results.length; i += dir) if (pickable(i)) return i;
+    return active;
+  }
+
   function update() {
     results = search(cmdk.querySelector('input').value);
-    active = 0;
+    active = step(0, 1);
     render();
   }
 
   /* New data for rows already on screen: rebuild, keep the reader's place. */
   function refresh() {
     results = search(cmdk.querySelector('input').value);
-    active = Math.min(active, Math.max(0, results.length - 1));
+    active = step(Math.min(active, Math.max(0, results.length - 1)), 1);
     render();
   }
 
   function go(r) {
     closeSearch();
-    if (!r) return;
+    if (!r || r.kind === 'hint') return;
     if (r.kind === 'result') {
       location.href = r.href;
       return;
@@ -463,8 +532,8 @@
       var input = cmdk.querySelector('input');
       input.addEventListener('input', update);
       input.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(results.length - 1, active + 1); render(); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, active - 1); render(); }
+        if (e.key === 'ArrowDown') { e.preventDefault(); active = step(Math.min(results.length - 1, active + 1), 1); render(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); active = step(Math.max(0, active - 1), -1); render(); }
         else if (e.key === 'Enter') { e.preventDefault(); go(results[active]); }
         else if (e.key === 'Escape') { e.preventDefault(); closeSearch(); }
       });

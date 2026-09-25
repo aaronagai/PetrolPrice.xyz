@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { buildOverviewData } from './lib/overview-data.mjs';
 import { renderOverviewPage } from './lib/overview-page.mjs';
 import { urlSlug } from './lib/market-data.mjs';
-import { COUNTRIES } from '../api/_lib/v1-common.js';
+import { COUNTRIES, PER_REGION_KEY_BY_COUNTRY, normalizedSheetRows } from '../api/_lib/v1-common.js';
 
 /* Names people type that the registry spells differently. */
 const SEARCH_ALIASES = {
@@ -33,6 +33,39 @@ const SEARCH_ALIASES = {
 };
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+/**
+ * Per market, the place names its rows are split by: the fuel sheet's region
+ * or provider column (read off the committed snapshot — names are stable, the
+ * prices come live from /api/overview) and every electricity and water utility.
+ */
+function placeNames() {
+  const out = {};
+  const add = (iso2, name) => {
+    const n = String(name || '').trim();
+    if (!n) return;
+    (out[iso2] = out[iso2] || new Set()).add(n);
+  };
+  try {
+    const bundle = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'prices-snapshot.json'), 'utf8'));
+    for (const c of COUNTRIES) {
+      const dim = PER_REGION_KEY_BY_COUNTRY[c.iso2];
+      const csv = dim && c.source === 'sheet' && bundle.sheets && bundle.sheets[c.sheet];
+      if (!csv) continue;
+      for (const r of normalizedSheetRows(c, csv)) add(c.iso2, r && r[dim]);
+    }
+  } catch (err) {
+    console.warn(`  ! place names: ${err.message}`);
+  }
+  out.MY = out.MY || new Set();
+  ['West Malaysia', 'East Malaysia', 'BUDI95'].forEach((n) => out.MY.add(n));
+  for (const k of ['electricity', 'water', 'gas']) {
+    for (const [iso2, m] of Object.entries(data[k].markets)) {
+      for (const p of m.providers || []) add(iso2, p.p);
+    }
+  }
+  return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, [...v].sort()]));
+}
 const DRY = process.argv.includes('--dry-run');
 const TODAY = new Date().toISOString().slice(0, 10);
 
@@ -74,13 +107,20 @@ if (DRY) {
 } else {
   fs.writeFileSync(path.join(ROOT, 'assets', 'overview-data.json'), JSON.stringify(data));
   /* The sidebar's ⌘K search (assets/app-rail.js): every market, by the slug
-     the dashboard's ?country= reads (checked in overview.test.mjs). */
+     the dashboard's ?country= reads (checked in overview.test.mjs), with the
+     places inside it a reader might type instead — states, cities, fuel
+     companies, utilities — so "texas" or "sabah" finds its own rows. */
+  const places = placeNames();
   fs.writeFileSync(
     path.join(ROOT, 'assets', 'search-index.json'),
     JSON.stringify(
-      COUNTRIES.map((c) => ({ n: c.name, s: urlSlug(c.name), i: c.iso2, ...(SEARCH_ALIASES[c.iso2] ? { a: SEARCH_ALIASES[c.iso2] } : {}) })).sort(
-        (a, b) => a.n.localeCompare(b.n),
-      ),
+      COUNTRIES.map((c) => ({
+        n: c.name,
+        s: urlSlug(c.name),
+        i: c.iso2,
+        ...(SEARCH_ALIASES[c.iso2] ? { a: SEARCH_ALIASES[c.iso2] } : {}),
+        ...(places[c.iso2] && places[c.iso2].length ? { r: places[c.iso2] } : {}),
+      })).sort((a, b) => a.n.localeCompare(b.n)),
     ),
   );
   fs.mkdirSync(path.join(ROOT, 'home'), { recursive: true });

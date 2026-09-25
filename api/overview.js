@@ -2,6 +2,7 @@ import { kvGetBundle } from './_lib/bundle-kv.js';
 import { isUsableSheetCsv } from './_lib/bundle-quality.js';
 import {
   COUNTRIES,
+  PER_REGION_KEY_BY_COUNTRY,
   historyCountrySeries,
   jsonResponse,
   normalizedMyRows,
@@ -92,6 +93,71 @@ function seriesFor(country, rows, grade) {
   return historyCountrySeries(country, rows, grade).filter(([t]) => t <= cap);
 }
 
+/** Latest value within 120 days and its 30-day change, for one series. */
+function latestOf(s) {
+  if (!s.length) return null;
+  const [t, v] = s[s.length - 1];
+  if (Date.now() - t > 120 * DAY) return null;
+  return { t, price: v, change30: pct(valueAtOrBefore(s, t - 30 * DAY), v) };
+}
+
+/**
+ * The market's own granularity: one price per state, province, city or fuel
+ * company, per grade — the rows the dashboard lists under the country. The
+ * column each market is split by is the dashboard's (PER_REGION_KEY_BY_COUNTRY).
+ */
+function regionVariants(country, rows) {
+  const dim = PER_REGION_KEY_BY_COUNTRY[country.iso2];
+  if (!dim) return [];
+  const groups = new Map();
+  for (const r of rows) {
+    const name = String((r && r[dim]) || '').trim();
+    if (!name) continue;
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(r);
+  }
+  const out = [];
+  for (const [where, groupRows] of groups) {
+    for (const g of GRADES) {
+      const l = latestOf(seriesFor(country, groupRows, g));
+      if (l) out.push({ grade: g, where, price: l.price, change30: l.change30 });
+    }
+  }
+  return out.slice(0, 400);
+}
+
+/**
+ * Malaysia's pump prices are not split by a column but by subsidy scheme and
+ * region, in fields the national average leaves out: BUDI95 (the subsidised
+ * RON95 most drivers pay) and East Malaysia's diesel. Read off data.gov.my's
+ * own rows, as the dashboard does.
+ */
+function malaysiaVariants(bundle) {
+  let raw = [];
+  try {
+    raw = JSON.parse(bundle.my);
+    raw = Array.isArray(raw) ? raw : raw.data || raw.results || [];
+  } catch (_) {
+    return [];
+  }
+  const level = raw
+    .filter((r) => r && String(r.series_type || '').toLowerCase() === 'level' && r.date)
+    .map((r) => ({ t: Date.parse(r.date), r }))
+    .filter((x) => Number.isFinite(x.t) && x.t <= Date.now() + DAY)
+    .sort((a, b) => a.t - b.t);
+  const fields = [
+    { field: 'ron95_budi95', grade: 'RON95', where: 'BUDI95 subsidy' },
+    { field: 'diesel_eastmsia', grade: 'diesel', where: 'East Malaysia' },
+  ];
+  const out = [];
+  for (const f of fields) {
+    const s = level.map((x) => [x.t, Number(x.r[f.field])]).filter(([, v]) => Number.isFinite(v) && v > 0);
+    const l = latestOf(s);
+    if (l) out.push({ grade: f.grade, where: f.where, price: l.price, change30: l.change30 });
+  }
+  return out;
+}
+
 export function marketCard(country, bundle) {
   const rows = rowsFor(country, bundle);
   const prices = {};
@@ -118,6 +184,7 @@ export function marketCard(country, bundle) {
     prices,
     change30,
     line,
+    variants: country.iso2 === 'MY' ? malaysiaVariants(bundle) : regionVariants(country, rows),
   };
 }
 

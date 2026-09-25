@@ -72,7 +72,23 @@ export function utilityTile(data, { rowIds = null } = {}) {
     if (!h || !Number.isFinite(h.amount)) continue;
     const fx = Number.isFinite(m.fx) && m.fx > 0 ? m.fx : h.currency === 'USD' ? 1 : null;
     const id = m.slug ? `${m.slug}-household-${slugish(h.provider)}` : null;
+    /* Every utility billing the market, not just the headline: Malaysia is
+       three (Peninsular, Sabah, Sarawak) at different prices, and showing one
+       as "Malaysia" misleads everyone the other two bill. */
+    const providers = (m.homeRates || [])
+      .filter((x) => x && Number.isFinite(x.amount))
+      .map((x) => {
+        const pid = m.slug ? `${m.slug}-household-${slugish(x.provider)}` : null;
+        return {
+          p: x.provider,
+          v: x.amount,
+          c: x.currency || m.currency,
+          yoy: yearChange(m, x.provider),
+          id: pid && (!rowIds || rowIds.has(pid)) ? pid : null,
+        };
+      });
     rows.push({
+      providers: providers.length > 1 ? providers : null,
       iso2,
       name: m.name || iso2,
       v: h.amount,
@@ -90,6 +106,7 @@ export function utilityTile(data, { rowIds = null } = {}) {
   const markets = {};
   for (const r of rows) {
     markets[r.iso2] = { name: r.name, v: r.v, c: r.c, usd: r.usd, rank: r.rank || null, since: r.since, yoy: r.yoy, id: r.id };
+    if (r.providers) markets[r.iso2].providers = r.providers;
   }
   const pick = (r) => (r ? { iso2: r.iso2, name: r.name, v: r.v, c: r.c, usd: r.usd } : null);
   return { n: ranked.length, markets, cheapest: pick(ranked[0]), dearest: pick(ranked[ranked.length - 1]) };
