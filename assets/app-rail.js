@@ -40,6 +40,7 @@
     fuellog: SVG('<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
     timemachine: SVG('<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4h4"/><path d="M12 7.5V12l3 2"/>'),
     settings: SVG('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
+    account: SVG('<circle cx="12" cy="12" r="8.75"/><circle cx="12" cy="10" r="3"/><path d="M6.7 18.4c1.2-1.9 3-2.9 5.3-2.9s4.1 1 5.3 2.9"/>'),
     about: SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/>'),
   };
 
@@ -72,6 +73,9 @@
       items: [
         { route: '/settings', label: 'Settings', icon: 'settings', proxy: 'app-nav-open-settings' },
         { href: 'https://petrolprice.xyz/', site: true, label: 'About', icon: 'about', proxy: 'app-nav-home-link' },
+        /* Bottom-left, as in Dash; replaces the top-right account button on
+           this width. The dashboard's own button owns the route (/me). */
+        { route: '/me', label: 'Account', icon: 'account', proxy: 'app-topbar-account' },
       ],
     },
   ];

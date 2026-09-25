@@ -84,7 +84,9 @@ html[data-theme='dark'] {
        below the pickers and modal sheets (200+). */
     z-index: 131;
     width: var(--ppx-rail-w);
-    font-family: var(--font, ui-rounded, 'SF Pro Rounded', system-ui, sans-serif);
+    /* PREVIEW 2026-09-25: Instrument Sans, a free stand-in for Dash's Atlas
+       Grotesk (licensed; not ours to load). Revert to var(--font) if rejected. */
+    font-family: 'Instrument Sans', var(--font, ui-rounded, 'SF Pro Rounded', system-ui, sans-serif);
     color: var(--ppx-rail-muted);
     -webkit-font-smoothing: antialiased;
   }
@@ -210,7 +212,8 @@ html[data-theme='dark'] {
 
   /* The sidebar replaces the top-bar menu and brand. */
   html.has-ppx-rail .app-nav-menu-anchor,
-  html.has-ppx-rail .app-home-top .app-home-brand {
+  html.has-ppx-rail .app-home-top .app-home-brand,
+  html.has-ppx-rail #app-topbar-account {
     display: none;
   }
   html.has-ppx-rail .app-home-top-brand-row {
@@ -307,6 +310,12 @@ html[data-theme='dark'] {
 @media (min-width: 1024px) {
   html.has-ppx-rail {
     --ppx-rail-w: 244px;
+  }
+  /* The body already paints the canvas. An opaque panel ends exactly where
+     the sheet begins and painted over the sheet's shadow on that one side,
+     so the left edge was a bare colour step while the other three had depth. */
+  .ppx-rail-panel {
+    background: transparent;
   }
   /* Highlights cards fill the content band exactly — two across, three from
      1400px — so the last visible card ends on the table's right edge and the
