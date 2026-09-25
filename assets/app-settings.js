@@ -34,15 +34,9 @@ function initAppSettingsSheet(opts) {
      screen, only the presentation differs (desktop = full page via CSS, mobile =
      the pull-up sheet). Path -> which view of the settings sheet to open. */
   const APP_ROOT_PATH = '/';
-  /* `/me`, not `/account`: `account/index.html` is a real file, and Vercel
-     checks the filesystem before rewrites — so app.petrolprice.xyz/account
-     serves the API-keys page. An in-app route there would work until the first
-     refresh, then drop a dashboard user somewhere they did not ask to be. */
   const ROUTE_VIEWS = {
     '/settings': { standalone: false, page: null },
     '/garage': { standalone: true, page: 'car' },
-    '/fuel-log': { standalone: true, page: 'fuellog' },
-    '/me': { standalone: true, page: 'account' },
   };
   function routeForPath(pathname) {
     const p = String(pathname || '/').replace(/\/+$/, '') || '/';
@@ -333,8 +327,6 @@ function initAppSettingsSheet(opts) {
     syncBodyScroll();
     /* scrollHeight is 0 while [hidden] — measure only now that it is laid out,
        and skip the transition for this first sizing. */
-    /* Fill dynamic standalone pages before they're measured/shown. */
-    if (standalone && page === 'fuellog') renderFuelLogPage();
     if (pages) {
       const t = pages.style.transition;
       pages.style.transition = 'none';
@@ -383,8 +375,6 @@ function initAppSettingsSheet(opts) {
     let key = 'settings.title';
     let fallback = 'Settings';
     if (page === 'car') { key = 'settings.myGarage'; fallback = 'My Garage'; }
-    else if (page === 'fuellog') { key = 'garage.fuelLog'; fallback = 'Fuel log'; }
-    else if (page === 'account') { key = 'nav.account'; fallback = 'Account'; }
     const s = T(key);
     titleEl.setAttribute('data-i18n', key);
     titleEl.textContent = s === key ? fallback : s;
@@ -868,8 +858,7 @@ function initAppSettingsSheet(opts) {
 
     vBody.appendChild(sheetSlider('garage.tank', 'Tank capacity', TANK_RANGE, car.tank, 'tank'));
 
-    /* Nothing to delete until the vehicle has been saved once. The fill log lives
-       in its own top-level "Fuel log" sheet (opened from the menu), not here. */
+    /* Nothing to delete until the vehicle has been saved once. */
     if (isNew) return;
     const del = document.createElement('button');
     del.type = 'button';
@@ -877,246 +866,6 @@ function initAppSettingsSheet(opts) {
     del.textContent = T('garage.delete');
     del.addEventListener('click', function () { deleteVehicle(); });
     vBody.appendChild(del);
-  }
-
-  /* ---- Fill-up log (B4) -------------------------------------------------- */
-
-  function fillsStats(carId) {
-    return typeof window.ppxFillStats === 'function' ? window.ppxFillStats(carId) : { fills: [], monthSpend: null, avgL100: null, count: 0 };
-  }
-  function fmtNum(v, dec) {
-    if (!Number.isFinite(v)) return '—';
-    return v.toFixed(dec == null ? 0 : dec);
-  }
-  function fmtDateShort(iso) {
-    try {
-      return new Date(iso + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-    } catch (_) { return iso; }
-  }
-
-  /** The whole log block for one vehicle. Fills save immediately (not via the
-      sheet's Save, which is for the vehicle's own fields). */
-  function buildFuelLog(carId) {
-    /* Lives in the settings-page height-animated container — re-measure whenever
-       content grows or shrinks. */
-    function resize() { try { sizeTo(activePage); } catch (_) {} }
-    const wrap = document.createElement('div');
-    wrap.className = 'app-vlog';
-
-    const head = document.createElement('div');
-    head.className = 'app-vlog-head';
-    const title = document.createElement('span');
-    title.className = 'app-vlog-title';
-    title.textContent = T('garage.fuelLog') === 'garage.fuelLog' ? 'Fuel log' : T('garage.fuelLog');
-    const summary = document.createElement('span');
-    summary.className = 'app-vlog-summary';
-    head.appendChild(title);
-    head.appendChild(summary);
-    wrap.appendChild(head);
-
-    const list = document.createElement('div');
-    list.className = 'app-vlog-list';
-    wrap.appendChild(list);
-
-    const addBtn = document.createElement('button');
-    addBtn.type = 'button';
-    addBtn.className = 'app-vlog-add';
-    addBtn.textContent = T('garage.logFill') === 'garage.logFill' ? '+ Log a fill-up' : T('garage.logFill');
-    wrap.appendChild(addBtn);
-
-    const form = document.createElement('div');
-    form.className = 'app-vlog-form';
-    form.hidden = true;
-    wrap.appendChild(form);
-
-    function field(labelTxt, id, type, extra) {
-      const f = document.createElement('label');
-      f.className = 'app-vlog-field';
-      const l = document.createElement('span');
-      l.className = 'app-vlog-flabel';
-      l.textContent = labelTxt;
-      const i = document.createElement('input');
-      i.id = id;
-      i.className = 'app-vlog-input';
-      i.type = type === 'date' ? 'date' : 'text';
-      if (type !== 'date') { i.inputMode = 'decimal'; i.autocomplete = 'off'; }
-      if (extra) i.placeholder = extra;
-      f.appendChild(l);
-      f.appendChild(i);
-      return f;
-    }
-
-    const fDate = field(T('garage.fillDate') === 'garage.fillDate' ? 'Date' : T('garage.fillDate'), 'vlog-date', 'date');
-    const fOdo = field(T('garage.fillOdometer') === 'garage.fillOdometer' ? 'Odometer' : T('garage.fillOdometer'), 'vlog-odo', 'text');
-    const fLitres = field(T('garage.fillLitres') === 'garage.fillLitres' ? 'Litres' : T('garage.fillLitres'), 'vlog-litres', 'text');
-    const fPrice = field(T('garage.fillPrice') === 'garage.fillPrice' ? 'Price / litre' : T('garage.fillPrice'), 'vlog-price', 'text');
-    const fStation = field(T('garage.fillStation') === 'garage.fillStation' ? 'Station (optional)' : T('garage.fillStation'), 'vlog-station', 'text');
-    fStation.querySelector('input').inputMode = 'text';
-    const grid = document.createElement('div');
-    grid.className = 'app-vlog-form-grid';
-    [fDate, fOdo, fLitres, fPrice].forEach(function (el) { grid.appendChild(el); });
-    form.appendChild(grid);
-    form.appendChild(fStation);
-
-    const formActions = document.createElement('div');
-    formActions.className = 'app-vlog-form-actions';
-    const saveFill = document.createElement('button');
-    saveFill.type = 'button';
-    saveFill.className = 'app-vlog-save';
-    saveFill.textContent = T('garage.fillSave') === 'garage.fillSave' ? 'Save fill' : T('garage.fillSave');
-    const cancelFill = document.createElement('button');
-    cancelFill.type = 'button';
-    cancelFill.className = 'app-vlog-cancel';
-    cancelFill.textContent = T('settings.cancel') === 'settings.cancel' ? 'Cancel' : T('settings.cancel');
-    formActions.appendChild(saveFill);
-    formActions.appendChild(cancelFill);
-    form.appendChild(formActions);
-
-    function render() {
-      const stats = fillsStats(carId);
-      // Summary.
-      const parts = [];
-      if (stats.monthSpend != null) parts.push(T('garage.thisMonth') === 'garage.thisMonth' ? 'This month ' + fmtNum(stats.monthSpend, 0) : fmtNum(stats.monthSpend, 0));
-      summary.textContent = parts.join(' · ');
-      summary.hidden = !parts.length;
-
-      // List.
-      list.textContent = '';
-      if (!stats.fills.length) {
-        const empty = document.createElement('p');
-        empty.className = 'app-vlog-empty';
-        empty.textContent = T('garage.fillEmpty') === 'garage.fillEmpty'
-          ? 'No fills yet. Log one to track spend.'
-          : T('garage.fillEmpty');
-        list.appendChild(empty);
-      } else {
-        stats.fills.slice(0, 8).forEach(function (f) {
-          const row = document.createElement('div');
-          row.className = 'app-vlog-row';
-          const left = document.createElement('div');
-          left.className = 'app-vlog-row-main';
-          const d = document.createElement('span');
-          d.className = 'app-vlog-row-date';
-          d.textContent = fmtDateShort(f.date);
-          const meta = document.createElement('span');
-          meta.className = 'app-vlog-row-meta';
-          const bits = [fmtNum(f.litres, 1) + ' L'];
-          if (f.total != null) bits.push(fmtNum(f.total, 2));
-          meta.textContent = bits.join(' · ');
-          left.appendChild(d);
-          left.appendChild(meta);
-          const rm = document.createElement('button');
-          rm.type = 'button';
-          rm.className = 'app-vlog-row-del';
-          rm.setAttribute('aria-label', 'Delete fill');
-          rm.textContent = '×';
-          rm.addEventListener('click', function () {
-            if (typeof window.ppxFillDelete === 'function') window.ppxFillDelete(carId, f.id);
-            render();
-            resize();
-          });
-          row.appendChild(left);
-          row.appendChild(rm);
-          list.appendChild(row);
-        });
-      }
-    }
-
-    function openForm() {
-      form.hidden = false;
-      addBtn.hidden = true;
-      var di = fDate.querySelector('input');
-      if (!di.value) di.value = new Date().toISOString().slice(0, 10);
-      // Pre-fill odometer hint from the last fill so distance is easy.
-      var last = fillsStats(carId).fills[0];
-      if (last && Number.isFinite(last.odometer)) fOdo.querySelector('input').placeholder = '> ' + fmtNum(last.odometer, 0);
-      fLitres.querySelector('input').focus();
-      resize();
-    }
-    function closeForm() {
-      form.hidden = true;
-      addBtn.hidden = false;
-      [fOdo, fLitres, fPrice, fStation].forEach(function (el) { el.querySelector('input').value = ''; });
-      resize();
-    }
-
-    addBtn.addEventListener('click', openForm);
-    cancelFill.addEventListener('click', closeForm);
-    saveFill.addEventListener('click', function () {
-      var litres = parseFloat(fLitres.querySelector('input').value.replace(/,/g, ''));
-      if (!Number.isFinite(litres) || litres <= 0) {
-        fLitres.querySelector('input').focus();
-        return;
-      }
-      var fill = {
-        date: fDate.querySelector('input').value,
-        odometer: fOdo.querySelector('input').value,
-        litres: litres,
-        price: fPrice.querySelector('input').value,
-        station: fStation.querySelector('input').value,
-      };
-      if (typeof window.ppxFillAdd === 'function') window.ppxFillAdd(carId, fill);
-      closeForm();
-      render();
-      resize();
-    });
-
-    render();
-    return wrap;
-  }
-
-  /* Standalone Fuel log page (opened from the menu): pick a vehicle, see and add
-     its fills. One vehicle needs no picker; none prompts you to the garage. */
-  let fuelLogCarId = null;
-  function renderFuelLogPage() {
-    const body = document.getElementById('app-fuellog-body');
-    if (!body) return;
-    body.textContent = '';
-    const cars = carsRead();
-
-    if (!cars.length) {
-      const empty = document.createElement('p');
-      empty.className = 'app-vlog-empty';
-      empty.style.marginBottom = '14px';
-      empty.textContent = T('garage.fuelLogNoCars') === 'garage.fuelLogNoCars'
-        ? 'Add a vehicle first, then log its fill-ups here.'
-        : T('garage.fuelLogNoCars');
-      body.appendChild(empty);
-      const toGarage = document.createElement('button');
-      toGarage.type = 'button';
-      toGarage.className = 'app-garage-add';
-      toGarage.textContent = T('garage.addVehicle') === 'garage.addVehicle' ? 'Add Vehicle' : T('garage.addVehicle');
-      toGarage.addEventListener('click', function () { open('car', { standalone: true }); });
-      body.appendChild(toGarage);
-      return;
-    }
-
-    if (!fuelLogCarId || !cars.some(function (c) { return c.id === fuelLogCarId; })) {
-      fuelLogCarId = cars[0].id;
-    }
-
-    if (cars.length > 1) {
-      const picker = document.createElement('div');
-      picker.className = 'app-fuellog-veh';
-      picker.setAttribute('role', 'group');
-      cars.forEach(function (c, i) {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'app-fuellog-veh-chip' + (c.id === fuelLogCarId ? ' is-selected' : '');
-        chip.setAttribute('aria-pressed', c.id === fuelLogCarId ? 'true' : 'false');
-        chip.textContent = carLabel(c, i);
-        chip.addEventListener('click', function () {
-          if (fuelLogCarId === c.id) return;
-          fuelLogCarId = c.id;
-          renderFuelLogPage();
-          sizeTo(activePage);
-        });
-        picker.appendChild(chip);
-      });
-      body.appendChild(picker);
-    }
-
-    body.appendChild(buildFuelLog(fuelLogCarId));
   }
 
   function openVehicleSheet(id) {
@@ -1349,13 +1098,6 @@ function initAppSettingsSheet(opts) {
   /** Open the settings-sheet view that matches a route descriptor. */
   function openViewInternal(view) {
     if (!view) return;
-    /* Account brings up Supabase on demand — a signed-out visitor checking
-       petrol prices never downloads the auth bundle. */
-    if (view.page === 'account') {
-      try {
-        if (typeof window.__ppxAccountInit === 'function') window.__ppxAccountInit();
-      } catch (_) {}
-    }
     if (view.standalone) open(view.page, { standalone: true });
     else open();
   }
@@ -1387,7 +1129,7 @@ function initAppSettingsSheet(opts) {
     try { applyRoute(); } catch (_) {}
   });
 
-  /* Initial route: a direct hit / refresh on /garage, /fuel-log or /settings
+  /* Initial route: a direct hit / refresh on /garage or /settings
      opens that view; the legacy ?settings=1 deep link maps to /settings. */
   try {
     if (routeForPath(window.location.pathname)) {
@@ -1405,11 +1147,9 @@ function initAppSettingsSheet(opts) {
 
   window.__appOpenSettingsSheet = function () { navigateToView('/settings'); };
   window.__appCloseSettingsSheet = close;
-  /* My Garage and Fuel log are their own top-level surfaces (own URL + entry in
-     the menu), not display preferences buried inside Settings. */
+  /* My Garage is its own top-level surface (own URL + entry in the menu), not
+     a display preference buried inside Settings. */
   window.__appOpenGarage = function () { navigateToView('/garage'); };
-  window.__appOpenFuelLog = function () { navigateToView('/fuel-log'); };
-  window.__appOpenAccount = function () { navigateToView('/me'); };
 
   return { open: open, close: close, navigateToView: navigateToView };
 }

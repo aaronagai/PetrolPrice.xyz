@@ -4,6 +4,28 @@
   "outputDirectory": ".",
   "redirects": [
     {
+      "source": "/(fuel-log|me)",
+      "destination": "/",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/(fuel-log|me)",
+      "destination": "/",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
       "source": "/api",
       "destination": "/mcp",
       "permanent": true
@@ -669,7 +691,7 @@
       "destination": "/app"
     },
     {
-      "source": "/(garage|fuel-log|settings|me|time-machine)",
+      "source": "/(garage|settings|time-machine)",
       "has": [
         {
           "type": "host",
@@ -679,7 +701,7 @@
       "destination": "/app"
     },
     {
-      "source": "/(garage|fuel-log|settings|me|time-machine)",
+      "source": "/(garage|settings|time-machine)",
       "has": [
         {
           "type": "host",

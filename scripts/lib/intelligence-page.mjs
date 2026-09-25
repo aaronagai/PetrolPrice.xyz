@@ -20,15 +20,10 @@ const APP_ORIGIN = 'https://app.petrolprice.xyz';
 /** Bumped when app.min.css / shared.min.css change — mirrors compare/index.html. */
 export const ASSET_V = {
   shared: '268',
-  app: 'pages-1',
-  nav: 'navhosts-0921-2',
+  app: 'pages-2',
+  nav: 'navhosts-0926-1',
   page: 'intel-1',
 };
-
-const ACCOUNT_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M8.25 9C8.25 6.92893 9.92893 5.25 12 5.25C14.0711 5.25 15.75 6.92893 15.75 9C15.75 11.0711 14.0711 12.75 12 12.75C9.92893 12.75 8.25 11.0711 8.25 9ZM12 6.75C10.7574 6.75 9.75 7.75736 9.75 9C9.75 10.2426 10.7574 11.25 12 11.25C13.2426 11.25 14.25 10.2426 14.25 9C14.25 7.75736 13.2426 6.75 12 6.75Z" fill="currentColor"/>
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M1.25 12C1.25 6.06294 6.06294 1.25 12 1.25C17.9371 1.25 22.75 6.06294 22.75 12C22.75 17.9371 17.9371 22.75 12 22.75C6.06294 22.75 1.25 17.9371 1.25 12ZM12 2.75C6.89137 2.75 2.75 6.89137 2.75 12C2.75 14.5456 3.77827 16.851 5.4421 18.5235C5.6225 17.5504 5.97694 16.6329 6.68837 15.8951C7.75252 14.7915 9.45416 14.25 12 14.25C14.5457 14.25 16.2474 14.7915 17.3115 15.8951C18.023 16.6329 18.3774 17.5505 18.5578 18.5236C20.2217 16.8511 21.25 14.5456 21.25 12C21.25 6.89137 17.1086 2.75 12 2.75ZM17.1937 19.6554C17.0918 18.4435 16.8286 17.5553 16.2318 16.9363C15.5823 16.2628 14.3789 15.75 12 15.75C9.62099 15.75 8.41761 16.2628 7.76815 16.9363C7.17127 17.5553 6.90811 18.4434 6.80622 19.6553C8.28684 20.6618 10.0747 21.25 12 21.25C13.9252 21.25 15.7131 20.6618 17.1937 19.6554Z" fill="currentColor"/>
-          </svg>`;
 
 const MENU_ICON = `<span class="t-icon-swap" data-state="a" aria-hidden="true">
               <svg class="t-icon" data-icon="a" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -69,7 +64,7 @@ export function pageHead({ title, description, path = '/intelligence', css = `/a
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" /></noscript>
   <link rel="stylesheet" href="/assets/shared.min.css?v=${ASSET_V.shared}" />
   <link rel="stylesheet" href="/assets/app.min.css?v=${ASSET_V.app}" />
-  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-23" />
+  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-24" />
   <link rel="stylesheet" href="${css}" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging, same as the app. */
@@ -91,7 +86,7 @@ export function pageHead({ title, description, path = '/intelligence', css = `/a
 
 export function appHeader({ label = 'Intelligence prices' } = {}) {
   return `<body class="ppx-shell ppx-shell--home">
-  <script src="/assets/app-rail.min.js?v=rail-23"></script>
+  <script src="/assets/app-rail.min.js?v=rail-24"></script>
   <div class="app-home app-home--page" id="app-home" aria-hidden="false">
     <header class="app-home-top" aria-label="${label}">
       <div class="app-home-top-brand-row">
@@ -100,9 +95,6 @@ export function appHeader({ label = 'Intelligence prices' } = {}) {
           <span>petrolprice.xyz</span>
         </a>
         <div class="app-topbar-actions">
-          <a href="/me" id="app-topbar-account" class="app-topbar-icon-btn" aria-label="Account">
-            ${ACCOUNT_ICON}
-          </a>
           <div class="app-nav-menu-anchor">
             <button type="button" id="app-nav-menu-trigger" class="app-topbar-icon-btn app-nav-menu-trigger"
               aria-label="Open menu" aria-expanded="false" aria-controls="app-nav-overlay" aria-haspopup="menu">
@@ -117,7 +109,7 @@ export function appHeader({ label = 'Intelligence prices' } = {}) {
 
 /**
  * The app's menu, item for item and in the app's order. The dashboard opens
- * Garage, Fuel Log, Time Machine and Settings as in-app panels; here they are
+ * Garage, Time Machine and Settings as in-app panels; here they are
  * plain links, which land on the same views because the app host rewrites those
  * paths to the SPA. A menu that differs page to page reads as a different site.
  */
@@ -184,10 +176,6 @@ export function appFooterAndMenu({ current = 'intelligence' } = {}) {
         <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/garage" data-app-path="/garage">
           <span>My Garage</span>
           <span class="app-nav-menu-item-sub">Know what every tank costs</span>
-        </a>
-        <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/fuel-log" data-app-path="/fuel-log">
-          <span>Fuel Log</span>
-          <span class="app-nav-menu-item-sub">Track fuel &amp; spending</span>
         </a>
         <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/time-machine" data-app-path="/time-machine">
           <span>Time Machine</span>

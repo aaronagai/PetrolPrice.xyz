@@ -10,8 +10,8 @@
  * first paint — the page's left offset is reserved by `app-rail.css` from the
  * `has-ppx-rail` class set here, and a rail that arrived later would shift it.
  *
- * On the dashboard (`app.html`) the in-app sections (Garage, Fuel Log, Time
- * Machine, Settings, the dashboard itself) are views, not documents: a click
+ * On the dashboard (`app.html`) the in-app sections (Garage, Time Machine,
+ * Settings, the dashboard itself) are views, not documents: a click
  * hands to the existing menu button for that view (`app-nav-menu.js` owns the
  * routing), and the rail's current marker follows the URL the router pushes.
  * Everywhere else every item is a plain link.
@@ -37,13 +37,11 @@
     intelligence: SVG('<path d="M12 3.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5Z"/><path d="M18.5 16c.3 1.6 1 2.3 2.5 2.5-1.5.2-2.2.9-2.5 2.5-.3-1.6-1-2.3-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5Z"/>'),
     compare: SVG('<path d="M4 8h14"/><path d="m15 5 3 3-3 3"/><path d="M20 16H6"/><path d="m9 13-3 3 3 3"/>'),
     garage: SVG('<path d="M5 16.5V13l1.6-4.2A2 2 0 0 1 8.5 7.5h7a2 2 0 0 1 1.9 1.3L19 13v3.5"/><path d="M4 13h16v3.5H4z"/><path d="M6.5 16.5V19M17.5 16.5V19"/><circle cx="8" cy="14.8" r=".6"/><circle cx="16" cy="14.8" r=".6"/>'),
-    fuellog: SVG('<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
     /* Filled when current, as Dash's Home is (app-rail.css). */
     home: SVG('<path class="ppx-ico-fill" d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z"/>'),
     search: SVG('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>'),
     timemachine: SVG('<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4h4"/><path d="M12 7.5V12l3 2"/>'),
     settings: SVG('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
-    account: SVG('<circle cx="12" cy="12" r="8.75"/><circle cx="12" cy="10" r="3"/><path d="M6.7 18.4c1.2-1.9 3-2.9 5.3-2.9s4.1 1 5.3 2.9"/>'),
     about: SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/>'),
   };
 
@@ -78,7 +76,6 @@
       items: [
         { route: '/compare', label: 'Compare Markets', icon: 'compare' },
         { route: '/garage', label: 'My Garage', icon: 'garage', proxy: 'app-nav-open-garage' },
-        { route: '/fuel-log', label: 'Fuel Log', icon: 'fuellog', proxy: 'app-nav-open-fuellog' },
         { route: '/time-machine', label: 'Time Machine', icon: 'timemachine', proxy: 'app-nav-open-timemachine' },
       ],
     },
@@ -87,9 +84,6 @@
       items: [
         { route: '/settings', label: 'Settings', icon: 'settings', proxy: 'app-nav-open-settings' },
         { href: 'https://petrolprice.xyz/', site: true, label: 'About', icon: 'about', proxy: 'app-nav-home-link' },
-        /* Bottom-left, as in Dash; replaces the top-right account button on
-           this width. The dashboard's own button owns the route (/me). */
-        { route: '/me', label: 'Account', icon: 'account', proxy: 'app-topbar-account' },
       ],
     },
   ];
@@ -159,9 +153,8 @@
   /* ---- phones: the same sections as a drawer, after X's -------------------
      The hamburger slides this in from the right while the page slides left,
      rounded and dimmed (app-rail.css). The big rows are Home and every
-     market; the small ones under the rule are the tools, settings and
-     Account. Built from GROUPS, so it
-     can never list something the sidebar does not. */
+     market; the small ones under the rule are the tools and settings.
+     Built from GROUPS, so it can never list something the sidebar does not. */
   var drawerItems = function (filter) {
     var out = [];
     GROUPS.forEach(function (g) {
@@ -178,8 +171,8 @@
   drawer.setAttribute('aria-hidden', 'true');
   drawer.setAttribute('inert', '');
   /* No header: the page's own top bar already carries the brand. The list
-     starts at the top; Account sits with Settings and About at the foot, as
-     in the sidebar. */
+     starts at the top; Settings and About sit at the foot, as in the
+     sidebar. */
   drawer.innerHTML =
     '<div class="ppx-drawer-list ppx-drawer-list--main">' +
     /* Search is the top bar's own icon on phones, so the drawer skips it. */
@@ -245,14 +238,11 @@
     }
   });
 
-  /* ---- phones: Search takes the top bar's account slot --------------------
-     The page's top bar carries Account then the hamburger; on phones Account
-     lives in the drawer's header, so its slot becomes Search, opening the
-     same palette as ⌘K. The account icon is hidden by app-rail.css before
-     paint; this adds the search icon once the top bar exists. */
+  /* ---- phones: Search in the top bar, left of the hamburger -----------------
+     Opens the same palette as ⌘K. Added once the top bar exists. */
   document.addEventListener('DOMContentLoaded', function () {
-    var acct = document.getElementById('app-topbar-account');
-    if (!acct || document.getElementById('ppx-topbar-search')) return;
+    var anchor = document.querySelector('.app-topbar-actions .app-nav-menu-anchor');
+    if (!anchor || document.getElementById('ppx-topbar-search')) return;
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'ppx-topbar-search';
@@ -260,7 +250,7 @@
     btn.setAttribute('aria-label', 'Search');
     btn.setAttribute('aria-haspopup', 'dialog');
     btn.innerHTML = ICON.search;
-    acct.parentNode.insertBefore(btn, acct);
+    anchor.parentNode.insertBefore(btn, anchor);
     btn.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
@@ -270,7 +260,7 @@
   });
 
   /* ---- phones: pages start under the top bar, exactly --------------------
-     Settings / Garage / Fuel Log / Account sit below the top bar at
+     Settings / Garage sit below the top bar at
      --ppx-top-chrome-block, a fixed 80px — but the phone top bar is taller
      (safe area + 64px), so the page overlapped its bottom edge. Measure it. */
   function syncTopChrome() {
@@ -402,7 +392,7 @@
     e.preventDefault();
     setOpen(false);
     closeDrawer();
-    /* Settings, Garage and Fuel Log share one full-page view; the time machine
+    /* Settings and Garage share one full-page view; the time machine
        lives underneath it, so leave that view before handing over or the time
        machine opens hidden behind it. */
     if (a.getAttribute('data-route') === '/time-machine' && typeof window.__appCloseSettingsSheet === 'function') {

@@ -53,7 +53,7 @@ html[data-theme='dark'] {
   display: none;
 }
 
-/* Settings / Garage / Fuel Log / Account are pages on the app's white, at
+/* Settings / Garage are pages on the app's white, at
    every width — not the grey the pull-up sheet used to sit on. */
 html.has-ppx-rail .app-settings-sheet .app-settings-sheet-panel {
   background: var(--ppx-home-canvas, var(--bg));
@@ -281,8 +281,7 @@ html.has-ppx-rail .site-footer {
 
   /* The sidebar replaces the top-bar menu and brand. */
   html.has-ppx-rail .app-nav-menu-anchor,
-  html.has-ppx-rail .app-home-top .app-home-brand.site-wordmark,
-  html.has-ppx-rail #app-topbar-account {
+  html.has-ppx-rail .app-home-top .app-home-brand.site-wordmark {
     display: none;
   }
   html.has-ppx-rail .app-home-top-brand-row {
@@ -290,7 +289,7 @@ html.has-ppx-rail .site-footer {
   }
 }
 
-/* Settings / Garage / Fuel Log render as a page below the sheet's top bar
+/* Settings / Garage render as a page below the sheet's top bar
    (app.css), at every width. Inside the shell that page is the lower part of the
    sheet: same side and bottom edges, same white, and its content band centres
    in the sheet the way the dashboard's does. */
@@ -634,7 +633,7 @@ html.has-ppx-rail .site-footer {
 }
 
 /* Short screens (a 13" laptop is ~780px tall): the open sidebar is 815px at
-   Dash's 40px rhythm, so Account would fall off the bottom. Tighten the rows
+   Dash's 40px rhythm, so the foot would fall off the bottom. Tighten the rows
    rather than drop anything; the pitch stays even. */
 @media (min-width: 640px) and (max-height: 860px) {
   .ppx-rail-item,
@@ -659,14 +658,11 @@ html.has-ppx-rail .site-footer {
   .ppx-rail.is-open .ppx-rail-heading { height: 34px; }
 }
 
-/* ---- phones: Search in the top bar's account slot (assets/app-rail.js) ----- */
+/* ---- phones: Search in the top bar, left of the hamburger (app-rail.js) ---- */
 .ppx-topbar-search {
   display: none;
 }
 @media (max-width: 639.98px) {
-  html.has-ppx-rail #app-topbar-account {
-    display: none;
-  }
   html.has-ppx-rail .ppx-topbar-search {
     display: inline-flex;
     align-items: center;

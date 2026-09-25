@@ -803,7 +803,7 @@
       
     }
     /* The top bar wants bare glyphs, not the frosted pills used elsewhere.
-       Scoped to the actions group so Account matches the trigger it sits
+       Scoped to the actions group so Search matches the trigger it sits
        beside — two icons on one row reading as different controls looks like
        a mistake. */
     .app-nav-menu-trigger,
@@ -938,7 +938,7 @@
       width: 100%;
       justify-content: space-between;
     }
-    /* Account sits immediately left of the menu trigger. Grouping the two lets
+    /* Search (phones) sits immediately left of the menu trigger. Grouping the two lets
        the pair travel to the end of the row together with a fixed gap. */
     .app-topbar-actions{
       display: flex;
@@ -965,7 +965,7 @@
       z-index: 147;
     }
     /* Above the 130 sheet tier: the menu can be opened while a full-page view
-       (/settings, /garage, /fuel-log, /me) is up, and it has to paint over it
+       (/settings, /garage) is up, and it has to paint over it
        rather than behind. Stays under the 200+ bottom-sheet tier, which the
        menu closes on open anyway. Order within the menu is overlay < panel <
        top bar, so the trigger stays visible above the scrim. */
@@ -5653,132 +5653,6 @@
       border-radius: 999px;
     }
 
-    /* Vehicle picker at the top of the standalone Fuel log sheet (2+ vehicles). */
-    .app-fuellog-veh{
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .app-fuellog-veh-chip{
-      appearance: none;
-      font: inherit;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--muted);
-      background: transparent;
-      border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
-      border-radius: 999px;
-      padding: 8px 14px;
-      min-height: 38px;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .app-fuellog-veh-chip.is-selected{
-      color: #fff;
-      background: var(--orange);
-      border-color: var(--orange);
-    }
-
-    /* Fuel log (B4) — a vehicle's fill history. Soft-card scale to match My Garage
-       (radius, elevation over borders). */
-    .app-vlog{
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 16px;
-      border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
-      border-radius: 20px;
-      background: transparent;
-    }
-    .app-vlog-head{
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .app-vlog-title{
-      font-family: var(--font);
-      font-size: 0.9375rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: var(--text);
-    }
-    .app-vlog-summary{
-      font-family: var(--font);
-      font-size: 0.78rem;
-      font-variant-numeric: tabular-nums;
-      color: var(--muted);
-      text-align: right;
-    }
-    .app-vlog-summary[hidden]{ display: none; }
-    .app-vlog-list{ display: flex; flex-direction: column; }
-    .app-vlog-empty{
-      margin: 2px 0 4px;
-      font-family: var(--font);
-      font-size: 0.82rem;
-      line-height: 1.4;
-      color: var(--muted);
-    }
-    .app-vlog-row{
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 0;
-      border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
-    }
-    .app-vlog-row:first-child{ border-top: 0; }
-    .app-vlog-row-main{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .app-vlog-row-date{
-      font-family: var(--font); font-size: 0.85rem; font-weight: 600; color: var(--text);
-    }
-    .app-vlog-row-meta{
-      font-family: var(--font); font-size: 0.76rem; color: var(--muted);
-      font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .app-vlog-row-del{
-      flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 999px;
-      background: transparent; color: var(--muted); font-size: 1.1rem; line-height: 1;
-      cursor: pointer; -webkit-tap-highlight-color: transparent;
-    }
-    .app-vlog-row-del:hover, .app-vlog-row-del:focus-visible{ color: var(--text); background: var(--menu-hover); }
-    .app-vlog-add{
-      appearance: none; width: 100%; padding: 11px 16px;
-      border: 1px dashed color-mix(in srgb, var(--line) 90%, transparent); border-radius: 14px;
-      background: transparent; color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 600;
-      cursor: pointer; -webkit-tap-highlight-color: transparent;
-    }
-    .app-vlog-add[hidden]{ display: none; }
-    .app-vlog-add:hover, .app-vlog-add:focus-visible{ border-color: var(--orange); color: var(--orange); }
-    .app-vlog-form{ display: flex; flex-direction: column; gap: 12px; }
-    .app-vlog-form[hidden]{ display: none; }
-    .app-vlog-form-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .app-vlog-field{ display: flex; flex-direction: column; gap: 5px; }
-    .app-vlog-flabel{
-      font-family: var(--font); font-size: 0.68rem; font-weight: 600;
-      letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted);
-    }
-    .app-vlog-input{
-      font: inherit; font-size: 1rem; color: var(--text);
-      background: var(--menu-hover); border: 0; border-radius: 12px;
-      padding: 11px 12px; min-height: 44px; width: 100%; box-sizing: border-box;
-    }
-    .app-vlog-input:focus{ outline: 2px solid var(--orange); outline-offset: 1px; }
-    .app-vlog-form-actions{ display: flex; gap: 10px; }
-    .app-vlog-save{
-      flex: 1 1 auto; padding: 12px; border: 0; border-radius: 14px;
-      background: var(--orange); color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
-    }
-    .app-vlog-cancel{
-      flex: 0 0 auto; padding: 12px 18px; border: 1px solid var(--line); border-radius: 14px;
-      background: transparent; color: var(--text); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
-    }
-
     .app-vdelete{
       appearance: none;
       width: 100%;
@@ -5967,7 +5841,7 @@
     }
 
     /* -----------------------------------------------------------------------
-       Settings / My Garage / Fuel log / Account open as a full page with their
+       Settings / My Garage open as a full page with their
        own URL — rendered BELOW the app top bar (logo + hamburger), which stays
        visible so navigation stays consistent across pages. Same DOM + routing.
        Every width since 2026-09-25: phones used to get a pull-up sheet here,
@@ -6134,113 +6008,4 @@
 [data-ppx-lang='zh'] body,
 [data-ppx-lang='zh'] .app-home {
   font-family: 'Noto Sans SC', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
-}
-
-/* ---------------------------------------------------------------------------
-   Account (settings sheet → /me).
-
-   Industrial system, not the softer My Garage scale: DESIGN.md scopes that
-   scale to the garage and vehicle sheet, and this is a plain settings surface.
-   12px cards, 10px controls, borders carrying the hierarchy.
---------------------------------------------------------------------------- */
-/* A sign-in form is not a data surface: constrain it to a readable column
-   instead of letting the button and input stretch the full 1200px content
-   band, which reads as a banner rather than something to fill in. Matches the
-   38ch the lede already wraps at. */
-#app-account-body{
-  max-width: 420px;
-}
-
-.app-account-lede{
-  margin: 0 0 14px;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  color: var(--text);
-  max-width: 38ch;
-}
-.app-account-status{
-  margin: 0 0 14px;
-  font-size: 0.8125rem;
-  color: var(--muted);
-}
-.app-account-error{
-  margin: 10px 0 0;
-  font-size: 0.8125rem;
-  color: var(--pct-down, #b91c1c);
-}
-.app-account-foot{
-  margin: 14px 0 0;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: var(--muted);
-  max-width: 38ch;
-}
-.app-account-foot a{ color: var(--orange); }
-
-.app-account-btn{
-  appearance: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  margin-top: 10px;
-  padding: 13px 16px;
-  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-}
-.app-account-btn:active{ transform: scale(0.985); }
-.app-account-btn:focus-visible{ outline: 2px solid var(--orange); outline-offset: 3px; }
-.app-account-btn[disabled]{ opacity: 0.55; cursor: default; }
-.app-account-btn--primary{
-  border-color: transparent;
-  background: var(--orange);
-  color: #fff;
-}
-
-.app-account-or{
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 16px 0 6px;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-.app-account-or::before,
-.app-account-or::after{
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: color-mix(in srgb, var(--line) 72%, transparent);
-}
-
-.app-account-label{
-  display: block;
-  margin-bottom: 6px;
-  font-size: 0.8125rem;
-  color: var(--muted);
-}
-.app-account-row{ display: flex; gap: 8px; }
-.app-account-row .app-account-btn{ width: auto; margin-top: 0; padding-inline: 18px; }
-.app-account-input{
-  flex: 1;
-  min-width: 0;
-  padding: 12px 13px;
-  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9375rem;
-}
-.app-account-input:focus-visible{
-  outline: 2px solid var(--orange);
-  outline-offset: 1px;
 }

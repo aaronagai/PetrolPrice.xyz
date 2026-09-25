@@ -11,13 +11,7 @@ function initAppNavMenu() {
   const menu = document.getElementById('app-nav-menu');
   const settingsBtn = document.getElementById('app-nav-open-settings');
   const garageBtn = document.getElementById('app-nav-open-garage');
-  const fuelLogBtn = document.getElementById('app-nav-open-fuellog');
   const timeMachineBtn = document.getElementById('app-nav-open-timemachine');
-  /* Account is a top-bar icon rather than a menu row; the id is kept as a
-     fallback so a surface that still lists it in the menu keeps working. */
-  const accountBtn =
-    document.getElementById('app-topbar-account') ||
-    document.getElementById('app-nav-open-account');
   const homeLink = document.getElementById('app-nav-home-link');
   const dashboardLink = document.getElementById('app-nav-dashboard-link');
   const compareLink = document.getElementById('app-nav-compare-link');
@@ -212,7 +206,7 @@ function initAppNavMenu() {
     if (state === 'closing') return;
 
     /* The menu is an overlay panel, not a bottom sheet, so it sits above the
-       settings-family full-page views (/settings, /garage, /fuel-log, /me)
+       settings-family full-page views (/settings, /garage)
        rather than dismissing them. Closing that sheet also rewrites the URL
        back to the dashboard, so opening the menu from one of those views used
        to navigate the user away instead of showing the menu. */
@@ -270,7 +264,7 @@ function initAppNavMenu() {
     items[next].focus();
   });
 
-  /* These surfaces are real routes now (/settings, /garage, /fuel-log). On the
+  /* These surfaces are real routes now (/settings, /garage). On the
      app page the router opens them in place (desktop = full page, mobile = the
      pull-up sheet) and updates the URL; from another page (e.g. Compare) we
      navigate across to the app host's route. */
@@ -291,18 +285,6 @@ function initAppNavMenu() {
   if (garageBtn) {
     garageBtn.addEventListener('click', function () {
       close().then(function () { goToAppRoute('/garage'); });
-    });
-  }
-
-  if (fuelLogBtn) {
-    fuelLogBtn.addEventListener('click', function () {
-      close().then(function () { goToAppRoute('/fuel-log'); });
-    });
-  }
-
-  if (accountBtn) {
-    accountBtn.addEventListener('click', function () {
-      close().then(function () { goToAppRoute('/me'); });
     });
   }
 
@@ -338,7 +320,6 @@ function initAppNavMenu() {
       '/': dashboardLink,
       '/compare': compareLink,
       '/garage': garageBtn,
-      '/fuel-log': fuelLogBtn,
       '/settings': settingsBtn,
       '/time-machine': timeMachineBtn,
     };
