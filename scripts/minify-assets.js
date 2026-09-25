@@ -20,6 +20,7 @@ const JS_PAIRS = [
   ['home-parse-worker.js', 'home-parse-worker.min.js'],
   ['app-settings.js', 'app-settings.min.js'],
   ['app-nav-menu.js', 'app-nav-menu.min.js'],
+  ['app-rail.js', 'app-rail.min.js'],
   ['app-time-machine.js', 'app-time-machine.min.js'],
   ['posthog.js', 'posthog.min.js'],
   ['i18n.js', 'i18n.min.js'],
@@ -29,6 +30,7 @@ const JS_PAIRS = [
 
 const CSS_PAIRS = [
   ['app.css', 'app.min.css'],
+  ['app-rail.css', 'app-rail.min.css'],
   ['shared.css', 'shared.min.css'],
   ['compare.css', 'compare.min.css'],
 ];
