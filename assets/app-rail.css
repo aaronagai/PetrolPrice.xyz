@@ -102,9 +102,9 @@ html[data-theme='dark'] {
        below the pickers and modal sheets (200+). */
     z-index: 131;
     width: var(--ppx-rail-w);
-    /* PREVIEW 2026-09-25: Instrument Sans, a free stand-in for Dash's Atlas
-       Grotesk (licensed; not ours to load). Revert to var(--font) if rejected. */
-    font-family: 'Instrument Sans', var(--font, ui-rounded, 'SF Pro Rounded', system-ui, sans-serif);
+    /* Inter, chosen 2026-09-25 over SF Pro Rounded and an Atlas Grotesk
+       stand-in: the sidebar reads as navigation, not as dashboard data. */
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     color: var(--ppx-rail-muted);
     -webkit-font-smoothing: antialiased;
   }

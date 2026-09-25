@@ -526,7 +526,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
 <meta property="og:url" content="${esc(canonical)}" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
 <!-- Same two sheets the dashboard loads, in the same order: shared.min.css owns
      the wordmark lockup and footer, app.min.css owns the cards, rows and tokens.
      Loaded plainly (not media=print→all) so the class-tab ink bar can measure
@@ -535,7 +535,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
 <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
 <link rel="stylesheet" href="/assets/app.min.css?v=rail-4" />
 <!-- The app shell: sidebar + sheet (assets/app-rail.js). Render-blocking and small. -->
-<link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-4" />
+<link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-5" />
 <script type="module" src="/assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>
 <script type="module" src="/assets/app-market-detail.mjs?v=md-1"></script>
 <style>${PAGE_CSS}</style>
@@ -548,7 +548,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
    script /home and /compare use. */
 function header(contextLabel) {
   return `<body class="ppx-shell ppx-shell--home">
-<script src="/assets/app-rail.min.js?v=rail-4"></script>
+<script src="/assets/app-rail.min.js?v=rail-5"></script>
 <div class="app-home app-home--page" id="app-home">
 <header class="app-home-top" aria-label="${esc(contextLabel)}">
   <div class="app-home-top-brand-row">

@@ -19,6 +19,7 @@ Extracted from the live `/home` dashboard (June 2026). Use these tokens for any 
 
 - **Wordmark (header / footer lockup):** DM Sans 600–800 — logo lockup only
 - **Body / UI (app dashboard):** SF Pro Rounded via `ui-rounded, 'SF Pro Rounded', system-ui, …` in `--font` (`app.html` / `app.css`) — labels, meta, list rows, nav (except brand), subtitles, kickers. Legitimate CSS only — do not self-host or hotlink SF Pro files. Apple Safari/macOS/iOS get SF Pro Rounded; other platforms fall back to system UI. Marketing pages keep Inter.
+- **App sidebar (`assets/app-rail.css`):** Inter 400 labels / 600 section headings, via Google Fonts — the sidebar only; the dashboard's data stays SF Pro Rounded. Wordmark stays DM Sans.
 - **Display / large type (app):** normal SF Pro via `--font-display` (`ui-sans-serif, system-ui, -apple-system, 'SF Pro Text', 'SF Pro', …` — no `ui-rounded`). Used for prominently large sizes (~>24–28px), e.g. detail chart price and My Car cost values, plus home section titles (Highlights, country group headings like Malaysia). Weight stays 600. Card titles (Entry Near You, ~15px) and list-row labels stay on `--font` (Rounded).
 - **Data / prices:** tabular-nums, semi-bold (600); small table/row prices stay on `--font` (Rounded), large display prices use `--font-display`
 - **Scale:** Page title ~22px (1.375rem), card titles 15–17px, body 14–15px, meta 12–13px; big detail price 2rem
@@ -89,3 +90,4 @@ CSS variables live in `assets/app.css` (`--bg`, `--text`, `--muted`, `--line`, `
 | 2026-07-15 | Ranked tables show one comparable unit (per litre) when the visible rows mix conventions; the market's native quote drops to a subline | A sorted column interleaving `$0.90/L` with `$3.44/gal` reads as a broken ranking. Single-convention views (one country, or a forced Units pref) are untouched |
 | 2026-07-15 | My Garage gets top-level entry points (nav menu + empty-garage prompt in the detail sheet) | It was buried three taps deep under Settings despite being a flagship feature |
 | 2026-09-25 | App shell: sidebar + rounded sheet (Dropbox Dash style), replacing the top-right menu on ≥640px | User request with reference; one sidebar list feeds every app surface, so a new section is one line |
+| 2026-09-25 | Sidebar text in Inter (not SF Pro Rounded, not an Atlas Grotesk stand-in) | User choice after previewing both |
