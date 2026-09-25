@@ -1,0 +1,62 @@
+/**
+ * /home: the slow tiles' builder and the page's wiring.
+ *
+ *   node scripts/overview.test.mjs
+ */
+import assert from 'node:assert/strict';
+
+import { aiTile, jetTile, utilityTile } from './lib/overview-data.mjs';
+import { renderOverviewPage } from './lib/overview-page.mjs';
+
+/* ---------- utility ranking: USD, cheapest first, only markets with a rate ---------- */
+{
+  const u = utilityTile({
+    markets: {
+      MY: { name: 'Malaysia', fx: 0.24, homeRates: [{ amount: 0.27, currency: 'MYR', period: '2026-02-01' }] },
+      DE: { name: 'Germany', fx: 1.15, homeRates: [{ amount: 0.39, currency: 'EUR', period: '2025-07-01' }] },
+      US: { name: 'United States', homeRates: [{ amount: 0.18, currency: 'USD' }] },
+      XX: { name: 'Nowhere', homeRates: [{ amount: 3, currency: 'XXX' }] },
+      ZZ: { name: 'Empty', homeRates: [] },
+    },
+  });
+  assert.equal(u.n, 3, 'a market with no USD rate is shown but not ranked');
+  assert.equal(u.markets.MY.rank, 1, 'MYR 0.27 = USD 0.065 is cheapest');
+  assert.equal(u.markets.US.rank, 2, 'USD needs no rate');
+  assert.equal(u.markets.DE.rank, 3);
+  assert.equal(u.markets.XX.rank, null);
+  assert.equal(u.cheapest.iso2, 'MY');
+  assert.equal(u.dearest.iso2, 'DE');
+  assert.ok(!u.markets.ZZ, 'no household figure, no entry');
+}
+
+/* ---------- jet: barrels to litres, month on month ---------- */
+{
+  const j = jetTile({ rows: [{ m: '2026-08', jet: 156.41 }, { m: '2026-09', jet: 181.65 }] });
+  assert.equal(j.latest.m, '2026-09');
+  assert.equal(j.latest.usdL, 1.143, '181.65 / 158.987 L');
+  assert.equal(j.change1m, 16.1);
+  assert.equal(jetTile({ rows: [] }), null);
+}
+
+/* ---------- ai: tolerates an empty book ---------- */
+{
+  const a = aiTile({ sheets: {} }, { today: '2026-09-25' });
+  assert.deepEqual(a.advanced, []);
+  assert.equal(a.models, 0);
+}
+
+/* ---------- the page ---------- */
+{
+  const html = renderOverviewPage({ built: '2026-09-25' });
+  assert.match(html, /<link rel="canonical" href="https:\/\/app\.petrolprice\.xyz\/home" \/>/);
+  assert.match(html, /<meta name="robots" content="noindex" \/>/, 'the dashboard at / stays the indexed page');
+  assert.match(html, /flag-icons\.min\.css/, 'tiles show flags');
+  assert.match(html, /app-rail\.min\.js/, 'wears the app shell');
+  for (const k of ['fuel', 'brent', 'electricity', 'gas', 'water', 'movers', 'jet', 'ai']) {
+    assert.match(html, new RegExp(`data-ov="${k}"`), `${k} tile present`);
+  }
+  assert.match(html, /id="app-nav-overview-link"[^>]*data-current="1"/, 'Home is current in the phone menu');
+  assert.doesNotMatch(html, /data-app-path="\/intelligence" data-current/, 'and Intelligence is not');
+}
+
+console.log('overview: all checks passed');

@@ -91,3 +91,4 @@ CSS variables live in `assets/app.css` (`--bg`, `--text`, `--muted`, `--line`, `
 | 2026-07-15 | My Garage gets top-level entry points (nav menu + empty-garage prompt in the detail sheet) | It was buried three taps deep under Settings despite being a flagship feature |
 | 2026-09-25 | App shell: sidebar + rounded sheet (Dropbox Dash style), replacing the top-right menu on ≥640px | User request with reference; one sidebar list feeds every app surface, so a new section is one line |
 | 2026-09-25 | Sidebar text in Inter (not SF Pro Rounded, not an Atlas Grotesk stand-in) | User choice after previewing both |
+| 2026-09-25 | `/home` on the app host is a bento overview of every energy type (live pump prices, Brent, movers from `/api/overview`; utilities, jet fuel and tokens from `assets/overview-data.json`); the petrol dashboard stays at `/` | User request. Tiles: 12-col grid in the 1200px band, 16px gaps, 12px radius cards, only price direction is coloured |

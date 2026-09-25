@@ -40,7 +40,7 @@ const MENU_ICON = `<span class="t-icon-swap" data-state="a" aria-hidden="true">
               </svg>
             </span>`;
 
-export function pageHead({ title, description }) {
+export function pageHead({ title, description, path = '/intelligence', css = `/assets/intelligence.css?v=${ASSET_V.page}` }) {
   return `<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -52,9 +52,9 @@ export function pageHead({ title, description }) {
   <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
   <title>${title}</title>
   <meta name="description" content="${description}" />
-  <link rel="canonical" href="${APP_ORIGIN}/intelligence" />
+  <link rel="canonical" href="${APP_ORIGIN}${path}" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="${APP_ORIGIN}/intelligence" />
+  <meta property="og:url" content="${APP_ORIGIN}${path}" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${description}" />
   <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
@@ -66,8 +66,8 @@ export function pageHead({ title, description }) {
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" /></noscript>
   <link rel="stylesheet" href="/assets/shared.min.css?v=${ASSET_V.shared}" />
   <link rel="stylesheet" href="/assets/app.min.css?v=${ASSET_V.app}" />
-  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-5" />
-  <link rel="stylesheet" href="/assets/intelligence.css?v=${ASSET_V.page}" />
+  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-6" />
+  <link rel="stylesheet" href="${css}" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging, same as the app. */
     (function () {
@@ -86,11 +86,11 @@ export function pageHead({ title, description }) {
 </head>`;
 }
 
-export function appHeader() {
+export function appHeader({ label = 'Intelligence prices' } = {}) {
   return `<body class="ppx-shell ppx-shell--home">
-  <script src="/assets/app-rail.min.js?v=rail-5"></script>
+  <script src="/assets/app-rail.min.js?v=rail-6"></script>
   <div class="app-home app-home--page" id="app-home" aria-hidden="false">
-    <header class="app-home-top" aria-label="Intelligence prices">
+    <header class="app-home-top" aria-label="${label}">
       <div class="app-home-top-brand-row">
         <a href="/" class="app-home-brand site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
           <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" fetchpriority="high" />
@@ -118,7 +118,8 @@ export function appHeader() {
  * plain links, which land on the same views because the app host rewrites those
  * paths to the SPA. A menu that differs page to page reads as a different site.
  */
-export function appFooterAndMenu() {
+export function appFooterAndMenu({ current = 'intelligence' } = {}) {
+  const cur = (key) => (key === current ? ' data-current="1" aria-disabled="true"' : '');
   return `    <footer class="site-footer site-footer--home" aria-label="Site footer">
       <div class="footer-row footer-row-top">
         <div class="footer-brand site-wordmark">petrolprice.xyz</div>
@@ -145,6 +146,10 @@ export function appFooterAndMenu() {
     <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
     <div class="app-nav-overlay-panel" role="presentation">
       <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
+        <a id="app-nav-overview-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/home" data-app-path="/home"${cur('home')}>
+          <span>Home</span>
+          <span class="app-nav-menu-item-sub">Every energy price at a glance</span>
+        </a>
         <a id="app-nav-dashboard-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/" data-app-path="/">
           <span>Petrol &amp; Diesel</span>
           <span class="app-nav-menu-item-sub">Pump prices in 196 markets</span>
@@ -165,7 +170,7 @@ export function appFooterAndMenu() {
           <span>Jet fuel</span>
           <span class="app-nav-menu-item-sub">Airport and benchmark prices</span>
         </a>
-        <a id="app-nav-intelligence-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/intelligence" data-app-path="/intelligence" data-current="1" aria-disabled="true">
+        <a id="app-nav-intelligence-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/intelligence" data-app-path="/intelligence"${cur('intelligence')}>
           <span>Intelligence</span>
           <span class="app-nav-menu-item-sub">What a million tokens costs</span>
         </a>

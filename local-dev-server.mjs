@@ -57,8 +57,9 @@ function tryServeStatic(req, res, pathname) {
 
   const devHost = resolveDevHost(req);
   const isAppHost = devHost === 'app';
+  /* /home is the bento overview (home/index.html) since 2026-09-25, not the
+     legacy dashboard alias — it falls through to static serving. */
   const legacyDashboardPaths = new Set([
-    '/home',
     '/home.html',
     '/dashboard',
     '/dashboard.html',

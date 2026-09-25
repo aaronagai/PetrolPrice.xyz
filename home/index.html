@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#f1f1f0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
+  <title>Energy prices at a glance | petrolprice.xyz</title>
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="Pump prices where you are, Brent crude, household electricity, gas and water, jet fuel and AI token prices — every price we track, on one page." />
+  <link rel="canonical" href="https://app.petrolprice.xyz/home" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://app.petrolprice.xyz/home" />
+  <meta property="og:title" content="Energy prices at a glance | petrolprice.xyz" />
+  <meta property="og:description" content="Pump prices where you are, Brent crude, household electricity, gas and water, jet fuel and AI token prices — every price we track, on one page." />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" /></noscript>
+  <link rel="stylesheet" href="/assets/shared.min.css?v=268" />
+  <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
+  <link rel="stylesheet" href="/assets/app.min.css?v=rail-4" />
+  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-6" />
+  <link rel="stylesheet" href="/assets/overview.min.css?v=ov-3" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging, same as the app. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h.indexOf('staging.') !== -1;
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
+      } catch (_) {}
+    })();
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/assets/posthog.min.js?v=2"></script>
+</head>
+<body class="ppx-shell ppx-shell--home">
+  <script src="/assets/app-rail.min.js?v=rail-6"></script>
+  <div class="app-home app-home--page" id="app-home" aria-hidden="false">
+    <header class="app-home-top" aria-label="Energy overview">
+      <div class="app-home-top-brand-row">
+        <a href="/" class="app-home-brand site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
+          <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" fetchpriority="high" />
+          <span>petrolprice.xyz</span>
+        </a>
+        <div class="app-topbar-actions">
+          <a href="/me" id="app-topbar-account" class="app-topbar-icon-btn" aria-label="Account">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M8.25 9C8.25 6.92893 9.92893 5.25 12 5.25C14.0711 5.25 15.75 6.92893 15.75 9C15.75 11.0711 14.0711 12.75 12 12.75C9.92893 12.75 8.25 11.0711 8.25 9ZM12 6.75C10.7574 6.75 9.75 7.75736 9.75 9C9.75 10.2426 10.7574 11.25 12 11.25C13.2426 11.25 14.25 10.2426 14.25 9C14.25 7.75736 13.2426 6.75 12 6.75Z" fill="currentColor"/>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M1.25 12C1.25 6.06294 6.06294 1.25 12 1.25C17.9371 1.25 22.75 6.06294 22.75 12C22.75 17.9371 17.9371 22.75 12 22.75C6.06294 22.75 1.25 17.9371 1.25 12ZM12 2.75C6.89137 2.75 2.75 6.89137 2.75 12C2.75 14.5456 3.77827 16.851 5.4421 18.5235C5.6225 17.5504 5.97694 16.6329 6.68837 15.8951C7.75252 14.7915 9.45416 14.25 12 14.25C14.5457 14.25 16.2474 14.7915 17.3115 15.8951C18.023 16.6329 18.3774 17.5505 18.5578 18.5236C20.2217 16.8511 21.25 14.5456 21.25 12C21.25 6.89137 17.1086 2.75 12 2.75ZM17.1937 19.6554C17.0918 18.4435 16.8286 17.5553 16.2318 16.9363C15.5823 16.2628 14.3789 15.75 12 15.75C9.62099 15.75 8.41761 16.2628 7.76815 16.9363C7.17127 17.5553 6.90811 18.4434 6.80622 19.6553C8.28684 20.6618 10.0747 21.25 12 21.25C13.9252 21.25 15.7131 20.6618 17.1937 19.6554Z" fill="currentColor"/>
+          </svg>
+          </a>
+          <div class="app-nav-menu-anchor">
+            <button type="button" id="app-nav-menu-trigger" class="app-topbar-icon-btn app-nav-menu-trigger"
+              aria-label="Open menu" aria-expanded="false" aria-controls="app-nav-overlay" aria-haspopup="menu">
+              <span class="t-icon-swap" data-state="a" aria-hidden="true">
+              <svg class="t-icon" data-icon="a" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="3" y1="5.5" x2="17" y2="5.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                <line x1="3" y1="10" x2="17" y2="10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                <line x1="3" y1="14.5" x2="17" y2="14.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              </svg>
+              <svg class="t-icon" data-icon="b" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="5" y1="5" x2="15" y2="15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                <line x1="15" y1="5" x2="5" y2="15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              </svg>
+            </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="app-home-scroll">
+      <main class="ov-wrap" data-built="2026-09-25">
+        <header class="ov-intro">
+          <h1 class="ov-title">Energy prices at a glance</h1>
+          <p class="ov-sub" data-ov="where">&nbsp;</p>
+        </header>
+        <div class="ov-grid">
+          <a class="ov-tile ov-fuel" href="/" data-app-path="/"><div class="ov-tile-head"><span class="ov-tile-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15"/><path d="M3 20h12"/><path d="M6.5 8h5"/><path d="M14 10h2a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V8.5L18 6"/></svg></span><span class="ov-tile-label">Petrol &amp; Diesel</span><span class="ov-tile-go" aria-hidden="true">→</span></div><div class="ov-tile-body" data-ov="fuel"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></a>
+          <section class="ov-tile ov-brent"><div class="ov-tile-head"><span class="ov-tile-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-1 4H8L7 3Z"/><path d="M8 7c-1.8 1.6-3 3.9-3 6.5A7 7 0 0 0 12 20.5a7 7 0 0 0 7-7c0-2.6-1.2-4.9-3-6.5"/><path d="M12 11.5s-2.5 2.7-2.5 4.3a2.5 2.5 0 0 0 5 0c0-1.6-2.5-4.3-2.5-4.3Z"/></svg></span><span class="ov-tile-label">Brent crude</span></div><div class="ov-tile-body" data-ov="brent"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></section>
+          <a class="ov-tile ov-elec" href="/electricity" data-app-path="/electricity"><div class="ov-tile-head"><span class="ov-tile-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></svg></span><span class="ov-tile-label">Electricity</span><span class="ov-tile-go" aria-hidden="true">→</span></div><div class="ov-tile-body" data-ov="electricity"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></a>
+          <a class="ov-tile ov-gas" href="/natural-gas" data-app-path="/natural-gas"><div class="ov-tile-head"><span class="ov-tile-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a6 6 0 0 0 6-6c0-4-3.2-6.4-4.2-10.5C11.4 6.8 9 9 9 12.2c-1-.6-1.6-1.6-1.8-2.7C6.4 10.8 6 12.7 6 15a6 6 0 0 0 6 6Z"/><path d="M12 21a2.5 2.5 0 0 1-2.5-2.5c0-1.7 1.4-2.6 2.5-4.3 1.1 1.7 2.5 2.6 2.5 4.3A2.5 2.5 0 0 1 12 21Z"/></svg></span><span class="ov-tile-label">Natural gas</span><span class="ov-tile-go" aria-hidden="true">→</span></div><div class="ov-tile-body" data-ov="gas"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></a>
+          <a class="ov-tile ov-water" href="/water" data-app-path="/water"><div class="ov-tile-head"><span class="ov-tile-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5s-6 6.6-6 10.8a6 6 0 0 0 12 0C18 10.1 12 3.5 12 3.5Z"/></svg></span><span class="ov-tile-label">Water</span><span class="ov-tile-go" aria-hidden="true">→</span></div><div class="ov-tile-body" data-ov="water"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></a>
+          <a class="ov-tile ov-movers" href="/compare" data-app-path="/compare"><div class="ov-tile-head"><span class="ov-tile-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17 9 11l4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span class="ov-tile-label">Biggest moves this week</span><span class="ov-tile-go" aria-hidden="true">→</span></div><div class="ov-tile-body" data-ov="movers"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></a>
+          <a class="ov-tile ov-jet" href="/jet-fuel" data-app-path="/jet-fuel"><div class="ov-tile-head"><span class="ov-tile-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5 13.5 9V4.5a1.5 1.5 0 0 0-3 0V9L3 12.5v2l7.5-2V17L8 19v1.5l4-1 4 1V19l-2.5-2v-4.5l7.5 2v-2Z"/></svg></span><span class="ov-tile-label">Jet fuel</span><span class="ov-tile-go" aria-hidden="true">→</span></div><div class="ov-tile-body" data-ov="jet"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></a>
+          <a class="ov-tile ov-ai" href="/intelligence" data-app-path="/intelligence"><div class="ov-tile-head"><span class="ov-tile-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5Z"/><path d="M18.5 16c.3 1.6 1 2.3 2.5 2.5-1.5.2-2.2.9-2.5 2.5-.3-1.6-1-2.3-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5Z"/></svg></span><span class="ov-tile-label">Intelligence</span><span class="ov-tile-go" aria-hidden="true">→</span></div><div class="ov-tile-body" data-ov="ai"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></a>
+        </div>
+      </main>
+    <footer class="site-footer site-footer--home" aria-label="Site footer">
+      <div class="footer-row footer-row-top">
+        <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+        <nav class="footer-nav-primary" aria-label="Footer">
+          <a data-site-path="/about/" href="https://petrolprice.xyz/about/">About</a>
+          <a data-site-path="/careers/" href="https://petrolprice.xyz/careers/">Careers</a>
+          <a data-site-path="/blog/" href="https://petrolprice.xyz/blog/">Blog</a>
+          <a data-site-path="/brand/" href="https://petrolprice.xyz/brand/">Brand</a>
+          <a data-site-path="/faq/" href="https://petrolprice.xyz/faq/">FAQ</a>
+          <a data-site-path="/methodology/" href="https://petrolprice.xyz/methodology/">Methodology</a>
+          <a data-site-path="/mcp" href="https://petrolprice.xyz/mcp">MCP</a>
+        </nav>
+      </div>
+      <div class="footer-divider" aria-hidden="true"></div>
+      <div class="footer-row footer-row-bottom">
+        <div class="footer-legal">
+          <span class="footer-copyright">© 2026 PetrolPrice. All rights reserved.</span>
+        </div>
+      </div>
+    </footer>
+    </div>
+  </div>
+  <div id="app-nav-overlay" class="app-nav-overlay" hidden aria-hidden="true">
+    <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
+    <div class="app-nav-overlay-panel" role="presentation">
+      <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
+        <a id="app-nav-overview-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/home" data-app-path="/home" data-current="1" aria-disabled="true">
+          <span>Home</span>
+          <span class="app-nav-menu-item-sub">Every energy price at a glance</span>
+        </a>
+        <a id="app-nav-dashboard-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/" data-app-path="/">
+          <span>Petrol &amp; Diesel</span>
+          <span class="app-nav-menu-item-sub">Pump prices in 196 markets</span>
+        </a>
+        <a id="app-nav-electricity-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/electricity" data-app-path="/electricity">
+          <span>Electricity</span>
+          <span class="app-nav-menu-item-sub">Cost per kWh &amp; per 100 km</span>
+        </a>
+        <a id="app-nav-water-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/water" data-app-path="/water">
+          <span>Water</span>
+          <span class="app-nav-menu-item-sub">Household price per m³</span>
+        </a>
+        <a id="app-nav-gas-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/natural-gas" data-app-path="/natural-gas">
+          <span>Natural gas</span>
+          <span class="app-nav-menu-item-sub">Household price per kWh</span>
+        </a>
+        <a id="app-nav-jetfuel-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/jet-fuel" data-app-path="/jet-fuel">
+          <span>Jet fuel</span>
+          <span class="app-nav-menu-item-sub">Airport and benchmark prices</span>
+        </a>
+        <a id="app-nav-intelligence-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/intelligence" data-app-path="/intelligence">
+          <span>Intelligence</span>
+          <span class="app-nav-menu-item-sub">What a million tokens costs</span>
+        </a>
+        <a id="app-nav-compare-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/compare" data-app-path="/compare">
+          <span>Compare Markets</span>
+          <span class="app-nav-menu-item-sub">Find the cheapest fuel</span>
+        </a>
+        <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/garage" data-app-path="/garage">
+          <span>My Garage</span>
+          <span class="app-nav-menu-item-sub">Know what every tank costs</span>
+        </a>
+        <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/fuel-log" data-app-path="/fuel-log">
+          <span>Fuel Log</span>
+          <span class="app-nav-menu-item-sub">Track fuel &amp; spending</span>
+        </a>
+        <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/time-machine" data-app-path="/time-machine">
+          <span>Time Machine</span>
+          <span class="app-nav-menu-item-sub">Prices on any past date</span>
+        </a>
+        <a class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/settings" data-app-path="/settings">
+          <span>Settings</span>
+          <span class="app-nav-menu-item-sub">Currency, units &amp; display</span>
+        </a>
+        <a id="app-nav-home-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/">
+          <span>About</span>
+          <span class="app-nav-menu-item-sub">About us &amp; support</span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <script defer src="/assets/app-nav-menu.min.js?v=navhosts-0921-2"></script>
+  <script>
+  /* Menu links follow the host you are reading. app-nav-menu.js already maps
+     Dashboard and About by id; these are the rest. Hrefs in the markup are the
+     production URLs so the menu still works with JS off, and an unknown host
+     (a Vercel preview) is left alone rather than guessed at. */
+  (function () {
+    try {
+      var h = location.hostname;
+      var port = location.port ? ':' + location.port : '';
+      var known = /(^|.)petrolprice.xyz$/.test(h) || h === 'localhost' || h === '127.0.0.1';
+      if (!known) return;
+      var onApp = h.indexOf('app.') === 0 || h === 'localhost' || h === '127.0.0.1';
+      var appBase = location.protocol + '//' + (onApp ? h : 'app.' + h.replace(/^www./, '')) + port;
+      document.querySelectorAll('[data-app-path]').forEach(function (el) {
+        el.setAttribute('href', appBase + el.getAttribute('data-app-path'));
+      });
+    } catch (_) {}
+  })();
+</script>
+  <script defer src="/assets/overview.min.js?v=ov-3"></script>
+</body>
+</html>

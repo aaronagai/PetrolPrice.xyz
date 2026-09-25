@@ -535,7 +535,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
 <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
 <link rel="stylesheet" href="/assets/app.min.css?v=rail-4" />
 <!-- The app shell: sidebar + sheet (assets/app-rail.js). Render-blocking and small. -->
-<link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-5" />
+<link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-6" />
 <script type="module" src="/assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>
 <script type="module" src="/assets/app-market-detail.mjs?v=md-1"></script>
 <style>${PAGE_CSS}</style>
@@ -548,7 +548,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
    script /home and /compare use. */
 function header(contextLabel) {
   return `<body class="ppx-shell ppx-shell--home">
-<script src="/assets/app-rail.min.js?v=rail-5"></script>
+<script src="/assets/app-rail.min.js?v=rail-6"></script>
 <div class="app-home app-home--page" id="app-home">
 <header class="app-home-top" aria-label="${esc(contextLabel)}">
   <div class="app-home-top-brand-row">
@@ -613,6 +613,7 @@ function navOverlay(current) {
   <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
   <div class="app-nav-overlay-panel" role="presentation">
     <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
+      ${item('/home', 'Home', 'Every energy price at a glance', false)}
       ${item('/', 'Petrol & Diesel', 'Pump prices in 196 markets', false, { id: 'app-nav-dashboard-link' })}
       ${item('/electricity', 'Electricity', 'Household price per kWh', current === 'electricity')}
       ${item('/water', 'Water', 'Household price per m³', current === 'water')}

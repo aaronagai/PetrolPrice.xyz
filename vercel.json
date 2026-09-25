@@ -85,7 +85,7 @@
     },
     {
       "source": "/home",
-      "destination": "https://app.petrolprice.xyz/",
+      "destination": "https://app.petrolprice.xyz/home",
       "permanent": true,
       "has": [
         {
@@ -96,7 +96,7 @@
     },
     {
       "source": "/home",
-      "destination": "https://app.petrolprice.xyz/",
+      "destination": "https://app.petrolprice.xyz/home",
       "permanent": true,
       "has": [
         {
@@ -217,7 +217,7 @@
     },
     {
       "source": "/home",
-      "destination": "https://app.staging.petrolprice.xyz/",
+      "destination": "https://app.staging.petrolprice.xyz/home",
       "permanent": true,
       "has": [
         {
@@ -282,17 +282,6 @@
       ]
     },
     {
-      "source": "/home",
-      "destination": "/",
-      "permanent": true,
-      "has": [
-        {
-          "type": "host",
-          "value": "app.petrolprice.xyz"
-        }
-      ]
-    },
-    {
       "source": "/home.html",
       "destination": "/",
       "permanent": true,
@@ -344,17 +333,6 @@
         {
           "type": "host",
           "value": "app.petrolprice.xyz"
-        }
-      ]
-    },
-    {
-      "source": "/home",
-      "destination": "/",
-      "permanent": true,
-      "has": [
-        {
-          "type": "host",
-          "value": "app.staging.petrolprice.xyz"
         }
       ]
     },
