@@ -269,6 +269,24 @@
     });
   });
 
+  /* ---- phones: pages start under the top bar, exactly --------------------
+     Settings / Garage / Fuel Log / Account sit below the top bar at
+     --ppx-top-chrome-block, a fixed 80px — but the phone top bar is taller
+     (safe area + 64px), so the page overlapped its bottom edge. Measure it. */
+  function syncTopChrome() {
+    if (!phone.matches) {
+      document.documentElement.style.removeProperty('--ppx-top-chrome-block');
+      return;
+    }
+    var top = document.querySelector('.app-home-top');
+    if (!top) return;
+    var h = Math.ceil(top.getBoundingClientRect().bottom);
+    if (h > 0) document.documentElement.style.setProperty('--ppx-top-chrome-block', h + 'px');
+  }
+  document.addEventListener('DOMContentLoaded', syncTopChrome);
+  window.addEventListener('resize', syncTopChrome);
+  window.addEventListener('load', syncTopChrome);
+
   /* One click handler for the sidebar and the drawer alike. */
   function onClick(fn) {
     nav.addEventListener('click', fn);

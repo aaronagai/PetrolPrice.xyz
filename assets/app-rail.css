@@ -758,13 +758,20 @@ html.has-ppx-rail .site-footer {
   html[data-theme='dark'] .ppx-drawer-scrim {
     background: rgba(255, 255, 255, 0.086);
   }
-  .ppx-drawer {
+  :root {
     --ppx-drawer-bg: #f5f3f0;
     --ppx-drawer-pill: #e9e6e1;
   }
-  html[data-theme='dark'] .ppx-drawer {
+  html[data-theme='dark'] {
     --ppx-drawer-bg: #000000;
     --ppx-drawer-pill: #1c1b1a;
+  }
+  /* What shows round the page's rounded corners is whatever sits behind it:
+     the white home canvas in light mode, so the corners vanished. While the
+     drawer is open, the canvas behind the page is the drawer's colour. */
+  html.ppx-drawer-open,
+  html.ppx-drawer-open body {
+    background: var(--ppx-drawer-bg) !important;
   }
 
   .ppx-drawer-list {
