@@ -15,8 +15,8 @@ import BRENT_SNAPSHOT from './_lib/brent-snapshot.js';
  * The live half of `/home` (the bento overview). Two cheap, CDN-cached reads:
  *
  *   GET /api/overview?country=MY   one market's pump prices (RON95 / RON97 /
- *                                  diesel), their 30-day change, a 120-day
- *                                  RON95 line, and Brent
+ *                                  diesel), their 30-day change, 120-day
+ *                                  RON95 and diesel lines, and Brent
  *   GET /api/overview?part=movers  the week's biggest RON95 moves across every
  *                                  market, up and down
  *
@@ -164,6 +164,7 @@ export function marketCard(country, bundle) {
   const change30 = {};
   let updated = 0;
   let line = [];
+  let dieselLine = [];
   for (const g of GRADES) {
     const s = seriesFor(country, rows, g);
     if (!s.length) continue;
@@ -173,7 +174,9 @@ export function marketCard(country, bundle) {
     prices[g] = v;
     change30[g] = pct(valueAtOrBefore(s, t - 30 * DAY), v);
     if (t > updated) updated = t;
-    if (g === 'RON95') line = s.filter(([d]) => d >= t - 120 * DAY).map(([d, x]) => [iso(d), x]);
+    const tail = s.filter(([d]) => d >= t - 120 * DAY).map(([d, x]) => [iso(d), x]);
+    if (g === 'RON95') line = tail;
+    if (g === 'diesel') dieselLine = tail;
   }
   if (!Object.keys(prices).length) return null;
   return {
@@ -184,6 +187,7 @@ export function marketCard(country, bundle) {
     prices,
     change30,
     line,
+    dieselLine,
     variants: country.iso2 === 'MY' ? malaysiaVariants(bundle) : regionVariants(country, rows),
   };
 }
@@ -202,8 +206,8 @@ export function movers(bundle) {
   }
   moves.sort((a, b) => b.pct - a.pct);
   return {
-    up: moves.filter((m) => m.pct > 0).slice(0, 4),
-    down: moves.filter((m) => m.pct < 0).slice(-4).reverse(),
+    up: moves.filter((m) => m.pct > 0).slice(0, 6),
+    down: moves.filter((m) => m.pct < 0).slice(-6).reverse(),
     markets: moves.length,
   };
 }

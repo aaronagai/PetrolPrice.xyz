@@ -68,7 +68,7 @@ import { renderOverviewPage } from './lib/overview-page.mjs';
   assert.match(html, /<meta name="robots" content="noindex" \/>/, 'the dashboard at / stays the indexed page');
   assert.match(html, /flag-icons\.min\.css/, 'tiles show flags');
   assert.match(html, /app-rail\.min\.js/, 'wears the app shell');
-  for (const k of ['fuel', 'brent', 'electricity', 'gas', 'water', 'movers', 'jet', 'ai']) {
+  for (const k of ['fuel', 'diesel', 'brent', 'jet', 'movers', 'near', 'electricity', 'gas', 'water', 'ai']) {
     assert.match(html, new RegExp(`data-ov="${k}"`), `${k} tile present`);
   }
   assert.match(html, /id="app-nav-overview-link"[^>]*data-current="1"/, 'Home is current in the phone menu');

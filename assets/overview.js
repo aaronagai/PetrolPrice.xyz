@@ -1,5 +1,5 @@
 /**
- * `/home` — fills the bento tiles rendered by scripts/lib/overview-page.mjs.
+ * `/home` — fills the panels rendered by scripts/lib/overview-page.mjs.
  *
  *   /api/v1/geo                  → the reader's market (falls back to the US)
  *   /api/overview?country=XX     → their pump prices, 30-day change, Brent
@@ -8,7 +8,7 @@
  *
  * Prices stay in each market's own currency with its ISO code (DESIGN.md);
  * price deltas are read from the driver's side: up = red, down = green.
- * Every tile renders on its own, so one failed source is one quiet tile, not a
+ * Every slot renders on its own, so one failed source is one quiet slot, not a
  * blank page.
  */
 (function () {
@@ -42,16 +42,6 @@
   function money(ccy, v, dp) {
     return '<span class="ov-ccy">' + esc(ccy) + '</span>' + num(v, dp);
   }
-  function usd(v) {
-    return isFinite(v) ? 'US$' + num(v) : '';
-  }
-  function delta(p, suffix) {
-    if (p == null || !isFinite(p)) return '<span class="ov-delta ov-delta--flat">—</span>';
-    var r = Math.round(p * 10) / 10;
-    var cls = r > 0 ? 'ov-delta--up' : r < 0 ? 'ov-delta--down' : 'ov-delta--flat';
-    var arrow = r > 0 ? '▲' : r < 0 ? '▼' : '';
-    return '<span class="ov-delta ' + cls + '">' + arrow + ' ' + Math.abs(r).toFixed(1) + '%' + (suffix || '') + '</span>';
-  }
   function ordinal(n) {
     var s = ['th', 'st', 'nd', 'rd'];
     var v = n % 100;
@@ -72,26 +62,52 @@
     return m ? MONTHS[+m[2] - 1] + ' ' + m[1] : ym;
   }
 
-  /* A line and a soft area under it; scaled to its own range. */
-  function spark(points, cls) {
+  /* Direction over the whole line, read from the driver's side like every
+     delta: a rise is red, a fall green, flat is ink. */
+  function trend(vals) {
+    if (vals.length < 2) return 'flat';
+    var d = vals[vals.length - 1] - vals[0];
+    return Math.abs(d) < Math.abs(vals[0]) * 0.001 ? 'flat' : d > 0 ? 'up' : 'down';
+  }
+
+  /* A line and a fading area under it, scaled to its own range (Origin's
+     "markets at a glance" cells). */
+  var sparkId = 0;
+  function spark(points) {
     var vals = points.map(function (p) { return p[1]; }).filter(isFinite);
-    if (vals.length < 2) return '';
+    if (vals.length < 2) return '<div class="ov-spark ov-spark--none"></div>';
     var min = Math.min.apply(null, vals);
     var max = Math.max.apply(null, vals);
     var span = max - min || 1;
     var W = 100;
-    var H = 32;
+    var H = 40;
     var step = W / (vals.length - 1);
     var pts = vals.map(function (v, i) {
-      return [i * step, H - 2 - ((v - min) / span) * (H - 4)];
+      return [i * step, H - 3 - ((v - min) / span) * (H - 6)];
     });
     var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2); }).join(' ');
     var area = line + ' L' + W + ' ' + H + ' L0 ' + H + ' Z';
+    var id = 'ov-g' + ++sparkId;
     return (
-      '<svg class="ov-spark ' + (cls || '') + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path class="ov-spark-area" d="' + area + '"/>' +
+      '<svg class="ov-spark ov-spark--' + trend(vals) + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="currentColor" stop-opacity="0.22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>' +
+      '</linearGradient></defs>' +
+      '<path d="' + area + '" fill="url(#' + id + ')"/>' +
       '<path class="ov-spark-line" d="' + line + '" vector-effect="non-scaling-stroke"/></svg>'
     );
+  }
+
+  /* Signed change with Origin's trailing arrow. */
+  function delta(p, suffix) {
+    if (p == null || !isFinite(p)) return '<span class="ov-delta ov-delta--flat">—</span>';
+    var r = Math.round(p * 10) / 10;
+    var cls = r > 0 ? 'ov-delta--up' : r < 0 ? 'ov-delta--down' : 'ov-delta--flat';
+    var arrow = r > 0 ? ' ↗' : r < 0 ? ' ↘' : '';
+    return '<span class="ov-delta ' + cls + '">' + (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(1) + '%' + (suffix || '') + arrow + '</span>';
+  }
+  function pill(p, suffix) {
+    return delta(p, suffix).replace('class="ov-delta ', 'class="ov-delta ov-pill ');
   }
 
   function fail(key, msg) {
@@ -99,175 +115,191 @@
     if (el) el.innerHTML = '<p class="ov-empty">' + esc(msg) + '</p>';
   }
 
-  /* ---- tiles --------------------------------------------------------------- */
+  /* ---- prices at a glance ------------------------------------------------ */
 
-  var GRADE_LABEL = { RON95: 'Petrol 95', RON97: 'Petrol 97+', diesel: 'Diesel' };
+  function renderCell(key, c) {
+    var el = $(key);
+    if (!el) return;
+    if (!c) return fail(key, 'Unavailable right now.');
+    el.innerHTML =
+      spark(c.points || []) +
+      '<div class="ov-cell-row"><span class="ov-cell-name">' + esc(c.name) + '</span>' +
+      '<span class="ov-cell-val">' + c.value + '</span></div>' +
+      '<div class="ov-cell-row ov-cell-sub"><span class="ov-cell-code">' + esc(c.code) + '</span>' + delta(c.change, c.suffix) + '</div>';
+  }
 
   function renderFuel(m) {
-    var el = $('fuel');
-    if (!el) return;
-    if (!m) return fail('fuel', 'No pump prices for your market yet.');
-    var rows = ['RON95', 'RON97', 'diesel']
-      .filter(function (g) { return m.prices[g] != null; })
-      .map(function (g) {
-        return (
-          '<div class="ov-row"><span class="ov-row-label">' + GRADE_LABEL[g] + '</span>' +
-          '<span class="ov-row-val">' + money(m.currency, m.prices[g]) + '<span class="ov-unit">/L</span></span>' +
-          delta(m.change30[g]) + '</div>'
-        );
-      })
-      .join('');
-    el.innerHTML =
-      '<div class="ov-market">' + flag(m.iso2) + '<span>' + esc(m.name) + '</span></div>' +
-      '<div class="ov-rows">' + rows + '</div>' +
-      (m.line && m.line.length > 1
-        ? '<div class="ov-chart">' + spark(m.line, 'ov-spark--tall') +
-          '<div class="ov-axis"><span>' + esc(shortDate(m.line[0][0])) + '</span><span>Petrol 95</span><span>' +
-          esc(shortDate(m.line[m.line.length - 1][0])) + '</span></div></div>'
-        : '') +
-      '<p class="ov-foot">Updated ' + esc(shortDate(m.updated_at)) + ' · change over 30 days</p>';
+    if (!m) {
+      fail('fuel', 'No pump prices for your market yet.');
+      fail('diesel', 'No diesel price for your market yet.');
+      return;
+    }
+    var unit = '<span class="ov-unit">/L</span>';
+    [
+      { key: 'fuel', grade: 'RON95', name: 'Petrol 95', line: m.line, fuel: 'regular' },
+      { key: 'diesel', grade: 'diesel', name: 'Diesel', line: m.dieselLine, fuel: 'diesel' },
+    ].forEach(function (g) {
+      if (m.prices[g.grade] == null) return fail(g.key, 'No ' + g.name.toLowerCase() + ' price for ' + m.name + '.');
+      renderCell(g.key, {
+        name: g.name,
+        value: money(m.currency, m.prices[g.grade]) + unit,
+        code: m.name + ' · 30 days',
+        change: m.change30[g.grade],
+        points: g.line || [],
+      });
+      var a = $(g.key);
+      var slug = (index[m.iso2] || {}).s;
+      if (a && slug) a.setAttribute('href', '/?country=' + slug + '&fuel=' + g.fuel);
+    });
   }
 
   function renderBrent(b) {
-    var el = $('brent');
-    if (!el) return;
     if (!b) return fail('brent', 'Brent is unavailable right now.');
-    el.innerHTML =
-      '<div class="ov-big">' + money('USD', b.latest, 2) + '<span class="ov-unit">/bbl</span></div>' +
-      '<div class="ov-meta">' + delta(b.change30, ' 30d') + '</div>' +
-      spark(b.line) +
-      '<p class="ov-foot">Europe Brent spot · ' + esc(shortDate(b.date)) + '</p>';
+    renderCell('brent', {
+      name: 'Brent crude',
+      value: money('US$', b.latest, 2) + '<span class="ov-unit">/bbl</span>',
+      code: 'Spot · ' + shortDate(b.date),
+      change: b.change30,
+      points: b.line || [],
+    });
   }
 
-  function renderUtility(key, u, unit, iso2) {
-    var el = $(key);
-    if (!el) return;
-    if (!u || !u.n) return fail(key, 'No figures yet.');
-    var mine = iso2 && u.markets[iso2];
-    if (mine) {
-      el.innerHTML =
-        '<div class="ov-market">' + flag(iso2) + '<span>' + esc(mine.name) + '</span></div>' +
-        '<div class="ov-big">' + money(mine.c, mine.v) + '<span class="ov-unit">/' + unit + '</span></div>' +
-        '<div class="ov-meta">' +
-        (mine.rank ? '<strong>' + ordinal(mine.rank) + '</strong> cheapest of ' + u.n : esc(usd(mine.usd))) +
-        '</div>' +
-        '<p class="ov-foot">Household' + (mine.since ? ' · since ' + esc(shortDate(mine.since)) : '') + '</p>';
-      return;
-    }
-    var row = function (lbl, r) {
-      return r
-        ? '<div class="ov-pair"><span class="ov-pair-label">' + lbl + '</span>' +
-            '<span class="ov-pair-line">' + flag(r.iso2) + '<span class="ov-pair-name">' + esc(r.name) + '</span>' +
-            '<span class="ov-row-usd">' + esc(usd(r.usd)) + '</span></span></div>'
-        : '';
-    };
-    el.innerHTML =
-      '<div class="ov-rows">' + row('Cheapest', u.cheapest) + row('Dearest', u.dearest) + '</div>' +
-      '<p class="ov-foot">Household, per ' + unit + ', ' + u.n + ' markets · none for yours yet</p>';
+  function renderJet(j) {
+    if (!j) return fail('jet', 'No benchmark yet.');
+    renderCell('jet', {
+      name: 'Jet fuel',
+      value: money('US$', j.latest.usdL) + '<span class="ov-unit">/L</span>',
+      code: 'US Gulf · ' + monthLabel(j.latest.m),
+      change: j.change1m,
+      suffix: ' 1m',
+      points: j.months.map(function (m) { return [m.m, m.usdL]; }),
+    });
   }
 
+  /* ---- biggest moves: Origin's "sectors at a glance" ---------------------
+     One list, biggest rise at the top, biggest fall at the bottom; two bar
+     tracks meet in the middle, rises fill right, falls fill left. */
   function renderMovers(mv) {
     var el = $('movers');
     if (!el) return;
     if (!mv || (!mv.up.length && !mv.down.length)) return fail('movers', 'No moves this week.');
-    var list = function (arr) {
-      return arr
-        .map(function (m) {
-          return '<li>' + flag(m.iso2) + '<span class="ov-mv-name">' + esc(m.name) + '</span>' + delta(m.pct) + '</li>';
-        })
-        .join('');
-    };
+    var rows = mv.up.concat(mv.down.slice().reverse());
+    var max = Math.max.apply(null, rows.map(function (m) { return Math.abs(m.pct); })) || 1;
     el.innerHTML =
-      '<div class="ov-movers-cols">' +
-      '<div><p class="ov-col-head">Rising</p><ul class="ov-list">' + list(mv.up) + '</ul></div>' +
-      '<div><p class="ov-col-head">Falling</p><ul class="ov-list">' + list(mv.down) + '</ul></div>' +
+      '<div class="ov-mv">' +
+      rows.map(function (m) {
+        var w = Math.max(4, Math.round((Math.abs(m.pct) / max) * 100));
+        var slug = (index[m.iso2] || {}).s;
+        var href = slug ? '/?country=' + slug + '&fuel=regular' : '/';
+        return (
+          '<a class="ov-mv-row" href="' + esc(href) + '">' +
+          '<span class="ov-mv-name">' + flag(m.iso2) + '<span>' + esc(m.name) + '</span></span>' +
+          '<span class="ov-mv-bars" aria-hidden="true">' +
+          '<span class="ov-mv-track ov-mv-track--neg">' + (m.pct < 0 ? '<i style="width:' + w + '%"></i>' : '') + '</span>' +
+          '<span class="ov-mv-track ov-mv-track--pos">' + (m.pct > 0 ? '<i style="width:' + w + '%"></i>' : '') + '</span>' +
+          '</span>' + delta(m.pct).replace(/ [↗↘]/, '') + '</a>'
+        );
+      }).join('') +
       '</div>' +
-      '<p class="ov-foot">Petrol 95, change over 7 days, across ' + mv.markets + ' markets that moved</p>';
+      '<p class="ov-note">Petrol 95, change over 7 days · ' + mv.markets + ' markets moved</p>';
   }
 
-  function renderJet(j) {
-    var el = $('jet');
+  /* ---- near you: your market and its neighbours, per grade, in US$ ------- */
+  var GRADES = [
+    { grade: 'RON95', label: 'Regular' },
+    { grade: 'RON97', label: 'Premium' },
+    { grade: 'diesel', label: 'Diesel' },
+  ];
+  function renderNear(own, others, fx) {
+    var el = $('near');
     if (!el) return;
-    if (!j) return fail('jet', 'No benchmark yet.');
-    var max = Math.max.apply(null, j.months.map(function (m) { return m.usdL; }));
-    var bars = j.months
-      .map(function (m) {
-        var h = max > 0 ? Math.max(6, Math.round((m.usdL / max) * 100)) : 0;
-        return '<span class="ov-bar" style="height:' + h + '%" title="' + esc(monthLabel(m.m) + ': US$' + num(m.usdL) + '/L') + '"></span>';
-      })
-      .join('');
+    var usdOf = function (m, g) {
+      var p = m && m.prices[g];
+      var rate = m && fx[m.currency];
+      return p != null && rate ? p * rate : null;
+    };
+    var near = others.slice().sort(function (a, b) {
+      var x = usdOf(a, 'RON95');
+      var y = usdOf(b, 'RON95');
+      return (x == null ? 1e9 : x) - (y == null ? 1e9 : y);
+    });
+    var rows = (own ? [own] : []).concat(near).slice(0, 5);
+    if (!rows.length) return fail('near', 'No neighbouring prices yet.');
+    var best = GRADES.map(function (g) {
+      var v = rows.map(function (m) { return usdOf(m, g.grade); }).filter(function (x) { return x != null; });
+      return v.length > 1 ? Math.min.apply(null, v) : null;
+    });
     el.innerHTML =
-      '<div class="ov-big">' + money('USD', j.latest.usdL) + '<span class="ov-unit">/L</span></div>' +
-      '<div class="ov-meta">' + delta(j.change1m, ' 1m') + '</div>' +
-      '<div class="ov-bars" aria-hidden="true">' + bars + '</div>' +
-      '<p class="ov-foot">US Gulf Coast benchmark · ' + esc(monthLabel(j.latest.m)) + '</p>';
+      '<table class="ov-near"><thead><tr><th scope="col">Market</th>' +
+      GRADES.map(function (g) { return '<th scope="col">' + g.label + '</th>'; }).join('') +
+      '</tr></thead><tbody>' +
+      rows.map(function (m, i) {
+        var slug = (index[m.iso2] || {}).s;
+        return (
+          '<tr' + (i === 0 && own ? ' class="ov-near-you"' : '') + '><th scope="row">' +
+          '<a href="' + esc(slug ? '/?country=' + slug : '/') + '">' + flag(m.iso2) + '<span>' + esc(m.name) + '</span></a></th>' +
+          GRADES.map(function (g, gi) {
+            var v = usdOf(m, g.grade);
+            if (v == null) return '<td class="ov-near-none">—</td>';
+            var cheapest = best[gi] != null && v === best[gi];
+            return '<td>' + (cheapest ? '<span class="ov-best" title="Cheapest here"></span>' : '') + num(v, 2) + '</td>';
+          }).join('') +
+          '</tr>'
+        );
+      }).join('') +
+      '</tbody></table>';
+  }
+
+  /* ---- household bills: Origin's watchlist rows --------------------------- */
+  var BILL = {
+    electricity: { label: 'Electricity', unit: 'kWh', path: '/electricity' },
+    gas: { label: 'Natural gas', unit: 'kWh', path: '/natural-gas' },
+    water: { label: 'Water', unit: 'm³', path: '/water' },
+  };
+  function renderBill(key, u, iso2) {
+    var el = $(key);
+    if (!el) return;
+    var b = BILL[key];
+    var mine = u && iso2 && u.markets[iso2];
+    if (mine && mine.id) el.setAttribute('href', b.path + '?market=' + encodeURIComponent(mine.id));
+    el.innerHTML =
+      '<span class="ov-watch-label"><span>' + b.label + '</span><span class="ov-watch-sub">' +
+      (mine
+        ? (mine.rank ? ordinal(mine.rank) + ' cheapest of ' + u.n : 'Per ' + b.unit)
+        : u && u.n ? 'Not tracked here yet · ' + u.n + ' markets' : 'Unavailable right now') +
+      '</span></span>' +
+      (mine
+        ? '<span class="ov-watch-val">' + money(mine.c, mine.v) + '<span class="ov-unit">/' + b.unit + '</span></span>' + pill(mine.yoy, ' 1y').replace(/ [↗↘]/, '')
+        : '');
   }
 
   function renderAi(a) {
     var el = $('ai');
     if (!el) return;
     if (!a || !a.advanced.length) return fail('ai', 'No token prices yet.');
-    var list = function (arr) {
-      return arr
-        .map(function (m) {
-          return (
-            '<li><span class="ov-ai-model">' + esc(m.model) + '<span class="ov-ai-vendor">' + esc(m.provider) + '</span></span>' +
-            '<span class="ov-row-val">' + money('USD', m.perM, 2) + '</span></li>'
-          );
-        })
-        .join('');
-    };
     el.innerHTML =
-      '<p class="ov-col-head">Cheapest flagship models</p><ul class="ov-list">' + list(a.advanced) + '</ul>' +
-      '<p class="ov-foot">Per million tokens, 3 input : 1 output, list price · ' + a.models + ' models</p>';
+      '<ul class="ov-ai">' +
+      a.advanced.map(function (m) {
+        return (
+          '<li><span class="ov-watch-label"><span>' + esc(m.model) + '</span><span class="ov-watch-sub">' + esc(m.provider) + '</span></span>' +
+          '<span class="ov-watch-val">' + money('US$', m.perM, 2) + '<span class="ov-unit">/1M</span></span></li>'
+        );
+      }).join('') +
+      '</ul><p class="ov-note">Flagship models, per million tokens, 3 in : 1 out · ' + a.models + ' tracked</p>';
   }
 
-  /* Highlights, as the dashboard's were: per grade, your market and its
-     neighbours, in USD so they compare, cheapest neighbour first. */
-  var NEAR = [
-    { key: 'near-RON95', grade: 'RON95' },
-    { key: 'near-RON97', grade: 'RON97' },
-    { key: 'near-diesel', grade: 'diesel' },
-  ];
-  function renderNear(own, others, fx) {
-    NEAR.forEach(function (n) {
-      var el = $(n.key);
-      if (!el) return;
-      var row = function (m) {
-        var p = m && m.prices[n.grade];
-        var rate = m && fx[m.currency];
-        return p != null && rate ? { m: m, usd: p * rate, d: m.change30[n.grade] } : null;
-      };
-      var mine = row(own);
-      var near = others.map(row).filter(Boolean).sort(function (a, b) { return a.usd - b.usd; });
-      var rows = (mine ? [mine] : []).concat(near).slice(0, 5); // your market + its (up to four) neighbours
-      if (!rows.length) return fail(n.key, 'No ' + (n.grade === 'diesel' ? 'diesel' : 'grade') + ' prices near you.');
-      el.innerHTML =
-        '<ul class="ov-list">' +
-        rows.map(function (r, i) {
-          return '<li>' + flag(r.m.iso2) + '<span class="ov-near-name' + (i === 0 && mine ? ' ov-near-you' : '') + '">' + esc(r.m.name) + '</span>' +
-            '<span class="ov-near-price">' + money('US$', r.usd, 2) + '<span class="ov-unit">/L</span></span>' +
-            delta(r.d) + '</li>';
-        }).join('') +
-        '</ul><p class="ov-foot">Per litre in US dollars · change over 30 days</p>';
-      var tileEl = el.closest('a');
-      if (tileEl) {
-        var slugs = rows.map(function (r) { return (index[r.m.iso2] || {}).s; }).filter(Boolean);
-        var tok = n.grade === 'RON95' ? 'regular' : n.grade === 'RON97' ? 'premium' : 'diesel';
-        tileEl.setAttribute('href', '/?country=' + slugs.join(',') + '&fuel=' + tok);
-      }
-    });
-  }
   var index = {};
 
   /* ---- load ---------------------------------------------------------------- */
 
-  function where(name) {
+  /* The title is today's date, as Origin's is; the reader's market sits right. */
+  function intro(m) {
+    var d = $('date');
+    if (d) d.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     var el = $('where');
-    if (!el) return;
-    var today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-    el.textContent = (name ? name + ' · ' : '') + today;
+    if (el) el.innerHTML = m ? 'Prices for ' + flag(m.iso2) + '<span>' + esc(m.name) + '</span>' : '&nbsp;';
   }
+  intro(null);
 
   var geo = getJSON('/api/v1/geo')
     .then(function (g) { return (g && g.country_code) || FALLBACK_COUNTRY; })
@@ -275,38 +307,40 @@
 
   var slow = getJSON('/assets/overview-data.json').catch(function () { return null; });
 
+  /* Market slugs for links: the same static index ⌘K search reads. */
+  var idx = getJSON('/assets/search-index.json')
+    .then(function (list) { (list || []).forEach(function (m) { index[m.i] = m; }); })
+    .catch(function () {});
+
   geo.then(function (iso2) {
     var own = getJSON('/api/overview?country=' + encodeURIComponent(iso2));
-    own
-      .then(function (d) {
+    Promise.all([own, idx])
+      .then(function (r) {
+        var d = r[0];
         renderFuel(d.market);
         renderBrent(d.brent);
-        where(d.market && d.market.name);
+        intro(d.market);
       })
       .catch(function () {
         fail('fuel', 'Pump prices are unavailable right now.');
+        fail('diesel', 'Pump prices are unavailable right now.');
         fail('brent', 'Brent is unavailable right now.');
-        where('');
       });
     slow.then(function (s) {
       if (!s) {
-        ['electricity', 'gas', 'water', 'jet', 'ai'].forEach(function (k) { fail(k, 'Unavailable right now.'); });
+        ['electricity', 'gas', 'water', 'jet', 'ai', 'near'].forEach(function (k) { fail(k, 'Unavailable right now.'); });
         return;
       }
-      renderUtility('electricity', s.electricity, 'kWh', iso2);
-      renderUtility('gas', s.gas, 'kWh', iso2);
-      renderUtility('water', s.water, 'm³', iso2);
+      renderBill('electricity', s.electricity, iso2);
+      renderBill('gas', s.gas, iso2);
+      renderBill('water', s.water, iso2);
       renderJet(s.jet);
       renderAi(s.ai);
-      /* Neighbours: each its own cached read, the same one search uses. */
+      /* Neighbours: each its own cached read, one market per request. */
       var near = (s.near && s.near[iso2]) || [];
-      Promise.all([
-        own.catch(function () { return null; }),
-        getJSON('/assets/search-index.json').catch(function () { return []; }),
-      ].concat(near.map(function (n) {
+      Promise.all([own.catch(function () { return null; }), idx].concat(near.map(function (n) {
         return getJSON('/api/overview?country=' + n).catch(function () { return null; });
       }))).then(function (all) {
-        (all[1] || []).forEach(function (m) { index[m.i] = m; });
         var mine = all[0] && all[0].market;
         var others = all.slice(2).map(function (d) { return d && d.market; }).filter(Boolean);
         renderNear(mine, others, s.fx || { USD: 1 });
@@ -314,7 +348,7 @@
     });
   });
 
-  getJSON('/api/overview?part=movers')
-    .then(function (d) { renderMovers(d.movers); })
+  Promise.all([getJSON('/api/overview?part=movers'), idx])
+    .then(function (r) { renderMovers(r[0].movers); })
     .catch(function () { fail('movers', 'Unavailable right now.'); });
 })();
