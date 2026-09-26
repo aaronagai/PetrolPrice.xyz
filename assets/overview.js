@@ -157,9 +157,9 @@
   function renderBrent(b) {
     if (!b) return fail('brent', 'Brent is unavailable right now.');
     renderCell('brent', {
-      name: 'Brent crude',
+      name: 'Brent',
       value: money('US$', b.latest, 2) + '<span class="ov-unit">/bbl</span>',
-      code: 'Spot · ' + shortDate(b.date),
+      code: 'Crude oil · ' + shortDate(b.date),
       change: b.change30,
       suffix: ' 30d',
       points: b.line || [],
