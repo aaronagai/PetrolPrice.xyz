@@ -296,15 +296,16 @@ a.ov-cell:focus-visible, .ov-mv-row:focus-visible, .ov-watch-row:focus-visible {
 /* ---- narrower ----------------------------------------------------------- */
 @media (max-width: 1099.98px) {
   .ov-layout { grid-template-columns: minmax(0, 1fr); }
-  .ov-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
   .ov-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ov-cell:nth-child(3) { border-left: 0; }
   .ov-cell:nth-child(n + 3) { border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
 }
+@media (min-width: 860px) and (max-width: 1099.98px) {
+  .ov-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+}
 @media (max-width: 639.98px) {
   .ov-intro { flex-direction: column; gap: 2px; }
   .ov-layout, .ov-main, .ov-side { gap: 12px; }
-  .ov-side { grid-template-columns: minmax(0, 1fr); }
   /* The four charts scroll sideways, one and a bit on screen. */
   .ov-strip {
     display: flex;

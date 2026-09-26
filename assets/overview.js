@@ -143,8 +143,9 @@
       renderCell(g.key, {
         name: g.name,
         value: money(m.currency, m.prices[g.grade]) + unit,
-        code: m.name + ' · 30 days',
+        code: m.name + ' · ' + shortDate(m.updated_at),
         change: m.change30[g.grade],
+        suffix: ' 30d',
         points: g.line || [],
       });
       var a = $(g.key);
@@ -160,6 +161,7 @@
       value: money('US$', b.latest, 2) + '<span class="ov-unit">/bbl</span>',
       code: 'Spot · ' + shortDate(b.date),
       change: b.change30,
+      suffix: ' 30d',
       points: b.line || [],
     });
   }
@@ -184,11 +186,13 @@
     if (!el) return;
     if (!mv || (!mv.up.length && !mv.down.length)) return fail('movers', 'No moves this week.');
     var rows = mv.up.concat(mv.down.slice().reverse());
-    var max = Math.max.apply(null, rows.map(function (m) { return Math.abs(m.pct); })) || 1;
+    /* Square-root lengths: one +28% outlier would shrink every 1–2% move to a
+       dot. Still one scale for both sides, and still longer means bigger. */
+    var max = Math.sqrt(Math.max.apply(null, rows.map(function (m) { return Math.abs(m.pct); }))) || 1;
     el.innerHTML =
       '<div class="ov-mv">' +
       rows.map(function (m) {
-        var w = Math.max(4, Math.round((Math.abs(m.pct) / max) * 100));
+        var w = Math.max(4, Math.round((Math.sqrt(Math.abs(m.pct)) / max) * 100));
         var slug = (index[m.iso2] || {}).s;
         var href = slug ? '/?country=' + slug + '&fuel=regular' : '/';
         return (
