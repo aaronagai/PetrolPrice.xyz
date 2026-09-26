@@ -195,7 +195,7 @@ html.has-ppx-rail .site-footer {
     align-items: center;
     padding: 0 0 0 9px;
     font-size: 0.9375rem;
-    font-weight: 400;
+    font-weight: 600;
     color: var(--ppx-rail-heading);
     white-space: nowrap;
   }
@@ -816,7 +816,7 @@ html.has-ppx-rail .site-footer {
   }
   .ppx-drawer .ppx-rail-label {
     font-size: 1.0625rem;
-    font-weight: 400;
+    font-weight: 700;
     letter-spacing: -0.01em;
     white-space: nowrap;
   }
@@ -839,7 +839,7 @@ html.has-ppx-rail .site-footer {
   }
   .ppx-drawer-list--more .ppx-rail-label {
     font-size: 0.9375rem;
-    font-weight: 400;
+    font-weight: 500;
   }
   .ppx-drawer .ppx-rail-item:focus-visible {
     outline: 2px solid var(--orange, #ff6a00);
