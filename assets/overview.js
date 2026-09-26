@@ -123,9 +123,9 @@
     if (!c) return fail(key, 'Unavailable right now.');
     el.innerHTML =
       spark(c.points || []) +
-      '<div class="ov-cell-row"><span class="ov-cell-name">' + esc(c.name) + '</span>' +
-      '<span class="ov-cell-val">' + c.value + '</span></div>' +
-      '<div class="ov-cell-row ov-cell-sub"><span class="ov-cell-code">' + esc(c.code) + '</span>' + delta(c.change, c.suffix) + '</div>';
+      '<div class="ov-cell-row"><span class="ov-cell-name">' + esc(c.name) + '</span>' + delta(c.change, c.suffix) + '</div>' +
+      '<div class="ov-cell-val">' + c.value + '</div>' +
+      '<div class="ov-cell-code">' + esc(c.code) + '</div>';
   }
 
   function renderFuel(m) {
