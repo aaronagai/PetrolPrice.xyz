@@ -2059,7 +2059,11 @@ function indexScript(usdRates, detailRows) {
         sub.textContent = rowSublineJs(country, place, cls, iso);
       }
     });
-    document.querySelectorAll('[data-since]').forEach(function(el){
+    relabelSince(document);
+  }
+  function relabelSince(root){
+    if (lang() === 'en') return;
+    root.querySelectorAll('[data-since]').forEach(function(el){
       var t = sinceLabel(el.getAttribute('data-since'));
       if (t) el.textContent = ' ' + t;
     });
@@ -3141,6 +3145,7 @@ function indexScript(usdRates, detailRows) {
     for (var j = 0; j < local.length; j++) html += nearRow(local[j], j);
     body.innerHTML = html;
     title.textContent = cname(mine[0].iso, mine[0].name);
+    relabelSince(body);
     lastNear = [iso, territory];
     section.hidden = false;
     section.removeAttribute('aria-hidden');
