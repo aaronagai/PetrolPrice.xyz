@@ -458,3 +458,18 @@ a.ov-cell:focus-visible, .ov-mv-row:focus-visible, .ov-watch-row:focus-visible {
 .ov-cell-sub .ov-cell-code { flex: 1 1 auto; }
 .ov-cell-sub .ov-delta { flex: 0 0 auto; }
 .ov-cell-val { overflow: hidden; text-overflow: ellipsis; }
+
+/* The strip sizes itself by its own width, not the window's: between ~1100
+   and ~1400px the 340px side column leaves the main column too narrow for
+   four cells (95px each at 1120px — prices ellipsed, 2026-09-27). Under
+   800px of strip it goes two by two. Phones keep the sideways scroll. */
+.ov-panel--strip { container-type: inline-size; }
+@container (max-width: 800px) {
+  .ov-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ov-cell:nth-child(3) { border-left: 0; }
+  .ov-cell:nth-child(n + 3) { border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+}
+@media (max-width: 639.98px) {
+  .ov-cell:nth-child(3) { border-left: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+  .ov-cell:nth-child(n + 3) { border-top: 0; }
+}
