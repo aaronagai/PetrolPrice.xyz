@@ -28,7 +28,7 @@
 
 import { appFooterAndMenu, appHeader, pageHead } from './intelligence-page.mjs';
 
-export const OVERVIEW_ASSET_V = 'ov-9';
+export const OVERVIEW_ASSET_V = 'ov-10';
 
 const SKEL = '<div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div>';
 
@@ -49,7 +49,7 @@ export function renderOverviewPage({ built }) {
   const title = 'Energy prices today | petrolprice.xyz';
   const description =
     'Pump prices where you are, Brent crude, household electricity, gas and water, jet fuel and AI token prices — every price we track, on one page.';
-  return `${pageHead({ title, description, path: '/home', css: `/assets/overview.min.css?v=${OVERVIEW_ASSET_V}` })
+  return `${pageHead({ title, description, path: '/', css: `/assets/overview.min.css?v=${OVERVIEW_ASSET_V}` })
     .replace('<meta name="description"', '<meta name="robots" content="noindex" />\n  <meta name="description"')
     .replace('<link rel="stylesheet" href="/assets/app.min.css', '<link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />\n  <link rel="stylesheet" href="/assets/app.min.css')}
 ${appHeader({ label: 'Energy overview' })}
@@ -62,11 +62,11 @@ ${appHeader({ label: 'Energy overview' })}
           <div class="ov-main">
             ${panel(
               'Prices at a glance',
-              `<div class="ov-strip">${cell('fuel', '/')}${cell('diesel', '/')}${cell('brent', null)}${cell('jet', '/jet-fuel')}</div>`,
+              `<div class="ov-strip">${cell('fuel', '/petrol')}${cell('diesel', '/petrol')}${cell('brent', null)}${cell('jet', '/jet-fuel')}</div>`,
               { cls: 'ov-panel--strip' },
             )}
             ${panel('Biggest moves this week', `<div class="ov-panel-body" data-ov="movers">${SKEL}</div>`, { href: '/compare' })}
-            ${panel('Near you · US$ per litre', `<div class="ov-panel-body" data-ov="near">${SKEL}</div>`, { href: '/' })}
+            ${panel('Near you · <span data-ov="near-unit">US$ per litre</span>', `<div class="ov-panel-body" data-ov="near">${SKEL}</div>`, { href: '/petrol' })}
           </div>
           <aside class="ov-side">
             ${panel(

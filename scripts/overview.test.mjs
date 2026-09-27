@@ -64,8 +64,9 @@ import { renderOverviewPage } from './lib/overview-page.mjs';
 /* ---------- the page ---------- */
 {
   const html = renderOverviewPage({ built: '2026-09-25' });
-  assert.match(html, /<link rel="canonical" href="https:\/\/app\.petrolprice\.xyz\/home" \/>/);
-  assert.match(html, /<meta name="robots" content="noindex" \/>/, 'the dashboard at / stays the indexed page');
+  assert.match(html, /<link rel="canonical" href="https:\/\/app\.petrolprice\.xyz\/" \/>/, 'Home is the app root');
+  assert.match(html, /<meta name="robots" content="noindex" \/>/, 'the dashboard at /petrol stays the indexed page');
+  assert.match(html, /data-ov="near-unit"/, 'the near-you table names its currency and unit');
   assert.match(html, /flag-icons\.min\.css/, 'tiles show flags');
   assert.match(html, /app-rail\.min\.js/, 'wears the app shell');
   for (const k of ['fuel', 'diesel', 'brent', 'jet', 'movers', 'near', 'electricity', 'gas', 'water', 'ai']) {
@@ -87,6 +88,19 @@ import { renderOverviewPage } from './lib/overview-page.mjs';
   const dash = new Set([...src.matchAll(/name:\s*"([^"]+)"|name:\s*'([^']+)'/g)].map((m) => dashSlug(m[1] || m[2])));
   const missing = COUNTRIES.filter((c) => !dash.has(urlSlug(c.name))).map((c) => c.name);
   assert.deepEqual(missing, [], 'a search result would open the dashboard unfiltered');
+}
+
+/* ---------- routing: Home at the app root, the dashboard at /petrol ---------- */
+{
+  const v = JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  for (const host of ['app.petrolprice.xyz', 'app.staging.petrolprice.xyz']) {
+    const on = (r) => (r.has || []).some((h) => h.type === 'host' && h.value === host);
+    const root = v.rewrites.find((r) => on(r) && r.source === '/');
+    assert.equal(root && root.destination, '/home', `${host}: / serves Home`);
+    assert.ok(v.rewrites.some((r) => on(r) && /petrol/.test(r.source) && r.destination === '/app'), `${host}: /petrol serves the dashboard`);
+    const q = v.redirects.filter((r) => on(r) && r.source === '/' && r.destination === '/petrol').map((r) => r.has.find((h) => h.type === 'query').key);
+    assert.ok(q.includes('country') && q.includes('fuel') && q.includes('market'), `${host}: old /?country= links reach the dashboard`);
+  }
 }
 
 console.log('overview: all checks passed');

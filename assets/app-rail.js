@@ -53,7 +53,7 @@
   var GROUPS = [
     {
       items: [
-        { route: '/home', label: 'Home', icon: 'home' },
+        { route: '/', label: 'Home', icon: 'home' },
         { action: 'search', label: 'Search', icon: 'search' },
       ],
     },
@@ -62,7 +62,7 @@
          market looks the same in the marketing menu and the app. */
       heading: 'Markets',
       items: [
-        { route: '/', label: 'Petrol & Diesel', icon: 'fuel', img: 'petrol-diesel', proxy: 'app-nav-dashboard-link' },
+        { route: '/petrol', label: 'Petrol & Diesel', icon: 'fuel', img: 'petrol-diesel', proxy: 'app-nav-dashboard-link' },
         { route: '/electricity', label: 'Electricity', icon: 'electricity', img: 'electricity' },
         { route: '/water', label: 'Water', icon: 'water', img: 'water' },
         { route: '/natural-gas', label: 'Natural gas', icon: 'gas', img: 'natural-gas' },
@@ -188,8 +188,10 @@
   drawer.parentNode.insertBefore(scrim, drawer.nextSibling);
 
   /* ---- current marker ---------------------------------------------------- */
+  /* Home is the app's front door at `/`; `/home` is its old address. */
   function normalise(p) {
-    return String(p || '/').replace(/\/(index|app)\.html$/, '/').replace(/\/+$/, '') || '/';
+    var n = String(p || '/').replace(/\/(index|app)\.html$/, '/').replace(/\/+$/, '') || '/';
+    return n === '/home' ? '/' : n;
   }
   function markCurrent(path) {
     var p = normalise(path);
@@ -366,14 +368,14 @@
       .catch(function () { return ''; });
   }
   onClick(function (e) {
-    var a = e.target.closest && e.target.closest('[data-route="/"]');
+    var a = e.target.closest && e.target.closest('[data-route="/petrol"]');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     setOpen(false);
     closeDrawer();
     geoSlug().then(function (slug) {
-      location.href = slug ? '/?country=' + encodeURIComponent(slug) : '/';
+      location.href = slug ? '/petrol?country=' + encodeURIComponent(slug) : '/petrol';
     });
   });
 
@@ -517,10 +519,10 @@
     var rows = [];
     var grade = {};
     GRADES.forEach(function (g) { grade[g.api] = g; });
-    var fuelHref = function (g) { return '/?country=' + encodeURIComponent(m.slug) + '&fuel=' + g.token; };
+    var fuelHref = function (g) { return '/petrol?country=' + encodeURIComponent(m.slug) + '&fuel=' + g.token; };
     var f = fuel[m.iso2];
     if (f === undefined || f === 'loading') {
-      rows.push({ kind: 'result', market: m, label: 'Regular', wait: true, href: '/?country=' + encodeURIComponent(m.slug) });
+      rows.push({ kind: 'result', market: m, label: 'Regular', wait: true, href: '/petrol?country=' + encodeURIComponent(m.slug) });
     } else if (f) {
       var vars = f.variants || [];
       if (!focus) {

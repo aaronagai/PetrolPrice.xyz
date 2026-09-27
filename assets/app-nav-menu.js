@@ -36,7 +36,7 @@ function initAppNavMenu() {
       var port = window.location.port ? ':' + window.location.port : '';
       var protocol = window.location.protocol;
       if (h === 'app.localhost') return protocol + '//localhost' + port + '/';
-      if (h === 'localhost' || h === '127.0.0.1') return protocol + '//' + h + port + '/';
+      if (h === 'localhost' || h === '127.0.0.1') return protocol + '//' + h + port + '/petrol';
       /* Already on a marketing host? Stay on it. Only an `app.` prefix is
          stepped down, so staging.petrolprice.xyz resolves to itself rather
          than falling through to the production fallback below. */
@@ -55,11 +55,11 @@ function initAppNavMenu() {
       var h = window.location.hostname;
       var port = window.location.port ? ':' + window.location.port : '';
       var protocol = window.location.protocol;
-      if (h.indexOf('app.') === 0) return protocol + '//' + h + port + '/';
-      if (h === 'localhost' || h === '127.0.0.1') return protocol + '//' + h + port + '/';
-      return protocol + '//app.' + h + port + '/';
+      if (h.indexOf('app.') === 0) return protocol + '//' + h + port + '/petrol';
+      if (h === 'localhost' || h === '127.0.0.1') return protocol + '//' + h + port + '/petrol';
+      return protocol + '//app.' + h + port + '/petrol';
     } catch (_) {}
-    return 'https://app.petrolprice.xyz/';
+    return 'https://app.petrolprice.xyz/petrol';
   }
 
   function bindNavLink(link) {
@@ -317,7 +317,7 @@ function initAppNavMenu() {
   function syncNavCurrent(path) {
     const p = String(path || '/').replace(/\/+$/, '') || '/';
     const byRoute = {
-      '/': dashboardLink,
+      '/petrol': dashboardLink,
       '/compare': compareLink,
       '/garage': garageBtn,
       '/settings': settingsBtn,

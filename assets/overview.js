@@ -39,7 +39,76 @@
     var d = dp != null ? dp : a >= 100 ? 0 : a >= 1 ? 2 : 3;
     return Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   }
+  /* ---- Settings → Currency and Units ----------------------------------------
+     The same keys and link overrides the dashboard reads (app-home-core.js
+     ppxCurrencyPref, utils.js ppxUnitPref): currency is an ISO code or 'local'
+     (each price in its own currency), default USD; units are 'L', 'gal' or
+     auto, and auto means gallons only for a reader in the US. Rates are the
+     deploy-time USD multipliers in overview-data.json. */
+  var CURRENCIES = ['local', 'USD', 'EUR', 'GBP', 'CNY', 'JPY', 'RUB', 'AED', 'SAR', 'MXN', 'MYR', 'SGD'];
+  var GALLON_L = 3.785411784;
+  var FX = { USD: 1 };
+  var readerIso = '';
+  function currencyPref() {
+    try {
+      var raw = String(new URLSearchParams(location.search).get('currency') || '').trim();
+      if (raw && CURRENCIES.indexOf(raw) !== -1) return raw;
+    } catch (_) {}
+    try {
+      var v = localStorage.getItem('ppx:currency');
+      if (v && CURRENCIES.indexOf(v) !== -1) return v;
+      if (localStorage.getItem('app_highlight_usd') === '1') return 'USD';
+    } catch (_) {}
+    return 'USD';
+  }
+  function unitPref() {
+    try {
+      var raw = String(new URLSearchParams(location.search).get('unit') || '').trim().toLowerCase();
+      if (raw === 'l' || raw === 'litre' || raw === 'liter') return 'L';
+      if (raw === 'gal' || raw === 'gallon') return 'gal';
+    } catch (_) {}
+    try {
+      var v = localStorage.getItem('ppx:unit');
+      return v === 'L' || v === 'gal' ? v : 'auto';
+    } catch (_) {
+      return 'auto';
+    }
+  }
+  function gallons() {
+    var u = unitPref();
+    return u === 'gal' || (u === 'auto' && readerIso === 'US');
+  }
+  /* The currency a price shows in: the Settings pick, or under 'local' the
+     price's own (or `local`, when a row of different markets must compare). */
+  function targetCcy(ccy, local) {
+    var pref = currencyPref();
+    return pref === 'local' ? local || ccy : pref;
+  }
+  function convert(v, from, to) {
+    if (from === to) return v;
+    var a = FX[from];
+    var b = FX[to];
+    return a > 0 && b > 0 ? (v * a) / b : null;
+  }
+  /* A price in the reader's currency and unit. `unit` 'L' is a volume and
+     follows Units; anything else (bbl, kWh, m³, 1M) is shown as given. */
+  function price(v, ccy, unit, dp, local) {
+    var to = targetCcy(ccy, local);
+    var x = convert(v, ccy, to);
+    if (x == null) {
+      x = v;
+      to = ccy;
+    }
+    var vol = unit === 'L';
+    if (vol && gallons()) x *= GALLON_L;
+    return money(to, x, dp) + '<span class="ov-unit">/' + (vol ? (gallons() ? 'gal' : 'L') : unit) + '</span>';
+  }
+  function ccyLabel(c) {
+    return c === 'USD' ? 'US$' : c;
+  }
+
   function money(ccy, v, dp) {
+    ccy = ccyLabel(ccy);
     return '<span class="ov-ccy">' + esc(ccy) + '</span>' + num(v, dp);
   }
   function ordinal(n) {
@@ -134,7 +203,6 @@
       fail('diesel', 'No diesel price for your market yet.');
       return;
     }
-    var unit = '<span class="ov-unit">/L</span>';
     [
       { key: 'fuel', grade: 'RON95', name: 'Petrol 95', line: m.line, fuel: 'regular' },
       { key: 'diesel', grade: 'diesel', name: 'Diesel', line: m.dieselLine, fuel: 'diesel' },
@@ -142,7 +210,7 @@
       if (m.prices[g.grade] == null) return fail(g.key, 'No ' + g.name.toLowerCase() + ' price for ' + m.name + '.');
       renderCell(g.key, {
         name: g.name,
-        value: money(m.currency, m.prices[g.grade]) + unit,
+        value: price(m.prices[g.grade], m.currency, 'L'),
         code: m.name + ' · ' + shortDate(m.updated_at),
         change: m.change30[g.grade],
         suffix: ' 30d',
@@ -150,7 +218,7 @@
       });
       var a = $(g.key);
       var slug = (index[m.iso2] || {}).s;
-      if (a && slug) a.setAttribute('href', '/?country=' + slug + '&fuel=' + g.fuel);
+      if (a && slug) a.setAttribute('href', '/petrol?country=' + slug + '&fuel=' + g.fuel);
     });
   }
 
@@ -158,7 +226,7 @@
     if (!b) return fail('brent', 'Brent is unavailable right now.');
     renderCell('brent', {
       name: 'Brent',
-      value: money('US$', b.latest, 2) + '<span class="ov-unit">/bbl</span>',
+      value: price(b.latest, 'USD', 'bbl', 2),
       code: 'Crude oil · ' + shortDate(b.date),
       change: b.change30,
       suffix: ' 30d',
@@ -170,7 +238,7 @@
     if (!j) return fail('jet', 'No benchmark yet.');
     renderCell('jet', {
       name: 'Jet fuel',
-      value: money('US$', j.latest.usdL) + '<span class="ov-unit">/L</span>',
+      value: price(j.latest.usdL, 'USD', 'L'),
       code: 'US Gulf · ' + monthLabel(j.latest.m),
       change: j.change1m,
       suffix: ' 1m',
@@ -194,7 +262,7 @@
       rows.map(function (m) {
         var w = Math.max(4, Math.round((Math.sqrt(Math.abs(m.pct)) / max) * 100));
         var slug = (index[m.iso2] || {}).s;
-        var href = slug ? '/?country=' + slug + '&fuel=regular' : '/';
+        var href = slug ? '/petrol?country=' + slug + '&fuel=regular' : '/petrol';
         return (
           '<a class="ov-mv-row" href="' + esc(href) + '">' +
           '<span class="ov-mv-name">' + flag(m.iso2) + '<span>' + esc(m.name) + '</span></span>' +
@@ -217,11 +285,18 @@
   function renderNear(own, others, fx) {
     var el = $('near');
     if (!el) return;
+    /* One currency and unit for the whole table so it compares: the Settings
+       pick, or under 'local' the reader's own market's currency. */
+    var to = targetCcy('USD', own && own.currency);
+    if (!(FX[to] > 0)) to = 'USD';
+    var mult = gallons() ? GALLON_L : 1;
     var usdOf = function (m, g) {
       var p = m && m.prices[g];
       var rate = m && fx[m.currency];
-      return p != null && rate ? p * rate : null;
+      return p != null && rate ? (p * rate * mult) / FX[to] : null;
     };
+    var head = $('near-unit');
+    if (head) head.textContent = ccyLabel(to) + ' per ' + (gallons() ? 'gallon' : 'litre');
     var near = others.slice().sort(function (a, b) {
       var x = usdOf(a, 'RON95');
       var y = usdOf(b, 'RON95');
@@ -241,7 +316,7 @@
         var slug = (index[m.iso2] || {}).s;
         return (
           '<tr' + (i === 0 && own ? ' class="ov-near-you"' : '') + '><th scope="row">' +
-          '<a href="' + esc(slug ? '/?country=' + slug : '/') + '">' + flag(m.iso2) + '<span>' + esc(m.name) + '</span></a></th>' +
+          '<a href="' + esc(slug ? '/petrol?country=' + slug : '/petrol') + '">' + flag(m.iso2) + '<span>' + esc(m.name) + '</span></a></th>' +
           GRADES.map(function (g, gi) {
             var v = usdOf(m, g.grade);
             if (v == null) return '<td class="ov-near-none">—</td>';
@@ -273,7 +348,7 @@
         : u && u.n ? 'Not tracked here yet · ' + u.n + ' markets' : 'Unavailable right now') +
       '</span></span>' +
       (mine
-        ? '<span class="ov-watch-val">' + money(mine.c, mine.v) + '<span class="ov-unit">/' + b.unit + '</span></span>' + pill(mine.yoy, ' 1y').replace(/ [↗↘]/, '')
+        ? '<span class="ov-watch-val">' + price(mine.v, mine.c, b.unit) + '</span>' + pill(mine.yoy, ' 1y').replace(/ [↗↘]/, '')
         : '');
   }
 
@@ -286,7 +361,7 @@
       a.advanced.map(function (m) {
         return (
           '<li><span class="ov-watch-label"><span>' + esc(m.model) + '</span><span class="ov-watch-sub">' + esc(m.provider) + '</span></span>' +
-          '<span class="ov-watch-val">' + money('US$', m.perM, 2) + '<span class="ov-unit">/1M</span></span></li>'
+          '<span class="ov-watch-val">' + price(m.perM, 'USD', '1M', 2) + '</span></li>'
         );
       }).join('') +
       '</ul><p class="ov-note">Flagship models, per million tokens, 3 in : 1 out · ' + a.models + ' tracked</p>';
@@ -309,7 +384,12 @@
     .then(function (g) { return (g && g.country_code) || FALLBACK_COUNTRY; })
     .catch(function () { return FALLBACK_COUNTRY; });
 
-  var slow = getJSON('/assets/overview-data.json').catch(function () { return null; });
+  var slow = getJSON('/assets/overview-data.json')
+    .then(function (s) {
+      if (s && s.fx) FX = s.fx;
+      return s;
+    })
+    .catch(function () { return null; });
 
   /* Market slugs for links: the same static index ⌘K search reads. */
   var idx = getJSON('/assets/search-index.json')
@@ -317,8 +397,9 @@
     .catch(function () {});
 
   geo.then(function (iso2) {
+    readerIso = iso2;
     var own = getJSON('/api/overview?country=' + encodeURIComponent(iso2));
-    Promise.all([own, idx])
+    Promise.all([own, idx, slow])
       .then(function (r) {
         var d = r[0];
         renderFuel(d.market);
@@ -350,6 +431,11 @@
         renderNear(mine, others, s.fx || { USD: 1 });
       });
     });
+  });
+
+  /* Settings changed in another tab: every price here depends on it. */
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'ppx:currency' || e.key === 'ppx:unit' || e.key === 'app_highlight_usd') location.reload();
   });
 
   Promise.all([getJSON('/api/overview?part=movers'), idx])

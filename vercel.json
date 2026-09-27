@@ -4,6 +4,208 @@
   "outputDirectory": ".",
   "redirects": [
     {
+      "source": "/home",
+      "destination": "/",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/petrol",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        },
+        {
+          "type": "query",
+          "key": "country"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/petrol",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        },
+        {
+          "type": "query",
+          "key": "fuel"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/petrol",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        },
+        {
+          "type": "query",
+          "key": "market"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/petrol",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        },
+        {
+          "type": "query",
+          "key": "sort"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/petrol",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        },
+        {
+          "type": "query",
+          "key": "sheet"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/petrol",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.petrolprice.xyz"
+        },
+        {
+          "type": "query",
+          "key": "settings"
+        }
+      ]
+    },
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/petrol",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        },
+        {
+          "type": "query",
+          "key": "country"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/petrol",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        },
+        {
+          "type": "query",
+          "key": "fuel"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/petrol",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        },
+        {
+          "type": "query",
+          "key": "market"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/petrol",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        },
+        {
+          "type": "query",
+          "key": "sort"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/petrol",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        },
+        {
+          "type": "query",
+          "key": "sheet"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/petrol",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "app.staging.petrolprice.xyz"
+        },
+        {
+          "type": "query",
+          "key": "settings"
+        }
+      ]
+    },
+    {
       "source": "/(fuel-log|me)",
       "destination": "/",
       "permanent": false,
@@ -107,7 +309,7 @@
     },
     {
       "source": "/home",
-      "destination": "https://app.petrolprice.xyz/home",
+      "destination": "https://app.petrolprice.xyz/",
       "permanent": true,
       "has": [
         {
@@ -118,7 +320,7 @@
     },
     {
       "source": "/home",
-      "destination": "https://app.petrolprice.xyz/home",
+      "destination": "https://app.petrolprice.xyz/",
       "permanent": true,
       "has": [
         {
@@ -151,7 +353,7 @@
     },
     {
       "source": "/dashboard",
-      "destination": "https://app.petrolprice.xyz/",
+      "destination": "https://app.petrolprice.xyz/petrol",
       "permanent": true,
       "has": [
         {
@@ -162,7 +364,7 @@
     },
     {
       "source": "/dashboard",
-      "destination": "https://app.petrolprice.xyz/",
+      "destination": "https://app.petrolprice.xyz/petrol",
       "permanent": true,
       "has": [
         {
@@ -173,7 +375,7 @@
     },
     {
       "source": "/dashboard.html",
-      "destination": "https://app.petrolprice.xyz/",
+      "destination": "https://app.petrolprice.xyz/petrol",
       "permanent": true,
       "has": [
         {
@@ -184,7 +386,7 @@
     },
     {
       "source": "/dashboard.html",
-      "destination": "https://app.petrolprice.xyz/",
+      "destination": "https://app.petrolprice.xyz/petrol",
       "permanent": true,
       "has": [
         {
@@ -217,7 +419,7 @@
     },
     {
       "source": "/app.html",
-      "destination": "https://app.petrolprice.xyz/",
+      "destination": "https://app.petrolprice.xyz/petrol",
       "permanent": true,
       "has": [
         {
@@ -228,7 +430,7 @@
     },
     {
       "source": "/app.html",
-      "destination": "https://app.petrolprice.xyz/",
+      "destination": "https://app.petrolprice.xyz/petrol",
       "permanent": true,
       "has": [
         {
@@ -239,7 +441,7 @@
     },
     {
       "source": "/home",
-      "destination": "https://app.staging.petrolprice.xyz/home",
+      "destination": "https://app.staging.petrolprice.xyz/",
       "permanent": true,
       "has": [
         {
@@ -261,7 +463,7 @@
     },
     {
       "source": "/dashboard",
-      "destination": "https://app.staging.petrolprice.xyz/",
+      "destination": "https://app.staging.petrolprice.xyz/petrol",
       "permanent": true,
       "has": [
         {
@@ -272,7 +474,7 @@
     },
     {
       "source": "/dashboard.html",
-      "destination": "https://app.staging.petrolprice.xyz/",
+      "destination": "https://app.staging.petrolprice.xyz/petrol",
       "permanent": true,
       "has": [
         {
@@ -294,7 +496,7 @@
     },
     {
       "source": "/app.html",
-      "destination": "https://app.staging.petrolprice.xyz/",
+      "destination": "https://app.staging.petrolprice.xyz/petrol",
       "permanent": true,
       "has": [
         {
@@ -316,7 +518,7 @@
     },
     {
       "source": "/dashboard",
-      "destination": "/",
+      "destination": "/petrol",
       "permanent": true,
       "has": [
         {
@@ -327,7 +529,7 @@
     },
     {
       "source": "/dashboard.html",
-      "destination": "/",
+      "destination": "/petrol",
       "permanent": true,
       "has": [
         {
@@ -349,7 +551,7 @@
     },
     {
       "source": "/app.html",
-      "destination": "/",
+      "destination": "/petrol",
       "permanent": true,
       "has": [
         {
@@ -371,7 +573,7 @@
     },
     {
       "source": "/dashboard",
-      "destination": "/",
+      "destination": "/petrol",
       "permanent": true,
       "has": [
         {
@@ -382,7 +584,7 @@
     },
     {
       "source": "/dashboard.html",
-      "destination": "/",
+      "destination": "/petrol",
       "permanent": true,
       "has": [
         {
@@ -404,7 +606,7 @@
     },
     {
       "source": "/app.html",
-      "destination": "/",
+      "destination": "/petrol",
       "permanent": true,
       "has": [
         {
@@ -678,7 +880,7 @@
           "value": "app.petrolprice.xyz"
         }
       ],
-      "destination": "/app"
+      "destination": "/home"
     },
     {
       "source": "/",
@@ -688,10 +890,10 @@
           "value": "app.staging.petrolprice.xyz"
         }
       ],
-      "destination": "/app"
+      "destination": "/home"
     },
     {
-      "source": "/(garage|settings|time-machine)",
+      "source": "/(petrol|garage|settings|time-machine)",
       "has": [
         {
           "type": "host",
@@ -701,7 +903,7 @@
       "destination": "/app"
     },
     {
-      "source": "/(garage|settings|time-machine)",
+      "source": "/(petrol|garage|settings|time-machine)",
       "has": [
         {
           "type": "host",

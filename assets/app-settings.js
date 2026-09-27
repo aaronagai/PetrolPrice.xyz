@@ -33,7 +33,7 @@ function initAppSettingsSheet(opts) {
   /* Full-page routes. Each surface has its own URL; the URL is the same on every
      screen, only the presentation differs (desktop = full page via CSS, mobile =
      the pull-up sheet). Path -> which view of the settings sheet to open. */
-  const APP_ROOT_PATH = '/';
+  const APP_ROOT_PATH = '/petrol';
   const ROUTE_VIEWS = {
     '/settings': { standalone: false, page: null },
     '/garage': { standalone: true, page: 'car' },

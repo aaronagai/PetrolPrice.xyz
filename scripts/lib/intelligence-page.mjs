@@ -21,7 +21,7 @@ const APP_ORIGIN = 'https://app.petrolprice.xyz';
 export const ASSET_V = {
   shared: '268',
   app: 'pages-3',
-  nav: 'navhosts-0926-1',
+  nav: 'home-root-0927',
   page: 'intel-1',
 };
 
@@ -64,7 +64,7 @@ export function pageHead({ title, description, path = '/intelligence', css = `/a
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" /></noscript>
   <link rel="stylesheet" href="/assets/shared.min.css?v=${ASSET_V.shared}" />
   <link rel="stylesheet" href="/assets/app.min.css?v=${ASSET_V.app}" />
-  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-26" />
+  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-27" />
   <link rel="stylesheet" href="${css}" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging, same as the app. */
@@ -86,7 +86,7 @@ export function pageHead({ title, description, path = '/intelligence', css = `/a
 
 export function appHeader({ label = 'Intelligence prices' } = {}) {
   return `<body class="ppx-shell ppx-shell--home">
-  <script src="/assets/app-rail.min.js?v=rail-26"></script>
+  <script src="/assets/app-rail.min.js?v=rail-27"></script>
   <div class="app-home app-home--page" id="app-home" aria-hidden="false">
     <header class="app-home-top" aria-label="${label}">
       <div class="app-home-top-brand-row">
@@ -141,11 +141,11 @@ export function appFooterAndMenu({ current = 'intelligence' } = {}) {
     <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
     <div class="app-nav-overlay-panel" role="presentation">
       <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
-        <a id="app-nav-overview-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/home" data-app-path="/home"${cur('home')}>
+        <a id="app-nav-overview-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/" data-app-path="/"${cur('home')}>
           <span>Home</span>
           <span class="app-nav-menu-item-sub">Every energy price at a glance</span>
         </a>
-        <a id="app-nav-dashboard-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/" data-app-path="/">
+        <a id="app-nav-dashboard-link" class="app-nav-menu-item" role="menuitem" href="https://app.petrolprice.xyz/petrol" data-app-path="/petrol">
           <span>Petrol &amp; Diesel</span>
           <span class="app-nav-menu-item-sub">Pump prices in 196 markets</span>
         </a>
