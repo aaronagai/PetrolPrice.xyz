@@ -28,7 +28,7 @@
 
 import { appFooterAndMenu, appHeader, pageHead } from './intelligence-page.mjs';
 
-export const OVERVIEW_ASSET_V = 'ov-11';
+export const OVERVIEW_ASSET_V = 'ov-12';
 
 const SKEL = '<div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div>';
 

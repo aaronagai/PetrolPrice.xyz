@@ -442,7 +442,8 @@
       }
       if (val) val.innerHTML = price(m.prices[g], m.currency, 'L');
       var sub = row.querySelector('[data-wl-sub]');
-      if (sub) sub.textContent = (g === 'RON95' ? 'Petrol 95' : 'Diesel') + ' · ' + shortDate(m.updated_at);
+      if (sub) sub.textContent = g === 'RON95' ? 'Petrol 95' : 'Diesel';
+      row.querySelector('.ov-wl-link').title = 'Updated ' + shortDate(m.updated_at);
       var pl = row.querySelector('[data-wl-pill]');
       if (pl) pl.outerHTML = pill(m.change30[g], '').replace(/ [↗↘]/, '');
     });

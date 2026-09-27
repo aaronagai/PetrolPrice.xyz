@@ -436,3 +436,7 @@ a.ov-cell:focus-visible, .ov-mv-row:focus-visible, .ov-watch-row:focus-visible {
 }
 /* The search results hang below the panel; don't clip them. */
 .ov-panel--watch { overflow: visible; position: relative; z-index: 2; }
+/* White flags (Japan, Singapore's lower half) vanish on a white panel. */
+.ov-flag { box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 80%, transparent); }
+.ov-wl-row .ov-watch-sub { white-space: nowrap !important; }
+.ov-wl-row:not(.ov-wl-row--suggest) .ov-wl-star { width: 32px; margin-right: 10px; }
