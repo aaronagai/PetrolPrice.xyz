@@ -318,5 +318,6 @@
   "ai.book": "≈ {read} pour lire un livre de 300 pages aux tarifs de {model}, {write} pour en écrire un.",
   "ai.metaLive": "{n} modèles · lu dans le registre le {date} · panier : {in}:{out} entrée:sortie, prix catalogue, sans remise cache ni lot · <a href=\"/methodology/\">Méthodologie</a>",
   "ai.metaLast": "{n} modèles · dernière lecture le {date} · panier : {in}:{out} entrée:sortie, prix catalogue, sans remise cache ni lot · <a href=\"/methodology/\">Méthodologie</a>",
-  "ai.caveat": "Un jeton n’est pas un litre. Les modèles consomment un nombre différent de jetons pour la même tâche — un modèle de raisonnement facture une réflexion que vous ne voyez jamais — donc un prix par jeton plus bas ne signifie pas toujours une réponse moins chère. Nous publions le prix au compteur, pas une note."
+  "ai.caveat": "Un jeton n’est pas un litre. Les modèles consomment un nombre différent de jetons pour la même tâche — un modèle de raisonnement facture une réflexion que vous ne voyez jamais — donc un prix par jeton plus bas ne signifie pas toujours une réponse moins chère. Nous publions le prix au compteur, pas une note.",
+  "ai.sinceMonth": "depuis"
 }

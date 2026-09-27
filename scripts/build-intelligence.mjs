@@ -115,7 +115,7 @@ function sinceHtml(iso) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return '';
   const d = new Date(`${iso}T00:00:00Z`);
   const label = d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-  return `<span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> ${esc(label)}</span>`;
+  return `<span class="ppx-freshness ppx-freshness--since"> <span data-i18n="ai.sinceMonth">since</span> ${esc(label)}</span>`;
 }
 
 /** The dashboard's change cell. Down is green: a price cut is good news. */

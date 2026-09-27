@@ -211,7 +211,7 @@
      Every app page carries this rail, so it boots the i18n runtime wherever
      the page does not do it itself (the dashboard does, from app.html). Pages
      paint their own strings on `ppx:localeready`. */
-  var I18N_V = 'app-wide-0927c';
+  var I18N_V = 'app-wide-0927d';
   document.addEventListener('DOMContentLoaded', function () {
     if (window.ppxI18n || document.querySelector('script[src*="i18n.min.js"]')) return;
     var sc = document.createElement('script');
