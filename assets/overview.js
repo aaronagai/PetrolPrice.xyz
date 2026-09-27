@@ -502,6 +502,27 @@
     if (!sx) return;
     sx.resolve(id).then(function (r) {
       var watched = !li.classList.contains('ov-wl-row--suggest');
+      if (!r && /^fuel\|[A-Z]{2}\|RON95\|$/.test(id)) {
+        /* A market with no petrol 95 (Brunei quotes premium and diesel):
+           take its first pump grade instead, and remember that one. */
+        return sx.marketRows(id.split('|')[1]).then(function (rows) {
+          var alt = rows.filter(function (x) { return x.kind === 'result' && x.energy === 'fuel' && x.id; })[0];
+          if (!alt) return paint(null);
+          var list = watchGet() || [];
+          var at = list.indexOf(id);
+          if (watched && at !== -1 && list.indexOf(alt.id) === -1) {
+            list[at] = alt.id;
+            watchSet(list);
+          }
+          li.setAttribute('data-id', alt.id);
+          li.querySelector('[data-watch]').setAttribute('data-watch', alt.id);
+          paint(alt);
+        });
+      }
+      paint(r);
+    });
+    function paint(r) {
+      var watched = !li.classList.contains('ov-wl-row--suggest');
       if (!r) {
         /* A market or tariff we no longer publish: say so rather than vanish. */
         if (!watched) return;
@@ -525,7 +546,7 @@
       var span = r.span === '1y' ? T('ov.y1', '1y') : T('ov.m1', '1m');
       var pl = li.querySelector('[data-wl-pill]');
       if (pl) pl.outerHTML = pill(r.d, ' ' + span).replace(/ [↗↘]/, '');
-    });
+    }
   }
 
   function renderWatch() {
