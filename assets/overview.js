@@ -233,8 +233,8 @@
     if (!c) return fail(key, T('ov.unavailable', 'Unavailable right now.'));
     el.innerHTML =
       spark(c.points || []) +
-      '<div class="ov-cell-row"><span class="ov-cell-name">' + esc(c.name) + '</span>' + delta(c.change, c.suffix) + '</div>' +
-      '<div class="ov-cell-val">' + c.value + '</div>' +
+      '<div class="ov-cell-name">' + esc(c.name) + '</div>' +
+      '<div class="ov-cell-row"><span class="ov-cell-val">' + c.value + '</span>' + delta(c.change, c.suffix) + '</div>' +
       '<div class="ov-cell-code">' + esc(c.code) + '</div>';
   }
 
@@ -278,7 +278,7 @@
   function renderJet(j) {
     if (!j) return fail('jet', T('ov.noBenchmark', 'No benchmark yet.'));
     renderCell('jet', {
-      name: T('nav.jetFuel', 'Jet fuel'),
+      name: T('ov.jetShort', 'Jet fuel'),
       value: price(j.latest.usdL, 'USD', 'L'),
       code: T('ov.usGulf', 'US Gulf') + ' · ' + monthLabel(j.latest.m),
       change: j.change1m,
@@ -543,9 +543,10 @@
         : T('ov.addTo', 'Add {name} to watchlist', { name: name + ' · ' + sub }));
       if (!watched) return;
       li.querySelector('[data-wl-val]').innerHTML = price(r.v, r.c, r.unit);
+      /* Origin's pills carry the change alone; the period is in the title. */
       var span = r.span === '1y' ? T('ov.y1', '1y') : T('ov.m1', '1m');
       var pl = li.querySelector('[data-wl-pill]');
-      if (pl) pl.outerHTML = pill(r.d, ' ' + span).replace(/ [↗↘]/, '');
+      if (pl) pl.outerHTML = pill(r.d, '').replace(/ [↗↘]/, '').replace('<span class="ov-delta', '<span title="' + esc(span) + '" class="ov-delta');
     }
   }
 

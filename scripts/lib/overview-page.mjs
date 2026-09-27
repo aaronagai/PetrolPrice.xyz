@@ -28,7 +28,7 @@
 
 import { appFooterAndMenu, appHeader, pageHead } from './intelligence-page.mjs';
 
-export const OVERVIEW_ASSET_V = 'ov-15';
+export const OVERVIEW_ASSET_V = 'ov-16';
 
 const SKEL = '<div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div>';
 
@@ -42,7 +42,7 @@ function cell(key, href) {
 function panel(label, body, { href = null, cls = '', key = null } = {}) {
   if (key) label = `<span data-i18n="${key}">${label}</span>`;
   const head = href
-    ? `<a class="ov-panel-link" href="${href}" data-app-path="${href}">${label}<span aria-hidden="true">›</span></a>`
+    ? `<a class="ov-panel-link" href="${href}" data-app-path="${href}">${label}<span class="ov-panel-chev" aria-hidden="true">›</span></a>`
     : label;
   return `<section class="ov-panel ${cls}"><h2 class="ov-panel-head">${head}</h2>${body}</section>`;
 }

@@ -74,9 +74,9 @@
   color: inherit;
   text-decoration: none;
 }
-.ov-panel-link span { letter-spacing: 0; transition: transform 150ms ease; }
+.ov-panel-chev { letter-spacing: 0; transition: transform 150ms ease; }
 .ov-panel-link:hover { color: var(--text); }
-.ov-panel-link:hover span { transform: translateX(2px); }
+.ov-panel-link:hover .ov-panel-chev { transform: translateX(2px); }
 .ov-panel-body { padding: 12px 20px 14px; }
 
 .ov-note {
@@ -331,7 +331,7 @@ a.ov-cell:focus-visible, .ov-mv-row:focus-visible, .ov-watch-row:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ov-cell, .ov-panel-link span { transition: none; }
+  .ov-cell, .ov-panel-chev { transition: none; }
 }
 
 /* ---- watchlist: Origin's rows (60px), a star to add or remove ----------- */
@@ -429,3 +429,26 @@ a.ov-cell:focus-visible, .ov-mv-row:focus-visible, .ov-watch-row:focus-visible {
 .ov-flag { box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 80%, transparent); }
 .ov-wl-row .ov-watch-sub { white-space: nowrap !important; }
 .ov-wl-row:not(.ov-wl-row--suggest) .ov-wl-star { width: 32px; margin-right: 10px; }
+
+/* Chart cells: the name alone on its line (translations run long), then the
+   price with its change. */
+.ov-cell-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.90625rem; }
+.ov-cell .ov-cell-row { align-items: baseline; }
+.ov-cell .ov-cell-val { margin-top: 0; }
+
+/* Watched rows: the remove star floats over the row's end on hover instead
+   of holding 42px the name needs. Touch screens keep it in the row. */
+.ov-wl-row { position: relative; }
+.ov-wl-row:not(.ov-wl-row--suggest) .ov-wl-link { padding-right: 20px; }
+@media (hover: hover) {
+  .ov-wl-row:not(.ov-wl-row--suggest) .ov-wl-star {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0;
+    background: var(--surface, #fff);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 72%, transparent);
+  }
+}

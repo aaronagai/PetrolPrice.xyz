@@ -256,5 +256,6 @@
   "ov.addTo": "Add {name} to watchlist",
   "ov.removeFrom": "Remove {name} from watchlist",
   "ov.watchFull": "Your watchlist is full · {n} markets",
-  "ov.noMarketCalled": "No market called “{q}”"
+  "ov.noMarketCalled": "No market called “{q}”",
+  "ov.jetShort": "Jet fuel"
 }

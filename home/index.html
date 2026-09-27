@@ -46,8 +46,8 @@
   <link rel="stylesheet" href="/assets/shared.min.css?v=268" />
   <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
   <link rel="stylesheet" href="/assets/app.min.css?v=pages-3" />
-  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-28" />
-  <link rel="stylesheet" href="/assets/overview.min.css?v=ov-15" />
+  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-29" />
+  <link rel="stylesheet" href="/assets/overview.min.css?v=ov-16" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging, same as the app. */
     (function () {
@@ -65,7 +65,7 @@
   <script defer src="/assets/posthog.min.js?v=2"></script>
 </head>
 <body class="ppx-shell ppx-shell--home">
-  <script src="/assets/app-rail.min.js?v=rail-28"></script>
+  <script src="/assets/app-rail.min.js?v=rail-29"></script>
   <div class="app-home app-home--page" id="app-home" aria-hidden="false">
     <header class="app-home-top" aria-label="Energy overview">
       <div class="app-home-top-brand-row">
@@ -102,13 +102,13 @@
         <div class="ov-layout">
           <div class="ov-main">
             <section class="ov-panel ov-panel--strip"><h2 class="ov-panel-head"><span data-i18n="ov.atAGlance">Prices at a glance</span></h2><div class="ov-strip"><a class="ov-cell" href="/petrol" data-app-path="/petrol" data-ov="fuel"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></a><a class="ov-cell" href="/petrol" data-app-path="/petrol" data-ov="diesel"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></a><div class="ov-cell" data-ov="brent"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div><a class="ov-cell" href="/jet-fuel" data-app-path="/jet-fuel" data-ov="jet"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></a></div></section>
-            <section class="ov-panel "><h2 class="ov-panel-head"><a class="ov-panel-link" href="/compare" data-app-path="/compare"><span data-i18n="ov.biggestMoves">Biggest moves this week</span><span aria-hidden="true">›</span></a></h2><div class="ov-panel-body" data-ov="movers"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></section>
-            <section class="ov-panel "><h2 class="ov-panel-head"><a class="ov-panel-link" href="/petrol" data-app-path="/petrol"><span data-i18n="ov.nearYou">Near you</span> · <span data-ov="near-unit">US$ per litre</span><span aria-hidden="true">›</span></a></h2><div class="ov-panel-body" data-ov="near"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></section>
+            <section class="ov-panel "><h2 class="ov-panel-head"><a class="ov-panel-link" href="/compare" data-app-path="/compare"><span data-i18n="ov.biggestMoves">Biggest moves this week</span><span class="ov-panel-chev" aria-hidden="true">›</span></a></h2><div class="ov-panel-body" data-ov="movers"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></section>
+            <section class="ov-panel "><h2 class="ov-panel-head"><a class="ov-panel-link" href="/petrol" data-app-path="/petrol"><span data-i18n="ov.nearYou">Near you</span> · <span data-ov="near-unit">US$ per litre</span><span class="ov-panel-chev" aria-hidden="true">›</span></a></h2><div class="ov-panel-body" data-ov="near"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></section>
           </div>
           <aside class="ov-side">
             <section class="ov-panel ov-panel--watch"><h2 class="ov-panel-head"><span data-i18n="ov.watchlist">Watchlist</span></h2><div class="ov-wl-body" data-ov="watch"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></section>
             <section class="ov-panel "><h2 class="ov-panel-head"><span data-i18n="ov.householdBills">Household bills</span></h2><div class="ov-watch"><a class="ov-watch-row" href="/electricity" data-app-path="/electricity" data-ov="electricity"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></a><a class="ov-watch-row" href="/natural-gas" data-app-path="/natural-gas" data-ov="gas"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></a><a class="ov-watch-row" href="/water" data-app-path="/water" data-ov="water"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></a></div></section>
-            <section class="ov-panel "><h2 class="ov-panel-head"><a class="ov-panel-link" href="/intelligence" data-app-path="/intelligence"><span data-i18n="ov.cheapestAi">Cheapest AI models</span><span aria-hidden="true">›</span></a></h2><div class="ov-panel-body" data-ov="ai"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></section>
+            <section class="ov-panel "><h2 class="ov-panel-head"><a class="ov-panel-link" href="/intelligence" data-app-path="/intelligence"><span data-i18n="ov.cheapestAi">Cheapest AI models</span><span class="ov-panel-chev" aria-hidden="true">›</span></a></h2><div class="ov-panel-body" data-ov="ai"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></section>
           </aside>
         </div>
       </main>
@@ -209,6 +209,6 @@
     } catch (_) {}
   })();
 </script>
-  <script defer src="/assets/overview.min.js?v=ov-15"></script>
+  <script defer src="/assets/overview.min.js?v=ov-16"></script>
 </body>
 </html>
