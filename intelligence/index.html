@@ -44,7 +44,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" /></noscript>
   <link rel="stylesheet" href="/assets/shared.min.css?v=268" />
   <link rel="stylesheet" href="/assets/app.min.css?v=pages-3" />
-  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-29" />
+  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-30" />
   <link rel="stylesheet" href="/assets/intelligence.css?v=intel-1" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging, same as the app. */
@@ -63,7 +63,7 @@
   <script defer src="/assets/posthog.min.js?v=2"></script>
 </head>
 <body class="ppx-shell ppx-shell--home">
-  <script src="/assets/app-rail.min.js?v=rail-29"></script>
+  <script src="/assets/app-rail.min.js?v=rail-30"></script>
   <div class="app-home app-home--page" id="app-home" aria-hidden="false">
     <header class="app-home-top" aria-label="Intelligence prices">
       <div class="app-home-top-brand-row">
@@ -93,16 +93,16 @@
     </header>
     <div class="app-home-scroll">
       <div class="intel-head">
-        <h1 class="intel-title">The price of intelligence</h1>
-        <p class="intel-lede">USD per million tokens, blended 3:1 input to output, list price.</p>
+        <h1 class="intel-title" data-i18n="ai.title">The price of intelligence</h1>
+        <p class="intel-lede" data-i18n="ai.lede" data-i18n-vars='{&quot;in&quot;:3,&quot;out&quot;:1}'>USD per million tokens, blended 3:1 input to output, list price.</p>
       </div>
 
       <nav class="app-home-fuel-tabs intel-tabs" aria-label="Model grade">
         <div class="app-home-fuel-tabs-scroll" role="presentation">
-                <button type="button" role="tab" class="app-home-fuel-tab app-home-fuel-tab--active" data-grade="all" aria-selected="true">All</button>
-                <button type="button" role="tab" class="app-home-fuel-tab" data-grade="entry" aria-selected="false">Entry</button>
-                <button type="button" role="tab" class="app-home-fuel-tab" data-grade="regular" aria-selected="false">Regular</button>
-                <button type="button" role="tab" class="app-home-fuel-tab" data-grade="advanced" aria-selected="false">Advanced</button>
+                <button type="button" role="tab" class="app-home-fuel-tab app-home-fuel-tab--active" data-grade="all" aria-selected="true" data-i18n="table.all">All</button>
+                <button type="button" role="tab" class="app-home-fuel-tab" data-grade="entry" aria-selected="false" data-i18n="fuel.entry">Entry</button>
+                <button type="button" role="tab" class="app-home-fuel-tab" data-grade="regular" aria-selected="false" data-i18n="fuel.regular">Regular</button>
+                <button type="button" role="tab" class="app-home-fuel-tab" data-grade="advanced" aria-selected="false" data-i18n="ai.advanced">Advanced</button>
         </div>
       </nav>
 
@@ -112,16 +112,16 @@
             <tr>
               <th class="app-home-th app-home-th--rank" scope="col">#</th>
               <th class="app-home-th app-home-th--name app-home-th--sortable" data-sort-col="model" scope="col">
-                <button type="button" class="app-home-col-head-btn" aria-label="Sort by model">Model</button>
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by model" data-i18n="ai.model">Model</button>
               </th>
               <th class="app-home-th intel-th--rate app-home-th--sortable" data-sort-col="input" scope="col">
-                <button type="button" class="app-home-col-head-btn" aria-label="Sort by input price">In</button>
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by input price" data-i18n="ai.in">In</button>
               </th>
               <th class="app-home-th intel-th--rate app-home-th--sortable" data-sort-col="cache" scope="col">
-                <button type="button" class="app-home-col-head-btn" aria-label="Sort by cached input price">Cache</button>
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by cached input price" data-i18n="ai.cache">Cache</button>
               </th>
               <th class="app-home-th intel-th--rate app-home-th--sortable" data-sort-col="output" scope="col">
-                <button type="button" class="app-home-col-head-btn" aria-label="Sort by output price">Out</button>
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by output price" data-i18n="ai.out">Out</button>
               </th>
               <th class="app-home-th app-home-th--price app-home-th--sortable" data-sort-col="price" scope="col" aria-sort="ascending">
                 <button type="button" class="app-home-col-head-btn app-home-col-head-btn--active" aria-label="Sort by blended price">Mtok</button>
@@ -138,31 +138,31 @@
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/qwen.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Qwen3.7 Flash</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Qwen · Entry</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Qwen · <span data-i18n="fuel.entry">Entry</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.030</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$0.130</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.055</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.055</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="entry" data-price="0.06125" data-model="deepseek v4 flash" data-input="0.049" data-cache="0.0098" data-output="0.098" data-chg="-44.69925422994276">
+<tr class="app-home-row ai-row" data-grade="entry" data-price="0.0588" data-model="deepseek v4 flash" data-input="0.04704" data-cache="0.009408" data-output="0.09408" data-chg="-46.91128406074505">
   <td class="app-home-td app-home-td--rank">2</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/deepseek.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">DeepSeek V4 Flash</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">DeepSeek · Entry</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">DeepSeek · <span data-i18n="fuel.entry">Entry</span></span></span>
       </div>
     </div>
   </td>
-  <td class="app-home-td intel-td--rate">$0.049</td>
-  <td class="app-home-td intel-td--rate">$0.010</td>
-  <td class="app-home-td intel-td--rate">$0.098</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.061</span><span class="ppx-freshness ppx-freshness--since"> since Sept 2026</span></td>
-  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ 44.7%</span></td>
+  <td class="app-home-td intel-td--rate">$0.047</td>
+  <td class="app-home-td intel-td--rate">$0.009</td>
+  <td class="app-home-td intel-td--rate">$0.094</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.059</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Sept 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ 46.9%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="entry" data-price="0.06125" data-model="nova micro" data-input="0.035" data-cache="" data-output="0.14" data-chg="0">
   <td class="app-home-td app-home-td--rank">3</td>
@@ -170,14 +170,14 @@
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">A</span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Nova Micro</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Amazon · Entry</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Amazon · <span data-i18n="fuel.entry">Entry</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.035</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$0.140</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.061</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.061</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="entry" data-price="0.065625" data-model="command r7b" data-input="0.0375" data-cache="" data-output="0.15" data-chg="0">
@@ -186,14 +186,14 @@
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">C</span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Command R7B</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Cohere · Entry</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Cohere · <span data-i18n="fuel.entry">Entry</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.037</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$0.150</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.066</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.066</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="entry" data-price="0.105" data-model="nova lite" data-input="0.06" data-cache="" data-output="0.24" data-chg="0">
@@ -202,14 +202,14 @@
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">A</span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Nova Lite</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Amazon · Entry</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Amazon · <span data-i18n="fuel.entry">Entry</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.060</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$0.240</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.105</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.105</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="entry" data-price="0.132812" data-model="mistral small 3.2" data-input="0.09375" data-cache="" data-output="0.25" data-chg="24.99952941176472">
@@ -218,14 +218,14 @@
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/mistral.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Mistral Small 3.2</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Mistral AI · Entry</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Mistral AI · <span data-i18n="fuel.entry">Entry</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.094</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$0.250</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.133</span><span class="ppx-freshness ppx-freshness--since"> since Sept 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.133</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Sept 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--up">▲ 25.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="0.30175" data-model="deepseek v3.2" data-input="0.269" data-cache="0.1345" data-output="0.4" data-chg="4.051724137931048">
@@ -234,111 +234,111 @@
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/deepseek.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">DeepSeek V3.2</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">DeepSeek · Regular</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">DeepSeek · <span data-i18n="fuel.regular">Regular</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.269</td>
   <td class="app-home-td intel-td--rate">$0.135</td>
   <td class="app-home-td intel-td--rate">$0.400</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.302</span><span class="ppx-freshness ppx-freshness--since"> since Sept 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.302</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Sept 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--up">▲ 4.1%</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="entry" data-price="0.4625" data-model="gpt-5.4 nano" data-input="0.2" data-cache="" data-output="1.25" data-chg="0">
+<tr class="app-home-row ai-row" data-grade="advanced" data-price="0.435" data-model="deepseek v4 pro" data-input="0.348" data-cache="0.029" data-output="0.696" data-chg="-59.999999999999986">
   <td class="app-home-td app-home-td--rank">8</td>
+  <td class="app-home-td app-home-td--name">
+    <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/deepseek.svg')"></span></span>
+      <div class="app-home-region-label">
+        <span class="app-home-region-country">DeepSeek V4 Pro</span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">DeepSeek · <span data-i18n="ai.advanced">Advanced</span></span></span>
+      </div>
+    </div>
+  </td>
+  <td class="app-home-td intel-td--rate">$0.348</td>
+  <td class="app-home-td intel-td--rate">$0.029</td>
+  <td class="app-home-td intel-td--rate">$0.696</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.435</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Sept 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ 60.0%</span></td>
+</tr>
+<tr class="app-home-row ai-row" data-grade="entry" data-price="0.4625" data-model="gpt-5.4 nano" data-input="0.2" data-cache="" data-output="1.25" data-chg="0">
+  <td class="app-home-td app-home-td--rank">9</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">O</span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">GPT-5.4 nano</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">OpenAI · Entry</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">OpenAI · <span data-i18n="fuel.entry">Entry</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.200</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$1.25</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.463</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.463</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="0.56" data-model="qwen3.7 plus" data-input="0.32" data-cache="" data-output="1.28" data-chg="0">
-  <td class="app-home-td app-home-td--rank">9</td>
+  <td class="app-home-td app-home-td--rank">10</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/qwen.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Qwen3.7 Plus</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Qwen · Regular</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Qwen · <span data-i18n="fuel.regular">Regular</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.320</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$1.28</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.560</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.560</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="advanced" data-price="0.75" data-model="mistral large" data-input="0.5" data-cache="" data-output="1.5" data-chg="0">
-  <td class="app-home-td app-home-td--rank">10</td>
+  <td class="app-home-td app-home-td--rank">11</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/mistral.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Mistral Large</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Mistral AI · Advanced</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Mistral AI · <span data-i18n="ai.advanced">Advanced</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.500</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$1.50</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.750</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.750</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="0.8" data-model="mistral medium 3.1" data-input="0.4" data-cache="" data-output="2" data-chg="0">
-  <td class="app-home-td app-home-td--rank">11</td>
+  <td class="app-home-td app-home-td--rank">12</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/mistral.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Mistral Medium 3.1</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Mistral AI · Regular</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Mistral AI · <span data-i18n="fuel.regular">Regular</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.400</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$2.00</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.800</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.800</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="entry" data-price="0.85" data-model="gemini 3.5 flash lite" data-input="0.3" data-cache="" data-output="2.5" data-chg="0">
-  <td class="app-home-td app-home-td--rank">12</td>
+  <td class="app-home-td app-home-td--rank">13</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/google.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Gemini 3.5 Flash Lite</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Google · Entry</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Google · <span data-i18n="fuel.entry">Entry</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.300</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$2.50</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.850</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$0.850</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
-</tr>
-<tr class="app-home-row ai-row" data-grade="advanced" data-price="1.03508" data-model="deepseek v4 pro" data-input="0.828066" data-cache="0.069005" data-output="1.65613" data-chg="-4.820229885057463">
-  <td class="app-home-td app-home-td--rank">13</td>
-  <td class="app-home-td app-home-td--name">
-    <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/deepseek.svg')"></span></span>
-      <div class="app-home-region-label">
-        <span class="app-home-region-country">DeepSeek V4 Pro</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">DeepSeek · Advanced</span></span>
-      </div>
-    </div>
-  </td>
-  <td class="app-home-td intel-td--rate">$0.828</td>
-  <td class="app-home-td intel-td--rate">$0.069</td>
-  <td class="app-home-td intel-td--rate">$1.66</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.04</span><span class="ppx-freshness ppx-freshness--since"> since Sept 2026</span></td>
-  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ 4.8%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="1.075" data-model="kimi k2 thinking" data-input="0.6" data-cache="" data-output="2.5" data-chg="0">
   <td class="app-home-td app-home-td--rank">14</td>
@@ -346,14 +346,14 @@
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/moonshot.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Kimi K2 Thinking</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Moonshot AI · Regular</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Moonshot AI · <span data-i18n="fuel.regular">Regular</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.600</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$2.50</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.07</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.07</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="advanced" data-price="1.15" data-model="deepseek r1" data-input="0.7" data-cache="" data-output="2.5" data-chg="0">
@@ -362,14 +362,14 @@
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/deepseek.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">DeepSeek R1</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">DeepSeek · Advanced</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">DeepSeek · <span data-i18n="ai.advanced">Advanced</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.700</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$2.50</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.15</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.15</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="1.4" data-model="nova pro" data-input="0.8" data-cache="" data-output="3.2" data-chg="0">
@@ -378,14 +378,14 @@
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">A</span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Nova Pro</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Amazon · Regular</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Amazon · <span data-i18n="fuel.regular">Regular</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.800</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$3.20</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.40</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.40</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="1.5" data-model="gemini 3.6 flash" data-input="0.75" data-cache="" data-output="3.75" data-chg="0">
@@ -394,14 +394,14 @@
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/google.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Gemini 3.6 Flash</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Google · Regular</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Google · <span data-i18n="fuel.regular">Regular</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.750</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$3.75</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.50</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.50</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="1.5625" data-model="grok 4.3" data-input="1.25" data-cache="" data-output="2.5" data-chg="0">
@@ -410,14 +410,14 @@
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">x</span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Grok 4.3</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">xAI · Regular</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">xAI · <span data-i18n="fuel.regular">Regular</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$1.25</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$2.50</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.56</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.56</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="1.6875" data-model="gpt-5.4 mini" data-input="0.75" data-cache="" data-output="4.5" data-chg="0">
@@ -426,14 +426,14 @@
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">O</span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">GPT-5.4 mini</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">OpenAI · Regular</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">OpenAI · <span data-i18n="fuel.regular">Regular</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.750</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$4.50</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.69</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.69</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="1.7125" data-model="kimi k2.6" data-input="0.95" data-cache="" data-output="4" data-chg="0">
@@ -442,14 +442,14 @@
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/moonshot.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Kimi K2.6</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Moonshot AI · Regular</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Moonshot AI · <span data-i18n="fuel.regular">Regular</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$0.950</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$4.00</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.71</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$1.71</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="entry" data-price="2" data-model="claude haiku 4.5" data-input="1" data-cache="" data-output="5" data-chg="0">
@@ -458,14 +458,14 @@
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/anthropic.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Claude Haiku 4.5</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Anthropic · Entry</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Anthropic · <span data-i18n="fuel.entry">Entry</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$1.00</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$5.00</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$2.00</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$2.00</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="2" data-model="muse spark 1.1" data-input="1.25" data-cache="" data-output="4.25" data-chg="0">
@@ -474,14 +474,14 @@
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/meta.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Muse Spark 1.1</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Meta · Regular</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Meta · <span data-i18n="fuel.regular">Regular</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$1.25</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$4.25</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$2.00</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$2.00</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="advanced" data-price="2.2125" data-model="qwen3.7 max" data-input="1.475" data-cache="" data-output="4.425" data-chg="0">
@@ -490,14 +490,14 @@
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/qwen.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Qwen3.7 Max</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Qwen · Advanced</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Qwen · <span data-i18n="ai.advanced">Advanced</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$1.48</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$4.42</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$2.21</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$2.21</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="advanced" data-price="3" data-model="grok 4.5" data-input="2" data-cache="" data-output="6" data-chg="0">
@@ -506,126 +506,126 @@
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">x</span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Grok 4.5</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">xAI · Advanced</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">xAI · <span data-i18n="ai.advanced">Advanced</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$2.00</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$6.00</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$3.00</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$3.00</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
-<tr class="app-home-row ai-row" data-grade="advanced" data-price="3.29703" data-model="kimi k3" data-input="0.8845" data-cache="0.3" data-output="10.5346" data-chg="-45.0495">
-  <td class="app-home-td app-home-td--rank">25</td>
-  <td class="app-home-td app-home-td--name">
-    <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/moonshot.svg')"></span></span>
-      <div class="app-home-region-label">
-        <span class="app-home-region-country">Kimi K3</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Moonshot AI · Advanced</span></span>
-      </div>
-    </div>
-  </td>
-  <td class="app-home-td intel-td--rate">$0.884</td>
-  <td class="app-home-td intel-td--rate">$0.300</td>
-  <td class="app-home-td intel-td--rate">$10.53</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$3.30</span><span class="ppx-freshness ppx-freshness--since"> since Sept 2026</span></td>
-  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--down">▼ 45.0%</span></td>
-</tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="3.375" data-model="gemini 3.5 flash" data-input="1.5" data-cache="" data-output="9" data-chg="0">
-  <td class="app-home-td app-home-td--rank">26</td>
+  <td class="app-home-td app-home-td--rank">25</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/google.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Gemini 3.5 Flash</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Google · Regular</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Google · <span data-i18n="fuel.regular">Regular</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$1.50</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$9.00</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$3.38</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$3.38</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="advanced" data-price="3.4375" data-model="gemini 2.5 pro" data-input="1.25" data-cache="" data-output="10" data-chg="0">
-  <td class="app-home-td app-home-td--rank">27</td>
+  <td class="app-home-td app-home-td--rank">26</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/google.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Gemini 2.5 Pro</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Google · Advanced</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Google · <span data-i18n="ai.advanced">Advanced</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$1.25</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$10.00</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$3.44</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$3.44</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="4" data-model="claude sonnet 5" data-input="2" data-cache="" data-output="10" data-chg="0">
-  <td class="app-home-td app-home-td--rank">28</td>
+  <td class="app-home-td app-home-td--rank">27</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/anthropic.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Claude Sonnet 5</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Anthropic · Regular</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Anthropic · <span data-i18n="fuel.regular">Regular</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$2.00</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$10.00</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$4.00</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$4.00</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="advanced" data-price="4.375" data-model="command a" data-input="2.5" data-cache="" data-output="10" data-chg="0">
-  <td class="app-home-td app-home-td--rank">29</td>
+  <td class="app-home-td app-home-td--rank">28</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">C</span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Command A</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Cohere · Advanced</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Cohere · <span data-i18n="ai.advanced">Advanced</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$2.50</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$10.00</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$4.38</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$4.38</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="advanced" data-price="5" data-model="nova premier" data-input="2.5" data-cache="" data-output="12.5" data-chg="0">
-  <td class="app-home-td app-home-td--rank">30</td>
+  <td class="app-home-td app-home-td--rank">29</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">A</span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Nova Premier</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Amazon · Advanced</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Amazon · <span data-i18n="ai.advanced">Advanced</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$2.50</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$12.50</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$5.00</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$5.00</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="regular" data-price="5.625" data-model="gpt-5.4" data-input="2.5" data-cache="" data-output="15" data-chg="0">
-  <td class="app-home-td app-home-td--rank">31</td>
+  <td class="app-home-td app-home-td--rank">30</td>
   <td class="app-home-td app-home-td--name">
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">O</span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">GPT-5.4</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">OpenAI · Regular</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">OpenAI · <span data-i18n="fuel.regular">Regular</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$2.50</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$15.00</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$5.63</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$5.63</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
+  <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
+</tr>
+<tr class="app-home-row ai-row" data-grade="advanced" data-price="6" data-model="kimi k3" data-input="3" data-cache="0.3" data-output="15" data-chg="0">
+  <td class="app-home-td app-home-td--rank">31</td>
+  <td class="app-home-td app-home-td--name">
+    <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/moonshot.svg')"></span></span>
+      <div class="app-home-region-label">
+        <span class="app-home-region-country">Kimi K3</span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Moonshot AI · <span data-i18n="ai.advanced">Advanced</span></span></span>
+      </div>
+    </div>
+  </td>
+  <td class="app-home-td intel-td--rate">$3.00</td>
+  <td class="app-home-td intel-td--rate">$0.300</td>
+  <td class="app-home-td intel-td--rate">$15.00</td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$6.00</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Sept 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="advanced" data-price="10" data-model="claude opus 5" data-input="5" data-cache="" data-output="25" data-chg="0">
@@ -634,14 +634,14 @@
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/anthropic.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Claude Opus 5</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Anthropic · Advanced</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Anthropic · <span data-i18n="ai.advanced">Advanced</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$5.00</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$25.00</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$10.00</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$10.00</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="advanced" data-price="11.25" data-model="gpt-5.5" data-input="5" data-cache="" data-output="30" data-chg="0">
@@ -650,14 +650,14 @@
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">O</span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">GPT-5.5</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">OpenAI · Advanced</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">OpenAI · <span data-i18n="ai.advanced">Advanced</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$5.00</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$30.00</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$11.25</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$11.25</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="advanced" data-price="20" data-model="claude fable 5" data-input="10" data-cache="" data-output="50" data-chg="0">
@@ -666,14 +666,14 @@
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/anthropic.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Claude Fable 5</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Anthropic · Advanced</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Anthropic · <span data-i18n="ai.advanced">Advanced</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$10.00</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$50.00</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$20.00</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$20.00</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="advanced" data-price="20" data-model="claude opus 5 fast" data-input="10" data-cache="" data-output="50" data-chg="0">
@@ -682,14 +682,14 @@
     <div class="app-home-region-cell"><span class="ai-mark" aria-hidden="true"><span class="ai-mark-glyph" style="--ai-mark-src:url('/assets/vendor/ai-logos/anthropic.svg')"></span></span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">Claude Opus 5 Fast</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">Anthropic · Advanced</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">Anthropic · <span data-i18n="ai.advanced">Advanced</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$10.00</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$50.00</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$20.00</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$20.00</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
 <tr class="app-home-row ai-row" data-grade="advanced" data-price="67.5" data-model="gpt-5.5 pro" data-input="30" data-cache="" data-output="180" data-chg="0">
@@ -698,31 +698,31 @@
     <div class="app-home-region-cell"><span class="ai-mark ai-mark--monogram" aria-hidden="true">O</span>
       <div class="app-home-region-label">
         <span class="app-home-region-country">GPT-5.5 Pro</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">OpenAI · Advanced</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">OpenAI · <span data-i18n="ai.advanced">Advanced</span></span></span>
       </div>
     </div>
   </td>
   <td class="app-home-td intel-td--rate">$30.00</td>
   <td class="app-home-td intel-td--rate"><span class="intel-none">—</span></td>
   <td class="app-home-td intel-td--rate">$180</td>
-  <td class="app-home-td app-home-td--price"><span class="ai-price">$67.50</span><span class="ppx-freshness ppx-freshness--since"> since Aug 2026</span></td>
+  <td class="app-home-td app-home-td--price"><span class="ai-price">$67.50</span><span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> Aug 2026</span></td>
   <td class="app-home-td app-home-td--chg"><span class="app-dsh-pct app-dsh-pct--flat">0.0%</span></td>
 </tr>
           </tbody>
         </table>
       </div>
 
-      <p class="intel-foot">
+      <p class="intel-foot" data-i18n="ai.book" data-i18n-vars='{&quot;read&quot;:&quot;3¢&quot;,&quot;write&quot;:&quot;4¢&quot;,&quot;model&quot;:&quot;DeepSeek V3.2&quot;}'>
         ≈ 3¢ to read a 300-page book at DeepSeek V3.2 rates,
         4¢ to write one.
       </p>
 
-      <p class="intel-meta">
-        36 models · read from the record 2026-09-25 ·
+      <p class="intel-meta" data-i18n-html="ai.metaLive" data-i18n-vars='{&quot;n&quot;:36,&quot;date&quot;:&quot;2026-09-27&quot;,&quot;in&quot;:3,&quot;out&quot;:1}'>
+        36 models · read from the record 2026-09-27 ·
         basket: 3:1 input:output, list price, no caching or batch discounts ·
         <a href="/methodology/">Methodology</a>
       </p>
-      <p class="intel-meta intel-meta--caveat">
+      <p class="intel-meta intel-meta--caveat" data-i18n="ai.caveat">
         A token is not a litre. Models burn different numbers of tokens for the same job — a reasoning
         model bills for thinking you never see — so a cheaper price per token does not always mean a
         cheaper answer. We publish the metered price, not a score.
@@ -731,19 +731,19 @@
       <div class="footer-row footer-row-top">
         <div class="footer-brand site-wordmark">petrolprice.xyz</div>
         <nav class="footer-nav-primary" aria-label="Footer">
-          <a data-site-path="/about/" href="https://petrolprice.xyz/about/">About</a>
-          <a data-site-path="/careers/" href="https://petrolprice.xyz/careers/">Careers</a>
-          <a data-site-path="/blog/" href="https://petrolprice.xyz/blog/">Blog</a>
-          <a data-site-path="/brand/" href="https://petrolprice.xyz/brand/">Brand</a>
-          <a data-site-path="/faq/" href="https://petrolprice.xyz/faq/">FAQ</a>
-          <a data-site-path="/methodology/" href="https://petrolprice.xyz/methodology/">Methodology</a>
+          <a data-site-path="/about/" href="https://petrolprice.xyz/about/" data-i18n="nav.about">About</a>
+          <a data-site-path="/careers/" href="https://petrolprice.xyz/careers/" data-i18n="nav.careers">Careers</a>
+          <a data-site-path="/blog/" href="https://petrolprice.xyz/blog/" data-i18n="nav.investors">Blog</a>
+          <a data-site-path="/brand/" href="https://petrolprice.xyz/brand/" data-i18n="nav.brand">Brand</a>
+          <a data-site-path="/faq/" href="https://petrolprice.xyz/faq/" data-i18n="nav.faq">FAQ</a>
+          <a data-site-path="/methodology/" href="https://petrolprice.xyz/methodology/" data-i18n="nav.methodology">Methodology</a>
           <a data-site-path="/mcp" href="https://petrolprice.xyz/mcp">MCP</a>
         </nav>
       </div>
       <div class="footer-divider" aria-hidden="true"></div>
       <div class="footer-row footer-row-bottom">
         <div class="footer-legal">
-          <span class="footer-copyright">© 2026 PetrolPrice. All rights reserved.</span>
+          <span class="footer-copyright" data-i18n="footer.rights">© 2026 PetrolPrice. All rights reserved.</span>
         </div>
       </div>
     </footer>

@@ -115,7 +115,7 @@ function sinceHtml(iso) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return '';
   const d = new Date(`${iso}T00:00:00Z`);
   const label = d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-  return `<span class="ppx-freshness ppx-freshness--since"> since ${esc(label)}</span>`;
+  return `<span class="ppx-freshness ppx-freshness--since"> <span data-i18n="jf.sinceDate">since</span> ${esc(label)}</span>`;
 }
 
 /** The dashboard's change cell. Down is green: a price cut is good news. */
@@ -128,6 +128,9 @@ function pctCellHtml(p) {
   return `<span class="${cls}">${arrow ? `${arrow} ` : ''}${esc(Math.abs(p).toFixed(1) + '%')}</span>`;
 }
 
+/* i18n keys for the registry's grades (assets/i18n/*.json). */
+const GRADE_KEY = { all: 'table.all', entry: 'fuel.entry', regular: 'fuel.regular', advanced: 'ai.advanced' };
+
 function renderRow(row, rank, history, gradeLabels) {
   const grade = gradeLabels[row.grade] || row.grade;
   const chg = pctChange(history, row.id, row.blended, 30, TODAY);
@@ -137,7 +140,7 @@ function renderRow(row, rank, history, gradeLabels) {
     <div class="app-home-region-cell">${providerMark(row)}
       <div class="app-home-region-label">
         <span class="app-home-region-country">${esc(row.model)}</span>
-        <span class="app-home-region-place-row"><span class="app-home-region-place">${esc(row.providerName)} · ${esc(grade)}</span></span>
+        <span class="app-home-region-place-row"><span class="app-home-region-place">${esc(row.providerName)} · <span data-i18n="${GRADE_KEY[row.grade] || ''}">${esc(grade)}</span></span></span>
       </div>
     </div>
   </td>
@@ -160,7 +163,7 @@ function renderPage({ registry, rows, history, live, date }) {
     .map(
       (g, i) =>
         `<button type="button" role="tab" class="app-home-fuel-tab${i === 0 ? ' app-home-fuel-tab--active' : ''}" ` +
-        `data-grade="${g.id}" aria-selected="${i === 0}">${g.label}</button>`,
+        `data-grade="${g.id}" aria-selected="${i === 0}"${GRADE_KEY[g.id] ? ` data-i18n="${GRADE_KEY[g.id]}"` : ''}>${g.label}</button>`,
     )
     .join('\n                ');
 
@@ -171,8 +174,8 @@ function renderPage({ registry, rows, history, live, date }) {
   })}
 ${appHeader()}
       <div class="intel-head">
-        <h1 class="intel-title">The price of intelligence</h1>
-        <p class="intel-lede">USD per million tokens, blended ${BASKET.input}:${BASKET.output} input to output, list price.</p>
+        <h1 class="intel-title" data-i18n="ai.title">The price of intelligence</h1>
+        <p class="intel-lede" data-i18n="ai.lede" data-i18n-vars='${esc(JSON.stringify({ in: BASKET.input, out: BASKET.output }))}'>USD per million tokens, blended ${BASKET.input}:${BASKET.output} input to output, list price.</p>
       </div>
 
       <nav class="app-home-fuel-tabs intel-tabs" aria-label="Model grade">
@@ -187,16 +190,16 @@ ${appHeader()}
             <tr>
               <th class="app-home-th app-home-th--rank" scope="col">#</th>
               <th class="app-home-th app-home-th--name app-home-th--sortable" data-sort-col="model" scope="col">
-                <button type="button" class="app-home-col-head-btn" aria-label="Sort by model">Model</button>
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by model" data-i18n="ai.model">Model</button>
               </th>
               <th class="app-home-th intel-th--rate app-home-th--sortable" data-sort-col="input" scope="col">
-                <button type="button" class="app-home-col-head-btn" aria-label="Sort by input price">In</button>
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by input price" data-i18n="ai.in">In</button>
               </th>
               <th class="app-home-th intel-th--rate app-home-th--sortable" data-sort-col="cache" scope="col">
-                <button type="button" class="app-home-col-head-btn" aria-label="Sort by cached input price">Cache</button>
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by cached input price" data-i18n="ai.cache">Cache</button>
               </th>
               <th class="app-home-th intel-th--rate app-home-th--sortable" data-sort-col="output" scope="col">
-                <button type="button" class="app-home-col-head-btn" aria-label="Sort by output price">Out</button>
+                <button type="button" class="app-home-col-head-btn" aria-label="Sort by output price" data-i18n="ai.out">Out</button>
               </th>
               <th class="app-home-th app-home-th--price app-home-th--sortable" data-sort-col="price" scope="col" aria-sort="ascending">
                 <button type="button" class="app-home-col-head-btn app-home-col-head-btn--active" aria-label="Sort by blended price">Mtok</button>
@@ -212,17 +215,17 @@ ${ranked.map((r, i) => renderRow(r, i + 1, history, gradeLabels)).join('\n')}
         </table>
       </div>
 
-      <p class="intel-foot">
+      <p class="intel-foot" data-i18n="ai.book" data-i18n-vars='${esc(JSON.stringify({ read: formatBookCost(anchor.read), write: formatBookCost(anchor.write), model: regular.model }))}'>
         ≈ ${formatBookCost(anchor.read)} to read a 300-page book at ${esc(regular.model)} rates,
         ${formatBookCost(anchor.write)} to write one.
       </p>
 
-      <p class="intel-meta">
+      <p class="intel-meta" data-i18n-html="${live ? 'ai.metaLive' : 'ai.metaLast'}" data-i18n-vars='${esc(JSON.stringify({ n: ranked.length, date, in: BASKET.input, out: BASKET.output }))}'>
         ${ranked.length} models · ${live ? 'read from the record' : 'last read'} ${esc(date)} ·
         basket: ${BASKET.input}:${BASKET.output} input:output, list price, no caching or batch discounts ·
         <a href="/methodology/">Methodology</a>
       </p>
-      <p class="intel-meta intel-meta--caveat">
+      <p class="intel-meta intel-meta--caveat" data-i18n="ai.caveat">
         A token is not a litre. Models burn different numbers of tokens for the same job — a reasoning
         model bills for thinking you never see — so a cheaper price per token does not always mean a
         cheaper answer. We publish the metered price, not a score.

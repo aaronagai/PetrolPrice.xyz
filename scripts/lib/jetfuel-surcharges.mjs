@@ -139,22 +139,22 @@ export function renderSurchargeSection(schedules, { usdRates = {}, today = null 
       const soon = r.current && r.upcoming
         ? `<span class="jf-sc-soon">→ ${money(r.upcoming.amount, r.upcoming.currency, usdRates)} from ${esc(dayLabel(r.upcoming.date))}</span>`
         : !r.current && r.upcoming
-          ? `<span class="jf-sc-soon">from ${esc(dayLabel(r.upcoming.date))}</span>`
-          : `<span class="jf-sc-soon">since ${esc(dayLabel(shown.date))}</span>`;
+          ? `<span class="jf-sc-soon"><span data-i18n="jf.fromDate">from</span> ${esc(dayLabel(r.upcoming.date))}</span>`
+          : `<span class="jf-sc-soon"><span data-i18n="jf.sinceDate">since</span> ${esc(dayLabel(shown.date))}</span>`;
       const hist = r.history.length > 1
-        ? `<details class="jf-sc-hist"><summary>History</summary><ul>${r.history
+        ? `<details class="jf-sc-hist"><summary data-i18n="jf.history">History</summary><ul>${r.history
             .slice()
             .reverse()
             .map((h) => `<li><span>${esc(dayLabel(h.date))}</span><span>${localMoney(h.amount, h.currency)}</span></li>`)
             .join('')}</ul></details>`
         : '';
       const src = (shown.url || s.url)
-        ? ` · <a href="${esc(shown.url || s.url)}" rel="noopener nofollow" target="_blank">${s.how === 'typed' ? 'Announcement' : 'Source'}</a>`
+        ? ` · <a href="${esc(shown.url || s.url)}" rel="noopener nofollow" target="_blank" data-i18n="${s.how === 'typed' ? 'jf.announcement' : 'jf.source'}">${s.how === 'typed' ? 'Announcement' : 'Source'}</a>`
         : '';
       return `<tr class="app-home-row jf-sc-row" data-origin="${esc(slug(ORIGIN_SHORT(s.origin)))}">
   <td class="app-home-td app-home-td--rank">${i + 1}</td>
   <td class="app-home-td app-home-td--name">
-    <div class="app-home-region-label"><span class="app-home-region-country">${esc(s.airline)}</span><span class="app-home-region-place-row"><span class="app-home-region-place">${esc(r.route.replace(/^Japan-/, 'Japan–'))} · from ${esc(ORIGIN_SHORT(s.origin))}${src}</span></span></div>${hist}
+    <div class="app-home-region-label"><span class="app-home-region-country">${esc(s.airline)}</span><span class="app-home-region-place-row"><span class="app-home-region-place">${esc(r.route.replace(/^Japan-/, 'Japan–'))} · <span data-i18n="jf.fromPlace">from</span> ${esc(ORIGIN_SHORT(s.origin))}${src}</span></span></div>${hist}
   </td>
   <td class="app-home-td app-home-td--price">${money(shown.amount, shown.currency, usdRates)}${
         shown.currency === 'USD' ? '' : `<span class="jf-sc-local">${localMoney(shown.amount, shown.currency)}</span>`
@@ -165,12 +165,12 @@ export function renderSurchargeSection(schedules, { usdRates = {}, today = null 
     .join('\n');
 
   const tabs = [['all', 'All'], ...origins.map((o) => [slug(o), o])]
-    .map(([k, label], i) => `<button type="button" role="tab" class="app-home-fuel-tab${i === 0 ? ' app-home-fuel-tab--active' : ''}" data-sc-origin="${esc(k)}" aria-selected="${i === 0}">${esc(label)}</button>`)
+    .map(([k, label], i) => `<button type="button" role="tab" class="app-home-fuel-tab${i === 0 ? ' app-home-fuel-tab--active' : ''}" data-sc-origin="${esc(k)}" aria-selected="${i === 0}"${k === 'all' ? ' data-i18n="table.all"' : ''}>${esc(label)}</button>`)
     .join('');
 
   return `<section class="jf-sc" id="surcharges" aria-labelledby="jf-sc-title">
-  <h2 class="jf-sc-title" id="jf-sc-title">Airline fuel surcharges</h2>
-  <p class="jf-sc-lede">What airlines add to each ticket for fuel — one way, per passenger, per flight — from each airline's own announcements, biggest first. Amounts follow the currency in Settings; the small figure is what the airline charges.</p>
+  <h2 class="jf-sc-title" id="jf-sc-title" data-i18n="jf.scTitle">Airline fuel surcharges</h2>
+  <p class="jf-sc-lede" data-i18n="jf.scLede">What airlines add to each ticket for fuel — one way, per passenger, per flight — from each airline's own announcements, biggest first. Amounts follow the currency in Settings; the small figure is what the airline charges.</p>
   <nav class="app-home-fuel-tabs jf-sc-tabs" aria-label="Where the journey starts" role="tablist">
     <div class="app-home-fuel-tabs-scroll" role="presentation">${tabs}</div>
   </nav>
@@ -178,9 +178,9 @@ export function renderSurchargeSection(schedules, { usdRates = {}, today = null 
   <table class="app-home-table jf-sc-table" aria-label="Airline fuel surcharges">
     <thead><tr>
       <th class="app-home-th app-home-th--rank" scope="col">#</th>
-      <th class="app-home-th app-home-th--name" scope="col">Airline · route</th>
-      <th class="app-home-th app-home-th--price" scope="col">One way</th>
-      <th class="app-home-th app-home-th--chg" scope="col">Change</th>
+      <th class="app-home-th app-home-th--name" scope="col" data-i18n="jf.airlineRoute">Airline · route</th>
+      <th class="app-home-th app-home-th--price" scope="col" data-i18n="jf.oneWay">One way</th>
+      <th class="app-home-th app-home-th--chg" scope="col" data-i18n="jf.change">Change</th>
     </tr></thead>
     <tbody id="jf-sc-tbody">
 ${body}

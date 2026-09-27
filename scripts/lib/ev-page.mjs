@@ -29,6 +29,8 @@ export const UTILITIES = {
   electricity: {
     slug: 'electricity',
     label: 'Electricity',
+    labelKey: 'nav.electricity',
+    footKey: 'ev.footElectricity',
     unit: 'kWh',
     unitLabel: '/kWh',
     navSub: 'Household price per kWh',
@@ -47,6 +49,8 @@ we track there.`,
   water: {
     slug: 'water',
     label: 'Water',
+    labelKey: 'nav.water',
+    footKey: 'ev.footWater',
     unit: 'm³',
     unitLabel: '/m³',
     navSub: 'Household price per m³',
@@ -67,6 +71,8 @@ World Bank's IBNET and GWI tariff surveys use. Open a row for what its figure in
   gas: {
     slug: 'natural-gas',
     label: 'Natural gas',
+    labelKey: 'nav.gas',
+    footKey: 'ev.footGas',
     unit: 'kWh',
     unitLabel: '/kWh',
     navSub: 'Household price per kWh',
@@ -90,6 +96,8 @@ half-yearly and arrive months late, so each row says the period it is for. Per k
   jetfuel: {
     slug: 'jet-fuel',
     label: 'Jet fuel',
+    labelKey: 'nav.jetFuel',
+    footKey: 'ev.footJet',
     unit: 'L',
     unitLabel: '/L',
     navSub: 'Airport and benchmark prices',
@@ -108,6 +116,7 @@ are posted airport prices, some before tax. Open a row for what its figure inclu
        household / business classes (api/_lib/jetfuel-sheet.js); the page calls
        them what they are. */
     classLabels: { household: 'Domestic', business: 'International', industrial: 'Industrial' },
+    classKeys: { household: 'ev.domestic', business: 'ev.international', industrial: 'ev.industrial' },
     /* Stored per litre; Settings → Units (`ppx:unit`) can show US gallons. */
     volume: true,
     /* Markets whose own quote is per gallon: under the default Auto unit the
@@ -122,6 +131,10 @@ let U = UTILITIES.electricity;
 /** The label a class goes by on the current utility's page. */
 function classLabel(cls) {
   return (U.classLabels && U.classLabels[cls]) || CLASS_LABEL[cls];
+}
+/** …and its i18n key (assets/i18n/*.json). */
+function classKey(cls) {
+  return (U.classKeys && U.classKeys[cls]) || { household: 'ev.household', business: 'ev.business', industrial: 'ev.industrial' }[cls];
 }
 
 export function esc(s) {
@@ -249,7 +262,7 @@ function sinceHtml(period) {
   const d = new Date(`${iso}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return '';
   const label = d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-  return `<span class="ppx-freshness ppx-freshness--since"> since ${esc(label)}</span>`;
+  return `<span class="ppx-freshness ppx-freshness--since" data-since="${iso}"> since ${esc(label)}</span>`;
 }
 
 function pctCellHtml(p) {
@@ -538,7 +551,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
 <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
 <link rel="stylesheet" href="/assets/app.min.css?v=pages-3" />
 <!-- The app shell: sidebar + sheet (assets/app-rail.js). Render-blocking and small. -->
-<link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-29" />
+<link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-30" />
 <script type="module" src="/assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>
 <script type="module" src="/assets/app-market-detail.mjs?v=md-1"></script>
 <style>${PAGE_CSS}</style>
@@ -551,7 +564,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
    script /home and /compare use. */
 function header(contextLabel) {
   return `<body class="ppx-shell ppx-shell--home">
-<script src="/assets/app-rail.min.js?v=rail-29"></script>
+<script src="/assets/app-rail.min.js?v=rail-30"></script>
 <div class="app-home app-home--page" id="app-home">
 <header class="app-home-top" aria-label="${esc(contextLabel)}">
   <div class="app-home-top-brand-row">
@@ -589,8 +602,23 @@ function navOverlay(current) {
   /* `data-app-path` is what keeps a staging reader on staging: the href is the
      production URL for the no-JS case, and the script below rewrites it to the
      host actually being read. */
+  const KEYS = {
+    Home: ['nav.home', 'nav.homeSub'],
+    'Petrol & Diesel': ['nav.dashboard', 'nav.dashboardSub'],
+    Electricity: ['nav.electricity', 'nav.electricityRateSub'],
+    Water: ['nav.water', 'nav.waterSub'],
+    'Natural gas': ['nav.gas', 'nav.gasSub'],
+    'Jet fuel': ['nav.jetFuel', 'nav.jetFuelSub'],
+    Intelligence: ['nav.intelligence', 'nav.intelligenceSub'],
+    'Compare Markets': ['nav.compareMarkets', 'nav.compareSub'],
+    'My Garage': ['settings.myGarage', 'nav.garageSub'],
+    'Time Machine': ['nav.timeMachine', 'nav.timeMachineSub'],
+    Settings: ['settings.title', 'nav.settingsSub'],
+    About: ['nav.about', 'nav.aboutSub'],
+  };
   const item = (path, label, sub, isCurrent, opts) => {
     const o = opts || {};
+    const k = KEYS[label] || [];
     const attrs = [
       o.id ? `id="${o.id}"` : '',
       'class="app-nav-menu-item"',
@@ -600,13 +628,13 @@ function navOverlay(current) {
       isCurrent ? 'data-current="1" aria-disabled="true"' : '',
     ].filter(Boolean).join(' ');
     return `<a ${attrs}>
-      <span>${esc(label)}</span>
-      <span class="app-nav-menu-item-sub">${esc(sub)}</span>
+      <span${k[0] ? ` data-i18n="${k[0]}"` : ''}>${esc(label)}</span>
+      <span class="app-nav-menu-item-sub"${k[1] ? ` data-i18n="${k[1]}"` : ''}>${esc(sub)}</span>
     </a>`;
   };
 
   return `<div id="app-nav-overlay" class="app-nav-overlay" hidden aria-hidden="true">
-  <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
+  <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-i18n-attr="aria-label:aria.closeMenu" data-nav-dismiss></button>
   <div class="app-nav-overlay-panel" role="presentation">
     <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
       ${item('/', 'Home', 'Every energy price at a glance', false)}
@@ -651,11 +679,11 @@ function footer() {
   <div class="footer-row footer-row-top">
     <div class="footer-brand site-wordmark">petrolprice.xyz</div>
     <nav class="footer-nav-primary" aria-label="Footer">
-      <a data-site-path="/fuel-prices/" href="https://petrolprice.xyz/fuel-prices/">Fuel prices</a>
-      <a data-app-path="/electricity" href="https://app.petrolprice.xyz/electricity">Electricity</a>
-      <a data-app-path="/water" href="https://app.petrolprice.xyz/water">Water</a>
-      <a data-app-path="/natural-gas" href="https://app.petrolprice.xyz/natural-gas">Natural gas</a>
-      <a data-app-path="/jet-fuel" href="https://app.petrolprice.xyz/jet-fuel">Jet fuel</a>
+      <a data-site-path="/fuel-prices/" href="https://petrolprice.xyz/fuel-prices/" data-i18n="footer.fuelPrices">Fuel prices</a>
+      <a data-app-path="/electricity" href="https://app.petrolprice.xyz/electricity" data-i18n="nav.electricity">Electricity</a>
+      <a data-app-path="/water" href="https://app.petrolprice.xyz/water" data-i18n="nav.water">Water</a>
+      <a data-app-path="/natural-gas" href="https://app.petrolprice.xyz/natural-gas" data-i18n="nav.gas">Natural gas</a>
+      <a data-app-path="/jet-fuel" href="https://app.petrolprice.xyz/jet-fuel" data-i18n="nav.jetFuel">Jet fuel</a>
       <a data-site-path="/about/" href="https://petrolprice.xyz/about/" data-i18n="nav.about">About</a>
       <a data-site-path="/faq/" href="https://petrolprice.xyz/faq/" data-i18n="nav.faq">FAQ</a>
       <a data-site-path="/mcp" href="https://petrolprice.xyz/mcp">MCP</a>
@@ -664,11 +692,11 @@ function footer() {
   <div class="footer-divider" aria-hidden="true"></div>
   <div class="footer-row footer-row-bottom">
     <div class="footer-legal">
-      <span class="footer-copyright">© 2026 petrolprice.xyz. All rights reserved.</span>
+      <span class="footer-copyright" data-i18n="footer.rights">© 2026 petrolprice.xyz. All rights reserved.</span>
       <span class="footer-legal-sep" aria-hidden="true">·</span>
-      <a data-site-path="/privacy/" href="https://petrolprice.xyz/privacy/">Privacy Policy</a>
+      <a data-site-path="/privacy/" href="https://petrolprice.xyz/privacy/" data-i18n="footer.privacy">Privacy Policy</a>
       <span class="footer-legal-sep" aria-hidden="true">·</span>
-      <a data-site-path="/terms/" href="https://petrolprice.xyz/terms/">Terms of Service</a>
+      <a data-site-path="/terms/" href="https://petrolprice.xyz/terms/" data-i18n="footer.terms">Terms of Service</a>
     </div>
     <div class="footer-contact"><a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a></div>
   </div>
@@ -1379,17 +1407,17 @@ const GLOBE_SVG =
    second copy of the same 63 markets is a second thing to drift. */
 function marketSheet() {
   return `<div class="app-home-country-sheet app-home-bottom-sheet" id="ev-market-sheet" hidden>
-  <button type="button" class="app-home-country-sheet-backdrop app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
+  <button type="button" class="app-home-country-sheet-backdrop app-home-bottom-sheet-backdrop" aria-label="Close" data-i18n-attr="aria-label:aria.close" data-ev-dismiss></button>
   <div class="app-home-country-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ev-market-sheet-title">
     <div class="app-home-country-sheet-handle app-home-bottom-sheet-handle" role="presentation"><span class="app-home-country-sheet-handle-bar app-home-bottom-sheet-handle-bar"></span></div>
     <div class="app-home-country-sheet-header app-home-bottom-sheet-header">
-      <h2 class="app-home-country-sheet-title app-home-bottom-sheet-title" id="ev-market-sheet-title">Market</h2>
-      <button type="button" class="app-home-bottom-sheet-close" aria-label="Close" data-ev-dismiss>&times;</button>
+      <h2 class="app-home-country-sheet-title app-home-bottom-sheet-title" id="ev-market-sheet-title" data-i18n="table.market">Market</h2>
+      <button type="button" class="app-home-bottom-sheet-close" aria-label="Close" data-i18n-attr="aria-label:aria.close" data-ev-dismiss>&times;</button>
     </div>
     <div class="app-home-country-sheet-search app-home-region-search-sheet-field search-field" role="search">
-      <div class="app-home-search search">${MAGNIFIER}<input class="app-home-search-input" id="ev-market-search" type="search" placeholder="Search markets…" autocomplete="off" spellcheck="false" aria-label="Search markets" /></div>
+      <div class="app-home-search search">${MAGNIFIER}<input class="app-home-search-input" id="ev-market-search" type="search" placeholder="Search markets…" autocomplete="off" spellcheck="false" aria-label="Search markets" data-i18n-attr="placeholder:aria.searchMarketsPlaceholder,aria-label:aria.searchMarkets" /></div>
     </div>
-    <div class="app-home-country-sheet-list app-home-bottom-sheet-list" id="ev-market-list" role="listbox" aria-multiselectable="true" aria-label="Markets"></div>
+    <div class="app-home-country-sheet-list app-home-bottom-sheet-list" id="ev-market-list" role="listbox" aria-multiselectable="true" aria-label="Markets" data-i18n-attr="aria-label:rail.markets"></div>
   </div>
 </div>`;
 }
@@ -1408,7 +1436,7 @@ function nearSection() {
       <thead>
         <tr>
           <th class="app-home-th app-home-th--rank" scope="col">#</th>
-          <th class="app-home-th app-home-th--name" scope="col">Market</th>
+          <th class="app-home-th app-home-th--name" scope="col" data-i18n="table.market">Market</th>
           <th class="app-home-th app-home-th--price" scope="col"><span class="ev-unit">${esc(U.unitLabel)}</span></th>
           <th class="app-home-th app-home-th--chg" scope="col">1M %</th>
         </tr>
@@ -1439,7 +1467,7 @@ function marketDetailSheet() {
       <span class="app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
     </div>
     <div class="app-home-detail-actions">
-      <button type="button" class="app-home-detail-action" id="ev-detail-share" aria-label="Share this market">
+      <button type="button" class="app-home-detail-action" id="ev-detail-share" aria-label="Share this market" data-i18n-attr="aria-label:aria.shareMarket">
         <svg class="app-home-detail-action-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 15V3"></path>
           <path d="M8 7l4-4 4 4"></path>
@@ -1447,8 +1475,8 @@ function marketDetailSheet() {
         </svg>
       </button>
     </div>
-    <button type="button" class="app-home-detail-sheet-close app-home-bottom-sheet-close" id="ev-detail-sheet-close" aria-label="Close" data-ev-dismiss>×</button>
-    <h2 id="ev-detail-sheet-title" class="app-home-detail-sheet-sr-title" hidden>Market details</h2>
+    <button type="button" class="app-home-detail-sheet-close app-home-bottom-sheet-close" id="ev-detail-sheet-close" aria-label="Close" data-i18n-attr="aria-label:aria.close" data-ev-dismiss>×</button>
+    <h2 id="ev-detail-sheet-title" class="app-home-detail-sheet-sr-title" hidden data-i18n="section.marketDetails">Market details</h2>
     <div class="app-home-detail-body sheet" id="ev-detail-body" aria-label="Market details">
       <div class="sheet-scroll app-home-detail-scroll" id="ev-detail-scroll">
         <div class="sheet-cards-stack">
@@ -1467,11 +1495,11 @@ function marketDetailSheet() {
               </div>
             </div>
             <div class="chart-wrap">
-              <canvas id="ev-detail-chart" aria-label="Price history chart"></canvas>
+              <canvas id="ev-detail-chart" aria-label="Price history chart" data-i18n-attr="aria-label:aria.priceHistoryChart"></canvas>
               <div class="app-home-detail-chart-xfollow" id="ev-detail-chart-xfollow" aria-hidden="true"></div>
             </div>
             <div class="app-home-detail-chart-footer">
-              <div class="app-home-detail-chart-tabs" role="tablist" aria-label="Chart timeframe" id="ev-detail-chart-tabs">
+              <div class="app-home-detail-chart-tabs" role="tablist" aria-label="Chart timeframe" data-i18n-attr="aria-label:aria.chartTimeframe" id="ev-detail-chart-tabs">
                 <span class="app-home-detail-chart-tabs-pill" aria-hidden="true"></span>
                 <button type="button" class="app-home-detail-chart-tab" data-range="1w" role="tab" aria-selected="false">1W</button>
                 <button type="button" class="app-home-detail-chart-tab is-active" data-range="1m" role="tab" aria-selected="true">1M</button>
@@ -1495,12 +1523,12 @@ function marketDetailSheet() {
 
 function sortSheet(options) {
   return `<div class="app-home-period-sheet app-home-bottom-sheet" id="ev-sort-sheet" hidden>
-  <button type="button" class="app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
+  <button type="button" class="app-home-bottom-sheet-backdrop" aria-label="Close" data-i18n-attr="aria-label:aria.close" data-ev-dismiss></button>
   <div class="app-home-period-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ev-sort-sheet-title">
     <div class="app-home-bottom-sheet-handle" role="presentation"><span class="app-home-bottom-sheet-handle-bar"></span></div>
     <div class="app-home-bottom-sheet-header">
-      <h2 class="app-home-bottom-sheet-title" id="ev-sort-sheet-title">Sort</h2>
-      <button type="button" class="app-home-bottom-sheet-close" aria-label="Close" data-ev-dismiss>&times;</button>
+      <h2 class="app-home-bottom-sheet-title" id="ev-sort-sheet-title" data-i18n="table.sort">Sort</h2>
+      <button type="button" class="app-home-bottom-sheet-close" aria-label="Close" data-i18n-attr="aria-label:aria.close" data-ev-dismiss>&times;</button>
     </div>
     <div class="app-home-period-sheet-list app-home-bottom-sheet-list" id="ev-sort-list" role="listbox" aria-label="Sort">${options}</div>
   </div>
@@ -1509,18 +1537,18 @@ function sortSheet(options) {
 
 function searchSheet() {
   return `<div class="app-home-region-search-sheet app-home-bottom-sheet" id="ev-search-sheet" hidden>
-  <button type="button" class="app-home-bottom-sheet-backdrop" aria-label="Close" data-ev-dismiss></button>
-  <div class="app-home-region-search-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-label="Search markets">
+  <button type="button" class="app-home-bottom-sheet-backdrop" aria-label="Close" data-i18n-attr="aria-label:aria.close" data-ev-dismiss></button>
+  <div class="app-home-region-search-sheet-panel app-home-bottom-sheet-panel" role="dialog" aria-modal="true" aria-label="Search markets" data-i18n-attr="aria-label:aria.searchMarkets">
     <div class="app-home-bottom-sheet-handle" role="presentation"><span class="app-home-bottom-sheet-handle-bar"></span></div>
     <div class="app-home-region-search-sheet-field search-field" role="search">
-      <div class="app-home-search search">${MAGNIFIER}<input class="app-home-search-input" id="ev-search" type="search" placeholder="Search markets…" autocomplete="off" spellcheck="false" aria-label="Search markets" /></div>
+      <div class="app-home-search search">${MAGNIFIER}<input class="app-home-search-input" id="ev-search" type="search" placeholder="Search markets…" autocomplete="off" spellcheck="false" aria-label="Search markets" data-i18n-attr="placeholder:aria.searchMarketsPlaceholder,aria-label:aria.searchMarkets" /></div>
     </div>
     <div class="app-home-region-search-sheet-scroll">
       <div class="app-home-search-suggestions">
         <section class="app-home-search-suggest-section">
-          <div class="app-home-search-suggest-head"><span class="app-home-search-suggest-title" id="ev-search-head">All markets</span></div>
+          <div class="app-home-search-suggest-head"><span class="app-home-search-suggest-title" id="ev-search-head" data-i18n="ev.allMarkets">All markets</span></div>
           <div class="app-home-search-suggest-list" role="list" id="ev-search-list"></div>
-          <p class="ev-empty" id="ev-search-empty" hidden>No markets match that search.</p>
+          <p class="ev-empty" id="ev-search-empty" hidden data-i18n="ev.noMatch">No markets match that search.</p>
         </section>
       </div>
     </div>
@@ -1652,17 +1680,17 @@ export function renderIndex(markets, opts = {}) {
   const SORTS = [
     ['kwh', U.unitLabel],
     ['chg', '1M %'],
-    ['name', 'Market A–Z'],
+    ['name', 'Market A–Z', 'ev.sortName'],
   ];
   /* app-home-country-option rather than app-home-period-option: the period rows
      app.css ships have no selected state at all, and this list needs to show
      which sort is on. The country row is the generic sheet option — label plus
      a ✓ on aria-selected — and without a flag span it is just the label. */
   const sortOptions = SORTS.map(
-    ([k, label], i) =>
+    ([k, label, key], i) =>
       `<button type="button" class="app-home-country-option ev-sort-option" role="option" aria-selected="${
         i === 0 ? 'true' : 'false'
-      }" data-sortopt="${k}"><span class="app-home-country-option-label">${esc(label)}</span></button>`,
+      }" data-sortopt="${k}"><span class="app-home-country-option-label"${key ? ` data-i18n="${key}"` : ''}>${esc(label)}</span></button>`,
   ).join('');
 
   /* The dashboard gives each trigger's chevron its own class so it renders
@@ -1673,13 +1701,13 @@ export function renderIndex(markets, opts = {}) {
     `<svg class="${cls}" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 
   const actions = `<div class="app-home-fuel-tabs-actions">
-    <button type="button" id="ev-search-btn" class="app-home-fuel-tabs-search-btn" aria-label="Search markets" aria-haspopup="dialog" aria-controls="ev-search-sheet" aria-expanded="false">
+    <button type="button" id="ev-search-btn" class="app-home-fuel-tabs-search-btn" aria-label="Search markets" data-i18n-attr="aria-label:aria.searchMarkets" aria-haspopup="dialog" aria-controls="ev-search-sheet" aria-expanded="false">
       ${MAGNIFIER}
     </button>
     <div class="app-home-country-dropdown ev-dd" id="ev-market-dd">
       <button type="button" id="ev-market-trigger" class="app-home-country-trigger app-home-country-tabs-trigger" aria-haspopup="dialog" aria-controls="ev-market-sheet" aria-expanded="false" aria-label="Filter by market, all markets">
         <span class="app-home-country-trigger-icon" id="ev-market-icon" aria-hidden="true">${GLOBE_SVG}</span>
-        <span class="app-home-country-trigger-label" id="ev-market-label">All markets</span>
+        <span class="app-home-country-trigger-label" id="ev-market-label" data-i18n="ev.allMarkets">All markets</span>
         ${chevron('app-home-country-tabs-trigger-chevron')}
       </button>
     </div>
@@ -1701,12 +1729,12 @@ export function renderIndex(markets, opts = {}) {
      an All view mixes three customers into one ranking where the cheapest row
      may be an industrial tariff nobody reading can buy. All stays available. */
   const defaultClass = presentClasses.includes('household') ? 'household' : 'all';
-  const classTabs = [['all', 'All'], ...presentClasses.map((c) => [c, classLabel(c)])]
+  const classTabs = [['all', 'All', 'table.all'], ...presentClasses.map((c) => [c, classLabel(c), classKey(c)])]
     .map(
-      ([key, label]) =>
+      ([key, label, i18n]) =>
         `<button type="button" role="tab" class="app-home-fuel-tab${
           key === defaultClass ? ' app-home-fuel-tab--active' : ''
-        }" data-ev-class="${esc(key)}" aria-selected="${key === defaultClass ? 'true' : 'false'}">${esc(label)}</button>`,
+        }" data-ev-class="${esc(key)}" aria-selected="${key === defaultClass ? 'true' : 'false'}" data-i18n="${i18n}">${esc(label)}</button>`,
     )
     .join('\n      ');
 
@@ -1728,7 +1756,7 @@ export function renderIndex(markets, opts = {}) {
           : '') +
         sinceHtml(r.effectiveFrom);
 
-      return `<tr class="app-home-row ev-trow" data-slug="${esc(r.slug)}" data-region="${esc(
+      return `<tr class="app-home-row ev-trow" data-iso="${esc(r.iso2 || '')}" data-slug="${esc(r.slug)}" data-region="${esc(
         r.regionSlug,
       )}" data-region-name="${esc(r.region)}" data-provider="${esc(
         r.provider,
@@ -1760,27 +1788,27 @@ export function renderIndex(markets, opts = {}) {
      text off the second. Rendering it server-side means the arrow is on the
      default (cheapest /kWh) column before any script runs — which is
      also the only thing telling a reader these headers are sortable at all. */
-  const th = (label, col, cls = '', sorted = false, unit = false) =>
+  const th = (label, col, cls = '', sorted = false, unit = false, key = null) =>
     `<th class="app-home-th ${cls} app-home-th--sortable" data-sort-col="${col}" scope="col"${
       sorted ? ' aria-sort="ascending"' : ''
     }>
       <button type="button" class="app-home-col-head-btn${
         sorted ? ' app-home-col-head-btn--active' : ''
-      }" data-sort="${col}">${unit ? `<span class="ev-unit">${esc(label)}</span>` : esc(label)}</button>
+      }" data-sort="${col}"${key ? ` data-i18n="${key}"` : ''}>${unit ? `<span class="ev-unit">${esc(label)}</span>` : esc(label)}</button>
     </th>`;
 
   return `${head({ title, description, canonical: `${ORIGIN}/${U.slug}`, noindex: !markets.some((m) => m.indexable) })}
 ${header(U.label)}
 <main class="ev-wrap">
 <div class="ev-hero">
-  <h1 class="ev-hero-kicker">${esc(U.label)}</h1>
+  <h1 class="ev-hero-kicker" data-i18n="${U.labelKey}">${esc(U.label)}</h1>
 </div>
 ${opts.introHtml || ''}
 
 ${nearSection()}
 
 <div class="ev-controls">
-  <nav class="app-home-fuel-tabs ev-tabs" aria-label="Customer type" role="tablist">
+  <nav class="app-home-fuel-tabs ev-tabs" aria-label="Customer type" data-i18n-attr="aria-label:ev.customerType" role="tablist">
     <div class="app-home-fuel-tabs-scroll" role="presentation">
       ${classTabs}
       <span class="app-home-fuel-tabs-indicator" aria-hidden="true"></span>
@@ -1794,7 +1822,7 @@ ${nearSection()}
     <thead>
       <tr>
         <th class="app-home-th app-home-th--rank">#</th>
-        ${th('Market', 'name', 'app-home-th--name')}
+        ${th('Market', 'name', 'app-home-th--name', false, false, 'table.market')}
         ${th(U.unitLabel, 'kwh', 'app-home-th--price', true, true)}
         ${th('1M %', 'chg', 'app-home-th--chg')}
 
@@ -1805,8 +1833,8 @@ ${body}
     </tbody>
   </table>
 </div>
-<p class="ev-empty" id="ev-empty" hidden>No markets match that search.</p>
-<p class="ev-meta">${U.footnote}</p>
+<p class="ev-empty" id="ev-empty" hidden data-i18n="ev.noMatch">No markets match that search.</p>
+<p class="ev-meta" data-i18n-html="${U.footKey}">${U.footnote}</p>
 ${opts.outroHtml || ''}
 </main>
 ${footer()}
@@ -1836,6 +1864,7 @@ function indexScript(usdRates, detailRows) {
       brand: r.brand || r.provider,
       place: r.place || '',
       clsLabel: r.clsLabel || '',
+      cls: r.cls || '',
       iso2: r.iso2 || '',
       name: r.name || '',
       slug: r.slug || '',
@@ -1856,6 +1885,34 @@ function indexScript(usdRates, detailRows) {
   var USD_RATES = ${JSON.stringify(usdRates && typeof usdRates === 'object' ? usdRates : { USD: 1 })};
   var PPX_CURRENCIES = ${JSON.stringify(PPX_CURRENCIES)};
   var EV_DETAIL = ${JSON.stringify(detailPayload)};
+  /* Language (Settings → Language): the rail boots assets/i18n.js. T() keeps
+     the English when a key or the dictionary is missing; country names come
+     from the browser (Intl). Rows are rendered in English at build time and
+     relabelled once the dictionary is in (relabelRows). */
+  var CLASS_KEYS = ${JSON.stringify({ household: classKey('household'), business: classKey('business'), industrial: classKey('industrial') })};
+  function T(key, en, vars) {
+    var s = null;
+    try { s = window.ppxT ? window.ppxT(key, vars) : null; } catch (_) {}
+    if (s == null || s === key) {
+      s = en;
+      if (vars) s = String(s).replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? String(vars[k]) : m; });
+    }
+    return s;
+  }
+  function lang() {
+    try { return window.ppxI18n ? window.ppxI18n.getLocale() : 'en'; } catch (_) { return 'en'; }
+  }
+  function cname(iso, en) {
+    if (!iso) return en;
+    try { return window.ppxI18n ? window.ppxI18n.countryName(String(iso).toUpperCase(), en) : en; } catch (_) { return en; }
+  }
+  function sinceLabel(iso) {
+    var d = new Date(iso + 'T00:00:00Z');
+    if (isNaN(d.getTime())) return '';
+    var loc = 'en-GB';
+    try { if (lang() !== 'en' && window.ppxI18n) loc = window.ppxI18n.intlLocale(); } catch (_) {}
+    return T('ev.since', 'since {date}', { date: d.toLocaleDateString(loc, { month: 'short', year: 'numeric', timeZone: 'UTC' }) });
+  }
   var tbody = document.getElementById('ev-tbody');
   if (!tbody) return;
   var rows = Array.prototype.slice.call(tbody.querySelectorAll('.ev-trow'));
@@ -1979,9 +2036,33 @@ function indexScript(usdRates, detailRows) {
     return (on && on.getAttribute('data-ev-class')) || 'all';
   })();
   var CLASS_NEAR = ${JSON.stringify({ household: classLabel('household'), business: classLabel('business'), industrial: classLabel('industrial') })};
-  function rowSublineJs(country, place, cls){
+  function clsT(cls){ return CLASS_NEAR[cls] ? T(CLASS_KEYS[cls], CLASS_NEAR[cls]) : ''; }
+  function rowSublineJs(country, place, cls, iso){
     var c = String(country || ''), p = String(place || '');
-    return [c, p && p.toLowerCase() !== c.toLowerCase() ? p : '', CLASS_NEAR[cls]].filter(Boolean).join(' · ');
+    var same = p && p.toLowerCase() === c.toLowerCase();
+    return [iso ? cname(iso, c) : c, p && !same ? p : '', clsT(cls)].filter(Boolean).join(' · ');
+  }
+  /* The build writes rows in English; restate the country, class and "since"
+     in the reader's language. */
+  function relabelRows(){
+    rows.forEach(function(r){
+      var iso = r.getAttribute('data-iso') || '';
+      var country = r.getAttribute('data-country') || '';
+      var place = r.getAttribute('data-place') || '';
+      var cls = r.getAttribute('data-class') || '';
+      var sub = r.querySelector('.app-home-region-place');
+      if (${U.countryLeads ? 'true' : 'false'}) {
+        var lead = r.querySelector('.app-home-region-country');
+        if (lead) lead.textContent = cname(iso, country);
+        if (sub) sub.textContent = rowSublineJs('', place === country ? '' : place, cls);
+      } else if (sub) {
+        sub.textContent = rowSublineJs(country, place, cls, iso);
+      }
+    });
+    document.querySelectorAll('[data-since]').forEach(function(el){
+      var t = sinceLabel(el.getAttribute('data-since'));
+      if (t) el.textContent = ' ' + t;
+    });
   }
 
   function apply(){
@@ -2246,7 +2327,7 @@ function indexScript(usdRates, detailRows) {
     var parts = [];
     if (d.authority) {
       var wrap = document.createElement('span');
-      wrap.appendChild(document.createTextNode('Source: '));
+      wrap.appendChild(document.createTextNode(T('ev.source', 'Source:') + ' '));
       if (d.url) {
         var a = document.createElement('a');
         a.href = d.url;
@@ -2262,7 +2343,7 @@ function indexScript(usdRates, detailRows) {
     if (d.slug && ${U.marketPages ? 'true' : 'false'}) {
       var link = document.createElement('a');
       link.href = '/${U.slug}/' + d.slug;
-      link.textContent = 'Full history';
+      link.textContent = T('ev.fullHistory', 'Full history');
       parts.push(link);
     }
     parts.forEach(function(node, i) {
@@ -2277,9 +2358,9 @@ function indexScript(usdRates, detailRows) {
     if (!el) return;
     var bits = [];
     if (d.freshDays != null && isFinite(d.freshDays)) {
-      bits.push(d.freshDays === 0 ? 'Updated today' : ('Updated ' + d.freshDays + 'd ago'));
+      bits.push(d.freshDays === 0 ? T('ev.updatedToday', 'Updated today') : T('ev.updatedAgo', 'Updated {n}d ago', { n: d.freshDays }));
     } else if (d.verified) {
-      bits.push('Checked ' + d.verified);
+      bits.push(T('ev.checked', 'Checked {date}', { date: d.verified }));
     }
     if (d.basis) bits.push(d.basis);
     el.textContent = bits.length ? bits.join(' · ') : '—';
@@ -2293,7 +2374,7 @@ function indexScript(usdRates, detailRows) {
       return { date: pt.date, value: disp ? disp.amount : pt.value };
     });
     var latest = displayAmount(d.perKwh, d.currency, d.fx);
-    var subParts = [d.name, (d.place && d.place.toLowerCase() !== String(d.name || '').toLowerCase()) ? d.place : '', d.clsLabel, ccyLabel];
+    var subParts = [cname(d.iso2, d.name), (d.place && d.place.toLowerCase() !== String(d.name || '').toLowerCase()) ? d.place : '', d.cls ? clsT(d.cls) || d.clsLabel : d.clsLabel, ccyLabel];
     var subtitle = (window.PpxMarketDetail && typeof window.PpxMarketDetail.chartHeaderSubtitle === 'function')
       ? window.PpxMarketDetail.chartHeaderSubtitle(subParts)
       : subParts.filter(Boolean).join(' · ');
@@ -2320,7 +2401,7 @@ function indexScript(usdRates, detailRows) {
     paintEvHiSub(d);
     paintEvSource(d);
     var sr = document.getElementById('ev-detail-sheet-title');
-    if (sr) sr.textContent = (d.brand || 'Market') + ' details';
+    if (sr) sr.textContent = T('ev.detailsOf', '{name} details', { name: d.brand || T('table.market', 'Market') });
     return true;
   }
 
@@ -2820,6 +2901,7 @@ function indexScript(usdRates, detailRows) {
     q = (q || '').trim().toLowerCase();
     var hits = countries.filter(function(m){
       return !q || m.name.toLowerCase().indexOf(q) !== -1
+        || cname(m.iso, m.name).toLowerCase().indexOf(q) !== -1
         || (m.brand || '').toLowerCase().indexOf(q) !== -1
         || (m.place || '').toLowerCase().indexOf(q) !== -1
         || (m.provider || '').toLowerCase().indexOf(q) !== -1
@@ -2831,17 +2913,17 @@ function indexScript(usdRates, detailRows) {
       html += '<button type="button" class="app-home-country-option app-home-country-option--all" role="option" aria-selected="' +
         (pickedCount === 0) + '" data-pick="">' +
         '<span class="app-home-country-option-flag app-home-country-option-flag--globe" aria-hidden="true">' + GLOBE + '</span>' +
-        '<span class="app-home-country-option-label">All markets</span></button>';
+        '<span class="app-home-country-option-label">' + T('ev.allMarkets', 'All markets') + '</span></button>';
     }
     if (hits.length) {
       hits.forEach(function(m){
         html += '<button type="button" class="app-home-country-option" role="option" aria-selected="' +
           (picked[m.slug] === true) + '" data-pick="' + m.slug + '">' +
           flagSpan(m, 'app-home-country-option-flag') +
-          '<span class="app-home-country-option-label">' + m.name + '</span></button>';
+          '<span class="app-home-country-option-label">' + cname(m.iso, m.name) + '</span></button>';
       });
     }
-    if (!hits.length) html += '<p class="ev-empty">No markets match that search.</p>';
+    if (!hits.length) html += '<p class="ev-empty">' + T('ev.noMatch', 'No markets match that search.') + '</p>';
     mList.innerHTML = html;
   }
 
@@ -2858,7 +2940,7 @@ function indexScript(usdRates, detailRows) {
     if (pickedCount === 0) {
       icon.className = 'app-home-country-trigger-icon';
       icon.innerHTML = GLOBE;
-      label.textContent = 'All markets';
+      label.textContent = T('ev.allMarkets', 'All markets');
     } else if (only) {
       if (only.iso) { icon.className = 'app-home-country-trigger-icon fi fi-' + only.iso; icon.innerHTML = ''; }
       else { icon.className = 'app-home-country-trigger-icon'; icon.innerHTML = GLOBE; }
@@ -2925,6 +3007,7 @@ function indexScript(usdRates, detailRows) {
     q = (q || '').trim().toLowerCase();
     var hits = markets.filter(function(m){
       return !q || m.name.toLowerCase().indexOf(q) !== -1
+        || cname(m.iso, m.name).toLowerCase().indexOf(q) !== -1
         || (m.brand || '').toLowerCase().indexOf(q) !== -1
         || (m.place || '').toLowerCase().indexOf(q) !== -1
         || (m.provider || '').toLowerCase().indexOf(q) !== -1
@@ -2942,14 +3025,14 @@ function indexScript(usdRates, detailRows) {
             '<div class="app-home-region-label">' +
               '<span class="app-home-region-country">' + (m.brand || m.provider) + '</span>' +
               '<span class="app-home-region-place-row"><span class="app-home-region-place">' +
-                rowSublineJs(m.name, m.place, m.cls) +
+                rowSublineJs(m.name, m.place, m.cls, m.iso) +
               '</span></span>' +
             '</div>' +
           '</div>' +
         '</div>' +
       '</' + close + '>';
     }).join('');
-    if (sHead) sHead.textContent = q ? hits.length + (hits.length === 1 ? ' market' : ' markets') : 'All markets';
+    if (sHead) sHead.textContent = q ? T('ev.nMarkets', '{n} markets', { n: hits.length }) : T('ev.allMarkets', 'All markets');
     if (sEmpty) sEmpty.hidden = hits.length !== 0;
   }
 
@@ -3017,7 +3100,7 @@ function indexScript(usdRates, detailRows) {
               '<div class="app-home-region-label">' +
                 '<span class="app-home-region-country">' + (m.brand || m.provider) + '</span>' +
                 '<span class="app-home-region-place-row"><span class="app-home-region-place">' +
-                  rowSublineJs(m.name, m.place, m.cls) +
+                  rowSublineJs(m.name, m.place, m.cls, m.iso) +
                 '</span></span>' +
               '</div>' +
             '</div>' +
@@ -3029,6 +3112,7 @@ function indexScript(usdRates, detailRows) {
     '</tr>';
   }
 
+  var lastNear = null;
   function renderNear(iso, territory){
     var section = document.getElementById('ev-near-section');
     var body = document.getElementById('ev-near-body');
@@ -3056,7 +3140,8 @@ function indexScript(usdRates, detailRows) {
     var html = '';
     for (var j = 0; j < local.length; j++) html += nearRow(local[j], j);
     body.innerHTML = html;
-    title.textContent = mine[0].name;
+    title.textContent = cname(mine[0].iso, mine[0].name);
+    lastNear = [iso, territory];
     section.hidden = false;
     section.removeAttribute('aria-hidden');
     paintPrices();
@@ -3115,6 +3200,24 @@ function indexScript(usdRates, detailRows) {
     var bootMarket = new URLSearchParams(window.location.search || '').get('market');
     if (bootMarket) openMarketDetail(bootMarket, { fromHistory: true });
   } catch (_) {}
+
+  /* The dictionary arrives after first paint (the rail loads it): restate
+     everything this script wrote in English. */
+  function onLocale(){
+    try {
+      relabelRows();
+      if (lastNear) renderNear(lastNear[0], lastNear[1]);
+      if (pickedCount === 0) {
+        var ml = document.getElementById('ev-market-label');
+        if (ml) ml.textContent = T('ev.allMarkets', 'All markets');
+      }
+      if (evDetailActiveId) { fillMarketDetail(evDetailActiveId); paintOpenDetailChart(); }
+    } catch (_) {}
+  }
+  document.addEventListener('ppx:localeready', onLocale);
+  document.addEventListener('ppx:localechange', onLocale);
+  if (window.ppxT && window.ppxI18n && window.ppxI18n.getLocale() !== 'en') onLocale();
+  window.addEventListener('storage', function(e){ if (e.key === 'ppx:lang') location.reload(); });
 })();
 </script>`;
 }

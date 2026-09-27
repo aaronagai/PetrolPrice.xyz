@@ -133,6 +133,8 @@
   /**
    * Stamp translations onto the DOM.
    *   data-i18n="key"                           → textContent
+ *   data-i18n-html="key"                      → innerHTML (trusted dictionary markup)
+ *   data-i18n-vars='{"n":3}'                  → values for {n} in either of the above
    *   data-i18n-attr="aria-label:key,title:key" → attributes
    *
    * If a key is missing from the loaded dictionaries (common while a day-long
@@ -142,11 +144,25 @@
   function applyDom(root) {
     var scope = root || document;
     try {
+      /* data-i18n-vars='{"n":36}' fills {n} in the string. */
+      var varsOf = function (el) {
+        var raw = el.getAttribute('data-i18n-vars');
+        if (!raw) return undefined;
+        try { return JSON.parse(raw); } catch (_) { return undefined; }
+      };
       scope.querySelectorAll('[data-i18n]').forEach(function (el) {
         var key = el.getAttribute('data-i18n');
         if (!key) return;
-        var s = t(key);
+        var s = t(key, varsOf(el));
         if (s !== key || !(el.textContent || '').trim()) el.textContent = s;
+      });
+      /* Strings with markup (a <strong>, a link): our own dictionaries only,
+         never user input, so innerHTML is safe here. */
+      scope.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n-html');
+        if (!key) return;
+        var s = t(key, varsOf(el));
+        if (s !== key) el.innerHTML = s;
       });
       scope.querySelectorAll('[data-i18n-attr]').forEach(function (el) {
         var spec = el.getAttribute('data-i18n-attr') || '';
@@ -179,7 +195,7 @@
   /* Bump whenever dictionary keys change: the JSONs are browser-cached for a
      day (vercel.json), so an unversioned URL leaks raw keys for up to 24h
      after a deploy that adds strings. */
-  var DICT_V = 'app-wide-0927b';
+  var DICT_V = 'app-wide-0927c';
 
   function dictUrl(loc) {
     return '/assets/i18n/' + loc + '.json?v=' + DICT_V;

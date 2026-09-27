@@ -195,7 +195,7 @@ const CATALOG = [
   assert.match(html, /▼ 30%/, 'China over 800 km: 100 → 70 a month apart is a real change, down is good news');
   assert.doesNotMatch(html, /▲ 300%/, 'Jan → Aug with the months between missing is not shown as one jump');
   assert.match(html, /Japan–Europe/, 'ANA hyphens typeset as dashes');
-  assert.match(html, /Japan–Europe · from Outside Japan/);
+  assert.match(html, /Japan–Europe · <span data-i18n="jf.fromPlace">from<\/span> Outside Japan/);
   assert.match(
     html,
     /data-sc-origin="china"[^]*data-sc-origin="japan"[^]*data-sc-origin="outside-japan"[^]*data-sc-origin="south-korea"/,

@@ -118,17 +118,17 @@ export function renderBenchmarkCard(rows, { today = null } = {}) {
   const data = rows.map((r) => [r.m, r.jet, r.brent]);
   return `<section class="jf-bench" aria-labelledby="jf-bench-title">
   <div class="jf-bench-head">
-    <h2 class="jf-bench-title" id="jf-bench-title">Jet fuel vs Brent crude</h2>
-    <p class="jf-bench-sub">US Gulf Coast jet fuel and Brent crude, monthly average, USD per barrel</p>
+    <h2 class="jf-bench-title" id="jf-bench-title" data-i18n="jf.benchTitle">Jet fuel vs Brent crude</h2>
+    <p class="jf-bench-sub" data-i18n="jf.benchSub">US Gulf Coast jet fuel and Brent crude, monthly average, USD per barrel</p>
   </div>
   <div class="jf-bench-stats">
-    <div><span class="jf-stat-val">${fmt(gap)}</span><span class="jf-stat-lab">jet over crude, ${esc(label(last.m))} (${gapPct >= 0 ? '+' : ''}${gapPct.toFixed(0)}%)</span></div>
-    <div><span class="jf-stat-val">${fmt(avg10)}</span><span class="jf-stat-lab">average gap since ${lastYear - 10}</span></div>
-    <div><span class="jf-stat-val">${fmt(peak.jet - peak.brent)}</span><span class="jf-stat-lab">${record ? 'previous widest' : 'widest'}, ${esc(label(peak.m))}</span></div>
+    <div><span class="jf-stat-val">${fmt(gap)}</span><span class="jf-stat-lab"><span data-i18n="jf.jetOverCrude">jet over crude</span>, ${esc(label(last.m))} (${gapPct >= 0 ? '+' : ''}${gapPct.toFixed(0)}%)</span></div>
+    <div><span class="jf-stat-val">${fmt(avg10)}</span><span class="jf-stat-lab"><span data-i18n="jf.avgGapSince">average gap since</span> ${lastYear - 10}</span></div>
+    <div><span class="jf-stat-val">${fmt(peak.jet - peak.brent)}</span><span class="jf-stat-lab"><span data-i18n="${record ? 'jf.prevWidest' : 'jf.widest'}">${record ? 'previous widest' : 'widest'}</span>, ${esc(label(peak.m))}</span></div>
   </div>
   <ul class="jf-legend" aria-hidden="true">
-    <li><span class="jf-key jf-key--jet"></span>Jet fuel (US Gulf Coast)</li>
-    <li><span class="jf-key jf-key--brent"></span>Brent crude</li>
+    <li><span class="jf-key jf-key--jet"></span><span data-i18n="jf.legendJet">Jet fuel (US Gulf Coast)</span></li>
+    <li><span class="jf-key jf-key--brent"></span><span data-i18n="jf.legendBrent">Brent crude</span></li>
   </ul>
   <div class="jf-plot">
     ${yLabels.join('')}
@@ -144,7 +144,7 @@ export function renderBenchmarkCard(rows, { today = null } = {}) {
     <div class="jf-tip" id="jf-tip" hidden></div>
     </div>
   </div>
-  <p class="jf-bench-note">The gap is what refining crude into jet fuel is worth. It widens when refined fuel is scarcer than crude, as in 2022 and again in 2026. Source: EIA and FRED (DJFUELUSGULF, DCOILBRENTEU); a gallon is 1/42 of a barrel.</p>
+  <p class="jf-bench-note" data-i18n="jf.benchNote">The gap is what refining crude into jet fuel is worth. It widens when refined fuel is scarcer than crude, as in 2022 and again in 2026. Source: EIA and FRED (DJFUELUSGULF, DCOILBRENTEU); a gallon is 1/42 of a barrel.</p>
 </section>
 <style>
 .jf-bench{margin:0 var(--ppx-dsh-page-inset,20px) 18px;padding:14px 16px;border:1px solid color-mix(in srgb,var(--line) 72%,transparent);border-radius:12px;background:var(--surface,transparent)}
