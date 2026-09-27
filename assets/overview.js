@@ -234,8 +234,10 @@
     el.innerHTML =
       spark(c.points || []) +
       '<div class="ov-cell-name">' + esc(c.name) + '</div>' +
-      '<div class="ov-cell-row"><span class="ov-cell-val">' + c.value + '</span>' + delta(c.change, c.suffix) + '</div>' +
-      '<div class="ov-cell-code">' + esc(c.code) + '</div>';
+      '<div class="ov-cell-val">' + c.value + '</div>' +
+      /* The change shares the source line, not the price's: price + change
+         overflowed a 180px cell (2026-09-27). The source gives way first. */
+      '<div class="ov-cell-row ov-cell-sub"><span class="ov-cell-code">' + esc(c.code) + '</span>' + delta(c.change, c.suffix) + '</div>';
   }
 
   function renderFuel(m) {

@@ -452,3 +452,9 @@ a.ov-cell:focus-visible, .ov-mv-row:focus-visible, .ov-watch-row:focus-visible {
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 72%, transparent);
   }
 }
+
+/* Source line: the place shrinks with an ellipsis, the change never does. */
+.ov-cell-sub { margin-top: 2px; }
+.ov-cell-sub .ov-cell-code { flex: 1 1 auto; }
+.ov-cell-sub .ov-delta { flex: 0 0 auto; }
+.ov-cell-val { overflow: hidden; text-overflow: ellipsis; }
