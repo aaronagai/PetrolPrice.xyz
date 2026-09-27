@@ -28,7 +28,7 @@
 
 import { appFooterAndMenu, appHeader, pageHead } from './intelligence-page.mjs';
 
-export const OVERVIEW_ASSET_V = 'ov-12';
+export const OVERVIEW_ASSET_V = 'ov-14';
 
 const SKEL = '<div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div>';
 
@@ -38,7 +38,9 @@ function cell(key, href) {
     : `<div class="ov-cell" data-ov="${key}">${SKEL}</div>`;
 }
 
-function panel(label, body, { href = null, cls = '' } = {}) {
+/** `key` is the label's i18n key (assets/i18n/*.json); the English is the fallback. */
+function panel(label, body, { href = null, cls = '', key = null } = {}) {
+  if (key) label = `<span data-i18n="${key}">${label}</span>`;
   const head = href
     ? `<a class="ov-panel-link" href="${href}" data-app-path="${href}">${label}<span aria-hidden="true">›</span></a>`
     : label;
@@ -63,20 +65,21 @@ ${appHeader({ label: 'Energy overview' })}
             ${panel(
               'Prices at a glance',
               `<div class="ov-strip">${cell('fuel', '/petrol')}${cell('diesel', '/petrol')}${cell('brent', null)}${cell('jet', '/jet-fuel')}</div>`,
-              { cls: 'ov-panel--strip' },
+              { cls: 'ov-panel--strip', key: 'ov.atAGlance' },
             )}
-            ${panel('Biggest moves this week', `<div class="ov-panel-body" data-ov="movers">${SKEL}</div>`, { href: '/compare' })}
-            ${panel('Near you · <span data-ov="near-unit">US$ per litre</span>', `<div class="ov-panel-body" data-ov="near">${SKEL}</div>`, { href: '/petrol' })}
+            ${panel('Biggest moves this week', `<div class="ov-panel-body" data-ov="movers">${SKEL}</div>`, { href: '/compare', key: 'ov.biggestMoves' })}
+            ${panel('<span data-i18n="ov.nearYou">Near you</span> · <span data-ov="near-unit">US$ per litre</span>', `<div class="ov-panel-body" data-ov="near">${SKEL}</div>`, { href: '/petrol' })}
           </div>
           <aside class="ov-side">
-            ${panel('Watchlist', `<div class="ov-wl-body" data-ov="watch">${SKEL}</div>`, { cls: 'ov-panel--watch' })}
+            ${panel('Watchlist', `<div class="ov-wl-body" data-ov="watch">${SKEL}</div>`, { cls: 'ov-panel--watch', key: 'ov.watchlist' })}
             ${panel(
               'Household bills',
               `<div class="ov-watch">${['electricity', 'gas', 'water']
                 .map((k) => `<a class="ov-watch-row" href="/${k === 'gas' ? 'natural-gas' : k}" data-app-path="/${k === 'gas' ? 'natural-gas' : k}" data-ov="${k}">${SKEL}</a>`)
                 .join('')}</div>`,
+              { key: 'ov.householdBills' },
             )}
-            ${panel('Cheapest AI models', `<div class="ov-panel-body" data-ov="ai">${SKEL}</div>`, { href: '/intelligence' })}
+            ${panel('Cheapest AI models', `<div class="ov-panel-body" data-ov="ai">${SKEL}</div>`, { href: '/intelligence', key: 'ov.cheapestAi' })}
           </aside>
         </div>
       </main>

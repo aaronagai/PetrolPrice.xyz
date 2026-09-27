@@ -64,7 +64,7 @@ export function pageHead({ title, description, path = '/intelligence', css = `/a
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" /></noscript>
   <link rel="stylesheet" href="/assets/shared.min.css?v=${ASSET_V.shared}" />
   <link rel="stylesheet" href="/assets/app.min.css?v=${ASSET_V.app}" />
-  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-27" />
+  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-28" />
   <link rel="stylesheet" href="${css}" />
   <script>
     /* Non-prod icons: monochrome mark on localhost and staging, same as the app. */
@@ -86,7 +86,7 @@ export function pageHead({ title, description, path = '/intelligence', css = `/a
 
 export function appHeader({ label = 'Intelligence prices' } = {}) {
   return `<body class="ppx-shell ppx-shell--home">
-  <script src="/assets/app-rail.min.js?v=rail-27"></script>
+  <script src="/assets/app-rail.min.js?v=rail-28"></script>
   <div class="app-home app-home--page" id="app-home" aria-hidden="false">
     <header class="app-home-top" aria-label="${label}">
       <div class="app-home-top-brand-row">
@@ -119,19 +119,19 @@ export function appFooterAndMenu({ current = 'intelligence' } = {}) {
       <div class="footer-row footer-row-top">
         <div class="footer-brand site-wordmark">petrolprice.xyz</div>
         <nav class="footer-nav-primary" aria-label="Footer">
-          <a data-site-path="/about/" href="https://petrolprice.xyz/about/">About</a>
-          <a data-site-path="/careers/" href="https://petrolprice.xyz/careers/">Careers</a>
-          <a data-site-path="/blog/" href="https://petrolprice.xyz/blog/">Blog</a>
-          <a data-site-path="/brand/" href="https://petrolprice.xyz/brand/">Brand</a>
-          <a data-site-path="/faq/" href="https://petrolprice.xyz/faq/">FAQ</a>
-          <a data-site-path="/methodology/" href="https://petrolprice.xyz/methodology/">Methodology</a>
+          <a data-site-path="/about/" href="https://petrolprice.xyz/about/" data-i18n="nav.about">About</a>
+          <a data-site-path="/careers/" href="https://petrolprice.xyz/careers/" data-i18n="nav.careers">Careers</a>
+          <a data-site-path="/blog/" href="https://petrolprice.xyz/blog/" data-i18n="nav.investors">Blog</a>
+          <a data-site-path="/brand/" href="https://petrolprice.xyz/brand/" data-i18n="nav.brand">Brand</a>
+          <a data-site-path="/faq/" href="https://petrolprice.xyz/faq/" data-i18n="nav.faq">FAQ</a>
+          <a data-site-path="/methodology/" href="https://petrolprice.xyz/methodology/" data-i18n="nav.methodology">Methodology</a>
           <a data-site-path="/mcp" href="https://petrolprice.xyz/mcp">MCP</a>
         </nav>
       </div>
       <div class="footer-divider" aria-hidden="true"></div>
       <div class="footer-row footer-row-bottom">
         <div class="footer-legal">
-          <span class="footer-copyright">© 2026 PetrolPrice. All rights reserved.</span>
+          <span class="footer-copyright" data-i18n="footer.rights">© 2026 PetrolPrice. All rights reserved.</span>
         </div>
       </div>
     </footer>

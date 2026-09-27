@@ -401,38 +401,27 @@ a.ov-cell:focus-visible, .ov-mv-row:focus-visible, .ov-watch-row:focus-visible {
   font-size: 0.875rem;
 }
 .ov-wl-input::placeholder { color: var(--muted); }
+/* The ⌘K rows (app-rail.css .ppx-cmdk-*), in a dropdown that grows leftward
+   past the 340px column so flag · name · place · price · change fit. */
 .ov-wl-results {
   position: absolute;
-  left: 20px;
   right: 20px;
   top: 52px;
   z-index: 5;
-  margin: 0;
-  padding: 4px;
-  list-style: none;
+  width: max(calc(100% - 40px), 440px);
+  max-height: 360px;
   border: 1px solid color-mix(in srgb, var(--line) 100%, transparent);
   border-radius: 10px;
   background: var(--surface, #fff);
   box-shadow: 0 8px 24px -8px rgba(28, 25, 20, 0.2);
 }
-.ov-wl-opt, .ov-wl-none {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 36px;
-  padding: 0 10px;
-  border-radius: 6px;
-  font-size: 0.875rem;
-}
-.ov-wl-opt { cursor: pointer; }
-.ov-wl-opt:hover, .ov-wl-opt.is-active { background: color-mix(in srgb, var(--text) 6%, transparent); }
-.ov-wl-none { color: var(--muted); }
+.ov-wl-row[hidden] { display: none; }
 .ov-wl-full { padding: 0 20px 14px; }
 .ov-wl-body > .ov-skel { margin: 16px 20px; }
 @media (max-width: 639.98px) {
   .ov-wl-link { padding-left: 16px; }
   .ov-wl-add { padding: 12px 16px 14px; }
-  .ov-wl-results { left: 16px; right: 16px; }
+  .ov-wl-results { left: 16px; right: 16px; width: auto; }
 }
 /* The search results hang below the panel; don't clip them. */
 .ov-panel--watch { overflow: visible; position: relative; z-index: 2; }

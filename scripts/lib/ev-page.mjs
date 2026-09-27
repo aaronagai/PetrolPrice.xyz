@@ -538,7 +538,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
 <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
 <link rel="stylesheet" href="/assets/app.min.css?v=pages-3" />
 <!-- The app shell: sidebar + sheet (assets/app-rail.js). Render-blocking and small. -->
-<link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-27" />
+<link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-28" />
 <script type="module" src="/assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>
 <script type="module" src="/assets/app-market-detail.mjs?v=md-1"></script>
 <style>${PAGE_CSS}</style>
@@ -551,7 +551,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
    script /home and /compare use. */
 function header(contextLabel) {
   return `<body class="ppx-shell ppx-shell--home">
-<script src="/assets/app-rail.min.js?v=rail-27"></script>
+<script src="/assets/app-rail.min.js?v=rail-28"></script>
 <div class="app-home app-home--page" id="app-home">
 <header class="app-home-top" aria-label="${esc(contextLabel)}">
   <div class="app-home-top-brand-row">
@@ -656,8 +656,8 @@ function footer() {
       <a data-app-path="/water" href="https://app.petrolprice.xyz/water">Water</a>
       <a data-app-path="/natural-gas" href="https://app.petrolprice.xyz/natural-gas">Natural gas</a>
       <a data-app-path="/jet-fuel" href="https://app.petrolprice.xyz/jet-fuel">Jet fuel</a>
-      <a data-site-path="/about/" href="https://petrolprice.xyz/about/">About</a>
-      <a data-site-path="/faq/" href="https://petrolprice.xyz/faq/">FAQ</a>
+      <a data-site-path="/about/" href="https://petrolprice.xyz/about/" data-i18n="nav.about">About</a>
+      <a data-site-path="/faq/" href="https://petrolprice.xyz/faq/" data-i18n="nav.faq">FAQ</a>
       <a data-site-path="/mcp" href="https://petrolprice.xyz/mcp">MCP</a>
     </nav>
   </div>

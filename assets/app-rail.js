@@ -53,40 +53,58 @@
   var GROUPS = [
     {
       items: [
-        { route: '/', label: 'Home', icon: 'home' },
-        { action: 'search', label: 'Search', icon: 'search' },
+        { route: '/', label: 'Home', key: 'nav.home', icon: 'home' },
+        { action: 'search', label: 'Search', key: 'rail.search', icon: 'search' },
       ],
     },
     {
       /* The product icons (assets/icons/*.svg) the landing page uses, so a
          market looks the same in the marketing menu and the app. */
       heading: 'Markets',
+      headingKey: 'rail.markets',
       items: [
-        { route: '/petrol', label: 'Petrol & Diesel', icon: 'fuel', img: 'petrol-diesel', proxy: 'app-nav-dashboard-link' },
-        { route: '/electricity', label: 'Electricity', icon: 'electricity', img: 'electricity' },
-        { route: '/water', label: 'Water', icon: 'water', img: 'water' },
-        { route: '/natural-gas', label: 'Natural gas', icon: 'gas', img: 'natural-gas' },
-        { route: '/jet-fuel', label: 'Jet fuel', icon: 'jet', img: 'jet-fuel' },
-        { route: '/intelligence', label: 'Intelligence', icon: 'intelligence', img: 'intelligence' },
+        { route: '/petrol', label: 'Petrol & Diesel', key: 'nav.dashboard', icon: 'fuel', img: 'petrol-diesel', proxy: 'app-nav-dashboard-link' },
+        { route: '/electricity', label: 'Electricity', key: 'nav.electricity', icon: 'electricity', img: 'electricity' },
+        { route: '/water', label: 'Water', key: 'nav.water', icon: 'water', img: 'water' },
+        { route: '/natural-gas', label: 'Natural gas', key: 'nav.gas', icon: 'gas', img: 'natural-gas' },
+        { route: '/jet-fuel', label: 'Jet fuel', key: 'nav.jetFuel', icon: 'jet', img: 'jet-fuel' },
+        { route: '/intelligence', label: 'Intelligence', key: 'nav.intelligence', icon: 'intelligence', img: 'intelligence' },
       ],
     },
     {
       heading: 'Tools',
+      headingKey: 'rail.tools',
       plain: true,
       items: [
-        { route: '/compare', label: 'Compare Markets', icon: 'compare' },
-        { route: '/garage', label: 'My Garage', icon: 'garage', proxy: 'app-nav-open-garage' },
-        { route: '/time-machine', label: 'Time Machine', icon: 'timemachine', proxy: 'app-nav-open-timemachine' },
+        { route: '/compare', label: 'Compare Markets', key: 'nav.compareMarkets', icon: 'compare' },
+        { route: '/garage', label: 'My Garage', key: 'settings.myGarage', icon: 'garage', proxy: 'app-nav-open-garage' },
+        { route: '/time-machine', label: 'Time Machine', key: 'nav.timeMachine', icon: 'timemachine', proxy: 'app-nav-open-timemachine' },
       ],
     },
     {
       end: true,
       items: [
-        { route: '/settings', label: 'Settings', icon: 'settings', proxy: 'app-nav-open-settings' },
-        { href: 'https://petrolprice.xyz/', site: true, label: 'About', icon: 'about', proxy: 'app-nav-home-link' },
+        { route: '/settings', label: 'Settings', key: 'settings.title', icon: 'settings', proxy: 'app-nav-open-settings' },
+        { href: 'https://petrolprice.xyz/', site: true, label: 'About', key: 'nav.about', icon: 'about', proxy: 'app-nav-home-link' },
       ],
     },
   ];
+
+  /* Language (Settings → Language, assets/i18n.js). Labels carry data-i18n so
+     the page's i18n boot stamps them; strings built later ask T(), which keeps
+     the English when a key or the dictionary is missing. */
+  function T(key, en, vars) {
+    var s = null;
+    try { s = window.ppxT ? window.ppxT(key, vars) : null; } catch (_) {}
+    if (s == null || s === key) {
+      s = en;
+      if (vars) s = String(s).replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? String(vars[k]) : m; });
+    }
+    return s;
+  }
+  function countryName(iso2, en) {
+    try { return window.ppxI18n ? window.ppxI18n.countryName(iso2, en) : en; } catch (_) { return en; }
+  }
 
   var IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
 
@@ -115,7 +133,7 @@
       return (
         '<button type="button" class="' + cls + '" data-action="search" title="Search (' + (IS_MAC ? '⌘' : 'Ctrl ') + 'K)" aria-haspopup="dialog">' +
         '<span class="ppx-rail-ico">' + ICON[it.icon] + '</span>' +
-        '<span class="ppx-rail-label">' + esc(it.label) + '</span>' +
+        '<span class="ppx-rail-label"' + (it.key ? ' data-i18n="' + it.key + '"' : '') + '>' + esc(it.label) + '</span>' +
         '<kbd class="ppx-rail-kbd ppx-rail-label">' + (IS_MAC ? '⌘ K' : 'Ctrl K') + '</kbd>' +
         '</button>'
       );
@@ -125,9 +143,9 @@
       : 'href="' + APP + it.route + '" data-app-path="' + it.route + '" data-route="' + it.route + '"';
     if (it.proxy) attrs += ' data-proxy="' + it.proxy + '"';
     return (
-      '<a class="' + cls + '" ' + attrs + ' title="' + esc(it.label) + '">' +
+      '<a class="' + cls + '" ' + attrs + ' title="' + esc(it.label) + '"' + (it.key ? ' data-i18n-attr="title:' + it.key + '"' : '') + '>' +
       '<span class="ppx-rail-ico">' + iconHtml(it) + '</span>' +
-      '<span class="ppx-rail-label">' + esc(it.label) + '</span>' +
+      '<span class="ppx-rail-label"' + (it.key ? ' data-i18n="' + it.key + '"' : '') + '>' + esc(it.label) + '</span>' +
       '</a>'
     );
   }
@@ -135,6 +153,7 @@
   var nav = document.createElement('nav');
   nav.className = 'ppx-rail';
   nav.setAttribute('aria-label', 'Sections');
+  nav.setAttribute('data-i18n-attr', 'aria-label:aria.sections');
   nav.innerHTML =
     '<div class="ppx-rail-panel">' +
     '<a class="ppx-rail-brand" href="' + APP + '/" data-app-path="/" data-proxy="app-home-brand-proxy" title="petrolprice.xyz">' +
@@ -142,7 +161,7 @@
     '<span class="ppx-rail-label ppx-rail-wordmark">petrolprice.xyz</span></a>' +
     GROUPS.map(function (g) {
       return '<div class="ppx-rail-group' + (g.end ? ' ppx-rail-group--end' : '') + '">' +
-        (g.heading ? '<div class="ppx-rail-heading" aria-hidden="true"><span>' + esc(g.heading) + '</span></div>' : '') +
+        (g.heading ? '<div class="ppx-rail-heading" aria-hidden="true"><span data-i18n="' + g.headingKey + '">' + esc(g.heading) + '</span></div>' : '') +
         g.items.map(function (it) { return itemHtml(it, g.plain); }).join('') + '</div>';
     }).join('') +
     '</div>';
@@ -168,6 +187,7 @@
   drawer.className = 'ppx-drawer';
   drawer.id = 'ppx-drawer';
   drawer.setAttribute('aria-label', 'Menu');
+  drawer.setAttribute('data-i18n-attr', 'aria-label:aria.menu');
   drawer.setAttribute('aria-hidden', 'true');
   drawer.setAttribute('inert', '');
   /* No header: the page's own top bar already carries the brand. The list
@@ -186,6 +206,21 @@
   scrim.setAttribute('aria-hidden', 'true');
   nav.parentNode.insertBefore(drawer, nav.nextSibling);
   drawer.parentNode.insertBefore(scrim, drawer.nextSibling);
+
+  /* ---- language -----------------------------------------------------------
+     Every app page carries this rail, so it boots the i18n runtime wherever
+     the page does not do it itself (the dashboard does, from app.html). Pages
+     paint their own strings on `ppx:localeready`. */
+  var I18N_V = 'app-wide-0927';
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.ppxI18n || document.querySelector('script[src*="i18n.min.js"]')) return;
+    var sc = document.createElement('script');
+    sc.src = '/assets/i18n.min.js?v=' + I18N_V;
+    sc.onload = function () {
+      try { if (window.ppxI18n) window.ppxI18n.init(); } catch (_) {}
+    };
+    document.head.appendChild(sc);
+  });
 
   /* ---- current marker ---------------------------------------------------- */
   /* Home is the app's front door at `/`; `/home` is its old address. */
@@ -250,6 +285,7 @@
     btn.id = 'ppx-topbar-search';
     btn.className = 'app-topbar-icon-btn ppx-topbar-search';
     btn.setAttribute('aria-label', 'Search');
+    btn.setAttribute('data-i18n-attr', 'aria-label:rail.search');
     btn.setAttribute('aria-haspopup', 'dialog');
     btn.innerHTML = ICON.search;
     anchor.parentNode.insertBefore(btn, anchor);
@@ -439,26 +475,28 @@
     GROUPS.forEach(function (g) {
       g.items.forEach(function (it) {
         if (it.action) return;
-        out.push({ kind: 'page', label: it.label, icon: it.icon, img: it.img, it: it, hay: it.label.toLowerCase() });
+        var label = T(it.key, it.label);
+        out.push({ kind: 'page', label: label, icon: it.icon, img: it.img, it: it, hay: (label + ' ' + it.label).toLowerCase() });
       });
     });
     return out;
   }
-  var PAGES = pages();
+  /* Built when the palette first opens, so its labels are in the reader's language. */
+  var PAGES = null;
 
   /* What a market expands into, each a row that reads as the result itself:
      flag · name · price · change. Pump grades use the dashboard's own names
      and open it on that grade (?country=…&fuel=…); utilities open their
      page's detail panel. */
   var GRADES = [
-    { api: 'RON95', label: 'Regular', token: 'regular' },
-    { api: 'RON97', label: 'Premium', token: 'premium' },
-    { api: 'diesel', label: 'Diesel', token: 'diesel' },
+    { api: 'RON95', label: 'Regular', key: 'fuel.regular', token: 'regular' },
+    { api: 'RON97', label: 'Premium', key: 'fuel.premium', token: 'premium' },
+    { api: 'diesel', label: 'Diesel', key: 'fuel.diesel', token: 'diesel' },
   ];
   var ENERGY = [
-    { key: 'electricity', label: 'Electricity', img: 'electricity', unit: 'kWh', path: '/electricity' },
-    { key: 'water', label: 'Water', img: 'water', unit: 'm³', path: '/water' },
-    { key: 'gas', label: 'Natural gas', img: 'natural-gas', unit: 'kWh', path: '/natural-gas' },
+    { key: 'electricity', i18n: 'nav.electricity', label: 'Electricity', img: 'electricity', unit: 'kWh', path: '/electricity' },
+    { key: 'water', i18n: 'nav.water', label: 'Water', img: 'water', unit: 'm³', path: '/water' },
+    { key: 'gas', i18n: 'nav.gas', label: 'Natural gas', img: 'natural-gas', unit: 'kWh', path: '/natural-gas' },
   ];
 
   function getJSON(url) {
@@ -471,22 +509,27 @@
     if (markets) return Promise.resolve();
     return Promise.all([getJSON('/assets/search-index.json'), getJSON('/assets/overview-data.json')]).then(function (x) {
       markets = (x[0] || []).map(function (m) {
-        var name = (m.n + ' ' + m.i + ' ' + (m.a || '')).toLowerCase();
-        return { kind: 'market', label: m.n, iso2: m.i, slug: m.s, name: name, hay: (name + ' ' + (m.r || []).join(' ')).toLowerCase() };
+        var local = countryName(m.i, m.n);
+        var name = (local + ' ' + m.n + ' ' + m.i + ' ' + (m.a || '')).toLowerCase();
+        return { kind: 'market', label: local, iso2: m.i, slug: m.s, name: name, hay: (name + ' ' + (m.r || []).join(' ')).toLowerCase() };
       });
       utils = x[1] || {};
     });
   }
 
+  var fuelLoads = {};
+  var changeListeners = [];
   function loadFuel(iso2) {
-    if (fuel[iso2] !== undefined) return;
+    if (fuelLoads[iso2]) return fuelLoads[iso2];
     fuel[iso2] = 'loading';
-    getJSON('/api/overview?country=' + encodeURIComponent(iso2)).then(function (d) {
+    fuelLoads[iso2] = getJSON('/api/overview?country=' + encodeURIComponent(iso2)).then(function (d) {
       var m = d && d.market;
       fuel[iso2] = m ? { c: m.currency, prices: m.prices, change: m.change30, variants: m.variants || [] } : null;
       /* The grade rows exist only once we know which grades the market quotes. */
       if (cmdk && !cmdk.hidden) refresh();
+      changeListeners.forEach(function (fn) { try { fn(); } catch (_) {} });
     });
+    return fuelLoads[iso2];
   }
 
   /* Numbers as the /home tiles write them: ISO code, then the figure. */
@@ -522,14 +565,14 @@
     var fuelHref = function (g) { return '/petrol?country=' + encodeURIComponent(m.slug) + '&fuel=' + g.token; };
     var f = fuel[m.iso2];
     if (f === undefined || f === 'loading') {
-      rows.push({ kind: 'result', market: m, label: 'Regular', wait: true, href: '/petrol?country=' + encodeURIComponent(m.slug) });
+      rows.push({ kind: 'result', market: m, label: T('fuel.regular', 'Regular'), wait: true, href: '/petrol?country=' + encodeURIComponent(m.slug) });
     } else if (f) {
       var vars = f.variants || [];
       if (!focus) {
         GRADES.forEach(function (g) {
           if (f.prices[g.api] == null) return;
           rows.push({
-            kind: 'result', market: m, label: g.label, where: vars.length ? 'average' : '', c: f.c, v: f.prices[g.api],
+            kind: 'result', id: 'fuel|' + m.iso2 + '|' + g.api + '|', energy: 'fuel', market: m, label: T(g.key, g.label), where: vars.length ? T('search.average', 'average') : '', c: f.c, v: f.prices[g.api],
             unit: 'L', d: f.change[g.api], span: '1m', href: fuelHref(g),
           });
         });
@@ -540,14 +583,14 @@
           var g = grade[x.grade];
           if (!g) return;
           rows.push({
-            kind: 'result', market: m, label: g.label, where: x.where, c: f.c, v: x.price,
+            kind: 'result', id: 'fuel|' + m.iso2 + '|' + g.api + '|' + x.where, energy: 'fuel', market: m, label: T(g.key, g.label), where: x.where, c: f.c, v: x.price,
             unit: 'L', d: x.change30, span: '1m', href: fuelHref(g),
           });
         });
       } else {
         var places = {};
         vars.forEach(function (x) { places[x.where] = 1; });
-        rows.push({ kind: 'hint', market: m, text: Object.keys(places).length + ' regions — type one to see its prices' });
+        rows.push({ kind: 'hint', market: m, text: T('search.regions', '{n} regions — type one to see its prices', { n: Object.keys(places).length }) });
       }
     }
     ENERGY.forEach(function (e) {
@@ -563,12 +606,12 @@
         /* The US bills by state (51): its headline, and the hint says type one. */
         list = [{ where: '', v: u.v, c: u.c, d: u.yoy, id: u.id }];
         if (!rows.some(function (r) { return r.kind === 'hint'; })) {
-          rows.push({ kind: 'hint', market: m, text: all.length + ' regions — type one to see its prices' });
+          rows.push({ kind: 'hint', market: m, text: T('search.regions', '{n} regions — type one to see its prices', { n: all.length }) });
         }
       }
       list.forEach(function (x) {
         rows.push({
-          kind: 'result', market: m, label: e.label, where: x.where, c: x.c, v: x.v, unit: e.unit, d: x.d, span: '1y',
+          kind: 'result', id: e.key + '|' + m.iso2 + '||' + (x.where || ''), energy: e.key, market: m, label: T(e.i18n, e.label), where: x.where, c: x.c, v: x.v, unit: e.unit, d: x.d, span: '1y',
           href: e.path + (x.id ? '?market=' + encodeURIComponent(x.id) : ''),
         });
       });
@@ -577,6 +620,7 @@
   }
 
   function search(q) {
+    if (!PAGES) PAGES = pages();
     q = q.trim().toLowerCase();
     if (!q) return PAGES.slice();
     /* An exact word (a code or alias: "uk", "usa") beats a prefix ("Ukraine"),
@@ -618,9 +662,10 @@
     return out;
   }
 
-  function rowHtml(r, i) {
-    var open = '<li role="option" id="ppx-cmdk-' + i + '" class="ppx-cmdk-item' + (r.kind === 'result' ? ' ppx-cmdk-item--result' : '') +
-      '" data-i="' + i + '" aria-selected="' + (i === active) + '"' +
+  function rowHtml(r, i, idPrefix, current) {
+    var sel = current == null ? active : current;
+    var open = '<li role="option" id="' + (idPrefix || 'ppx-cmdk-') + i + '" class="ppx-cmdk-item' + (r.kind === 'result' ? ' ppx-cmdk-item--result' : '') +
+      '" data-i="' + i + '" aria-selected="' + (i === sel) + '"' +
       (r.kind === 'result' ? ' title="' + esc(r.market.label + ' · ' + r.label + (r.where ? ' · ' + r.where : '')) + '"' : '') + '>';
     if (r.kind === 'page') {
       return open + '<span class="ppx-cmdk-ico">' + iconHtml(r) + '</span><span class="ppx-cmdk-label">' + esc(r.label) + '</span></li>';
@@ -646,11 +691,11 @@
     var list = cmdk.querySelector('.ppx-cmdk-list');
     var q = cmdk.querySelector('input').value.trim();
     if (!results.length) {
-      list.innerHTML = '<li class="ppx-cmdk-empty">No section or market matches “' + esc(q) + '”.</li>';
+      list.innerHTML = '<li class="ppx-cmdk-empty">' + esc(T('search.none', 'No section or market matches “{q}”.', { q: q })) + '</li>';
       return;
     }
-    var head = q ? '' : '<li class="ppx-cmdk-head" role="presentation">Jump to</li>';
-    list.innerHTML = head + results.map(rowHtml).join('');
+    var head = q ? '' : '<li class="ppx-cmdk-head" role="presentation">' + esc(T('search.jumpTo', 'Jump to')) + '</li>';
+    list.innerHTML = head + results.map(function (r, i) { return rowHtml(r, i); }).join('');
     cmdk.querySelector('input').setAttribute('aria-activedescendant', 'ppx-cmdk-' + active);
     var sel = list.querySelector('[aria-selected="true"]');
     if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
@@ -690,6 +735,48 @@
     if (el) el.click();
   }
 
+  /* ---- the same search for other surfaces ----------------------------------
+     /home's watchlist adds from exactly these results. Rows carry a stable
+     `id` — energy|ISO|grade|place — that `resolve` turns back into today's
+     row, so a saved item always shows the live price. */
+  function findMarket(iso2) {
+    for (var i = 0; i < (markets || []).length; i++) if (markets[i].iso2 === iso2) return markets[i];
+    return null;
+  }
+  window.ppxSearch = {
+    load: loadIndex,
+    /* Markets only: sections are places to go, not things to watch. */
+    query: function (q) {
+      if (!String(q || '').trim() || !markets) return [];
+      return search(q).filter(function (r) { return r.kind !== 'page'; });
+    },
+    rowHtml: function (r, i, idPrefix, current) { return rowHtml(r, i, idPrefix, current); },
+    onChange: function (fn) { changeListeners.push(fn); },
+    /* Every row a market lists, with no place typed. */
+    marketRows: function (iso2) {
+      return loadIndex().then(function () {
+        var m = findMarket(iso2);
+        if (!m) return [];
+        return loadFuel(iso2).then(function () { return energyRows(m, null); });
+      });
+    },
+    resolve: function (id) {
+      var bits = String(id || '').split('|');
+      var iso2 = bits[1];
+      var place = bits.slice(3).join('|');
+      return loadIndex().then(function () {
+        var m = findMarket(iso2);
+        if (!m) return null;
+        return loadFuel(iso2).then(function () {
+          var rows = energyRows(m, place ? place.toLowerCase() : null);
+          if (place && !rows.some(function (r) { return r.id === id; })) rows = energyRows(m, null);
+          for (var i = 0; i < rows.length; i++) if (rows[i].id === id) return rows[i];
+          return null;
+        });
+      });
+    },
+  };
+
   function openSearch() {
     if (!cmdk) {
       cmdk = document.createElement('div');
@@ -697,12 +784,12 @@
       cmdk.hidden = true;
       cmdk.setAttribute('role', 'dialog');
       cmdk.setAttribute('aria-modal', 'true');
-      cmdk.setAttribute('aria-label', 'Search');
+      cmdk.setAttribute('aria-label', T('rail.search', 'Search'));
       cmdk.innerHTML =
         '<div class="ppx-cmdk-scrim" data-close></div>' +
         '<div class="ppx-cmdk-panel">' +
         '<div class="ppx-cmdk-field"><span class="ppx-cmdk-ico">' + ICON.search + '</span>' +
-        '<input type="text" placeholder="Search a country or a market" autocomplete="off" spellcheck="false" ' +
+        '<input type="text" placeholder="' + esc(T('search.placeholder', 'Search a country or a market')) + '" autocomplete="off" spellcheck="false" ' +
         'role="combobox" aria-expanded="true" aria-controls="ppx-cmdk-list" aria-autocomplete="list" />' +
         '<kbd class="ppx-cmdk-esc">Esc</kbd></div>' +
         '<ul class="ppx-cmdk-list" id="ppx-cmdk-list" role="listbox"></ul>' +
