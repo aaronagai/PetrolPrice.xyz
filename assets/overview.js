@@ -369,6 +369,181 @@
 
   var index = {};
 
+  /* ---- watchlist: Origin's, for markets ------------------------------------
+     The reader's own list of markets, kept in this browser (`ppx:watchlist`,
+     ISO codes, newest last, at most 12). A first visit starts it with their own
+     market. Watched rows show petrol 95 and its 30-day change; the neighbours
+     they have not added sit under them with a star to add; a search adds any
+     of the 196. Separate from the dashboard's pins (`ppx:pinned`), which are
+     per grade and region. */
+  var WATCH_KEY = 'ppx:watchlist';
+  var WATCH_MAX = 12;
+  var STAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.9L12 3.5Z"/></svg>';
+  var markets = {};
+  function marketData(iso2) {
+    if (!markets[iso2]) {
+      markets[iso2] = getJSON('/api/overview?country=' + encodeURIComponent(iso2)).catch(function () { return null; });
+    }
+    return markets[iso2];
+  }
+  function watchGet() {
+    try {
+      var raw = localStorage.getItem(WATCH_KEY);
+      if (raw == null) return null;
+      var a = JSON.parse(raw);
+      return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string' && /^[A-Z]{2}$/.test(x); }).slice(0, WATCH_MAX) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+  function watchSet(list) {
+    try { localStorage.setItem(WATCH_KEY, JSON.stringify(list.slice(0, WATCH_MAX))); } catch (_) {}
+  }
+  var watchSuggest = [];
+  function watchToggle(iso2) {
+    var list = watchGet() || [];
+    var at = list.indexOf(iso2);
+    if (at === -1) {
+      if (list.length >= WATCH_MAX) return;
+      list.push(iso2);
+    } else list.splice(at, 1);
+    watchSet(list);
+    try {
+      if (window.posthog && window.posthog.capture) window.posthog.capture(at === -1 ? 'home_watch_added' : 'home_watch_removed', { market: iso2 });
+    } catch (_) {}
+    renderWatch();
+  }
+
+  function watchRowHtml(iso2, watched) {
+    var m = index[iso2] || { n: iso2 };
+    var href = m.s ? '/petrol?country=' + m.s : '/petrol';
+    var btn =
+      '<button type="button" class="ov-wl-star' + (watched ? ' is-on' : '') + '" data-watch="' + esc(iso2) + '" aria-pressed="' + watched + '" aria-label="' +
+      (watched ? 'Remove ' : 'Add ') + esc(m.n) + (watched ? ' from' : ' to') + ' watchlist">' + STAR + '</button>';
+    return (
+      '<li class="ov-wl-row' + (watched ? '' : ' ov-wl-row--suggest') + '" data-iso="' + esc(iso2) + '">' +
+      '<a class="ov-wl-link" href="' + esc(href) + '">' + flag(iso2) +
+      '<span class="ov-watch-label"><span>' + esc(m.n) + '</span>' + (watched ? '<span class="ov-watch-sub" data-wl-sub>Petrol 95</span>' : '') + '</span>' +
+      (watched ? '<span class="ov-watch-val" data-wl-val><span class="ov-skel ov-skel--short"></span></span><span data-wl-pill></span>' : '') +
+      '</a>' + btn + '</li>'
+    );
+  }
+
+  function fillWatchRow(iso2) {
+    marketData(iso2).then(function (d) {
+      var row = document.querySelector('.ov-wl-row[data-iso="' + iso2 + '"]:not(.ov-wl-row--suggest)');
+      if (!row) return;
+      var m = d && d.market;
+      var g = m && (m.prices.RON95 != null ? 'RON95' : m.prices.diesel != null ? 'diesel' : null);
+      var val = row.querySelector('[data-wl-val]');
+      if (!g) {
+        if (val) val.innerHTML = '<span class="ov-watch-sub">No price yet</span>';
+        return;
+      }
+      if (val) val.innerHTML = price(m.prices[g], m.currency, 'L');
+      var sub = row.querySelector('[data-wl-sub]');
+      if (sub) sub.textContent = (g === 'RON95' ? 'Petrol 95' : 'Diesel') + ' · ' + shortDate(m.updated_at);
+      var pl = row.querySelector('[data-wl-pill]');
+      if (pl) pl.outerHTML = pill(m.change30[g], '').replace(/ [↗↘]/, '');
+    });
+  }
+
+  function renderWatch() {
+    var el = $('watch');
+    if (!el) return;
+    var list = watchGet() || [];
+    var sugg = watchSuggest.filter(function (x) { return list.indexOf(x) === -1; }).slice(0, Math.max(0, 3 - Math.max(0, list.length - 3)));
+    el.innerHTML =
+      '<ul class="ov-wl">' +
+      list.map(function (x) { return watchRowHtml(x, true); }).join('') +
+      sugg.map(function (x) { return watchRowHtml(x, false); }).join('') +
+      '</ul>' +
+      (list.length < WATCH_MAX
+        ? '<div class="ov-wl-add"><input type="search" class="ov-wl-input" placeholder="Add a market…" aria-label="Add a market to your watchlist" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ov-wl-results" />' +
+          '<ul class="ov-wl-results" id="ov-wl-results" role="listbox" hidden></ul></div>'
+        : '<p class="ov-note ov-wl-full">Your watchlist is full · 12 markets</p>');
+    list.forEach(fillWatchRow);
+  }
+
+  /* Search: name, alias or region, as ⌘K matches. */
+  function watchMatches(q) {
+    q = q.trim().toLowerCase();
+    if (!q) return [];
+    var list = watchGet() || [];
+    var out = [];
+    Object.keys(index).forEach(function (k) {
+      var m = index[k];
+      if (list.indexOf(k) !== -1) return;
+      var name = m.n.toLowerCase();
+      var rank = name.indexOf(q) === 0 ? 0 : name.indexOf(q) !== -1 ? 1 : (m.a || '').indexOf(q) !== -1 ? 2 : -1;
+      if (rank !== -1) out.push({ m: m, rank: rank });
+    });
+    return out.sort(function (a, b) { return a.rank - b.rank || (a.m.n < b.m.n ? -1 : 1); }).slice(0, 6).map(function (x) { return x.m; });
+  }
+  var watchActive = -1;
+  function paintResults(input) {
+    var box = document.getElementById('ov-wl-results');
+    if (!box) return;
+    var hits = watchMatches(input.value);
+    watchActive = hits.length ? Math.min(Math.max(watchActive, 0), hits.length - 1) : -1;
+    box.innerHTML = hits.length
+      ? hits.map(function (m, i) {
+          return '<li role="option" id="ov-wl-opt-' + i + '" class="ov-wl-opt' + (i === watchActive ? ' is-active' : '') + '" aria-selected="' + (i === watchActive) + '" data-add="' + esc(m.i) + '">' +
+            flag(m.i) + '<span>' + esc(m.n) + '</span></li>';
+        }).join('')
+      : input.value.trim() ? '<li class="ov-wl-none">No market called “' + esc(input.value.trim()) + '”</li>' : '';
+    box.hidden = !box.innerHTML;
+    input.setAttribute('aria-expanded', String(!box.hidden));
+    if (watchActive >= 0) input.setAttribute('aria-activedescendant', 'ov-wl-opt-' + watchActive);
+    else input.removeAttribute('aria-activedescendant');
+  }
+  function addFromSearch(iso2) {
+    watchToggle(iso2);
+    var input = document.querySelector('.ov-wl-input');
+    if (input) input.focus();
+  }
+  document.addEventListener('click', function (e) {
+    var star = e.target.closest && e.target.closest('[data-watch]');
+    if (star) {
+      e.preventDefault();
+      watchToggle(star.getAttribute('data-watch'));
+      return;
+    }
+    var opt = e.target.closest && e.target.closest('[data-add]');
+    if (opt) {
+      addFromSearch(opt.getAttribute('data-add'));
+      return;
+    }
+    var box = document.getElementById('ov-wl-results');
+    if (box && !box.hidden && !(e.target.closest && e.target.closest('.ov-wl-add'))) box.hidden = true;
+  });
+  document.addEventListener('input', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('ov-wl-input')) return;
+    watchActive = 0;
+    paintResults(e.target);
+  });
+  document.addEventListener('keydown', function (e) {
+    var input = e.target;
+    if (!input.classList || !input.classList.contains('ov-wl-input')) return;
+    var opts = document.querySelectorAll('.ov-wl-opt');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!opts.length) return;
+      e.preventDefault();
+      watchActive = (watchActive + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length;
+      paintResults(input);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (opts[watchActive]) addFromSearch(opts[watchActive].getAttribute('data-add'));
+    } else if (e.key === 'Escape') {
+      input.value = '';
+      paintResults(input);
+    }
+  });
+  /* Another tab changed the list. */
+  window.addEventListener('storage', function (e) {
+    if (e.key === WATCH_KEY) renderWatch();
+  });
+
   /* ---- load ---------------------------------------------------------------- */
 
   /* The title is today's date, as Origin's is; the reader's market sits right. */
@@ -399,6 +574,7 @@
   geo.then(function (iso2) {
     readerIso = iso2;
     var own = getJSON('/api/overview?country=' + encodeURIComponent(iso2));
+    markets[iso2] = own.catch(function () { return null; });
     Promise.all([own, idx, slow])
       .then(function (r) {
         var d = r[0];
@@ -413,9 +589,13 @@
       });
     slow.then(function (s) {
       if (!s) {
-        ['electricity', 'gas', 'water', 'jet', 'ai', 'near'].forEach(function (k) { fail(k, 'Unavailable right now.'); });
+        ['electricity', 'gas', 'water', 'jet', 'ai', 'near', 'watch'].forEach(function (k) { fail(k, 'Unavailable right now.'); });
         return;
       }
+      /* First visit: the list starts with the reader's own market. */
+      if (watchGet() == null) watchSet([iso2]);
+      watchSuggest = [iso2].concat((s.near && s.near[iso2]) || []);
+      idx.then(renderWatch);
       renderBill('electricity', s.electricity, iso2);
       renderBill('gas', s.gas, iso2);
       renderBill('water', s.water, iso2);
@@ -424,7 +604,7 @@
       /* Neighbours: each its own cached read, one market per request. */
       var near = (s.near && s.near[iso2]) || [];
       Promise.all([own.catch(function () { return null; }), idx].concat(near.map(function (n) {
-        return getJSON('/api/overview?country=' + n).catch(function () { return null; });
+        return marketData(n);
       }))).then(function (all) {
         var mine = all[0] && all[0].market;
         var others = all.slice(2).map(function (d) { return d && d.market; }).filter(Boolean);

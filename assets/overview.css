@@ -333,3 +333,106 @@ a.ov-cell:focus-visible, .ov-mv-row:focus-visible, .ov-watch-row:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .ov-cell, .ov-panel-link span { transition: none; }
 }
+
+/* ---- watchlist: Origin's rows (60px), a star to add or remove ----------- */
+.ov-wl { list-style: none; margin: 0; padding: 0; }
+.ov-wl-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+}
+.ov-wl-row:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
+.ov-wl-row--suggest { color: var(--muted); }
+.ov-wl-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 60px;
+  padding: 10px 4px 10px 20px;
+  color: inherit;
+  text-decoration: none;
+}
+.ov-wl-row .ov-flag { width: 24px; height: 18px; border-radius: 3px; }
+.ov-wl-row--suggest .ov-watch-label { color: var(--text); }
+.ov-wl-link:focus-visible, .ov-wl-star:focus-visible, .ov-wl-input:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: -2px;
+}
+.ov-wl-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  margin-right: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ov-wl-star:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+.ov-wl-star.is-on { color: var(--orange); }
+.ov-wl-star.is-on svg { fill: currentColor; }
+/* Watched rows keep the star out of the way until the row is hovered —
+   Origin's watched rows show price and change only. Touch screens can't
+   hover, so it stays. */
+@media (hover: hover) {
+  .ov-wl-row:not(.ov-wl-row--suggest) .ov-wl-star { opacity: 0; transition: opacity 120ms ease; }
+  .ov-wl-row:not(.ov-wl-row--suggest):hover .ov-wl-star,
+  .ov-wl-row:not(.ov-wl-row--suggest) .ov-wl-star:focus-visible { opacity: 1; }
+}
+
+.ov-wl-add { position: relative; padding: 12px 20px 14px; }
+.ov-wl-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--line) 100%, transparent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+.ov-wl-input::placeholder { color: var(--muted); }
+.ov-wl-results {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 52px;
+  z-index: 5;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid color-mix(in srgb, var(--line) 100%, transparent);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  box-shadow: 0 8px 24px -8px rgba(28, 25, 20, 0.2);
+}
+.ov-wl-opt, .ov-wl-none {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+}
+.ov-wl-opt { cursor: pointer; }
+.ov-wl-opt:hover, .ov-wl-opt.is-active { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.ov-wl-none { color: var(--muted); }
+.ov-wl-full { padding: 0 20px 14px; }
+.ov-wl-body > .ov-skel { margin: 16px 20px; }
+@media (max-width: 639.98px) {
+  .ov-wl-link { padding-left: 16px; }
+  .ov-wl-add { padding: 12px 16px 14px; }
+  .ov-wl-results { left: 16px; right: 16px; }
+}
+/* The search results hang below the panel; don't clip them. */
+.ov-panel--watch { overflow: visible; position: relative; z-index: 2; }

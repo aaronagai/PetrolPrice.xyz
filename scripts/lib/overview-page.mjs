@@ -28,7 +28,7 @@
 
 import { appFooterAndMenu, appHeader, pageHead } from './intelligence-page.mjs';
 
-export const OVERVIEW_ASSET_V = 'ov-10';
+export const OVERVIEW_ASSET_V = 'ov-11';
 
 const SKEL = '<div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div>';
 
@@ -69,6 +69,7 @@ ${appHeader({ label: 'Energy overview' })}
             ${panel('Near you · <span data-ov="near-unit">US$ per litre</span>', `<div class="ov-panel-body" data-ov="near">${SKEL}</div>`, { href: '/petrol' })}
           </div>
           <aside class="ov-side">
+            ${panel('Watchlist', `<div class="ov-wl-body" data-ov="watch">${SKEL}</div>`, { cls: 'ov-panel--watch' })}
             ${panel(
               'Household bills',
               `<div class="ov-watch">${['electricity', 'gas', 'water']
