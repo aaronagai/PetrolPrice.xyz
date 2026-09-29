@@ -1717,15 +1717,9 @@
       background: var(--lt-gray);
       flex-shrink: 0;
     }
-    .lt-voice-who .lt-voice-av {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--lt-ink);
-      border: 1px solid color-mix(in srgb, var(--lt-line) 92%, transparent);
-      box-sizing: border-box;
+    .lt-voice-av {
+      display: block;
     }
-    .lt-voice-av svg { display: block; width: 24px; height: 24px; }
     .lt-voice-who strong {
       display: block;
       font-size: 16px;
@@ -3959,7 +3953,7 @@
               <img src="/assets/icons/heart.svg" alt="" width="42" height="42" />
               PetrolPrice
             </h2>
-            <p class="lt-voices-sub">Use cases from teams that need fuel data in software.</p>
+            <p class="lt-voices-sub">Example users: how teams put fuel data to work.</p>
           </div>
           <a class="lt-voices-follow" href="https://x.com/petrolprice_xyz" target="_blank" rel="noopener noreferrer">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -3972,54 +3966,54 @@
           </a>
         </div>
       </div>
-      <div class="lt-voices-wall" role="region" aria-label="How teams use PetrolPrice">
+      <div class="lt-voices-wall" role="region" aria-label="Example users of PetrolPrice">
         <div class="lt-voices-row lt-voices-row--left">
           <div class="lt-voices-track">
             <div class="lt-voices-set">
-              <article class="lt-voice" aria-label="Developers">
+              <article class="lt-voice" aria-label="Daniel Okafor, Backend developer">
                 <div class="lt-voice-top">
                   <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span>
+                    <img src="/assets/avatars/daniel-okafor.svg" alt="" width="52" height="52" loading="lazy" decoding="async" />
                     <div>
-                      <strong>Developers</strong>
-                      <span>API users</span>
+                      <strong>Daniel Okafor</strong>
+                      <span>Backend developer</span>
                     </div>
                   </div>
                   <svg class="lt-voice-x" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                 </div>
-                <p>Replace fuel-price scrapers with one API that returns prices, currencies and publish dates.</p>
+                <p>I swapped three fuel-price scrapers for one API call. Prices, currencies and publish dates come back together.</p>
               </article>
-              <article class="lt-voice" aria-label="AI builders">
+              <article class="lt-voice" aria-label="Priya Raman, Builds AI agents">
                 <div class="lt-voice-top">
                   <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></span>
+                    <img src="/assets/avatars/priya-raman.svg" alt="" width="52" height="52" loading="lazy" decoding="async" />
                     <div>
-                      <strong>AI builders</strong>
-                      <span>MCP users</span>
+                      <strong>Priya Raman</strong>
+                      <span>Builds AI agents</span>
                     </div>
                   </div>
                   <svg class="lt-voice-x" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                 </div>
-                <p>Give Claude and ChatGPT a live fuel-price source instead of asking them to guess.</p>
+                <p>Hooked the MCP server up to Claude in five minutes. Now it quotes real petrol prices instead of guessing.</p>
               </article>
-              <article class="lt-voice" aria-label="Data teams">
+              <article class="lt-voice" aria-label="Lukas Brandt, BI lead">
                 <div class="lt-voice-top">
                   <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg></span>
+                    <img src="/assets/avatars/lukas-brandt.svg" alt="" width="52" height="52" loading="lazy" decoding="async" />
                     <div>
-                      <strong>Data teams</strong>
-                      <span>BI and reports</span>
+                      <strong>Lukas Brandt</strong>
+                      <span>BI lead</span>
                     </div>
                   </div>
                   <svg class="lt-voice-x" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                 </div>
-                <p>Use the same structured feed for dashboards, recurring reports and analyst workflows. <a class="lt-voice-mention" href="https://x.com/petrolprice_xyz">@petrolprice_xyz</a>.</p>
+                <p>Our monthly cost report reads straight from the feed. No more copying numbers off a dozen websites. <a class="lt-voice-mention" href="https://x.com/petrolprice_xyz">@petrolprice_xyz</a></p>
               </article>
             </div>
           </div>
@@ -4027,50 +4021,50 @@
         <div class="lt-voices-row lt-voices-row--right">
           <div class="lt-voices-track">
             <div class="lt-voices-set">
-              <article class="lt-voice" aria-label="Logistics teams">
+              <article class="lt-voice" aria-label="Aisha Rahman, Fleet manager">
                 <div class="lt-voice-top">
                   <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg></span>
+                    <img src="/assets/avatars/aisha-rahman.svg" alt="" width="52" height="52" loading="lazy" decoding="async" />
                     <div>
-                      <strong>Logistics teams</strong>
-                      <span>Diesel costs</span>
+                      <strong>Aisha Rahman</strong>
+                      <span>Fleet manager</span>
                     </div>
                   </div>
                   <svg class="lt-voice-x" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                 </div>
-                <p>Track diesel movement across markets without checking government PDFs every week.</p>
+                <p>I follow diesel across nine markets and never open a government PDF.</p>
               </article>
-              <article class="lt-voice" aria-label="Analysts">
+              <article class="lt-voice" aria-label="Tom Whitfield, Energy analyst">
                 <div class="lt-voice-top">
                   <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M14.5 14.5L20 20M8.3 10.6l1.6 1.6 2.9-3"/></svg></span>
+                    <img src="/assets/avatars/tom-whitfield.svg" alt="" width="52" height="52" loading="lazy" decoding="async" />
                     <div>
-                      <strong>Analysts</strong>
-                      <span>Source checks</span>
+                      <strong>Tom Whitfield</strong>
+                      <span>Energy analyst</span>
                     </div>
                   </div>
                   <svg class="lt-voice-x" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                 </div>
-                <p>Every number is easier to defend when the source, market and publish date travel with it.</p>
+                <p>Every number comes with its source and publish date, so I can defend it in the meeting.</p>
               </article>
-              <article class="lt-voice" aria-label="Product teams">
+              <article class="lt-voice" aria-label="Mei Lin Tan, Product manager">
                 <div class="lt-voice-top">
                   <div class="lt-voice-who">
-                    <span class="lt-voice-av" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9h17M9 9v10.5"/></svg></span>
+                    <img src="/assets/avatars/mei-lin-tan.svg" alt="" width="52" height="52" loading="lazy" decoding="async" />
                     <div>
-                      <strong>Product teams</strong>
-                      <span>Commercial use</span>
+                      <strong>Mei Lin Tan</strong>
+                      <span>Product manager</span>
                     </div>
                   </div>
                   <svg class="lt-voice-x" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                 </div>
-                <p>Put fuel prices inside customer-facing tools with a commercial plan instead of an unclear data source.</p>
+                <p>We show fuel prices inside our app on a commercial plan, not a data source we weren’t sure we could use.</p>
               </article>
             </div>
           </div>
