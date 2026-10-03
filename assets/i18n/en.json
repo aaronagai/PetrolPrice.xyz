@@ -320,11 +320,12 @@
   "ai.metaLast": "{n} models · last read {date} · basket: {in}:{out} input:output, list price, no caching or batch discounts · <a href=\"/methodology/\">Methodology</a>",
   "ai.caveat": "A token is not a litre. Models burn different numbers of tokens for the same job — a reasoning model bills for thinking you never see — so a cheaper price per token does not always mean a cheaper answer. We publish the metered price, not a score.",
   "ai.sinceMonth": "since",
-  "aria.filterByRegion": "Filter by region",
   "region.asia": "Asia",
   "region.europe": "Europe",
   "region.middleEast": "Middle East",
   "region.americas": "Americas",
   "region.africa": "Africa",
-  "region.oceania": "Oceania"
+  "region.oceania": "Oceania",
+  "table.regions": "Regions",
+  "table.markets": "Markets"
 }

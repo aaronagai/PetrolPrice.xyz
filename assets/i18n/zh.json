@@ -320,11 +320,12 @@
   "ai.metaLast": "{n} 个模型 · 最后读取 {date} · 组合：输入:输出 = {in}:{out}，标价，不含缓存或批量折扣 · <a href=\"/methodology/\">方法论</a>",
   "ai.caveat": "token 不是升。不同模型完成同一任务消耗的 token 数量不同——推理模型会为你看不到的思考过程计费——所以每 token 更便宜不一定意味着答案更便宜。我们公布的是计量价格，而非评分。",
   "ai.sinceMonth": "自",
-  "aria.filterByRegion": "按地区筛选",
   "region.asia": "亚洲",
   "region.europe": "欧洲",
   "region.middleEast": "中东",
   "region.americas": "美洲",
   "region.africa": "非洲",
-  "region.oceania": "大洋洲"
+  "region.oceania": "大洋洲",
+  "table.regions": "地区",
+  "table.markets": "市场"
 }

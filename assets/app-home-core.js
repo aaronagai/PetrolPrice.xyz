@@ -7014,10 +7014,10 @@ function normalizeHomeCountryFilterIds(ids) {
 }
 
 /* ---------------------------------------------------------------------------
-   Region tabs — a one-tap shortcut onto the country filter, not a second filter.
-   A tab writes its continent's countries into the country selection; a tab is lit
-   only while the selection is exactly that continent, so hand-ticking a country
-   in the sheet simply leaves no tab lit.
+   Regions — rows at the top of the country sheet, a one-tap shortcut onto the
+   country filter rather than a second filter. A region writes its continent's
+   countries into the selection (replacing it); its row is ticked only while the
+   selection is exactly that continent, so hand-ticking a country unticks it.
 --------------------------------------------------------------------------- */
 
 function homeRegionByKey(key) {
@@ -7057,35 +7057,6 @@ function homeRegionLabel(key) {
   const i18nKey = 'region.' + key.replace(/-(\w)/g, function (_, c) { return c.toUpperCase(); });
   const s = typeof window.ppxT === 'function' ? window.ppxT(i18nKey) : null;
   return s && s !== i18nKey ? s : region.label;
-}
-
-function syncHomeRegionTabs(ids) {
-  const wrap = document.getElementById('app-home-region-tabs');
-  if (!wrap) return;
-  const active = !ids || !ids.length ? 'all' : homeRegionKeyForIds(ids);
-  wrap.querySelectorAll('.app-home-region-tab').forEach(function (btn) {
-    btn.setAttribute('aria-pressed', btn.getAttribute('data-region') === active ? 'true' : 'false');
-  });
-}
-
-function wireAppHomeRegionTabs() {
-  const wrap = document.getElementById('app-home-region-tabs');
-  if (!wrap || wrap.dataset.wired) return;
-  wrap.dataset.wired = '1';
-  wrap.addEventListener('click', function (e) {
-    const btn = e.target && e.target.closest && e.target.closest('.app-home-region-tab');
-    if (!btn || btn.getAttribute('aria-pressed') === 'true') return;
-    const key = btn.getAttribute('data-region');
-    const ids = key === 'all' ? [] : homeRegionCountryIds(key);
-    if (key !== 'all' && !ids.length) return;
-    applyHomeCountryFilterIds(ids);
-    try {
-      if (window.posthog && window.posthog.capture) {
-        window.posthog.capture('app_region_selected', { region: key });
-      }
-    } catch (_) {}
-  });
-  syncHomeRegionTabs(normalizeHomeCountryFilterIds(getHomeCountryFilterIds() || []));
 }
 
 function hasUserSetHomeCountryFilter() {
@@ -7158,7 +7129,6 @@ function applyHomeCountryFilterIds(ids, opts) {
     if (persist) persistHomeCountryIds(uniq);
     syncHomeCountrySheetSelection(uniq);
   }
-  syncHomeRegionTabs(uniq);
   try {
     localStorage.removeItem('app_home_country');
   } catch (_) {}
@@ -7471,6 +7441,27 @@ function populateAppHomeCountryMenu() {
 
   appendCountryOption(null);
 
+  if (typeof HOME_REGIONS !== 'undefined' && HOME_REGIONS.length) {
+    const regionHead = document.createElement('div');
+    regionHead.className = 'app-home-country-sheet-section-label';
+    regionHead.textContent = typeof window.ppxT === 'function' ? window.ppxT('table.regions') : 'Regions';
+    if (regionHead.textContent === 'table.regions') regionHead.textContent = 'Regions';
+    frag.appendChild(regionHead);
+    HOME_REGIONS.forEach(function (region) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('role', 'option');
+      btn.className = 'app-home-country-option app-home-country-option--region';
+      btn.setAttribute('data-region', region.key);
+      appendCountryOptionGlobe(btn);
+      const label = document.createElement('span');
+      label.className = 'app-home-country-option-label';
+      label.textContent = homeRegionLabel(region.key);
+      btn.appendChild(label);
+      frag.appendChild(btn);
+    });
+  }
+
   const suggestedSet = new Set();
   const suggestedIds = Array.isArray(_homeGeoSuggestedIds) ? _homeGeoSuggestedIds : [];
   const usableSuggested = suggestedIds.filter(function (id) {
@@ -7538,7 +7529,7 @@ function syncHomeCountrySheetSearchFilter() {
     const v = raw != null ? String(raw).trim() : '';
     let match = true;
     if (norm) {
-      if (v === '') {
+      if (v === '' && !btn.hasAttribute('data-region')) {
         match = true;
       } else {
         const labelEl = btn.querySelector('.app-home-country-option-label');
@@ -7578,7 +7569,12 @@ function syncHomeCountrySheetSelection(selectedIds) {
   const menu = document.getElementById('app-home-country-menu');
   if (!menu) return;
   const set = new Set((selectedIds || []).map((x) => String(x)));
+  const regionKey = homeRegionKeyForIds(selectedIds || []);
   menu.querySelectorAll('.app-home-country-option').forEach(function (btn) {
+    if (btn.hasAttribute('data-region')) {
+      btn.setAttribute('aria-selected', btn.getAttribute('data-region') === regionKey ? 'true' : 'false');
+      return;
+    }
     const raw = btn.getAttribute('data-country');
     const v = raw != null ? String(raw).trim() : '';
     const selected = v === '' ? set.size === 0 : set.has(v);
@@ -7692,6 +7688,20 @@ function wireAppHomeCountryFilter() {
     const btn = e.target && e.target.closest && e.target.closest('.app-home-country-option');
     if (!btn) return;
     e.stopPropagation();
+    if (btn.hasAttribute('data-region')) {
+      /* A region replaces the selection — like "All countries", a terminal choice. */
+      const key = btn.getAttribute('data-region');
+      const regionIds = homeRegionCountryIds(key);
+      if (!regionIds.length) return;
+      applyCountries(regionIds);
+      closeMenu();
+      try {
+        if (window.posthog && window.posthog.capture) {
+          window.posthog.capture('app_region_selected', { region: key });
+        }
+      } catch (_) {}
+      return;
+    }
     const raw = btn.getAttribute('data-country');
     const v = raw != null ? String(raw).trim() : '';
     if (v === '') {
@@ -14619,7 +14629,6 @@ async function loadAndRenderAppHome() {
   wireAppHomePullToRefresh();
   wireAppHomeNearYouCard();
   wireAppHomeCountryFilter();
-  wireAppHomeRegionTabs();
   try {
     populateAppHomeCountryMenu();
   } catch (_) {}

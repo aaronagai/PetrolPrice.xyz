@@ -549,7 +549,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
      offsetLeft/Width on first paint — same trap as petrol if CSS arrives late. -->
 <link rel="stylesheet" href="/assets/shared.min.css?v=272" />
 <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
-<link rel="stylesheet" href="/assets/app.min.css?v=regions-1" />
+<link rel="stylesheet" href="/assets/app.min.css?v=regions-2" />
 <!-- The app shell: sidebar + sheet (assets/app-rail.js). Render-blocking and small. -->
 <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-31" />
 <script type="module" src="/assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>
@@ -2184,26 +2184,31 @@ function indexScript(usdRates, detailRows) {
     return out;
   })();
 
-  /* Picking a region one market at a time is ten taps for Europe, so the
-     regions are rows of their own — the bulk pick the old region menu used to
-     be, folded into the market list rather than living as a second control. */
-  var regions = [];
-  (function(){
-    var seen = {};
-    markets.forEach(function(m){
-      if (!m.regionSlug || seen[m.regionSlug]) return;
-      seen[m.regionSlug] = true;
-      regions.push({ slug: m.regionSlug, name: m.region });
-    });
-    regions.sort(function(a,b){ return a.name.localeCompare(b.name); });
-  })();
-
-  function regionMarkets(slug){
-    return markets.filter(function(m){ return m.regionSlug === slug; });
+  /* Continents, the same six as the petrol dashboard's country sheet (HOME_REGIONS
+     in assets/config.js), built from the sheet's region groups on each row. A
+     continent is a one-tap shortcut: it replaces the selection rather than adding
+     to it, and its row is ticked only while the selection is exactly that
+     continent. Only continents this page has markets in are listed. */
+  var CONTINENTS = [
+    { key: 'asia', i18n: 'region.asia', label: 'Asia', slugs: ['southeast-asia', 'east-asia', 'south-asia', 'central-asia'] },
+    { key: 'europe', i18n: 'region.europe', label: 'Europe', slugs: ['europe'] },
+    { key: 'middle-east', i18n: 'region.middleEast', label: 'Middle East', slugs: ['middle-east'] },
+    { key: 'americas', i18n: 'region.americas', label: 'Americas', slugs: ['north-america', 'central-america-caribbean', 'south-america'] },
+    { key: 'africa', i18n: 'region.africa', label: 'Africa', slugs: ['africa'] },
+    { key: 'oceania', i18n: 'region.oceania', label: 'Oceania', slugs: ['oceania'] }
+  ];
+  function continentMarkets(key){
+    var c = null;
+    for (var i = 0; i < CONTINENTS.length; i++) if (CONTINENTS[i].key === key) c = CONTINENTS[i];
+    if (!c) return [];
+    return countries.filter(function(m){ return c.slugs.indexOf(m.regionSlug) !== -1; });
   }
-  function regionFullyPicked(slug){
-    var inRegion = regionMarkets(slug);
-    return inRegion.length > 0 && inRegion.every(function(m){ return picked[m.slug] === true; });
+  var continents = CONTINENTS.filter(function(c){ return continentMarkets(c.key).length > 0; });
+  function continentLabel(c){ return T(c.i18n, c.label); }
+  function continentExact(key){
+    var inIt = continentMarkets(key);
+    return inIt.length > 0 && inIt.length === pickedCount &&
+      inIt.every(function(m){ return picked[m.slug] === true; });
   }
 
   function flagSpan(m, cls){
@@ -2919,6 +2924,19 @@ function indexScript(usdRates, detailRows) {
         '<span class="app-home-country-option-flag app-home-country-option-flag--globe" aria-hidden="true">' + GLOBE + '</span>' +
         '<span class="app-home-country-option-label">' + T('ev.allMarkets', 'All markets') + '</span></button>';
     }
+    var cHits = continents.length > 1 ? continents.filter(function(c){
+      return !q || continentLabel(c).toLowerCase().indexOf(q) !== -1 || c.label.toLowerCase().indexOf(q) !== -1;
+    }) : [];
+    if (cHits.length) {
+      html += '<div class="app-home-country-sheet-section-label">' + T('table.regions', 'Regions') + '</div>';
+      cHits.forEach(function(c){
+        html += '<button type="button" class="app-home-country-option app-home-country-option--region" role="option" aria-selected="' +
+          continentExact(c.key) + '" data-pick-region="' + c.key + '">' +
+          '<span class="app-home-country-option-flag app-home-country-option-flag--globe" aria-hidden="true">' + GLOBE + '</span>' +
+          '<span class="app-home-country-option-label">' + continentLabel(c) + '</span></button>';
+      });
+      if (hits.length) html += '<div class="app-home-country-sheet-section-label">' + T('table.markets', 'Markets') + '</div>';
+    }
     if (hits.length) {
       hits.forEach(function(m){
         html += '<button type="button" class="app-home-country-option" role="option" aria-selected="' +
@@ -2927,7 +2945,7 @@ function indexScript(usdRates, detailRows) {
           '<span class="app-home-country-option-label">' + cname(m.iso, m.name) + '</span></button>';
       });
     }
-    if (!hits.length) html += '<p class="ev-empty">' + T('ev.noMatch', 'No markets match that search.') + '</p>';
+    if (!hits.length && !cHits.length) html += '<p class="ev-empty">' + T('ev.noMatch', 'No markets match that search.') + '</p>';
     mList.innerHTML = html;
   }
 
@@ -2953,15 +2971,12 @@ function indexScript(usdRates, detailRows) {
       // Exactly one region's worth and nothing else? Name it — "Europe" tells
       // you what you are looking at in a way "38 markets" never does.
       var whole = null;
-      for (var j = 0; j < regions.length; j++) {
-        if (regionFullyPicked(regions[j].slug) && regionMarkets(regions[j].slug).length === pickedCount) {
-          whole = regions[j];
-          break;
-        }
+      for (var j = 0; j < continents.length; j++) {
+        if (continentExact(continents[j].key)) { whole = continents[j]; break; }
       }
       icon.className = 'app-home-country-trigger-icon';
       icon.innerHTML = GLOBE;
-      label.textContent = whole ? whole.name : pickedCount + ' markets';
+      label.textContent = whole ? continentLabel(whole) : pickedCount + ' markets';
     }
     mTrigger.classList.toggle('app-home-country-tabs-trigger--filtered', pickedCount > 0);
     mTrigger.classList.toggle('is-multi', pickedCount > 1);
@@ -2976,10 +2991,15 @@ function indexScript(usdRates, detailRows) {
   if (mList) mList.addEventListener('click', function(e){
     var g = e.target.closest('[data-pick-region]');
     if (g) {
+      // A continent replaces the selection and, like a final choice, closes the sheet.
       var gs = g.getAttribute('data-pick-region');
-      // Already all in? Then the tap means "drop this region", not "re-add it".
-      var on = !regionFullyPicked(gs);
-      regionMarkets(gs).forEach(function(m){ setPicked(m.slug, on); });
+      picked = {}; pickedCount = 0;
+      continentMarkets(gs).forEach(function(m){ setPicked(m.slug, true); });
+      syncMarketTrigger();
+      apply();
+      try { if (window.posthog && window.posthog.capture) window.posthog.capture('app_region_selected', { region: gs, page: location.pathname }); } catch (_) {}
+      closeSheet();
+      return;
     } else {
       var b = e.target.closest('[data-pick]');
       if (!b) return;
