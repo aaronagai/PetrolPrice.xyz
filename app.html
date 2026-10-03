@@ -170,14 +170,14 @@
       window.__ppxDashboardBundleFetch = window.__ppxHomeBundleFetch;
     })();
   </script>
-  <link rel="preload" href="/assets/config.min.js?v=ps-1" as="script" />
+  <link rel="preload" href="/assets/config.min.js?v=regions-1" as="script" />
   <link rel="preload" href="/assets/utils.min.js?v=my-geo-1" as="script" />
   <link rel="preload" href="/assets/market-sources.min.js?v=src-1" as="script" />
-  <link rel="preload" href="/assets/app-home-core.min.js?v=bulk-diesel-8" as="script" />
+  <link rel="preload" href="/assets/app-home-core.min.js?v=regions-1" as="script" />
   <link rel="preload" href="/assets/home-parse-worker.min.js?v=ps-1" as="script" />
   <link rel="preload" href="/assets/brand/logo.svg" as="image" type="image/svg+xml" fetchpriority="high" />
   <link rel="preload" href="/assets/shared.min.css?v=272" as="style" />
-  <link rel="preload" href="/assets/app.min.css?v=pages-3" as="style" />
+  <link rel="preload" href="/assets/app.min.css?v=regions-1" as="style" />
   <!-- Critical inline CSS: above-the-fold shell only; full styles load async below. -->
   <style>
     :root {
@@ -639,8 +639,8 @@
   <noscript><link rel="stylesheet" href="assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
   <!-- Render-blocking and tiny: reserves the rail's left offset before first paint (app.min.css loads async). -->
   <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-31" />
-  <link rel="stylesheet" href="assets/app.min.css?v=pages-3" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="assets/app.min.css?v=pages-3" /></noscript>
+  <link rel="stylesheet" href="assets/app.min.css?v=regions-1" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="assets/app.min.css?v=regions-1" /></noscript>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -965,6 +965,15 @@
               </div>
             </nav>
           </div>
+        </div>
+        <div class="app-home-region-tabs" id="app-home-region-tabs" role="group" aria-label="Filter by region" data-i18n-attr="aria-label:aria.filterByRegion">
+          <button type="button" class="app-home-region-tab" data-region="all" aria-pressed="true" data-i18n="table.all">All</button>
+          <button type="button" class="app-home-region-tab" data-region="asia" aria-pressed="false" data-i18n="region.asia">Asia</button>
+          <button type="button" class="app-home-region-tab" data-region="europe" aria-pressed="false" data-i18n="region.europe">Europe</button>
+          <button type="button" class="app-home-region-tab" data-region="middle-east" aria-pressed="false" data-i18n="region.middleEast">Middle East</button>
+          <button type="button" class="app-home-region-tab" data-region="americas" aria-pressed="false" data-i18n="region.americas">Americas</button>
+          <button type="button" class="app-home-region-tab" data-region="africa" aria-pressed="false" data-i18n="region.africa">Africa</button>
+          <button type="button" class="app-home-region-tab" data-region="oceania" aria-pressed="false" data-i18n="region.oceania">Oceania</button>
         </div>
         <div id="app-home-sort" data-sort="price_low" hidden aria-hidden="true"></div>
       </div>
@@ -1742,11 +1751,11 @@
       }
     })();
   </script>
-  <script defer src="assets/config.min.js?v=ps-1"></script>
+  <script defer src="assets/config.min.js?v=regions-1"></script>
   <script defer src="assets/i18n.min.js?v=app-wide-0927d"></script>
   <script defer src="assets/utils.min.js?v=my-geo-1"></script>
   <script defer src="assets/market-sources.min.js?v=src-1"></script>
-  <script defer src="assets/app-home-core.min.js?v=bulk-diesel-8"></script>
+  <script defer src="assets/app-home-core.min.js?v=regions-1"></script>
   <script defer src="assets/app-settings.min.js?v=pages-3"></script>
   <script defer src="assets/app-nav-menu.min.js?v=home-root-0927"></script>
   <script defer src="assets/app-time-machine.min.js?v=home-root-0927"></script>

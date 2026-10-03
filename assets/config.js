@@ -336,6 +336,51 @@ const COUNTRY_SHEET_TAB_BY_ID = Object.freeze({
   716: 'Zimbabwe',
 });
 
+/**
+ * Region of every market, keyed by the `group` column of the sheet's `Currency` tab —
+ * the same grouping as the `/fuel-prices/<region>` hubs (`REGIONS` in
+ * `scripts/lib/market-data.mjs`). Copied here because the dashboard's region tabs must
+ * paint before the bundle arrives; if the sheet regroups a market, move its id here too.
+ */
+const COUNTRY_IDS_BY_REGION_GROUP = Object.freeze({
+  /* Brunei, Cambodia, Indonesia, Laos, Malaysia, Myanmar, Philippines, Singapore, Thailand, Timor-Leste, Vietnam */
+  sea: [96, 116, 360, 418, 458, 104, 608, 702, 764, 626, 704],
+  /* China, Hong Kong, Japan, Macau, Mongolia, South Korea, Taiwan */
+  "east asia": [156, 344, 392, 446, 496, 410, 158],
+  /* Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan, Sri Lanka */
+  "south asia": [4, 50, 64, 356, 462, 524, 586, 144],
+  /* Kazakhstan, Kyrgyzstan, Tajikistan, Turkmenistan, Uzbekistan */
+  "central asia": [398, 417, 762, 795, 860],
+  /* Armenia, Azerbaijan, Bahrain, Cyprus, Georgia, Iran, Iraq, Israel, Jordan, Kuwait, Lebanon, Oman, Palestine, Qatar, Saudi Arabia, Syria, Turkey, United Arab Emirates, Yemen */
+  "middle east": [51, 31, 48, 196, 268, 364, 368, 376, 400, 414, 422, 512, 275, 634, 682, 760, 792, 784, 887],
+  /* Albania, Andorra, Austria, Belarus, Belgium, Bosnia and Herzegovina, Bulgaria, Croatia, Czechia, Denmark, Estonia, Finland, France, Germany, Greece, Hungary, Iceland, Ireland, Italy, Latvia, Liechtenstein, Lithuania, Luxembourg, Malta, Moldova, Monaco, Montenegro, Netherlands, North Macedonia, Norway, Poland, Portugal, Romania, Russia, San Marino, Serbia, Slovakia, Slovenia, Spain, Sweden, Switzerland, Ukraine, United Kingdom, Vatican */
+  europe: [8, 20, 40, 112, 56, 70, 100, 191, 203, 208, 233, 246, 250, 276, 300, 348, 352, 372, 380, 428, 438, 440, 442, 470, 498, 492, 499, 528, 807, 578, 616, 620, 642, 643, 674, 688, 703, 705, 724, 752, 756, 804, 826, 336],
+  /* Algeria, Angola, Benin, Botswana, Burkina Faso, Burundi, Cabo Verde, Cameroon, Central African Republic, Chad, Comoros, Côte d'Ivoire, Democratic Republic of the Congo, Djibouti, Egypt, Equatorial Guinea, Eritrea, Eswatini, Ethiopia, Gabon, Gambia, Ghana, Guinea, Guinea-Bissau, Kenya, Lesotho, Liberia, Libya, Madagascar, Malawi, Mali, Mauritania, Mauritius, Morocco, Mozambique, Namibia, Niger, Nigeria, Republic of the Congo, Rwanda, Sao Tome and Principe, Senegal, Seychelles, Sierra Leone, Somalia, South Africa, South Sudan, Sudan, Tanzania, Togo, Tunisia, Uganda, Zambia, Zimbabwe */
+  africa: [12, 24, 204, 72, 854, 108, 132, 120, 140, 148, 174, 384, 180, 262, 818, 226, 232, 748, 231, 266, 270, 288, 324, 624, 404, 426, 430, 434, 450, 454, 466, 478, 480, 504, 508, 516, 562, 566, 178, 646, 678, 686, 690, 694, 706, 710, 728, 729, 834, 768, 788, 800, 894, 716],
+  /* Canada, Mexico, United States */
+  "north america": [124, 484, 840],
+  /* Antigua and Barbuda, Bahamas, Barbados, Belize, Costa Rica, Cuba, Dominica, Dominican Republic, El Salvador, Grenada, Guatemala, Haiti, Honduras, Jamaica, Nicaragua, Panama, Saint Kitts and Nevis, Saint Lucia, Saint Vincent and the Grenadines, Trinidad and Tobago */
+  "central america & caribbean": [28, 44, 52, 84, 188, 192, 212, 214, 222, 308, 320, 332, 340, 388, 558, 591, 659, 662, 670, 780],
+  /* Argentina, Bolivia, Brazil, Chile, Colombia, Ecuador, Guyana, Paraguay, Peru, Suriname, Uruguay, Venezuela */
+  "south america": [32, 68, 76, 152, 170, 218, 328, 600, 604, 740, 858, 862],
+  /* Australia, Australia, Fiji, Kiribati, Marshall Islands, Micronesia, Nauru, New Zealand, Palau, Papua New Guinea, Samoa, Solomon Islands, Tonga, Tuvalu, Vanuatu */
+  oceania: [36, 801, 242, 296, 584, 583, 520, 554, 585, 598, 882, 90, 776, 798, 548],
+});
+
+/** Dashboard region tabs: one continent each, built from the sheet groups above. */
+const HOME_REGIONS = Object.freeze([
+  { key: 'asia', label: 'Asia', groups: ['sea', 'east asia', 'south asia', 'central asia'] },
+  { key: 'europe', label: 'Europe', groups: ['europe'] },
+  { key: 'middle-east', label: 'Middle East', groups: ['middle east'] },
+  {
+    key: 'americas',
+    label: 'Americas',
+    groups: ['north america', 'central america & caribbean', 'south america'],
+  },
+  { key: 'africa', label: 'Africa', groups: ['africa'] },
+  { key: 'oceania', label: 'Oceania', groups: ['oceania'] },
+]);
+
 /** ISO 3166-1 alpha-2 for flags (expanded markets). */
 const COUNTRY_ISO2_BY_ID = Object.freeze({
   8: 'al',

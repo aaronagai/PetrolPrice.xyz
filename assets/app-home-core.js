@@ -7013,6 +7013,81 @@ function normalizeHomeCountryFilterIds(ids) {
   return Array.from(new Set(cleaned));
 }
 
+/* ---------------------------------------------------------------------------
+   Region tabs — a one-tap shortcut onto the country filter, not a second filter.
+   A tab writes its continent's countries into the country selection; a tab is lit
+   only while the selection is exactly that continent, so hand-ticking a country
+   in the sheet simply leaves no tab lit.
+--------------------------------------------------------------------------- */
+
+function homeRegionByKey(key) {
+  if (typeof HOME_REGIONS === 'undefined') return null;
+  return HOME_REGIONS.find(function (r) { return r.key === key; }) || null;
+}
+
+/** Selectable country ids in a continent (group roll-ups like Australia included). */
+function homeRegionCountryIds(key) {
+  const region = homeRegionByKey(key);
+  if (!region || typeof COUNTRY_IDS_BY_REGION_GROUP === 'undefined') return [];
+  const ids = [];
+  region.groups.forEach(function (g) {
+    (COUNTRY_IDS_BY_REGION_GROUP[g] || []).forEach(function (id) {
+      if (isHomeSelectableCountryId(id)) ids.push(id);
+    });
+  });
+  return normalizeHomeCountryFilterIds(ids);
+}
+
+/** The continent whose countries are exactly `ids`, else null. */
+function homeRegionKeyForIds(ids) {
+  if (typeof HOME_REGIONS === 'undefined' || !ids || ids.length < 2) return null;
+  const set = new Set(ids.map(Number));
+  for (let i = 0; i < HOME_REGIONS.length; i++) {
+    const regionIds = homeRegionCountryIds(HOME_REGIONS[i].key);
+    if (regionIds.length === set.size && regionIds.every(function (id) { return set.has(id); })) {
+      return HOME_REGIONS[i].key;
+    }
+  }
+  return null;
+}
+
+function homeRegionLabel(key) {
+  const region = homeRegionByKey(key);
+  if (!region) return '';
+  const i18nKey = 'region.' + key.replace(/-(\w)/g, function (_, c) { return c.toUpperCase(); });
+  const s = typeof window.ppxT === 'function' ? window.ppxT(i18nKey) : null;
+  return s && s !== i18nKey ? s : region.label;
+}
+
+function syncHomeRegionTabs(ids) {
+  const wrap = document.getElementById('app-home-region-tabs');
+  if (!wrap) return;
+  const active = !ids || !ids.length ? 'all' : homeRegionKeyForIds(ids);
+  wrap.querySelectorAll('.app-home-region-tab').forEach(function (btn) {
+    btn.setAttribute('aria-pressed', btn.getAttribute('data-region') === active ? 'true' : 'false');
+  });
+}
+
+function wireAppHomeRegionTabs() {
+  const wrap = document.getElementById('app-home-region-tabs');
+  if (!wrap || wrap.dataset.wired) return;
+  wrap.dataset.wired = '1';
+  wrap.addEventListener('click', function (e) {
+    const btn = e.target && e.target.closest && e.target.closest('.app-home-region-tab');
+    if (!btn || btn.getAttribute('aria-pressed') === 'true') return;
+    const key = btn.getAttribute('data-region');
+    const ids = key === 'all' ? [] : homeRegionCountryIds(key);
+    if (key !== 'all' && !ids.length) return;
+    applyHomeCountryFilterIds(ids);
+    try {
+      if (window.posthog && window.posthog.capture) {
+        window.posthog.capture('app_region_selected', { region: key });
+      }
+    } catch (_) {}
+  });
+  syncHomeRegionTabs(normalizeHomeCountryFilterIds(getHomeCountryFilterIds() || []));
+}
+
 function hasUserSetHomeCountryFilter() {
   try {
     if (localStorage.getItem('app_home_countries') != null) return true;
@@ -7069,7 +7144,8 @@ function applyHomeCountryFilterIds(ids, opts) {
     syncHomeCountrySheetSelection(uniq);
   } else {
     wrap.setAttribute('data-countries', uniq.join(','));
-    const labelText = uniq.length + ' countries';
+    const regionKey = homeRegionKeyForIds(uniq);
+    const labelText = regionKey ? homeRegionLabel(regionKey) : uniq.length + ' countries';
     labelEl.textContent = labelText;
     if (trigger) {
       trigger.classList.add('app-home-country-tabs-trigger--filtered');
@@ -7082,6 +7158,7 @@ function applyHomeCountryFilterIds(ids, opts) {
     if (persist) persistHomeCountryIds(uniq);
     syncHomeCountrySheetSelection(uniq);
   }
+  syncHomeRegionTabs(uniq);
   try {
     localStorage.removeItem('app_home_country');
   } catch (_) {}
@@ -7767,6 +7844,8 @@ function homeUrlFuelPresets() {
 
 /** Country ids named in the URL, or null. `country=all` means the whole world. */
 function homeUrlCountryIds() {
+  const regionIds = homeRegionCountryIds(String(homeUrlParam('region') || '').toLowerCase());
+  if (regionIds.length) return regionIds;
   const raw = homeUrlParam('country');
   if (!raw) return null;
   if (raw.toLowerCase() === 'all') return [];
@@ -7829,7 +7908,11 @@ function homeSyncUrlState() {
         .filter(function (id) { return Number.isFinite(id) && isHomeSelectableCountryId(id); });
     })();
     if (countryAttr != null) {
-      const slugs = countryAttr.map(homeCountrySlugFromId).filter(Boolean);
+      /* A whole continent is `?region=asia`, not fifty country slugs. */
+      const regionKey = homeRegionKeyForIds(countryAttr);
+      const slugs = regionKey ? [] : countryAttr.map(homeCountrySlugFromId).filter(Boolean);
+      if (regionKey) params.set('region', regionKey);
+      else params.delete('region');
       if (slugs.length) params.set('country', slugs.join(','));
       else params.delete('country');
     }
@@ -14536,6 +14619,7 @@ async function loadAndRenderAppHome() {
   wireAppHomePullToRefresh();
   wireAppHomeNearYouCard();
   wireAppHomeCountryFilter();
+  wireAppHomeRegionTabs();
   try {
     populateAppHomeCountryMenu();
   } catch (_) {}

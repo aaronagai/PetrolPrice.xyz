@@ -549,7 +549,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow" />\n' : ''}<link rel=
      offsetLeft/Width on first paint — same trap as petrol if CSS arrives late. -->
 <link rel="stylesheet" href="/assets/shared.min.css?v=272" />
 <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
-<link rel="stylesheet" href="/assets/app.min.css?v=pages-3" />
+<link rel="stylesheet" href="/assets/app.min.css?v=regions-1" />
 <!-- The app shell: sidebar + sheet (assets/app-rail.js). Render-blocking and small. -->
 <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-31" />
 <script type="module" src="/assets/vendor/number-flow/number-flow.min.mjs?v=numberflow-1"></script>

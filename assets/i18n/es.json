@@ -319,5 +319,12 @@
   "ai.metaLive": "{n} modelos · leído del registro el {date} · cesta: {in}:{out} entrada:salida, precio de lista, sin descuentos por caché ni por lotes · <a href=\"/methodology/\">Metodología</a>",
   "ai.metaLast": "{n} modelos · última lectura el {date} · cesta: {in}:{out} entrada:salida, precio de lista, sin descuentos por caché ni por lotes · <a href=\"/methodology/\">Metodología</a>",
   "ai.caveat": "Un token no es un litro. Los modelos gastan distinta cantidad de tokens para la misma tarea (un modelo de razonamiento cobra por un pensamiento que nunca ves), así que un precio por token más bajo no siempre significa una respuesta más barata. Publicamos el precio medido, no una puntuación.",
-  "ai.sinceMonth": "desde"
+  "ai.sinceMonth": "desde",
+  "aria.filterByRegion": "Filtrar por región",
+  "region.asia": "Asia",
+  "region.europe": "Europa",
+  "region.middleEast": "Oriente Medio",
+  "region.americas": "América",
+  "region.africa": "África",
+  "region.oceania": "Oceanía"
 }

@@ -20,7 +20,7 @@ const APP_ORIGIN = 'https://app.petrolprice.xyz';
 /** Bumped when app.min.css / shared.min.css change — mirrors compare/index.html. */
 export const ASSET_V = {
   shared: '268',
-  app: 'pages-3',
+  app: 'regions-1',
   nav: 'home-root-0927',
   page: 'intel-1',
 };
