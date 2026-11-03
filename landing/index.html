@@ -2433,139 +2433,178 @@
     .lt-explore.is-playing .lt-float-card {
       animation: lt-chip-float 5.5s ease-in-out infinite;
     }
+    /* The chat fills the tile's visual area; messages sit at the bottom. */
     .lt-tile--agent .lt-tile-visual {
-      padding-bottom: 18px;
+      align-items: stretch;
+      justify-content: stretch;
+      padding: 0 0 20px;
     }
-    .lt-agent-card {
-      width: min(100%, 268px);
+    /* iMessage-style thread. Every part keeps its place in the layout (only
+       opacity/transform change), so the card never jumps between beats. */
+    .lt-imsg {
+      --imsg-blue: #0a84ff;
+      --imsg-gray: color-mix(in srgb, var(--lt-ink) 9%, var(--lt-surface));
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       background: var(--lt-surface);
       border: 1px solid var(--lt-line);
-      border-radius: 18px;
-      padding: 14px 16px 12px;
+      border-radius: 22px;
       box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.28);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
     }
-    .lt-agent-stage {
-      position: relative;
-      display: grid;
-      min-height: 92px;
+    .lt-imsg-head {
+      display: flex;
+      flex-direction: column;
       align-items: center;
+      gap: 3px;
+      padding: 12px 12px 9px;
+      background: color-mix(in srgb, var(--lt-ink) 3%, var(--lt-surface));
+      border-bottom: 1px solid var(--lt-line);
     }
-    .lt-agent-phase {
-      grid-area: 1 / 1;
-      opacity: 0;
-      transform: translateY(8px) scale(0.98);
-      transition:
-        opacity 0.45s ease,
-        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-    }
-    .lt-agent-phase.is-on {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-    .lt-agent-kicker {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 11px;
+    .lt-imsg-avatar {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #a5abb8, #858994);
+      color: #fff;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .lt-imsg-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--lt-ink);
+    }
+    .lt-imsg-thread {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 3px;
+      padding: 10px 14px 14px 12px;
+    }
+    .lt-imsg-time {
+      margin: 0 0 6px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 500;
       color: var(--lt-faint);
     }
-    .lt-agent-prompt {
+    .lt-imsg-time b { font-weight: 600; margin-right: 3px; }
+    .lt-imsg-note {
+      margin: 6px 0 4px;
+      text-align: left;
+      padding-left: 4px;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--lt-faint);
+    }
+    .lt-imsg-note code {
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: var(--lt-muted);
+    }
+    .lt-imsg-slot { display: grid; justify-items: start; }
+    .lt-imsg-slot > * { grid-area: 1 / 1; }
+    .lt-imsg-b {
+      position: relative;
+      isolation: isolate;
+      max-width: 82%;
       margin: 0;
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 1.35;
-      letter-spacing: -0.25px;
+      padding: 7px 12px 8px;
+      border-radius: 17px;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.3;
+      letter-spacing: -0.15px;
+    }
+    .lt-imsg-b strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .lt-imsg-b--out {
+      align-self: flex-end;
+      background: var(--imsg-blue);
+      color: #fff;
+    }
+    .lt-imsg-b--in {
+      align-self: flex-start;
+      background: var(--imsg-gray);
       color: var(--lt-ink);
     }
-    .lt-agent-tool-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    /* The classic bubble tail: a curved blob, cut by a surface-coloured mask. */
+    .lt-imsg-b--tail::before,
+    .lt-imsg-b--tail::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      height: 17px;
+      z-index: -1;
     }
-    .lt-agent-mcp {
+    .lt-imsg-b--out.lt-imsg-b--tail::before {
+      right: -7px;
+      width: 20px;
+      background: var(--imsg-blue);
+      border-bottom-left-radius: 16px 14px;
+    }
+    .lt-imsg-b--out.lt-imsg-b--tail::after {
+      right: -26px;
+      width: 26px;
+      background: var(--lt-surface);
+      border-bottom-left-radius: 10px;
+    }
+    .lt-imsg-b--in.lt-imsg-b--tail::before {
+      left: -7px;
+      width: 20px;
+      background: var(--imsg-gray);
+      border-bottom-right-radius: 16px 14px;
+    }
+    .lt-imsg-b--in.lt-imsg-b--tail::after {
+      left: -26px;
+      width: 26px;
+      background: var(--lt-surface);
+      border-bottom-right-radius: 10px;
+    }
+    .lt-imsg-typing {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--lt-orange) 14%, var(--lt-surface));
-      color: var(--lt-orange);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
+      gap: 4px;
+      padding: 11px 13px;
     }
-    .lt-agent-mcp svg {
+    .lt-imsg-typing i {
       display: block;
-      flex-shrink: 0;
-    }
-    .lt-agent-fn {
-      display: inline-block;
-      padding: 5px 8px;
-      border-radius: 8px;
-      background: color-mix(in srgb, var(--lt-ink) 6%, var(--lt-surface));
-      border: 1px solid var(--lt-line);
-      font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: -0.02em;
-      color: var(--lt-ink);
-    }
-    .lt-agent-args {
-      margin: 8px 0 0;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: -0.08px;
-      color: var(--lt-muted);
-    }
-    .lt-agent-price {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 600;
-      letter-spacing: -0.45px;
-      line-height: 1.1;
-      color: var(--lt-ink);
-      font-variant-numeric: tabular-nums;
-    }
-    .lt-agent-meta {
-      margin: 6px 0 0;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: -0.08px;
-      color: var(--lt-muted);
-    }
-    .lt-agent-dots {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 12px;
-    }
-    .lt-agent-dots i {
-      display: block;
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: var(--lt-line);
-      font-style: normal;
-      transition: transform 0.4s ease, background 0.4s ease, opacity 0.4s ease;
+      background: var(--lt-faint);
+      animation: lt-imsg-dot 1.2s ease-in-out infinite;
     }
-    .lt-agent-dots i.is-on {
-      background: var(--lt-orange);
-      transform: scale(1.35);
+    .lt-imsg-typing i:nth-child(2) { animation-delay: 0.15s; }
+    .lt-imsg-typing i:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes lt-imsg-dot {
+      0%, 60%, 100% { opacity: 0.45; transform: translateY(0); }
+      30% { opacity: 1; transform: translateY(-2px); }
     }
-    .lt-agent-dots:has(.is-on) i:not(.is-on) {
-      opacity: 0.55;
+    /* Beats: hidden parts pop in from their tail corner, leave quicker. */
+    .lt-imsg [data-in] {
+      opacity: 0;
+      transform: translateY(6px) scale(0.86);
+      transition:
+        opacity 0.16s ease,
+        transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .lt-explore.is-playing .lt-agent-mcp svg {
-      animation: lt-agent-spark 2.8s ease-in-out infinite;
-    }
-    @keyframes lt-agent-spark {
-      0%, 100% { transform: rotate(0deg) scale(1); opacity: 1; }
-      50% { transform: rotate(18deg) scale(1.12); opacity: 0.82; }
+    .lt-imsg .lt-imsg-b--out[data-in] { transform-origin: 100% 100%; }
+    .lt-imsg .lt-imsg-b--in[data-in],
+    .lt-imsg .lt-imsg-note[data-in] { transform-origin: 0 100%; }
+    .lt-imsg [data-in].is-on,
+    .lt-imsg.is-final [data-in]:not([data-out]) {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 0.22s ease,
+        transform 0.34s cubic-bezier(0.34, 1.36, 0.64, 1);
     }
     .lt-dots {
       display: flex;
@@ -3335,9 +3374,8 @@
       .lt-pill-text--verified { opacity: 1; transform: none; }
       .lt-fuel-word { opacity: 0; transform: none; }
       .lt-fuel-word.is-on { opacity: 1; }
-      .lt-agent-phase { opacity: 0; transform: none; }
-      .lt-agent-phase.is-on { opacity: 1; }
-      .lt-explore.is-playing .lt-agent-mcp svg { animation: none; }
+      .lt-imsg [data-in] { transition: opacity 0.2s ease !important; transform: none !important; }
+      .lt-imsg-typing i { animation: none !important; }
       .lt-fetch-phase { opacity: 0; transform: none; }
       .lt-fetch-phase.is-on { opacity: 1; }
       .lt-fetch-phase.is-on .lt-fetch-bar-fill { animation: none; width: 100%; }
@@ -3848,32 +3886,21 @@
         </article>
         <article class="lt-tile lt-tile--agent">
           <div class="lt-tile-visual">
-            <div class="lt-agent-card" aria-hidden="true">
-              <div class="lt-agent-stage">
-                <div class="lt-agent-phase is-on">
-                  <span class="lt-agent-kicker">You</span>
-                  <p class="lt-agent-prompt">What's diesel in Malaysia?</p>
-                </div>
-                <div class="lt-agent-phase">
-                  <div class="lt-agent-tool-row">
-                    <span class="lt-agent-mcp">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" stroke-linejoin="round" />
-                        <path d="M18 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" stroke-linejoin="round" />
-                      </svg>
-                      MCP
-                    </span>
-                    <code class="lt-agent-fn">get_prices</code>
-                  </div>
-                  <p class="lt-agent-args">MY · diesel · 1 year history</p>
-                </div>
-                <div class="lt-agent-phase">
-                  <span class="lt-agent-kicker">Agent</span>
-                  <p class="lt-agent-price">2.15 MYR/L</p>
-                  <p class="lt-agent-meta">Malaysia · updated Feb 2026</p>
-                </div>
+            <div class="lt-imsg is-final" aria-hidden="true">
+              <div class="lt-imsg-head">
+                <span class="lt-imsg-avatar">AI</span>
+                <span class="lt-imsg-name">Assistant</span>
               </div>
-              <div class="lt-agent-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></div>
+              <div class="lt-imsg-thread">
+                <p class="lt-imsg-time"><b>iMessage</b> Today 9:41</p>
+                <p class="lt-imsg-b lt-imsg-b--out lt-imsg-b--tail" data-in="1">What&rsquo;s diesel in Malaysia?</p>
+                <p class="lt-imsg-note" data-in="2">PetrolPrice MCP &middot; <code>get_prices</code></p>
+                <div class="lt-imsg-slot">
+                  <span class="lt-imsg-b lt-imsg-b--in lt-imsg-b--tail lt-imsg-typing" data-in="2" data-out="3"><i></i><i></i><i></i></span>
+                  <p class="lt-imsg-b lt-imsg-b--in" data-in="3">Diesel is <strong>RM 2.15</strong> a litre.</p>
+                </div>
+                <p class="lt-imsg-b lt-imsg-b--in lt-imsg-b--tail" data-in="4">Updated Feb 2026. Want the 1&#8209;year trend?</p>
+              </div>
             </div>
           </div>
           <div class="lt-tile-copy">
@@ -5591,8 +5618,10 @@
       var stepItems = root.querySelectorAll('.lt-step-item');
       var fuelWords = root.querySelectorAll('.lt-fuel-word');
       var fuelDots = root.querySelectorAll('.lt-float-card .lt-dots i');
-      var agentPhases = root.querySelectorAll('.lt-agent-phase');
-      var agentDots = root.querySelectorAll('.lt-agent-dots i');
+      var imsg = root.querySelector('.lt-imsg');
+      var imsgParts = imsg ? imsg.querySelectorAll('[data-in]') : [];
+      // Beat holds (ms): empty, question, typing, answer, follow-up
+      var imsgHold = [700, 1100, 1700, 900, 3400];
       var fetchPhases = root.querySelectorAll('.lt-fetch-phase');
       var fetchDots = root.querySelectorAll('.lt-fetch-dots i');
       var timers = [];
@@ -5600,11 +5629,25 @@
       var menuIdx = 0;
       var stepIdx = 1;
       var fuelIdx = 0;
-      var agentIdx = 0;
+      var imsgBeat = 0;
       var fetchIdx = 0;
 
       function clearTimers() {
-        while (timers.length) clearInterval(timers.pop());
+        while (timers.length) {
+          var id = timers.pop();
+          clearInterval(id);
+          clearTimeout(id);
+        }
+      }
+
+      function showImsg(beat) {
+        for (var i = 0; i < imsgParts.length; i++) {
+          var el = imsgParts[i];
+          var from = +el.getAttribute('data-in');
+          var to = el.hasAttribute('data-out') ? +el.getAttribute('data-out') : 99;
+          if (beat >= from && beat < to) el.classList.add('is-on');
+          else el.classList.remove('is-on');
+        }
       }
 
       function setOn(nodes, idx) {
@@ -5641,12 +5684,17 @@
             setOn(fuelDots, fuelIdx);
           }
         }, 2600));
-        timers.push(setInterval(function () {
-          if (!agentPhases.length) return;
-          agentIdx = (agentIdx + 1) % agentPhases.length;
-          setOn(agentPhases, agentIdx);
-          setOn(agentDots, agentIdx);
-        }, 2800));
+        if (imsg) {
+          imsg.classList.remove('is-final');
+          imsgBeat = 0;
+          showImsg(0);
+          var nextImsg = function () {
+            imsgBeat = (imsgBeat + 1) % imsgHold.length;
+            showImsg(imsgBeat);
+            timers.push(setTimeout(nextImsg, imsgHold[imsgBeat]));
+          };
+          timers.push(setTimeout(nextImsg, imsgHold[0]));
+        }
         timers.push(setInterval(function () {
           if (!fetchPhases.length) return;
           fetchIdx = (fetchIdx + 1) % fetchPhases.length;
