@@ -2433,95 +2433,69 @@
     .lt-explore.is-playing .lt-float-card {
       animation: lt-chip-float 5.5s ease-in-out infinite;
     }
-    /* The chat fills the tile's visual area; messages sit at the bottom. */
+    /* Agent Ready: the bottom half of a phone in Messages. The phone runs off
+       the top of the tile; every bubble keeps its place in the layout (only
+       opacity/transform change), so nothing jumps between beats. */
+    .lt-tile--agent { overflow: hidden; }
     .lt-tile--agent .lt-tile-visual {
       align-items: stretch;
-      justify-content: stretch;
-      padding: 0 0 20px;
+      justify-content: center;
+      margin-top: -28px;
+      padding: 0 6px 24px;
     }
-    /* iMessage-style thread. Every part keeps its place in the layout (only
-       opacity/transform change), so the card never jumps between beats. */
     .lt-imsg {
-      --imsg-blue: #0a84ff;
+      --imsg-blue: #3b82f6;
       --imsg-gray: color-mix(in srgb, var(--lt-ink) 9%, var(--lt-surface));
-      width: 100%;
+      --imsg-bezel: #111;
       display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      background: var(--lt-surface);
-      border: 1px solid var(--lt-line);
-      border-radius: 22px;
-      box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.28);
+      width: 100%;
+      padding: 0 7px 7px;
+      background: var(--imsg-bezel);
+      border-radius: 0 0 46px 46px;
+      box-shadow:
+        inset 0 0 0 1.5px #3a3a3c,
+        0 26px 40px -22px rgba(0, 0, 0, 0.38);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
     }
-    .lt-imsg-head {
+    .lt-imsg-screen {
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      padding: 12px 12px 9px;
-      background: color-mix(in srgb, var(--lt-ink) 3%, var(--lt-surface));
-      border-bottom: 1px solid var(--lt-line);
-    }
-    .lt-imsg-avatar {
-      display: grid;
-      place-items: center;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: linear-gradient(180deg, #a5abb8, #858994);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-    }
-    .lt-imsg-name {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--lt-ink);
+      min-width: 0;
+      overflow: hidden;
+      background: var(--lt-surface);
+      border-radius: 0 0 39px 39px;
     }
     .lt-imsg-thread {
       flex: 1 1 auto;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      gap: 3px;
-      padding: 10px 14px 14px 12px;
+      gap: 4px;
+      padding: 16px 16px 8px 14px;
     }
-    .lt-imsg-time {
+    .lt-imsg-time,
+    .lt-imsg-note {
       margin: 0 0 6px;
       text-align: center;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 500;
       color: var(--lt-faint);
     }
-    .lt-imsg-time b { font-weight: 600; margin-right: 3px; }
-    .lt-imsg-note {
-      margin: 6px 0 4px;
-      text-align: left;
-      padding-left: 4px;
-      font-size: 10px;
-      font-weight: 500;
-      color: var(--lt-faint);
-    }
-    .lt-imsg-note code {
-      font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 10px;
-      color: var(--lt-muted);
-    }
+    .lt-imsg-note { margin: 6px 0 4px; }
     .lt-imsg-slot { display: grid; justify-items: start; }
     .lt-imsg-slot > * { grid-area: 1 / 1; }
     .lt-imsg-b {
       position: relative;
       isolation: isolate;
-      max-width: 82%;
+      max-width: 80%;
       margin: 0;
       padding: 7px 12px 8px;
-      border-radius: 17px;
-      font-size: 14px;
+      border-radius: 18px;
+      font-size: 14.5px;
       font-weight: 400;
       line-height: 1.3;
-      letter-spacing: -0.15px;
+      letter-spacing: -0.2px;
     }
     .lt-imsg-b strong { font-weight: 600; font-variant-numeric: tabular-nums; }
     .lt-imsg-b--out {
@@ -2534,7 +2508,7 @@
       background: var(--imsg-gray);
       color: var(--lt-ink);
     }
-    /* The classic bubble tail: a curved blob, cut by a surface-coloured mask. */
+    /* Tail on the last bubble of a group: a curved blob, cut by a screen-coloured mask. */
     .lt-imsg-b--tail::before,
     .lt-imsg-b--tail::after {
       content: "";
@@ -2567,6 +2541,9 @@
       background: var(--lt-surface);
       border-bottom-right-radius: 10px;
     }
+    /* The first answer only keeps its tail until the follow-up lands under it. */
+    .lt-imsg:not([data-beat="3"]) .lt-imsg-b--tail-solo::before,
+    .lt-imsg:not([data-beat="3"]) .lt-imsg-b--tail-solo::after { display: none; }
     .lt-imsg-typing {
       display: inline-flex;
       align-items: center;
@@ -2587,7 +2564,41 @@
       0%, 60%, 100% { opacity: 0.45; transform: translateY(0); }
       30% { opacity: 1; transform: translateY(-2px); }
     }
-    /* Beats: hidden parts pop in from their tail corner, leave quicker. */
+    .lt-imsg-compose {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px 0;
+    }
+    .lt-imsg-plus {
+      display: grid;
+      place-items: center;
+      flex: 0 0 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--imsg-gray);
+      color: var(--lt-muted);
+    }
+    .lt-imsg-field {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      padding: 0 13px;
+      border: 1px solid var(--lt-line);
+      border-radius: 999px;
+      font-size: 14px;
+      color: var(--lt-faint);
+    }
+    .lt-imsg-home {
+      width: 34%;
+      height: 4px;
+      margin: 12px auto 7px;
+      border-radius: 999px;
+      background: var(--lt-ink);
+    }
+    /* Beats: parts pop in from their tail corner, leave quicker. */
     .lt-imsg [data-in] {
       opacity: 0;
       transform: translateY(6px) scale(0.86);
@@ -2596,8 +2607,7 @@
         transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .lt-imsg .lt-imsg-b--out[data-in] { transform-origin: 100% 100%; }
-    .lt-imsg .lt-imsg-b--in[data-in],
-    .lt-imsg .lt-imsg-note[data-in] { transform-origin: 0 100%; }
+    .lt-imsg .lt-imsg-b--in[data-in] { transform-origin: 0 100%; }
     .lt-imsg [data-in].is-on,
     .lt-imsg.is-final [data-in]:not([data-out]) {
       opacity: 1;
@@ -3887,19 +3897,22 @@
         <article class="lt-tile lt-tile--agent">
           <div class="lt-tile-visual">
             <div class="lt-imsg is-final" aria-hidden="true">
-              <div class="lt-imsg-head">
-                <span class="lt-imsg-avatar">AI</span>
-                <span class="lt-imsg-name">Assistant</span>
-              </div>
-              <div class="lt-imsg-thread">
-                <p class="lt-imsg-time"><b>iMessage</b> Today 9:41</p>
-                <p class="lt-imsg-b lt-imsg-b--out lt-imsg-b--tail" data-in="1">What&rsquo;s diesel in Malaysia?</p>
-                <p class="lt-imsg-note" data-in="2">PetrolPrice MCP &middot; <code>get_prices</code></p>
-                <div class="lt-imsg-slot">
-                  <span class="lt-imsg-b lt-imsg-b--in lt-imsg-b--tail lt-imsg-typing" data-in="2" data-out="3"><i></i><i></i><i></i></span>
-                  <p class="lt-imsg-b lt-imsg-b--in" data-in="3">Diesel is <strong>RM 2.15</strong> a litre.</p>
+              <div class="lt-imsg-screen">
+                <div class="lt-imsg-thread">
+                  <p class="lt-imsg-time">Today 9:41 AM</p>
+                  <p class="lt-imsg-b lt-imsg-b--out lt-imsg-b--tail" data-in="1">What&rsquo;s diesel in Malaysia?</p>
+                  <p class="lt-imsg-note" data-in="2">Checked PetrolPrice MCP</p>
+                  <div class="lt-imsg-slot">
+                    <span class="lt-imsg-b lt-imsg-b--in lt-imsg-b--tail lt-imsg-typing" data-in="2" data-out="3"><i></i><i></i><i></i></span>
+                    <p class="lt-imsg-b lt-imsg-b--in lt-imsg-b--tail lt-imsg-b--tail-solo" data-in="3">Diesel is <strong>RM 2.15</strong> a litre.</p>
+                  </div>
+                  <p class="lt-imsg-b lt-imsg-b--in lt-imsg-b--tail" data-in="4">Updated Feb 2026. Want the 1&#8209;year trend?</p>
                 </div>
-                <p class="lt-imsg-b lt-imsg-b--in lt-imsg-b--tail" data-in="4">Updated Feb 2026. Want the 1&#8209;year trend?</p>
+                <div class="lt-imsg-compose">
+                  <span class="lt-imsg-plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+                  <span class="lt-imsg-field">Message</span>
+                </div>
+                <div class="lt-imsg-home"></div>
               </div>
             </div>
           </div>
@@ -5641,6 +5654,7 @@
       }
 
       function showImsg(beat) {
+        imsg.setAttribute('data-beat', beat);
         for (var i = 0; i < imsgParts.length; i++) {
           var el = imsgParts[i];
           var from = +el.getAttribute('data-in');
