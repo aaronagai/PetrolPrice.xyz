@@ -2466,14 +2466,28 @@
       background: var(--lt-surface);
       border-radius: 0 0 39px 39px;
     }
+    /* The thread is a fixed window; the flow is pinned to its bottom, so new
+       messages push older ones up and off the top, as in Messages. */
     .lt-imsg-thread {
+      position: relative;
       flex: 1 1 auto;
+      min-height: 220px;
+      overflow: hidden;
+    }
+    .lt-imsg-flow {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
       gap: 4px;
       padding: 16px 16px 8px 14px;
+      transition: opacity 0.2s ease;
     }
+    .lt-imsg-flow.is-clearing { opacity: 0; }
+    .lt-imsg-flow > .lt-imsg-b--out + .lt-imsg-b--in,
+    .lt-imsg-flow > .lt-imsg-b--in + .lt-imsg-b--out { margin-top: 6px; }
     .lt-imsg-time,
     .lt-imsg-note {
       margin: 0 0 6px;
@@ -2483,8 +2497,6 @@
       color: var(--lt-faint);
     }
     .lt-imsg-note { margin: 6px 0 4px; }
-    .lt-imsg-slot { display: grid; justify-items: start; }
-    .lt-imsg-slot > * { grid-area: 1 / 1; }
     .lt-imsg-b {
       position: relative;
       isolation: isolate;
@@ -2541,9 +2553,6 @@
       background: var(--lt-surface);
       border-bottom-right-radius: 10px;
     }
-    /* The first answer only keeps its tail until the follow-up lands under it. */
-    .lt-imsg:not([data-beat="3"]) .lt-imsg-b--tail-solo::before,
-    .lt-imsg:not([data-beat="3"]) .lt-imsg-b--tail-solo::after { display: none; }
     .lt-imsg-typing {
       display: inline-flex;
       align-items: center;
@@ -2598,23 +2607,24 @@
       border-radius: 999px;
       background: var(--lt-ink);
     }
-    /* Beats: parts pop in from their tail corner, leave quicker. */
-    .lt-imsg [data-in] {
-      opacity: 0;
-      transform: translateY(6px) scale(0.86);
-      transition:
-        opacity 0.16s ease,
-        transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    /* Beats: a part is out of the flow until its beat, then pops in from its
+       tail corner. Leaving is the whole thread fading at the loop's end. */
+    .lt-imsg [data-in] { display: none; }
+    .lt-imsg [data-in].is-on,
+    .lt-imsg.is-final [data-in]:not([data-out]) { display: block; }
+    .lt-imsg .lt-imsg-typing.is-on { display: inline-flex; }
     .lt-imsg .lt-imsg-b--out[data-in] { transform-origin: 100% 100%; }
     .lt-imsg .lt-imsg-b--in[data-in] { transform-origin: 0 100%; }
-    .lt-imsg [data-in].is-on,
-    .lt-imsg.is-final [data-in]:not([data-out]) {
-      opacity: 1;
-      transform: none;
+    .lt-imsg [data-in].is-on {
       transition:
         opacity 0.22s ease,
         transform 0.34s cubic-bezier(0.34, 1.36, 0.64, 1);
+    }
+    @starting-style {
+      .lt-imsg [data-in].is-on {
+        opacity: 0;
+        transform: translateY(6px) scale(0.86);
+      }
     }
     .lt-dots {
       display: flex;
@@ -3384,7 +3394,7 @@
       .lt-pill-text--verified { opacity: 1; transform: none; }
       .lt-fuel-word { opacity: 0; transform: none; }
       .lt-fuel-word.is-on { opacity: 1; }
-      .lt-imsg [data-in] { transition: opacity 0.2s ease !important; transform: none !important; }
+      .lt-imsg [data-in] { transition: none !important; }
       .lt-imsg-typing i { animation: none !important; }
       .lt-fetch-phase { opacity: 0; transform: none; }
       .lt-fetch-phase.is-on { opacity: 1; }
@@ -3899,14 +3909,19 @@
             <div class="lt-imsg is-final" aria-hidden="true">
               <div class="lt-imsg-screen">
                 <div class="lt-imsg-thread">
-                  <p class="lt-imsg-time">Today 9:41 AM</p>
-                  <p class="lt-imsg-b lt-imsg-b--out lt-imsg-b--tail" data-in="1">What&rsquo;s diesel in Malaysia?</p>
-                  <p class="lt-imsg-note" data-in="2">Checked PetrolPrice MCP</p>
-                  <div class="lt-imsg-slot">
+                  <div class="lt-imsg-flow">
+                    <p class="lt-imsg-time">Today 9:41 AM</p>
+                    <p class="lt-imsg-b lt-imsg-b--out lt-imsg-b--tail" data-in="1">What&rsquo;s diesel in Malaysia?</p>
+                    <p class="lt-imsg-note" data-in="2">Checked PetrolPrice MCP</p>
                     <span class="lt-imsg-b lt-imsg-b--in lt-imsg-b--tail lt-imsg-typing" data-in="2" data-out="3"><i></i><i></i><i></i></span>
-                    <p class="lt-imsg-b lt-imsg-b--in lt-imsg-b--tail lt-imsg-b--tail-solo" data-in="3">Diesel is <strong>RM 2.15</strong> a litre.</p>
+                    <p class="lt-imsg-b lt-imsg-b--in lt-imsg-b--tail" data-in="3">Diesel is <strong>RM 5.27</strong> a litre, updated 29&nbsp;Oct.</p>
+                    <p class="lt-imsg-b lt-imsg-b--out lt-imsg-b--tail" data-in="4">And a year ago?</p>
+                    <span class="lt-imsg-b lt-imsg-b--in lt-imsg-b--tail lt-imsg-typing" data-in="5" data-out="6"><i></i><i></i><i></i></span>
+                    <p class="lt-imsg-b lt-imsg-b--in lt-imsg-b--tail" data-in="6"><strong>RM 3.02</strong> in Nov 2025, so it&rsquo;s up 75%.</p>
+                    <p class="lt-imsg-b lt-imsg-b--out lt-imsg-b--tail" data-in="7">What about Singapore?</p>
+                    <span class="lt-imsg-b lt-imsg-b--in lt-imsg-b--tail lt-imsg-typing" data-in="8" data-out="9"><i></i><i></i><i></i></span>
+                    <p class="lt-imsg-b lt-imsg-b--in lt-imsg-b--tail" data-in="9">Diesel is <strong>S$4.04</strong> a litre there, updated 30&nbsp;Oct.</p>
                   </div>
-                  <p class="lt-imsg-b lt-imsg-b--in lt-imsg-b--tail" data-in="4">Updated Feb 2026. Want the 1&#8209;year trend?</p>
                 </div>
                 <div class="lt-imsg-compose">
                   <span class="lt-imsg-plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
@@ -5633,8 +5648,9 @@
       var fuelDots = root.querySelectorAll('.lt-float-card .lt-dots i');
       var imsg = root.querySelector('.lt-imsg');
       var imsgParts = imsg ? imsg.querySelectorAll('[data-in]') : [];
-      // Beat holds (ms): empty, question, typing, answer, follow-up
-      var imsgHold = [700, 1100, 1700, 900, 3400];
+      var imsgFlow = imsg ? imsg.querySelector('.lt-imsg-flow') : null;
+      // Beat holds (ms): empty, then three rounds of question, typing, answer
+      var imsgHold = [700, 1100, 1500, 1700, 1000, 1200, 1700, 1000, 1200, 3800];
       var fetchPhases = root.querySelectorAll('.lt-fetch-phase');
       var fetchDots = root.querySelectorAll('.lt-fetch-dots i');
       var timers = [];
@@ -5654,13 +5670,22 @@
       }
 
       function showImsg(beat) {
-        imsg.setAttribute('data-beat', beat);
+        var before = imsgFlow.offsetHeight;
         for (var i = 0; i < imsgParts.length; i++) {
           var el = imsgParts[i];
           var from = +el.getAttribute('data-in');
           var to = el.hasAttribute('data-out') ? +el.getAttribute('data-out') : 99;
           if (beat >= from && beat < to) el.classList.add('is-on');
           else el.classList.remove('is-on');
+        }
+        // Glide: start the flow where it was, then let older messages rise.
+        var rise = imsgFlow.offsetHeight - before;
+        if (beat > 0 && rise > 0) {
+          imsgFlow.style.transition = 'none';
+          imsgFlow.style.transform = 'translateY(' + rise + 'px)';
+          void imsgFlow.offsetHeight;
+          imsgFlow.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
+          imsgFlow.style.transform = '';
         }
       }
 
@@ -5704,7 +5729,17 @@
           showImsg(0);
           var nextImsg = function () {
             imsgBeat = (imsgBeat + 1) % imsgHold.length;
-            showImsg(imsgBeat);
+            if (imsgBeat === 0) {
+              // Loop end: fade the thread out, then clear it.
+              imsgFlow.style.transition = '';
+              imsgFlow.classList.add('is-clearing');
+              timers.push(setTimeout(function () {
+                showImsg(0);
+                imsgFlow.classList.remove('is-clearing');
+              }, 220));
+            } else {
+              showImsg(imsgBeat);
+            }
             timers.push(setTimeout(nextImsg, imsgHold[imsgBeat]));
           };
           timers.push(setTimeout(nextImsg, imsgHold[0]));
