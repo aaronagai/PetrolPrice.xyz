@@ -105,6 +105,7 @@
   <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
   <!-- App home-detail sheet tokens + chrome (scoped in-page below; landing body styles win). -->
   <link rel="stylesheet" href="/assets/app.min.css?v=bulk-diesel-7" />
+  <link rel="stylesheet" href="/landing/hero-stage.min.css?v=1" />
   <style>
     :root {
       --lt-bg: #ffffff;
@@ -1011,6 +1012,21 @@
       justify-content: center;
       gap: 8px;
       margin-top: 20px;
+    }
+    /* Hero product demo (stageshow, landing/stage/ → hero-stage.min.js).
+       The slot reserves the stage's shape before the script lands, so nothing
+       shifts; the foot fades where the window runs off the stage. */
+    .lt-hero-stage {
+      width: 100%;
+      max-width: 1000px;
+      margin: clamp(28px, 4vw, 48px) auto 0;
+      aspect-ratio: 1000 / 460;
+      text-align: left;
+      -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+      mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+    }
+    @media (max-width: 679px) {
+      .lt-hero-stage { aspect-ratio: 358 / 560; max-width: 358px; }
     }
     /* Screen-reader only helper (used for aria-live without affecting layout). */
     .lt-sr-only{
@@ -3612,6 +3628,7 @@
         <a class="lt-btn lt-btn--fill lt-btn--lg" data-app-path="/" href="https://app.petrolprice.xyz/">Open app</a>
         <a class="lt-btn lt-btn--ghost lt-btn--lg" href="/mcp">Connect MCP</a>
       </div>
+      <div class="lt-hero-stage" id="lt-hero-stage" role="img" aria-label="The PetrolPrice app switching its price table to diesel, and an AI assistant answering a diesel price question through the PetrolPrice MCP"></div>
       </div>
     </section>
 
@@ -6091,6 +6108,7 @@
   </script>
 
   <script defer src="/assets/lt-shell.js?v=4"></script>
+  <script type="module" src="/landing/hero-stage.min.js?v=1"></script>
   <script>
     /* Sticky reveal sign-off.
        Two jobs, one place, because they are the same interaction.
