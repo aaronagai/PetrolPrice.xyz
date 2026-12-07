@@ -629,7 +629,7 @@ function parseSheetCsv(text) {
     .filter((obj) => Object.values(obj).some((v) => v != null && String(v).trim() !== ''));
 }
 
-/** Parse a date cell to UTC ms (ISO `YYYY-MM-DD`, `D/M/Y`, Sheets serial days, or `Date.parse` fallback). */
+/** Parse a date cell to UTC ms (ISO `YYYY-MM-DD`, `M/D/Y` (or `D/M/Y` when the day is over 12), Sheets serial days, or `Date.parse` fallback). */
 function parseRowDateMs(v) {
   if (v == null || v === '') return NaN;
   const s = String(v).trim();
@@ -641,9 +641,14 @@ function parseRowDateMs(v) {
   }
   const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (iso) return Date.UTC(+iso[1], +iso[2] - 1, +iso[3]);
-  const dmy = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?:\s|$)/);
-  if (dmy) {
-    const d = +dmy[1], m = +dmy[2], y = +dmy[3];
+  /* Slash dates are month-first (M/D/Y), the way Google Sheets writes them in
+     an en-US workbook; Myanmar's tab is written that way. A first number over
+     12 can only be a day, so D/M/Y still reads. Reading "05/11/2026" day-first
+     put May's prices on 5 November and shuffled Myanmar's whole history. */
+  const sl = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?:\s|$)/);
+  if (sl) {
+    const a = +sl[1], b = +sl[2], y = +sl[3];
+    const [m, d] = a > 12 ? [b, a] : [a, b];
     if (m >= 1 && m <= 12 && d >= 1 && d <= 31) return Date.UTC(y, m - 1, d);
   }
   const t = new Date(s).getTime();
