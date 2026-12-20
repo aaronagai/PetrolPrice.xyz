@@ -74,18 +74,16 @@
   border-radius: 20px;
   overflow: hidden;
   background:
-    radial-gradient(circle at 78% 22%, rgba(255, 176, 87, 0.45), transparent 27%),
-    radial-gradient(circle at 22% 82%, rgba(255, 106, 0, 0.24), transparent 35%),
-    linear-gradient(135deg, #171411 0%, #2d2119 48%, #9a4515 100%);
+    radial-gradient(circle at 82% 18%, rgba(255, 106, 0, 0.28), transparent 30%),
+    radial-gradient(circle at 12% 88%, rgba(255, 255, 255, 0.06), transparent 34%),
+    linear-gradient(118deg, #0f1112 0%, #171a1c 54%, #452313 100%);
 }
 
 .blog-featured-visual::before {
   content: "";
   position: absolute;
-  inset: -20% 35% auto -15%;
-  height: 70%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 180, 80, 0.35), transparent 70%);
+  inset: 0;
+  background: linear-gradient(135deg, transparent 0 42%, rgba(255, 255, 255, 0.035) 42.2% 42.35%, transparent 42.5% 100%);
   pointer-events: none;
 }
 
@@ -100,7 +98,6 @@
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.1;
-  color: #fff;
   color: #fff;
 }
 
@@ -277,8 +274,8 @@
 /* PetrolPrice-tinted thumbs (not Aave purple) */
 .blog-thumb--amber {
   background:
-    radial-gradient(ellipse 70% 60% at 75% 25%, rgba(255, 160, 60, 0.55), transparent 55%),
-    linear-gradient(135deg, #2a1c10 0%, #4a3018 50%, #c45a12 100%);
+    radial-gradient(circle at 78% 20%, rgba(255, 106, 0, 0.3), transparent 34%),
+    linear-gradient(135deg, #101314 0%, #1c2022 56%, #552715 100%);
 }
 
 .blog-thumb--slate {
