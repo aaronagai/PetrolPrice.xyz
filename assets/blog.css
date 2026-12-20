@@ -74,8 +74,9 @@
   border-radius: 20px;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 80% 70% at 70% 30%, color-mix(in srgb, var(--lt-orange, #ff6a00) 45%, transparent), transparent 55%),
-    linear-gradient(145deg, #1a1410 0%, #2a2218 42%, #3d2818 100%);
+    radial-gradient(circle at 78% 22%, rgba(255, 176, 87, 0.45), transparent 27%),
+    radial-gradient(circle at 22% 82%, rgba(255, 106, 0, 0.24), transparent 35%),
+    linear-gradient(135deg, #171411 0%, #2d2119 48%, #9a4515 100%);
 }
 
 .blog-featured-visual::before {
@@ -99,6 +100,7 @@
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.1;
+  color: #fff;
   color: #fff;
 }
 
@@ -268,6 +270,7 @@
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
+  color: #fff;
   color: #fff;
 }
 
