@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/assets/frozen-api.js"></script>
+  <script>
+    (function () {
+      try {
+        var v = String(localStorage.getItem('ppx:theme') || '').toLowerCase();
+        if (v !== 'light' && v !== 'dark') v = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', v);
+        document.documentElement.style.colorScheme = v;
+      } catch (_) {}
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png" />
+  <title>PetrolPrice joins ACX | Blog — PetrolPrice.xyz</title>
+  <meta name="description" content="PetrolPrice has been acquired by ACX, the global digital exchange for environmental markets, backed by Mubadala." />
+  <link rel="canonical" href="https://petrolprice.xyz/blog/acx-acquisition" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://petrolprice.xyz/blog/acx-acquisition" />
+  <meta property="og:title" content="PetrolPrice joins ACX" />
+  <meta property="og:description" content="PetrolPrice has been acquired by ACX, the global digital exchange for environmental markets, backed by Mubadala." />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PetrolPrice joins ACX" />
+  <meta name="twitter:description" content="PetrolPrice has been acquired by ACX, the global digital exchange for environmental markets, backed by Mubadala." />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="/assets/lt-shell.css?v=12" />
+  <link rel="stylesheet" href="/assets/careers.css?v=12" />
+  <link rel="stylesheet" href="/assets/blog.css?v=3" />
+</head>
+<body class="lt-page">
+  <header class="lt-header">
+    <div class="lt-wrap lt-header-inner">
+      <a class="lt-brand" href="/" aria-label="PetrolPrice.xyz home"><img src="/assets/brand/logo.svg" alt="" width="28" height="28" /><span>petrolprice.xyz</span></a>
+      <div class="lt-header-end">
+        <nav class="lt-nav" aria-label="Primary">
+          <a href="/methodology/">Methodology</a>
+          <a href="/mcp">MCP</a>
+          <a href="/about/">About</a>
+          <a href="/blog/">Blog</a>
+        </nav>
+        <a class="lt-btn lt-btn--fill" href="https://petrolprice.xyz/home/">Open app</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="careers-main blog-article">
+    <p class="blog-back"><a href="/blog/">← Blog</a></p>
+    <article class="investors-article">
+      <div class="blog-article-head">
+        <h1 class="careers-title">PetrolPrice joins ACX</h1>
+        <p class="careers-page-lede">Singapore, December 2026 — Company announcement</p>
+      </div>
+
+      <div class="careers-intro">
+        <p>We’re excited to share that PetrolPrice has been acquired by <a href="https://acx.net/" target="_blank" rel="noopener noreferrer">ACX</a> (AirCarbon Exchange), the global digital exchange powering the future of environmental markets.</p>
+        <p>PetrolPrice was built around a simple idea: energy data should be structured, current and easy for people and machines to use. Joining ACX gives that work a bigger home, with a team building trusted infrastructure for carbon, renewable energy certificates and other environmental instruments.</p>
+        <p>ACX is backed by <a href="https://acx.net/media-release/mubadala-acquires-stake-in-acx-regulated-carbon-exchange/" target="_blank" rel="noopener noreferrer">Mubadala Investment Company</a>, which acquired a strategic stake in ACX to support its growth and the establishment of a regulated carbon exchange and clearing house in Abu Dhabi.</p>
+      </div>
+
+      <blockquote class="investors-quote">
+        <p>“PetrolPrice made fuel-price data usable across 196 markets. As part of ACX, we can take that same focus on reliable, machine-readable energy data into a much broader environmental-markets ecosystem.”</p>
+      </blockquote>
+
+      <hr class="careers-rule" aria-hidden="true" />
+
+      <h2 class="careers-section-title">What this means for PetrolPrice</h2>
+      <div class="careers-intro">
+        <p>PetrolPrice will continue to make fuel-price data accessible through its market pages, app, MCP server and API. The product’s purpose remains the same: make energy prices easier to understand, compare and build with.</p>
+        <p>We’re grateful to everyone who used PetrolPrice, shared feedback and helped us build the foundation. We’re looking forward to what comes next with ACX.</p>
+      </div>
+
+      <div class="careers-intro">
+        <p>Learn more about <a href="https://acx.net/" target="_blank" rel="noopener noreferrer">ACX</a> and its work across environmental markets.</p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="lt-footer">
+    <div class="lt-wrap">
+      <div class="lt-footer-grid">
+        <div class="lt-footer-col"><h4>Products</h4><a href="https://petrolprice.xyz/petrol">Petrol and Diesel</a><a href="https://petrolprice.xyz/electricity">Electricity</a><a href="https://petrolprice.xyz/water">Water</a><a href="https://petrolprice.xyz/jet-fuel">Jet fuel</a></div>
+        <div class="lt-footer-col"><h4>Resources</h4><a href="/methodology/">Methodology</a><a href="/faq/">FAQ</a><a href="/fuel-prices/">All markets</a></div>
+        <div class="lt-footer-col"><h4>About</h4><a href="/about/">About</a><a href="/careers/">Careers</a><a href="/blog/">Blog</a></div>
+        <div class="lt-footer-col"><h4>Legal</h4><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
+      </div>
+      <div class="lt-footer-brandrow"><p class="lt-footer-disclaimer">© 2026 PetrolPrice. All rights reserved.</p></div>
+    </div>
+  </footer>
+  <script defer src="/assets/lt-shell.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/assets/frozen-api.js"></script>
+  <script>
+    /* Appearance before paint: saved choice (ppx:theme), else the system's. */
+    (function () {
+      try {
+        var v = String(localStorage.getItem('ppx:theme') || '').toLowerCase();
+        if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+        if (v !== 'light' && v !== 'dark') {
+          v = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', v);
+        document.documentElement.style.colorScheme = v;
+        /* The browser bar: pages ship a light theme-color, so match the page. */
+        if (v === 'dark') {
+          document.addEventListener('DOMContentLoaded', function () {
+            var bg = getComputedStyle(document.body).backgroundColor;
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = bg; });
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#f1f1f0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
+  <title>Petrol &amp; Diesel Prices in Mauritania — 1 June 2026</title>
+  <meta name="description" content="Petrol (RON 95) is 51.66 MRU/L and diesel 49.26 MRU/L in Mauritania as of 1 June 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
+  <meta name="robots" content="noindex,follow" />
+  <link rel="canonical" href="https://petrolprice.xyz/fuel-prices/mauritania" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://petrolprice.xyz/fuel-prices/mauritania" />
+  <meta property="og:title" content="Petrol &amp; Diesel Prices in Mauritania — 1 June 2026" />
+  <meta property="og:description" content="Petrol (RON 95) is 51.66 MRU/L and diesel 49.26 MRU/L in Mauritania as of 1 June 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
+  <meta property="og:image" content="https://petrolprice.xyz/og/mauritania.png?d=2026-06-01" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Petrol &amp; Diesel Prices in Mauritania — 1 June 2026" />
+  <meta name="twitter:description" content="Petrol (RON 95) is 51.66 MRU/L and diesel 49.26 MRU/L in Mauritania as of 1 June 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
+  <meta name="twitter:image" content="https://petrolprice.xyz/og/mauritania.png?d=2026-06-01" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
+  </noscript>
+  <link rel="stylesheet" href="/assets/shared.css?v=269" />
+  <link rel="stylesheet" href="/assets/market.css?v=4" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "Petrol and diesel prices in Mauritania",
+  "description": "Time series of retail petrol and diesel prices in Mauritania, in MRU per litre, compiled from official and open data sources.",
+  "url": "https://petrolprice.xyz/fuel-prices/mauritania",
+  "keywords": [
+    "fuel prices Mauritania",
+    "petrol price Mauritania",
+    "diesel price Mauritania"
+  ],
+  "isAccessibleForFree": true,
+  "creator": {
+    "@type": "Organization",
+    "name": "petrolprice.xyz",
+    "url": "https://petrolprice.xyz"
+  },
+  "spatialCoverage": {
+    "@type": "Country",
+    "name": "Mauritania"
+  },
+  "temporalCoverage": "2016-01-01/2026-06-01",
+  "dateModified": "2026-06-01",
+  "measurementTechnique": "Aggregation of officially published retail fuel prices",
+  "variableMeasured": [
+    {
+      "@type": "PropertyValue",
+      "name": "RON 95",
+      "value": 51.66,
+      "unitText": "MRU per litre"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "RON 98",
+      "value": 56.87,
+      "unitText": "MRU per litre"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "Diesel",
+      "value": 49.26,
+      "unitText": "MRU per litre"
+    }
+  ],
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "application/json",
+      "contentUrl": "https://petrolprice.xyz/api/v1/prices"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much is petrol in Mauritania today?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "As of 1 June 2026, RON 95 petrol in Mauritania costs 51.66 MRU per litre — about $1.26 per litre, or $4.78 per US gallon."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the RON 95 price in Mauritania?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "RON 95 costs 51.66 MRU per litre in Mauritania as of 1 June 2026."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is diesel cheaper than petrol in Mauritania?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Diesel is cheaper. As of 1 June 2026, diesel costs 49.26 MRU per litre and petrol 51.66 MRU per litre — a difference of 2.40 MRU (4.6% less than petrol)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Have fuel prices gone up in Mauritania?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Petrol in Mauritania has risen 6.6% in the past 30 days, from 48.46 to 51.66 MRU per litre."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "When were these Mauritania fuel prices last updated?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "These prices were last updated on 1 June 2026. Mauritania typically publishes new fuel prices about every 31 days."
+      }
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://petrolprice.xyz"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Fuel prices",
+      "item": "https://petrolprice.xyz/fuel-prices"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Africa",
+      "item": "https://petrolprice.xyz/fuel-prices/africa"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "Mauritania",
+      "item": "https://petrolprice.xyz/fuel-prices/mauritania"
+    }
+  ]
+}
+  </script>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+    window.addEventListener('load', function () {
+      ['/assets/posthog.min.js?v=2']
+        .forEach(function (src) {
+          var s = document.createElement('script'); s.src = src; s.defer = true;
+          document.head.appendChild(s);
+        });
+    }, { once: true });
+    /* Same host mapping as landing/landing.js: point "Open app" at the app host
+       that matches the one being read, so staging stays on staging instead of
+       sending readers to production. Unknown hosts (Vercel preview URLs) have
+       no app.<host> counterpart and keep the hardcoded production href. */
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        var h = location.hostname;
+        var port = location.port ? ':' + location.port : '';
+        var base = null;
+        if (h.indexOf('app.') === 0) base = '';
+        else if (h === 'localhost' || h === '127.0.0.1') base = location.protocol + '//app.localhost' + port;
+        else if (/(^|\.)petrolprice\.xyz$/.test(h)) base = location.protocol + '//app.' + h.replace(/^www\./, '') + port;
+        if (base === null) return;
+        document.querySelectorAll('[data-app-path]').forEach(function (el) {
+          el.href = base + (el.getAttribute('data-app-path') || '/');
+        });
+      } catch (_) {}
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <div class="logo-block">
+      <div class="logo-block-lockup-row">
+        <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
+          <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <span>petrolprice.xyz</span>
+        </a>
+        <span class="header-context-sep" aria-hidden="true">|</span>
+        <span class="header-context-label" aria-current="page">Fuel prices</span>
+      </div>
+      <a class="mk-header-cta" data-app-path="/" href="https://petrolprice.xyz/home/">Open app<span aria-hidden="true"> →</span></a>
+    </div>
+  </header>
+
+  <main class="mk-main">
+    <nav class="mk-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/fuel-prices/">Fuel prices</a></li>
+        <li><a href="/fuel-prices/africa">Africa</a></li>
+        <li><span aria-current="page">Mauritania</span></li>
+      </ol>
+    </nav>
+
+    <header class="mk-hero">
+      <h1 class="mk-title">Petrol and diesel prices in Mauritania</h1>
+      <p class="mk-updated">
+        <span class="mk-dot" aria-hidden="true"></span>
+        Last updated <time datetime="2026-06-01">1 June 2026</time>
+        
+      </p>
+      <p class="mk-source">Aggregated from public fuel price sources for Mauritania; we have not yet documented a single official publisher for this market. See our <a href="/methodology">methodology</a>. Every figure here is in our <a href="/mcp">MCP server</a>.</p>
+      <div class="mk-stale" role="note">
+        <strong>This data is 202 days old.</strong>
+        We publish it because it is the most recent officially available figure for Mauritania, but it may no longer reflect the price at the pump. This page is excluded from search results until the source updates.
+      </div>
+    </header>
+
+    <section class="mk-section" aria-labelledby="mk-prices-title">
+      <h2 class="mk-section-title" id="mk-prices-title">Current fuel prices in Mauritania</h2>
+      <ul class="mk-price-grid">
+      <li class="mk-price-card">
+        <span class="mk-price-grade">RON 95</span>
+        <span class="mk-price-main"><span class="mk-price-value">51.66</span> <span class="mk-price-cur">MRU/L</span></span>
+        <span class="mk-price-sub">$1.26/L · $4.78/gal</span>
+        <span class="mk-price-change mk-up">+6.6% in 30 days</span>
+      </li>
+      <li class="mk-price-card">
+        <span class="mk-price-grade">RON 98</span>
+        <span class="mk-price-main"><span class="mk-price-value">56.87</span> <span class="mk-price-cur">MRU/L</span></span>
+        <span class="mk-price-sub">$1.39/L · $5.26/gal</span>
+        <span class="mk-price-change mk-up">+6.8% in 30 days</span>
+      </li>
+      <li class="mk-price-card">
+        <span class="mk-price-grade">Diesel</span>
+        <span class="mk-price-main"><span class="mk-price-value">49.26</span> <span class="mk-price-cur">MRU/L</span></span>
+        <span class="mk-price-sub">$1.20/L · $4.56/gal</span>
+        <span class="mk-price-change mk-up">+6.9% in 30 days</span>
+      </li>
+      </ul>
+      
+      
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-change-title">
+      <h2 class="mk-section-title" id="mk-change-title">How fuel prices have moved in Mauritania</h2>
+      <div class="mk-table-wrap">
+        <table class="mk-table">
+          <caption class="mk-sr-only">Percentage change in fuel prices in Mauritania over 30 days, 90 days and one year.</caption>
+          <thead>
+            <tr><th scope="col">Fuel</th><th scope="col">30 days</th><th scope="col">90 days</th><th scope="col">1 year</th></tr>
+          </thead>
+          <tbody>
+          <tr><th scope="row">RON 95</th><td class="mk-up">+6.6%</td><td class="mk-up">+10.2%</td><td class="mk-up">+18.7%</td></tr>
+          <tr><th scope="row">RON 98</th><td class="mk-up">+6.8%</td><td class="mk-up">+10.1%</td><td class="mk-up">+11.0%</td></tr>
+          <tr><th scope="row">Diesel</th><td class="mk-up">+6.9%</td><td class="mk-up">+10.8%</td><td class="mk-up">+18.6%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-records-title">
+      <h2 class="mk-section-title" id="mk-records-title">Price records for Mauritania</h2>
+      <p class="mk-section-note">Computed from every reading we hold for Mauritania, in MRU per litre.</p>
+      <ul class="mk-record-list">
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 95</span>
+        <span class="mk-record-stats">Record high <strong>78.90 MRU</strong> (1 June 2022) · record low <strong>22.43 MRU</strong> (1 January 2016) · 52-week range 44.05–51.66 · typical move ±0.400</span>
+        <p class="mk-record-prose">RON 95 at 51.66 MRU is more expensive than <strong>91%</strong> of the 126 readings we hold since 1 January 2016.</p>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 98</span>
+        <span class="mk-record-stats">Record high <strong>86.91 MRU</strong> (1 June 2022) · record low <strong>24.83 MRU</strong> (27 June 2016) · 52-week range 48.46–56.87 · typical move ±9.14</span>
+        <p class="mk-record-prose">RON 98 at 56.87 MRU is more expensive than <strong>99%</strong> of the 126 readings we hold since 1 January 2016.</p>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">Diesel</span>
+        <span class="mk-record-stats">Record high <strong>74.89 MRU</strong> (1 June 2022) · record low <strong>21.23 MRU</strong> (1 January 2016) · 52-week range 42.05–49.26 · typical move ±0.360</span>
+        <p class="mk-record-prose">Diesel at 49.26 MRU is more expensive than <strong>91%</strong> of the 126 readings we hold since 1 January 2016.</p>
+      </li>
+      </ul>
+    </section>
+
+
+    <section class="mk-section" aria-labelledby="mk-history-title">
+      <h2 class="mk-section-title" id="mk-history-title">Fuel price history for Mauritania</h2>
+      <p class="mk-section-note">The last 24 published updates, in MRU per litre. We hold 126 readings for Mauritania, back to 1 January 2016.</p>
+
+    <figure class="mk-chart-figure">
+      <svg class="mk-chart" viewBox="0 0 720 200" role="img" preserveAspectRatio="none"
+           aria-label="Price history for Mauritania from 2024-07-01 to 2026-06-01. The same figures appear in the table below.">
+      <polyline class="mk-line mk-line-0" points="12.0,148.1 42.3,146.5 72.5,145.0 102.8,143.4 133.0,141.8 163.3,140.3 193.6,138.7 223.8,133.1 254.1,127.6 284.3,124.0 314.6,120.2 344.9,116.6 375.1,124.0 405.4,131.3 435.7,138.7 465.9,135.0 496.2,131.3 526.4,127.6 556.7,116.6 587.0,105.5 617.2,97.2 647.5,86.1 677.7,75.1 708.0,64.0" />
+      <polyline class="mk-line mk-line-1" points="12.0,47.9 42.3,47.9 72.5,47.9 102.8,47.9 133.0,47.9 163.3,47.9 193.6,111.0 223.8,47.9 254.1,97.2 284.3,47.9 314.6,67.0 344.9,86.1 375.1,94.4 405.4,102.7 435.7,111.0 465.9,106.4 496.2,101.8 526.4,97.2 556.7,86.1 587.0,75.1 617.2,64.0 647.5,52.9 677.7,39.1 708.0,28.1" />
+      <polyline class="mk-line mk-line-2" points="12.0,161.9 42.3,160.3 72.5,158.8 102.8,157.2 133.0,155.7 163.3,154.1 193.6,152.5 223.8,147.0 254.1,141.4 284.3,137.8 314.6,134.0 344.9,130.4 375.1,137.8 405.4,145.1 435.7,152.5 465.9,148.8 496.2,145.1 526.4,141.4 556.7,130.4 587.0,122.1 617.2,113.8 647.5,102.7 677.7,91.7 708.0,80.6" />
+      </svg>
+      <figcaption class="mk-chart-caption">
+        <span>1 July 2024</span>
+        <span class="mk-chart-legend">
+          <span class="mk-legend-item"><i class="mk-swatch mk-swatch-0"></i>RON 95</span><span class="mk-legend-item"><i class="mk-swatch mk-swatch-1"></i>RON 98</span><span class="mk-legend-item"><i class="mk-swatch mk-swatch-2"></i>Diesel</span>
+        </span>
+        <span>1 June 2026</span>
+      </figcaption>
+    </figure>
+      <div class="mk-table-wrap mk-table-scroll">
+        <table class="mk-table">
+          <caption class="mk-sr-only">Recent fuel prices in Mauritania, MRU per litre.</caption>
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">RON 95</th><th scope="col">RON 98</th><th scope="col">Diesel</th></tr>
+          </thead>
+          <tbody>
+          <tr><th scope="row"><time datetime="2026-06-01">1 June 2026</time></th><td>51.66</td><td>56.87</td><td>49.26</td></tr>
+          <tr><th scope="row"><time datetime="2026-05-04">4 May 2026</time></th><td>50.06</td><td>55.27</td><td>47.66</td></tr>
+          <tr><th scope="row"><time datetime="2026-04-01">1 April 2026</time></th><td>48.46</td><td>53.27</td><td>46.06</td></tr>
+          <tr><th scope="row"><time datetime="2026-03-01">1 March 2026</time></th><td>46.86</td><td>51.66</td><td>44.45</td></tr>
+          <tr><th scope="row"><time datetime="2026-02-01">1 February 2026</time></th><td>45.66</td><td>50.06</td><td>43.25</td></tr>
+          <tr><th scope="row"><time datetime="2026-01-01">1 January 2026</time></th><td>44.05</td><td>48.46</td><td>42.05</td></tr>
+          <tr><th scope="row"><time datetime="2025-12-01">1 December 2025</time></th><td>42.45</td><td>46.86</td><td>40.45</td></tr>
+          <tr><th scope="row"><time datetime="2025-11-01">1 November 2025</time></th><td>41.92</td><td>46.19</td><td>39.92</td></tr>
+          <tr><th scope="row"><time datetime="2025-10-01">1 October 2025</time></th><td>41.38</td><td>45.53</td><td>39.38</td></tr>
+          <tr><th scope="row"><time datetime="2025-09-02">2 September 2025</time></th><td>40.85</td><td>44.86</td><td>38.85</td></tr>
+          <tr><th scope="row"><time datetime="2025-08-01">1 August 2025</time></th><td>41.92</td><td>46.06</td><td>39.92</td></tr>
+          <tr><th scope="row"><time datetime="2025-07-01">1 July 2025</time></th><td>42.98</td><td>47.26</td><td>40.98</td></tr>
+          <tr><th scope="row"><time datetime="2025-06-02">2 June 2025</time></th><td>44.05</td><td>48.46</td><td>42.05</td></tr>
+          <tr><th scope="row"><time datetime="2025-05-01">1 May 2025</time></th><td>43.52</td><td>51.23</td><td>41.52</td></tr>
+          <tr><th scope="row"><time datetime="2025-04-01">1 April 2025</time></th><td>42.98</td><td>54.00</td><td>40.98</td></tr>
+          <tr><th scope="row"><time datetime="2025-03-01">1 March 2025</time></th><td>42.45</td><td>46.86</td><td>40.45</td></tr>
+          <tr><th scope="row"><time datetime="2025-02-01">1 February 2025</time></th><td>41.65</td><td>54.00</td><td>39.65</td></tr>
+          <tr><th scope="row"><time datetime="2025-01-01">1 January 2025</time></th><td>40.85</td><td>44.86</td><td>38.85</td></tr>
+          <tr><th scope="row"><time datetime="2024-12-01">1 December 2024</time></th><td>40.62</td><td>54.00</td><td>38.62</td></tr>
+          <tr><th scope="row"><time datetime="2024-11-01">1 November 2024</time></th><td>40.39</td><td>54.00</td><td>38.39</td></tr>
+          <tr><th scope="row"><time datetime="2024-10-01">1 October 2024</time></th><td>40.16</td><td>54.00</td><td>38.16</td></tr>
+          <tr><th scope="row"><time datetime="2024-09-01">1 September 2024</time></th><td>39.94</td><td>54.00</td><td>37.94</td></tr>
+          <tr><th scope="row"><time datetime="2024-08-01">1 August 2024</time></th><td>39.71</td><td>54.00</td><td>37.71</td></tr>
+          <tr><th scope="row"><time datetime="2024-07-01">1 July 2024</time></th><td>39.48</td><td>54.00</td><td>37.48</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-prov-title">
+      <h2 class="mk-section-title" id="mk-prov-title">Where this data comes from</h2>
+      <p class="mk-section-note">We judge freshness against each market’s own publication rhythm rather than a fixed cut-off, so a market that publishes twice a year is not marked stale at three weeks.</p>
+      <dl class="mk-prov">
+        <div class="mk-prov-row"><dt>Reference</dt><dd>Not yet documented for this market</dd></div>
+        <div class="mk-prov-row"><dt>Publication</dt><dd>Updates about every 31 days</dd></div>
+        <div class="mk-prov-row"><dt>Last update</dt><dd><time datetime="2026-06-01">1 June 2026</time> — 202 days ago. <span class="mk-prov-state">Overdue — we expect an update within 62 days for this market.</span></dd></div>
+        <div class="mk-prov-row"><dt>History held</dt><dd>126 readings, from 1 January 2016 to 1 June 2026</dd></div>
+      </dl>
+      <p class="mk-section-note"><a href="/methodology">Full methodology</a> — sources by market, units and currency, corrections policy, and how to cite this data.</p>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-faq-title">
+      <h2 class="mk-section-title" id="mk-faq-title">Frequently asked questions</h2>
+      <div class="mk-faq">
+        <details class="mk-faq-item">
+          <summary>How much is petrol in Mauritania today?</summary>
+          <div class="mk-faq-body"><p>As of 1 June 2026, RON 95 petrol in Mauritania costs 51.66 MRU per litre — about $1.26 per litre, or $4.78 per US gallon.</p></div>
+        </details>
+        <details class="mk-faq-item">
+          <summary>What is the RON 95 price in Mauritania?</summary>
+          <div class="mk-faq-body"><p>RON 95 costs 51.66 MRU per litre in Mauritania as of 1 June 2026.</p></div>
+        </details>
+        <details class="mk-faq-item">
+          <summary>Is diesel cheaper than petrol in Mauritania?</summary>
+          <div class="mk-faq-body"><p>Diesel is cheaper. As of 1 June 2026, diesel costs 49.26 MRU per litre and petrol 51.66 MRU per litre — a difference of 2.40 MRU (4.6% less than petrol).</p></div>
+        </details>
+        <details class="mk-faq-item">
+          <summary>Have fuel prices gone up in Mauritania?</summary>
+          <div class="mk-faq-body"><p>Petrol in Mauritania has risen 6.6% in the past 30 days, from 48.46 to 51.66 MRU per litre.</p></div>
+        </details>
+        <details class="mk-faq-item">
+          <summary>When were these Mauritania fuel prices last updated?</summary>
+          <div class="mk-faq-body"><p>These prices were last updated on 1 June 2026. Mauritania typically publishes new fuel prices about every 31 days.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-related-title">
+      <h2 class="mk-section-title" id="mk-related-title">Compare with nearby markets</h2>
+      <ul class="mk-related">
+        <li><a href="/fuel-prices/eswatini"><span class="mk-related-name">Eswatini</span><span class="mk-related-price">22.00 SZL/L</span></a></li>
+        <li><a href="/fuel-prices/comoros"><span class="mk-related-name">Comoros</span><span class="mk-related-price">581.77 KMF/L</span></a></li>
+        <li><a href="/fuel-prices/benin"><span class="mk-related-name">Benin</span><span class="mk-related-price">750.00 XOF/L</span></a></li>
+        <li><a href="/fuel-prices/gabon"><span class="mk-related-name">Gabon</span><span class="mk-related-price">735.00 XAF/L</span></a></li>
+        <li><a href="/fuel-prices/sao-tome-and-principe"><span class="mk-related-name">Sao Tome and Principe</span><span class="mk-related-price">28.00 STN/L</span></a></li>
+      </ul>
+      <p class="mk-section-note">
+        Or <a href="https://petrolprice.xyz/compare">compare Mauritania against any market side by side</a> · <a href="/fuel-prices/africa">All fuel prices in Africa</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-row footer-row-top">
+      <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+      <nav class="footer-nav-primary" aria-label="Footer">
+        <a href="/fuel-prices/">Fuel prices</a>
+        <a data-app-path="/intelligence" href="https://petrolprice.xyz/intelligence">Intelligence</a>
+        <a href="/about/">About</a>
+        <a href="/faq/">FAQ</a>
+        <a href="/mcp">MCP</a>
+      </nav>
+    </div>
+    <div class="footer-divider" aria-hidden="true"></div>
+    <div class="footer-row footer-row-bottom">
+      <div class="footer-legal">
+        <span class="footer-copyright">© 2026 petrolprice.xyz. <br class="footer-copyright-break" aria-hidden="true">All rights reserved.</span>
+        <span class="footer-legal-sep" aria-hidden="true">·</span>
+        <a href="/privacy/">Privacy Policy</a>
+        <span class="footer-legal-sep" aria-hidden="true">·</span>
+        <a href="/terms/">Terms of Service</a>
+      </div>
+      <div class="footer-contact">
+        <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

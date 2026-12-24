@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/assets/frozen-api.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
+  <!-- No maximum-scale hack: iOS only auto-zooms a focused input when its
+       font-size is under 16px, and every input here is 16px+ (.app-home-search-input,
+       .app-vinput). Suppressing zoom would cost accessibility for nothing. -->
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0c0c" />
+  <script>
+    /* Apply stored appearance before CSS paints (avoids light→dark flash). */
+    (function () {
+      try {
+        var KEY = 'ppx:theme';
+        var LEGACY = ['ppx_theme', 'app_theme', 'theme'];
+        function norm(raw) {
+          if (!raw) return null;
+          var v = String(raw).trim().toLowerCase();
+          if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+          if (v === 'light' || v === 'dark' || v === 'system') return v;
+          return null;
+        }
+        var pref = norm(localStorage.getItem(KEY));
+        if (!pref) {
+          for (var i = 0; i < LEGACY.length; i++) {
+            pref = norm(localStorage.getItem(LEGACY[i]));
+            if (pref) break;
+          }
+        }
+        if (!pref) pref = 'system';
+        var resolved = pref;
+        if (pref === 'system') {
+          resolved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+            ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', resolved);
+        document.documentElement.style.colorScheme = resolved;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
+  <title>Compare fuel prices | PetrolPrice.xyz</title>
+  <meta name="description" content="Compare petrol and diesel prices between two or three markets. See tank-fill savings for border runs and cross-border trips." />
+  <link rel="canonical" href="https://petrolprice.xyz/compare" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://petrolprice.xyz/compare" />
+  <meta property="og:title" content="Compare fuel prices — PetrolPrice.xyz" />
+  <meta property="og:description" content="Compare petrol and diesel prices between two or three markets. See tank-fill savings for border runs and cross-border trips." />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Compare fuel prices — PetrolPrice.xyz" />
+  <meta name="twitter:description" content="Compare petrol and diesel prices between two or three markets. See tank-fill savings for border runs and cross-border trips." />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
+  </noscript>
+  <link
+    rel="stylesheet"
+    href="/assets/vendor/flag-icons/css/flag-icons.min.css"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript><link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" /></noscript>
+  <link rel="preload" href="/frozen-api/home-bundle.json" as="fetch" type="application/json" crossorigin fetchpriority="high" />
+  <script>
+    (function () {
+      if (window.__ppxHomeBundleFetch) return;
+      if (window.__ppxHomeBundleJson) {
+        window.__ppxHomeBundleFetch = Promise.resolve(window.__ppxHomeBundleJson);
+        window.__ppxDashboardBundleFetch = window.__ppxHomeBundleFetch;
+        return;
+      }
+      window.__ppxHomeBundleFetch = fetch('/api/home-bundle', {
+        cache: 'default',
+        credentials: 'same-origin',
+        priority: 'high',
+      })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (json) {
+          if (json && !json.error) window.__ppxHomeBundleJson = json;
+          return json;
+        })
+        .catch(function () { return null; });
+      window.__ppxDashboardBundleFetch = window.__ppxHomeBundleFetch;
+      // Early geo (IP) kick — start /api/v1/geo and ipapi in parallel with the bundle fetch.
+      // This lets compare auto-defaults (via getDefaultPair / near-you) begin network earlier,
+      // before the deferred app-home-core.js even downloads/executes. No browser geolocation.
+      if (!window.__ppxGeoApiFetch) {
+        window.__ppxGeoApiFetch = fetch('/api/v1/geo', {
+          cache: 'no-store',
+          credentials: 'same-origin',
+          priority: 'high',
+        })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .catch(function () { return null; });
+      }
+      if (!window.__ppxGeoIpapiFetch) {
+        window.__ppxGeoIpapiFetch = fetch('https://ipapi.co/json/', {
+          cache: 'no-store',
+          priority: 'high',
+        })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .catch(function () { return null; });
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/shared.min.css?v=268" />
+  <link rel="stylesheet" href="/assets/app.min.css?v=regions-2" />
+  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-31" />
+  <link rel="stylesheet" href="/assets/compare.min.css?v=rail-4" />
+  <script defer src="/assets/posthog.min.js?v=2"></script>
+  <script>
+    /** Safari floating URL bar — same as /home; sets --ppx-safari-bottom-inset for scroll tail. */
+    (function () {
+      var lvhProbe;
+      function readLvhPx() {
+        if (!lvhProbe) {
+          lvhProbe = document.createElement('div');
+          lvhProbe.setAttribute('aria-hidden', 'true');
+          lvhProbe.style.cssText =
+            'position:absolute;top:0;left:0;width:0;height:100lvh;pointer-events:none;visibility:hidden';
+          document.documentElement.appendChild(lvhProbe);
+        }
+        return lvhProbe.getBoundingClientRect().height;
+      }
+      function syncPpxSafariViewport() {
+        var root = document.documentElement;
+        var inner = window.innerHeight || 0;
+        var client = root.clientHeight || inner;
+        var layoutH = Math.max(inner, client);
+        if (inner > 0) root.style.setProperty('--ppx-visible-vh', inner + 'px');
+        var header = document.querySelector('.ppx-compare-top, .app-home-top');
+        if (header) {
+          var headerH = Math.ceil(header.getBoundingClientRect().height);
+          if (headerH > 0) root.style.setProperty('--ppx-top-chrome-block', headerH + 'px');
+        }
+        var inset = 0;
+        if (window.visualViewport) {
+          var vv = window.visualViewport;
+          var gap = layoutH - (vv.offsetTop + vv.height);
+          if (gap > 1) inset = gap;
+        }
+        var lvh = readLvhPx();
+        if (lvh > layoutH + 1) inset = Math.max(inset, lvh - layoutH);
+        root.style.setProperty('--ppx-safari-bottom-inset', Math.round(Math.max(0, inset)) + 'px');
+      }
+      window.__ppxSyncSafariViewport = syncPpxSafariViewport;
+      syncPpxSafariViewport();
+      document.addEventListener('DOMContentLoaded', syncPpxSafariViewport);
+      window.addEventListener('resize', syncPpxSafariViewport, { passive: true });
+      window.addEventListener('orientationchange', syncPpxSafariViewport, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncPpxSafariViewport, { passive: true });
+        window.visualViewport.addEventListener('scroll', syncPpxSafariViewport, { passive: true });
+      }
+    })();
+  </script>
+</head>
+<body class="ppx-shell ppx-shell--compare">
+  <script src="/assets/app-rail.min.js?v=rail-31"></script>
+  <div class="ppx-compare-layout">
+    <header class="app-home-top ppx-compare-top">
+      <div class="app-home-top-brand-row">
+        <a href="/" class="app-home-brand site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
+          <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <span>petrolprice.xyz</span>
+        </a>
+        <div class="app-topbar-actions">
+        <div class="app-nav-menu-anchor">
+          <button
+            type="button"
+            id="app-nav-menu-trigger"
+            class="app-topbar-icon-btn app-nav-menu-trigger"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="app-nav-overlay"
+            aria-haspopup="menu"
+          >
+            <span class="t-icon-swap" data-state="a" aria-hidden="true">
+              <svg class="t-icon" data-icon="a" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="3" y1="5.5" x2="17" y2="5.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                <line x1="3" y1="10" x2="17" y2="10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                <line x1="3" y1="14.5" x2="17" y2="14.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              </svg>
+              <svg class="t-icon" data-icon="b" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="5" y1="5" x2="15" y2="15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                <line x1="15" y1="5" x2="5" y2="15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              </svg>
+            </span>
+          </button>
+        </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="ppx-compare-scroll">
+      <div class="ppx-compare-main">
+        <div class="ppx-compare-intro">
+          <h1 class="ppx-compare-title" id="ppx-compare-title">Compare</h1>
+          <p class="ppx-compare-lede">
+            Pick two or three markets and compare spot prices side by side.
+          </p>
+          <p class="ppx-compare-status" id="ppx-compare-status" aria-live="polite">Loading prices…</p>
+        </div>
+
+        <div class="ppx-compare-card" id="ppx-compare-page" aria-labelledby="ppx-compare-title">
+        <div class="ppx-compare-pickers">
+          <button type="button" class="ppx-compare-picker" id="ppx-compare-side-a" aria-label="Choose markets to compare">
+            <span class="ppx-compare-picker-icon" id="ppx-compare-side-a-flag" aria-hidden="true" data-ppx-icon="globe">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            </span>
+            <span class="ppx-compare-picker-body">
+              <strong class="ppx-compare-picker-code" id="ppx-compare-side-a-code">Pick your market</strong>
+            </span>
+            <span class="ppx-compare-picker-chevron" aria-hidden="true">⌄</span>
+          </button>
+        </div>
+
+        <div class="ppx-compare-chips" id="ppx-compare-chips" aria-label="Selected markets"></div>
+
+        <p class="ppx-compare-note" id="ppx-compare-chart-note" hidden></p>
+        <section class="ppx-compare-history" id="ppx-compare-history" hidden aria-label="Price history">
+          <div class="ppx-compare-history-head">
+            <div class="ppx-compare-history-legend" id="ppx-compare-history-legend"></div>
+          </div>
+          <div class="ppx-compare-history-chart-wrap">
+            <canvas id="ppx-compare-history-chart" aria-label="One-year USD per litre price history"></canvas>
+          </div>
+          <p class="ppx-compare-history-empty" id="ppx-compare-history-empty" hidden>Pick at least two markets with this fuel grade to see history.</p>
+        </section>
+        </div>
+
+        <section class="ppx-compare-selected app-home-near-table-section" id="ppx-compare-selected" hidden aria-label="Selected markets">
+          <div class="app-home-near-table-title">Selected markets</div>
+          <div class="app-home-near-table-outer app-home-table-outer ppx-compare-fuels-table-outer">
+            <table class="app-home-table app-home-near-table" aria-label="Selected markets">
+              <thead>
+                <tr>
+                  <th class="app-home-th app-home-th--rank" scope="col">#</th>
+                  <th class="app-home-th app-home-th--name" scope="col">Market</th>
+                  <th class="app-home-th app-home-th--price" scope="col">Price</th>
+                  <th class="app-home-th app-home-th--chg" scope="col">
+                    <span class="app-home-th-change-label">1M %</span>
+                  </th>
+                  <th class="app-home-th app-home-th--act" scope="col"></th>
+                </tr>
+              </thead>
+              <tbody id="ppx-compare-selected-tbody"></tbody>
+            </table>
+          </div>
+          <p class="ppx-compare-fuels-empty" id="ppx-compare-selected-empty" hidden>No selected markets.</p>
+        </section>
+
+        <!-- Legacy list view removed: table shows only selected markets. -->
+      </div>
+
+      <footer class="site-footer site-footer--home" aria-label="Site footer">
+        <div class="footer-row footer-row-top">
+          <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+          <nav class="footer-nav-primary" aria-label="Footer">
+            <a data-site-path="/about/" href="https://petrolprice.xyz/about/">About</a>
+            <a data-site-path="/careers/" href="https://petrolprice.xyz/careers/">Careers</a>
+            <a data-site-path="/blog/" href="https://petrolprice.xyz/blog/">Blog</a>
+            <a data-site-path="/faq/" href="https://petrolprice.xyz/faq/">FAQ</a>
+            <a data-site-path="/methodology/" href="https://petrolprice.xyz/methodology/">Methodology</a>
+            <a data-site-path="/mcp" href="https://petrolprice.xyz/mcp">MCP</a>
+          </nav>
+        </div>
+        <div class="footer-divider" aria-hidden="true"></div>
+        <div class="footer-row footer-row-bottom">
+          <div class="footer-legal">
+            <span class="footer-copyright">© 2026 PetrolPrice. All rights reserved.</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+    <div id="app-nav-overlay" class="app-nav-overlay" hidden aria-hidden="true">
+      <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
+      <div class="app-nav-overlay-panel" role="presentation">
+        <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
+          <a id="app-nav-overview-link" class="app-nav-menu-item" role="menuitem" data-app-path="/" href="https://petrolprice.xyz/home/">
+            <span>Home</span>
+            <span class="app-nav-menu-item-sub">Every energy price at a glance</span>
+          </a>
+          <a id="app-nav-dashboard-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/petrol">
+            <span data-i18n="nav.dashboard">Petrol &amp; Diesel</span>
+            <span class="app-nav-menu-item-sub" data-i18n="nav.dashboardSub">Pump prices in 196 markets</span>
+          </a>
+          <a id="app-nav-electricity-link" class="app-nav-menu-item" role="menuitem" data-app-path="/electricity" href="https://petrolprice.xyz/electricity">
+            <span data-i18n="nav.electricity">Electricity</span>
+            <span class="app-nav-menu-item-sub" data-i18n="nav.electricitySub">Cost per kWh &amp; per 100 km</span>
+          </a>
+          <a id="app-nav-water-link" class="app-nav-menu-item" role="menuitem" data-app-path="/water" href="https://petrolprice.xyz/water">
+            <span>Water</span>
+            <span class="app-nav-menu-item-sub">Household price per m³</span>
+          </a>
+          <a id="app-nav-gas-link" class="app-nav-menu-item" role="menuitem" data-app-path="/natural-gas" href="https://petrolprice.xyz/natural-gas">
+            <span>Natural gas</span>
+            <span class="app-nav-menu-item-sub">Household price per kWh</span>
+          </a>
+          <a id="app-nav-jetfuel-link" class="app-nav-menu-item" role="menuitem" data-app-path="/jet-fuel" href="https://petrolprice.xyz/jet-fuel">
+            <span>Jet fuel</span>
+            <span class="app-nav-menu-item-sub">Airport and benchmark prices</span>
+          </a>
+          <a id="app-nav-intelligence-link" class="app-nav-menu-item" role="menuitem" data-app-path="/intelligence" href="https://petrolprice.xyz/intelligence">
+            <span>Intelligence</span>
+            <span class="app-nav-menu-item-sub">What a million tokens costs</span>
+          </a>
+          <a id="app-nav-compare-link" class="app-nav-menu-item" role="menuitem" data-app-path="/compare" href="https://petrolprice.xyz/compare" data-current="1" aria-disabled="true">
+            <span data-i18n="nav.compareMarkets">Compare Markets</span>
+            <span class="app-nav-menu-item-sub" data-i18n="nav.compareSub">Find the cheapest fuel</span>
+          </a>
+          <button type="button" id="app-nav-open-garage" class="app-nav-menu-item" role="menuitem">
+            <span data-i18n="settings.myGarage">My Garage</span>
+            <span class="app-nav-menu-item-sub" data-i18n="nav.garageSub">Know what every tank costs</span>
+          </button>
+          <button type="button" id="app-nav-open-timemachine" class="app-nav-menu-item" role="menuitem">
+            <span data-i18n="nav.timeMachine">Time Machine</span>
+            <span class="app-nav-menu-item-sub" data-i18n="nav.timeMachineSub">Prices on any past date</span>
+          </button>
+          <button type="button" id="app-nav-open-settings" class="app-nav-menu-item" role="menuitem">
+            <span data-i18n="settings.title">Settings</span>
+            <span class="app-nav-menu-item-sub" data-i18n="nav.settingsSub">Currency, units &amp; display</span>
+          </button>
+          <a id="app-nav-home-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/">
+            <span data-i18n="nav.about">About</span>
+            <span class="app-nav-menu-item-sub" data-i18n="nav.aboutSub">About us &amp; support</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Region search sheet (shared with home dashboard) -->
+  <div
+    id="app-home-region-search-sheet"
+    class="app-home-region-search-sheet app-home-bottom-sheet"
+    hidden
+    aria-hidden="true"
+  >
+    <button
+      type="button"
+      class="app-home-bottom-sheet-backdrop"
+      id="app-home-region-search-sheet-backdrop"
+      tabindex="-1"
+      aria-label="Close market search"
+    ></button>
+    <div
+      class="app-home-region-search-sheet-panel app-home-bottom-sheet-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Market search"
+    >
+      <div class="app-home-bottom-sheet-handle app-search-sheet-drag-handle" role="button" tabindex="0" aria-label="Drag down to close search">
+        <span class="app-home-bottom-sheet-handle-bar" aria-hidden="true"></span>
+      </div>
+      <div class="app-home-region-search-sheet-field app-search-sheet-drag-chrome search-field" role="search">
+        <div class="app-home-search search">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="app-home-region-search"
+            class="app-home-search-input"
+            type="search"
+            placeholder="Search markets…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search markets by name"
+          />
+        </div>
+      </div>
+      <div class="app-home-region-search-sheet-scroll">
+        <div id="app-home-region-search-sheet-buckets">
+          <div id="app-home-search-suggestions" class="app-home-search-suggestions" aria-label="Featured markets">
+            <section class="app-home-search-suggest-section" data-suggest-section="near_you" aria-label="Petrol near you" hidden>
+              <div class="app-home-search-suggest-head">
+                <span class="app-home-search-suggest-title">Near You</span>
+              </div>
+              <div class="app-home-search-suggest-list" role="list"></div>
+            </section>
+            <section class="app-home-search-suggest-section" data-suggest-section="cheapest" aria-label="Cheapest spot prices globally">
+              <div class="app-home-search-suggest-head">
+                <span class="app-home-search-suggest-title">Cheapest Globally</span>
+              </div>
+              <div class="app-home-search-suggest-list" role="list"></div>
+            </section>
+            <section class="app-home-search-suggest-section" data-suggest-section="priciest" aria-label="Most expensive spot prices">
+              <div class="app-home-search-suggest-head">
+                <span class="app-home-search-suggest-title">Most Expensive Globally</span>
+              </div>
+              <div class="app-home-search-suggest-list" role="list"></div>
+            </section>
+            <section class="app-home-search-suggest-section" data-suggest-section="month_up" aria-label="Biggest gainers, one month percent change">
+              <div class="app-home-search-suggest-head">
+                <span class="app-home-search-suggest-title">Biggest Gainers(1M)</span>
+              </div>
+              <div class="app-home-search-suggest-list" role="list"></div>
+            </section>
+            <section class="app-home-search-suggest-section" data-suggest-section="month_down" aria-label="Biggest droppers, one month percent change">
+              <div class="app-home-search-suggest-head">
+                <span class="app-home-search-suggest-title">Biggest Droppers(1M)</span>
+              </div>
+              <div class="app-home-search-suggest-list" role="list"></div>
+            </section>
+          </div>
+        </div>
+        <div id="app-home-search-filtered-wrap" class="app-home-search-filtered-wrap" hidden>
+          <div class="app-home-search-suggest-head">
+            <span class="app-home-search-suggest-title">Matching markets</span>
+          </div>
+          <div id="app-home-search-filtered-list" class="app-home-search-suggest-list" role="list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer>
+    /** Safari floating URL bar: --ppx-visible-vh / --ppx-safari-bottom-inset for search sheets (same as /home). */
+    (function () {
+      var lvhProbe;
+      function readLvhPx() {
+        if (!lvhProbe) {
+          lvhProbe = document.createElement('div');
+          lvhProbe.setAttribute('aria-hidden', 'true');
+          lvhProbe.style.cssText =
+            'position:absolute;top:0;left:0;width:0;height:100lvh;pointer-events:none;visibility:hidden';
+          document.documentElement.appendChild(lvhProbe);
+        }
+        return lvhProbe.getBoundingClientRect().height;
+      }
+      function syncPpxSafariViewport() {
+        var root = document.documentElement;
+        var inner = window.innerHeight || 0;
+        var client = root.clientHeight || inner;
+        var layoutH = Math.max(inner, client);
+        if (inner > 0) root.style.setProperty('--ppx-visible-vh', inner + 'px');
+        var header = document.querySelector('.app-home-top');
+        if (header) {
+          var headerH = Math.ceil(header.getBoundingClientRect().height);
+          if (headerH > 0) root.style.setProperty('--ppx-top-chrome-block', headerH + 'px');
+        }
+        var inset = 0;
+        if (window.visualViewport) {
+          var vv = window.visualViewport;
+          var gap = layoutH - (vv.offsetTop + vv.height);
+          if (gap > 1) inset = gap;
+        }
+        var lvh = readLvhPx();
+        if (lvh > layoutH + 1) inset = Math.max(inset, lvh - layoutH);
+        root.style.setProperty('--ppx-safari-bottom-inset', Math.round(Math.max(0, inset)) + 'px');
+      }
+      window.__ppxSyncSafariViewport = syncPpxSafariViewport;
+      syncPpxSafariViewport();
+      document.addEventListener('DOMContentLoaded', syncPpxSafariViewport);
+      window.addEventListener('resize', syncPpxSafariViewport, { passive: true });
+      window.addEventListener('orientationchange', syncPpxSafariViewport, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncPpxSafariViewport, { passive: true });
+        window.visualViewport.addEventListener('scroll', syncPpxSafariViewport, { passive: true });
+      }
+    })();
+  </script>
+  <script defer src="/assets/config.min.js?v=regions-1"></script>
+  <script defer src="/assets/utils.min.js?v=mdy-date-1"></script>
+  <script defer src="/assets/compare-engine.min.js?v=compare-per-fuel-1"></script>
+  <script defer src="/assets/app-home-core.min.js?v=regions-2"></script>
+  <script defer src="/assets/app-compare.min.js?v=polish-5"></script>
+  <script defer src="/assets/app-nav-menu.min.js?v=home-root-0927"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+# PetrolPrice.xyz
+#
+# Humans and answer engines: welcome, free, no key. The 196 market pages under
+# /fuel-prices are meant to be read, quoted and linked.
+#
+# Agents pulling data programmatically: that is the paid product. Use the MCP server
+# rather than scraping pages — it is faster, structured, and reaches the full archive.
+#   MCP server           : https://mcp.petrolprice.xyz   (paid — from $15/mo)
+#   How to connect       : https://petrolprice.xyz/mcp
+#   Agent guide          : https://petrolprice.xyz/llms.txt
+#   Plans                : https://petrolprice.xyz/mcp
+
+User-agent: *
+Allow: /
+
+# --- Answer engines: welcome. -------------------------------------------------
+# These fetch a page to answer a question and cite the source, which sends readers
+# back to us. That is distribution, and we want it.
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+# --- Training crawlers: not without a licence. --------------------------------
+# These ingest the data into a model and return neither a citation nor a reader.
+# Retail fuel prices for 196 markets, collected and normalised daily, are the whole
+# business. Model-training rights are an Enterprise term (hello@petrolprice.xyz),
+# not something to take by crawl. Blocking these does not affect our ranking in
+# Google Search or our visibility to the answer engines above.
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+Sitemap: https://petrolprice.xyz/sitemap.xml

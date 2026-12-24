@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/assets/frozen-api.js"></script>
+  <script>
+    /* Appearance before paint: saved choice (ppx:theme), else the system's. */
+    (function () {
+      try {
+        var v = String(localStorage.getItem('ppx:theme') || '').toLowerCase();
+        if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+        if (v !== 'light' && v !== 'dark') {
+          v = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', v);
+        document.documentElement.style.colorScheme = v;
+        /* The browser bar: pages ship a light theme-color, so match the page. */
+        if (v === 'dark') {
+          document.addEventListener('DOMContentLoaded', function () {
+            var bg = getComputedStyle(document.body).backgroundColor;
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = bg; });
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#f1f1f0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
+  <title>Petrol &amp; Diesel Prices in Republic of the Congo — 1 June 2026</title>
+  <meta name="description" content="Petrol (RON 95) is 600.00 XAF/L and diesel 570.00 XAF/L in the Republic of the Congo as of 1 June 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
+  <meta name="robots" content="noindex,follow" />
+  <link rel="canonical" href="https://petrolprice.xyz/fuel-prices/republic-of-the-congo" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://petrolprice.xyz/fuel-prices/republic-of-the-congo" />
+  <meta property="og:title" content="Petrol &amp; Diesel Prices in Republic of the Congo — 1 June 2026" />
+  <meta property="og:description" content="Petrol (RON 95) is 600.00 XAF/L and diesel 570.00 XAF/L in the Republic of the Congo as of 1 June 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
+  <meta property="og:image" content="https://petrolprice.xyz/og/republic-of-the-congo.png?d=2026-06-01" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Petrol &amp; Diesel Prices in Republic of the Congo — 1 June 2026" />
+  <meta name="twitter:description" content="Petrol (RON 95) is 600.00 XAF/L and diesel 570.00 XAF/L in the Republic of the Congo as of 1 June 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
+  <meta name="twitter:image" content="https://petrolprice.xyz/og/republic-of-the-congo.png?d=2026-06-01" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
+  </noscript>
+  <link rel="stylesheet" href="/assets/shared.css?v=269" />
+  <link rel="stylesheet" href="/assets/market.css?v=4" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "Petrol and diesel prices in Republic of the Congo",
+  "description": "Time series of retail petrol and diesel prices in the Republic of the Congo, in XAF per litre, compiled from official and open data sources.",
+  "url": "https://petrolprice.xyz/fuel-prices/republic-of-the-congo",
+  "keywords": [
+    "fuel prices Republic of the Congo",
+    "petrol price Republic of the Congo",
+    "diesel price Republic of the Congo"
+  ],
+  "isAccessibleForFree": true,
+  "creator": {
+    "@type": "Organization",
+    "name": "petrolprice.xyz",
+    "url": "https://petrolprice.xyz"
+  },
+  "spatialCoverage": {
+    "@type": "Country",
+    "name": "Republic of the Congo"
+  },
+  "temporalCoverage": "2016-01-01/2026-06-01",
+  "dateModified": "2026-06-01",
+  "measurementTechnique": "Aggregation of officially published retail fuel prices",
+  "variableMeasured": [
+    {
+      "@type": "PropertyValue",
+      "name": "RON 95",
+      "value": 600,
+      "unitText": "XAF per litre"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "RON 98",
+      "value": 660,
+      "unitText": "XAF per litre"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "Diesel",
+      "value": 570,
+      "unitText": "XAF per litre"
+    }
+  ],
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "application/json",
+      "contentUrl": "https://petrolprice.xyz/api/v1/prices"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much is petrol in the Republic of the Congo today?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "As of 1 June 2026, RON 95 petrol in the Republic of the Congo costs 600.00 XAF per litre — about $0.991 per litre, or $3.75 per US gallon."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the RON 95 price in the Republic of the Congo?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "RON 95 costs 600.00 XAF per litre in the Republic of the Congo as of 1 June 2026."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is diesel cheaper than petrol in the Republic of the Congo?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Diesel is cheaper. As of 1 June 2026, diesel costs 570.00 XAF per litre and petrol 600.00 XAF per litre — a difference of 30.00 XAF (5.0% less than petrol)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Have fuel prices gone up in the Republic of the Congo?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Petrol in the Republic of the Congo has risen 1.7% in the past 30 days, from 590.00 to 600.00 XAF per litre."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "When were these the Republic of the Congo fuel prices last updated?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "These prices were last updated on 1 June 2026. The Republic of the Congo typically publishes new fuel prices about every 31 days."
+      }
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://petrolprice.xyz"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Fuel prices",
+      "item": "https://petrolprice.xyz/fuel-prices"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Africa",
+      "item": "https://petrolprice.xyz/fuel-prices/africa"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "Republic of the Congo",
+      "item": "https://petrolprice.xyz/fuel-prices/republic-of-the-congo"
+    }
+  ]
+}
+  </script>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+    window.addEventListener('load', function () {
+      ['/assets/posthog.min.js?v=2']
+        .forEach(function (src) {
+          var s = document.createElement('script'); s.src = src; s.defer = true;
+          document.head.appendChild(s);
+        });
+    }, { once: true });
+    /* Same host mapping as landing/landing.js: point "Open app" at the app host
+       that matches the one being read, so staging stays on staging instead of
+       sending readers to production. Unknown hosts (Vercel preview URLs) have
+       no app.<host> counterpart and keep the hardcoded production href. */
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        var h = location.hostname;
+        var port = location.port ? ':' + location.port : '';
+        var base = null;
+        if (h.indexOf('app.') === 0) base = '';
+        else if (h === 'localhost' || h === '127.0.0.1') base = location.protocol + '//app.localhost' + port;
+        else if (/(^|\.)petrolprice\.xyz$/.test(h)) base = location.protocol + '//app.' + h.replace(/^www\./, '') + port;
+        if (base === null) return;
+        document.querySelectorAll('[data-app-path]').forEach(function (el) {
+          el.href = base + (el.getAttribute('data-app-path') || '/');
+        });
+      } catch (_) {}
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <div class="logo-block">
+      <div class="logo-block-lockup-row">
+        <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
+          <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <span>petrolprice.xyz</span>
+        </a>
+        <span class="header-context-sep" aria-hidden="true">|</span>
+        <span class="header-context-label" aria-current="page">Fuel prices</span>
+      </div>
+      <a class="mk-header-cta" data-app-path="/" href="https://petrolprice.xyz/home/">Open app<span aria-hidden="true"> →</span></a>
+    </div>
+  </header>
+
+  <main class="mk-main">
+    <nav class="mk-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/fuel-prices/">Fuel prices</a></li>
+        <li><a href="/fuel-prices/africa">Africa</a></li>
+        <li><span aria-current="page">Republic of the Congo</span></li>
+      </ol>
+    </nav>
+
+    <header class="mk-hero">
+      <h1 class="mk-title">Petrol and diesel prices in the Republic of the Congo</h1>
+      <p class="mk-updated">
+        <span class="mk-dot" aria-hidden="true"></span>
+        Last updated <time datetime="2026-06-01">1 June 2026</time>
+        
+      </p>
+      <p class="mk-source">Aggregated from public fuel price sources for the Republic of the Congo; we have not yet documented a single official publisher for this market. See our <a href="/methodology">methodology</a>. Every figure here is in our <a href="/mcp">MCP server</a>.</p>
+      <div class="mk-stale" role="note">
+        <strong>This data is 202 days old.</strong>
+        We publish it because it is the most recent officially available figure for the Republic of the Congo, but it may no longer reflect the price at the pump. This page is excluded from search results until the source updates.
+      </div>
+    </header>
+
+    <section class="mk-section" aria-labelledby="mk-prices-title">
+      <h2 class="mk-section-title" id="mk-prices-title">Current fuel prices in the Republic of the Congo</h2>
+      <ul class="mk-price-grid">
+      <li class="mk-price-card">
+        <span class="mk-price-grade">RON 95</span>
+        <span class="mk-price-main"><span class="mk-price-value">600.00</span> <span class="mk-price-cur">XAF/L</span></span>
+        <span class="mk-price-sub">$0.991/L · $3.75/gal</span>
+        <span class="mk-price-change mk-up">+1.7% in 30 days</span>
+      </li>
+      <li class="mk-price-card">
+        <span class="mk-price-grade">RON 98</span>
+        <span class="mk-price-main"><span class="mk-price-value">660.00</span> <span class="mk-price-cur">XAF/L</span></span>
+        <span class="mk-price-sub">$1.09/L · $4.13/gal</span>
+        <span class="mk-price-change mk-up">+1.7% in 30 days</span>
+      </li>
+      <li class="mk-price-card">
+        <span class="mk-price-grade">Diesel</span>
+        <span class="mk-price-main"><span class="mk-price-value">570.00</span> <span class="mk-price-cur">XAF/L</span></span>
+        <span class="mk-price-sub">$0.941/L · $3.56/gal</span>
+        <span class="mk-price-change mk-up">+1.7% in 30 days</span>
+      </li>
+      </ul>
+      
+      
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-change-title">
+      <h2 class="mk-section-title" id="mk-change-title">How fuel prices have moved in the Republic of the Congo</h2>
+      <div class="mk-table-wrap">
+        <table class="mk-table">
+          <caption class="mk-sr-only">Percentage change in fuel prices in the Republic of the Congo over 30 days, 90 days and one year.</caption>
+          <thead>
+            <tr><th scope="col">Fuel</th><th scope="col">30 days</th><th scope="col">90 days</th><th scope="col">1 year</th></tr>
+          </thead>
+          <tbody>
+          <tr><th scope="row">RON 95</th><td class="mk-up">+1.7%</td><td class="mk-up">+2.6%</td><td class="mk-down">-11.1%</td></tr>
+          <tr><th scope="row">RON 98</th><td class="mk-up">+1.7%</td><td class="mk-up">+2.6%</td><td class="mk-up">+4.6%</td></tr>
+          <tr><th scope="row">Diesel</th><td class="mk-up">+1.7%</td><td class="mk-up">+2.6%</td><td class="mk-up">+4.7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-records-title">
+      <h2 class="mk-section-title" id="mk-records-title">Price records for the Republic of the Congo</h2>
+      <p class="mk-section-note">Computed from every reading we hold for the Republic of the Congo, in XAF per litre.</p>
+      <ul class="mk-record-list">
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 95</span>
+        <span class="mk-record-stats">Record high <strong>840.00 XAF</strong> (1 June 2022) · record low <strong>370.00 XAF</strong> (27 June 2016) · 52-week range 575.00–600.00 · typical move ±125.00</span>
+        <p class="mk-record-prose">RON 95 at 600.00 XAF is more expensive than <strong>81%</strong> of the 126 readings we hold since 1 January 2016.</p>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 98</span>
+        <span class="mk-record-stats">Record high <strong>924.00 XAF</strong> (1 June 2022) · record low <strong>407.00 XAF</strong> (1 January 2016) · 52-week range 632.50–660.00 · typical move ±2.20</span>
+        <p class="mk-record-prose">RON 98 at 660.00 XAF is more expensive than <strong>89%</strong> of the 126 readings we hold since 1 January 2016.</p>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">Diesel</span>
+        <span class="mk-record-stats">Record high <strong>798.00 XAF</strong> (1 June 2022) · record low <strong>351.50 XAF</strong> (1 January 2016) · 52-week range 546.25–570.00 · typical move ±1.90</span>
+        <p class="mk-record-prose">Diesel at 570.00 XAF is more expensive than <strong>89%</strong> of the 126 readings we hold since 1 January 2016.</p>
+      </li>
+      </ul>
+    </section>
+
+
+    <section class="mk-section" aria-labelledby="mk-history-title">
+      <h2 class="mk-section-title" id="mk-history-title">Fuel price history for the Republic of the Congo</h2>
+      <p class="mk-section-note">The last 24 published updates, in XAF per litre. We hold 126 readings for the Republic of the Congo, back to 1 January 2016.</p>
+
+    <figure class="mk-chart-figure">
+      <svg class="mk-chart" viewBox="0 0 720 200" role="img" preserveAspectRatio="none"
+           aria-label="Price history for the Republic of the Congo from 2024-07-01 to 2026-06-01. The same figures appear in the table below.">
+      <polyline class="mk-line mk-line-0" points="12.0,28.1 42.3,28.1 72.5,28.1 102.8,28.1 133.0,28.1 163.3,28.1 193.6,142.2 223.8,28.1 254.1,139.4 284.3,28.1 314.6,82.4 344.9,136.7 375.1,138.4 405.4,140.5 435.7,142.2 465.9,141.1 496.2,140.5 526.4,139.4 556.7,136.7 587.0,134.0 617.2,131.3 647.5,128.6 677.7,125.9 708.0,123.1" />
+      <polyline class="mk-line mk-line-1" points="12.0,116.6 42.3,115.8 72.5,114.9 102.8,114.0 133.0,113.1 163.3,112.3 193.6,111.5 223.8,110.0 254.1,108.5 284.3,107.5 314.6,106.5 344.9,105.5 375.1,107.5 405.4,109.5 435.7,111.5 465.9,110.5 496.2,109.5 526.4,108.5 556.7,105.5 587.0,102.5 617.2,99.5 647.5,96.5 677.7,93.5 708.0,90.5" />
+      <polyline class="mk-line mk-line-2" points="12.0,161.9 42.3,161.2 72.5,160.5 102.8,159.7 133.0,159.0 163.3,158.3 193.6,157.5 223.8,156.2 254.1,154.9 284.3,154.1 314.6,153.2 344.9,152.4 375.1,154.1 405.4,155.8 435.7,157.5 465.9,156.7 496.2,155.8 526.4,154.9 556.7,152.4 587.0,149.8 617.2,147.2 647.5,144.6 677.7,142.0 708.0,139.4" />
+      </svg>
+      <figcaption class="mk-chart-caption">
+        <span>1 July 2024</span>
+        <span class="mk-chart-legend">
+          <span class="mk-legend-item"><i class="mk-swatch mk-swatch-0"></i>RON 95</span><span class="mk-legend-item"><i class="mk-swatch mk-swatch-1"></i>RON 98</span><span class="mk-legend-item"><i class="mk-swatch mk-swatch-2"></i>Diesel</span>
+        </span>
+        <span>1 June 2026</span>
+      </figcaption>
+    </figure>
+      <div class="mk-table-wrap mk-table-scroll">
+        <table class="mk-table">
+          <caption class="mk-sr-only">Recent fuel prices in the Republic of the Congo, XAF per litre.</caption>
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">RON 95</th><th scope="col">RON 98</th><th scope="col">Diesel</th></tr>
+          </thead>
+          <tbody>
+          <tr><th scope="row"><time datetime="2026-06-01">1 June 2026</time></th><td>600.00</td><td>660.00</td><td>570.00</td></tr>
+          <tr><th scope="row"><time datetime="2026-05-04">4 May 2026</time></th><td>595.00</td><td>654.50</td><td>565.25</td></tr>
+          <tr><th scope="row"><time datetime="2026-04-01">1 April 2026</time></th><td>590.00</td><td>649.00</td><td>560.50</td></tr>
+          <tr><th scope="row"><time datetime="2026-03-01">1 March 2026</time></th><td>585.00</td><td>643.50</td><td>555.75</td></tr>
+          <tr><th scope="row"><time datetime="2026-02-01">1 February 2026</time></th><td>580.00</td><td>638.00</td><td>551.00</td></tr>
+          <tr><th scope="row"><time datetime="2026-01-01">1 January 2026</time></th><td>575.00</td><td>632.50</td><td>546.25</td></tr>
+          <tr><th scope="row"><time datetime="2025-12-01">1 December 2025</time></th><td>570.00</td><td>627.00</td><td>541.50</td></tr>
+          <tr><th scope="row"><time datetime="2025-11-01">1 November 2025</time></th><td>568.00</td><td>625.20</td><td>539.92</td></tr>
+          <tr><th scope="row"><time datetime="2025-10-01">1 October 2025</time></th><td>567.00</td><td>623.30</td><td>538.33</td></tr>
+          <tr><th scope="row"><time datetime="2025-09-02">2 September 2025</time></th><td>565.00</td><td>621.50</td><td>536.75</td></tr>
+          <tr><th scope="row"><time datetime="2025-08-01">1 August 2025</time></th><td>568.00</td><td>625.20</td><td>539.92</td></tr>
+          <tr><th scope="row"><time datetime="2025-07-01">1 July 2025</time></th><td>572.00</td><td>628.80</td><td>543.08</td></tr>
+          <tr><th scope="row"><time datetime="2025-06-02">2 June 2025</time></th><td>575.00</td><td>632.50</td><td>546.25</td></tr>
+          <tr><th scope="row"><time datetime="2025-05-01">1 May 2025</time></th><td>675.00</td><td>630.70</td><td>544.67</td></tr>
+          <tr><th scope="row"><time datetime="2025-04-01">1 April 2025</time></th><td>775.00</td><td>628.80</td><td>543.08</td></tr>
+          <tr><th scope="row"><time datetime="2025-03-01">1 March 2025</time></th><td>570.00</td><td>627.00</td><td>541.50</td></tr>
+          <tr><th scope="row"><time datetime="2025-02-01">1 February 2025</time></th><td>775.00</td><td>624.20</td><td>539.12</td></tr>
+          <tr><th scope="row"><time datetime="2025-01-01">1 January 2025</time></th><td>565.00</td><td>621.50</td><td>536.75</td></tr>
+          <tr><th scope="row"><time datetime="2024-12-01">1 December 2024</time></th><td>775.00</td><td>619.90</td><td>535.39</td></tr>
+          <tr><th scope="row"><time datetime="2024-11-01">1 November 2024</time></th><td>775.00</td><td>618.40</td><td>534.04</td></tr>
+          <tr><th scope="row"><time datetime="2024-10-01">1 October 2024</time></th><td>775.00</td><td>616.80</td><td>532.68</td></tr>
+          <tr><th scope="row"><time datetime="2024-09-01">1 September 2024</time></th><td>775.00</td><td>615.20</td><td>531.32</td></tr>
+          <tr><th scope="row"><time datetime="2024-08-01">1 August 2024</time></th><td>775.00</td><td>613.60</td><td>529.96</td></tr>
+          <tr><th scope="row"><time datetime="2024-07-01">1 July 2024</time></th><td>775.00</td><td>612.10</td><td>528.61</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-prov-title">
+      <h2 class="mk-section-title" id="mk-prov-title">Where this data comes from</h2>
+      <p class="mk-section-note">We judge freshness against each market’s own publication rhythm rather than a fixed cut-off, so a market that publishes twice a year is not marked stale at three weeks.</p>
+      <dl class="mk-prov">
+        <div class="mk-prov-row"><dt>Reference</dt><dd>Not yet documented for this market</dd></div>
+        <div class="mk-prov-row"><dt>Publication</dt><dd>Updates about every 31 days</dd></div>
+        <div class="mk-prov-row"><dt>Last update</dt><dd><time datetime="2026-06-01">1 June 2026</time> — 202 days ago. <span class="mk-prov-state">Overdue — we expect an update within 62 days for this market.</span></dd></div>
+        <div class="mk-prov-row"><dt>History held</dt><dd>126 readings, from 1 January 2016 to 1 June 2026</dd></div>
+      </dl>
+      <p class="mk-section-note"><a href="/methodology">Full methodology</a> — sources by market, units and currency, corrections policy, and how to cite this data.</p>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-faq-title">
+      <h2 class="mk-section-title" id="mk-faq-title">Frequently asked questions</h2>
+      <div class="mk-faq">
+        <details class="mk-faq-item">
+          <summary>How much is petrol in the Republic of the Congo today?</summary>
+          <div class="mk-faq-body"><p>As of 1 June 2026, RON 95 petrol in the Republic of the Congo costs 600.00 XAF per litre — about $0.991 per litre, or $3.75 per US gallon.</p></div>
+        </details>
+        <details class="mk-faq-item">
+          <summary>What is the RON 95 price in the Republic of the Congo?</summary>
+          <div class="mk-faq-body"><p>RON 95 costs 600.00 XAF per litre in the Republic of the Congo as of 1 June 2026.</p></div>
+        </details>
+        <details class="mk-faq-item">
+          <summary>Is diesel cheaper than petrol in the Republic of the Congo?</summary>
+          <div class="mk-faq-body"><p>Diesel is cheaper. As of 1 June 2026, diesel costs 570.00 XAF per litre and petrol 600.00 XAF per litre — a difference of 30.00 XAF (5.0% less than petrol).</p></div>
+        </details>
+        <details class="mk-faq-item">
+          <summary>Have fuel prices gone up in the Republic of the Congo?</summary>
+          <div class="mk-faq-body"><p>Petrol in the Republic of the Congo has risen 1.7% in the past 30 days, from 590.00 to 600.00 XAF per litre.</p></div>
+        </details>
+        <details class="mk-faq-item">
+          <summary>When were these the Republic of the Congo fuel prices last updated?</summary>
+          <div class="mk-faq-body"><p>These prices were last updated on 1 June 2026. The Republic of the Congo typically publishes new fuel prices about every 31 days.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-related-title">
+      <h2 class="mk-section-title" id="mk-related-title">Compare with nearby markets</h2>
+      <ul class="mk-related">
+        <li><a href="/fuel-prices/equatorial-guinea"><span class="mk-related-name">Equatorial Guinea</span><span class="mk-related-price">600.00 XAF/L</span></a></li>
+        <li><a href="/fuel-prices/ethiopia"><span class="mk-related-name">Ethiopia</span><span class="mk-related-price">167.40 ETB/L</span></a></li>
+        <li><a href="/fuel-prices/guinea-bissau"><span class="mk-related-name">Guinea-Bissau</span><span class="mk-related-price">620.00 XOF/L</span></a></li>
+        <li><a href="/fuel-prices/chad"><span class="mk-related-name">Chad</span><span class="mk-related-price">634.14 XAF/L</span></a></li>
+        <li><a href="/fuel-prices/sudan"><span class="mk-related-name">Sudan</span><span class="mk-related-price">630.00 SDG/L</span></a></li>
+      </ul>
+      <p class="mk-section-note">
+        Or <a href="https://petrolprice.xyz/compare">compare the Republic of the Congo against any market side by side</a> · <a href="/fuel-prices/africa">All fuel prices in Africa</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-row footer-row-top">
+      <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+      <nav class="footer-nav-primary" aria-label="Footer">
+        <a href="/fuel-prices/">Fuel prices</a>
+        <a data-app-path="/intelligence" href="https://petrolprice.xyz/intelligence">Intelligence</a>
+        <a href="/about/">About</a>
+        <a href="/faq/">FAQ</a>
+        <a href="/mcp">MCP</a>
+      </nav>
+    </div>
+    <div class="footer-divider" aria-hidden="true"></div>
+    <div class="footer-row footer-row-bottom">
+      <div class="footer-legal">
+        <span class="footer-copyright">© 2026 petrolprice.xyz. <br class="footer-copyright-break" aria-hidden="true">All rights reserved.</span>
+        <span class="footer-legal-sep" aria-hidden="true">·</span>
+        <a href="/privacy/">Privacy Policy</a>
+        <span class="footer-legal-sep" aria-hidden="true">·</span>
+        <a href="/terms/">Terms of Service</a>
+      </div>
+      <div class="footer-contact">
+        <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

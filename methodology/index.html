@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/assets/frozen-api.js"></script>
+  <script>
+    /* Appearance before paint: saved choice (ppx:theme), else the system's. */
+    (function () {
+      try {
+        var v = String(localStorage.getItem('ppx:theme') || '').toLowerCase();
+        if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+        if (v !== 'light' && v !== 'dark') {
+          v = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', v);
+        document.documentElement.style.colorScheme = v;
+        /* The browser bar: pages ship a light theme-color, so match the page. */
+        if (v === 'dark') {
+          document.addEventListener('DOMContentLoaded', function () {
+            var bg = getComputedStyle(document.body).backgroundColor;
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = bg; });
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
+  <script>
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
+  <title>Methodology | PetrolPrice.xyz</title>
+  <meta name="description" content="How PetrolPrice.xyz collects, checks and publishes retail fuel prices — sources per market, publication cadence, freshness rules, units and corrections policy." />
+  <link rel="canonical" href="https://petrolprice.xyz/methodology" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://petrolprice.xyz/methodology" />
+  <meta property="og:title" content="Methodology — PetrolPrice.xyz" />
+  <meta property="og:description" content="How PetrolPrice.xyz collects, checks and publishes retail fuel prices — sources per market, publication cadence, freshness rules, units and corrections policy." />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Methodology — PetrolPrice.xyz" />
+  <meta name="twitter:description" content="How PetrolPrice.xyz collects, checks and publishes retail fuel prices — sources per market, publication cadence, freshness rules, units and corrections policy." />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@400;500;600&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@400;500;600&display=swap" />
+  </noscript>
+  <link rel="stylesheet" href="/assets/lt-shell.css?v=11" />
+  <link rel="stylesheet" href="/assets/careers.css?v=12" />
+  <style>
+    .mth-table { width: 100%; border-collapse: collapse; margin: 12px 0 4px; font-size: 14px; }
+    .mth-table th, .mth-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); vertical-align: top; }
+    .mth-table th { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.6; }
+    .mth-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .mth-note { font-size: 13px; opacity: 0.7; margin: 6px 0 0; }
+    .mth-kind { display: block; font-size: 12px; opacity: 0.55; margin-top: 2px; }
+    .mth-count { font-variant-numeric: tabular-nums; font-weight: 600; }
+  </style>
+  <script defer src="/assets/posthog.min.js?v=2"></script>
+  </head>
+<body class="lt-page">
+  <header class="lt-header">
+    <div class="lt-wrap lt-header-inner">
+      <a class="lt-brand" href="/" aria-label="PetrolPrice.xyz home">
+        <img src="/assets/brand/logo.svg" alt="" width="28" height="28" />
+        <span>petrolprice.xyz</span>
+      </a>
+      <div class="lt-header-end">
+        <nav class="lt-nav" aria-label="Primary">
+          <span class="lt-nav-glide" aria-hidden="true"></span>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Products</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a data-app-path="/petrol" href="https://petrolprice.xyz/petrol">
+                  <span class="lt-drop-ico"><img src="/assets/icons/petrol-diesel.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Petrol and Diesel</strong><small>Free fuel prices in the app</small></span>
+                </a>
+                <a data-app-path="/electricity" href="https://petrolprice.xyz/electricity">
+                  <span class="lt-drop-ico"><img src="/assets/icons/electricity.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Electricity</strong><small>Household tariffs and charts.</small></span>
+                </a>
+                <a data-app-path="/water" href="https://petrolprice.xyz/water">
+                  <span class="lt-drop-ico"><img src="/assets/icons/water.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Water</strong><small>Household price per m³.</small></span>
+                </a>
+                <a data-app-path="/jet-fuel" href="https://petrolprice.xyz/jet-fuel">
+                  <span class="lt-drop-ico"><img src="/assets/icons/jet-fuel.svg?v=2" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Jet fuel</strong><small>Airport and benchmark prices.</small></span>
+                </a>
+                <a data-app-path="/petrol" href="https://petrolprice.xyz/petrol">
+                  <span class="lt-drop-ico"><img src="/assets/icons/lp-gas.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>LPG</strong><small>Cylinder and autogas in the app.</small></span>
+                </a>
+                <a data-app-path="/natural-gas" href="https://petrolprice.xyz/natural-gas">
+                  <span class="lt-drop-ico"><img src="/assets/icons/natural-gas.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Natural gas</strong><small>Household price per kWh.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Resources</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a href="/faq/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M8 9a4 4 0 1 1 4.7 3.94c-.8.16-1.2.7-1.2 1.31V15" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="#6b6b6b" stroke="none"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>FAQ</strong><small>Answers to common questions.</small></span>
+                </a>
+                <a href="/methodology/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M6 4h9l3 3v13H6z" stroke-linejoin="round"/><path d="M15 4v3h3" stroke-linejoin="round"/><path d="M9 12h6M9 16h4" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Methodology</strong><small>How we source and date prices.</small></span>
+                </a>
+                <a href="/fuel-prices/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M3 12h18M12 4a14 14 0 0 1 0 16M12 4a14 14 0 0 0 0 16" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>All markets</strong><small>196 country fuel-price pages.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Developers</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a href="/mcp">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6a00" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" stroke-linejoin="round"/><path d="M18 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>MCP Server</strong><small>Fuel data for AI assistants.</small></span>
+                </a>
+                <a href="/pricing">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M3 8.5 11 3l8 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" stroke-linejoin="round"/><path d="M9 13h4M11 11v4" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Pricing</strong><small>Free MCP. API from $15/mo.</small></span>
+                </a>
+                <a href="/methodology/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M4 19V5h11l5 5v9z" stroke-linejoin="round"/><path d="M15 5v5h5" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Docs</strong><small>How the series is built.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">About</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a href="/about/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="8" r="1" fill="#6b6b6b" stroke="none"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>About</strong><small>Why the feed exists.</small></span>
+                </a>
+                <a href="/careers/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="9" cy="8" r="2.5"/><circle cx="16" cy="9" r="2"/><path d="M4.5 18c.6-2.4 2.4-3.8 4.5-3.8s3.9 1.4 4.5 3.8" stroke-linecap="round"/><path d="M13.2 14.4c1.6-.3 3.2.6 3.8 2.6" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Careers</strong><small>Roles and how we work.</small></span>
+                </a>
+                <a href="/blog/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M6 4h9l3 3v13H6z" stroke-linejoin="round"/><path d="M15 4v3h3" stroke-linejoin="round"/><path d="M9 11h6M9 15h4" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Blog</strong><small>Product notes and methodology.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </nav>
+        <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://petrolprice.xyz/home/">Open app</a>
+      </div>
+      <details class="lt-burger">
+        <summary class="lt-burger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="lt-mobile-nav">
+          <span class="t-icon-swap" data-state="a" aria-hidden="true">
+            <span class="t-icon" data-icon="a">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="t-icon" data-icon="b">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+              </svg>
+            </span>
+          </span>
+        </summary>
+        <nav class="lt-burger-panel" id="lt-mobile-nav" aria-label="Menu">
+          <div class="lt-burger-groups">
+            <section class="lt-burger-group">
+              <h2 class="lt-burger-label">Products</h2>
+              <a class="lt-burger-card" data-app-path="/petrol" href="https://petrolprice.xyz/petrol">
+                <span class="lt-burger-ico lt-burger-ico--fuel"><img src="/assets/icons/petrol-diesel.svg" alt="" width="22" height="22" /></span>
+                <span class="lt-burger-copy"><strong>Petrol and Diesel</strong><small>Free fuel prices in the app</small></span>
+                <span class="lt-burger-go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M10 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </a>
+              <a class="lt-burger-card" data-app-path="/electricity" href="https://petrolprice.xyz/electricity">
+                <span class="lt-burger-ico"><img src="/assets/icons/electricity.svg" alt="" width="22" height="22" /></span>
+                <span class="lt-burger-copy"><strong>Electricity</strong><small>Household tariffs and charts.</small></span>
+              </a>
+              <a class="lt-burger-card" data-app-path="/water" href="https://petrolprice.xyz/water">
+                <span class="lt-burger-ico"><img src="/assets/icons/water.svg" alt="" width="22" height="22" /></span>
+                <span class="lt-burger-copy"><strong>Water</strong><small>Household price per m³.</small></span>
+              </a>
+              <a class="lt-burger-card" data-app-path="/jet-fuel" href="https://petrolprice.xyz/jet-fuel">
+                <span class="lt-burger-ico"><img src="/assets/icons/jet-fuel.svg?v=2" alt="" width="22" height="22" /></span>
+                <span class="lt-burger-copy"><strong>Jet fuel</strong><small>Airport and benchmark prices.</small></span>
+              </a>
+              <a class="lt-burger-card" data-app-path="/petrol" href="https://petrolprice.xyz/petrol">
+                <span class="lt-burger-ico"><img src="/assets/icons/lp-gas.svg" alt="" width="22" height="22" /></span>
+                <span class="lt-burger-copy"><strong>LPG</strong><small>Cylinder and autogas in the app.</small></span>
+                <span class="lt-burger-go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M10 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </a>
+              <a class="lt-burger-card" data-app-path="/natural-gas" href="https://petrolprice.xyz/natural-gas">
+                <span class="lt-burger-ico"><img src="/assets/icons/natural-gas.svg" alt="" width="22" height="22" /></span>
+                <span class="lt-burger-copy"><strong>Natural gas</strong><small>Household price per kWh.</small></span>
+                <span class="lt-burger-go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M10 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </a>
+            </section>
+            <section class="lt-burger-group">
+              <h2 class="lt-burger-label">Resources</h2>
+              <a class="lt-burger-card" href="/faq/">
+                <span class="lt-burger-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M8 9a4 4 0 1 1 4.7 3.94c-.8.16-1.2.7-1.2 1.31V15" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="#6b6b6b" stroke="none"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>FAQ</strong><small>Answers to common questions.</small></span>
+              </a>
+              <a class="lt-burger-card" href="/methodology/">
+                <span class="lt-burger-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M6 4h9l3 3v13H6z" stroke-linejoin="round"/><path d="M15 4v3h3" stroke-linejoin="round"/><path d="M9 12h6M9 16h4" stroke-linecap="round"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>Methodology</strong><small>How we source and date prices.</small></span>
+              </a>
+              <a class="lt-burger-card" href="/fuel-prices/">
+                <span class="lt-burger-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M3 12h18M12 4a14 14 0 0 1 0 16M12 4a14 14 0 0 0 0 16" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>All markets</strong><small>196 country fuel-price pages.</small></span>
+              </a>
+            </section>
+            <section class="lt-burger-group">
+              <h2 class="lt-burger-label">Developers</h2>
+              <a class="lt-burger-card" href="/mcp">
+                <span class="lt-burger-ico lt-burger-ico--api" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6a00" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" stroke-linejoin="round"/><path d="M18 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>MCP Server</strong><small>Fuel data for AI assistants.</small></span>
+              </a>
+              <a class="lt-burger-card" href="/pricing">
+                <span class="lt-burger-ico lt-burger-ico--api" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M3 8.5 11 3l8 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" stroke-linejoin="round"/><path d="M9 13h4M11 11v4" stroke-linecap="round"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>Pricing</strong><small>Free MCP. API from $15/mo.</small></span>
+              </a>
+              <a class="lt-burger-card" href="/methodology/">
+                <span class="lt-burger-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M4 19V5h11l5 5v9z" stroke-linejoin="round"/><path d="M15 5v5h5" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>Docs</strong><small>How the series is built.</small></span>
+              </a>
+            </section>
+            <section class="lt-burger-group">
+              <h2 class="lt-burger-label">About</h2>
+              <a class="lt-burger-card" href="/about/">
+                <span class="lt-burger-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="8" r="1" fill="#6b6b6b" stroke="none"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>About</strong><small>Why the feed exists.</small></span>
+              </a>
+              <a class="lt-burger-card" href="/careers/">
+                <span class="lt-burger-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="9" cy="8" r="2.5"/><circle cx="16" cy="9" r="2"/><path d="M4.5 18c.6-2.4 2.4-3.8 4.5-3.8s3.9 1.4 4.5 3.8" stroke-linecap="round"/><path d="M13.2 14.4c1.6-.3 3.2.6 3.8 2.6" stroke-linecap="round"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>Careers</strong><small>Roles and how we work.</small></span>
+              </a>
+              <a class="lt-burger-card" href="/blog/">
+                <span class="lt-burger-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M6 4h9l3 3v13H6z" stroke-linejoin="round"/><path d="M15 4v3h3" stroke-linejoin="round"/><path d="M9 11h6M9 15h4" stroke-linecap="round"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>Blog</strong><small>Product notes and methodology.</small></span>
+              </a>
+            </section>
+          </div>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main class="careers-main">
+    <h1 class="careers-title">Methodology</h1>
+    <p class="careers-page-lede">How our fuel-price data is collected, checked, dated and made usable in the app, MCP server and API. Last updated 2026-07-28.</p>
+
+    <div class="careers-intro">
+      <p>We publish retail pump prices for 199 markets. This page states where each number comes from, how often it changes, and what we do when it is wrong. The same source discipline feeds the free app, free MCP history window and paid API. If something here is unclear or you believe a figure is incorrect, write to <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and we will look at it.</p>
+    </div>
+
+      <hr class="careers-rule" aria-hidden="true" />
+
+      <h2 class="careers-section-title">How a price reaches this site</h2>
+      <div class="careers-intro">
+        <p>An automated pipeline runs daily. Prices arrive by one of two routes, and the table below tells you which applies to each market.</p>
+        <p><strong>Primary feed.</strong> The pipeline reads the market&rsquo;s official publisher directly &mdash; a ministry, regulator, statistics office or national motoring body. <span class="mth-count">33</span> markets are on a primary feed today.</p>
+        <p><strong>Aggregated and cross-checked.</strong> The price is collected from published public sources and checked against the official publisher named in the table. Where a regulator sets the price by law, that published figure is the reference.</p>
+        <p><strong>Not every publisher is a government.</strong> Of the <span class="mth-count">41</span> markets documented below, <span class="mth-count">36</span> name a government department, statutory regulator or state-owned corporation. The other <span class="mth-count">5</span> name a motoring association, industry body or private publisher, because in those markets no government agency publishes retail pump prices &mdash; often precisely because the market is deregulated. The <em>Type</em> column says which is which, and you should weigh them differently.</p>
+        <p>We are steadily converting markets from the second route to the first. This page is generated from the source registry in our codebase, so the counts above are the live state rather than an aspiration.</p>
+      </div>
+
+      <hr class="careers-rule" aria-hidden="true" />
+
+      <h2 class="careers-section-title">Reference source by market</h2>
+      <div class="careers-intro">
+        <p>The authoritative reference we publish against for each market, and how often it updates.</p>
+      </div>
+      <div class="mth-scroll">
+        <table class="mth-table">
+          <thead><tr><th>Market</th><th>Reference</th><th>Cadence</th></tr></thead>
+          <tbody>
+        <tr>
+          <td>Australia</td>
+          <td><a href="https://www.aip.com.au/pricing/weekly-prices-reports" target="_blank" rel="noopener noreferrer">Australian Institute of Petroleum — weekly prices report</a><span class="mth-kind">Industry body</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Austria</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Belgium</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Brazil</td>
+          <td><a href="https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas" target="_blank" rel="noopener noreferrer">Agência Nacional do Petróleo (ANP) — Levantamento de Preços de Combustíveis</a><span class="mth-kind">Regulator</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Bulgaria</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Canada</td>
+          <td><a href="https://www.caa.ca/gas-prices/" target="_blank" rel="noopener noreferrer">Canadian Automobile Association</a><span class="mth-kind">Industry body</span></td>
+          <td>daily</td>
+        </tr>
+        <tr>
+          <td>Croatia</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Cyprus</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Czechia</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Denmark</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Estonia</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Finland</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>France</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Germany</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Greece</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Hungary</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>India</td>
+          <td><a href="https://ppac.gov.in/" target="_blank" rel="noopener noreferrer">Petroleum Planning &amp; Analysis Cell (PPAC), Government of India</a><span class="mth-kind">Government</span></td>
+          <td>daily (prices set 20:00, effective 06:00)</td>
+        </tr>
+        <tr>
+          <td>Indonesia</td>
+          <td><a href="https://katadata.co.id/lifestyle/varia/6a290cf1c8b0b/harga-bbm-terbaru-pertamina-bp-vivo-dan-shell" target="_blank" rel="noopener noreferrer">Katadata — Pertamina/BP/Vivo/Shell retail prices</a><span class="mth-kind">Media</span></td>
+          <td>monthly</td>
+        </tr>
+        <tr>
+          <td>Ireland</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Italy</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Kenya</td>
+          <td><a href="https://www.epra.go.ke/EPRA%20Pump%20Prices" target="_blank" rel="noopener noreferrer">Energy and Petroleum Regulatory Authority (EPRA) — maximum retail petroleum prices</a><span class="mth-kind">Regulator</span></td>
+          <td>monthly, announced 14th, effective 15th</td>
+        </tr>
+        <tr>
+          <td>Latvia</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Lithuania</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Luxembourg</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Malaysia</td>
+          <td>Ministry of Domestic Trade and Cost of Living (KPDN) — weekly ceiling price<span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Malta</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Netherlands</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Philippines</td>
+          <td><a href="https://doe.gov.ph/retail-pump-price-quality-service-dashboard" target="_blank" rel="noopener noreferrer">Department of Energy (DOE) — Retail Pump Prices &amp; Quality Service Dashboard</a><span class="mth-kind">Government</span></td>
+          <td>weekly, published Tuesdays</td>
+        </tr>
+        <tr>
+          <td>Poland</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Portugal</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Romania</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Singapore</td>
+          <td><a href="https://www.motorist.sg/petrol-prices" target="_blank" rel="noopener noreferrer">Motorist.sg — per-provider pump prices</a><span class="mth-kind">Private</span></td>
+          <td>daily</td>
+        </tr>
+        <tr>
+          <td>Slovakia</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Slovenia</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>South Africa</td>
+          <td><a href="https://www.dmpr.gov.za/Services/Petroleum-Resources/Fuel-Prices" target="_blank" rel="noopener noreferrer">Department of Mineral and Petroleum Resources (DMPR/DMRE)</a><span class="mth-kind">Government</span></td>
+          <td>monthly, first Wednesday</td>
+        </tr>
+        <tr>
+          <td>South Korea</td>
+          <td><a href="https://www.opinet.co.kr/" target="_blank" rel="noopener noreferrer">Opinet — Korea National Oil Corporation (KNOC)</a><span class="mth-kind">State-owned</span></td>
+          <td>daily</td>
+        </tr>
+        <tr>
+          <td>Spain</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Sweden</td>
+          <td><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener noreferrer">European Commission — Weekly Oil Bulletin</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Thailand</td>
+          <td><a href="https://www.eppo.go.th/index.php/en/en-energystatistics/petroleumprice-statistic" target="_blank" rel="noopener noreferrer">Energy Policy and Planning Office (EPPO), Ministry of Energy</a><span class="mth-kind">Government</span></td>
+          <td>daily</td>
+        </tr>
+        <tr>
+          <td>Uk</td>
+          <td><a href="https://www.gov.uk/government/statistics/weekly-road-fuel-prices" target="_blank" rel="noopener noreferrer">Department for Energy Security and Net Zero — weekly road fuel prices</a><span class="mth-kind">Government</span></td>
+          <td>weekly</td>
+        </tr>
+        <tr>
+          <td>Usa</td>
+          <td><a href="https://gasprices.aaa.com/" target="_blank" rel="noopener noreferrer">AAA Gas Prices (national average)</a><span class="mth-kind">Industry body</span></td>
+          <td>daily</td>
+        </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mth-note">A further <span class="mth-count">158</span> markets do not yet have a documented reference on this page. We are working through them; until a market appears above, treat its figure as an aggregated public estimate.</p>
+
+      <hr class="careers-rule" aria-hidden="true" />
+
+      <h2 class="careers-section-title">Freshness</h2>
+      <div class="careers-intro">
+        <p>Markets publish at very different rhythms. A weekly market that has not moved in three weeks is stale; a market that publishes twice a year is not. So we do not use a fixed cut-off. A market is flagged stale only when it is overdue <em>relative to its own publication rhythm</em> &mdash; the greater of 14 days or twice its median gap between updates, capped at 120 days.</p>
+        <p>Stale markets are still shown, clearly marked, and are excluded from our sitemap and search indexing until they refresh.</p>
+      </div>
+
+      <h2 class="careers-section-title">Units, currency and grades</h2>
+      <div class="careers-intro">
+        <p>All prices are published <strong>per litre in the market&rsquo;s local currency</strong>, including markets that quote in gallons domestically &mdash; United States figures are converted from US gallons at 3.785411784 litres. Grade names are mapped to a common set (entry, regular, premium, diesel and market-specific variants) because a &ldquo;RON 95&rdquo; in one market is not the same product as in another. Where a market reports by region, province or fuel brand, we keep that dimension rather than flattening it to a single national average.</p>
+      </div>
+
+      <h2 class="careers-section-title">Natural gas</h2>
+      <div class="careers-intro">
+        <p>The <a href="https://petrolprice.xyz/natural-gas">natural gas page</a> publishes what a household that <strong>heats with gas</strong> pays <strong>per kWh, all taxes, levies and fixed charges in</strong>, in local currency &mdash; per kWh rather than per cubic metre so it can be read beside electricity. In Europe the figure is Eurostat&rsquo;s band D2 (20&ndash;199 GJ a year, series <code>nrg_pc_202</code>); euro-area markets are taken in euros throughout, because Eurostat&rsquo;s &ldquo;national currency&rdquo; series changes unit when a country adopts the euro. The United States row is the EIA&rsquo;s average residential price, which already includes every tax and charge, weighted by residential volume into half-years and converted from thousand cubic feet at 1,036 Btu per cubic foot. Great Britain after 2020 is the Ofgem default-tariff cap for Direct Debit customers, with the daily standing charge spread over Ofgem&rsquo;s typical 11,500 kWh a year.</p>
+        <p>These are official statistics, not live tariffs: Eurostat publishes half-years about nine months after they end. Every figure is dated to the <strong>period it describes</strong>, never to the day we collected it, and each row says which period that is. Markets whose newest official figure is more than three years old (Poland, Ukraine, Albania) are left out rather than shown as current.</p>
+      </div>
+
+      <h2 class="careers-section-title">Jet fuel</h2>
+      <div class="careers-intro">
+        <p>The <a href="https://petrolprice.xyz/jet-fuel">jet fuel page</a> uses the same units rule &mdash; <strong>per litre in local currency</strong> &mdash; but its figures are not all the same kind of price, and each row says which it is. The United States row is the <strong>US Gulf Coast spot price</strong> (EIA, via FRED), a wholesale benchmark converted from US gallons; it is not what any airport charges. The other rows are <strong>posted airport prices</strong> from the body that sets or publishes them: Mexico City from Aeropuertos y Servicios Auxiliares (Pemex price plus storage and hydrant delivery, before VAT, weekly); Lusaka from Zambia&rsquo;s Energy Regulation Board; Delhi from IndianOil; Jakarta from Pertamina; Bangladesh from its Energy Regulatory Commission. Where a market prices domestic and international flights separately, we show the domestic price.</p>
+        <p>We do not republish the IATA/Platts regional jet fuel index: it is licensed data. The page&rsquo;s benchmark chart sets US Gulf Coast jet fuel against Brent crude, both per barrel, so the refining margin between them is visible.</p>
+        <p>The Singapore row is the Singapore jet fuel benchmark as Korean Air discloses it each month to set its fuel surcharge, converted from barrels at 158.987 litres. <strong>Airline fuel surcharges</strong> &mdash; what airlines add to each ticket for fuel &mdash; come from each airline&rsquo;s own announcement or, in the Philippines, the Civil Aeronautics Board&rsquo;s cap. Each amount is one way, per passenger, per flight, in the currency the airline charges, dated from the first ticketing day it applies to. Where an airline&rsquo;s site cannot be read automatically the amount is typed from its announcement, and the page says so.</p>
+      </div>
+
+      <h2 class="careers-section-title">Corrections</h2>
+      <div class="careers-intro">
+        <p>Historical figures are occasionally corrected &mdash; a source restates a number, or we find a parsing error. When that happens we fix the series rather than leaving a known-wrong value in place. If a correction affects a figure you have already cited, write to us and we will tell you exactly what changed and when.</p>
+      </div>
+
+      <h2 class="careers-section-title">Independence</h2>
+      <div class="careers-intro">
+        <p>We do not trade fuel, and we take no payment from fuel retailers, distributors or regulators to influence a published price. Where our own figure disagrees with an official publisher, the official publisher is right and we correct ours.</p>
+      </div>
+
+      <h2 class="careers-section-title">Citing this data</h2>
+      <div class="careers-intro">
+        <p>Cite the market page you used, with the date you retrieved it &mdash; prices change and the page you saw is a point in time. For example:</p>
+        <p><em>PetrolPrice.xyz (2026). Retail fuel prices: Malaysia. Retrieved 2026-12-20, from https://petrolprice.xyz/fuel-prices/malaysia</em></p>
+      <p>For machine access see the <a href="/mcp">MCP server</a>.</p>
+    </div>
+  </main>
+
+  <footer class="lt-footer">
+    <div class="lt-wrap">
+      <div class="lt-footer-grid">
+        <div class="lt-footer-col">
+          <h4>Products</h4>
+          <a data-app-path="/petrol" href="https://petrolprice.xyz/petrol"><img class="lt-foot-ico" src="/assets/icons/petrol-diesel.svg" alt="" width="22" height="22" />Petrol and Diesel</a>
+          <a data-app-path="/electricity" href="https://petrolprice.xyz/electricity"><img class="lt-foot-ico" src="/assets/icons/electricity.svg" alt="" width="22" height="22" />Electricity</a>
+          <a data-app-path="/water" href="https://petrolprice.xyz/water"><img class="lt-foot-ico" src="/assets/icons/water.svg" alt="" width="22" height="22" />Water</a>
+          <a data-app-path="/jet-fuel" href="https://petrolprice.xyz/jet-fuel"><img class="lt-foot-ico" src="/assets/icons/jet-fuel.svg?v=2" alt="" width="22" height="22" />Jet fuel</a>
+          <a data-app-path="/petrol" href="https://petrolprice.xyz/petrol"><img class="lt-foot-ico" src="/assets/icons/lp-gas.svg" alt="" width="22" height="22" />LP Gas</a>
+          <a data-app-path="/natural-gas" href="https://petrolprice.xyz/natural-gas"><img class="lt-foot-ico" src="/assets/icons/natural-gas.svg" alt="" width="22" height="22" />Natural Gas</a>
+        </div>
+        <div class="lt-footer-col">
+          <h4>Resources</h4>
+          <a href="/methodology/">Methodology</a>
+          <a href="/faq/">FAQ</a>
+          <a href="/fuel-prices/">All markets</a>
+        </div>
+        <div class="lt-footer-col">
+          <h4>Developers</h4>
+          <a href="/mcp">MCP server</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/methodology/">Data methodology</a>
+        </div>
+        <div class="lt-footer-col">
+          <h4>About</h4>
+          <a href="/about/">About</a>
+          <a href="/careers/">Careers</a>
+          <a href="/blog/">Blog</a>
+        </div>
+        <div class="lt-footer-col">
+          <h4>Legal</h4>
+          <a href="/privacy/">Privacy</a>
+          <a href="/terms/">Terms</a>
+        </div>
+      </div>
+      <div class="lt-footer-brandrow">
+        <p class="lt-footer-disclaimer">© 2026 PetrolPrice. All rights reserved.</p>
+        <div class="lt-footer-social">
+          <a href="https://x.com/petrolprice_xyz" rel="noopener noreferrer" target="_blank" aria-label="PetrolPrice on X">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2H21.5l-7.5 8.57L22.5 22h-6.56l-5.14-6.72L5.2 22H1.94l8.02-9.16L1.5 2h6.72l4.64 6.16L18.244 2Zm-1.15 18.08h1.8L6.98 3.82H5.06l12.03 16.26Z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/petrolprice_xyz/" rel="noopener noreferrer" target="_blank" aria-label="PetrolPrice on Instagram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.23-1.67 4.77-4.92 4.92-1.27.06-1.64.07-4.85.07s-3.58-.01-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92-.06-1.27-.07-1.64-.07-4.85s.01-3.58.07-4.85c.15-3.23 1.67-4.77 4.92-4.92 1.27-.06 1.65-.07 4.85-.07ZM12 0C8.74 0 8.33.01 7.05.07 2.7.27.27 2.69.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.2 4.36 2.62 6.78 6.98 6.98C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95C23.73 2.7 21.31.27 16.95.07 15.67.01 15.26 0 12 0Zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.41-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88Z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script defer src="/assets/lt-shell.js?v=3"></script>
+</body>
+</html>

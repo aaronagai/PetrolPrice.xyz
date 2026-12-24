@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="/assets/frozen-api.js"></script>
+  <script>
+    /* Appearance before paint: saved choice (ppx:theme), else the system's. */
+    (function () {
+      try {
+        var v = String(localStorage.getItem('ppx:theme') || '').toLowerCase();
+        if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+        if (v !== 'light' && v !== 'dark') {
+          v = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', v);
+        document.documentElement.style.colorScheme = v;
+        /* The browser bar: pages ship a light theme-color, so match the page. */
+        if (v === 'dark') {
+          document.addEventListener('DOMContentLoaded', function () {
+            var bg = getComputedStyle(document.body).backgroundColor;
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = bg; });
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Account | PetrolPrice.xyz</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
+  <style>
+    /* Follows the device (or the saved ppx:theme). Values track the marketing
+       palette (assets/lt-shell.css) and assets/api-page.css, so this page sits in
+       the same family as /pricing, which it is reached from. */
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --surface: #f7f7f6;
+      --fg: #0f0f0f;
+      --muted: rgba(0, 0, 0, 0.58);
+      --faint: rgba(0, 0, 0, 0.42);
+      --line: rgba(0, 0, 0, 0.12);
+      --accent: #ff6a00;
+      --code-bg: #f5f5f4;
+      /* DESIGN.md's light values — the dark pair washes out on white. */
+      --ok: #15803d;
+      --bad: #b91c1c;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0c0c0c;
+        --surface: #161616;
+        --fg: #ececec;
+        --muted: rgba(255, 255, 255, 0.6);
+        --faint: rgba(255, 255, 255, 0.42);
+        --line: rgba(255, 255, 255, 0.12);
+        --code-bg: #1a1a1a;
+        --ok: #4ade80;
+        --bad: #f87171;
+      }
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c0c0c;
+      --surface: #161616;
+      --fg: #ececec;
+      --muted: rgba(255, 255, 255, 0.6);
+      --faint: rgba(255, 255, 255, 0.42);
+      --line: rgba(255, 255, 255, 0.12);
+      --code-bg: #1a1a1a;
+      --ok: #4ade80;
+      --bad: #f87171;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem clamp(1.25rem, 4vw, 3rem);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--fg);
+      font-family: 'DM Sans', Inter, sans-serif;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    header nav a { color: var(--muted); font-size: 0.85rem; text-decoration: none; }
+    header nav a:hover { color: var(--fg); }
+
+    main {
+      max-width: 38rem;
+      margin: 0 auto;
+      padding: 2.5rem clamp(1.25rem, 4vw, 2rem) 4rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-family: 'DM Sans', Inter, sans-serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .lede { margin: 0 0 1.75rem; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+    .card {
+      padding: 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      margin: 0 0 0.85rem;
+    }
+
+    .card--accent { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+
+    .label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.65rem 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 200ms ease, background-color 200ms ease;
+    }
+
+    .btn:hover { border-color: var(--accent); background: rgba(255, 106, 0, 0.06); }
+
+    .btn--primary {
+      border-color: var(--accent);
+      background: rgba(255, 106, 0, 0.1);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn--primary:hover { background: rgba(255, 106, 0, 0.18); }
+
+    .btn--danger { border-color: color-mix(in srgb, var(--bad) 40%, transparent); color: var(--bad); }
+    .btn--danger:hover { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, transparent); }
+
+    .login-buttons { display: grid; gap: 0.6rem; max-width: 20rem; }
+
+    .banner {
+      margin: 0 0 1.25rem;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent);
+      border-left: 3px solid var(--bad);
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--bad) 7%, transparent);
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    .keyline {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .keyname { font-family: 'DM Mono', ui-monospace, monospace; font-size: 0.9rem; }
+
+    .chip {
+      display: inline-block;
+      padding: 0.1rem 0.5rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .usage { margin: 0.85rem 0 0; font-size: 0.8rem; color: var(--muted); }
+
+    .bar {
+      height: 6px;
+      margin-top: 0.4rem;
+      border-radius: 999px;
+      background: var(--code-bg);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .bar span { display: block; height: 100%; background: var(--accent); }
+
+    .row-actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; align-items: center; }
+    .row-actions .note { font-size: 0.78rem; color: var(--faint); }
+
+    .keyrow { display: flex; gap: 0.5rem; align-items: stretch; }
+
+    code.reveal {
+      flex: 1;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--code-bg);
+      font-family: 'DM Mono', ui-monospace, monospace;
+      font-size: 0.82rem;
+      word-break: break-all;
+    }
+
+    .warn {
+      margin: 1rem 0 0;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid rgba(255, 106, 0, 0.28);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      background: rgba(255, 106, 0, 0.06);
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    .muted { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
+    .muted a { color: var(--accent); }
+    .foot { margin-top: 2rem; font-size: 0.8rem; color: var(--faint); }
+    .foot a { color: var(--muted); }
+
+    @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img src="/assets/brand/logo.svg" alt="" width="24" height="24" decoding="async" />petrolprice.xyz</a>
+    <nav><a href="/mcp">MCP</a> · <a href="/pricing">Pricing</a></nav>
+  </header>
+
+  <main>
+    <div id="state">
+      <h1>Account</h1>
+      <p class="lede">Loading…</p>
+    </div>
+  </main>
+
+  <script type="module">
+    import { AuthClient } from '/assets/vendor/supabase/supabase-auth.min.mjs';
+
+    const el = document.getElementById('state');
+    let client = null;   // Supabase auth client, once config loads
+    let revealed = null; // { key, last4 } — shown once after a rotation
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+      ));
+    }
+
+    const fmt = (n) => Number(n).toLocaleString('en-US');
+
+    function renderUnavailable() {
+      el.innerHTML =
+        '<h1>Account</h1>' +
+        '<p class="lede">Sign-in isn’t enabled yet. If you have an API key and need anything — usage, rotation, billing — email <a style="color:var(--accent)" href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and a human will sort it out.</p>' +
+        '<a class="btn" href="/pricing">Back to pricing</a>';
+    }
+
+    function renderLogin(failed) {
+      const banner = failed
+        ? '<div class="banner">Sign-in didn’t complete. Nothing was changed — try again, or email <a style="color:var(--accent)" href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</div>'
+        : '';
+      el.innerHTML =
+        '<h1>Sign in</h1>' +
+        '<p class="lede">Use the same email you used for MCP or API access — that’s how your account and keys are found.</p>' +
+        banner +
+        '<div class="login-buttons"><button class="btn" id="google" type="button">Continue with Google</button></div>' +
+        '<p class="foot">No key yet? <a href="/pricing">See pricing</a>, or <a href="/mcp">connect MCP free</a>.</p>';
+      document.getElementById('google').addEventListener('click', () => {
+        client.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: location.origin + '/account' },
+        });
+      });
+    }
+
+    function keyCard(k) {
+      const pct = k.limit ? Math.min(100, Math.round((k.usage / k.limit) * 100)) : 0;
+      const usageLine = k.limit === null
+        ? fmt(k.usage) + ' requests this month · unlimited plan'
+        : fmt(k.usage) + ' / ' + fmt(k.limit) + ' requests this month';
+      return (
+        '<div class="card" data-hash="' + esc(k.hash) + '">' +
+          '<div class="keyline">' +
+            '<span class="keyname">pp_live_…' + esc(k.last4) + '</span>' +
+            '<span class="chip">' + esc(k.tier) + '</span>' +
+          '</div>' +
+          '<p class="usage">' + usageLine + '</p>' +
+          (k.limit !== null ? '<div class="bar"><span style="width:' + pct + '%"></span></div>' : '') +
+          '<div class="row-actions">' +
+            '<button class="btn rotate-start" type="button">Rotate key…</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function revealCard() {
+      if (!revealed) return '';
+      return (
+        '<div class="card card--accent">' +
+          '<span class="label">Your new API key</span>' +
+          '<div class="keyrow"><code class="reveal" id="new-key">' + esc(revealed.key) + '</code><button class="btn btn--primary" id="copy-key" type="button">Copy</button></div>' +
+          '<p class="warn"><strong>Save this now.</strong> It’s shown once — we store only a hash. The old key has stopped working.</p>' +
+        '</div>'
+      );
+    }
+
+    async function authFetch(path, opts = {}) {
+      const { data } = await client.getSession();
+      const token = data && data.session ? data.session.access_token : '';
+      return fetch(path, {
+        ...opts,
+        headers: { ...(opts.headers || {}), Authorization: 'Bearer ' + token },
+      });
+    }
+
+    function renderAccount(me) {
+      let body = '<h1>Account</h1>' +
+        '<p class="lede">' + esc(me.email) + ' · <a style="color:var(--muted)" href="#" id="logout">Log out</a></p>' +
+        revealCard();
+
+      if (!me.keys.length && !revealed) {
+        body +=
+          '<div class="card"><p class="muted" style="margin:0">No API keys are linked to <strong>' + esc(me.email) + '</strong> yet. If you bought with a different email, write to <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and we’ll move it over.</p></div>' +
+          '<a class="btn btn--primary" href="/pricing">See pricing</a>';
+      } else {
+        body += me.keys.map(keyCard).join('');
+        if (me.keys.some((k) => k.billing)) {
+          body += '<div class="row-actions"><button class="btn" id="portal" type="button">Manage billing →</button><span class="note" id="portal-note"></span></div>';
+        }
+      }
+
+      body += '<p class="foot">MCP setup lives at <a href="/mcp">/mcp</a>; pricing lives at <a href="/pricing">/pricing</a>. Anything odd: <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>';
+      el.innerHTML = body;
+      wire();
+    }
+
+    function wire() {
+      document.getElementById('logout').addEventListener('click', async (e) => {
+        e.preventDefault();
+        await client.signOut();
+        revealed = null;
+        renderLogin(false);
+      });
+
+      const copy = document.getElementById('copy-key');
+      if (copy) {
+        copy.addEventListener('click', () => {
+          navigator.clipboard.writeText(revealed.key).then(() => {
+            copy.textContent = 'Copied';
+            setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
+          });
+        });
+      }
+
+      const portal = document.getElementById('portal');
+      if (portal) {
+        portal.addEventListener('click', () => {
+          portal.disabled = true;
+          authFetch('/api/billing/portal', { method: 'POST' })
+            .then((r) => r.json())
+            .then((j) => {
+              if (j.url) { location.href = j.url; return; }
+              portal.disabled = false;
+              document.getElementById('portal-note').textContent = 'Billing portal unavailable — email us instead.';
+            })
+            .catch(() => {
+              portal.disabled = false;
+              document.getElementById('portal-note').textContent = 'Billing portal unavailable — email us instead.';
+            });
+        });
+      }
+
+      // Two-step rotate: no confirm() dialogs, just an explicit second click.
+      el.querySelectorAll('.rotate-start').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.card');
+          const actions = card.querySelector('.row-actions');
+          actions.innerHTML =
+            '<button class="btn btn--danger rotate-confirm" type="button">Confirm — old key stops working now</button>' +
+            '<button class="btn rotate-cancel" type="button">Cancel</button>';
+          actions.querySelector('.rotate-cancel').addEventListener('click', () => { loadAccount(); });
+          actions.querySelector('.rotate-confirm').addEventListener('click', () => {
+            const confirmBtn = actions.querySelector('.rotate-confirm');
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'Rotating…';
+            authFetch('/api/account/rotate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ hash: card.getAttribute('data-hash') }),
+            })
+              .then((r) => r.json().then((j) => ({ ok: r.ok, body: j })))
+              .then((res) => {
+                if (res.ok && res.body.key) {
+                  revealed = { key: res.body.key, last4: res.body.last4 };
+                  loadAccount();
+                } else {
+                  confirmBtn.disabled = false;
+                  confirmBtn.textContent = 'Rotation failed — try again';
+                }
+              })
+              .catch(() => {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = 'Rotation failed — try again';
+              });
+          });
+        });
+      });
+    }
+
+    function loadAccount() {
+      authFetch('/api/account/me')
+        .then((r) => r.json().then((j) => ({ status: r.status, body: j })))
+        .then((res) => {
+          if (res.status === 200) renderAccount(res.body);
+          else if (res.status === 401) renderLogin(false);
+          else renderUnavailable();
+        })
+        .catch(renderUnavailable);
+    }
+
+    async function main() {
+      let cfg;
+      try {
+        const res = await fetch('/api/auth/config');
+        if (!res.ok) { renderUnavailable(); return; }
+        cfg = await res.json();
+      } catch {
+        renderUnavailable();
+        return;
+      }
+
+      client = new AuthClient({
+        url: cfg.url + '/auth/v1',
+        headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey },
+        storageKey: 'ppx-auth',
+        flowType: 'pkce',
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: true,
+      });
+
+      // Supabase reports OAuth failures in the URL fragment.
+      const failed = /error=/.test(location.hash);
+      if (failed) history.replaceState(null, '', location.pathname);
+
+      // INITIAL_SESSION fires after any ?code= exchange; SIGNED_IN/OUT keep
+      // the view honest across tabs. Rendering is idempotent either way.
+      client.onAuthStateChange((_event, session) => {
+        if (session) loadAccount();
+        else renderLogin(failed);
+      });
+    }
+
+    main();
+  </script>
+</body>
+</html>

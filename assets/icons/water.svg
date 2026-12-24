@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 412" aria-hidden="true">
+  <defs>
+    <style>
+      .w-1 { fill: #1e88e5; }
+      .w-2 { fill: #42a5f5; }
+      .w-3 { fill: #90caf9; }
+    </style>
+  </defs>
+  <!-- A drop: the same flat two-tone treatment as the other utility icons. -->
+  <path class="w-1" d="M160 8c-6 0-11 3-14 8C110 76 32 182 32 264c0 76 57 132 128 132s128-56 128-132C288 182 210 76 174 16c-3-5-8-8-14-8z"/>
+  <path class="w-2" d="M160 40C128 92 66 182 66 264c0 58 42 100 94 100 8 0 16-1 23-3C132 350 100 314 100 264c0-64 40-146 60-224z"/>
+  <path class="w-3" d="M112 300c0 26 18 46 44 50-14 6-30 4-42-6-12-11-18-26-16-42 1-6 8-8 14-2z"/>
+</svg>

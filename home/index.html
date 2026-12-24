@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/assets/frozen-api.js"></script>
+  <script>
+    /* Appearance before paint: saved choice (ppx:theme), else the system's. */
+    (function () {
+      try {
+        var v = String(localStorage.getItem('ppx:theme') || '').toLowerCase();
+        if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+        if (v !== 'light' && v !== 'dark') {
+          v = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', v);
+        document.documentElement.style.colorScheme = v;
+        /* The browser bar: pages ship a light theme-color, so match the page. */
+        if (v === 'dark') {
+          document.addEventListener('DOMContentLoaded', function () {
+            var bg = getComputedStyle(document.body).backgroundColor;
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = bg; });
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#f1f1f0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
+  <title>Energy prices today | petrolprice.xyz</title>
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="Pump prices where you are, Brent crude, household electricity, gas and water, jet fuel and AI token prices — every price we track, on one page." />
+  <link rel="canonical" href="https://petrolprice.xyz/home/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://petrolprice.xyz/home/" />
+  <meta property="og:title" content="Energy prices today | petrolprice.xyz" />
+  <meta property="og:description" content="Pump prices where you are, Brent crude, household electricity, gas and water, jet fuel and AI token prices — every price we track, on one page." />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" /></noscript>
+  <link rel="stylesheet" href="/assets/shared.min.css?v=268" />
+  <link rel="stylesheet" href="/assets/vendor/flag-icons/css/flag-icons.min.css" />
+  <link rel="stylesheet" href="/assets/app.min.css?v=regions-2" />
+  <link rel="stylesheet" href="/assets/app-rail.min.css?v=rail-31" />
+  <link rel="stylesheet" href="/assets/overview.min.css?v=ov-18" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging, same as the app. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h.indexOf('staging.') !== -1;
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
+      } catch (_) {}
+    })();
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/assets/posthog.min.js?v=2"></script>
+</head>
+<body class="ppx-shell ppx-shell--home">
+  <script src="/assets/app-rail.min.js?v=rail-31"></script>
+  <div class="app-home app-home--page" id="app-home" aria-hidden="false">
+    <header class="app-home-top" aria-label="Energy overview">
+      <div class="app-home-top-brand-row">
+        <a href="/" class="app-home-brand site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
+          <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" fetchpriority="high" />
+          <span>petrolprice.xyz</span>
+        </a>
+        <div class="app-topbar-actions">
+          <div class="app-nav-menu-anchor">
+            <button type="button" id="app-nav-menu-trigger" class="app-topbar-icon-btn app-nav-menu-trigger"
+              aria-label="Open menu" aria-expanded="false" aria-controls="app-nav-overlay" aria-haspopup="menu">
+              <span class="t-icon-swap" data-state="a" aria-hidden="true">
+              <svg class="t-icon" data-icon="a" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="3" y1="5.5" x2="17" y2="5.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                <line x1="3" y1="10" x2="17" y2="10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                <line x1="3" y1="14.5" x2="17" y2="14.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              </svg>
+              <svg class="t-icon" data-icon="b" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="5" y1="5" x2="15" y2="15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                <line x1="15" y1="5" x2="5" y2="15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              </svg>
+            </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="app-home-scroll">
+      <main class="ov-wrap" data-built="2026-12-20">
+        <header class="ov-intro">
+          <h1 class="ov-title" data-ov="date">Today</h1>
+          <p class="ov-where" data-ov="where">&nbsp;</p>
+        </header>
+        <div class="ov-layout">
+          <div class="ov-main">
+            <section class="ov-panel ov-panel--strip"><h2 class="ov-panel-head"><span data-i18n="ov.atAGlance">Prices at a glance</span></h2><div class="ov-strip"><a class="ov-cell" href="/petrol" data-app-path="/petrol" data-ov="fuel"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></a><a class="ov-cell" href="/petrol" data-app-path="/petrol" data-ov="diesel"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></a><div class="ov-cell" data-ov="brent"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div><a class="ov-cell" href="/jet-fuel" data-app-path="/jet-fuel" data-ov="jet"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></a></div></section>
+            <section class="ov-panel "><h2 class="ov-panel-head"><a class="ov-panel-link" href="/compare" data-app-path="/compare"><span data-i18n="ov.biggestMoves">Biggest moves this week</span><span class="ov-panel-chev" aria-hidden="true">›</span></a></h2><div class="ov-panel-body" data-ov="movers"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></section>
+            <section class="ov-panel "><h2 class="ov-panel-head"><a class="ov-panel-link" href="/petrol" data-app-path="/petrol"><span data-i18n="ov.nearYou">Near you</span> · <span data-ov="near-unit">US$ per litre</span><span class="ov-panel-chev" aria-hidden="true">›</span></a></h2><div class="ov-panel-body" data-ov="near"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></section>
+          </div>
+          <aside class="ov-side">
+            <section class="ov-panel ov-panel--watch"><h2 class="ov-panel-head"><span data-i18n="ov.watchlist">Watchlist</span></h2><div class="ov-wl-body" data-ov="watch"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></section>
+            <section class="ov-panel "><h2 class="ov-panel-head"><span data-i18n="ov.householdBills">Household bills</span></h2><div class="ov-watch"><a class="ov-watch-row" href="/electricity" data-app-path="/electricity" data-ov="electricity"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></a><a class="ov-watch-row" href="/natural-gas" data-app-path="/natural-gas" data-ov="gas"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></a><a class="ov-watch-row" href="/water" data-app-path="/water" data-ov="water"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></a></div></section>
+            <section class="ov-panel "><h2 class="ov-panel-head"><a class="ov-panel-link" href="/intelligence" data-app-path="/intelligence"><span data-i18n="ov.cheapestAi">Cheapest AI models</span><span class="ov-panel-chev" aria-hidden="true">›</span></a></h2><div class="ov-panel-body" data-ov="ai"><div class="ov-skel"></div><div class="ov-skel ov-skel--short"></div></div></section>
+          </aside>
+        </div>
+      </main>
+    <footer class="site-footer site-footer--home" aria-label="Site footer">
+      <div class="footer-row footer-row-top">
+        <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+        <nav class="footer-nav-primary" aria-label="Footer">
+          <a data-site-path="/about/" href="https://petrolprice.xyz/about/" data-i18n="nav.about">About</a>
+          <a data-site-path="/careers/" href="https://petrolprice.xyz/careers/" data-i18n="nav.careers">Careers</a>
+          <a data-site-path="/blog/" href="https://petrolprice.xyz/blog/" data-i18n="nav.investors">Blog</a>
+          <a data-site-path="/brand/" href="https://petrolprice.xyz/brand/" data-i18n="nav.brand">Brand</a>
+          <a data-site-path="/faq/" href="https://petrolprice.xyz/faq/" data-i18n="nav.faq">FAQ</a>
+          <a data-site-path="/methodology/" href="https://petrolprice.xyz/methodology/" data-i18n="nav.methodology">Methodology</a>
+          <a data-site-path="/mcp" href="https://petrolprice.xyz/mcp">MCP</a>
+        </nav>
+      </div>
+      <div class="footer-divider" aria-hidden="true"></div>
+      <div class="footer-row footer-row-bottom">
+        <div class="footer-legal">
+          <span class="footer-copyright" data-i18n="footer.rights">© 2026 PetrolPrice. All rights reserved.</span>
+        </div>
+      </div>
+    </footer>
+    </div>
+  </div>
+  <div id="app-nav-overlay" class="app-nav-overlay" hidden aria-hidden="true">
+    <button type="button" class="app-nav-overlay-scrim" aria-label="Close menu" data-nav-dismiss></button>
+    <div class="app-nav-overlay-panel" role="presentation">
+      <div id="app-nav-menu" class="app-nav-menu" role="menu" aria-label="Site menu">
+        <a id="app-nav-overview-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/home/" data-app-path="/" data-current="1" aria-disabled="true">
+          <span>Home</span>
+          <span class="app-nav-menu-item-sub">Every energy price at a glance</span>
+        </a>
+        <a id="app-nav-dashboard-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/petrol" data-app-path="/petrol">
+          <span>Petrol &amp; Diesel</span>
+          <span class="app-nav-menu-item-sub">Pump prices in 196 markets</span>
+        </a>
+        <a id="app-nav-electricity-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/electricity" data-app-path="/electricity">
+          <span>Electricity</span>
+          <span class="app-nav-menu-item-sub">Cost per kWh &amp; per 100 km</span>
+        </a>
+        <a id="app-nav-water-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/water" data-app-path="/water">
+          <span>Water</span>
+          <span class="app-nav-menu-item-sub">Household price per m³</span>
+        </a>
+        <a id="app-nav-gas-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/natural-gas" data-app-path="/natural-gas">
+          <span>Natural gas</span>
+          <span class="app-nav-menu-item-sub">Household price per kWh</span>
+        </a>
+        <a id="app-nav-jetfuel-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/jet-fuel" data-app-path="/jet-fuel">
+          <span>Jet fuel</span>
+          <span class="app-nav-menu-item-sub">Airport and benchmark prices</span>
+        </a>
+        <a id="app-nav-intelligence-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/intelligence" data-app-path="/intelligence">
+          <span>Intelligence</span>
+          <span class="app-nav-menu-item-sub">What a million tokens costs</span>
+        </a>
+        <a id="app-nav-compare-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/compare" data-app-path="/compare">
+          <span>Compare Markets</span>
+          <span class="app-nav-menu-item-sub">Find the cheapest fuel</span>
+        </a>
+        <a class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/garage" data-app-path="/garage">
+          <span>My Garage</span>
+          <span class="app-nav-menu-item-sub">Know what every tank costs</span>
+        </a>
+        <a class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/time-machine" data-app-path="/time-machine">
+          <span>Time Machine</span>
+          <span class="app-nav-menu-item-sub">Prices on any past date</span>
+        </a>
+        <a class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/settings" data-app-path="/settings">
+          <span>Settings</span>
+          <span class="app-nav-menu-item-sub">Currency, units &amp; display</span>
+        </a>
+        <a id="app-nav-home-link" class="app-nav-menu-item" role="menuitem" href="https://petrolprice.xyz/">
+          <span>About</span>
+          <span class="app-nav-menu-item-sub">About us &amp; support</span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <script defer src="/assets/app-nav-menu.min.js?v=home-root-0927"></script>
+  <script>
+  /* Menu links follow the host you are reading. app-nav-menu.js already maps
+     Dashboard and About by id; these are the rest. Hrefs in the markup are the
+     production URLs so the menu still works with JS off, and an unknown host
+     (a Vercel preview) is left alone rather than guessed at. */
+  (function () {
+    try {
+      var h = location.hostname;
+      var port = location.port ? ':' + location.port : '';
+      var known = /(^|.)petrolprice.xyz$/.test(h) || h === 'localhost' || h === '127.0.0.1';
+      if (!known) return;
+      var onApp = h.indexOf('app.') === 0 || h === 'localhost' || h === '127.0.0.1';
+      var appBase = location.protocol + '//' + (onApp ? h : 'app.' + h.replace(/^www./, '')) + port;
+      document.querySelectorAll('[data-app-path]').forEach(function (el) {
+        el.setAttribute('href', appBase + el.getAttribute('data-app-path'));
+      });
+    } catch (_) {}
+  })();
+</script>
+  <script defer src="/assets/overview.min.js?v=ov-18"></script>
+</body>
+</html>

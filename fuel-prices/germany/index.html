@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/assets/frozen-api.js"></script>
+  <script>
+    /* Appearance before paint: saved choice (ppx:theme), else the system's. */
+    (function () {
+      try {
+        var v = String(localStorage.getItem('ppx:theme') || '').toLowerCase();
+        if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+        if (v !== 'light' && v !== 'dark') {
+          v = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', v);
+        document.documentElement.style.colorScheme = v;
+        /* The browser bar: pages ship a light theme-color, so match the page. */
+        if (v === 'dark') {
+          document.addEventListener('DOMContentLoaded', function () {
+            var bg = getComputedStyle(document.body).backgroundColor;
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = bg; });
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#f1f1f0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
+  <title>Petrol &amp; Diesel Prices in Germany — 30 November 2026</title>
+  <meta name="description" content="Petrol (RON 95) is 1.93 EUR/L and diesel 2.10 EUR/L in Germany as of 30 November 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
+  <link rel="canonical" href="https://petrolprice.xyz/fuel-prices/germany" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://petrolprice.xyz/fuel-prices/germany" />
+  <meta property="og:title" content="Petrol &amp; Diesel Prices in Germany — 30 November 2026" />
+  <meta property="og:description" content="Petrol (RON 95) is 1.93 EUR/L and diesel 2.10 EUR/L in Germany as of 30 November 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
+  <meta property="og:image" content="https://petrolprice.xyz/og/germany.png?d=2026-11-30" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Petrol &amp; Diesel Prices in Germany — 30 November 2026" />
+  <meta name="twitter:description" content="Petrol (RON 95) is 1.93 EUR/L and diesel 2.10 EUR/L in Germany as of 30 November 2026. Live prices in local currency and USD, 30-day and 1-year change, and full price history." />
+  <meta name="twitter:image" content="https://petrolprice.xyz/og/germany.png?d=2026-11-30" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
+  </noscript>
+  <link rel="stylesheet" href="/assets/shared.css?v=269" />
+  <link rel="stylesheet" href="/assets/market.css?v=4" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "Petrol and diesel prices in Germany",
+  "description": "Time series of retail petrol and diesel prices in Germany, in EUR per litre, compiled from official and open data sources.",
+  "url": "https://petrolprice.xyz/fuel-prices/germany",
+  "keywords": [
+    "fuel prices Germany",
+    "petrol price Germany",
+    "diesel price Germany"
+  ],
+  "isAccessibleForFree": true,
+  "creator": {
+    "@type": "Organization",
+    "name": "petrolprice.xyz",
+    "url": "https://petrolprice.xyz"
+  },
+  "spatialCoverage": {
+    "@type": "Country",
+    "name": "Germany"
+  },
+  "temporalCoverage": "2016-01-01/2026-11-30",
+  "dateModified": "2026-11-30",
+  "measurementTechnique": "Aggregation of officially published retail fuel prices",
+  "variableMeasured": [
+    {
+      "@type": "PropertyValue",
+      "name": "RON 95",
+      "value": 1.93,
+      "unitText": "EUR per litre"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "RON 98",
+      "value": 2.12,
+      "unitText": "EUR per litre"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "Diesel",
+      "value": 2.1,
+      "unitText": "EUR per litre"
+    }
+  ],
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "application/json",
+      "contentUrl": "https://petrolprice.xyz/api/v1/prices"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much is petrol in Germany today?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "As of 30 November 2026, RON 95 petrol in Germany costs 1.93 EUR per litre — about $2.09 per litre, or $7.90 per US gallon."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the RON 95 price in Germany?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "RON 95 costs 1.93 EUR per litre in Germany as of 30 November 2026."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is diesel cheaper than petrol in Germany?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Petrol is cheaper. As of 30 November 2026, diesel costs 2.10 EUR per litre and petrol 1.93 EUR per litre — a difference of 0.170 EUR (8.1% less than diesel)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Have fuel prices gone up in Germany?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Petrol in Germany has fallen 10.9% in the past 30 days, from 2.17 to 1.93 EUR per litre."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "When were these Germany fuel prices last updated?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "These prices were last updated on 30 November 2026. Germany typically publishes new fuel prices about every 7 days."
+      }
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://petrolprice.xyz"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Fuel prices",
+      "item": "https://petrolprice.xyz/fuel-prices"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Europe",
+      "item": "https://petrolprice.xyz/fuel-prices/europe"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "Germany",
+      "item": "https://petrolprice.xyz/fuel-prices/germany"
+    }
+  ]
+}
+  </script>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+    window.addEventListener('load', function () {
+      ['/assets/posthog.min.js?v=2']
+        .forEach(function (src) {
+          var s = document.createElement('script'); s.src = src; s.defer = true;
+          document.head.appendChild(s);
+        });
+    }, { once: true });
+    /* Same host mapping as landing/landing.js: point "Open app" at the app host
+       that matches the one being read, so staging stays on staging instead of
+       sending readers to production. Unknown hosts (Vercel preview URLs) have
+       no app.<host> counterpart and keep the hardcoded production href. */
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        var h = location.hostname;
+        var port = location.port ? ':' + location.port : '';
+        var base = null;
+        if (h.indexOf('app.') === 0) base = '';
+        else if (h === 'localhost' || h === '127.0.0.1') base = location.protocol + '//app.localhost' + port;
+        else if (/(^|\.)petrolprice\.xyz$/.test(h)) base = location.protocol + '//app.' + h.replace(/^www\./, '') + port;
+        if (base === null) return;
+        document.querySelectorAll('[data-app-path]').forEach(function (el) {
+          el.href = base + (el.getAttribute('data-app-path') || '/');
+        });
+      } catch (_) {}
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <div class="logo-block">
+      <div class="logo-block-lockup-row">
+        <a href="/" class="site-wordmark site-wordmark-lockup" aria-label="PetrolPrice.xyz home">
+          <img src="/assets/brand/logo.svg" alt="" class="site-wordmark-logo" width="28" height="28" decoding="async" />
+          <span>petrolprice.xyz</span>
+        </a>
+        <span class="header-context-sep" aria-hidden="true">|</span>
+        <span class="header-context-label" aria-current="page">Fuel prices</span>
+      </div>
+      <a class="mk-header-cta" data-app-path="/" href="https://petrolprice.xyz/home/">Open app<span aria-hidden="true"> →</span></a>
+    </div>
+  </header>
+
+  <main class="mk-main">
+    <nav class="mk-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/fuel-prices/">Fuel prices</a></li>
+        <li><a href="/fuel-prices/europe">Europe</a></li>
+        <li><span aria-current="page">Germany</span></li>
+      </ol>
+    </nav>
+
+    <header class="mk-hero">
+      <h1 class="mk-title">Petrol and diesel prices in Germany</h1>
+      <p class="mk-updated">
+        <span class="mk-dot" aria-hidden="true"></span>
+        Last updated <time datetime="2026-11-30">30 November 2026</time>
+        
+      </p>
+      <p class="mk-source">Published against <a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" rel="nofollow noopener" target="_blank">European Commission — Weekly Oil Bulletin</a>, which updates weekly. See our <a href="/methodology">methodology</a>. Every figure here is in our <a href="/mcp">MCP server</a>.</p>
+    </header>
+
+    <section class="mk-section" aria-labelledby="mk-prices-title">
+      <h2 class="mk-section-title" id="mk-prices-title">Current fuel prices in Germany</h2>
+      <ul class="mk-price-grid">
+      <li class="mk-price-card">
+        <span class="mk-price-grade">RON 95</span>
+        <span class="mk-price-main"><span class="mk-price-value">1.93</span> <span class="mk-price-cur">EUR/L</span></span>
+        <span class="mk-price-sub">$2.09/L · $7.90/gal</span>
+        <span class="mk-price-change mk-down">-10.9% in 30 days</span>
+      </li>
+      <li class="mk-price-card">
+        <span class="mk-price-grade">RON 98</span>
+        <span class="mk-price-main"><span class="mk-price-value">2.12</span> <span class="mk-price-cur">EUR/L</span></span>
+        <span class="mk-price-sub">$2.29/L · $8.68/gal</span>
+        <span class="mk-price-change mk-down">-10.9% in 30 days</span>
+      </li>
+      <li class="mk-price-card">
+        <span class="mk-price-grade">Diesel</span>
+        <span class="mk-price-main"><span class="mk-price-value">2.10</span> <span class="mk-price-cur">EUR/L</span></span>
+        <span class="mk-price-sub">$2.27/L · $8.60/gal</span>
+        <span class="mk-price-change mk-down">-8.7% in 30 days</span>
+      </li>
+      </ul>
+      
+      
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-change-title">
+      <h2 class="mk-section-title" id="mk-change-title">How fuel prices have moved in Germany</h2>
+      <div class="mk-table-wrap">
+        <table class="mk-table">
+          <caption class="mk-sr-only">Percentage change in fuel prices in Germany over 30 days, 90 days and one year.</caption>
+          <thead>
+            <tr><th scope="col">Fuel</th><th scope="col">30 days</th><th scope="col">90 days</th><th scope="col">1 year</th></tr>
+          </thead>
+          <tbody>
+          <tr><th scope="row">RON 95</th><td class="mk-down">-10.9%</td><td class="mk-down">-13.7%</td><td class="mk-up">+11.2%</td></tr>
+          <tr><th scope="row">RON 98</th><td class="mk-down">-10.9%</td><td class="mk-down">-13.8%</td><td class="mk-up">+13.0%</td></tr>
+          <tr><th scope="row">Diesel</th><td class="mk-down">-8.7%</td><td class="mk-down">-5.9%</td><td class="mk-up">+26.7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-records-title">
+      <h2 class="mk-section-title" id="mk-records-title">Price records for Germany</h2>
+      <p class="mk-section-note">Computed from every reading we hold for Germany, in EUR per litre.</p>
+      <ul class="mk-record-list">
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 95</span>
+        <span class="mk-record-stats">Record high <strong>2.36 EUR</strong> (14 September 2026) · record low <strong>1.17 EUR</strong> (4 May 2020) · 52-week range 1.69–2.36 · typical move ±0.024</span>
+        <p class="mk-record-prose">RON 95 at 1.93 EUR is more expensive than <strong>79%</strong> of the 191 readings we hold since 1 January 2016.</p>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">RON 98</span>
+        <span class="mk-record-stats">Record high <strong>2.59 EUR</strong> (14 September 2026) · record low <strong>1.26 EUR</strong> (1 April 2020) · 52-week range 1.83–2.59 · typical move ±0.024</span>
+        <p class="mk-record-prose">RON 98 at 2.12 EUR is more expensive than <strong>81%</strong> of the 191 readings we hold since 1 January 2016.</p>
+      </li>
+      <li class="mk-record">
+        <span class="mk-record-grade">Diesel</span>
+        <span class="mk-record-stats">Record high <strong>2.46 EUR</strong> (21 September 2026) · record low <strong>0.974 EUR</strong> (1 January 2016) · 52-week range 1.58–2.46 · typical move ±0.031</span>
+        <p class="mk-record-prose">Diesel at 2.10 EUR is more expensive than <strong>85%</strong> of the 191 readings we hold since 1 January 2016.</p>
+      </li>
+      </ul>
+    </section>
+
+
+    <section class="mk-section" aria-labelledby="mk-history-title">
+      <h2 class="mk-section-title" id="mk-history-title">Fuel price history for Germany</h2>
+      <p class="mk-section-note">The last 24 published updates, in EUR per litre. We hold 191 readings for Germany, back to 1 January 2016.</p>
+
+    <figure class="mk-chart-figure">
+      <svg class="mk-chart" viewBox="0 0 720 200" role="img" preserveAspectRatio="none"
+           aria-label="Price history for Germany from 2026-06-22 to 2026-11-30. The same figures appear in the table below.">
+      <polyline class="mk-line mk-line-0" points="12.0,140.1 42.3,135.4 72.5,110.9 102.8,104.2 133.0,90.1 163.3,90.3 193.6,91.4 223.8,97.7 254.1,82.8 284.3,81.9 314.6,83.3 344.9,68.6 375.1,64.5 405.4,65.9 435.7,66.4 465.9,98.6 496.2,86.7 526.4,92.1 556.7,94.0 587.0,100.0 617.2,109.5 647.5,115.2 677.7,126.1 708.0,130.8" />
+      <polyline class="mk-line mk-line-1" points="12.0,111.2 42.3,106.1 72.5,79.1 102.8,71.8 133.0,56.3 163.3,56.5 193.6,57.7 223.8,64.7 254.1,48.2 284.3,47.1 314.6,48.7 344.9,32.6 375.1,28.1 405.4,29.6 435.7,30.1 465.9,65.6 496.2,53.2 526.4,59.4 556.7,61.0 587.0,67.2 617.2,78.0 647.5,84.2 677.7,95.1 708.0,101.3" />
+      <polyline class="mk-line mk-line-2" points="12.0,161.9 42.3,156.7 72.5,131.1 102.8,117.6 133.0,95.4 163.3,91.0 193.6,87.6 223.8,96.8 254.1,78.6 284.3,75.5 314.6,83.9 344.9,69.0 375.1,53.8 405.4,49.0 435.7,52.1 465.9,82.0 496.2,78.0 526.4,78.0 556.7,73.4 587.0,73.4 617.2,73.4 647.5,88.9 677.7,104.4 708.0,104.4" />
+      </svg>
+      <figcaption class="mk-chart-caption">
+        <span>22 June 2026</span>
+        <span class="mk-chart-legend">
+          <span class="mk-legend-item"><i class="mk-swatch mk-swatch-0"></i>RON 95</span><span class="mk-legend-item"><i class="mk-swatch mk-swatch-1"></i>RON 98</span><span class="mk-legend-item"><i class="mk-swatch mk-swatch-2"></i>Diesel</span>
+        </span>
+        <span>30 November 2026</span>
+      </figcaption>
+    </figure>
+      <div class="mk-table-wrap mk-table-scroll">
+        <table class="mk-table">
+          <caption class="mk-sr-only">Recent fuel prices in Germany, EUR per litre.</caption>
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">RON 95</th><th scope="col">RON 98</th><th scope="col">Diesel</th></tr>
+          </thead>
+          <tbody>
+          <tr><th scope="row"><time datetime="2026-11-30">30 November 2026</time></th><td>1.93</td><td>2.12</td><td>2.10</td></tr>
+          <tr><th scope="row"><time datetime="2026-11-23">23 November 2026</time></th><td>1.96</td><td>2.16</td><td>2.10</td></tr>
+          <tr><th scope="row"><time datetime="2026-11-16">16 November 2026</time></th><td>2.03</td><td>2.23</td><td>2.20</td></tr>
+          <tr><th scope="row"><time datetime="2026-11-09">9 November 2026</time></th><td>2.07</td><td>2.27</td><td>2.30</td></tr>
+          <tr><th scope="row"><time datetime="2026-11-02">2 November 2026</time></th><td>2.13</td><td>2.34</td><td>2.30</td></tr>
+          <tr><th scope="row"><time datetime="2026-10-26">26 October 2026</time></th><td>2.17</td><td>2.38</td><td>2.30</td></tr>
+          <tr><th scope="row"><time datetime="2026-10-19">19 October 2026</time></th><td>2.18</td><td>2.39</td><td>2.27</td></tr>
+          <tr><th scope="row"><time datetime="2026-10-12">12 October 2026</time></th><td>2.21</td><td>2.43</td><td>2.27</td></tr>
+          <tr><th scope="row"><time datetime="2026-10-05">5 October 2026</time></th><td>2.14</td><td>2.35</td><td>2.24</td></tr>
+          <tr><th scope="row"><time datetime="2026-09-28">28 September 2026</time></th><td>2.35</td><td>2.58</td><td>2.44</td></tr>
+          <tr><th scope="row"><time datetime="2026-09-21">21 September 2026</time></th><td>2.35</td><td>2.58</td><td>2.46</td></tr>
+          <tr><th scope="row"><time datetime="2026-09-14">14 September 2026</time></th><td>2.36</td><td>2.59</td><td>2.43</td></tr>
+          <tr><th scope="row"><time datetime="2026-09-07">7 September 2026</time></th><td>2.33</td><td>2.56</td><td>2.33</td></tr>
+          <tr><th scope="row"><time datetime="2026-08-31">31 August 2026</time></th><td>2.24</td><td>2.46</td><td>2.23</td></tr>
+          <tr><th scope="row"><time datetime="2026-08-24">24 August 2026</time></th><td>2.25</td><td>2.47</td><td>2.29</td></tr>
+          <tr><th scope="row"><time datetime="2026-08-17">17 August 2026</time></th><td>2.24</td><td>2.46</td><td>2.27</td></tr>
+          <tr><th scope="row"><time datetime="2026-08-10">10 August 2026</time></th><td>2.14</td><td>2.36</td><td>2.15</td></tr>
+          <tr><th scope="row"><time datetime="2026-08-03">3 August 2026</time></th><td>2.18</td><td>2.40</td><td>2.21</td></tr>
+          <tr><th scope="row"><time datetime="2026-07-27">27 July 2026</time></th><td>2.19</td><td>2.41</td><td>2.19</td></tr>
+          <tr><th scope="row"><time datetime="2026-07-20">20 July 2026</time></th><td>2.19</td><td>2.41</td><td>2.16</td></tr>
+          <tr><th scope="row"><time datetime="2026-07-13">13 July 2026</time></th><td>2.10</td><td>2.31</td><td>2.02</td></tr>
+          <tr><th scope="row"><time datetime="2026-07-06">6 July 2026</time></th><td>2.06</td><td>2.26</td><td>1.93</td></tr>
+          <tr><th scope="row"><time datetime="2026-06-29">29 June 2026</time></th><td>1.90</td><td>2.09</td><td>1.76</td></tr>
+          <tr><th scope="row"><time datetime="2026-06-22">22 June 2026</time></th><td>1.87</td><td>2.06</td><td>1.73</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-prov-title">
+      <h2 class="mk-section-title" id="mk-prov-title">Where this data comes from</h2>
+      <p class="mk-section-note">We judge freshness against each market’s own publication rhythm rather than a fixed cut-off, so a market that publishes twice a year is not marked stale at three weeks.</p>
+      <dl class="mk-prov">
+        <div class="mk-prov-row"><dt>Reference</dt><dd><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" rel="nofollow noopener" target="_blank">European Commission — Weekly Oil Bulletin</a> <span class="mk-prov-kind">Government</span></dd></div>
+        <div class="mk-prov-row"><dt>Publication</dt><dd>Updates roughly weekly</dd></div>
+        <div class="mk-prov-row"><dt>Last update</dt><dd><time datetime="2026-11-30">30 November 2026</time> — 20 days ago. <span class="mk-prov-state">Overdue — we expect an update within 14 days for this market.</span></dd></div>
+        <div class="mk-prov-row"><dt>History held</dt><dd>191 readings, from 1 January 2016 to 30 November 2026</dd></div>
+      </dl>
+      <p class="mk-section-note"><a href="/methodology">Full methodology</a> — sources by market, units and currency, corrections policy, and how to cite this data.</p>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-faq-title">
+      <h2 class="mk-section-title" id="mk-faq-title">Frequently asked questions</h2>
+      <div class="mk-faq">
+        <details class="mk-faq-item">
+          <summary>How much is petrol in Germany today?</summary>
+          <div class="mk-faq-body"><p>As of 30 November 2026, RON 95 petrol in Germany costs 1.93 EUR per litre — about $2.09 per litre, or $7.90 per US gallon.</p></div>
+        </details>
+        <details class="mk-faq-item">
+          <summary>What is the RON 95 price in Germany?</summary>
+          <div class="mk-faq-body"><p>RON 95 costs 1.93 EUR per litre in Germany as of 30 November 2026.</p></div>
+        </details>
+        <details class="mk-faq-item">
+          <summary>Is diesel cheaper than petrol in Germany?</summary>
+          <div class="mk-faq-body"><p>Petrol is cheaper. As of 30 November 2026, diesel costs 2.10 EUR per litre and petrol 1.93 EUR per litre — a difference of 0.170 EUR (8.1% less than diesel).</p></div>
+        </details>
+        <details class="mk-faq-item">
+          <summary>Have fuel prices gone up in Germany?</summary>
+          <div class="mk-faq-body"><p>Petrol in Germany has fallen 10.9% in the past 30 days, from 2.17 to 1.93 EUR per litre.</p></div>
+        </details>
+        <details class="mk-faq-item">
+          <summary>When were these Germany fuel prices last updated?</summary>
+          <div class="mk-faq-body"><p>These prices were last updated on 30 November 2026. Germany typically publishes new fuel prices about every 7 days.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="mk-section" aria-labelledby="mk-related-title">
+      <h2 class="mk-section-title" id="mk-related-title">Compare with nearby markets</h2>
+      <ul class="mk-related">
+        <li><a href="/fuel-prices/italy"><span class="mk-related-name">Italy</span><span class="mk-related-price">1.93 EUR/L</span></a></li>
+        <li><a href="/fuel-prices/iceland"><span class="mk-related-name">Iceland</span><span class="mk-related-price">265.00 ISK/L</span></a></li>
+        <li><a href="/fuel-prices/monaco"><span class="mk-related-name">Monaco</span><span class="mk-related-price">1.95 EUR/L</span></a></li>
+        <li><a href="/fuel-prices/france"><span class="mk-related-name">France</span><span class="mk-related-price">1.96 EUR/L</span></a></li>
+        <li><a href="/fuel-prices/finland"><span class="mk-related-name">Finland</span><span class="mk-related-price">1.97 EUR/L</span></a></li>
+      </ul>
+      <p class="mk-section-note">
+        Or <a href="https://petrolprice.xyz/compare">compare Germany against any market side by side</a> · <a href="/fuel-prices/europe">All fuel prices in Europe</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-row footer-row-top">
+      <div class="footer-brand site-wordmark">petrolprice.xyz</div>
+      <nav class="footer-nav-primary" aria-label="Footer">
+        <a href="/fuel-prices/">Fuel prices</a>
+        <a data-app-path="/intelligence" href="https://petrolprice.xyz/intelligence">Intelligence</a>
+        <a href="/about/">About</a>
+        <a href="/faq/">FAQ</a>
+        <a href="/mcp">MCP</a>
+      </nav>
+    </div>
+    <div class="footer-divider" aria-hidden="true"></div>
+    <div class="footer-row footer-row-bottom">
+      <div class="footer-legal">
+        <span class="footer-copyright">© 2026 petrolprice.xyz. <br class="footer-copyright-break" aria-hidden="true">All rights reserved.</span>
+        <span class="footer-legal-sep" aria-hidden="true">·</span>
+        <a href="/privacy/">Privacy Policy</a>
+        <span class="footer-legal-sep" aria-hidden="true">·</span>
+        <a href="/terms/">Terms of Service</a>
+      </div>
+      <div class="footer-contact">
+        <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

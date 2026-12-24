@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="/assets/frozen-api.js"></script>
+  <script>
+    /* Appearance before paint: saved choice (ppx:theme), else the system's. */
+    (function () {
+      try {
+        var v = String(localStorage.getItem('ppx:theme') || '').toLowerCase();
+        if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+        if (v !== 'light' && v !== 'dark') {
+          v = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', v);
+        document.documentElement.style.colorScheme = v;
+        /* The browser bar: pages ship a light theme-color, so match the page. */
+        if (v === 'dark') {
+          document.addEventListener('DOMContentLoaded', function () {
+            var bg = getComputedStyle(document.body).backgroundColor;
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = bg; });
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your API key | PetrolPrice.xyz</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" />
+  <style>
+    /* Follows the device (or the saved ppx:theme). Values track the marketing
+       palette (assets/lt-shell.css) and assets/api-page.css, so this page sits in
+       the same family as /pricing, which it is reached from. */
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --surface: #f7f7f6;
+      --fg: #0f0f0f;
+      --muted: rgba(0, 0, 0, 0.58);
+      --faint: rgba(0, 0, 0, 0.42);
+      --line: rgba(0, 0, 0, 0.12);
+      --accent: #ff6a00;
+      --code-bg: #f5f5f4;
+      /* DESIGN.md's light value — #4ade80 washes out on white. */
+      --ok: #15803d;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0c0c0c;
+        --surface: #161616;
+        --fg: #ececec;
+        --muted: rgba(255, 255, 255, 0.6);
+        --faint: rgba(255, 255, 255, 0.42);
+        --line: rgba(255, 255, 255, 0.12);
+        --code-bg: #1a1a1a;
+        --ok: #4ade80;
+      }
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c0c0c;
+      --surface: #161616;
+      --fg: #ececec;
+      --muted: rgba(255, 255, 255, 0.6);
+      --faint: rgba(255, 255, 255, 0.42);
+      --line: rgba(255, 255, 255, 0.12);
+      --code-bg: #1a1a1a;
+      --ok: #4ade80;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main { width: 100%; max-width: 34rem; }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      color: var(--fg);
+      font-family: 'DM Sans', Inter, sans-serif;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-family: 'DM Sans', Inter, sans-serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .lede { margin: 0 0 1.75rem; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+    .card {
+      padding: 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .keyrow { display: flex; gap: 0.5rem; align-items: stretch; }
+
+    code#key {
+      flex: 1;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--code-bg);
+      font-family: 'DM Mono', ui-monospace, monospace;
+      font-size: 0.82rem;
+      word-break: break-all;
+    }
+
+    button {
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      background: rgba(255, 106, 0, 0.1);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 200ms ease;
+    }
+
+    button:hover { background: rgba(255, 106, 0, 0.2); }
+
+    .warn {
+      margin: 1rem 0 0;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid rgba(255, 106, 0, 0.28);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      background: rgba(255, 106, 0, 0.06);
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    .next { margin: 1.75rem 0 0; font-size: 0.85rem; line-height: 1.7; color: var(--muted); }
+    /* Every link on the page, not just the ones in .next — the error states inject
+       their own <a>, which was falling through to the UA's default blue. */
+    a { color: var(--accent); }
+    .next a { color: var(--accent); }
+
+    pre {
+      margin: 0.6rem 0 0;
+      padding: 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--code-bg);
+      font-family: 'DM Mono', ui-monospace, monospace;
+      font-size: 0.78rem;
+      overflow-x: auto;
+    }
+
+    .muted { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
+    .ok { color: var(--ok); }
+
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="brand" href="/"><img src="/assets/brand/logo.svg" alt="" width="24" height="24" decoding="async" />petrolprice.xyz</a>
+
+    <div id="state">
+      <h1>Setting up your key…</h1>
+      <p class="lede">One moment while we confirm your payment.</p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var el = document.getElementById('state');
+      var sessionId = new URLSearchParams(location.search).get('session_id') || '';
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function fail(title, body) {
+        el.innerHTML = '<h1>' + esc(title) + '</h1><p class="muted">' + body + '</p>';
+      }
+
+      if (!sessionId) {
+        fail('No checkout session', 'This page is reached after a successful checkout. If you have just paid and are seeing this, email <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.');
+        return;
+      }
+
+      fetch('/api/billing/key?session_id=' + encodeURIComponent(sessionId))
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; }); })
+        .then(function (res) {
+          if (!res.ok) {
+            if (res.status === 410) {
+              fail('Key already collected', 'This key was shown once and cannot be displayed again. Email <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and we will reissue it.');
+            } else if (res.status === 402) {
+              fail('Payment not complete', 'Stripe has not confirmed this payment yet. Refresh in a moment, or email <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.');
+            } else {
+              fail('Something went wrong', esc((res.body && res.body.message) || 'We could not retrieve your key.') + ' Email <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> and we will sort it out.');
+            }
+            return;
+          }
+
+          var key = res.body.key;
+          var plan = res.body.plan ? res.body.plan.charAt(0).toUpperCase() + res.body.plan.slice(1) : 'your plan';
+
+          el.innerHTML =
+            '<h1>You’re on <span class="ok">' + esc(plan) + '</span></h1>' +
+            '<p class="lede">Here is your API key. This is the only time it will be shown — we store only a hash of it, so we genuinely cannot recover it later.</p>' +
+            '<div class="card">' +
+              '<span class="label">Your API key</span>' +
+              '<div class="keyrow"><code id="key">' + esc(key) + '</code><button id="copy" type="button">Copy</button></div>' +
+              '<p class="warn"><strong>Save this now.</strong> Store it in your password manager or secrets store before closing this tab.</p>' +
+            '</div>' +
+            '<div class="next">' +
+              '<strong>Try it:</strong>' +
+              '<pre>curl -H "X-API-Key: ' + esc(key) + '" \\\n  https://petrolprice.xyz/api/v1/prices</pre>' +
+              '<p>MCP setup is at <a href="/mcp">/mcp</a>; plan details are at <a href="/pricing">/pricing</a>. Questions go to <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>.</p>' +
+              '<p>Later, manage this key at <a href="/account">petrolprice.xyz/account</a> — sign in with the email you used at checkout.</p>' +
+            '</div>';
+
+          document.getElementById('copy').addEventListener('click', function () {
+            var btn = this;
+            navigator.clipboard.writeText(key).then(function () {
+              btn.textContent = 'Copied';
+              setTimeout(function () { btn.textContent = 'Copy'; }, 2000);
+            });
+          });
+        })
+        .catch(function () {
+          fail('Something went wrong', 'We could not reach the key service. Email <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a> with your receipt and we will send your key.');
+        });
+    })();
+  </script>
+</body>
+</html>

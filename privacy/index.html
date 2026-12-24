@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/assets/frozen-api.js"></script>
+  <script>
+    /* Appearance before paint: saved choice (ppx:theme), else the system's. */
+    (function () {
+      try {
+        var v = String(localStorage.getItem('ppx:theme') || '').toLowerCase();
+        if (v === 'device' || v === 'auto' || v === 'os') v = 'system';
+        if (v !== 'light' && v !== 'dark') {
+          v = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', v);
+        document.documentElement.style.colorScheme = v;
+        /* The browser bar: pages ship a light theme-color, so match the page. */
+        if (v === 'dark') {
+          document.addEventListener('DOMContentLoaded', function () {
+            var bg = getComputedStyle(document.body).backgroundColor;
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = bg; });
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="PetrolPrice" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" href="/assets/brand/favicons/favicon-64.png?v=1" />
+  <script>
+    /* Non-prod icons: monochrome mark on localhost and staging so tabs
+       and Add-to-Home-Screen are never mistaken for live production. */
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var staging = h === 'staging.petrolprice.xyz' || h.endsWith('.staging.petrolprice.xyz');
+        if (h !== 'localhost' && h !== '127.0.0.1' && !staging) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/assets/brand/favicons/favicon-mono-64.png';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (el) {
+          el.href = '/assets/brand/favicons/apple-touch-icon-mono.png';
+        });
+        var manifest = document.querySelector('link[rel="manifest"]');
+        if (manifest) manifest.href = '/manifest-staging.webmanifest';
+      } catch (_) {}
+    })();
+  </script>
+  <title>Privacy Policy | PetrolPrice.xyz</title>
+  <meta name="description" content="Privacy Policy for PetrolPrice.xyz — what we collect, how we use it, and your rights under Malaysia and Singapore PDPA." />
+  <link rel="canonical" href="https://petrolprice.xyz/privacy" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://petrolprice.xyz/privacy" />
+  <meta property="og:title" content="Privacy Policy — PetrolPrice.xyz" />
+  <meta property="og:description" content="Privacy Policy for PetrolPrice.xyz — what we collect, how we use it, and your rights under Malaysia and Singapore PDPA." />
+  <meta property="og:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="petrolprice.xyz" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Privacy Policy — PetrolPrice.xyz" />
+  <meta name="twitter:description" content="Privacy Policy for PetrolPrice.xyz — what we collect, how we use it, and your rights under Malaysia and Singapore PDPA." />
+  <meta name="twitter:image" content="https://petrolprice.xyz/assets/brand/og-image.png?v=4" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@400;500;600&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@600&family=Inter:wght@400;500;600&display=swap" />
+  </noscript>
+  <link rel="stylesheet" href="/assets/lt-shell.css?v=12" />
+  <link rel="stylesheet" href="/assets/careers.css?v=12" />
+  <script defer src="/assets/posthog.min.js?v=2"></script>
+  </head>
+<body class="lt-page">
+          <header class="lt-header">
+    <div class="lt-wrap lt-header-inner">
+      <a class="lt-brand" href="/" aria-label="PetrolPrice.xyz home">
+        <img src="/assets/brand/logo.svg" alt="" width="28" height="28" />
+        <span>petrolprice.xyz</span>
+      </a>
+      <div class="lt-header-end">
+        <nav class="lt-nav" aria-label="Primary">
+          <span class="lt-nav-glide" aria-hidden="true"></span>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Products</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a data-app-path="/petrol" href="https://petrolprice.xyz/petrol">
+                  <span class="lt-drop-ico"><img src="/assets/icons/petrol-diesel.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Petrol and Diesel</strong><small>Free fuel prices in the app</small></span>
+                </a>
+                <a data-app-path="/electricity" href="https://petrolprice.xyz/electricity">
+                  <span class="lt-drop-ico"><img src="/assets/icons/electricity.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Electricity</strong><small>Household tariffs and charts.</small></span>
+                </a>
+                <a data-app-path="/water" href="https://petrolprice.xyz/water">
+                  <span class="lt-drop-ico"><img src="/assets/icons/water.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Water</strong><small>Household price per m³.</small></span>
+                </a>
+                <a data-app-path="/jet-fuel" href="https://petrolprice.xyz/jet-fuel">
+                  <span class="lt-drop-ico"><img src="/assets/icons/jet-fuel.svg?v=2" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Jet fuel</strong><small>Airport and benchmark prices.</small></span>
+                </a>
+                <a data-app-path="/petrol" href="https://petrolprice.xyz/petrol">
+                  <span class="lt-drop-ico"><img src="/assets/icons/lp-gas.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>LPG</strong><small>Cylinder and autogas in the app.</small></span>
+                </a>
+                <a data-app-path="/natural-gas" href="https://petrolprice.xyz/natural-gas">
+                  <span class="lt-drop-ico"><img src="/assets/icons/natural-gas.svg" alt="" width="22" height="22" /></span>
+                  <span class="lt-drop-copy"><strong>Natural gas</strong><small>Household price per kWh.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Resources</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a href="/faq/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M8 9a4 4 0 1 1 4.7 3.94c-.8.16-1.2.7-1.2 1.31V15" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="#6b6b6b" stroke="none"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>FAQ</strong><small>Answers to common questions.</small></span>
+                </a>
+                <a href="/methodology/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M6 4h9l3 3v13H6z" stroke-linejoin="round"/><path d="M15 4v3h3" stroke-linejoin="round"/><path d="M9 12h6M9 16h4" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Methodology</strong><small>How we source and date prices.</small></span>
+                </a>
+                <a href="/fuel-prices/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M3 12h18M12 4a14 14 0 0 1 0 16M12 4a14 14 0 0 0 0 16" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>All markets</strong><small>196 country fuel-price pages.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">Developers</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a href="/mcp">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6a00" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" stroke-linejoin="round"/><path d="M18 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>MCP Server</strong><small>Fuel data for AI assistants.</small></span>
+                </a>
+                <a href="/pricing">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M3 8.5 11 3l8 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" stroke-linejoin="round"/><path d="M9 13h4M11 11v4" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Pricing</strong><small>Free MCP. API from $15/mo.</small></span>
+                </a>
+                <a href="/methodology/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M4 19V5h11l5 5v9z" stroke-linejoin="round"/><path d="M15 5v5h5" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Docs</strong><small>How the series is built.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="lt-nav-item">
+            <button type="button" class="lt-nav-trigger" aria-expanded="false" aria-haspopup="true">About</button>
+            <div class="lt-drop">
+              <div class="lt-drop-inner">
+                <a href="/about/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="8" r="1" fill="#6b6b6b" stroke="none"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>About</strong><small>Why the feed exists.</small></span>
+                </a>
+                <a href="/careers/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="9" cy="8" r="2.5"/><circle cx="16" cy="9" r="2"/><path d="M4.5 18c.6-2.4 2.4-3.8 4.5-3.8s3.9 1.4 4.5 3.8" stroke-linecap="round"/><path d="M13.2 14.4c1.6-.3 3.2.6 3.8 2.6" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Careers</strong><small>Roles and how we work.</small></span>
+                </a>
+                <a href="/blog/">
+                  <span class="lt-drop-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M6 4h9l3 3v13H6z" stroke-linejoin="round"/><path d="M15 4v3h3" stroke-linejoin="round"/><path d="M9 11h6M9 15h4" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="lt-drop-copy"><strong>Blog</strong><small>Product notes and methodology.</small></span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </nav>
+        <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://petrolprice.xyz/home/">Open app</a>
+      </div>
+      <details class="lt-burger">
+        <summary class="lt-burger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="lt-mobile-nav">
+          <span class="t-icon-swap" data-state="a" aria-hidden="true">
+            <span class="t-icon" data-icon="a">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="t-icon" data-icon="b">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+              </svg>
+            </span>
+          </span>
+        </summary>
+        <nav class="lt-burger-panel" id="lt-mobile-nav" aria-label="Menu">
+          <div class="lt-burger-groups">
+            <section class="lt-burger-group">
+              <h2 class="lt-burger-label">Products</h2>
+              <a class="lt-burger-card" data-app-path="/petrol" href="https://petrolprice.xyz/petrol">
+                <span class="lt-burger-ico lt-burger-ico--fuel"><img src="/assets/icons/petrol-diesel.svg" alt="" width="22" height="22" /></span>
+                <span class="lt-burger-copy"><strong>Petrol and Diesel</strong><small>Free fuel prices in the app</small></span>
+                <span class="lt-burger-go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M10 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </a>
+              <a class="lt-burger-card" data-app-path="/electricity" href="https://petrolprice.xyz/electricity">
+                <span class="lt-burger-ico"><img src="/assets/icons/electricity.svg" alt="" width="22" height="22" /></span>
+                <span class="lt-burger-copy"><strong>Electricity</strong><small>Household tariffs and charts.</small></span>
+              </a>
+              <a class="lt-burger-card" data-app-path="/water" href="https://petrolprice.xyz/water">
+                <span class="lt-burger-ico"><img src="/assets/icons/water.svg" alt="" width="22" height="22" /></span>
+                <span class="lt-burger-copy"><strong>Water</strong><small>Household price per m³.</small></span>
+              </a>
+              <a class="lt-burger-card" data-app-path="/jet-fuel" href="https://petrolprice.xyz/jet-fuel">
+                <span class="lt-burger-ico"><img src="/assets/icons/jet-fuel.svg?v=2" alt="" width="22" height="22" /></span>
+                <span class="lt-burger-copy"><strong>Jet fuel</strong><small>Airport and benchmark prices.</small></span>
+              </a>
+              <a class="lt-burger-card" data-app-path="/petrol" href="https://petrolprice.xyz/petrol">
+                <span class="lt-burger-ico"><img src="/assets/icons/lp-gas.svg" alt="" width="22" height="22" /></span>
+                <span class="lt-burger-copy"><strong>LPG</strong><small>Cylinder and autogas in the app.</small></span>
+                <span class="lt-burger-go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M10 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </a>
+              <a class="lt-burger-card" data-app-path="/natural-gas" href="https://petrolprice.xyz/natural-gas">
+                <span class="lt-burger-ico"><img src="/assets/icons/natural-gas.svg" alt="" width="22" height="22" /></span>
+                <span class="lt-burger-copy"><strong>Natural gas</strong><small>Household price per kWh.</small></span>
+                <span class="lt-burger-go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M10 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </a>
+            </section>
+            <section class="lt-burger-group">
+              <h2 class="lt-burger-label">Resources</h2>
+              <a class="lt-burger-card" href="/faq/">
+                <span class="lt-burger-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M8 9a4 4 0 1 1 4.7 3.94c-.8.16-1.2.7-1.2 1.31V15" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="#6b6b6b" stroke="none"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>FAQ</strong><small>Answers to common questions.</small></span>
+              </a>
+              <a class="lt-burger-card" href="/methodology/">
+                <span class="lt-burger-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M6 4h9l3 3v13H6z" stroke-linejoin="round"/><path d="M15 4v3h3" stroke-linejoin="round"/><path d="M9 12h6M9 16h4" stroke-linecap="round"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>Methodology</strong><small>How we source and date prices.</small></span>
+              </a>
+              <a class="lt-burger-card" href="/fuel-prices/">
+                <span class="lt-burger-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M3 12h18M12 4a14 14 0 0 1 0 16M12 4a14 14 0 0 0 0 16" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>All markets</strong><small>196 country fuel-price pages.</small></span>
+              </a>
+            </section>
+            <section class="lt-burger-group">
+              <h2 class="lt-burger-label">Developers</h2>
+              <a class="lt-burger-card" href="/mcp">
+                <span class="lt-burger-ico lt-burger-ico--api" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6a00" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" stroke-linejoin="round"/><path d="M18 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>MCP Server</strong><small>Fuel data for AI assistants.</small></span>
+              </a>
+              <a class="lt-burger-card" href="/pricing">
+                <span class="lt-burger-ico lt-burger-ico--api" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M3 8.5 11 3l8 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" stroke-linejoin="round"/><path d="M9 13h4M11 11v4" stroke-linecap="round"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>Pricing</strong><small>Free MCP. API from $15/mo.</small></span>
+              </a>
+              <a class="lt-burger-card" href="/methodology/">
+                <span class="lt-burger-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M4 19V5h11l5 5v9z" stroke-linejoin="round"/><path d="M15 5v5h5" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>Docs</strong><small>How the series is built.</small></span>
+              </a>
+            </section>
+            <section class="lt-burger-group">
+              <h2 class="lt-burger-label">About</h2>
+              <a class="lt-burger-card" href="/about/">
+                <span class="lt-burger-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="8" r="1" fill="#6b6b6b" stroke="none"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>About</strong><small>Why the feed exists.</small></span>
+              </a>
+              <a class="lt-burger-card" href="/careers/">
+                <span class="lt-burger-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><circle cx="9" cy="8" r="2.5"/><circle cx="16" cy="9" r="2"/><path d="M4.5 18c.6-2.4 2.4-3.8 4.5-3.8s3.9 1.4 4.5 3.8" stroke-linecap="round"/><path d="M13.2 14.4c1.6-.3 3.2.6 3.8 2.6" stroke-linecap="round"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>Careers</strong><small>Roles and how we work.</small></span>
+              </a>
+              <a class="lt-burger-card" href="/blog/">
+                <span class="lt-burger-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="1.8"><path d="M6 4h9l3 3v13H6z" stroke-linejoin="round"/><path d="M15 4v3h3" stroke-linejoin="round"/><path d="M9 11h6M9 15h4" stroke-linecap="round"/></svg>
+                </span>
+                <span class="lt-burger-copy"><strong>Blog</strong><small>Product notes and methodology.</small></span>
+              </a>
+            </section>
+          </div>
+          <div class="lt-burger-cta">
+            <a class="lt-btn lt-btn--fill" data-app-path="/" href="https://petrolprice.xyz/home/">Open app</a>
+          </div>
+        </nav>
+      </details>
+    </div>
+  </header>
+<main class="careers-main">
+    <h1 class="careers-title">Privacy Policy</h1>
+    <p class="careers-page-lede">Last updated: 28 August 2026</p>
+
+    <div class="careers-intro">
+      <p>Your privacy matters to us. This Privacy Policy explains what information PetrolPrice.xyz (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;) collects when you visit our website, how we use it, and your rights under the Personal Data Protection Act 2010 (Malaysia) and the Personal Data Protection Act 2012 (Singapore) (together, &quot;PDPA&quot;).</p>
+      <p>By using this website, you agree to the practices described below.</p>
+    </div>
+
+    <hr class="careers-rule" aria-hidden="true" />
+
+    <h2 class="careers-section-title">1. Who We Are</h2>
+    <div class="careers-intro">
+      <p>PetrolPrice.xyz publishes fuel and petrol price information across markets. Public pages and the app are free to browse; optional accounts support MCP access, API keys, billing, usage metering and paid plans for deeper history or commercial use. The site is operated by an individual based in Malaysia/Singapore.</p>
+      <p>Contact us at: <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a></p>
+    </div>
+
+    <hr class="careers-rule" aria-hidden="true" />
+
+    <h2 class="careers-section-title">2. Information We Collect</h2>
+    <div class="careers-intro">
+      <p>Because public browsing on PetrolPrice.xyz is mostly read-only, we collect limited personal data. If you create an account, connect MCP, buy API access or manage billing, we collect the information needed to provide that service:</p>
+      <p><strong>a) Information you provide voluntarily</strong></p>
+      <ul class="privacy-list">
+        <li>Contact form submissions or emails (name, email address, and message content) if you contact us.</li>
+        <li>Account identity information such as email address and OAuth sign-in provider, when you sign in for MCP or API access.</li>
+        <li>Billing status and plan information from our payment provider; we do not store full payment-card numbers.</li>
+      </ul>
+      <p><strong>b) Information collected automatically</strong></p>
+      <ul class="privacy-list">
+        <li>IP address (for security and analytics purposes)</li>
+        <li>Browser type and version</li>
+        <li>Operating system</li>
+        <li>Pages visited and time spent on the site</li>
+        <li>Referring URL (the page that linked you to our site)</li>
+        <li>Date and time of your visit</li>
+      </ul>
+      <p>This information is collected through standard server logs, analytics tools, authentication providers and payment processors. We do not collect sensitive personal data unless you voluntarily provide it, and we do not store full payment-card numbers.</p>
+    </div>
+
+    <hr class="careers-rule" aria-hidden="true" />
+
+    <h2 class="careers-section-title">3. How We Use Your Information</h2>
+    <div class="careers-intro">
+      <p>We use the information collected solely for the following purposes:</p>
+      <ul class="privacy-list">
+        <li>To operate and improve the website</li>
+        <li>To monitor and analyse traffic and usage patterns</li>
+        <li>To detect and prevent security threats or abuse</li>
+        <li>To respond to enquiries you send us</li>
+        <li>To provide MCP/API account access, apply plan limits, meter usage and support billing</li>
+        <li>To comply with legal obligations</li>
+      </ul>
+      <p>We do not use your data for marketing, profiling, or any automated decision-making.</p>
+    </div>
+
+    <hr class="careers-rule" aria-hidden="true" />
+
+    <h2 class="careers-section-title">4. Cookies</h2>
+    <div class="careers-intro">
+      <p>We may use cookies and similar tracking technologies to improve your browsing experience. These include:</p>
+      <ul class="privacy-list">
+        <li>Essential cookies – required for the site to function properly</li>
+        <li>Analytics cookies – help us understand how visitors use the site (e.g., Google Analytics)</li>
+      </ul>
+      <p>You can control or disable cookies through your browser settings. Please note that disabling cookies may affect site functionality. Where required by law, we will request your consent before placing non-essential cookies.</p>
+    </div>
+
+    <hr class="careers-rule" aria-hidden="true" />
+
+    <h2 class="careers-section-title">5. Third-Party Services</h2>
+    <div class="careers-intro">
+      <p>We may use third-party services that process data on our behalf, including:</p>
+      <ul class="privacy-list">
+        <li>Google Analytics – for website usage analytics</li>
+        <li>Web hosting providers – for serving the website</li>
+        <li>Content delivery networks (CDNs) – for performance</li>
+      </ul>
+      <p>These providers have their own privacy policies. We encourage you to review them. We do not sell, rent, or trade your personal data with any third party.</p>
+    </div>
+
+    <hr class="careers-rule" aria-hidden="true" />
+
+    <h2 class="careers-section-title">6. Data Retention</h2>
+    <div class="careers-intro">
+      <p>We retain server logs and analytics data for up to 26 months, after which they are deleted or anonymised. If you contact us by email, we retain your correspondence for as long as necessary to resolve your query and for any applicable legal retention period.</p>
+    </div>
+
+    <hr class="careers-rule" aria-hidden="true" />
+
+    <h2 class="careers-section-title">7. Your Rights Under the PDPA</h2>
+    <div class="careers-intro">
+      <p>Under the Personal Data Protection Acts of Malaysia and Singapore, you have the right to:</p>
+      <ul class="privacy-list">
+        <li><strong>Access</strong> – request a copy of the personal data we hold about you</li>
+        <li><strong>Correction</strong> – request that inaccurate data be corrected</li>
+        <li><strong>Withdrawal of consent</strong> – withdraw consent to the processing of your personal data at any time</li>
+        <li><strong>Erasure</strong> – request deletion of your data where we have no lawful basis to retain it</li>
+      </ul>
+      <p>To exercise any of these rights, please contact us at <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a>. We will respond within 30 days. Note that analytics data collected via third-party tools may be subject to those providers&apos; own data deletion processes.</p>
+    </div>
+
+    <hr class="careers-rule" aria-hidden="true" />
+
+    <h2 class="careers-section-title">8. Data Security</h2>
+    <div class="careers-intro">
+      <p>We take reasonable technical and organisational measures to protect your data from unauthorised access, loss, or disclosure. However, no internet transmission is completely secure, and we cannot guarantee the absolute security of data transmitted to or from our site.</p>
+    </div>
+
+    <hr class="careers-rule" aria-hidden="true" />
+
+    <h2 class="careers-section-title">9. Children&apos;s Privacy</h2>
+    <div class="careers-intro">
+      <p>PetrolPrice.xyz is not directed at children under the age of 13. We do not knowingly collect personal data from children. If you believe a child has provided us with personal data, please contact us and we will delete it promptly.</p>
+    </div>
+
+    <hr class="careers-rule" aria-hidden="true" />
+
+    <h2 class="careers-section-title">10. Links to Other Websites</h2>
+    <div class="careers-intro">
+      <p>Our site may contain links to external websites. We are not responsible for the privacy practices or content of those sites. We encourage you to review their privacy policies before providing any personal data.</p>
+    </div>
+
+    <hr class="careers-rule" aria-hidden="true" />
+
+    <h2 class="careers-section-title">11. API &amp; AI Assistant Access (MCP)</h2>
+    <div class="careers-intro">
+      <p>PetrolPrice.xyz offers a public JSON API (<code>/api/v1/…</code>) and a Model Context Protocol (MCP) server (<code>mcp.petrolprice.xyz</code>) that let software and AI assistants — such as ChatGPT or Claude — look up published fuel-price data. These interfaces are strictly <strong>read-only</strong>: they return fuel prices and never create, change, or delete anything. MCP sign-in uses your account identity to apply the right plan limits.</p>
+      <p><strong>What these tools collect from you:</strong> nothing beyond the query itself. A request contains only a market or country name and, optionally, an API key. The tools do <strong>not</strong> request your conversation history, contacts, precise location, or any restricted data — we never ask for payment-card numbers, health information, government identifiers, or account credentials through them.</p>
+      <p><strong>Operational data:</strong> as with any web request, your call reaches our hosting and content-delivery provider (Vercel) and may be recorded transiently in standard server logs (IP address, user-agent, timestamp) for security, abuse prevention, and rate-limiting. If you supply an API key, requests are counted against that key for usage metering and billing. We do not build user profiles or use this data for advertising.</p>
+      <p><strong>Recipients:</strong> request handling involves our hosting/CDN provider. If you reach our API through a third-party assistant (for example, ChatGPT), that assistant is operated by another company under its own privacy policy; we receive only the query it forwards to us, not your wider conversation.</p>
+      <p><strong>Retention:</strong> operational logs follow the retention described in Section 6. API-key usage counts are kept as long as needed for metering, billing, and abuse prevention.</p>
+      <p>The fuel-price data returned by these interfaces is aggregated from public and official sources and contains no personal data.</p>
+    </div>
+
+    <hr class="careers-rule" aria-hidden="true" />
+
+    <h2 class="careers-section-title">12. Changes to This Policy</h2>
+    <div class="careers-intro">
+      <p>We may update this Privacy Policy from time to time. The &quot;Last updated&quot; date at the top of this page will reflect any changes. Continued use of the site after changes are posted constitutes your acceptance of the updated policy.</p>
+    </div>
+
+    <hr class="careers-rule" aria-hidden="true" />
+
+    <h2 class="careers-section-title">13. Contact Us</h2>
+    <div class="careers-intro">
+      <p>For any privacy-related questions or to exercise your rights, please contact us at: <a href="mailto:hello@petrolprice.xyz">hello@petrolprice.xyz</a></p>
+    </div>
+  </main>
+
+            <footer class="lt-footer">
+    <div class="lt-wrap">
+      <div class="lt-footer-grid">
+        <div class="lt-footer-col">
+          <h4>Products</h4>
+          <a data-app-path="/petrol" href="https://petrolprice.xyz/petrol"><img class="lt-foot-ico" src="/assets/icons/petrol-diesel.svg" alt="" width="22" height="22" />Petrol and Diesel</a>
+          <a data-app-path="/electricity" href="https://petrolprice.xyz/electricity"><img class="lt-foot-ico" src="/assets/icons/electricity.svg" alt="" width="22" height="22" />Electricity</a>
+          <a data-app-path="/water" href="https://petrolprice.xyz/water"><img class="lt-foot-ico" src="/assets/icons/water.svg" alt="" width="22" height="22" />Water</a>
+          <a data-app-path="/jet-fuel" href="https://petrolprice.xyz/jet-fuel"><img class="lt-foot-ico" src="/assets/icons/jet-fuel.svg?v=2" alt="" width="22" height="22" />Jet fuel</a>
+          <a data-app-path="/petrol" href="https://petrolprice.xyz/petrol"><img class="lt-foot-ico" src="/assets/icons/lp-gas.svg" alt="" width="22" height="22" />LP Gas</a>
+          <a data-app-path="/natural-gas" href="https://petrolprice.xyz/natural-gas"><img class="lt-foot-ico" src="/assets/icons/natural-gas.svg" alt="" width="22" height="22" />Natural Gas</a>
+        </div>
+        <div class="lt-footer-col">
+          <h4>Resources</h4>
+          <a href="/methodology/">Methodology</a>
+          <a href="/faq/">FAQ</a>
+          <a href="/fuel-prices/">All markets</a>
+        </div>
+        <div class="lt-footer-col">
+          <h4>About</h4>
+          <a href="/about/">About</a>
+          <a href="/careers/">Careers</a>
+          <a href="/blog/">Blog</a>
+        </div>
+        <div class="lt-footer-col">
+          <h4>Legal</h4>
+          <a href="/privacy/">Privacy</a>
+          <a href="/terms/">Terms</a>
+        </div>
+      </div>
+      <div class="lt-footer-brandrow">
+        <p class="lt-footer-disclaimer">© 2026 PetrolPrice. All rights reserved.</p>
+        <div class="lt-footer-social">
+          <a href="https://x.com/petrolprice_xyz" rel="noopener noreferrer" target="_blank" aria-label="PetrolPrice on X">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2H21.5l-7.5 8.57L22.5 22h-6.56l-5.14-6.72L5.2 22H1.94l8.02-9.16L1.5 2h6.72l4.64 6.16L18.244 2Zm-1.15 18.08h1.8L6.98 3.82H5.06l12.03 16.26Z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/petrolprice_xyz/" rel="noopener noreferrer" target="_blank" aria-label="PetrolPrice on Instagram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.23-1.67 4.77-4.92 4.92-1.27.06-1.64.07-4.85.07s-3.58-.01-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92-.06-1.27-.07-1.64-.07-4.85s.01-3.58.07-4.85c.15-3.23 1.67-4.77 4.92-4.92 1.27-.06 1.65-.07 4.85-.07ZM12 0C8.74 0 8.33.01 7.05.07 2.7.27.27 2.69.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.2 4.36 2.62 6.78 6.98 6.98C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95C23.73 2.7 21.31.27 16.95.07 15.67.01 15.26 0 12 0Zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.41-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88Z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script defer src="/assets/lt-shell.js?v=4"></script>
+</body>
+</html>

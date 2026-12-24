@@ -1,0 +1,44 @@
+# PetrolPrice.xyz
+
+> Retail petrol and diesel prices for 196 markets worldwide, each in its own currency, with dated history reaching back to 2016 for 192 of them. Data refreshes daily from official and public sources. The website is free to read; programmatic access (MCP server and REST API) is a paid subscription from $15/mo.
+
+PetrolPrice.xyz tracks pump prices across 196 countries/markets and 145 currencies, covering multiple fuel grades (regular/premium unleaded, standard and premium diesel) with tens of thousands of dated records. Prices in the API are normalized to **price per litre in each market's own currency**, and every record carries an `updated_at` date. Readings are irregular — some markets publish daily, others a few times a year — so always check `updated_at` before presenting a price as current, and do not compare raw prices across currencies without converting.
+
+## API (machine-readable)
+
+- [Current prices — all markets or one country](https://petrolprice.xyz/api/v1/prices): `GET /api/v1/prices` (add `?country=GB`, ISO 3166-1 alpha-2)
+- [Brent crude + FX](https://petrolprice.xyz/api/v1/brent): daily Brent (USD/bbl, ~3 years) plus recent USD→local FX rates
+- [Supported market registry](https://petrolprice.xyz/api/v1/countries): every market with its name, ISO code, and currency
+- [Historical series](https://petrolprice.xyz/api/v1/history): `GET /api/v1/history?country=GB` — dated `[date, price]` pairs per grade
+- [MCP server](https://mcp.petrolprice.xyz): hosted Model Context Protocol endpoint (Streamable HTTP) with four read-only tools — `get_fuel_prices`, `get_price_history`, `list_fuel_markets`, `get_brent_crude`
+- [MCP setup, tools and pricing](https://petrolprice.xyz/mcp): how to connect Claude/ChatGPT/Cursor, and the plans
+
+Auth: **programmatic access requires a paid subscription.** MCP clients sign in with Google
+over OAuth 2.1 (discovery at `/.well-known/oauth-protected-resource` on the MCP host) — no key
+changes hands. Clients that prefer a static credential can send `pp_live_…` as `X-API-Key`, or
+as `Authorization: Bearer`. Starter ($15/mo) covers 3 years of history; Pro ($49/mo) covers
+the full archive and commercial use inside your product. Reading the website needs no key and
+never will — every market page under `/fuel-prices` is open to people and answer engines alike.
+
+## Market pages (human-readable, structured data)
+
+- [All fuel prices — hub](https://petrolprice.xyz/fuel-prices): index of the 196 per-market pages
+- [Sitemap](https://petrolprice.xyz/sitemap.xml): every market and region page. Market pages include schema.org `Dataset` JSON-LD.
+
+## Household utilities (human-readable)
+
+- [Electricity prices by country](https://petrolprice.xyz/electricity): household electricity price per kWh in ~150 markets, by provider and customer class, with dated history where a regulator publishes one
+- [Water prices by country](https://petrolprice.xyz/water): household tap-water price per cubic metre — the monthly bill for a household using 15 m³ divided by 15, including sewerage where billed, fixed charges and tax (the IBNET/GWI convention). Each row states its basis and source. Curated from national regulators and utilities; coverage is growing.
+- [Natural gas prices by country](https://petrolprice.xyz/natural-gas): household natural gas price per kWh, all taxes and fixed charges in, for a home heated with gas — Eurostat band D2 (20–199 GJ a year) for 30 European markets, the EIA residential average (volume-weighted per half-year) for the United States, the Ofgem price cap for Great Britain. Official figures are half-yearly and lag by months; each row states the period it is for, its basis and source. Per kWh so it compares directly with electricity.
+- [Jet fuel prices by country](https://petrolprice.xyz/jet-fuel): jet fuel price per litre — the US Gulf Coast spot benchmark (daily, EIA via FRED) and posted airport prices where an official body publishes them (Mexico City weekly; Lusaka, Delhi, Jakarta and Bangladesh monthly). Each row states its basis (benchmark or airport, before or after tax) and source. Includes a chart of Gulf Coast jet fuel against Brent crude since 1990, the Singapore benchmark as airlines disclose it, and airline fuel surcharges (ANA, JAL, Cathay Pacific, Air Canada, China Airlines, Korean Air, Thai Airways, China's national domestic rule, the Philippine CAB cap) — one way, per passenger, with history and announced changes.
+
+## Apps
+
+- [Live dashboard](https://petrolprice.xyz/): current prices, compare markets, and price history over time
+
+## About
+
+- [About](https://petrolprice.xyz/about)
+- [FAQ](https://petrolprice.xyz/faq)
+- [Terms](https://petrolprice.xyz/terms)
+- [Privacy](https://petrolprice.xyz/privacy)

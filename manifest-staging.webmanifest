@@ -1,0 +1,35 @@
+{
+  "id": "https://petrolprice.xyz/",
+  "name": "PetrolPrice (Staging)",
+  "short_name": "PP Staging",
+  "description": "Staging — live fuel prices and regional insights",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "https://petrolprice.xyz/",
+  "scope": "https://petrolprice.xyz/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f1f0",
+  "theme_color": "#6b6b6b",
+  "categories": ["travel", "navigation", "utilities"],
+  "icons": [
+    {
+      "src": "/assets/brand/favicons/apple-touch-icon-mono.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/brand/favicons/appicon-mono.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/brand/favicons/appicon-mono.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable any"
+    }
+  ]
+}

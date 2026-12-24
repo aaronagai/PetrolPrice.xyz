@@ -1,0 +1,475 @@
+/*
+ * `/home` — today's prices, after Origin's "Market watch" (Mobbin, measured
+ * off the 1920px capture at 1.333×, 2026-09-27). Tokens from DESIGN.md /
+ * assets/app.css: 12px panels on hairlines, no icons, prices on tabular 600;
+ * the only colour is price direction, read from the driver's side (a rise is
+ * --pct-up red, a fall --pct-down green) — Origin's green-for-up is flipped.
+ *
+ * Measured → ours: panel label 9–10px mono spaced caps → 11px --font caps at
+ * 0.14em (DESIGN.md has no mono); chart cell 201×164, line 62px; bar tracks
+ * 70px + 3px gap, 4px tall, rows 27px apart; watchlist rows 60px.
+ */
+.ov-wrap {
+  padding: 8px 0 40px;
+}
+
+.ov-intro {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 var(--ppx-dsh-page-inset) 16px;
+}
+.ov-title {
+  margin: 0;
+  font-family: var(--font-display, system-ui);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.ov-where {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ov-where span:last-child { color: var(--text); }
+
+.ov-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: 16px;
+  margin: 0 var(--ppx-dsh-page-inset);
+}
+.ov-main, .ov-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+/* ---- panel ------------------------------------------------------------- */
+.ov-panel {
+  min-width: 0;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  background: var(--surface, #fff);
+  overflow: hidden;
+}
+.ov-panel-head {
+  margin: 0;
+  padding: 15px 20px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  font-family: var(--font, system-ui);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ov-panel-link {
+  display: inline-flex;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+.ov-panel-chev { letter-spacing: 0; transition: transform 150ms ease; }
+.ov-panel-link:hover { color: var(--text); }
+.ov-panel-link:hover .ov-panel-chev { transform: translateX(2px); }
+.ov-panel-body { padding: 12px 20px 14px; }
+
+.ov-note {
+  margin: 10px 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.ov-empty { margin: 0; font-size: 0.875rem; color: var(--muted); }
+
+/* ---- prices at a glance: four chart cells in one inner box -------------- */
+.ov-panel--strip { padding-bottom: 0; }
+.ov-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 16px;
+  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.ov-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px 16px 14px;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+.ov-cell + .ov-cell { border-left: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+a.ov-cell:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
+a.ov-cell:focus-visible, .ov-mv-row:focus-visible, .ov-watch-row:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: -2px;
+}
+.ov-cell-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.ov-cell-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.90625rem;
+}
+/* Name and change on one line, the price under it, where it's from last:
+   Origin's single name/price line cut "Brent crude" to "Bre…" at 180px. */
+.ov-cell-val {
+  margin-top: 2px;
+  font-family: var(--font-display, system-ui);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ov-cell-code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: var(--muted); }
+
+.ov-spark { display: block; width: 100%; height: 62px; margin-bottom: 14px; color: var(--muted); }
+.ov-spark--up { color: var(--pct-up, #b91c1c); }
+.ov-spark--down { color: var(--pct-down, #15803d); }
+.ov-spark--flat { color: var(--text); }
+.ov-spark-line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.ov-spark--none { border-bottom: 1px dashed color-mix(in srgb, var(--line) 72%, transparent); height: 31px; margin-bottom: 45px; }
+
+.ov-ccy {
+  margin-right: 0.3em;
+  font-size: 0.8em;
+  font-weight: 500;
+  color: var(--muted);
+}
+.ov-unit {
+  margin-left: 1px;
+  font-size: 0.8em;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.ov-delta {
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ov-delta--up { color: var(--pct-up, #b91c1c); }
+.ov-delta--down { color: var(--pct-down, #15803d); }
+.ov-delta--flat { color: var(--muted); }
+
+/* ---- biggest moves: two tracks meeting in the middle ------------------- */
+.ov-mv { display: flex; flex-direction: column; margin: 0 -8px; }
+.ov-mv-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 143px 72px;
+  align-items: center;
+  gap: 16px;
+  height: 27px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+.ov-mv-row:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
+.ov-mv-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ov-mv-name span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-mv-bars { display: flex; gap: 3px; }
+.ov-mv-track {
+  display: flex;
+  flex: 0 0 70px;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  overflow: hidden;
+}
+.ov-mv-track--neg { justify-content: flex-end; }
+.ov-mv-track i { display: block; height: 100%; border-radius: 2px; }
+.ov-mv-track--pos i { background: var(--pct-up, #b91c1c); }
+.ov-mv-track--neg i { background: var(--pct-down, #15803d); }
+.ov-mv-row .ov-delta { justify-self: end; font-size: 0.875rem; }
+
+.ov-flag {
+  width: 18px;
+  height: 13.5px;
+  border-radius: 2px;
+  flex: 0 0 auto;
+  background-size: cover;
+}
+
+/* ---- near you: a plain table ------------------------------------------- */
+.ov-near {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.ov-near th, .ov-near td {
+  height: 40px;
+  padding: 0;
+  text-align: right;
+  font-weight: 400;
+  border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  white-space: nowrap;
+}
+.ov-near thead th {
+  height: 28px;
+  border-top: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.ov-near th:first-child { text-align: left; width: 40%; }
+.ov-near tbody th a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+.ov-near tbody th a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.ov-near td { font-weight: 600; }
+.ov-near-you th a span { font-weight: 600; }
+.ov-near-none { color: var(--muted); font-weight: 400 !important; }
+.ov-best {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+  vertical-align: 2px;
+}
+
+/* ---- household bills + AI: watchlist rows ------------------------------ */
+.ov-watch { display: flex; flex-direction: column; }
+.ov-watch-row, .ov-ai li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 20px;
+  color: var(--text);
+  text-decoration: none;
+}
+.ov-watch-row + .ov-watch-row { border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+.ov-watch-row:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
+.ov-watch-row > .ov-skel { flex: 1 1 auto; margin: 0; }
+.ov-watch-label { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; font-size: 0.9375rem; }
+.ov-watch-label > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-watch-sub { font-size: 0.75rem; color: var(--muted); white-space: normal !important; }
+.ov-watch-val { font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ov-pill {
+  flex: 0 0 auto;
+  min-width: 58px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  text-align: center;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.ov-pill.ov-delta--flat { background: color-mix(in srgb, var(--text) 5%, transparent); }
+
+.ov-ai { list-style: none; margin: 0 -20px; padding: 0; }
+.ov-ai li { min-height: 52px; padding: 8px 20px; }
+.ov-ai li + li { border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+.ov-panel-body .ov-ai { margin-top: -12px; }
+
+/* ---- skeleton ----------------------------------------------------------- */
+.ov-skel {
+  height: 18px;
+  margin: 4px 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.ov-skel--short { width: 55%; height: 12px; }
+.ov-cell > .ov-skel:first-child { height: 62px; margin: 0 0 14px; }
+.ov-watch-row > .ov-skel--short { display: none; }
+
+/* ---- narrower ----------------------------------------------------------- */
+@media (max-width: 1099.98px) {
+  .ov-layout { grid-template-columns: minmax(0, 1fr); }
+  .ov-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ov-cell:nth-child(3) { border-left: 0; }
+  .ov-cell:nth-child(n + 3) { border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+}
+@media (min-width: 860px) and (max-width: 1099.98px) {
+  .ov-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+}
+@media (max-width: 639.98px) {
+  .ov-intro { flex-direction: column; gap: 2px; }
+  .ov-layout, .ov-main, .ov-side { gap: 12px; }
+  /* The four charts scroll sideways, one and a bit on screen. */
+  .ov-strip {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .ov-strip::-webkit-scrollbar { display: none; }
+  .ov-cell { flex: 0 0 72%; scroll-snap-align: start; }
+  .ov-cell:nth-child(3) { border-left: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+  .ov-cell:nth-child(n + 3) { border-top: 0; }
+  .ov-panel-body { padding: 10px 16px 12px; }
+  .ov-panel-head { padding: 14px 16px 13px; }
+  .ov-strip { margin: 12px; }
+  .ov-mv-row { grid-template-columns: minmax(0, 1fr) 99px 60px; gap: 10px; }
+  .ov-mv-track { flex-basis: 48px; }
+  .ov-watch-row, .ov-ai li { padding-left: 16px; padding-right: 16px; }
+  .ov-ai { margin: 0 -16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-cell, .ov-panel-chev { transition: none; }
+}
+
+/* ---- watchlist: Origin's rows (60px), a star to add or remove ----------- */
+.ov-wl { list-style: none; margin: 0; padding: 0; }
+.ov-wl-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+}
+.ov-wl-row:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
+.ov-wl-row--suggest { color: var(--muted); }
+.ov-wl-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 60px;
+  padding: 10px 4px 10px 20px;
+  color: inherit;
+  text-decoration: none;
+}
+.ov-wl-row .ov-flag { width: 24px; height: 18px; border-radius: 3px; }
+.ov-wl-row--suggest .ov-watch-label { color: var(--text); }
+.ov-wl-link:focus-visible, .ov-wl-star:focus-visible, .ov-wl-input:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: -2px;
+}
+.ov-wl-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  margin-right: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ov-wl-star:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+.ov-wl-star.is-on { color: var(--orange); }
+.ov-wl-star.is-on svg { fill: currentColor; }
+/* Watched rows keep the star out of the way until the row is hovered —
+   Origin's watched rows show price and change only. Touch screens can't
+   hover, so it stays. */
+@media (hover: hover) {
+  .ov-wl-row:not(.ov-wl-row--suggest) .ov-wl-star { opacity: 0; transition: opacity 120ms ease; }
+  .ov-wl-row:not(.ov-wl-row--suggest):hover .ov-wl-star,
+  .ov-wl-row:not(.ov-wl-row--suggest) .ov-wl-star:focus-visible { opacity: 1; }
+}
+
+.ov-wl-add { position: relative; padding: 12px 20px 14px; }
+.ov-wl-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--line) 100%, transparent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+.ov-wl-input::placeholder { color: var(--muted); }
+/* The ⌘K rows (app-rail.css .ppx-cmdk-*), in a dropdown that grows leftward
+   past the 340px column so flag · name · place · price · change fit. */
+.ov-wl-results {
+  position: absolute;
+  right: 20px;
+  top: 52px;
+  z-index: 5;
+  width: max(calc(100% - 40px), 440px);
+  max-height: 360px;
+  border: 1px solid color-mix(in srgb, var(--line) 100%, transparent);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  box-shadow: 0 8px 24px -8px rgba(28, 25, 20, 0.2);
+}
+.ov-wl-row[hidden] { display: none; }
+.ov-wl-full { padding: 0 20px 14px; }
+.ov-wl-body > .ov-skel { margin: 16px 20px; }
+@media (max-width: 639.98px) {
+  .ov-wl-link { padding-left: 16px; }
+  .ov-wl-add { padding: 12px 16px 14px; }
+  .ov-wl-results { left: 16px; right: 16px; width: auto; }
+}
+/* The search results hang below the panel; don't clip them. */
+.ov-panel--watch { overflow: visible; position: relative; z-index: 2; }
+/* White flags (Japan, Singapore's lower half) vanish on a white panel. */
+.ov-flag { box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 80%, transparent); }
+.ov-wl-row .ov-watch-sub { white-space: nowrap !important; }
+.ov-wl-row:not(.ov-wl-row--suggest) .ov-wl-star { width: 32px; margin-right: 10px; }
+
+/* Chart cells: the name alone on its line (translations run long), then the
+   price with its change. */
+.ov-cell-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.90625rem; }
+.ov-cell .ov-cell-row { align-items: baseline; }
+.ov-cell .ov-cell-val { margin-top: 0; }
+
+/* Watched rows: the remove star floats over the row's end on hover instead
+   of holding 42px the name needs. Touch screens keep it in the row. */
+.ov-wl-row { position: relative; }
+.ov-wl-row:not(.ov-wl-row--suggest) .ov-wl-link { padding-right: 20px; }
+@media (hover: hover) {
+  .ov-wl-row:not(.ov-wl-row--suggest) .ov-wl-star {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0;
+    background: var(--surface, #fff);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 72%, transparent);
+  }
+}
+
+/* Source line: the place shrinks with an ellipsis, the change never does. */
+.ov-cell-sub { margin-top: 2px; }
+.ov-cell-sub .ov-cell-code { flex: 1 1 auto; }
+.ov-cell-sub .ov-delta { flex: 0 0 auto; }
+.ov-cell-val { overflow: hidden; text-overflow: ellipsis; }
+
+/* The strip sizes itself by its own width, not the window's: between ~1100
+   and ~1400px the 340px side column leaves the main column too narrow for
+   four cells (95px each at 1120px — prices ellipsed, 2026-09-27). Under
+   800px of strip it goes two by two. Phones keep the sideways scroll. */
+.ov-panel--strip { container-type: inline-size; }
+@container (max-width: 800px) {
+  .ov-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ov-cell:nth-child(3) { border-left: 0; }
+  .ov-cell:nth-child(n + 3) { border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+}
+@media (max-width: 639.98px) {
+  .ov-cell:nth-child(3) { border-left: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+  .ov-cell:nth-child(n + 3) { border-top: 0; }
+}

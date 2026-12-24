@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "updated": "2026-07-28",
+  "purpose": "Primary-source registry for BENCHMARK-PLAN.md Phase 1. One entry per market naming the official publisher of its retail fuel prices.",
+  "status_meaning": {
+    "active": "The refresh pipeline already reads this source. Safe to publish as provenance.",
+    "verified": "Source confirmed to exist and publish suitable data, but the pipeline does NOT read it yet. Data for this market currently still comes from the GlobalPetrolPrices fallback. Do NOT publish this as the provenance until a fetcher is wired and backfilled.",
+    "none": "No official publisher found yet."
+  },
+  "warning": "Never render a 'verified' entry as the source of a published price. That would be false attribution — worse than publishing no provenance at all.",
+  "markets": {
+    "malaysia": {
+      "authority": "Ministry of Domestic Trade and Cost of Living (KPDN) — weekly ceiling price",
+      "kind": "government",
+      "cadence": "weekly",
+      "status": "active",
+      "notes": "Hand-entered; MANUAL_MARKETS in pp-refresh.py."
+    },
+    "uk": {
+      "authority": "Department for Energy Security and Net Zero — weekly road fuel prices",
+      "url": "https://www.gov.uk/government/statistics/weekly-road-fuel-prices",
+      "kind": "government",
+      "cadence": "weekly",
+      "status": "active"
+    },
+    "usa": {
+      "authority": "AAA Gas Prices (national average)",
+      "url": "https://gasprices.aaa.com/",
+      "kind": "industry",
+      "cadence": "daily",
+      "status": "active",
+      "notes": "Consider EIA (eia.gov) as a government-grade alternative for the headline series."
+    },
+    "canada": {
+      "authority": "Canadian Automobile Association",
+      "url": "https://www.caa.ca/gas-prices/",
+      "kind": "industry",
+      "cadence": "daily",
+      "status": "active",
+      "notes": "Natural Resources Canada publishes an official series — a stronger primary source if wired."
+    },
+    "singapore": {
+      "authority": "Motorist.sg — per-provider pump prices",
+      "url": "https://www.motorist.sg/petrol-prices",
+      "kind": "commercial",
+      "cadence": "daily",
+      "status": "active",
+      "notes": "Per-brand granularity (Esso, Shell, SPC, Caltex, Sinopec) — richer than any national average."
+    },
+    "indonesia": {
+      "authority": "Katadata — Pertamina/BP/Vivo/Shell retail prices",
+      "url": "https://katadata.co.id/lifestyle/varia/6a290cf1c8b0b/harga-bbm-terbaru-pertamina-bp-vivo-dan-shell",
+      "kind": "media",
+      "cadence": "monthly",
+      "status": "active",
+      "notes": "Pertamina publishes directly — a stronger primary source if wired."
+    },
+    "_eu_bulletin_markets": {
+      "authority": "European Commission — Weekly Oil Bulletin",
+      "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en",
+      "kind": "government",
+      "cadence": "weekly",
+      "status": "active",
+      "applies_to": [
+        "austria", "belgium", "bulgaria", "croatia", "cyprus", "estonia", "finland", "france",
+        "germany", "greece", "ireland", "italy", "latvia", "lithuania", "luxembourg", "malta",
+        "netherlands", "portugal", "slovakia", "slovenia", "spain",
+        "czechia", "denmark", "hungary", "poland", "romania", "sweden"
+      ],
+      "notes": "Non-euro members converted at the ECB daily reference rate (https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml)."
+    },
+
+    "philippines": {
+      "authority": "Department of Energy (DOE) — Retail Pump Prices & Quality Service Dashboard",
+      "url": "https://doe.gov.ph/retail-pump-price-quality-service-dashboard",
+      "kind": "government",
+      "cadence": "weekly, published Tuesdays",
+      "status": "verified",
+      "verified_on": "2026-07-28",
+      "notes": "Regional breakdown by city/municipality; covers RON95, RON91, diesel, kerosene."
+    },
+    "kenya": {
+      "authority": "Energy and Petroleum Regulatory Authority (EPRA) — maximum retail petroleum prices",
+      "url": "https://www.epra.go.ke/EPRA%20Pump%20Prices",
+      "kind": "government-regulator",
+      "cadence": "monthly, announced 14th, effective 15th",
+      "status": "verified",
+      "verified_on": "2026-07-28",
+      "notes": "Statutory price cap under Petroleum Act 2019 s.101(y) and Legal Notice 192/2022 — EPRA sets the price, so this is definitionally authoritative. Super Petrol, Diesel, Kerosene."
+    },
+    "south_korea": {
+      "authority": "Opinet — Korea National Oil Corporation (KNOC)",
+      "url": "https://www.opinet.co.kr/",
+      "kind": "state-corporation",
+      "cadence": "daily",
+      "status": "verified",
+      "verified_on": "2026-07-28",
+      "notes": "Public API available. National and regional averages, station-level detail. One of the best sources found."
+    },
+    "india": {
+      "authority": "Petroleum Planning & Analysis Cell (PPAC), Government of India",
+      "url": "https://ppac.gov.in/",
+      "kind": "government",
+      "cadence": "daily (prices set 20:00, effective 06:00)",
+      "status": "verified",
+      "verified_on": "2026-07-28",
+      "notes": "Official daily retail selling price. IOCL (iocl.com/petrol-diesel-price) publishes the same series."
+    },
+    "brazil": {
+      "authority": "Agência Nacional do Petróleo (ANP) — Levantamento de Preços de Combustíveis",
+      "url": "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas",
+      "kind": "government-regulator",
+      "cadence": "weekly",
+      "status": "verified",
+      "verified_on": "2026-07-28",
+      "notes": "Surveys 459 municipalities under ANP Ordinance 202/2000. Historical series published as OPEN DATA under federal decree 8.777/2016 — explicitly licensed for reuse. Gold standard; convert this one first."
+    },
+    "south_africa": {
+      "authority": "Department of Mineral and Petroleum Resources (DMPR/DMRE)",
+      "url": "https://www.dmpr.gov.za/Services/Petroleum-Resources/Fuel-Prices",
+      "kind": "government",
+      "cadence": "monthly, first Wednesday",
+      "status": "verified",
+      "verified_on": "2026-07-28",
+      "notes": "Regulated price. Publishes 93/95 octane and diesel, split inland vs coastal zones — our sheet already carries that dimension."
+    },
+    "thailand": {
+      "authority": "Energy Policy and Planning Office (EPPO), Ministry of Energy",
+      "url": "https://www.eppo.go.th/index.php/en/en-energystatistics/petroleumprice-statistic",
+      "kind": "government",
+      "cadence": "daily",
+      "status": "verified",
+      "verified_on": "2026-07-28",
+      "notes": "Retail price of petroleum products, Bangkok. PTT also exposes a public API."
+    },
+    "australia": {
+      "authority": "Australian Institute of Petroleum — weekly prices report",
+      "url": "https://www.aip.com.au/pricing/weekly-prices-reports",
+      "kind": "industry",
+      "cadence": "weekly",
+      "status": "verified",
+      "verified_on": "2026-07-28",
+      "notes": "Underlying data from MotorMouth; api.aip.com.au/public/pump appears to be a public endpoint. The ACCC also publishes weekly fuel price monitoring — the government-grade alternative."
+    }
+  }
+}
